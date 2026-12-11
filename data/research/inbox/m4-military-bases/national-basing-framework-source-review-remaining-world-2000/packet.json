@@ -1,0 +1,5114 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-military-bases",
+  "batch_id": "national-basing-framework-source-review-remaining-world-2000",
+  "state": "ready",
+  "summary": "Prověření právního rámce základen pro zbývajících 189 zemí a území World 2000. Dobová mezinárodní ujednání, ústavní role, mandáty OSN a doložené meze archivních profilů.",
+  "sources": [
+    {
+      "id": "cia-factbook-1999",
+      "publisher": "Central Intelligence Agency, Project Gutenberg transcription",
+      "title": "The 1999 CIA World Factbook",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 1999, archivní celostátní profily a Appendix F."
+    },
+    {
+      "id": "nato-sofa-unts-1951",
+      "publisher": "United Nations Treaty Series",
+      "title": "Agreement between the Parties to the North Atlantic Treaty regarding the Status of their Forces",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20199/volume-199-I-2678-English.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "UNTS, sv. 199, č. 2678, včetně původních údajů o ratifikaci a účinnosti."
+    },
+    {
+      "id": "arg-1994-constitution",
+      "publisher": "Constitute Project, text Constitution of Argentina",
+      "title": "Argentina 1853, revised 1994",
+      "url": "https://www.constituteproject.org/constitution/Argentina_1994.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Historické znění s reformou 1994, anglické vydání."
+    },
+    {
+      "id": "phl-1987-constitution",
+      "publisher": "Supreme Court of the Philippines, Supreme Court E-Library",
+      "title": "1987 Constitution of the Republic of the Philippines",
+      "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/3/353",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "un-1244",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1244 (1999)",
+      "url": "https://digitallibrary.un.org/record/274488/files/S_RES_1244%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-06-10"
+    },
+    {
+      "id": "un-1272",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1272 (1999)",
+      "url": "https://digitallibrary.un.org/record/291410/files/S_RES_1272%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-10-25"
+    },
+    {
+      "id": "oslo-ii",
+      "publisher": "Government of Israel and the Palestine Liberation Organization / United Nations",
+      "title": "A/51/889–S/1997/357, Annex: Israeli-Palestinian Interim Agreement on the West Bank and the Gaza Strip",
+      "url": "https://www.peaceagreements.org/media/documents/ag410_55f2a2ade857a.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "un-1282",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1282 (1999)",
+      "url": "https://digitallibrary.un.org/record/404354/files/S_RES_1282%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-12-14"
+    },
+    {
+      "id": "sudan-khartoum-1997",
+      "publisher": "Government of Sudan and parties to the 1997 Sudan Peace Agreement (PA-X archive)",
+      "title": "1997 Sudan Peace Agreement",
+      "url": "https://www.peaceagreements.org/media/documents/ag550_562f80a87ab23.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "bel-basing-legal-review-treaty-entry",
+      "record_set": "bel-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1953-08-23",
+        "end": "1953-08-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1953-08-23",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "fra-basing-legal-review-treaty-entry",
+      "record_set": "fra-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1953-08-23",
+        "end": "1953-08-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1953-08-23",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "nor-basing-legal-review-treaty-entry",
+      "record_set": "nor-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1953-08-23",
+        "end": "1953-08-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1953-08-23",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "usa-basing-legal-review-treaty-entry",
+      "record_set": "usa-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States of America",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1953-08-23",
+        "end": "1953-08-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1953-08-23",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "can-basing-legal-review-treaty-entry",
+      "record_set": "can-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1953-09-27",
+        "end": "1953-09-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1953-09-27",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "nld-basing-legal-review-treaty-entry",
+      "record_set": "nld-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1953-12-18",
+        "end": "1953-12-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1953-12-18",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "lux-basing-legal-review-treaty-entry",
+      "record_set": "lux-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1954-04-18",
+        "end": "1954-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1954-04-18",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "gbr-basing-legal-review-treaty-entry",
+      "record_set": "gbr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1954-06-12",
+        "end": "1954-06-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1954-06-12",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "tur-basing-legal-review-treaty-entry",
+      "record_set": "tur-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1954-06-17",
+        "end": "1954-06-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1954-06-17",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "grc-basing-legal-review-treaty-entry",
+      "record_set": "grc-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1954-08-25",
+        "end": "1954-08-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1954-08-25",
+      "citations": [
+        {
+          "source_id": "nato-sofa-unts-1951",
+          "locator": "S. 68, pozn. 1, datum účinnosti pro daný stát; preambule"
+        }
+      ],
+      "notes": "Datum účinnosti NATO SOFA pro daný stát podle registrovaného textu. Preambule předpokládá samostatná ujednání o vyslání a jeho podmínkách."
+    },
+    {
+      "id": "arg-basing-legal-review-constitutional-authority",
+      "record_set": "arg-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.general-foreign-troop-entry-approval-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Congreso de la Nación Argentina",
+      "citations": [
+        {
+          "source_id": "arg-1994-constitution",
+          "locator": "Čl. 75 bod 28, pravomoci Kongresu"
+        }
+      ],
+      "notes": "Dobové znění ústavy přisuzuje Kongresu pravomoc povolit vstup zahraničních vojsk na území státu."
+    },
+    {
+      "id": "phl-basing-legal-review-constitutional-approval",
+      "record_set": "phl-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-base-constitutional-treaty-requirement",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "phl-1987-constitution",
+          "locator": "Article XVIII, Section 25"
+        }
+      ],
+      "notes": "Ústava podmiňuje povolení zahraničních vojenských základen, vojsk či zařízení po skončení dřívější dohody smlouvou se souhlasem Senátu a dalšími ústavními podmínkami."
+    },
+    {
+      "id": "kos-basing-legal-review-un-authorization",
+      "record_set": "kos-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.un-mandate-legal-basis",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/RES/1244 (1999)",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "Operativní odst. 5, právní základ mezinárodní přítomnosti pod záštitou OSN"
+        }
+      ],
+      "notes": "Rezoluce Rady bezpečnosti stanoví mezinárodní civilní a bezpečnostní mandát na úrovni celého území."
+    },
+    {
+      "id": "tls-basing-legal-review-un-authorization",
+      "record_set": "tls-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.un-mandate-legal-basis",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/RES/1272 (1999)",
+      "citations": [
+        {
+          "source_id": "un-1272",
+          "locator": "Operativní odst. 1 a 2(a), správa, právní pořádek a bezpečnost"
+        }
+      ],
+      "notes": "Rezoluce zřídila přechodnou správu OSN s odpovědností za správu a bezpečnost celého území."
+    },
+    {
+      "id": "and-basing-legal-review-reported-counterparty",
+      "record_set": "and-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.external-defense-counterparty-as-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "France and Spain",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Andorra, Military, Military--note"
+        }
+      ],
+      "notes": "Dobový přehled připisuje obrannou odpovědnost Francii a Španělsku. Právní povaha a přesné znění ujednání zůstávají nedoložené."
+    },
+    {
+      "id": "lie-basing-legal-review-reported-counterparty",
+      "record_set": "lie-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.external-defense-counterparty-as-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Switzerland",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Liechtenstein, Military, Military--note"
+        }
+      ],
+      "notes": "Dobový přehled připisuje obrannou odpovědnost Švýcarsku. Právní povaha a přesné znění ujednání zůstávají nedoložené."
+    },
+    {
+      "id": "mco-basing-legal-review-reported-counterparty",
+      "record_set": "mco-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.external-defense-counterparty-as-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "France",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Monaco, Military, Military--note"
+        }
+      ],
+      "notes": "Dobový přehled připisuje obrannou odpovědnost Francii. Právní povaha a přesné znění ujednání zůstávají nedoložené."
+    },
+    {
+      "id": "nru-basing-legal-review-reported-counterparty",
+      "record_set": "nru-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.external-defense-counterparty-as-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Australia",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Nauru, Military, Military--note"
+        }
+      ],
+      "notes": "Dobový přehled uvádí neformální ujednání s Austrálií. Právní povaha a přesné znění ujednání zůstávají nedoložené."
+    },
+    {
+      "id": "afg-basing-legal-review-legal-source-gap",
+      "record_set": "afg-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Afghanistan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ago-basing-legal-review-legal-source-gap",
+      "record_set": "ago-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Angola, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "alb-basing-legal-review-legal-source-gap",
+      "record_set": "alb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Albania, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "and-basing-legal-review-legal-source-gap",
+      "record_set": "and-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Andorra, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Původní právní text k uváděné odpovědnosti zůstává nedoložený."
+    },
+    {
+      "id": "are-basing-legal-review-legal-source-gap",
+      "record_set": "are-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ARE",
+        "source_label": "United Arab Emirates",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "United Arab Emirates, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "arm-basing-legal-review-legal-source-gap",
+      "record_set": "arm-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Armenia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "atg-basing-legal-review-legal-source-gap",
+      "record_set": "atg-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Antigua and Barbuda, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "aus-basing-legal-review-legal-source-gap",
+      "record_set": "aus-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Australia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "aze-basing-legal-review-legal-source-gap",
+      "record_set": "aze-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Azerbaijan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bdi-basing-legal-review-legal-source-gap",
+      "record_set": "bdi-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BDI",
+        "source_label": "Burundi",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Burundi, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ben-basing-legal-review-legal-source-gap",
+      "record_set": "ben-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BEN",
+        "source_label": "Benin",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Benin, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bfa-basing-legal-review-legal-source-gap",
+      "record_set": "bfa-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BFA",
+        "source_label": "Burkina Faso",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Burkina Faso, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bgd-basing-legal-review-legal-source-gap",
+      "record_set": "bgd-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bangladesh, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bgr-basing-legal-review-legal-source-gap",
+      "record_set": "bgr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bulgaria, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bhr-basing-legal-review-legal-source-gap",
+      "record_set": "bhr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bahrain, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bhs-basing-legal-review-legal-source-gap",
+      "record_set": "bhs-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bahamas, The, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bih-basing-legal-review-legal-source-gap",
+      "record_set": "bih-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BIH",
+        "source_label": "Bosnia and Herzegovina",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bosnia and Herzegovina, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "blr-basing-legal-review-legal-source-gap",
+      "record_set": "blr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Belarus",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Belarus, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "blz-basing-legal-review-legal-source-gap",
+      "record_set": "blz-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BLZ",
+        "source_label": "Belize",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Belize, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bol-basing-legal-review-legal-source-gap",
+      "record_set": "bol-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bolivia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bra-basing-legal-review-legal-source-gap",
+      "record_set": "bra-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Brazil, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "brb-basing-legal-review-legal-source-gap",
+      "record_set": "brb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BRB",
+        "source_label": "Barbados",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Barbados, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "brn-basing-legal-review-legal-source-gap",
+      "record_set": "brn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Brunei, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "btn-basing-legal-review-legal-source-gap",
+      "record_set": "btn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BTN",
+        "source_label": "Bhutan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Bhutan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "bwa-basing-legal-review-legal-source-gap",
+      "record_set": "bwa-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "BWA",
+        "source_label": "Botswana",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Botswana, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "caf-basing-legal-review-legal-source-gap",
+      "record_set": "caf-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CAF",
+        "source_label": "Central African Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Central African Republic, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "che-basing-legal-review-legal-source-gap",
+      "record_set": "che-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Switzerland, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "chl-basing-legal-review-legal-source-gap",
+      "record_set": "chl-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Chile, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "chn-basing-legal-review-legal-source-gap",
+      "record_set": "chn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "People's Republic of China",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "China, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "civ-basing-legal-review-legal-source-gap",
+      "record_set": "civ-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Ivory Coast",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cote d'Ivoire, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cmr-basing-legal-review-legal-source-gap",
+      "record_set": "cmr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CMR",
+        "source_label": "Cameroon",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cameroon, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cod-basing-legal-review-legal-source-gap",
+      "record_set": "cod-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Congo, Democratic Republic of the, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cog-basing-legal-review-legal-source-gap",
+      "record_set": "cog-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "COG",
+        "source_label": "Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Congo, Republic of the, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "col-basing-legal-review-legal-source-gap",
+      "record_set": "col-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Colombia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "com-basing-legal-review-legal-source-gap",
+      "record_set": "com-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Comoros, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cpv-basing-legal-review-legal-source-gap",
+      "record_set": "cpv-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cape Verde, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cri-basing-legal-review-legal-source-gap",
+      "record_set": "cri-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Costa Rica, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cub-basing-legal-review-legal-source-gap",
+      "record_set": "cub-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cuba, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "cyp-basing-legal-review-legal-source-gap",
+      "record_set": "cyp-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cyprus, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "deu-basing-legal-review-legal-source-gap",
+      "record_set": "deu-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Germany, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "dji-basing-legal-review-legal-source-gap",
+      "record_set": "dji-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "DJI",
+        "source_label": "Djibouti",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Djibouti, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "dma-basing-legal-review-legal-source-gap",
+      "record_set": "dma-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Dominica, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "dnk-basing-legal-review-legal-source-gap",
+      "record_set": "dnk-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Denmark, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "dom-basing-legal-review-legal-source-gap",
+      "record_set": "dom-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Dominican Republic, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "dza-basing-legal-review-legal-source-gap",
+      "record_set": "dza-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Algeria, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ecu-basing-legal-review-legal-source-gap",
+      "record_set": "ecu-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Ecuador, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "egy-basing-legal-review-legal-source-gap",
+      "record_set": "egy-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Egypt, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "eri-basing-legal-review-legal-source-gap",
+      "record_set": "eri-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Eritrea, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "esp-basing-legal-review-legal-source-gap",
+      "record_set": "esp-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Spain, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "est-basing-legal-review-legal-source-gap",
+      "record_set": "est-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Estonia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "eth-basing-legal-review-legal-source-gap",
+      "record_set": "eth-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Ethiopia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "fin-basing-legal-review-legal-source-gap",
+      "record_set": "fin-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Finland, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "fji-basing-legal-review-legal-source-gap",
+      "record_set": "fji-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "FJI",
+        "source_label": "Fiji",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Fiji, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gab-basing-legal-review-legal-source-gap",
+      "record_set": "gab-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Gabon, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "geo-basing-legal-review-legal-source-gap",
+      "record_set": "geo-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GEO",
+        "source_label": "Georgia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Georgia, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gha-basing-legal-review-legal-source-gap",
+      "record_set": "gha-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Ghana, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gin-basing-legal-review-legal-source-gap",
+      "record_set": "gin-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GIN",
+        "source_label": "Guinea",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Guinea, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gmb-basing-legal-review-legal-source-gap",
+      "record_set": "gmb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GMB",
+        "source_label": "The Gambia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Gambia, The, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gnb-basing-legal-review-legal-source-gap",
+      "record_set": "gnb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GNB",
+        "source_label": "Guinea-Bissau",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Guinea-Bissau, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gnq-basing-legal-review-legal-source-gap",
+      "record_set": "gnq-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Equatorial Guinea, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "grd-basing-legal-review-legal-source-gap",
+      "record_set": "grd-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GRD",
+        "source_label": "Grenada",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Grenada, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "gtm-basing-legal-review-legal-source-gap",
+      "record_set": "gtm-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GTM",
+        "source_label": "Guatemala",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Guatemala, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "guy-basing-legal-review-legal-source-gap",
+      "record_set": "guy-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "GUY",
+        "source_label": "Guyana",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Guyana, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "hnd-basing-legal-review-legal-source-gap",
+      "record_set": "hnd-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Honduras, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "hrv-basing-legal-review-legal-source-gap",
+      "record_set": "hrv-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Croatia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "hti-basing-legal-review-legal-source-gap",
+      "record_set": "hti-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "HTI",
+        "source_label": "Haiti",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Haiti, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "hun-basing-legal-review-legal-source-gap",
+      "record_set": "hun-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Hungary, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "idn-basing-legal-review-legal-source-gap",
+      "record_set": "idn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Indonesia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ind-basing-legal-review-legal-source-gap",
+      "record_set": "ind-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "India, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "irl-basing-legal-review-legal-source-gap",
+      "record_set": "irl-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Ireland, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "irn-basing-legal-review-legal-source-gap",
+      "record_set": "irn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "Iran",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Iran, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "irq-basing-legal-review-legal-source-gap",
+      "record_set": "irq-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "IRQ",
+        "source_label": "Iraq",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Iraq, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "isr-basing-legal-review-legal-source-gap",
+      "record_set": "isr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Israel, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ita-basing-legal-review-legal-source-gap",
+      "record_set": "ita-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Italy, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "jam-basing-legal-review-legal-source-gap",
+      "record_set": "jam-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "JAM",
+        "source_label": "Jamaica",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Jamaica, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "jor-basing-legal-review-legal-source-gap",
+      "record_set": "jor-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Jordan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "jpn-basing-legal-review-legal-source-gap",
+      "record_set": "jpn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Japan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "kaz-basing-legal-review-legal-source-gap",
+      "record_set": "kaz-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Kazakhstan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ken-basing-legal-review-legal-source-gap",
+      "record_set": "ken-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Kenya, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "kgz-basing-legal-review-legal-source-gap",
+      "record_set": "kgz-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KGZ",
+        "source_label": "Kyrgyzstan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Kyrgyzstan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "khm-basing-legal-review-legal-source-gap",
+      "record_set": "khm-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cambodia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "kir-basing-legal-review-legal-source-gap",
+      "record_set": "kir-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Kiribati, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "kna-basing-legal-review-legal-source-gap",
+      "record_set": "kna-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Saint Kitts and Nevis, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "kor-basing-legal-review-legal-source-gap",
+      "record_set": "kor-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "South Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Korea, South, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "kwt-basing-legal-review-legal-source-gap",
+      "record_set": "kwt-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Kuwait, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lao-basing-legal-review-legal-source-gap",
+      "record_set": "lao-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Laos",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Laos, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lbn-basing-legal-review-legal-source-gap",
+      "record_set": "lbn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LBN",
+        "source_label": "Lebanon",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Lebanon, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lbr-basing-legal-review-legal-source-gap",
+      "record_set": "lbr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Liberia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lby-basing-legal-review-legal-source-gap",
+      "record_set": "lby-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "Libya",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Libya, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lca-basing-legal-review-legal-source-gap",
+      "record_set": "lca-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Saint Lucia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lie-basing-legal-review-legal-source-gap",
+      "record_set": "lie-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Liechtenstein, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Původní právní text k uváděné odpovědnosti zůstává nedoložený."
+    },
+    {
+      "id": "lka-basing-legal-review-legal-source-gap",
+      "record_set": "lka-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LKA",
+        "source_label": "Sri Lanka",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Sri Lanka, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lso-basing-legal-review-legal-source-gap",
+      "record_set": "lso-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LSO",
+        "source_label": "Lesotho",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Lesotho, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ltu-basing-legal-review-legal-source-gap",
+      "record_set": "ltu-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Lithuania, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "lva-basing-legal-review-legal-source-gap",
+      "record_set": "lva-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Latvia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mar-basing-legal-review-legal-source-gap",
+      "record_set": "mar-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MAR",
+        "source_label": "Morocco",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Morocco, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mco-basing-legal-review-legal-source-gap",
+      "record_set": "mco-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Monaco, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Původní právní text k uváděné odpovědnosti zůstává nedoložený."
+    },
+    {
+      "id": "mdg-basing-legal-review-legal-source-gap",
+      "record_set": "mdg-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MDG",
+        "source_label": "Madagascar",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Madagascar, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mdv-basing-legal-review-legal-source-gap",
+      "record_set": "mdv-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MDV",
+        "source_label": "Maldives",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Maldives, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mex-basing-legal-review-legal-source-gap",
+      "record_set": "mex-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Mexico, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mkd-basing-legal-review-legal-source-gap",
+      "record_set": "mkd-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Macedonia, The Former Yugoslav Republic of, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mli-basing-legal-review-legal-source-gap",
+      "record_set": "mli-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MLI",
+        "source_label": "Mali",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Mali, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mmr-basing-legal-review-legal-source-gap",
+      "record_set": "mmr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Burma, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mne-basing-legal-review-legal-source-gap",
+      "record_set": "mne-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Serbia and Montenegro, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Dílčí nebo širší profil vyžaduje samostatný dobový právní pramen pro tento herní celek."
+    },
+    {
+      "id": "mng-basing-legal-review-legal-source-gap",
+      "record_set": "mng-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MNG",
+        "source_label": "Mongolia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Mongolia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "moz-basing-legal-review-legal-source-gap",
+      "record_set": "moz-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MOZ",
+        "source_label": "Mozambique",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Mozambique, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mrt-basing-legal-review-legal-source-gap",
+      "record_set": "mrt-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MRT",
+        "source_label": "Mauritania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Mauritania, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mus-basing-legal-review-legal-source-gap",
+      "record_set": "mus-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MUS",
+        "source_label": "Mauritius",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Mauritius, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mwi-basing-legal-review-legal-source-gap",
+      "record_set": "mwi-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MWI",
+        "source_label": "Malawi",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Malawi, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "mys-basing-legal-review-legal-source-gap",
+      "record_set": "mys-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Malaysia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "nam-basing-legal-review-legal-source-gap",
+      "record_set": "nam-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NAM",
+        "source_label": "Namibia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Namibia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ner-basing-legal-review-legal-source-gap",
+      "record_set": "ner-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NER",
+        "source_label": "Niger",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Niger, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "nga-basing-legal-review-legal-source-gap",
+      "record_set": "nga-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Nigeria, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "nic-basing-legal-review-legal-source-gap",
+      "record_set": "nic-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NIC",
+        "source_label": "Nicaragua",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Nicaragua, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "npl-basing-legal-review-legal-source-gap",
+      "record_set": "npl-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Nepal",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Nepal, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "nru-basing-legal-review-legal-source-gap",
+      "record_set": "nru-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Nauru, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Původní právní text k uváděné odpovědnosti zůstává nedoložený."
+    },
+    {
+      "id": "nzl-basing-legal-review-legal-source-gap",
+      "record_set": "nzl-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "New Zealand, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "omn-basing-legal-review-legal-source-gap",
+      "record_set": "omn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Oman, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "pak-basing-legal-review-legal-source-gap",
+      "record_set": "pak-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Pakistan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "per-basing-legal-review-legal-source-gap",
+      "record_set": "per-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Peru, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "png-basing-legal-review-legal-source-gap",
+      "record_set": "png-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Papua New Guinea, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "pol-basing-legal-review-legal-source-gap",
+      "record_set": "pol-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Poland, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "prk-basing-legal-review-legal-source-gap",
+      "record_set": "prk-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Korea, North, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "prt-basing-legal-review-legal-source-gap",
+      "record_set": "prt-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Portugal, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "pry-basing-legal-review-legal-source-gap",
+      "record_set": "pry-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PRY",
+        "source_label": "Paraguay",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Paraguay, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "psx-basing-legal-review-legal-source-gap",
+      "record_set": "psx-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Palestine",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "West Bank, Government, Data code a rozsah profilu | Gaza Strip, Government, Data code a rozsah profilu"
+        },
+        {
+          "source_id": "oslo-ii",
+          "locator": "Čl. XI odst. 1 a čl. XVII odst. 1–2, mezitímní územní rámec"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Archiv vede Západní břeh a Pásmo Gazy ve dvou profilech. Pro institucionální rozsah byl prověřen též mezitímní rámec v dohodě Oslo II."
+    },
+    {
+      "id": "qat-basing-legal-review-legal-source-gap",
+      "record_set": "qat-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Qatar, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "rou-basing-legal-review-legal-source-gap",
+      "record_set": "rou-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Romania, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "rus-basing-legal-review-legal-source-gap",
+      "record_set": "rus-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Russia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "rwa-basing-legal-review-legal-source-gap",
+      "record_set": "rwa-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "RWA",
+        "source_label": "Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Rwanda, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "sah-basing-legal-review-legal-source-gap",
+      "record_set": "sah-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Western Sahara",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Western Sahara, Government, Data code a rozsah profilu"
+        },
+        {
+          "source_id": "un-1282",
+          "locator": "Operativní odst. 1, legitimita referendového mandátu"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Pro referendový proces byl ověřen mandát OSN. Tento právní rámec má jinou působnost než evidence národních základnových práv."
+    },
+    {
+      "id": "sau-basing-legal-review-legal-source-gap",
+      "record_set": "sau-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Saudi Arabia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "sdn-basing-legal-review-legal-source-gap",
+      "record_set": "sdn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "Sudan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Sudan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "sds-basing-legal-review-legal-source-gap",
+      "record_set": "sds-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SDS",
+        "source_label": "South Sudan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Sudan, Constitution, Legal system"
+        },
+        {
+          "source_id": "sudan-khartoum-1997",
+          "locator": "Kapitola Five, section 7, Definition and Functions"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Dobový profil se týká tehdejšího Súdánu v širších hranicích. Prověřena i dobová úprava institucí jižních států."
+    },
+    {
+      "id": "sen-basing-legal-review-legal-source-gap",
+      "record_set": "sen-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SEN",
+        "source_label": "Senegal",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Senegal, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "sgp-basing-legal-review-legal-source-gap",
+      "record_set": "sgp-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Singapore, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "slb-basing-legal-review-legal-source-gap",
+      "record_set": "slb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SLB",
+        "source_label": "Solomon Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Solomon Islands, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "sle-basing-legal-review-legal-source-gap",
+      "record_set": "sle-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Sierra Leone, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "slv-basing-legal-review-legal-source-gap",
+      "record_set": "slv-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SLV",
+        "source_label": "El Salvador",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "El Salvador, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "smr-basing-legal-review-legal-source-gap",
+      "record_set": "smr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "San Marino",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "San Marino, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "som-basing-legal-review-legal-source-gap",
+      "record_set": "som-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Somalia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "srb-basing-legal-review-legal-source-gap",
+      "record_set": "srb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Serbia and Montenegro, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad. Dílčí nebo širší profil vyžaduje samostatný dobový právní pramen pro tento herní celek."
+    },
+    {
+      "id": "stp-basing-legal-review-legal-source-gap",
+      "record_set": "stp-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "STP",
+        "source_label": "São Tomé and Príncipe",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Sao Tome and Principe, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "sur-basing-legal-review-legal-source-gap",
+      "record_set": "sur-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SUR",
+        "source_label": "Suriname",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Suriname, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "svk-basing-legal-review-legal-source-gap",
+      "record_set": "svk-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Slovakia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "svn-basing-legal-review-legal-source-gap",
+      "record_set": "svn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Slovenia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "swe-basing-legal-review-legal-source-gap",
+      "record_set": "swe-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Sweden, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "swz-basing-legal-review-legal-source-gap",
+      "record_set": "swz-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SWZ",
+        "source_label": "Eswatini",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Swaziland, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "syc-basing-legal-review-legal-source-gap",
+      "record_set": "syc-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Seychelles, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "syr-basing-legal-review-legal-source-gap",
+      "record_set": "syr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syria",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Syria, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tcd-basing-legal-review-legal-source-gap",
+      "record_set": "tcd-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TCD",
+        "source_label": "Chad",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Chad, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tgo-basing-legal-review-legal-source-gap",
+      "record_set": "tgo-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TGO",
+        "source_label": "Togo",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Togo, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tha-basing-legal-review-legal-source-gap",
+      "record_set": "tha-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Thailand, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tjk-basing-legal-review-legal-source-gap",
+      "record_set": "tjk-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Tajikistan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tkm-basing-legal-review-legal-source-gap",
+      "record_set": "tkm-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Turkmenistan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ton-basing-legal-review-legal-source-gap",
+      "record_set": "ton-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Tonga, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tto-basing-legal-review-legal-source-gap",
+      "record_set": "tto-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Trinidad and Tobago, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tun-basing-legal-review-legal-source-gap",
+      "record_set": "tun-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Tunisia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tuv-basing-legal-review-legal-source-gap",
+      "record_set": "tuv-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Tuvalu, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "twn-basing-legal-review-legal-source-gap",
+      "record_set": "twn-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Taiwan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "tza-basing-legal-review-legal-source-gap",
+      "record_set": "tza-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "Tanzania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Tanzania, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "uga-basing-legal-review-legal-source-gap",
+      "record_set": "uga-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "UGA",
+        "source_label": "Uganda",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Uganda, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ukr-basing-legal-review-legal-source-gap",
+      "record_set": "ukr-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Ukraine, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ury-basing-legal-review-legal-source-gap",
+      "record_set": "ury-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Uruguay, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "uzb-basing-legal-review-legal-source-gap",
+      "record_set": "uzb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Uzbekistan, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "vat-basing-legal-review-legal-source-gap",
+      "record_set": "vat-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Vatican City",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Holy See (Vatican City), Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "vct-basing-legal-review-legal-source-gap",
+      "record_set": "vct-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Saint Vincent and the Grenadines, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "ven-basing-legal-review-legal-source-gap",
+      "record_set": "ven-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Venezuela, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "vnm-basing-legal-review-legal-source-gap",
+      "record_set": "vnm-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Vietnam, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "vut-basing-legal-review-legal-source-gap",
+      "record_set": "vut-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Vanuatu, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "wsm-basing-legal-review-legal-source-gap",
+      "record_set": "wsm-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Samoa, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "yem-basing-legal-review-legal-source-gap",
+      "record_set": "yem-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Yemen",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Yemen, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "zaf-basing-legal-review-legal-source-gap",
+      "record_set": "zaf-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "South Africa, Constitution, Legal system, Military--note"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "zmb-basing-legal-review-legal-source-gap",
+      "record_set": "zmb-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ZMB",
+        "source_label": "Zambia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Zambia, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    },
+    {
+      "id": "zwe-basing-legal-review-legal-source-gap",
+      "record_set": "zwe-basing-legal-review",
+      "subject": {
+        "kind": "government",
+        "id": "ZWE",
+        "source_label": "Zimbabwe",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.national-basing-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Zimbabwe, Constitution, Legal system"
+        }
+      ],
+      "notes": "Prověřena uvedená pole dobového státního nebo územního profilu. Pro potvrzení konkrétního dobově platného právního rámce základen poskytují nedostatečný podklad."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou původní dobové smlouvy a ústavní prameny pro případy, v nichž archivní profil právní základ nedokládá?",
+    "U kterých doložených smluv lze přesně ověřit právní kontinuitu k 1. lednu 2000?"
+  ]
+}
