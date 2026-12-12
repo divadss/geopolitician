@@ -21,6 +21,39 @@ Objednávky se zapisují před rozdělením zásob, takže uskutečněné dodáv
 
 Ropa, plyn, uhlí, železná ruda, měď, dřevo a průmyslové materiály mají vlastní cenové indexy. Nabídka, poptávka a zásoby jsou vyjádřeny v násobcích běžného měsíce. Indexy ovlivňují náklady energie a investic. Domácí index elektřiny vychází z pokrytí energetické potřeby. Jediný trh jídla používá skutečné součty sklizně, potřeby a zásob v herních jednotkách jídla.
 
+### Cla a obchodní spory
+
+Na kartě **Economy** ukazuje **Trade and suppliers → Sector tariffs** sazby konkrétního dodavatele, jeho slevu a cenu včetně vyměřeného cla. Přehled **Customs and trade disputes** uvádí výchozí sazby, rozhodnutí vlády, výběr cla a poslední kolo každého sporu. Jednotlivé kroky spojuje v kronice odkaz na předchozí rozhodnutí. Vlády rozhodují samostatně.
+
+**Výchozí sazby.** [Katalog](../data/catalogs/tariffs-2000.json) používá poslední dostupné obchodem vážené sazby doložky nejvyšších výhod (MFN) z let 1995–2000. Podkladem jsou [průmyslové výrobky](https://data.worldbank.org/indicator/TM.TAX.MANF.WM.FN.ZS) a [primární produkty](https://data.worldbank.org/indicator/TM.TAX.TCOM.WM.FN.ZS) z WDI. [Rešerše](../data/research/inbox/m5-bilateral-trade/wdi-mfn-tariffs-1995-2000/packet.json) zachovává i vyřazenou hodnotu 534,76 % u primárních produktů Džibutska. U chybějících dat model odhaduje průmyslovou sazbu od 1,5 % do 17,5 % podle uzavřenosti obchodu a základ pro primární produkty o 15 % výše. Rozhraní uvádí rok nebo označení **Estimated**.
+
+**Odvětví a dohody.** Průmyslová objednávka obsahuje 40 % strojů, 32 % elektroniky, 6 % kovů a 22 % vozidel. Násobky sazby 0,90, 0,75, 1,35 a 1,45 zachovávají vážený průměr před přirážkami. Energie používá 0,55násobek sazby primárních produktů a jediná souhrnná jednotka jídla 1,45násobek. Členství vychází ze začátku scénáře. Pozdější rozšíření se nepředpokládají. Přesná odvětvová struktura, slevy a chování vlád jsou herní odhady.
+
+| Uspořádání | Snížení průmyslového cla uvnitř skupiny | Snížení cla na primární produkty | Vnější sazba |
+| --- | ---: | ---: | --- |
+| EU-15 | 100 % | 100 % | společná podle EUU |
+| Česko a Slovensko | 100 % | 100 % | společná podle CZE |
+| NAFTA | 92 % | 65 % | národní |
+| EFTA a EHP | 100 % | 20 % | podle vlastní celní politiky |
+| MERCOSUR | 90 % | 70 % | zjednodušeně národní |
+
+**Dopad na obchod.** Po první uzávěrce lze při nižším clu i součtu cla a dopravy převést až 60 % původní objednávky k jiným průmyslovým dodavatelům. Nový odběr u každého může vyrůst až o 35 %. Dále platí limity zásob, dopravy a rozpočtu. Přehled vykazuje jen dodanou část přesunutých objednávek. Vývozce snižuje fakturu o 15 % vyměřeného průmyslového cla. Vývoz i dovoz se vykazují ve stejné snížené hodnotě. Domácí výrobci mohou v dalším měsíci získat část poptávky. Do cen se postupně promítá 60 % vybraného cla. U jídla a energie se clo počítá z hodnoty dodaného přeshraničního obchodu.
+
+**Postup sporu.** V lednu a červenci mohou vlády základní sazby upravit až o jeden procentní bod. V celní unii mají vlády stejnou váhu. Rozhodnutí zohledňují program vládních stran, podporu vlády, nezaměstnanost, obchodní bilanci, inflaci a nedostatek vstupů. Čtvrtletně může začít spor s dodavatelem alespoň 15 % průmyslového dovozu. Pravděpodobnost závisí také na vzájemné důvěře a obchodních dohodách. Stát nebo celní unie může vést nejvýše dva aktivní spory současně.
+
+První přirážka činí 10 procentních bodů v jednom odvětví. Po třech měsících může druhá strana odpovědět v jiném odvětví. Přirážky se mohou po dalších kolech zvýšit až na 50 bodů na každé straně. Spor pokračuje i po zániku původní smlouvy. S délkou sporu roste ochota jednat. Po dohodě se přirážky snižují o 15 bodů za čtvrtletí až na nulu. Další spor mezi stejnými stranami je možný po roce.
+
+#### Kontrola cel ve World 2000
+
+Oba běhy příkazu `audit data/scenarios/00-world.json 9132 SEED` pokryly 198 zemí a 300 měsíčních uzávěrek. K 1. lednu 2025 prošly ekonomické a demografické kontroly obou běhů. Počty sporů zachycují celé období. Podíl přesměrovaných dodávek se vztahuje pouze k hodnotě průmyslového obchodu v prosinci 2024.
+
+| Seed | Zahájené spory | Odvety | Ukončené spory | Otevřené na konci | Přesměrované dodávky |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 250 | 123 | 239 | 11 | 1,22 % |
+| 2001 | 252 | 137 | 245 | 7 | 1,17 % |
+
+Tyto běhy ověřují fungování mechanismu. Četnost konfliktů zatím nemá nezávislou historickou kalibraci. Starší ekonomické přehledy níže vznikly před přidáním odvětvových cel.
+
 ### Zásoby a dostupnost jídla
 
 První rok zachovává výchozí objemy sklizně a vliv počasí. V dalších letech používá World 2000 při sklizni poslední známou zásobu v měsících místní spotřeby. Pěstitelé mění rozsah pěstování o 0,8 % za každý měsíc rozdílu proti rezervě 2,75 měsíce. Za rok jej mohou snížit nejvýše o 5 % nebo zvýšit o 1,5 %. Celkem se pohybuje mezi 10 a 150 % výchozího rozsahu. Při načtení starší hry bez tohoto údaje začíná na 100 %. Výnos roste od výchozího roku o 1,25 % ročně po 30 let, v dalším třicetiletí o 0,6 % ročně a poté zůstává stejný. Tyto parametry jsou odhady.
@@ -37,7 +70,7 @@ Z výchozí bytové kapacity se odvozuje počet obydlí při 2,55 osobách na by
 
 ## Veřejné finance a banky
 
-Podnikové a majetkové daně, odvody z těžby, cla a státní dividendy se vybírají z dostupného přebytku po dluhové službě od druhé uzávěrky. Snižují zbytkovou část původně kalibrovaných odvodů ze mzdy. Nepodařený výběr se nezapočítává do příjmu státu. Spotřební daň je odhadovanou součástí daně z prodeje. Školství, zdravotnictví, správu a dotace vyčleňuje model ze stávající civilní spotřeby. Volbu priorit vlády popisuje [M5](M5.md).
+Podnikové a majetkové daně, odvody z těžby, cla a státní dividendy se vybírají z dostupného přebytku po dluhové službě od druhé uzávěrky. S výjimkou cel snižují zbytkovou část původně kalibrovaných odvodů ze mzdy. Skutečný výběr cla závisí na kapacitě správy, korupci a dostupných prostředcích. Nepodařený výběr se nezapočítává do příjmu státu. Spotřební daň je odhadovanou součástí daně z prodeje. Školství, zdravotnictví, správu a dotace vyčleňuje model ze stávající civilní spotřeby. Volbu priorit vlády popisuje [M5](M5.md).
 
 Při růstu reálného produktu se základ rozpočtu civilních služeb zvyšuje o 32 % relativního růstu proti výchozí úrovni, nejvýše o 128 %. Proměnná část transferů sleduje růst nominálního produktu. Dodatečná podpora reaguje na rozdíl mezi posledním saldem a cílem. Její strop se odvozuje ze 70 % příjmů rozpočtu a dosahuje nejvýše 17 % měsíčního produktu. Při prudkém výpadku příjmů se strop snižuje postupně. Nedoplatky nebo rating D vedou ke snižování podpory.
 

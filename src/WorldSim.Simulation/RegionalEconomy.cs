@@ -95,7 +95,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var potential = Potential(month) * trend;
         var prices = past?.NextPrices ?? new GoodsPrices(old.PriceIndex, old.PriceIndex, old.PriceIndex);
         var openingInventory = past?.IndustryInventory ?? _industry * InventoryTargetShare;
-        var industrialExports = industrialTrade.ExportUnits * prices.Industry;
+        var industrialExports = industrialTrade.ExportUnits * prices.Industry - industrialTrade.ExportDiscount;
         var targetInvestment = demandCalibration is { } calibrated ? region.MonthlyOutputMillions * calibrated.InvestmentShare
             : _industry * (1 - RetailIndustryShare);
         var referenceCapital = targetInvestment / CapitalDepreciation;
@@ -126,14 +126,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         transfers = hasState ? transfers + defense.VeteranBenefits : 0;
         var surplus = past?.BusinessOperatingSurplus ?? resources * 0.30;
         var earnings = Math.Max(0, surplus - (credit?.DebtService ?? 0));
+        var assessedDuty = industrialTrade.TariffDue + industrialTrade.FoodDuty + industrialTrade.EnergyDuty;
         var taxes = authority is not null && hasState && usesMoney && past is not null
-            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, industrialTrade.TariffDue, authority)
+            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority)
             : null;
         // The calibrated payroll contribution fills the residual of total receipts.
         // Shift that part to the actual tax bases before distributing profits.
         if (taxes is not null)
         {
-            payrollContributions = Math.Max(0, payrollContributions - taxes.Total);
+            payrollContributions = Math.Max(0, payrollContributions - (taxes.Total - taxes.Customs));
             earnings -= taxes.Total;
         }
         var openingCash = past?.BusinessCash ?? resources * 0.38;
@@ -159,7 +160,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // own benchmark and pass part of a temporary change through to desired purchases.
         var incomeRatio = demandIncome > 0 && past is not null ? past.HouseholdIncome / demandIncome : 1;
         var demand = Math.Clamp(demandCalibration is null ? incomeRatio : 1 + 0.35 * (incomeRatio - 1), 0.1, 2);
-        demand *= authority?.EconomyReport?.DemandFactor ?? 1;
+        demand *= (authority?.EconomyReport?.DemandFactor ?? 1) * (authority?.Society?.Consumption ?? 1);
         var effectiveSalesTax = salesTaxRate * Economy.TaxCollection;
 
         // Energy and the staple crop have first claim on the household budget.
@@ -168,7 +169,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var foodImports = staple?.Imports ?? 0;
         var foodExports = staple?.Exports ?? 0;
         var foodAvailable = old.FoodStock + harvest + foodImports - foodExports + foodAid.Received - foodAid.Sent;
-        var foodPrice = FoodPrice(old, exchangeRate, staple);
+        // Retailers recover part of collected duties through domestic prices.
+        // Foreign invoices and trade balances remain exclusive of customs revenue.
+        var passThrough = assessedDuty > 0 ? .60 * (taxes?.Customs ?? 0) / assessedDuty : 0;
+        var foodPrice = FoodPrice(old, exchangeRate, staple)
+            + passThrough * industrialTrade.FoodDuty / Math.Max(.001, Math.Max(foodDemand, foodImports));
         var foodTradePrice = staple is { } market ? market.TradePriceUsd * exchangeRate : foodPrice;
         var donatedConsumption = Math.Clamp(foodAid.Received, 0, Math.Max(0, Math.Min(foodAvailable, foodDemand)));
         var foodPurchased = Math.Max(0, Math.Min(foodAvailable, foodDemand) - donatedConsumption);
@@ -200,7 +205,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var plannedInvestment = targetInvestment * potential * nominalBase;
         // Gross fixed capital formation already includes public construction.
         if (demandCalibration is not null) plannedInvestment = Math.Max(0, plannedInvestment - publicConstructionBudget);
-        var investmentSpending = plannedInvestment * (1 - .165 * (authority?.EconomyReport?.Funding?.Stress ?? 0))
+        var investmentSpending = plannedInvestment * (authority?.Society?.EnterpriseInvestment ?? 1) * (1 - .165 * (authority?.EconomyReport?.Funding?.Stress ?? 0))
             * (1 - investmentRisk) / Math.Pow(materialCost, .10)
             * Math.Clamp(1 - rateChange * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
         if (demandCalibration is null) investmentSpending *= prices.Industry;
@@ -261,7 +266,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var productTaxes = residentTaxes + visitorTaxes;
 
         var manufacturing = new SectorAccounts(industry.Jobs, industry.AvailableHours,
-            industry.WorkedHours(manufactured, industryLaborCapacity), manufactured * prices.Industry,
+            industry.WorkedHours(manufactured, industryLaborCapacity), manufactured * prices.Industry - industrialTrade.ExportDiscount,
             industrialEnergy * energyPrice + (_industry > 0 ? industrialTrade.ImportCost : 0), industryWages, manufactured);
         var privateServices = new SectorAccounts(services.Jobs, services.AvailableHours,
             services.WorkedHours(providedServices, serviceCapacity), providedServices * prices.Services, _industry > 0 ? 0 : industrialTrade.ImportCost, serviceWages,
@@ -305,14 +310,17 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var benchmark = PriceLevel(month, true);
         var localUnitLaborCost = (calibratedMarket ? benchmark * Math.Pow(old.PriceIndex / nominalBase, 0.24) : Math.Pow(old.PriceIndex, 0.4)) /
             Math.Sqrt(Math.Max(0.01, old.Technology / (old.TechnologyReference ?? 1)));
+        var tariffCost = passThrough * (industrialTrade.TariffDue + industrialTrade.EnergyDuty) /
+            Math.Max(.001, (manufactured + providedServices) * prices.Industry);
         var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate) * benchmark;
+        var landedCost = Math.Min(.25, tariffCost) * benchmark;
         var nextPrices = new GoodsPrices(
             calibratedMarket ? CalibratedPrice(prices.Industry, industrialOrders,
                 Math.Max(0, industryAvailable + industrialTrade.ExportUnits - inventoryTarget),
-                0.75 * localUnitLaborCost + 0.25 * importCost, shortage)
+                0.75 * localUnitLaborCost + 0.25 * importCost + landedCost, shortage)
                 : NextPrice(prices.Industry, industrialOrders, industryAvailable, shortage * 0.02),
             calibratedMarket ? CalibratedPrice(prices.Services, serviceDemand, serviceCapacity / _capacityFactor,
-                0.92 * localUnitLaborCost + 0.08 * importCost, shortage * 0.4)
+                0.92 * localUnitLaborCost + 0.08 * importCost + .45 * landedCost, shortage * 0.4)
                 : NextPrice(prices.Services, serviceDemand, serviceCapacity, shortage * 0.01),
             staple.HasValue ? foodPrice / foodBasePrice : NextPrice(prices.Food, foodDemand, Math.Min(foodDemand, foodAvailable), 0));
 

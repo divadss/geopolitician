@@ -6,9 +6,10 @@ namespace WorldSim.Simulation;
 internal sealed class CommercialNetwork
 {
     internal readonly record struct Offer(CapacitatedLink Route, double Freight, double Tariff, double Quota,
-        bool Historical, DateOnly ReviewOn);
+        bool Historical, DateOnly ReviewOn, IndustrialDuties? Duties = null, string? Agreement = null);
     private readonly record struct Pair(int From, int To, double Base, double Distance,
         BilateralRelationship? Opening, string Key);
+    private readonly CustomsUnion? _customs;
     private readonly Pair[][] _markets;
     private readonly int[] _owners;
     private readonly double[] _opening;
@@ -19,8 +20,9 @@ internal sealed class CommercialNetwork
     private readonly int[] _currencies;
 
     public CommercialNetwork(Scenario scenario, RegionDefinition[] regions, int[] owners, int[] currencies,
-        Dictionary<string, int> indexes)
+        Dictionary<string, int> indexes, CustomsUnion? customs = null)
     {
+        _customs = customs ?? (scenario.Id == "world-2000" ? new CustomsUnion(scenario) : null);
         _owners = owners;
         _currencies = currencies;
         _rates = [.. scenario.Currencies.Select(c => c.UnitsPerDollar)];
@@ -39,7 +41,7 @@ internal sealed class CommercialNetwork
         for (var b = 0; b < hubs.Length; b++)
         {
             var buyer = scenario.Countries[b].Id;
-            var links = scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer) ?? [];
+            var links = scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer, []) ?? [];
             var candidates = new List<Pair>();
             var to = hubs[b];
             for (var s = 0; s < hubs.Length; s++)
@@ -63,18 +65,30 @@ internal sealed class CommercialNetwork
     internal static double StockScore(double available, double requested) =>
         .10 + .90 * Math.Clamp(available / Math.Max(.000001, requested), 0, 1);
 
+    internal static int[] AccountingOwners(int[] initial, int[][]? changedOwners)
+    {
+        if (changedOwners == null) return initial;
+        var owners = (int[])initial.Clone();
+        for (var c = 0; c < changedOwners.Length; c++)
+            foreach (var i in changedOwners[c]) owners[i] = c;
+        return owners;
+    }
+
     private double Opening(int i) => _regions[i].MonthlyOutputMillions * .77 *
         (_regions[i].IndustrialShare > 0 ? _regions[i].IndustrialShare : .05);
 
-    public IEnumerable<Offer> Match(WorldState world, double[] availableUsd, int[][]? changedOwners = null)
+    public IEnumerable<Offer> Match(WorldState world, double[] availableUsd, int[][]? changedOwners = null,
+        CustomsMonth? customs = null)
     {
+        customs ??= _customs?.Review(world, new DateOnly(world.Date.Year, world.Date.Month, 1).AddMonths(1),
+            System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>());
         // Use the entire industrial base, even in countries split into many small regions.
+        var owners = AccountingOwners(_owners, changedOwners);
         var volume = new double[_markets.Length];
         var manufacturing = new double[_markets.Length];
         for (var i = 0; i < _regions.Length; i++)
         {
-            var c = _owners[i];
-            if (changedOwners is not null && !changedOwners[c].Contains(i)) continue;
+            var c = owners[i];
             var a = world.Regions[i].Accounts;
             var production = a is null ? Opening(i) : _regions[i].IndustrialShare > 0
                 ? a.Production.Industry.GrossOutput : .05 * a.Production.Services.GrossOutput;
@@ -82,6 +96,10 @@ internal sealed class CommercialNetwork
             volume[c] += usd;
             if (_regions[i].IndustrialShare > 0) manufacturing[c] += usd;
         }
+        // Contracts bind national markets. A ceded hub can no longer set the seller's quote.
+        var alternatives = changedOwners?.Select(group => group.Length == 0 ? -1 :
+            group.MaxBy(i => Opening(i) / _rates[_currencies[i]])).ToArray();
+        int Hub(int region) => owners[region] == _owners[region] ? region : alternatives![_owners[region]];
         // Reserve established contracts before quoting estimated business. The
         // indicative book is separate from the stock actually available at settlement.
         var room = manufacturing.Select(v => v * .072).ToArray();
@@ -120,15 +138,17 @@ internal sealed class CommercialNetwork
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations).FromFirst;
                 var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 ? .45 : 1;
-                var counterparty = seller.EconomyReport?.Suppliers.FirstOrDefault(c => c.Supplier == buyer.Id);
-                var retaliation = affinity < -30 && counterparty?.Tariff > .065 ? .035 : 0;
-                var tariff = (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota) + retaliation) * (affinity > 55 ? .5 : 1);
-                var origin = world.Regions[pair.From];
+                var terms = customs?.Quote(b, _owners[pair.From]);
+                var tariff = terms?.Rates.Average ?? (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota)) * (affinity > 55 ? .5 : 1);
+                var originId = Hub(pair.From);
+                var destinationId = Hub(pair.To);
+                if (originId < 0 || destinationId < 0) continue;
+                var origin = world.Regions[originId];
                 var quality = (origin.EnergyCoverage + (seller.Development?.InputCoverage ?? 1)) / 2;
-                var infrastructure = Math.Clamp((origin.Technology + world.Regions[pair.To].Technology) / 2, .5, 1.5);
+                var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
                 var freight = .01 + .048 * pair.Distance / infrastructure + .04 * (1 - quality);
-                var price = (origin.Accounts?.NextPrices.Industry ?? 1) * _rates[_currencies[pair.From]] /
-                    world.Currencies[_currencies[pair.From]].UnitsPerDollar;
+                var price = (origin.Accounts?.NextPrices.Industry ?? 1) * _rates[_currencies[originId]] /
+                    world.Currencies[_currencies[originId]].UnitsPerDollar;
                 var size = Math.Log(1 + Math.Max(0, Math.Min(target, spare)));
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
                     (Math.Clamp(price, .6, 2) * (1 + 6 * freight + 4 * tariff));
@@ -144,7 +164,7 @@ internal sealed class CommercialNetwork
                 if (pair.Base <= 0 && old is null && prior.Length > 0 && prior.All(c => c.Supplier != seller.Id))
                     amount *= .5; // New sources ramp up before the first full contract.
                 var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, pair.Base > 0,
-                    old?.ReviewOn ?? world.Date.AddMonths(6));
+                    old?.ReviewOn ?? world.Date.AddMonths(6), terms?.Rates, terms?.Agreement);
                 if (pair.Base > 0) yield return contract;
                 else if (quota > 0) options.Add((score * (old is null ? 1 : 3), contract));
             }

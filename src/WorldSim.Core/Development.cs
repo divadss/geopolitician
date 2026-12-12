@@ -5,7 +5,11 @@ namespace WorldSim.Core;
 // A measurement is dated by its publication day, not the first day of the period it describes.
 public sealed record CountryObservation(DateOnly Published, string CountryId, long Population,
     double RealOutputUsd, double PriceIndex, double Employment, double Support, double DebtUsd,
-    double Shortfall, double EnergyCoverage, long Births, long Deaths, long NetMigration, double NominalOutputUsd);
+    double Shortfall, double EnergyCoverage, long Births, long Deaths, long NetMigration, double NominalOutputUsd,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    PublishedParty[]? Parties = null);
+
+public sealed record PublishedParty(string Id, string Name, double Support);
 
 public sealed record AgeStructure(long Children, long WorkingAge, long Seniors,
     double InitialWorkingShare, double InitialSeniorShare, double InitialChildShare,

@@ -57,7 +57,7 @@ internal sealed partial class PoliticalMonth
             corruption = Score(corruption + 12);
             Record("Public inquiry", "A procurement inquiry damaged cabinet credibility.", true);
         }
-        var approval = Score(.6 * memory + .4 * state.GovernmentSupport - (scandal ? 11 : 0));
+        var approval = Score(.48 * memory + .32 * state.GovernmentSupport + .2 * (state.Society?.LivingStandard ?? memory) - (scandal ? 11 : 0));
         var legitimacy = Adjust(old?.Legitimacy ?? memory, .6 * approval + .2 * axes.CivilLiberties +
             .2 * (100 - corruption) - stress * 20, .12);
         var declared = approval + (100 - approval) * control * (100 - competition) / 11500;

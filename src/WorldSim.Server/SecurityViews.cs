@@ -120,7 +120,7 @@ internal static class SecurityViews
         var runner = worlds.Find(id);
         var run = View(runner, date);
         if (runner is null || run?.World.Security is not { } security) return Results.NotFound();
-        var scenario = runner.Scenario;
+        var scenario = runner.Scenario.At(run.World);
         var country = scenario.Countries.FirstOrDefault(item => item.Id == countryId);
         var regions = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var region = regions.GetValueOrDefault(regionId);
@@ -209,10 +209,11 @@ internal static class SecurityViews
         var runner = worlds.Find(id);
         var run = View(runner, date);
         if (runner is null || run?.World.Security is not { } security) return Results.NotFound();
-        var country = runner.Scenario.Countries.FirstOrDefault(item => item.Id == territory || item.Regions.Any(region => region.Id == territory));
+        var scenario = runner.Scenario.At(run.World);
+        var country = scenario.Countries.FirstOrDefault(item => item.Id == territory || item.Regions.Any(region => region.Id == territory));
         if (country is null) return Results.NotFound();
 
-        var names = runner.Scenario.Countries.ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
+        var names = scenario.Countries.ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
         var regionNames = runner.Scenario.Countries.SelectMany(item => item.Regions)
             .ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
         var rules = runner.Scenario.Security;
@@ -285,7 +286,7 @@ internal static class SecurityViews
         {
             var entries = run.World.Regions.ToDictionary(item => item.Id, StringComparer.Ordinal);
             var quotes = run.World.Currencies.ToDictionary(item => item.Id, item => item.UnitsPerDollar, StringComparer.Ordinal);
-            var rates = runner.Scenario.Countries.ToDictionary(item => item.Id, item => quotes[item.CurrencyId], StringComparer.Ordinal);
+            var rates = scenario.Countries.ToDictionary(item => item.Id, item => quotes[item.CurrencyId], StringComparer.Ordinal);
             foreach (var item in administration.Where(item => item.AccountingAuthority != item.RecognizedTerritory))
             {
                 if (item.RecognizedTerritory == country.Id) output -= entries[item.RegionId].NominalOutput;
@@ -515,7 +516,7 @@ internal static class SecurityViews
                 territory == country.Id && regionIds.Contains(item.RegionId)),
             ServiceLosses = territory == country.Id
                 ? (security.ServiceLosses ?? []).Where(item => item.CountryId == country.Id) : [],
-            PopulationBalance = PopulationBalance(runner.Scenario, run.World, territory, country),
+            PopulationBalance = PopulationBalance(scenario, run.World, territory, country),
             VitalBalances = (security.VitalBalances ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 regionIds.Contains(item.RegionId)).Select(item => new { Region = regionNames[item.RegionId], Record = item }),
             BasingPermits = (runner.Scenario.Security?.BasingPermits ?? []).Where(item => item.From <= run.World.Date &&

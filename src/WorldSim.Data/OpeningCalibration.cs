@@ -10,6 +10,12 @@ internal sealed record OpeningCalibration(
     IReadOnlyList<MigrationCalibration> Migration,
     IReadOnlyList<IndustrialTradeCalibration>? IndustrialTrade = null, IReadOnlyList<VolcanoLocation>? Volcanoes = null)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, double> UrbanShares { get; init; } = new Dictionary<string, double>();
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, OpeningTariffs> Tariffs { get; init; } = new Dictionary<string, OpeningTariffs>();
+
     public static OpeningCalibration Load(string? file, string scenarioPath, DateOnly start)
     {
         if (file is null) return new(start, new Dictionary<string, CountryCalibration>(), new Dictionary<string, RegionCalibration>(), []);
@@ -52,7 +58,21 @@ internal sealed record OpeningCalibration(
                 string.IsNullOrWhiteSpace(route.ToRegionId) || route.FromRegionId == route.ToRegionId || route.AnnualRegisteredMoves <= 0) ||
             result.Migration.Select(item => (item.FromRegionId, item.ToRegionId)).Distinct().Count() != result.Migration.Count)
             throw new InvalidDataException("Invalid opening calibration values.");
-        return result;
+        var tariffs = Path.Combine(Path.GetDirectoryName(catalog)!, "tariffs-2000.json");
+        if (file == "opening-calibration-2000.json" && File.Exists(tariffs))
+        {
+            var observations = JsonSerializer.Deserialize<Dictionary<string, OpeningTariffs>>(File.ReadAllText(tariffs), ScenarioLoader.JsonOptions);
+            bool Valid(TariffAnchor? a) => a is null || a.Rate is >= 0 and <= 1 && a.Year >= 1995 && a.Year <= start.Year;
+            if (observations is null || observations.Values.Any(t => t is null || !Valid(t.Manufactures) || !Valid(t.Primary)))
+                throw new InvalidDataException("Invalid tariff calibration.");
+            result = result with { Tariffs = observations };
+        }
+        var urban = Path.Combine(Path.GetDirectoryName(catalog)!, "urban-2000.json");
+        if (file != "opening-calibration-2000.json" || !File.Exists(urban)) return result;
+        var shares = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(urban), ScenarioLoader.JsonOptions);
+        if (shares is null || shares.Values.Any(x => !OptionalRange(x, 0, 1)))
+            throw new InvalidDataException("Invalid opening urban shares.");
+        return result with { UrbanShares = shares };
     }
 
     private static bool Positive(double value) => double.IsFinite(value) && value > 0;

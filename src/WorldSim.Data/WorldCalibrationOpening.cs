@@ -6,6 +6,21 @@ internal sealed partial class WorldCalibration
 {
     private CountryDefinition CalibrateOpening(CountryDefinition country)
     {
+        // Shift the density gradient until clipping even the densest cities preserves the national total.
+        static double Urban(RegionDefinition r, double offset) =>
+            Math.Clamp(offset + .22 * Math.Log10(1 + r.Population / Math.Max(1, r.AreaKm2)), 0, 1);
+        var offset = .07;
+        if (_opening.UrbanShares.TryGetValue(country.Id, out var share))
+        {
+            var target = country.Regions.Sum(r => r.Population) * share;
+            double low = -3, high = 1;
+            for (int step = 0; step < 36; step++)
+            {
+                offset = (high + low) / 2;
+                if (country.Regions.Sum(r => Urban(r, offset) * r.Population) < target) low = offset;
+                else high = offset;
+            }
+        }
         var national = _opening.Countries.GetValueOrDefault(country.Id);
         var incomeCoverage = country.Regions.Where(region => _opening.Regions.GetValueOrDefault(region.Id)?.IncomePerResident is not null).ToArray();
         var referenceIncome = incomeCoverage.Length == 0 ? 1 :
@@ -29,6 +44,7 @@ internal sealed partial class WorldCalibration
                     ? new RegionalLaborBaseline(region.IndustrialShare, hours, 1, hours) : null);
                 return region with
                 {
+                    OpeningUrban = Urban(region, offset),
                     Opening = local is null ? region.Opening : statistics with
                     {
                         Employment = local.Unemployment is { } unemployment ? 1 - unemployment : statistics.Employment,

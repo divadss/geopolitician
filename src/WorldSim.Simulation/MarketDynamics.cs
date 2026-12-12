@@ -83,10 +83,15 @@ internal static class MarketDynamics
         var property = capital * .000045;
         var resource = energy * .018;
         var dividends = earnings * publicRatio * .04;
-        var assessed = corporate + property + resource + customs + dividends;
-        var fraction = assessed > 0 ? Math.Min(1 - avoidance, earnings / assessed) : 0;
-        return new(corporate * fraction, property * fraction, resource * fraction, customs * fraction,
-            dividends * fraction, assessed * (1 - fraction));
+        var assessed = corporate + property + resource + dividends;
+        var administration = government.Society?.Administration ?? 55;
+        var corruption = government.Politics?.Power.Corruption ?? 35;
+        var collected = customs * Math.Clamp(.72 + .003 * administration - .003 * corruption, .35, 1);
+        var collectible = assessed * (1 - avoidance) + collected;
+        var paid = collectible > 0 ? Math.Min(1, earnings / collectible) : 0;
+        var fraction = paid * (1 - avoidance);
+        return new(corporate * fraction, property * fraction, resource * fraction, collected * paid,
+            dividends * fraction, Math.Max(0, assessed + customs - collectible * paid));
     }
 
     public static double? Growth(double value, double basis) => basis > 0 ? value / basis - 1 : null;

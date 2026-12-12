@@ -1,0 +1,81 @@
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    internal enum Condition
+    {
+        Standard, Mandate, Services, Crisis, Revenue, Autonomy, Fiscal, Districts, Partition,
+        Recognition, Supply, Opening, Status, Transfer, Treaty, Market
+    }
+
+    // World 2000 map codes. Support and conditional annual rates are scenario assumptions.
+    // Keep identifiers stable for saved games, the map and seeded draws.
+    private static readonly Initiative[] AdditionalInitiatives =
+    [
+        new("SCO", "Scotland", "sim-sco", 40, .09, ["GBR"], ["GB-ABD", "GB-ANS", "GB-AGB", "GB-DGY", "GB-EAY", "GB-FIF", "GB-HLD", "GB-MRY", "GB-ELS", "GB-PKN", "GB-SCB", "GB-ZET", "GB-SAY", "GB-SLK", "GB-STG", "GB-ABE", "GB-CLK", "GB-DND", "GB-ELN", "GB-NLK", "GB-ORK"], Condition.Mandate),
+        new("WLS", "Wales", "sim-wls", 25, .018, ["GBR"], ["GB-CMN", "GB-CGN", "GB-CWY", "GB-DEN", "GB-GWN", "GB-MON", "GB-PEM", "GB-POW", "GB-AGY", "GB-RCT", "GB-FLN", "GB-WRX"], Condition.Services),
+        new("CRN", "Cornwall", "sim-crn", 14, .0004, ["GBR"], ["GB-CON"], Condition.Crisis),
+        new("XGL", "Greenland", "gl", 53, .02, ["DNK"], ["GRL"], Condition.Revenue),
+        new("XFO", "Faroe Islands", "fo", 45, .08, ["DNK"], ["FRO"], Condition.Revenue),
+        new("XAL", "Åland", "ax", 19, .0004, ["FIN"], ["ALD"], Condition.Autonomy),
+        new("GAL", "Galicia", "sim-gal", 23, .011, ["ESP"], ["ES-C", "ES-LU", "ES-OR", "ES-PO"], Condition.Fiscal),
+        new("CNY", "Canary Islands", "sim-cny", 21, .008, ["ESP"], ["ES-GC", "ES-TF"], Condition.Districts),
+        new("BLX", "Balearic Islands", "sim-blx", 15, .0006, ["ESP"], ["ES-PM"], Condition.Fiscal),
+        new("BRT", "Brittany", "sim-brt", 20, .009, ["FRA"], ["FR-22", "FR-29", "FR-35", "FR-56"], Condition.Autonomy),
+        new("WAL", "Wallonia", "sim-wal", 32, .035, ["BEL"], ["BE-WHT", "BE-WLG", "BE-WLX", "BE-WNA", "BE-WBR"], Condition.Partition),
+        new("BRU", "Brussels", "sim-bru", 26, .001, ["BEL"], ["BE-BRU"], Condition.Partition),
+        new("BAV", "Bavaria", "sim-bav", 17, .0006, ["DEU"], ["DE-BY"], Condition.Crisis),
+        new("VNT", "Veneto", "sim-vnt", 29, .022, ["ITA"], ["IT-BL", "IT-PD", "IT-RO", "IT-TV", "IT-VE", "IT-VR", "IT-VI"], Condition.Fiscal),
+        new("SRD", "Sardinia", "sim-srd", 28, .018, ["ITA"], ["IT-CA", "IT-CI", "IT-VS", "IT-NU", "IT-OG", "IT-OT", "IT-OR", "IT-SS"], Condition.Fiscal),
+        new("SIC", "Sicily", "sim-sic", 25, .012, ["ITA"], ["IT-AG", "IT-CL", "IT-CT", "IT-EN", "IT-ME", "IT-PA", "IT-RG", "IT-SR", "IT-TP"], Condition.Services),
+        new("AZO", "Azores", "sim-azo", 22, .012, ["PRT"], ["PT-20"], Condition.Revenue),
+        new("MAD", "Madeira", "sim-mad", 24, .014, ["PRT"], ["PT-30"], Condition.Revenue),
+        new("VOJ", "Vojvodina", "sim-voj", 28, .012, ["SRB"], ["RS-02", "RS-01", "RS-03", "RS-06", "RS-04", "RS-07", "RS-05"], Condition.Autonomy),
+        new("ABK", "Abkhazia", "sim-abk", 62, .07, ["GEO"], ["GE-AB"], Condition.Recognition),
+        new("CHC", "Chechnya", "sim-chc", 44, .028, ["RUS"], ["RU-CE"], Condition.Crisis),
+        new("TAT", "Tatarstan", "sim-tat", 32, .016, ["RUS"], ["RU-TA"], Condition.Autonomy),
+        new("BSH", "Bashkortostan", "sim-bsh", 27, .009, ["RUS"], ["RU-BA"], Condition.Crisis),
+        new("SAK", "Sakha", "sim-sak", 27, .011, ["RUS"], ["RU-SA"], Condition.Supply),
+        new("KLG", "Kaliningrad", "sim-klg", 19, .0007, ["RUS"], ["RU-KGD"], Condition.Supply),
+        new("XIN", "Xinjiang", "sim-xin", 34, .001, ["CHN"], ["CN-XJ"], Condition.Crisis),
+        new("XHK", "Hong Kong", "hk", 24, .0006, ["CHN"], ["HKG"], Condition.Opening),
+        new("WPA", "West Papua", "sim-wpa", 41, .03, ["IDN"], ["ID-PA", "ID-PB"], Condition.Mandate),
+        new("SBH", "Sabah", "sim-sbh", 28, .018, ["MYS"], ["MY-12"], Condition.Fiscal),
+        new("SRW", "Sarawak", "sim-srw", 31, .018, ["MYS"], ["MY-13"], Condition.Autonomy),
+        new("BAL", "Balochistan", "sim-bal", 35, .021, ["PAK"], ["PK-BA"], Condition.Crisis),
+        new("SND", "Sindh", "sim-snd", 19, .0006, ["PAK"], ["PK-SD"], Condition.Crisis),
+        new("NAG", "Nagaland", "sim-nag", 37, .019, ["IND"], ["IN-NL"], Condition.Mandate),
+        new("ASS", "Assam", "sim-ass", 21, .0007, ["IND"], ["IN-AS"], Condition.Crisis),
+        new("XSH", "Shan State", "sim-xsh", 32, .018, ["MMR"], ["MM-17"], Condition.Autonomy),
+        new("KAC", "Kachin State", "sim-kac", 35, .021, ["MMR"], ["MM-11"], Condition.Fiscal),
+        new("BOU", "Bougainville", "sim-bou", 65, .06, ["PNG"], ["PG-NSB"], Condition.Mandate),
+        new("XNC", "New Caledonia", "nc", 41, .11, ["FRA"], ["NCL"], Condition.Mandate),
+        new("XPF", "French Polynesia", "pf", 33, .027, ["FRA"], ["PYF"], Condition.Revenue),
+        new("WAU", "Western Australia", "au-wa", 17, .0005, ["AUS"], ["AU-WA"], Condition.Crisis),
+        new("SML", "Somaliland", "sim-sml", 68, .065, ["SOM"], ["SOL"], Condition.Recognition),
+        new("ZAN", "Zanzibar", "sim-zan", 32, .024, ["TZA"], ["TZ-15", "TZ-06", "TZ-10", "TZ-07", "TZ-11"], Condition.Districts),
+        new("CAB", "Cabinda", "sim-cab", 36, .018, ["AGO"], ["AO-CAB"], Condition.Fiscal),
+        new("KAT", "Katanga", "sim-kat", 29, .014, ["COD"], ["CD-KA"], Condition.Crisis),
+        new("BIA", "Biafra", "sim-bia", 33, .018, ["NGA"], ["NG-AB", "NG-AN", "NG-EB", "NG-EN", "NG-IM"], Condition.Districts),
+        new("AMB", "Ambazonia", "sim-amb", 29, .021, ["CMR"], ["CM-NW", "CM-SW"], Condition.Autonomy),
+        new("XPR", "Puerto Rico", "pr", 10, .065, ["USA"], ["PRI"], Condition.Status),
+        new("HAW", "Hawaii", "us-hi", 15, .0004, ["USA"], ["US-HI"], Condition.Crisis),
+        new("ABT", "Alberta", "ca-ab", 18, .0008, ["CAN"], ["CA-AB"], Condition.Fiscal),
+        new("SBR", "Southern Brazil", "sim-sbr", 15, .0004, ["BRA"], ["BR-PR", "BR-RS", "BR-SC"], Condition.Districts),
+        new("UIR", "United Ireland", "ie", 43, .075, ["GBR", "IRL"], ["GB-DGN", "GB-FER", "GB-NYM", "GB-OMH", "GB-STB", "GB-ARM", "GB-LMV", "GB-BLA"], Condition.Transfer),
+        new("ROM", "Romania and Moldova", "sim-rom", 34, .018, ["ROU", "MDA"], [], Condition.Treaty),
+        new("UKO", "Unified Korea", "sim-uko", 40, .01, ["KOR", "PRK"], [], Condition.Treaty),
+        new("ALK", "Albania and Kosovo", "sim-alk", 37, .0015, ["ALB", "KOS"], [], Condition.Treaty),
+        new("NDF", "Nordic Federation", "sim-ndf", 23, .0008, ["DNK", "NOR", "SWE", "FIN", "ISL"], [], Condition.Treaty),
+        new("BNX", "Benelux Federation", "sim-bnx", 24, .001, ["BEL", "NLD", "LUX"], [], Condition.Treaty),
+        new("BTF", "Baltic Federation", "sim-btf", 23, .0009, ["EST", "LVA", "LTU"], [], Condition.Treaty),
+        new("IBF", "Iberian Federation", "sim-ibf", 22, .0007, ["ESP", "PRT"], [], Condition.Treaty),
+        new("EAF", "East African Federation", "sim-eaf", 36, .026, ["KEN", "UGA", "TZA"], [], Condition.Market),
+        new("SGB", "Senegambia", "sim-sgb", 30, .012, ["SEN", "GMB"], [], Condition.Treaty),
+        new("CAM", "Central American Federation", "sim-cam", 26, .001, ["GTM", "SLV", "HND", "NIC", "CRI"], [], Condition.Market),
+        new("GCO", "Gran Colombia", "sim-gco", 19, .0004, ["COL", "VEN", "ECU", "PAN"], [], Condition.Treaty),
+        new("ANZ", "Australasian Federation", "sim-anz", 24, .0008, ["AUS", "NZL"], [], Condition.Treaty),
+        new("MSG", "Malaysia and Singapore", "sim-msg", 19, .0005, ["MYS", "SGP"], [], Condition.Treaty),
+        new("ECF", "Eastern Caribbean Federation", "sim-ecf", 29, .0015, ["VCT", "GRD", "LCA", "DMA"], [], Condition.Treaty),
+    ];
+}

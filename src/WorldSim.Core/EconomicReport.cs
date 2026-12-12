@@ -10,7 +10,7 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
     ImmutableArray<IndustryBranch> Industries, LivingStandards Households, LabourMarket Labour,
     HousingMarket Housing, TreasuryReport Treasury, FinancialSystem Finance, ExternalAccounts External,
     ImmutableArray<SupplyContract> Suppliers, double DemandFactor, double CapacityFactor,
-    FundingConditions? Funding = null);
+    FundingConditions? Funding = null, CustomsReport? Customs = null);
 
 public sealed record FundingConditions(double Vulnerability, double Stress, double PartnerStress, double TransferShare);
 
@@ -51,6 +51,7 @@ public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, doub
     public double CurrentUsd => TradeUsd + IncomeUsd + TransfersUsd;
 }
 public sealed record SupplyContract(string Supplier, double OrderedUsd, double DeliveredUsd, double Freight,
-    double Tariff, double Quota, bool Historical, DateOnly ReviewOn);
+    double Tariff, double Quota, bool Historical, DateOnly ReviewOn, IndustrialDuties? Duties = null,
+    string? Agreement = null, double RedirectedUsd = 0, double ExportDiscountUsd = 0);
 public sealed record ResourceIndex(string Name, double Price, double Supply, double Demand, double Stock);
 public sealed record CommodityExchange(ImmutableArray<ResourceIndex> Markets, double EnergyCost, double MaterialCost);

@@ -42,7 +42,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var target = world.Regions[indexes[route.ToRegionId]];
             var pay = (target.PurchasingPower - origin.PurchasingPower) / Math.Max(100, Math.Max(target.PurchasingPower, origin.PurchasingPower));
             var safety = exposure.GetValueOrDefault(origin.Id) - exposure.GetValueOrDefault(target.Id);
-            var attractiveness = Math.Clamp(target.Employment - origin.Employment + pay * 0.25 + safety, 0, 1);
+            var pull = (target.Community?.Attractiveness ?? .5) - (origin.Community?.Attractiveness ?? .5);
+            var attractiveness = Math.Clamp(target.Employment - origin.Employment + pay * 0.25 + safety + .35 * pull, 0, 1);
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
             return new Offer(route, Owner(origin.Id), Owner(target.Id), requested, requested);

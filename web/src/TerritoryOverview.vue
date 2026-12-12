@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import CountryPulse from './observer/CountryPulse.vue'
+import type { Indicator, RankedCountry } from './rankings'
+import type { WorldEvent } from './api'
+import { currency, prefs } from './observer/preferences'
 import { computed } from 'vue'
 import type { Country, PopulationBalance, Region, World } from './api'
 import TerritoryGovernmentSummary from './TerritoryGovernmentSummary.vue'
@@ -6,13 +10,16 @@ import type { TerritoryTab } from './territory-tabs'
 
 const props = defineProps<{
   country: Country
+  rows: RankedCountry[]
+  world?: World
   region?: Region
   migrationRoutes: World['migrationRoutes']
   populationBalance?: PopulationBalance | null
   displacementRoutes: NonNullable<World['displacementRoutes']>
-  control?: { type: 'Military occupation' | 'Civil administration'; authority: string }
+  constitution?: World['constitution']
+  control?: { type: 'Military occupation' | 'Civil administration' | 'Territorial transfer'; authority: string }
 }>()
-const emit = defineEmits<{ select: [tab: TerritoryTab]; cause: [id: string] }>()
+const emit = defineEmits<{ select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const population = new Intl.NumberFormat('en')
@@ -20,17 +27,23 @@ const percentage = new Intl.NumberFormat('en', { style: 'percent', maximumFracti
 const rates = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
 const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const territory = computed(() => props.region ?? props.country)
-const currentPopulation = computed(() => territory.value.presentPopulation ?? territory.value.population)
+const currentPopulation = computed(() => (!props.region && props.country.accounting?.population != null)
+  ? props.country.accounting.population : territory.value.presentPopulation ?? territory.value.population)
+const initiatives = computed(() => props.constitution?.processes.filter(p =>
+  (p.members.includes(props.country.id) || p.id === props.country.id) &&
+  (!props.region || !p.regions.length || p.regions.includes(props.region.id))) ?? [])
+const federation = computed(() => props.constitution?.federations.find(f => f.members.includes(props.country.id)))
 const migration = computed(() => territory.value.migration)
+const accounts = computed(() => props.region ? null : props.country.accounting)
 const indicators = computed(() => [
   { name: 'Population', value: population.format(currentPopulation.value) },
   ...(props.country.usesMoney
-    ? [{ name: 'GDP per capita', value: '$' + number.format(territory.value.gdpPerCapita) }]
+    ? [{ name: 'GDP per capita', value: prefs.currency !== 'USD' && props.world ? currency(accounts.value ? accounts.value.realOutputUsd * 12e6 / Math.max(1,currentPopulation.value) : territory.value.gdpPerCapita,props.world.countries) : '$' + number.format(accounts.value ? accounts.value.realOutputUsd * 12e6 / Math.max(1, currentPopulation.value) : territory.value.gdpPerCapita) }]
     : props.region?.stapleCoverage != null
       ? [{ name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) }]
       : []),
-  { name: 'Employment', value: percentage.format(territory.value.employment) },
-  { name: 'Satisfaction', value: number.format(territory.value.satisfaction), unit: '/ 100' },
+  { name: 'Employment', value: percentage.format(accounts.value ? accounts.value.employed / Math.max(1, accounts.value.workforce) : territory.value.employment) },
+  { name: 'Satisfaction', value: number.format(accounts.value ? accounts.value.satisfactionTotal / Math.max(1, currentPopulation.value) : territory.value.satisfaction), unit: '/ 100' },
 ])
 </script>
 
@@ -59,6 +72,32 @@ const indicators = computed(() => [
       </button>
     </section>
 
+    <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" @trend="emit('trend',$event)" @story="emit('story',$event)" />
+    <section v-if="initiatives.length" class="overview-section" aria-label="Statehood and borders">
+      <h3 class="overview-heading">Statehood and borders</h3>
+      <div v-if="federation" class="overview-subsection">
+        <h4>{{ federation.name }}</h4>
+        <p>Member state since {{ federation.since }} · Federal presidency {{ federation.chair }}</p>
+        <p>Members · {{ federation.members.join(' · ') }}</p>
+        <p>Cohesion {{ number.format(federation.cohesion) }}/100 · Common income tax target {{ percentage.format(federation.incomeTaxTarget) }}</p>
+      </div>
+      <details v-for="p in initiatives" :key="p.id" class="overview-disclosure">
+        <summary>{{ p.name }} · {{ p.stage }}</summary>
+        <p>{{ p.kind }} · {{ p.updated }}</p>
+        <p>{{ p.reason }}</p>
+        <dl class="overview-facts">
+          <div v-for="m in p.mandates" :key="m.member">
+            <dt>{{ m.member === 'NIR' ? 'Northern Ireland' : m.member === 'IRL' ? 'Ireland' : m.member }} · {{ m.consent ? 'Consent' : 'No consent' }}</dt>
+            <dd>{{ number.format(m.support) }}% support · {{ number.format(m.turnout) }}% turnout</dd>
+          </div>
+        </dl>
+        <p v-if="p.kind === 'Status referendum'">Support measures independence. The other options are US statehood and the current territorial status.</p>
+        <p v-if="p.kind === 'Reunification'">Only Northern Ireland would change jurisdiction. Both parts of the island vote separately.</p>
+        <p v-if="p.kind === 'Recognition'">The model checks diplomatic support for an agreed change of status after ratification.</p>
+        <p>Model estimates. Ratification requires 55% support and 50% turnout in each vote.</p>
+        <button v-if="p.eventId" class="overview-link" @click="emit('cause', p.eventId)">View decision →</button>
+      </details>
+    </section>
     <TerritoryGovernmentSummary v-if="!region" :country="country" @politics="emit('select', 'politics')" />
 
     <section
@@ -133,6 +172,25 @@ const indicators = computed(() => [
         </dl>
       </section>
     </section>
+
+    <details v-if="region?.community" class="overview-disclosure">
+      <summary>Local government and environment</summary>
+      <dl class="overview-facts">
+        <div><dt>Local priority</dt><dd>{{ region.community.priority }}</dd></div>
+        <div><dt>Delegated services</dt><dd>{{ number.format(region.community.localBudget) }} M {{ country.currency }}</dd></div>
+        <div><dt>Delivery capacity</dt><dd>{{ percentage.format(region.community.delivery) }}</dd></div>
+        <div><dt>Specialization</dt><dd>{{ region.community.specialization }}</dd></div>
+        <div><dt>Industry cluster strength</dt><dd>{{ percentage.format(region.community.cluster) }}</dd></div>
+        <div><dt>Urban residents</dt><dd>{{ percentage.format(region.community.urban) }}</dd></div>
+        <div><dt>Warming since opening</dt><dd>{{ rates.format(region.community.warming) }} °C</dd></div>
+        <div><dt>Rainfall vs baseline</dt><dd>{{ percentage.format(region.community.rainfall) }}</dd></div>
+        <div><dt>Water reserves</dt><dd>{{ percentage.format(region.community.water) }}</dd></div>
+        <div><dt>Water stress</dt><dd>{{ percentage.format(region.community.stress) }}</dd></div>
+        <div><dt>Resources remaining</dt><dd>{{ percentage.format(region.community.resources) }}</dd></div>
+        <div><dt>Pollution</dt><dd>{{ percentage.format(region.community.pollution) }}</dd></div>
+      </dl>
+      <small>Model estimates. The local budget is included in public services.</small>
+    </details>
 
     <section class="overview-section" aria-labelledby="territory-economy-summary">
       <div class="overview-section-header">

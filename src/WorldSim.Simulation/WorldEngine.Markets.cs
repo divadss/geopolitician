@@ -75,8 +75,37 @@ public sealed partial class WorldEngine
         return accounts;
     }
 
+    internal void SettlePrimaryDuties(WorldState opening, int[][]? moved, CustomsMonth customs,
+        IndustrialTradeSettlement[] rows, double[] energyFlows, double energyFactor, FoodMarketState? food)
+    {
+        var owners = _regionCountries;
+        if (moved != null)
+        {
+            owners = [.. _regionCountries];
+            for (var c = 0; c < moved.Length; c++)
+                foreach (var i in moved[c]) owners[i] = c;
+        }
+        void Charge(int from, int to, double value, bool energy)
+        {
+            var buyer = owners[to];
+            if (value <= 0 || buyer == owners[from]) return;
+            var duty = value * customs.Primary(buyer, owners[from], energy);
+            var amount = duty * opening.Currencies[_regionCurrencies[to]].UnitsPerDollar;
+            var r = rows[to];
+            rows[to] = energy ? r with { EnergyDuty = r.EnergyDuty + amount } : r with { FoodDuty = r.FoodDuty + amount };
+            var report = customs.Reports[buyer];
+            customs.Reports[buyer] = energy ? report with { EnergyDutyUsd = report.EnergyDutyUsd + duty }
+                : report with { FoodDutyUsd = report.FoodDutyUsd + duty };
+        }
+        for (var i = 0; i < _energyRoutes.Length; i++)
+            Charge(_energyRoutes[i].From, _energyRoutes[i].To, energyFlows[i] * RegionalEconomy.EnergyPriceUsd * energyFactor, true);
+        if (food != null)
+            foreach (var f in food.Flows)
+                Charge(_regionIndex[f.FromRegionId], _regionIndex[f.ToRegionId], f.Delivered * food.UnitPriceUsd, false);
+    }
+
     private WorldState CloseMarkets(WorldState opening, WorldState world, int[][]? moved,
-        List<SupplyContract>[] contracts, double energyFactor)
+        List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs)
     {
         var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
         var flows = SettleExternal(opening, world, moved, contracts, energyFactor);
@@ -176,7 +205,10 @@ public sealed partial class WorldEngine
             var real = observation.RealOutputUsd;
             var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
                 nominal, realIndustry, realServices, harvest, realEnergy, -imports);
-            var history = (old?.History ?? []).Add(point);
+            var changedBorder = world.Constitution?.States.Any(s => s.Parent == country.Id && s.Since >= month) == true ||
+                (world.Security?.Administration ?? []).Any(a => a.EffectiveOn >= month && a.RecognizedTerritory != a.AccountingAuthority &&
+                    (a.RecognizedTerritory == country.Id || a.AccountingAuthority == country.Id));
+            var history = (changedBorder ? ImmutableArray<EconomicPoint>.Empty : old?.History ?? []).Add(point);
             if (history.Length > 13) history = history.RemoveAt(0);
             var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
             var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
@@ -201,10 +233,15 @@ public sealed partial class WorldEngine
             var report = new EconomicReport(month, history, cycle, annual, quarter, inflation, wageGrowth,
                 real * 1e6 / person, real * 1e6 / person * Math.Clamp(ppp, .65, 3),
                 Contributions(history), industries, living, labour, housingMarket, treasury, finance, external,
-                [.. contracts[index]], demand, capacity, funding);
+                [.. contracts[index]], demand, capacity, funding, customs == null ? null : customs.Reports[index] with
+                {
+                    IndustrialDutyUsd = contracts[index].Sum(c => c.DeliveredUsd * c.Tariff),
+                    RedirectedUsd = contracts[index].Sum(c => c.RedirectedUsd)
+                });
             countries[index] = country with
             {
                 EconomyReport = report,
+                InheritedReservesUsd = null,
                 Development = d with
                 { FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28, 0, .25)) }
             };

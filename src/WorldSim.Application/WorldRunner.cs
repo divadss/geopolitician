@@ -113,8 +113,11 @@ public sealed class WorldRunner
     };
 
     public IReadOnlyList<DateOnly> Checkpoints() => _store.CheckpointDates(Current.BranchId);
-    public IReadOnlyList<CountryObservation> Observations(string country, DateOnly through) =>
-        _store.Observations(Current.BranchId, country, through);
+    public IReadOnlyList<CountryObservation> Observations(string country, DateOnly through, bool fullHistory = false) =>
+        _store.Observations(Current.BranchId, country, through, fullHistory);
+    public IReadOnlyList<CountryObservation> PublishedBetween(DateOnly first, DateOnly through) =>
+        _store.PublishedBetween(Current.BranchId, first, through);
+
     public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through) =>
         _store.ReadEvents(Current.BranchId, through, int.MaxValue, from);
     public IReadOnlyList<WorldEvent> Events(DateOnly through) => _store.ReadEvents(Current.BranchId, through, 50);
@@ -344,7 +347,10 @@ public sealed class WorldRunner
             if (next.World.Date.Day == 1)
                 foreach (var country in next.World.Countries)
                     if (country.Development?.Observation is { } data && data.Published == next.World.Date)
-                        observations.Add(data);
+                        observations.Add(country.Politics is { } politics ? data with
+                        {
+                            Parties = [.. politics.Parties.Select(p => new PublishedParty(p.Id, p.Name, p.Support))]
+                        } : data);
             if (next.World.Security is { BattleUpdates.IsDefaultOrEmpty: false } security)
                 (battleDays ??= []).AddRange(security.BattleUpdates);
             if (IsAnnualCheckpoint(next.World.Date))

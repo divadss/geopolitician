@@ -66,7 +66,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     RegionalBallotView? Ballot, double? StapleCoverage, long PresentPopulation, TechnologyView? TechnologyProgress,
     MigrationView? Migration,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool InFoodMarket = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Community = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -97,7 +98,8 @@ internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departu
 internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId);
 internal sealed record DisplacementRouteView(string Id, string From, string To, int Away, long Displaced, long Returned);
 
-internal sealed record AccountingTerritoryView(long Population, double NominalOutput, double FoodStock);
+internal sealed record AccountingTerritoryView(long Population, double NominalOutput, double FoodStock,
+    double RealOutputUsd, double Employed, double Workforce, double SatisfactionTotal);
 internal sealed record TechnologyView(SectorTechnology InUse, SectorTechnology Knowledge, SectorTechnology Frontier,
     double AnnualResearchShare, double? AdoptionRate, string? Limitation);
 
@@ -156,7 +158,7 @@ internal sealed record WorldView(
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
     IReadOnlyList<RegionalControlDispute> ContestedControl,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
-    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes);
+    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution);
 
 internal static class WorldViews
 {
@@ -307,7 +309,7 @@ internal static class WorldViews
         string? territoryId, bool regionalMetrics)
     {
         var world = run.World;
-        var scenario = runner.Scenario;
+        var scenario = runner.Scenario.At(world);
         var foodRegions = scenario.FoodMarket?.Regions.Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
         var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
         var projectDefinitions = (scenario.PublicInvestment?.Projects ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -398,7 +400,22 @@ internal static class WorldViews
                         value.TechnologyAdoption?.Limitation) : null,
                     migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
                         ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
-                    InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null));
+                    InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null,
+                    Community: territoryId == region.Id && value.Community is { } local ? new
+                    {
+                        local.Urban,
+                        local.Specialization,
+                        local.Cluster,
+                        local.Warming,
+                        local.Rainfall,
+                        local.Water,
+                        local.Stress,
+                        local.Resources,
+                        local.Pollution,
+                        local.LocalBudget,
+                        local.Priority,
+                        local.Delivery
+                    } : null));
             }
 
             var people = regions.Sum(region => region.Population);
@@ -558,11 +575,22 @@ internal static class WorldViews
         var administration = world.Security?.Administration ?? [];
         if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
         {
-            var balances = countries.ToDictionary(item => item.Id, item => new AccountingTerritoryView(item.PresentPopulation, item.NominalOutput, item.FoodStock),
+            var regionIndexes = world.Regions.Select((r, i) => (r.Id, i)).ToDictionary();
+            var labourShares = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
+                (r.Id, (r.Opening ?? c.Opening ?? OpeningStatistics.Default).LaborForceShare))).ToDictionary();
+            var balances = countries.ToDictionary(item => item.Id, item =>
+            {
+                var workforce = item.Regions.Sum(r => world.Regions[regionIndexes[r.Id]].Accounts?.LaborForce ??
+                    r.PresentPopulation * labourShares[r.Id]);
+                return new AccountingTerritoryView(item.PresentPopulation, item.NominalOutput, item.FoodStock,
+                    item.RealOutput / referenceRates[item.Currency], item.Employment * workforce, workforce,
+                    item.Satisfaction * item.PresentPopulation);
+            },
                 StringComparer.Ordinal);
             var population = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
             var entries = world.Regions.ToDictionary(item => item.Id, StringComparer.Ordinal);
             var quotes = countries.ToDictionary(item => item.Id, item => item.UnitsPerDollar, StringComparer.Ordinal);
+            var baseRates = countries.ToDictionary(c => c.Id, c => referenceRates[c.Currency]);
             var changed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in administration)
             {
@@ -576,7 +604,11 @@ internal static class WorldViews
                     var balance = balances[id];
                     var rate = quotes[id] / quotes[item.RecognizedTerritory];
                     balances[id] = new(balance.Population + sign * people,
-                        balance.NominalOutput + sign * region.NominalOutput * rate, balance.FoodStock + sign * region.FoodStock);
+                        balance.NominalOutput + sign * region.NominalOutput * rate, balance.FoodStock + sign * region.FoodStock,
+                        balance.RealOutputUsd + sign * region.RealOutput / baseRates[item.RecognizedTerritory],
+                        balance.Employed + sign * region.Employment * (region.Accounts?.LaborForce ?? people * labourShares[region.Id]),
+                        balance.Workforce + sign * (region.Accounts?.LaborForce ?? people * labourShares[region.Id]),
+                        balance.SatisfactionTotal + sign * region.Satisfaction * people);
                     changed.Add(id);
                 }
             }
@@ -598,7 +630,7 @@ internal static class WorldViews
                     territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
-                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray());
+                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution);
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
         {

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Alternate history emblems. All symbols use the same presentation ratio as the atlas. -->
+  <symbol id="flag-cat" viewBox="0 0 640 480">
+    <path fill="#fbd052" d="M0 0h640v480H0z"/><path stroke="#b62936" stroke-width="53.33" d="M0 80h640M0 186.67h640M0 293.33h640M0 400h640"/>
+  </symbol>
+  <symbol id="flag-bas" viewBox="0 0 640 480">
+    <path fill="#ba2831" d="M0 0h640v480H0z"/><path stroke="#16864b" stroke-width="80" d="M0 0l640 480M0 480L640 0"/><path stroke="white" stroke-width="72" d="M320 0v480M0 240h640"/>
+  </symbol>
+  <symbol id="flag-tib" viewBox="0 0 640 480">
+    <path fill="#28488c" d="M0 0h640v480H0z"/><circle fill="#ffca45" cx="320" cy="170" r="95"/><path fill="white" d="M0 420l180-168 44 26 96-96 120 114 55-26 145 150z"/><path fill="#b23837" d="M0 420h640v60H0z"/>
+  </symbol>
+  <symbol id="flag-cor" viewBox="0 0 640 480">
+    <path fill="white" d="M0 0h640v480H0z"/><path fill="#202830" d="M320 50l126 182-126 198-126-198z"/>
+  </symbol>
+  <symbol id="flag-fla" viewBox="0 0 640 480">
+    <path fill="#f6ca44" d="M0 0h640v480H0z"/><path fill="#262b30" d="M0 0l640 360v120L0 120z"/>
+  </symbol>
+  <symbol id="flag-ace" viewBox="0 0 640 480">
+    <path fill="#b83235" d="M0 0h640v480H0z"/><path stroke="white" stroke-width="32" d="M0 60h640M0 420h640"/><circle fill="white" cx="320" cy="240" r="82"/>
+  </symbol>
+  <symbol id="flag-krd" viewBox="0 0 640 480">
+    <path fill="white" d="M0 0h640v480H0z"/><path fill="#bf3536" d="M0 0h640v160H0z"/><path fill="#308154" d="M0 320h640v160H0z"/><circle fill="#f3bd3c" cx="320" cy="240" r="73"/>
+  </symbol>
+  <symbol id="flag-sim-sco" viewBox="0 0 640 480"><path fill="#005eb8" d="M0 0h640v480H0z"/><path stroke="white" stroke-width="92" d="M0 0l640 480M640 0L0 480"/></symbol>
+  <symbol id="flag-sim-wls" viewBox="0 0 640 480"><path fill="#037b62" d="M0 0h640v480H0z"/><path fill="#224472" d="M0 0h640L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-crn" viewBox="0 0 640 480"><path d="M0 0h640v480H0z"/><path stroke="white" stroke-width="96" d="M0 240h640M320 0v480"/></symbol>
+  <symbol id="flag-sim-gal" viewBox="0 0 640 480"><path fill="white" d="M0 0h640v480H0z"/><path stroke="#59afd7" stroke-width="125" d="M0 0l640 480"/></symbol>
+  <symbol id="flag-sim-cny" viewBox="0 0 640 480"><path fill="#224472" d="M0 0h640v480H0z"/><path fill="#28633f" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-blx" viewBox="0 0 640 480"><path fill="#b36c27" d="M0 0h640v480H0z"/><path fill="#a52c4e" d="M0 0h640v160H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-brt" viewBox="0 0 640 480"><path fill="#0186a8" d="M0 0h640v480H0z"/><path fill="#383a68" d="M0 0h640L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-wal" viewBox="0 0 640 480"><path fill="#28633f" d="M0 0h640v480H0z"/><path fill="#326888" d="M0 0l320 240L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bru" viewBox="0 0 640 480"><path fill="#a52c4e" d="M0 0h640v480H0z"/><path fill="#175998" d="M0 0h220v480H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bav" viewBox="0 0 640 480"><path fill="#383a68" d="M0 0h640v480H0z"/><path fill="#037b62" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-vnt" viewBox="0 0 640 480"><path fill="#326888" d="M0 0h640v480H0z"/><path fill="#be3e48" d="M0 0h640v160H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-srd" viewBox="0 0 640 480"><path fill="#175998" d="M0 0h640v480H0z"/><path fill="#224472" d="M0 0h640L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-sic" viewBox="0 0 640 480"><path fill="#037b62" d="M0 0h640v480H0z"/><path fill="#b36c27" d="M0 0l320 240L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-azo" viewBox="0 0 640 480"><path fill="#be3e48" d="M0 0h640v480H0z"/><path fill="#0186a8" d="M0 0h220v480H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-mad" viewBox="0 0 640 480"><path fill="#794081" d="M0 0h640v480H0z"/><path fill="#28633f" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-voj" viewBox="0 0 640 480"><path fill="#224472" d="M0 0h640v480H0z"/><path fill="#a52c4e" d="M0 0h640v160H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-abk" viewBox="0 0 640 480"><path fill="#b36c27" d="M0 0h640v480H0z"/><path fill="#383a68" d="M0 0h640L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-chc" viewBox="0 0 640 480"><path fill="#0186a8" d="M0 0h640v480H0z"/><path fill="#326888" d="M0 0l320 240L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-tat" viewBox="0 0 640 480"><path fill="#28633f" d="M0 0h640v480H0z"/><path fill="#175998" d="M0 0h220v480H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bsh" viewBox="0 0 640 480"><path fill="#a52c4e" d="M0 0h640v480H0z"/><path fill="#037b62" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-sak" viewBox="0 0 640 480"><path fill="#383a68" d="M0 0h640v480H0z"/><path fill="#be3e48" d="M0 0h640v160H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-klg" viewBox="0 0 640 480"><path fill="#326888" d="M0 0h640v480H0z"/><path fill="#794081" d="M0 0h640L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-xin" viewBox="0 0 640 480"><path fill="#175998" d="M0 0h640v480H0z"/><path fill="#b36c27" d="M0 0l320 240L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-wpa" viewBox="0 0 640 480"><path fill="#037b62" d="M0 0h640v480H0z"/><path fill="#0186a8" d="M0 0h220v480H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-sbh" viewBox="0 0 640 480"><path fill="#be3e48" d="M0 0h640v480H0z"/><path fill="#28633f" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-srw" viewBox="0 0 640 480"><path fill="#794081" d="M0 0h640v480H0z"/><path fill="#a52c4e" d="M0 0h640v160H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bal" viewBox="0 0 640 480"><path fill="#224472" d="M0 0h640v480H0z"/><path fill="#383a68" d="M0 0h640L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-snd" viewBox="0 0 640 480"><path fill="#b36c27" d="M0 0h640v480H0z"/><path fill="#326888" d="M0 0l320 240L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-nag" viewBox="0 0 640 480"><path fill="#0186a8" d="M0 0h640v480H0z"/><path fill="#175998" d="M0 0h220v480H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-ass" viewBox="0 0 640 480"><path fill="#28633f" d="M0 0h640v480H0z"/><path fill="#037b62" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-xsh" viewBox="0 0 640 480"><path fill="#a52c4e" d="M0 0h640v480H0z"/><path fill="#be3e48" d="M0 0h640v160H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-kac" viewBox="0 0 640 480"><path fill="#383a68" d="M0 0h640v480H0z"/><path fill="#794081" d="M0 0h640L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bou" viewBox="0 0 640 480"><path fill="#326888" d="M0 0h640v480H0z"/><path fill="#224472" d="M0 0l320 240L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-sml" viewBox="0 0 640 480"><path fill="#175998" d="M0 0h640v480H0z"/><path fill="#0186a8" d="M0 0h220v480H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-zan" viewBox="0 0 640 480"><path fill="#037b62" d="M0 0h640v480H0z"/><path fill="#28633f" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-cab" viewBox="0 0 640 480"><path fill="#be3e48" d="M0 0h640v480H0z"/><path fill="#a52c4e" d="M0 0h640v160H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-kat" viewBox="0 0 640 480"><path fill="#794081" d="M0 0h640v480H0z"/><path fill="#383a68" d="M0 0h640L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bia" viewBox="0 0 640 480"><path fill="#224472" d="M0 0h640v480H0z"/><path fill="#326888" d="M0 0l320 240L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-amb" viewBox="0 0 640 480"><path fill="#b36c27" d="M0 0h640v480H0z"/><path fill="#175998" d="M0 0h220v480H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-sbr" viewBox="0 0 640 480"><path fill="#0186a8" d="M0 0h640v480H0z"/><path fill="#037b62" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-rom" viewBox="0 0 640 480"><path fill="#28633f" d="M0 0h640v480H0z"/><path fill="#be3e48" d="M0 0h640v160H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-uko" viewBox="0 0 640 480"><path fill="#a52c4e" d="M0 0h640v480H0z"/><path fill="#794081" d="M0 0h640L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-alk" viewBox="0 0 640 480"><path fill="#383a68" d="M0 0h640v480H0z"/><path fill="#224472" d="M0 0l320 240L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-ndf" viewBox="0 0 640 480"><path fill="#326888" d="M0 0h640v480H0z"/><path fill="#b36c27" d="M0 0h220v480H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-bnx" viewBox="0 0 640 480"><path fill="#175998" d="M0 0h640v480H0z"/><path fill="#28633f" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-btf" viewBox="0 0 640 480"><path fill="#037b62" d="M0 0h640v480H0z"/><path fill="#a52c4e" d="M0 0h640v160H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-ibf" viewBox="0 0 640 480"><path fill="#be3e48" d="M0 0h640v480H0z"/><path fill="#383a68" d="M0 0h640L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-eaf" viewBox="0 0 640 480"><path fill="#794081" d="M0 0h640v480H0z"/><path fill="#326888" d="M0 0l320 240L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-sgb" viewBox="0 0 640 480"><path fill="#224472" d="M0 0h640v480H0z"/><path fill="#175998" d="M0 0h220v480H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-cam" viewBox="0 0 640 480"><path fill="#b36c27" d="M0 0h640v480H0z"/><path fill="#037b62" d="M0 0h640v120H0zM0 360h640v120H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-gco" viewBox="0 0 640 480"><path fill="#0186a8" d="M0 0h640v480H0z"/><path fill="#be3e48" d="M0 0h640v160H0z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-anz" viewBox="0 0 640 480"><path fill="#28633f" d="M0 0h640v480H0z"/><path fill="#794081" d="M0 0h640L0 480z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-msg" viewBox="0 0 640 480"><path fill="#a52c4e" d="M0 0h640v480H0z"/><path fill="#224472" d="M0 0l320 240L0 480z"/><circle fill="#ffda56" cx="320" cy="240" r="79"/></symbol>
+  <symbol id="flag-sim-ecf" viewBox="0 0 640 480"><path fill="#383a68" d="M0 0h640v480H0z"/><path fill="#b36c27" d="M0 0h220v480H0z"/><circle fill="#ffffff" cx="320" cy="240" r="79"/></symbol>
+</svg>

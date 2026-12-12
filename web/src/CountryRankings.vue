@@ -1,0 +1,292 @@
+<script setup lang="ts">
+import { continents, organizations } from './observer/geography'
+import { czechName, displayCountry, prefs } from './observer/preferences'
+import { computed, onDeactivated, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { request } from './api'
+import { flagAsset } from './map-assets'
+import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator } from './rankings'
+
+interface Snapshot { date: string; month: string; rows: RankedCountry[] }
+const props = defineProps<{ worldId: string; snapshot: string; selected?: string; revision: number; organization?:string }>()
+const emit = defineEmits<{ compare: [first: string, second: string, indicator: Indicator]; inspect: [id: string]; refresh: []; map: [key:Indicator] }>()
+const data = shallowRef<Snapshot>()
+const failed = ref(false)
+const busy = ref(true)
+const metric = ref<Indicator>('gdp')
+const ascending = ref(false)
+const search = ref('')
+const regime = ref('')
+const pins = ref<string[]>([])
+const table = ref<HTMLElement>()
+const compareOpen = ref(false)
+const keys = Object.keys(indicators) as Indicator[]
+const shortcuts: Indicator[] = ['gdp', 'population', 'perCapita', 'growth', 'stability']
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+
+watch(() => [props.worldId, props.snapshot, props.revision], async (_, __, cleanup) => {
+  const controller = new AbortController()
+  cleanup(() => controller.abort())
+  failed.value = false
+  busy.value = true
+  const path = '/' + encodeURIComponent(props.worldId) + '/rankings'
+  try {
+    const response = await request<Snapshot>(path + (props.snapshot ? '?date=' + props.snapshot : ''), { signal: controller.signal })
+    if (!controller.signal.aborted) data.value = response
+  } catch {
+    if (!controller.signal.aborted) failed.value = true
+  } finally {
+    if (!controller.signal.aborted) busy.value = false
+  }
+}, { immediate: true })
+
+const all = computed(()=>data.value?.rows ?? [])
+const continent = ref('')
+const org = ref(props.organization || '')
+const replay = ref('')
+const playing = ref(false)
+let timer: number | undefined
+const dates = computed(()=>[...new Set(all.value.flatMap(r=>r.history.map(h=>h.published)))].sort())
+const historicalKeys: Indicator[] = ['gdp','perCapita','realGdp','population']
+const historical = computed(()=>historicalKeys.includes(metric.value))
+function at(date:string) {
+  return all.value.flatMap(r=>{
+    const item=r.history.find(h=>h.published===date)
+    if(!item) return []
+    return [{ ...r, population:item.population, gdp:item.nominalOutputUsd*12, perCapita:item.population?item.nominalOutputUsd*12e6/item.population:null,
+      realGdp:item.realOutputUsd*12, history:r.history.filter(h=>h.published<=date) }]
+  })
+}
+const countries = computed(()=>replay.value ? at(replay.value) : all.value)
+const lastYear = computed(()=>{
+  const d=dates.value.at(-1)
+  if (!historical.value || !d || replay.value) return new Map<string, number|null>()
+  return new Map(rankCountries(at((Number(d.slice(0,4))-1)+d.slice(4)),metric.value,ascending.value).map(r=>[r.row.id,r.rank]))
+})
+const stats = computed(()=>{
+  const v=countries.value.map(r=>r[metric.value]).filter((n):n is number=>n!=null).sort((a,b)=>a-b)
+  const fmt=(n:number)=>formatValue({[metric.value]:n},metric.value)
+  return v.length ? [fmt(v.reduce((a,b)=>a+b)/v.length),fmt((v[Math.floor(v.length/2)]!+v[Math.floor((v.length-1)/2)]!)/2)] : []
+})
+function stop() { clearInterval(timer); playing.value=false }
+function reset() { stop();replay.value='' }
+function play(){
+  if(playing.value) return stop()
+  let i=0
+  playing.value=true
+  replay.value=dates.value[0]!
+  timer=window.setInterval(()=>{
+    if(++i>=dates.value.length) reset()
+    else replay.value=dates.value[i]!
+  },prefs.reduced ? 1800:950)
+}
+watch([metric, data],reset)
+onDeactivated(reset)
+onUnmounted(stop)
+function included(row:RankedCountry, group?:string) {
+  return !group || (row.members ?? [row.id]).some(id=>group.split(' ').includes(id))
+}
+const regimes = computed(() => [...new Set(countries.value.map(r => r.regime))].sort())
+const ordered = computed(() => rankCountries(countries.value, metric.value, ascending.value))
+const visible = computed(() => ordered.value.filter(({ row }) =>
+  included(row,continents[continent.value]) && included(row,organizations[org.value]) &&
+  (!!replay.value || !regime.value || row.regime === regime.value) && fold(row.name + ' ' + row.id + ' ' + (czechName(row.flag,row.id) ?? '')).includes(fold(search.value))))
+const columns = computed(() => [...new Set<Indicator>([metric.value, 'population', 'gdp', 'perCapita', replay.value?'realGdp':'growth'])].slice(0, 4))
+const pinned = computed(() => pins.value.flatMap(id => countries.value.filter(c => c.id === id)))
+const globalRanks = computed(() => new Map(keys.map(key => [
+  key, new Map(rankCountries(countries.value, key, ascending.value).map(({ row, rank }) => [row.id, rank])),
+])))
+const maximum = computed(() => Math.max(.000001, ...countries.value.map(c => Math.abs(c[metric.value] ?? 0))))
+const rankedCount = computed(() => ordered.value.filter(r => r.rank != null).length)
+const focused = computed(() => ordered.value.find(item => item.row.id === props.selected || item.row.members?.includes(props.selected ?? '')))
+const sortState = (key: Indicator) => metric.value === key ? ascending.value ? 'ascending' : 'descending' : 'none'
+function sort(key: Indicator) {
+  ascending.value = key === metric.value && !ascending.value
+  metric.value = key
+}
+watch([metric, ascending, search, regime, continent, org], () => table.value?.scrollTo(0, 0))
+function toggle(id: string) {
+  pins.value = pins.value.includes(id) ? pins.value.filter(v => v !== id) : [...pins.value, id].slice(0, 5)
+  if (pins.value.length < 2) compareOpen.value = false
+}
+function download() {
+  const escape = (v: string) => '"' + v.replaceAll('"', '""') + '"'
+  const exported = replay.value ? historicalKeys : keys
+  const date = replay.value || data.value?.date
+  const headers = ['Rank', 'Country ID', 'Country', 'Date', ...exported.map(k => indicators[k][0] + ' (' + indicators[k][1] + ')')]
+  const csv = [headers.map(escape).join(','), ...visible.value.map(({ rank, row }) =>
+    [rank, row.id, escape(row.name), date, ...exported.map(k => {
+      const value = row[k]
+      if (value == null) return ''
+      const unit = indicators[k][2]
+      return unit === 'share' || unit === 'change' ? (value * 100).toFixed(5) + '%' : value
+    })].join(','))].join('\r\n')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }))
+  link.download = 'world-' + metric.value + '-' + date + '.csv'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+}
+
+function spark(row: RankedCountry) {
+  const history = row.history
+  const values = history.map(item => metric.value === 'population' || metric.value === 'populationGrowth'
+    ? item.population : metric.value === 'realGdp' || metric.value === 'growth' ? item.realOutputUsd
+      : metric.value === 'perCapita' ? item.nominalOutputUsd / Math.max(1, item.population) : item.nominalOutputUsd)
+  const low = Math.min(...values)
+  const range = Math.max(...values) - low
+  return values.map((n, i) => (2 + 72 * i / Math.max(1, values.length - 1)) + ',' + (range ? 23 - 20 * (n - low) / range : 13)).join(' ')
+}
+</script>
+
+<template>
+  <section class="ranking" aria-label="World rankings" :aria-busy="busy">
+    <p v-if="failed" role="alert">Could not load country data. <button @click="emit('refresh')">Retry</button></p>
+    <p v-else-if="!data" role="status">Loading country data…</p>
+    <template v-else>
+      <div class="topline">
+        <div><h3>{{ indicators[metric][0] }}</h3><span>{{ indicators[metric][1] }} · {{ replay || data.date }}</span></div>
+        <button :disabled="!visible.length" @click="download">Export CSV</button>
+      </div>
+      <div class="choices">
+        <button v-for="k in shortcuts" :key="k" :aria-pressed="metric === k" @click="sort(k)">{{ indicators[k][0] }}</button>
+      </div>
+      <div class="filters">
+        <label>Rank by
+          <select v-model="metric" aria-label="Rank by" @change="ascending = false">
+            <option v-for="key in keys" :key="key" :value="key">{{ indicators[key][0] }}</option>
+          </select>
+        </label>
+        <button :aria-label="ascending ? 'Sort descending' : 'Sort ascending'" @click="ascending = !ascending">{{ ascending ? '↑ Low first' : '↓ High first' }}</button>
+        <label>Country<input v-model="search" aria-label="Find a ranked country" placeholder="Name or code" type="search"></label>
+        <label>Government
+          <select v-model="regime" :disabled="!!replay" aria-label="Filter by government">
+            <option value="">All systems</option><option v-for="item in regimes" :key="item">{{ item }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="row-tools">
+        <select v-model="continent" aria-label="Continent"><option value="">All continents</option><option v-for="(_,k) in continents" :key="k" :value="k">{{ k }}</option></select>
+        <select v-model="org" aria-label="Opening membership"><option value="">Opening membership</option><option v-for="(_,k) in organizations" :key="k">{{ k }}</option></select>
+        <button :disabled="!!replay" @click="emit('map',metric)">Map this indicator</button>
+        <template v-if="historical && dates.length>1">
+          <button @click="play">{{ playing?'Stop replay':'Replay ranks' }}</button>
+          <select :value="replay" aria-label="Ranking date" @change="stop();replay=($event.target as HTMLSelectElement).value">
+            <option value="">Current edition</option><option v-for="d in dates" :key="d">{{ d }}</option>
+          </select>
+        </template>
+      </div>
+      <small v-if="stats.length">World mean · {{ stats[0] }} &nbsp; / &nbsp; Median · {{ stats[1] }}</small>
+      <div class="context" role="status">
+        <span>{{ visible.length }} of {{ countries.length }} countries · {{ rankedCount }} ranked</span>
+        <span v-if="focused?.rank"><b>#{{ focused.rank }}</b> {{ displayCountry(focused.row) }} · {{ formatValue(focused.row, metric) }}</span>
+      </div>
+      <div class="pinned">
+        <button v-for="c in pinned" :key="c.id" :aria-label="'Remove ' + c.name" @click="toggle(c.id)">{{ displayCountry(c) }} ×</button>
+        <span v-if="pinned.length < 2">Select 2–5 countries to compare.</span>
+        <template v-else>
+          <button :disabled="!!replay" :aria-expanded="compareOpen" @click="compareOpen = !compareOpen">{{ compareOpen ? 'Back to list' : 'Compare selected' }}</button>
+          <button v-if="pins.length === 2" :disabled="!!replay" @click="emit('compare', pins[0]!, pins[1]!, metric)">Compare trends</button>
+          <button @click="pins = []; compareOpen = false">Clear</button>
+        </template>
+      </div>
+      <div v-if="compareOpen && !replay" class="grid" tabindex="0">
+        <table class="comparison-table" aria-label="Selected countries">
+          <thead><tr><th>Indicator</th><th v-for="c in pinned" :key="c.id">{{ displayCountry(c) }}</th></tr></thead>
+          <tbody>
+            <tr v-for="key in [metric, ...keys.filter(k => k !== metric)]" :key="key">
+              <th scope="row">{{ indicators[key][0] }}<small>{{ indicators[key][1] }}</small></th>
+              <td v-for="c in pinned" :key="c.id">
+                <div v-if="c[key]!=null" class="track"><i :style="{width:Math.abs(c[key]!)/Math.max(.0001,...pinned.map(p=>Math.abs(p[key] ?? 0)))*100+'%'}" /></div>
+                {{ formatValue(c, key) }}
+                <small v-if="globalRanks.get(key)?.get(c.id)">World #{{ globalRanks.get(key)?.get(c.id) }}</small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else-if="visible.length" ref="table" class="grid" tabindex="0">
+        <table class="ranking-table" aria-label="Country rankings">
+          <thead><tr>
+            <th scope="col">Rank</th><th scope="col">Country</th>
+            <th v-for="key in columns" :key="key" scope="col" :aria-sort="sortState(key)">
+              <button @click="sort(key)">{{ indicators[key][0] }} {{ metric === key ? ascending ? '↑' : '↓' : '' }}</button>
+            </th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="{ row, rank } in visible" :key="row.id" :class="{ pinnedRow: pins.includes(row.id), focusRow: selected === row.id }">
+              <td>{{ rank == null ? '—' : rank }}<small v-if="rank && lastYear.get(row.id)" title="Change in rank over one year">{{ lastYear.get(row.id)! > rank ? '↑' : lastYear.get(row.id)! < rank ? '↓' : '–' }}{{ Math.abs(lastYear.get(row.id)!-rank) || '' }}</small></td>
+              <th scope="row">
+                <div class="country">
+                  <input
+                    type="checkbox" :aria-label="'Compare ' + row.name" :checked="pins.includes(row.id)"
+                    :disabled="pins.length >= 5 && !pins.includes(row.id)" @change="toggle(row.id)"
+                  >
+                  <svg viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(row.flag)" width="100%" height="100%" /></svg>
+                  <button :title="'Show ' + row.name + ' on map'" @click="emit('inspect', row.chair ?? row.id)">{{ displayCountry(row) }}</button>
+                </div>
+              </th>
+              <td v-for="key in columns" :key="key" :class="{ activeMetric: key === metric }">
+                <span>{{ formatValue(row, key) }}</span>
+                <div v-if="key === metric && row[key] != null" class="track">
+                  <i :class="{ negative: row[key]! < 0 }" :style="{ width: Math.abs(row[key]!) / maximum * 100 + '%' }" />
+                </div>
+                <svg
+                  v-if="key === metric && ['gdp','perCapita','realGdp','population'].includes(key) && row.history.length > 1"
+                  class="spark" viewBox="0 0 76 26" role="img" :aria-label="row.name + ' monthly trend'"
+                >
+                  <polyline :points="spark(row)" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-else>No countries match. <button @click="search = ''; regime = ''; org=''; continent=''">Reset filters</button></p>
+      <small>Ranks stay global when filtering and follow the selected sort direction. A dash means no published figure. Bars show magnitude, lines show up to 13 monthly observations per country. GDP is annualized unless marked as a 12-month total.</small>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.ranking { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 0; }
+.topline, .context, .choices, .pinned, .country { display: flex; align-items: center; gap: 7px; }
+.topline, .context, .choices, .pinned { flex-wrap: wrap; margin: 10px 0; }
+.topline, .context { justify-content: space-between; }
+.topline span, .context, small, .pinned span, label { color: #b6c6d0; }
+h3 { font-size: 21px; }
+small { display: block; font-size: 12px; margin-top: 6px; font-weight: 400; }
+.filters { display: grid; grid-template-columns: 1.3fr auto 1fr 1fr; gap: 8px; align-items: end; }
+.filters label { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+.filters select, input[type=search] { width: 100%; min-width: 0; height: 36px; font-size: 14px; }
+input[type=search] { background: #101c25; color: var(--text); border: 1px solid #435767; border-radius: 5px; padding: 6px 9px; }
+button[aria-pressed=true], button[aria-expanded=true] { border-color: #609c8c; color: var(--mint); background: #28443e; }
+.grid { max-height: 48dvh; overflow: auto; border: 1px solid var(--line); border-radius: 7px; scrollbar-color: #48606e #101c25; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+thead th { position: sticky; top: 0; z-index: 1; background: #243543; }
+thead button, .country button { min-height: 30px; border: none; background: transparent; padding: 3px; font-weight: 600; }
+.country button { text-align: left; }
+.country input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--mint); }
+.country svg { width: 23px; flex: none; }
+tbody th, thead th:nth-child(2) { text-align: left; }
+tbody th { min-width: 160px; max-width: 225px; }
+tbody td { white-space: nowrap; }
+tr:nth-child(even) { background: #ffffff04; }
+tbody tr:hover, tr.pinnedRow { background: #274139; }
+.focusRow td:first-child { border-left: 3px solid var(--gold); }
+.activeMetric, b, [aria-sort=ascending] button, [aria-sort=descending] button { color: var(--mint); }
+.track { width: 100%; height: 3px; margin-top: 5px; background: #324451; }
+.track i { display: block; background: #72bcac; height: 100%; }
+.track .negative { background: #e6a786; }
+.spark { width: 70px; height: 22px; display: block; margin: 3px 0 0 auto; }
+@media (max-width: 680px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .country svg { display: none; }
+  th, td { padding: 7px 4px; }
+  tbody th { min-width: 110px; }
+  .grid { max-height: 54dvh; }
+  table.ranking-table :is(td, th):nth-child(n+4) { display: none; }
+  .country button { font-size: 12px; }
+  table.comparison-table th:first-child { position: sticky; left: 0; background: var(--raised); max-width: 125px; }
+}
+</style>

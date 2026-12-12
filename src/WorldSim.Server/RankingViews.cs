@@ -1,0 +1,216 @@
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+internal static class RankingViews
+{
+    // One world revision and a single, bounded read. No historical observations are synthesized.
+    internal static IResult Read(string id, Worlds worlds, DateOnly? date)
+    {
+        if (worlds.Find(id) is not { } runner) return Results.NotFound();
+        var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (run is null) return Results.NotFound();
+        var world = run.World;
+        var scenario = runner.Scenario.At(world);
+        var month = new DateOnly(world.Date.Year, world.Date.Month, 1);
+        var first = month.Year > 1 ? month.AddYears(-1) : DateOnly.MinValue;
+        var history = runner.PublishedBetween(first, month).ToLookup(o => o.CountryId);
+        var currencies = world.Currencies.ToDictionary(c => c.Id);
+        var reference = scenario.Currencies.ToDictionary(c => c.Id);
+        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        long Residents(RegionDefinition r) => Math.Max(0, r.Population + presence.GetValueOrDefault(r.Id));
+        var regions = world.Regions.ToDictionary(r => r.Id);
+        var authority = (world.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
+        var territories = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
+            (Owner: authority.GetValueOrDefault(r.Id, c.Id), Region: r, c.CurrencyId))).ToLookup(t => t.Owner);
+        var unions = world.Constitution?.Federations ?? [];
+        var membership = unions.SelectMany(f => f.Members.Select(m => (m, f))).ToDictionary(t => t.m, t => t.f);
+        var changes = world.Constitution?.States ?? [];
+        var byId = world.Countries.ToDictionary(c => c.Id);
+        var rows = new List<object>(world.Countries.Length);
+        for (var index = 0; index < world.Countries.Length; index++)
+        {
+            var c = world.Countries[index];
+            var def = scenario.Countries[index];
+            var federation = membership.GetValueOrDefault(c.Id);
+            if (federation != null && federation.Chair != c.Id) continue;
+            var members = federation?.Members ?? [c.Id];
+            var split = changes.Where(s => members.Contains(s.Parent) || members.Contains(s.Id))
+                .Select(s => s.Since).DefaultIfEmpty().Max();
+            var border = (world.Security?.Administration ?? []).Where(a => a.AccountingAuthority != a.RecognizedTerritory &&
+                (members.Contains(a.RecognizedTerritory) || members.Contains(a.AccountingAuthority)))
+                .Select(a => a.EffectiveOn).DefaultIfEmpty().Max();
+            var since = new[] { split, border, federation?.Since ?? default }.Max();
+            var d = c.Development;
+            var observed = d?.Observation;
+            var economy = c.EconomyReport;
+            var rate = currencies[def.CurrencyId].UnitsPerDollar;
+            var territory = members.SelectMany(m => territories[m]).ToArray();
+            var area = territory.Sum(t => t.Region.AreaKm2);
+            var people = territory.Sum(t => Residents(t.Region));
+            var monetary = c.Institutions?.UsesMoney != false;
+            var state = c.Institutions?.HasState != false;
+            var series = members.SelectMany(m => history[m]).Where(o => o.Published > since)
+                .GroupBy(o => o.Published).Where(g => g.Count() == members.Length).OrderBy(g => g.Key)
+                .Select(g => new
+                {
+                    Published = g.Key,
+                    Population = g.Sum(o => o.Population),
+                    RealOutputUsd = g.Sum(o => o.RealOutputUsd),
+                    NominalOutputUsd = g.Sum(o => o.NominalOutputUsd),
+                    Employment = g.Count() == 1 ? (double?)g.First().Employment : null,
+                    Support = g.Count() == 1 ? (double?)g.First().Support : null,
+                    DebtUsd = g.Sum(o => o.DebtUsd)
+                }).ToArray();
+            var prior = series.FirstOrDefault(row => row.Published == first);
+            var lastYear = series.Where(row => row.Published > first).ToArray();
+            var current = federation == null && border < month && observed != null ? observed.NominalOutputUsd : territory.Sum(t => regions[t.Region.Id].NominalOutput / currencies[t.CurrencyId].UnitsPerDollar);
+            var volume = federation == null && border < month && observed != null ? observed.RealOutputUsd : territory.Sum(t => regions[t.Region.Id].RealOutput / reference[t.CurrencyId].UnitsPerDollar);
+            var annualized = current * 12;
+            // Group public services and distribution with other services. Product taxes
+            // are excluded from the composition of gross value added.
+            var accounts = territory.Select(t => (Production: regions[t.Region.Id].Accounts?.Production,
+                Rate: currencies[t.CurrencyId].UnitsPerDollar)).ToArray();
+            double Sector(Func<ProductionAccounts, double> sector) =>
+                accounts.Sum(a => sector(a.Production!) / a.Rate);
+            var sectors = accounts.Any(a => a.Production == null) ? null : new
+            {
+                Industry = Sector(p => p.Industry.ValueAdded),
+                Services = Sector(p => p.Services.ValueAdded + p.PublicServices + p.FoodDistribution),
+                Agriculture = Sector(p => p.Agriculture),
+                Energy = Sector(p => p.Energy),
+                Defense = Sector(p => p.Defense)
+            };
+            double? annual = lastYear.Length == 12 ? lastYear.Sum(o => o.NominalOutputUsd) : null;
+            var support = c.Politics?.Power;
+            var social = c.Society;
+            var debt = observed?.DebtUsd ?? c.Debt / rate;
+            if (federation != null)
+            {
+                var joint = members.Select(m => byId[m]).ToArray();
+                double? Average(Func<CountryState, double?> selector) => joint.Any(m => selector(m) == null)
+                    ? null : Ratio(joint.Sum(m => selector(m)!.Value * (m.Development?.Observation.Population ?? 0)), people);
+                debt = joint.Sum(m => m.Development?.Observation.DebtUsd ?? 0);
+                rows.Add(new
+                {
+                    federation.Id,
+                    federation.Name,
+                    federation.Flag,
+                    federation.Chair,
+                    federation.Members,
+                    Regime = "Federation",
+                    Population = people,
+                    PopulationGrowth = Change(people, prior?.Population),
+                    Density = Ratio(people, area),
+                    Area = area,
+                    Gdp = annualized,
+                    AnnualGdp = annual,
+                    PerCapita = Ratio(annualized * 1e6, people),
+                    RealGdp = volume * 12,
+                    Growth = Change(volume, prior?.RealOutputUsd),
+                    Inflation = Average(m => m.EconomyReport?.Inflation),
+                    Debt = debt,
+                    DebtRatio = Ratio(debt, annual ?? annualized),
+                    // Member exports include internal transactions. A consolidated series is unavailable.
+                    Exports = (double?)null,
+                    Inequality = (double?)null,
+                    Investment = Average(m => m.Development?.InvestmentShare),
+                    Employment = Mean(r => r.Employment),
+                    Health = Mean(r => r.HealthCoverage),
+                    Education = Mean(r => r.EducationCoverage),
+                    Satisfaction = Mean(r => r.Satisfaction),
+                    Support = Average(m => m.GovernmentSupport),
+                    Stability = Average(m => m.Politics?.Power.Stability),
+                    Corruption = Average(m => m.Politics?.Power.Corruption),
+                    Administration = Average(m => m.Society?.Administration),
+                    LivingStandard = Average(m => m.Society?.LivingStandard),
+                    Urban = Average(m => m.Society?.Urban),
+                    BusinessConfidence = Average(m => m.Society?.BusinessConfidence),
+                    WaterStress = Average(m => m.Society?.WaterStress),
+                    Pollution = Average(m => m.Society?.Pollution),
+                    Energy = Mean(r => r.EnergyCoverage),
+                    FoodShortfall = Average(m => m.Development?.Observation.Shortfall),
+                    Births = joint.Sum(m => m.Development?.Observation.Births),
+                    Deaths = joint.Sum(m => m.Development?.Observation.Deaths),
+                    Migration = joint.Sum(m => m.Development?.Observation.NetMigration),
+                    Sectors = sectors,
+                    History = series
+                });
+                continue;
+            }
+            double? Mean(Func<RegionState, double> metric) => Ratio(territory.Sum(t =>
+                metric(regions[t.Region.Id]) * Residents(t.Region)), people);
+            rows.Add(new
+            {
+                c.Id,
+                def.Name,
+                def.Flag,
+                Regime = support?.Regime ?? InstitutionViews.Regime(def, c.Institutions),
+                Population = people,
+                PopulationGrowth = Change(people, prior?.Population),
+                Density = Ratio(people, area),
+                Area = area,
+                Gdp = monetary ? (double?)annualized : null,
+                AnnualGdp = monetary ? annual : null,
+                PerCapita = monetary ? Ratio(annualized * 1e6, people) : null,
+                RealGdp = monetary ? (double?)volume * 12 : null,
+                Growth = monetary ? Change(volume, prior?.RealOutputUsd) : null,
+                Inflation = economy?.Inflation,
+                Debt = monetary && state ? (double?)debt : null,
+                DebtRatio = monetary && state ? Ratio(debt, annual ?? annualized) : null,
+                Exports = economy?.External.ExportsUsd,
+                Investment = d?.InvestmentShare,
+                Inequality = economy?.Households.Gini,
+                Employment = observed?.Employment ?? Mean(r => r.Employment),
+                Health = d?.Health ?? Mean(r => r.HealthCoverage),
+                Education = d?.Education ?? Mean(r => r.EducationCoverage),
+                Satisfaction = Mean(r => r.Satisfaction),
+                Support = state ? (double?)c.GovernmentSupport : null,
+                Stability = support?.Stability,
+                Corruption = support?.Corruption,
+                Administration = social?.Administration,
+                LivingStandard = social?.LivingStandard,
+                Urban = social?.Urban ?? (world.Date == scenario.Start ? Ratio(territory.Sum(t =>
+                    (t.Region.OpeningUrban ?? 0) * Residents(t.Region)), people) : null),
+                BusinessConfidence = social?.BusinessConfidence,
+                WaterStress = social?.WaterStress,
+                Pollution = social?.Pollution,
+                Energy = observed?.EnergyCoverage ?? Mean(r => r.EnergyCoverage),
+                FoodShortfall = observed?.Shortfall,
+                Births = observed?.Births,
+                Deaths = observed?.Deaths,
+                Migration = observed?.NetMigration,
+                Sectors = sectors,
+                History = series
+            });
+        }
+        // Count each regional labour force once, even when the tax authority changes.
+        double workers = 0, employed = 0;
+        foreach (var c in scenario.Countries)
+            foreach (var r in c.Regions)
+            {
+                var value = regions[r.Id];
+                var workforce = value.Accounts?.LaborForce ??
+                    Residents(r) * (r.Opening ?? c.Opening ?? OpeningStatistics.Default).LaborForceShare;
+                workers += workforce;
+                employed += workforce * value.Employment;
+            }
+        var summary = new
+        {
+            Unemployment = Ratio(workers - employed, workers),
+            Recessions = world.Countries.Any(c => c.EconomyReport != null)
+                ? (int?)world.Countries.Count(c => c.EconomyReport?.Cycle is "Recession" or "Depression") : null,
+            Wars = world.Security?.Disputes.Count(d => d.WarSince != null && d.PeaceOn == null),
+            Directory = world.Countries.Where(c => c.Institutions?.HasState == true && c.Politics != null).Select(c => new
+            {
+                c.Id,
+                Names = c.Politics!.Parties.SelectMany(p => new[] { PoliticalViews.PartyLabel(p.Name), p.Leader.Name })
+                    .Concat(c.Politics.Ministers.Select(m => m.Name)).Append(c.Politics.Power.Leader.Name).Distinct()
+            })
+        };
+        return Results.Ok(new { world.Date, Month = month, Rows = rows, Summary = summary });
+    }
+
+    private static double? Ratio(double numerator, double denominator) => denominator > 0 ? numerator / denominator : null;
+    private static double? Change(double current, double? previous) => previous > 0 ? current / previous - 1 : null;
+}

@@ -47,6 +47,24 @@ internal static class EnterpriseEconomy
                 12 => .02 * country.Development.Milestones.Length,
                 _ => 0
             };
+            // Domestic substitutes gain demand where foreign competitors face a duty.
+            if (previous?.Customs != null && i is 3 or 5 or 6 or 7)
+            {
+                double imports = 0, burden = 0;
+                foreach (var contract in previous.Suppliers)
+                {
+                    if (contract.Duties is not { } rates) continue;
+                    imports += contract.DeliveredUsd;
+                    burden += contract.DeliveredUsd * (i switch
+                    {
+                        3 => rates.Metals,
+                        5 => rates.Machinery,
+                        6 => rates.Vehicles,
+                        _ => rates.Electronics
+                    });
+                }
+                signal += Math.Min(.18, .45 * burden / Math.Max(.001, imports));
+            }
             demand[i] = Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
             if (previous is not null)
             {

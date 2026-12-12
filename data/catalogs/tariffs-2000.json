@@ -1,0 +1,1338 @@
+{
+  "ALB": {
+    "manufactures": {
+      "rate": 0.1205,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1083,
+      "year": 2000
+    }
+  },
+  "ARG": {
+    "manufactures": {
+      "rate": 0.1531,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0896,
+      "year": 2000
+    }
+  },
+  "ATG": {
+    "manufactures": {
+      "rate": 0.1539,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1537,
+      "year": 2000
+    }
+  },
+  "AUS": {
+    "manufactures": {
+      "rate": 0.0593,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0666,
+      "year": 2000
+    }
+  },
+  "AUT": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "BEL": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "BGD": {
+    "manufactures": {
+      "rate": 0.1909,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1633,
+      "year": 2000
+    }
+  },
+  "BGR": {
+    "manufactures": {
+      "rate": 0.1097,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0943,
+      "year": 2000
+    }
+  },
+  "BHR": {
+    "manufactures": {
+      "rate": 0.096,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1187,
+      "year": 2000
+    }
+  },
+  "BHS": {
+    "manufactures": {
+      "rate": 0.321,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.209,
+      "year": 1999
+    }
+  },
+  "BLR": {
+    "manufactures": {
+      "rate": 0.0934,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0583,
+      "year": 2000
+    }
+  },
+  "BLZ": {
+    "manufactures": {
+      "rate": 0.1657,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.0983,
+      "year": 1999
+    }
+  },
+  "BOL": {
+    "manufactures": {
+      "rate": 0.0815,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0958,
+      "year": 2000
+    }
+  },
+  "BRA": {
+    "manufactures": {
+      "rate": 0.1494,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0641,
+      "year": 2000
+    }
+  },
+  "BRB": {
+    "manufactures": {
+      "rate": 0.2164,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1998,
+      "year": 2000
+    }
+  },
+  "BRN": {
+    "manufactures": {
+      "rate": 0.0712,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1102,
+      "year": 2000
+    }
+  },
+  "BTN": {
+    "manufactures": {
+      "rate": 0.1675,
+      "year": 1996
+    },
+    "primary": {
+      "rate": 0.0966,
+      "year": 1996
+    }
+  },
+  "CAF": {
+    "manufactures": {
+      "rate": 0.1452,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.2088,
+      "year": 1997
+    }
+  },
+  "CAN": {
+    "manufactures": {
+      "rate": 0.0317,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0506,
+      "year": 2000
+    }
+  },
+  "CHE": {
+    "manufactures": {
+      "rate": 0.026,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1335,
+      "year": 2000
+    }
+  },
+  "CHL": {
+    "manufactures": {
+      "rate": 0.09,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.09,
+      "year": 2000
+    }
+  },
+  "CHN": {
+    "manufactures": {
+      "rate": 0.1374,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1882,
+      "year": 2000
+    }
+  },
+  "CIV": {
+    "manufactures": {
+      "rate": 0.0411,
+      "year": 1996
+    },
+    "primary": {
+      "rate": 0.0409,
+      "year": 1996
+    }
+  },
+  "CMR": {
+    "manufactures": {
+      "rate": 0.1353,
+      "year": 1995
+    },
+    "primary": {
+      "rate": 0.1711,
+      "year": 1995
+    }
+  },
+  "COG": {
+    "manufactures": {
+      "rate": 0.1521,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.1507,
+      "year": 1997
+    }
+  },
+  "COL": {
+    "manufactures": {
+      "rate": 0.1056,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.127,
+      "year": 2000
+    }
+  },
+  "CRI": {
+    "manufactures": {
+      "rate": 0.0387,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0782,
+      "year": 2000
+    }
+  },
+  "CUB": {
+    "manufactures": {
+      "rate": 0.1063,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0548,
+      "year": 2000
+    }
+  },
+  "CYP": {
+    "manufactures": {
+      "rate": 0.0511,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1707,
+      "year": 2000
+    }
+  },
+  "CZE": {
+    "manufactures": {
+      "rate": 0.0452,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0353,
+      "year": 2000
+    }
+  },
+  "DEU": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "DJI": {
+    "manufactures": {
+      "rate": 0.3117,
+      "year": 1999
+    }
+  },
+  "DMA": {
+    "manufactures": {
+      "rate": 0.15,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1238,
+      "year": 2000
+    }
+  },
+  "DNK": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "DOM": {
+    "manufactures": {
+      "rate": 0.1756,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1301,
+      "year": 2000
+    }
+  },
+  "DZA": {
+    "manufactures": {
+      "rate": 0.1868,
+      "year": 1998
+    },
+    "primary": {
+      "rate": 0.1464,
+      "year": 1998
+    }
+  },
+  "ECU": {
+    "manufactures": {
+      "rate": 0.1007,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0787,
+      "year": 2000
+    }
+  },
+  "EGY": {
+    "manufactures": {
+      "rate": 0.1998,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1288,
+      "year": 2000
+    }
+  },
+  "ESP": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "EST": {
+    "manufactures": {
+      "rate": 0.0001,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0406,
+      "year": 2000
+    }
+  },
+  "ETH": {
+    "manufactures": {
+      "rate": 0.1806,
+      "year": 1995
+    },
+    "primary": {
+      "rate": 0.1838,
+      "year": 1995
+    }
+  },
+  "EUU": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "FIN": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "FRA": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "GAB": {
+    "manufactures": {
+      "rate": 0.1318,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1879,
+      "year": 2000
+    }
+  },
+  "GBR": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "GEO": {
+    "manufactures": {
+      "rate": 0.0826,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.1198,
+      "year": 1999
+    }
+  },
+  "GHA": {
+    "manufactures": {
+      "rate": 0.0885,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.2724,
+      "year": 2000
+    }
+  },
+  "GIN": {
+    "manufactures": {
+      "rate": 0.0593,
+      "year": 1998
+    },
+    "primary": {
+      "rate": 0.0602,
+      "year": 1998
+    }
+  },
+  "GNQ": {
+    "manufactures": {
+      "rate": 0.1359,
+      "year": 1998
+    },
+    "primary": {
+      "rate": 0.2361,
+      "year": 1998
+    }
+  },
+  "GRC": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "GRD": {
+    "manufactures": {
+      "rate": 0.1029,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1368,
+      "year": 2000
+    }
+  },
+  "GTM": {
+    "manufactures": {
+      "rate": 0.0514,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.075,
+      "year": 2000
+    }
+  },
+  "GUY": {
+    "manufactures": {
+      "rate": 0.1608,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1499,
+      "year": 2000
+    }
+  },
+  "HND": {
+    "manufactures": {
+      "rate": 0.0602,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1102,
+      "year": 2000
+    }
+  },
+  "HUN": {
+    "manufactures": {
+      "rate": 0.0894,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.0843,
+      "year": 1997
+    }
+  },
+  "IDN": {
+    "manufactures": {
+      "rate": 0.0671,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0276,
+      "year": 2000
+    }
+  },
+  "IND": {
+    "manufactures": {
+      "rate": 0.2924,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1589,
+      "year": 2000
+    }
+  },
+  "IRL": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "IRN": {
+    "manufactures": {
+      "rate": 0.2864,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0656,
+      "year": 2000
+    }
+  },
+  "ISL": {
+    "manufactures": {
+      "rate": 0.0287,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1062,
+      "year": 2000
+    }
+  },
+  "ISR": {
+    "manufactures": {
+      "rate": 0.0349,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0538,
+      "year": 2000
+    }
+  },
+  "ITA": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "JAM": {
+    "manufactures": {
+      "rate": 0.1,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0954,
+      "year": 2000
+    }
+  },
+  "JOR": {
+    "manufactures": {
+      "rate": 0.1991,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1697,
+      "year": 2000
+    }
+  },
+  "JPN": {
+    "manufactures": {
+      "rate": 0.0218,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1023,
+      "year": 2000
+    }
+  },
+  "KEN": {
+    "manufactures": {
+      "rate": 0.1409,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.217,
+      "year": 2000
+    }
+  },
+  "KGZ": {
+    "manufactures": {
+      "rate": 0.0294,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0254,
+      "year": 2000
+    }
+  },
+  "KNA": {
+    "manufactures": {
+      "rate": 0.1341,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.124,
+      "year": 2000
+    }
+  },
+  "KOR": {
+    "manufactures": {
+      "rate": 0.0498,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1734,
+      "year": 2000
+    }
+  },
+  "LAO": {
+    "manufactures": {
+      "rate": 0.1233,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1807,
+      "year": 2000
+    }
+  },
+  "LBN": {
+    "manufactures": {
+      "rate": 0.165,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1969,
+      "year": 2000
+    }
+  },
+  "LBY": {
+    "manufactures": {
+      "rate": 0.4089,
+      "year": 1996
+    },
+    "primary": {
+      "rate": 0.1413,
+      "year": 1996
+    }
+  },
+  "LCA": {
+    "manufactures": {
+      "rate": 0.1771,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1456,
+      "year": 2000
+    }
+  },
+  "LKA": {
+    "manufactures": {
+      "rate": 0.0565,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1123,
+      "year": 2000
+    }
+  },
+  "LTU": {
+    "manufactures": {
+      "rate": 0.0203,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.0397,
+      "year": 1997
+    }
+  },
+  "LVA": {
+    "manufactures": {
+      "rate": 0.0285,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.0396,
+      "year": 1997
+    }
+  },
+  "MAR": {
+    "manufactures": {
+      "rate": 0.2641,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.2365,
+      "year": 2000
+    }
+  },
+  "MDA": {
+    "manufactures": {
+      "rate": 0.0286,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0173,
+      "year": 2000
+    }
+  },
+  "MDG": {
+    "manufactures": {
+      "rate": 0.0634,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0133,
+      "year": 2000
+    }
+  },
+  "MDV": {
+    "manufactures": {
+      "rate": 0.215,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1879,
+      "year": 2000
+    }
+  },
+  "MEX": {
+    "manufactures": {
+      "rate": 0.1464,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1945,
+      "year": 2000
+    }
+  },
+  "MLI": {
+    "manufactures": {
+      "rate": 0.0564,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.0849,
+      "year": 1999
+    }
+  },
+  "MLT": {
+    "manufactures": {
+      "rate": 0.1031,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.068,
+      "year": 2000
+    }
+  },
+  "MMR": {
+    "manufactures": {
+      "rate": 0.0436,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0355,
+      "year": 2000
+    }
+  },
+  "MNG": {
+    "manufactures": {
+      "rate": 0.0481,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0542,
+      "year": 2000
+    }
+  },
+  "MUS": {
+    "manufactures": {
+      "rate": 0.127,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.108,
+      "year": 2000
+    }
+  },
+  "MWI": {
+    "manufactures": {
+      "rate": 0.1307,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1064,
+      "year": 2000
+    }
+  },
+  "MYS": {
+    "manufactures": {
+      "rate": 0.0464,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0628,
+      "year": 2000
+    }
+  },
+  "NGA": {
+    "manufactures": {
+      "rate": 0.1824,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.2522,
+      "year": 2000
+    }
+  },
+  "NIC": {
+    "manufactures": {
+      "rate": 0.0393,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0608,
+      "year": 2000
+    }
+  },
+  "NLD": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "NOR": {
+    "manufactures": {
+      "rate": 0.0179,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1478,
+      "year": 2000
+    }
+  },
+  "NPL": {
+    "manufactures": {
+      "rate": 0.2087,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1383,
+      "year": 2000
+    }
+  },
+  "NZL": {
+    "manufactures": {
+      "rate": 0.0356,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0143,
+      "year": 2000
+    }
+  },
+  "OMN": {
+    "manufactures": {
+      "rate": 0.0492,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.036,
+      "year": 1997
+    }
+  },
+  "PAK": {
+    "manufactures": {
+      "rate": 0.2606,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1969,
+      "year": 2000
+    }
+  },
+  "PAN": {
+    "manufactures": {
+      "rate": 0.0767,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0614,
+      "year": 2000
+    }
+  },
+  "PER": {
+    "manufactures": {
+      "rate": 0.1235,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1393,
+      "year": 2000
+    }
+  },
+  "PHL": {
+    "manufactures": {
+      "rate": 0.0314,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0603,
+      "year": 2000
+    }
+  },
+  "PNG": {
+    "manufactures": {
+      "rate": 0.0243,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0472,
+      "year": 2000
+    }
+  },
+  "POL": {
+    "manufactures": {
+      "rate": 0.1012,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1023,
+      "year": 2000
+    }
+  },
+  "PRT": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "PRY": {
+    "manufactures": {
+      "rate": 0.1173,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0935,
+      "year": 2000
+    }
+  },
+  "ROU": {
+    "manufactures": {
+      "rate": 0.1439,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.1353,
+      "year": 1999
+    }
+  },
+  "RUS": {
+    "manufactures": {
+      "rate": 0.1185,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.1029,
+      "year": 1997
+    }
+  },
+  "RWA": {
+    "manufactures": {
+      "rate": 0.0737,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1154,
+      "year": 2000
+    }
+  },
+  "SAU": {
+    "manufactures": {
+      "rate": 0.1161,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1707,
+      "year": 2000
+    }
+  },
+  "SDN": {
+    "manufactures": {
+      "rate": 0.0402,
+      "year": 1996
+    },
+    "primary": {
+      "rate": 0.0434,
+      "year": 1996
+    }
+  },
+  "SGP": {
+    "manufactures": {
+      "rate": 0.0,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0022,
+      "year": 2000
+    }
+  },
+  "SLV": {
+    "manufactures": {
+      "rate": 0.0595,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0823,
+      "year": 2000
+    }
+  },
+  "SUR": {
+    "manufactures": {
+      "rate": 0.1113,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1297,
+      "year": 2000
+    }
+  },
+  "SVN": {
+    "manufactures": {
+      "rate": 0.1236,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.0749,
+      "year": 1999
+    }
+  },
+  "SWE": {
+    "manufactures": {
+      "rate": 0.0342,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0474,
+      "year": 2000
+    }
+  },
+  "SYC": {
+    "manufactures": {
+      "rate": 0.2516,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.3376,
+      "year": 2000
+    }
+  },
+  "TCD": {
+    "manufactures": {
+      "rate": 0.1514,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.1999,
+      "year": 1997
+    }
+  },
+  "TGO": {
+    "manufactures": {
+      "rate": 0.1185,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1064,
+      "year": 2000
+    }
+  },
+  "THA": {
+    "manufactures": {
+      "rate": 0.1013,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0796,
+      "year": 2000
+    }
+  },
+  "TKM": {
+    "manufactures": {
+      "rate": 0.0,
+      "year": 1998
+    },
+    "primary": {
+      "rate": 0.0,
+      "year": 1998
+    }
+  },
+  "TTO": {
+    "manufactures": {
+      "rate": 0.1668,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.2003,
+      "year": 1999
+    }
+  },
+  "TUN": {
+    "manufactures": {
+      "rate": 0.2361,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.2255,
+      "year": 2000
+    }
+  },
+  "TUR": {
+    "manufactures": {
+      "rate": 0.0517,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0447,
+      "year": 2000
+    }
+  },
+  "TZA": {
+    "manufactures": {
+      "rate": 0.1302,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1314,
+      "year": 2000
+    }
+  },
+  "UGA": {
+    "manufactures": {
+      "rate": 0.0702,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0781,
+      "year": 2000
+    }
+  },
+  "UKR": {
+    "manufactures": {
+      "rate": 0.0539,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.0267,
+      "year": 1997
+    }
+  },
+  "URY": {
+    "manufactures": {
+      "rate": 0.1444,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0703,
+      "year": 2000
+    }
+  },
+  "USA": {
+    "manufactures": {
+      "rate": 0.0315,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0513,
+      "year": 2000
+    }
+  },
+  "VCT": {
+    "manufactures": {
+      "rate": 0.1655,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1329,
+      "year": 2000
+    }
+  },
+  "VEN": {
+    "manufactures": {
+      "rate": 0.1335,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.135,
+      "year": 2000
+    }
+  },
+  "VNM": {
+    "manufactures": {
+      "rate": 0.1629,
+      "year": 1999
+    },
+    "primary": {
+      "rate": 0.2801,
+      "year": 1999
+    }
+  },
+  "YEM": {
+    "manufactures": {
+      "rate": 0.1236,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.1071,
+      "year": 2000
+    }
+  },
+  "ZAF": {
+    "manufactures": {
+      "rate": 0.0623,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0278,
+      "year": 2000
+    }
+  },
+  "ZMB": {
+    "manufactures": {
+      "rate": 0.1186,
+      "year": 1997
+    },
+    "primary": {
+      "rate": 0.0993,
+      "year": 1997
+    }
+  },
+  "ZWE": {
+    "manufactures": {
+      "rate": 0.1599,
+      "year": 2000
+    },
+    "primary": {
+      "rate": 0.0732,
+      "year": 2000
+    }
+  }
+}

@@ -22,6 +22,7 @@ public sealed partial class WorldEngine
     private readonly HashSet<int> _importersExposedToShock;
     private readonly FoodMarket? _foodMarket;
     private readonly IndustrialTradeMarket? _industrialTrade;
+    private readonly CustomsUnion? _customs;
     private readonly ILookup<DateOnly, SeasonalHarvestShortfall> _seasonalHarvestShortfalls;
     private readonly HarvestWeather? _harvestWeather;
     private readonly (double MonthlyPerResident, double BeneficiariesPerResident)[] _pensions;
@@ -94,9 +95,10 @@ public sealed partial class WorldEngine
             .Select(group => group.ToArray())];
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex, scenario.Start, scenario.GlobalCalibration
             ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null) : null;
+        if (scenario.GlobalCalibration && scenario.Id == "world-2000") _customs = new CustomsUnion(scenario);
         if (scenario.GlobalCalibration || scenario.IndustrialTrade.Count > 0)
             _industrialTrade = new(scenario.IndustrialTrade, regionIndex, _regions, _regionCurrencies, _regionCountries,
-                scenario.GlobalCalibration ? new CommercialNetwork(scenario, _regions, _regionCountries, _regionCurrencies, regionIndex) : null);
+                scenario.GlobalCalibration ? new CommercialNetwork(scenario, _regions, _regionCountries, _regionCurrencies, regionIndex, _customs) : null);
         _seasonalHarvestShortfalls = (scenario.SeasonalHarvestShortfalls ?? [])
             .Where(item => _countryIndex.ContainsKey(item.CountryId)).ToLookup(item => item.Month);
         _harvestWeather = scenario.HarvestWeather is { } weather ? new(scenario, weather, regionIndex) : null;
@@ -153,7 +155,22 @@ public sealed partial class WorldEngine
             ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
 
-    public bool CanRestore(WorldState state) =>
+    // A snapshot can belong to a different constitutional map than the last one advanced.
+    // Rebuild region-indexed services once per change, including after a branch restore.
+    private WorldEngine? _successor;
+    private WorldEngine For(WorldState state)
+    {
+        if (state.Constitution is not { States.Length: > 0 } changes ||
+            _scenario.Countries.Any(c => c.Id == changes.States[^1].Id)) return this;
+        var cached = _successor;
+        if (cached != null && cached._scenario.Countries.Length == state.Countries.Length &&
+            cached._scenario.Countries.TakeLast(changes.States.Length).Select(c => c.Id)
+                .SequenceEqual(changes.States.Select(s => s.Id))) return cached;
+        return _successor = new WorldEngine(_scenario.At(state));
+    }
+
+    public bool CanRestore(WorldState state) => For(state).Matches(state);
+    private bool Matches(WorldState state) =>
         state.Date >= _scenario.Start &&
         !state.Regions.IsDefault && !state.Countries.IsDefault &&
         !state.Currencies.IsDefault && !state.EnergyFlows.IsDefault &&
@@ -168,6 +185,7 @@ public sealed partial class WorldEngine
 
     public WorldState RestoreElections(WorldState state, Func<string, WorldEvent?>? readEvent = null)
     {
+        if (For(state) is { } current && current != this) return current.RestoreElections(state, readEvent);
         ImmutableArray<CountryState>.Builder? countries = null;
         for (var index = 0; index < _scenario.Countries.Length; index++)
         {
@@ -228,6 +246,7 @@ public sealed partial class WorldEngine
 
     public WorldState RestoreSecurity(WorldState state, bool openingDisputes = false)
     {
+        if (For(state) is { } current && current != this) return current.RestoreSecurity(state, openingDisputes);
         if (_security is null) return state;
         var restored = openingDisputes && state.Date == _scenario.Start ? _security.RestoreOpening(state.Security, state.Countries)
             : state.Security is { } security ? _security.RestoreDefense(security, state.Countries, state.Date) : null;
@@ -254,6 +273,9 @@ public sealed partial class WorldEngine
         bool transportRestrictionEnabled = true, bool schoolStaffShortageEnabled = true, bool healthcareRestrictionEnabled = true,
         bool terminalDisruptionEnabled = true)
     {
+        var effective = For(state);
+        if (effective != this) return effective.Advance(state, shockEnabled, harvestShortfallEnabled,
+            transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var date = state.Date.AddDays(1);
         if (date.Day != 1)
         {
@@ -284,7 +306,7 @@ public sealed partial class WorldEngine
             if (_security is not null && security is not null)
                 security = _security.Advance(security, dayCountries, date,
                     electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration, civil: state.CivilTransport);
-            return state with
+            var daily = state with
             {
                 Date = date,
                 Revision = state.Revision + 1,
@@ -292,6 +314,8 @@ public sealed partial class WorldEngine
                 Events = electionEvents?.ToImmutable() ?? [],
                 Security = security,
             };
+            return date is { Day: 2, Month: 2 } && _scenario is { Id: "world-2000", GlobalCalibration: true }
+                ? ReviewConstitution(daily) : daily;
         }
 
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
@@ -458,7 +482,10 @@ public sealed partial class WorldEngine
         }
         var tradeContacts = new HashSet<TradeContact>(state.Technology?.TradeContacts ?? []);
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
-        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts);
+        var customs = _customs?.Review(state, date, events);
+        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs);
+        if (customs != null && industrialTrade != null)
+            SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market);
         var bankClosures = new List<(int Country, int[] Regions, BankingModel.BankingMonth Month)>();
         for (var index = 0; index < _countryRegions.Length; index++)
         {
@@ -522,7 +549,7 @@ public sealed partial class WorldEngine
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    Productivity(previous.Development) * (previous.EconomyReport?.CapacityFactor ?? 1), energyPriceFactor,
+                    Productivity(previous.Development) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
@@ -649,6 +676,14 @@ public sealed partial class WorldEngine
                 approvalTarget = Math.Max(0, approvalTarget - service.Weariness * 0.22 - service.RecoveryBurden * 0.08);
             if (previous.EconomyReport is { } social)
                 approvalTarget -= 4 * social.Households.ConsumptionPressure + 2 * social.Households.Poverty;
+            // Voters adapt to prosperity. Beyond the opening mandate, satisfaction gains
+            // have diminishing returns and performance is judged against recent incomes.
+            if (previous.Society is { } publicMood && definition.Opening is { } mandate)
+            {
+                var gain = Math.Max(0, approvalTarget - mandate.GovernmentSupport);
+                approvalTarget -= .52 * gain;
+                approvalTarget += .12 * (publicMood.HouseholdConfidence - 50);
+            }
             var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
             var existingRate = policy.Credit?.OutstandingCoupon ?? currency.PolicyRate;
             var interest = previous.Debt * (Math.Pow(1 + existingRate, 1.0 / 12) - 1);
@@ -750,10 +785,11 @@ public sealed partial class WorldEngine
         var publicProjects = investment?.Close(state, regions, date, events);
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
-            technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences);
+            technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution);
         if (!_scenario.GlobalCalibration) return result;
         var developed = CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade);
-        return ClosePolitics(CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor), movedRegions);
+        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs);
+        return FederalPolicy(ClosePolitics(CloseSociety(state, markets, movedRegions), movedRegions));
 
         double ProductionLoss(double existing, int index) =>
             randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - existing) * effect.Factor : existing;

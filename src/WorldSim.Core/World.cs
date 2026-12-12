@@ -8,7 +8,7 @@ public sealed record RegionDefinition(
     double MonthlyOutputMillions, double EnergyProduction, double EssentialEnergy,
     double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude, OpeningStatistics? Opening = null,
     PoliticalPreferences? Preferences = null, RegionalLaborBaseline? Labor = null,
-    double OpeningTechnology = 1, double? OpeningInflation = null, IReadOnlyList<double>? HouseholdEnergySeason = null);
+    double OpeningTechnology = 1, double? OpeningInflation = null, IReadOnlyList<double>? HouseholdEnergySeason = null, double? OpeningUrban = null);
 
 public sealed record RegionalLaborBaseline(double IndustrialJobShare, double MonthlyHoursPerJob, double WageMultiplier,
     double? ReferenceMonthlyHoursPerJob = null);
@@ -66,6 +66,9 @@ public sealed record Scenario(
     public int? OriginalEnergyRouteCount { get; init; }
 
     [JsonIgnore]
+    public IReadOnlyDictionary<string, OpeningTariffs> Tariffs { get; init; } = new Dictionary<string, OpeningTariffs>();
+
+    [JsonIgnore]
     public IReadOnlyList<IndustrialTradeLink> IndustrialTrade { get; init; } = [];
 
     [JsonIgnore]
@@ -80,7 +83,8 @@ public sealed record RegionState(
     string? CauseId, MonthlyAccounts? Accounts = null, RegionalPublicServices? PublicServices = null,
     TechnologyAdoption? TechnologyAdoption = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? TechnologyReference = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Community? Community = null);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,
@@ -92,7 +96,9 @@ public sealed record CountryState(
     double CrisisInvestmentRisk = 0, BankingState? Banking = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Development? Development = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomicReport? EconomyReport = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PoliticalLife? Politics = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PoliticalLife? Politics = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Society? Society = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? InheritedReservesUsd = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null);
@@ -110,7 +116,9 @@ public sealed record WorldState(
     TechnologyState? Technology = null, MigrationState? Migration = null, ImmutableArray<PublicProjectAccount>? PublicProjects = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<PublicMaintenanceAccount>? PublicMaintenance = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RandomEventOccurrence>? RandomEvents = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CooperationForum>? Forums = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConstitutionalState? Constitution = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

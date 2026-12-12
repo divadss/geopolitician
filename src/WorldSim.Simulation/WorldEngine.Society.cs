@@ -1,0 +1,201 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    // One close after market settlement. All physical and financial effects use last month's stock.
+    private WorldState CloseSociety(WorldState opening, WorldState world, int[][]? moved)
+    {
+        if (_scenario.Id != "world-2000") return world;
+        var date = world.Date;
+        var countries = world.Countries.ToBuilder();
+        var regions = world.Regions.ToBuilder();
+        var events = world.Events.ToBuilder();
+        var causes = world.Events.ToLookup(e => e.CountryId);
+        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        var forums = ReviewForums(world with { Forums = opening.Forums }, events);
+        var security = world.Security;
+        var relations = security?.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
+        var disputes = (security?.Disputes ?? []).Select(x => BilateralDiplomacy.Key(x.SideA, x.SideB)).ToHashSet();
+        for (int i = 0; i < countries.Count; i++)
+        {
+            var c = countries[i];
+            if (c is not { Development: { } d, EconomyReport: { } e, Institutions.HasState: true })
+            {
+                countries[i] = c with { Society = null };
+                continue;
+            }
+            var prior = c.Society;
+            var axes = c.Institutions.Practice.Axes;
+            var previous = c.Politics?.Power;
+            var baseline = InstitutionProfiles.Opening(_scenario.Countries[i]);
+            var capacity = Score(.4 * baseline.Capacity * 100 + .28 * axes.ExecutiveChecks + 22 * d.Education
+                + 10 * d.Health - .18 * (previous?.Corruption ?? 30) - 14 * (e.Funding?.Stress ?? 0));
+            var administration = Ease(prior?.Administration, capacity, .035);
+            var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
+            double urban = 0, stress = 0, pollution = 0, stock = 0, local = 0, access = 0;
+            var basis = Math.Max(1, d.Observation.Population);
+            var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
+            foreach (var j in ids)
+            {
+                var region = world.Regions[j];
+                var people = Math.Max(0, _regions[j].Population + presence.GetValueOrDefault(region.Id));
+                var weight = people / (double)basis;
+                var council = councils?.GetValueOrDefault(region.Id);
+                var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
+                    administration, axes.Decentralization, council, e);
+                regions[j] = region with { Community = community };
+                urban += community.Urban * weight;
+                stress += community.Stress * weight;
+                pollution += community.Pollution * weight;
+                stock += community.Resources * weight;
+                access += community.Delivery * weight;
+                local += community.LocalBudget * opening.Currencies[_countryCurrencies[i]].UnitsPerDollar /
+                    opening.Currencies[_regionCurrencies[j]].UnitsPerDollar;
+            }
+            var living = e.Households;
+            var mobility = Ease(prior?.Mobility, Unit(.42 * d.Education + .23 * administration / 100 +
+                .15 * d.Health + .2 * access - .3 * living.Gini - .16 * e.Labour.YouthRate), .012);
+            var standard = Score(22 * d.Health + 18 * d.Education + 20 * d.Observation.Employment + 12 * access +
+                14 * (1 - living.ConsumptionPressure) + 14 * (1 - Unit(e.Housing.RentBurden)) -
+                16 * pollution - 8 * stress - 20 * d.Observation.Shortfall);
+            var strata = Strata(c, e, standard, mobility);
+            var consumer = Ease(prior?.HouseholdConfidence, Score(50 + 85 * (e.AnnualWageGrowth ?? 0)
+                - 65 * Math.Max(0, (e.Inflation ?? 0) - .03) - 20 * (living.ConsumptionPressure - .2)
+                + .24 * (strata.Sum(g => g.Share * g.Approval) - 55)), .18);
+            var firms = e.Industries.Sum(b => b.Small + b.Medium + b.Large);
+            var entries = e.Industries.Sum(b => b.Opened - b.Closed) / Math.Max(1d, firms);
+            var enterprise = Ease(prior?.BusinessConfidence, Score(50 + 85 * ((e.AnnualGrowth ?? .025) - .025)
+                + 140 * entries + .17 * (consumer - 50) - 22 * (e.Funding?.Stress ?? 0) + .1 * (administration - 55)), .14);
+            var shift = prior?.GenerationShift ?? 0;
+            var replacement = d.Ages.Children / (double)basis / 180;
+            shift += replacement * ((d.Education - .55) * 28 + (urban - .5) * 8 - shift);
+
+            var priority = stress > .48 ? "Water conservation" : living.Vulnerable > .4 ? "Household resilience" :
+                enterprise < 43 ? "Business recovery" : administration < 48 ? "Service delivery" : d.Policy.Priority;
+            var reason = priority switch
+            {
+                "Water conservation" => FormattableString.Invariant($"Water pressure reached {stress:P1}. Regional budgets prioritize water supply."),
+                "Household resilience" => FormattableString.Invariant($"{living.Vulnerable:P0} of households have less than one month of expenses in reserve."),
+                "Business recovery" => FormattableString.Invariant($"Business confidence is {enterprise:F1}/100. Firms are revising investment plans."),
+                "Service delivery" => FormattableString.Invariant($"Administrative capacity is {administration:F1}/100. Implementation is constrained."),
+                _ => d.Policy.Reason
+            };
+            var decision = prior?.DecisionId;
+            if (prior?.Priority != priority)
+            {
+                var source = causes[c.Id].FirstOrDefault(x => x.Type is "cabinet_review" or "business_cycle" or "funding_squeeze");
+                decision = FormattableString.Invariant($"{date:yyyyMMdd}/priority/{c.Id}");
+                events.Add(new(decision, "national_priority", date, c.Id, null, priority, reason, source?.Id ?? d.Pressure?.CauseId));
+            }
+            var (talks, memory) = Negotiate(world, i, forums, disputes, ref relations, events);
+            var federation = world.Constitution?.Federations.FirstOrDefault(f => f.Members.Contains(c.Id));
+            var agreement = federation != null && federation.Chair != c.Id
+                ? world.Countries[_countryIndex[federation.Chair]].Society?.Talks : talks;
+            var cooperation = agreement?.Stage == "In force" ? .004 : 0;
+            var society = new Society(date, standard, administration, consumer, enterprise, Unit(urban), Unit(stress),
+                Unit(stock), Unit(pollution), shift, mobility, local, strata, memory, talks, priority, reason,
+                decision, 1 + (enterprise - 50) * .0014 + cooperation, 1 + (consumer - 50) * .00055);
+            countries[i] = c with { Society = society };
+        }
+        if (security != null) security = security with { DiplomaticRelations = relations };
+        return world with
+        {
+            Countries = countries.MoveToImmutable(),
+            Regions = regions.MoveToImmutable(),
+            Events = events.ToImmutable(),
+            Forums = forums,
+            Security = security
+        };
+    }
+
+    private static ImmutableArray<SocialStratum> Strata(CountryState country, EconomicReport economy, double standard, double mobility)
+    {
+        var groups = economy.Households.Groups;
+        var result = ImmutableArray.CreateBuilder<SocialStratum>(3);
+        string[] names = ["Lower income", "Middle income", "Higher income"];
+        for (var k = 0; k < names.Length; k++)
+        {
+            var start = k == 0 ? 0 : k == 1 ? 1 : 4;
+            var count = k == 1 ? 3 : 1;
+            double essentials = 0, buffer = 0;
+            for (var j = start; j < start + count; j++)
+            {
+                essentials += groups[j].EssentialShare / count;
+                buffer += groups[j].ReserveMonths / count;
+            }
+            var opportunity = Unit(mobility + (k - 1) * (1 - mobility) * .36);
+            var target = Score(.56 * country.GovernmentSupport + .44 * standard + (opportunity - .5) * 10
+                - 24 * Math.Max(0, essentials - .48) - 11 * Math.Max(0, 1 - buffer));
+            var approval = Ease(country.Society?.Strata[k].Approval, target, .12);
+            result.Add(new(names[k], count / 5d, essentials, buffer, approval, opportunity));
+        }
+        return result.MoveToImmutable();
+    }
+
+    private Community CloseCommunity(RegionDefinition def, RegionState r, Community? old, DateOnly date, long residents,
+        double administration, double delegation, Constituency? council, EconomicReport report)
+    {
+        var a = r.Accounts!;
+        var surface = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id)?.LandCover?.Shares;
+        var waterArea = (surface?.GetValueOrDefault("Water") ?? 0) + (surface?.GetValueOrDefault("Wetland vegetation") ?? 0);
+        var density = Math.Log10(1 + residents / Math.Max(1, def.AreaKm2));
+        var attractionRate = Math.Clamp(.96 + .8 * (r.Employment - .86) + .4 * (r.EducationCoverage - .6)
+            - .6 * Math.Max(0, report.Housing.RentBurden - .28), .2, 1.45);
+        var urban = old is null ? def.OpeningUrban ?? Unit(.07 + .22 * density)
+            : Unit(old.Urban + .00089 * (1 - old.Urban) * attractionRate);
+        var industry = Unit(a.Production.Industry.ValueAdded / Math.Max(.001, a.Production.Gdp));
+        var extraction = Unit(a.Production.Energy / Math.Max(.001, a.Production.Gdp));
+        var focus = extraction > .2 ? "Energy" : industry > .32 ? "Manufacturing" :
+            r.TourismOutput > .11 * r.NominalOutput ? "Tourism" : urban > .64 && r.EducationCoverage > .7 ?
+                "Knowledge services" : density < 1.15 ? "Agriculture" : "Services";
+        var strength = focus switch
+        {
+            "Energy" => extraction,
+            "Manufacturing" => industry,
+            "Knowledge services" => urban * r.EducationCoverage,
+            "Agriculture" => 1 - urban,
+            _ => 1 - industry
+        };
+        var cluster = Ease(old?.Cluster, Unit(.68 * strength + .32 * r.Employment), .025);
+        var warming = (date.Year - _scenario.Start.Year) * .019 * (1 + Math.Abs(def.Latitude) / 160);
+        var seasonal = Math.Cos((date.Month - (def.Latitude >= 0 ? 7 : 1)) * Math.PI / 6);
+        var rainfall = Math.Clamp(1 + (RandomEventCalendar.Sample(_scenario.EventSeed, date, "rain", def.Id) - .5) * .85
+            - .09 * seasonal - .045 * warming, .22, 1.65);
+        var aridity = Math.Max(0, 1 - Math.Abs(Math.Abs(def.Latitude) - 26) / 15);
+        var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
+        var use = .32 + .15 * industry + .12 * urban + .07 * seasonal + .04 * warming;
+        var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
+            .2 * (r.HealthCoverage + r.EducationCoverage) / 2), .09);
+        var delegated = Unit(delegation / 100) * .48;
+        var operating = old == null ? 0 : delivery * Unit(old.LocalBudget / Math.Max(.001, a.Production.PublicServices));
+        var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) +
+            (old?.Priority == "Water" ? .055 * operating : 0));
+        var stress = Unit((.58 - water) * 1.8);
+        var resources = Math.Max(0, (old?.Resources ?? 1) - (.00065 * extraction + .00008 * industry));
+        var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + .22 * urban - .17 * delivery), .03);
+        var priority = stress > .32 ? "Water" : r.HealthCoverage < .75 ? "Health" :
+            r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
+        // Delegated part of already settled public services, in local currency millions.
+        var budget = Math.Max(0, a.Production.PublicServices) * delegated;
+        var attraction = Unit(.34 * urban + .35 * r.Employment + .18 * cluster + .13 * delivery - .12 * pollution -
+            .13 * stress + (old?.Priority == "Housing" ? operating * .13 : 0));
+        var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming, .82, 1.03);
+        var productivity = Math.Clamp(1 + (old?.Priority switch
+        {
+            "Local economy" => .007 * operating,
+            "Education" => .006 * operating * (1 - r.EducationCoverage),
+            "Health" => .006 * operating * (1 - r.HealthCoverage),
+            _ => 0
+        }) + .009 * (cluster - .5) + .008 * (delivery - .58) - .005 * pollution -
+            .013 * stress - .08 * (1 - resources) * extraction, .94, 1.02);
+        return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
+            delivery, attraction, harvestFactor, productivity);
+    }
+
+    private static double Unit(double value) => Math.Clamp(value, 0, 1);
+    private static double Score(double value) => Math.Clamp(value, 0, 100);
+    private static double Ease(double? prior, double target, double speed) => prior is { } p ? p + (target - p) * speed : target;
+}

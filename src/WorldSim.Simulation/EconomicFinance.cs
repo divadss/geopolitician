@@ -140,7 +140,7 @@ internal static class EconomicFinance
             (country.Banking?.CapitalConstrained == true ? .012 : 0) + Math.Max(0, .65 - credibility) * .1);
         var balance = exports - imports + income + transfers + inward - outward;
         var desired = -.78 * balance * openness - output * risk * openness;
-        var stock = previous?.ReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
+        var stock = previous?.ReservesUsd ?? country.InheritedReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
         var flow = balance + desired;
         var intervention = Math.Clamp(-flow * (peg ? .95 : .35), -Math.Max(0, 2 * output - stock), stock);
         var reserves = stock - intervention;

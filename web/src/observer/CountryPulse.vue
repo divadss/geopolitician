@@ -1,0 +1,112 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { type Country, type World, type WorldEvent } from '../api'
+import { indicators, rankCountries, formatValue, type Indicator, type RankedCountry } from '../rankings'
+import Spark from './AtlasSpark.vue'
+import { currency, priority, concerns } from './preferences'
+import { t } from './locale'
+const props = defineProps<{ country:Country; rows:RankedCountry[]; world:World }>()
+defineEmits<{ trend:[key:Indicator]; story:[item:WorldEvent] }>()
+const row = computed(()=>props.rows.find(r=>r.id===props.country.id))
+const cards = computed(()=>{
+  const r=row.value
+  if (!r) return []
+  const keys:Indicator[]=['gdp','population','perCapita','employment','debt','support']
+  return keys.flatMap(k=>{
+    if(r[k]==null) return []
+    const line = r.history.map(h=>{
+      switch(k) {
+        case 'gdp': return h.nominalOutputUsd*12
+        case 'perCapita': return h.nominalOutputUsd*12e6/Math.max(1,h.population)
+        case 'debt': return h.debtUsd
+        case 'employment': return h.employment
+        case 'support': return h.support
+        default:return h.population
+      }
+    }).filter((v):v is number=>v!=null)
+    const rank = rankCountries(props.rows,k,false).find(a=>a.row===r)?.rank
+    const base=line.at(-13)
+    const change = base && line.length===13 ? (line.at(-1)!/base-1)*100 : null
+    return [{ k,line,rank,change,label:indicators[k][0],value: k==='gdp'||k==='debt'||k==='perCapita'
+      ?currency(r[k]!*(k==='perCapita'?1:1e6),props.world.countries):formatValue(r,k) }]
+  })
+})
+const strengths = computed(()=>{
+  const r=row.value
+  if(!r) return []
+  const keys:Indicator[]=['growth','employment','education','health','stability','energy','satisfaction','foodShortfall','waterStress','livingStandard','corruption']
+  const scores=keys.flatMap(k=>{
+    const available=props.rows.filter(row=>row[k]!=null)
+    if(r[k]==null || available.length<4) return []
+    const lower=['foodShortfall','waterStress','corruption'].includes(k)
+    const better=available.filter(c=>lower?c[k]!<r[k]!:c[k]!>r[k]!).length
+    const worse=available.filter(c=>lower?c[k]!>r[k]!:c[k]!<r[k]!).length
+    return [{k,score:(worse-better)/available.length}]
+  }).sort((a,b)=>a.score-b.score)
+  return [scores.filter(s=>s.score<-.2).slice(0,3),scores.filter(s=>s.score>.2).reverse().slice(0,3)]
+})
+const recent = computed(()=>props.world.events.filter(e=>concerns(e,[props.country.id])).sort((a,b)=>priority(b)-priority(a)).slice(0,3))
+const spending = computed(()=>{
+  const b=props.country.budget
+  if(!b) return []
+  const expense=b.publicConsumption+b.publicInvestment+b.transfers+b.interest
+  return [{label:'Revenue',v:b.revenue},{label:'Spending',v:expense}].map(s=>({...s,width:100*s.v/Math.max(.001,expense,b.revenue)}))
+})
+const sectors = computed(()=>{
+  const p = row.value?.sectors
+  if(!p) return []
+  const v = [
+    { label:'Industry', color:'#64b5ad', value:p.industry },
+    { label:'Services', color:'#779cda', value:p.services },
+    { label:'Agriculture', color:'#ebb66e', value:p.agriculture },
+    { label:'Energy', color:'#ce8ce2', value:p.energy },
+    { label:'Defense', color:'#bc828b', value:p.defense },
+  ]
+  if (v.some(s=>s.value<0)) return []
+  const total=v.reduce((n,k)=>n+k.value,0)
+  let pos=0
+  return total>0 ? v.map(s=>{
+    const start=pos
+    pos+=100*s.value/total
+    return {...s,share:(pos-start).toFixed(1),fill:s.color+' '+start+'% '+pos+'%'}
+  }) : []
+})
+const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []].filter(s=>s.deliveredUsd>0).sort((a,b)=>b.deliveredUsd-a.deliveredUsd).slice(0,5))
+</script>
+<template>
+  <section v-if="row" class="pulse">
+    <details class="overview-disclosure">
+      <summary>Trends and global ranks</summary>
+      <p class="note">Select a chart for its full history. Changes compare the same month a year ago.</p>
+      <div class="tile-grid">
+        <button v-for="c in cards" :key="c.k" class="data-tile" @click="$emit('trend',c.k)">
+          <small>{{ t(c.label) }} · #{{ c.rank }}</small>
+          <strong>{{ c.value }}</strong>
+          <span v-if="c.change!=null">{{ c.change>0?'↗':c.change<0?'↘':'→' }} {{ c.change.toFixed(2) }}%</span>
+          <Spark :values="c.line" :label="t(c.label)" />
+        </button>
+      </div>
+      <div class="duo">
+        <div v-for="(group,i) of strengths" :key="i">
+          <h4 :class="i?'positive':'negative'">{{ t(i?'Relative strengths':'Relative pressures') }}</h4>
+          <p v-for="s of group" :key="s.k">{{ t(indicators[s.k][0]) }} · {{ formatValue(row,s.k) }}</p>
+          <span v-if="!group.length">—</span>
+        </div>
+      </div>
+    </details>
+    <details v-if="spending.length || suppliers.length || sectors.length" class="overview-disclosure">
+      <summary>Budget, sectors and suppliers</summary>
+      <div v-for="s of spending" :key="s.label" class="flow">{{ t(s.label) }} · {{ currency(s.v*1e6/country.unitsPerDollar,world.countries) }}<i :style="{width:s.width+'%'}" /></div>
+      <h4 v-if="sectors.length">Gross value added by sector</h4>
+      <div v-if="sectors.length" class="duo composition">
+        <div class="donut" :style="{background:'conic-gradient('+sectors.map(s=>s.fill).join(',')+')'}" />
+        <div><p v-for="s in sectors" :key="s.label"><b :style="{color:s.color}">●</b> {{ t(s.label) }} · {{ s.share }}%</p></div>
+      </div>
+      <div v-for="s of suppliers" :key="s.supplier" class="flow">{{ s.supplier }} → {{ country.id }} · {{ currency(s.deliveredUsd*1e6,world.countries) }}<i :style="{width:s.deliveredUsd/suppliers[0]!.deliveredUsd*100+'%'}" /></div>
+    </details>
+    <details v-if="recent.length" class="overview-disclosure">
+      <summary>Recent reports</summary>
+      <button v-for="e of recent" :key="e.id" class="desk-row" @click="$emit('story',e)">{{ e.title }}<small>{{ e.date }}</small></button>
+    </details>
+  </section>
+</template>

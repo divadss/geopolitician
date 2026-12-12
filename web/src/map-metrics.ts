@@ -2,7 +2,7 @@ import type { Territory } from './api'
 import { politicalAxes } from './political-axes'
 import type { PoliticalAxis } from './political-axes'
 
-export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime' | 'migration'
+export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'regime' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
   | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
@@ -25,6 +25,7 @@ function perResident(item: Territory, total: number) {
 }
 
 export const metrics: Record<Metric, AxisMetric> = {
+  thematic: { label: 'Selected indicator', legend: [], bounds: [], value: () => null },
   none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
   density: {
     label: 'Population density', legend: ['< 50', '50–99', '100–199', '200–999', '1,000+'],
@@ -98,6 +99,7 @@ export const metrics: Record<Metric, AxisMetric> = {
   ...axisMetrics,
 }
 
-export const nationalMetric = (metric: Metric) => metric === 'regime' || metric === 'crimeRate' || metric.startsWith('politics-')
+export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'crimeRate' || metric.startsWith('politics-')
 
+export const accessible = ['#342678','#3960a2','#208789','#50b87e','#d6db55','#fff5a2']
 export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674']

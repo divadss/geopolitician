@@ -340,6 +340,23 @@ export interface EconomicReport {
   finance: FinancialSystem
   external: ExternalAccounts
   suppliers: SupplyContract[]
+  customs?: {
+    authority: string
+    manufactures: number
+    primary: number
+    manufacturesYear: number | null
+    primaryYear: number | null
+    policyAdjustment: number
+    industrialDutyUsd: number
+    foodDutyUsd: number
+    energyDutyUsd: number
+    redirectedUsd: number
+    disputes: {
+      initiator: string; respondent: string; sector: string; counterSector: string; stage: string
+      round: number; surcharge: number; counterDuty: number; started: string; updated: string
+      eventId: string; reason: string
+    }[]
+  }
   demandFactor: number
   capacityFactor: number
   funding?: {
@@ -514,6 +531,10 @@ export interface SupplyContract {
   deliveredUsd: number
   freight: number
   tariff: number
+  duties?: { machinery: number; electronics: number; metals: number; vehicles: number }
+  agreement?: string
+  redirectedUsd?: number
+  exportDiscountUsd?: number
   quota: number
   historical: boolean
   reviewOn: string
@@ -534,6 +555,10 @@ export interface CommodityExchange {
 }
 
 export interface Region extends Territory {
+  community?: {
+    urban: number; specialization: string; cluster: number; warming: number; rainfall: number; water: number
+    stress: number; resources: number; pollution: number; localBudget: number; priority: string; delivery: number
+  }
   housing?: HousingMarket
   presentPopulation: number
   longitude: number
@@ -655,7 +680,8 @@ export interface Country extends Territory {
   politics?: PoliticalReport
   commodities?: CommodityExchange
   presentPopulation: number
-  accounting: { population: number; nominalOutput: number; foodStock: number } | null
+  accounting: { population: number; nominalOutput: number; foodStock: number
+    realOutputUsd: number; employed: number; workforce: number; satisfactionTotal: number } | null
   flag: string
   currency: string
   unitsPerDollar: number
@@ -940,7 +966,18 @@ export interface PopulationBalance {
     birthsPerThousand: number; deathsPerThousand: number }[]
 }
 
+export interface Constitution {
+  states: { id: string; name: string; parent: string; flag: string; regions: string[]; since: string }[]
+  federations: { id: string; name: string; flag: string; chair: string; members: string[]; since: string; cohesion: number; incomeTaxTarget: number }[]
+  processes: {
+    id: string; name: string; kind: string; stage: string; updated: string; members: string[]
+    regions: string[]; reason: string; eventId: string
+    mandates: { member: string; support: number; turnout: number; consent: boolean }[]
+  }[]
+}
+
 export interface World {
+  constitution?: Constitution | null
   populationBalance?: PopulationBalance | null
   displacementRoutes?: { id: string; from: string; to: string; away: number; displaced: number; returned: number }[]
   civicMarkers: CivicMarker[]

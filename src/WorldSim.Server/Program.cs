@@ -112,12 +112,11 @@ world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMe
         return Results.NotFound();
     }
 
-    if (territory is not null && runner.Scenario.History?.Territories.ContainsKey(territory) != true &&
-        !runner.Scenario.Countries.Any(country => country.Id == territory || country.Regions.Any(region => region.Id == territory)))
-        return Results.NotFound();
-
     var (live, achieved) = runner.Observe();
     var run = date.HasValue ? runner.Checkpoint(date.Value) : live;
+    if (territory is not null && runner.Scenario.History?.Territories.ContainsKey(territory) != true &&
+        run?.World.Countries.Any(c => c.Id == territory) != true && run?.World.Regions.Any(r => r.Id == territory) != true)
+        return Results.NotFound();
     return run is null ? Results.NotFound() : Results.Ok(WorldViews.Create(runner, run, date.HasValue, achieved, territory, regionalMetrics ?? false));
 });
 world.MapGet("/infrastructure", (string id) =>
@@ -147,6 +146,9 @@ world.MapGet("/infrastructure", (string id) =>
         })
     }) : Results.NotFound());
 world.MapGet("/journal", JournalViews.Read);
+world.MapGet("/rankings", RankingViews.Read);
+world.MapGet("/chronicle", JournalViews.Chronicle);
+world.MapGet("/causes", JournalViews.Causes);
 world.MapGet("/history", (string id, Worlds worlds) =>
     worlds.Find(id) is { } runner ? Results.Ok(runner.Checkpoints()) : Results.NotFound());
 world.MapGet("/security", SecurityViews.Profile);
@@ -159,7 +161,7 @@ world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds wo
 {
     if (worlds.Find(id) is not { } runner) return Results.NotFound();
     var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Observe().State;
-    return run is not null && HistoricalViews.Find(runner.Scenario, run.World, territory) is { } profile
+    return run is not null && HistoricalViews.Find(runner.Scenario.At(run.World), run.World, territory) is { } profile
         ? Results.Ok(profile) : Results.NotFound();
 });
 world.MapGet("/event", (string id, string eventId, DateOnly? date, Worlds worlds) =>

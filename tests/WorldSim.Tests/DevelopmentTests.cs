@@ -103,6 +103,24 @@ public sealed class DevelopmentTests
     }
 
     [Fact]
+    public void FullJournalHistoryExtendsBeyondFiftyYearsAndStopsAtSelectedDate()
+    {
+        var directory = Directory.CreateTempSubdirectory("journal-");
+        try
+        {
+            var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
+            using var store = new SqliteRunStore(Path.Combine(directory.FullName, "test.db"));
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            var observations = Enumerable.Range(0, 602).Select(i => Data with { Published = Date.AddMonths(i) }).ToArray();
+            store.Commit(runner.Current, [], [], observations: observations);
+            var through = observations[^2].Published;
+            Assert.Equal(600, runner.Observations("A", through).Count);
+            Assert.Equal(observations[..^1], runner.Observations("A", through, fullHistory: true));
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
     public void PublishedSeriesSurvivesRestartAndRespectsObservationDate()
     {
         var directory = Directory.CreateTempSubdirectory("journal-");

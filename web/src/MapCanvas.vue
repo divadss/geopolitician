@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { prefs, currency, compact, displayCountry } from './observer/preferences'
+import type { Theme } from './observer/atlas'
+import { t } from './observer/locale'
+import { formatValue, type RankedCountry } from './rankings'
+import { accessible } from './map-metrics'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, LngLatBounds, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Region, RegionalAdministration, RegionalOccupation, RouteEndpoint, Scenario } from './api'
+import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Region, Constitution, RegionalOccupation, RouteEndpoint, Scenario } from './api'
 import { metrics, nationalMetric, palette } from './map-metrics'
 import { flagAsset, mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
@@ -15,6 +20,8 @@ import type { NuclearReserveMarker } from './api'
 import { request } from './api'
 
 const props = defineProps<{
+  theme?: Theme
+  rows: RankedCountry[]
   scenario: Scenario
   countries: Country[]
   atlasCountries: AtlasCountry[]
@@ -51,7 +58,8 @@ const props = defineProps<{
   administrationRegions: string[]
   occupations: RegionalOccupation[]
   contestedRegions: string[]
-  cessions: RegionalAdministration[]
+  cessions: { regionId: string; sovereign: string }[]
+  constitution?: Constitution | null
   nuclearReserves: NuclearReserveMarker[]
   infrastructureSites: HistoricalTransportSite[]
   focusedInfrastructure: HistoricalTransportSite | undefined
@@ -72,6 +80,18 @@ const emit = defineEmits<{
 const container = ref<HTMLDivElement>()
 const error = ref('')
 const zoom = ref(2)
+const hover = ref<{ id:string; x:number; y:number }>()
+const owners = computed(()=>new Map(props.atlasCountries.flatMap(c=>[c,...c.regions].map(r=>[r.id,c.id] as const))))
+const profile = computed(()=>{
+  if(!hover.value) return
+  const id = owners.value.get(hover.value.id) ?? hover.value.id
+  const c = props.countries.find(n=>n.id===id)
+  if(!c) return
+  const r = props.rows.find(n=>n.id===id)
+  const value = metrics[props.metric].value(c)
+  return { c, r, value:props.theme?.display.get(id) ?? (value==null?'—':Number(value.toFixed(3))),
+    label:props.theme?.label ?? metrics[props.metric].label }
+})
 let map: MapLibreMap | undefined
 let fictionalBounds: LngLatBounds | undefined
 let ready = false
@@ -93,7 +113,7 @@ let tradeFrame = 0
 // Use the same subdued palette for the base fill, transfers and occupation stripes.
 const atlasColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
 const tint = '#92abb5'
-const colorWeight = 0.57
+const colorWeight = 0.52
 const politicalColor: ExpressionSpecification = props.scenario.map === 'earth'
   ? ['interpolate', ['linear'], colorWeight, 0, tint, 1, atlasColor] : atlasColor
 
@@ -112,7 +132,7 @@ let seaRegionsApplied = false
 let seaRegionGeometry: FeatureCollection | undefined
 const missingColor = '#39434b'
 const geographicLandColor = '#887d69'
-const labelLayers = ['region-labels', 'country-labels', 'territory-labels']
+const labelLayers = ['sovereign-labels', 'region-labels', 'country-labels', 'territory-labels']
 const landLayers = ['occupation-fill', 'cession-fill', 'administration-fill', 'regions-fill', 'countries-fill', 'neutral-land']
 const hitLayers = ['passenger-links', 'places', ...labelLayers, ...landLayers]
 const hitLayersWithoutLabels = ['passenger-links', ...landLayers]
@@ -171,7 +191,9 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
 
 function colors(items: (Country | Region)[], national: boolean): ExpressionSpecification {
   const selectedMetric = metrics[props.metric]
-  const values = new Map(items.map(item => [item.id, selectedMetric.value(item)]))
+  const values = new Map(items.map(item => [item.id, props.theme
+    ? props.theme.values.get(national ? item.id : owners.value.get(item.id) ?? item.id) ?? null
+    : selectedMetric.value(item)]))
   if (national) {
     for (const country of props.atlasCountries) {
       if (values.has(country.id)) continue
@@ -187,20 +209,29 @@ function colors(items: (Country | Region)[], national: boolean): ExpressionSpeci
       choices.push(id, missingColor)
       continue
     }
-    const bin = selectedMetric.bounds.filter(bound => value >= bound - 1e-10).length
-    choices.push(id, palette[bin]!)
+    const bin = (props.theme?.bounds ?? selectedMetric.bounds).filter(bound => value >= bound - 1e-10).length
+    choices.push(id, (prefs.contrast ? accessible : palette)[bin]!)
   }
   const fallback = national ? missingColor : 'rgba(0,0,0,0)'
   const [firstId, firstColor, ...rest] = choices
   return firstId && firstColor ? ['match', ['get', 'id'], firstId, firstColor, ...rest, fallback] : ['literal', fallback]
 }
 
-const countryPalette = new Map<string, string>()
+const countryPalette = new Map<string, string>([
+  ['CAT', '#bf8747'], ['TIB', '#ce9874'], ['QUE', '#6791ba'], ['BAS', '#3e926d'],
+  ['COR', '#95739e'], ['FLA', '#c4aa43'], ['ACE', '#b86d67'], ['KRD', '#75a582'],
+  ['USE', '#426fa4'], ['CSK', '#9d78a3'],
+])
 const mapPath = (name: string) => mapAsset((props.scenario.map === 'fiction' ? 'fiction/' : '') + name)
 
 function styleTerritorialControl() {
   if (!map || !ready) return
   const active = map
+  for (const entity of [...props.constitution?.states ?? [], ...props.constitution?.federations ?? []]) {
+    if (countryPalette.has(entity.id)) continue
+    const hue = [...entity.id].reduce((value, ch) => (value * 37 + ch.charCodeAt(0)) % 360, 0)
+    countryPalette.set(entity.id, 'hsl(' + hue + ', 39%, 56%)')
+  }
   const occupationIds: string[] = []
   for (const item of props.occupations) {
     const pattern = 'occupation-' + item.sovereign + '-' + item.controller
@@ -229,13 +260,29 @@ function styleTerritorialControl() {
     active.setPaintProperty('occupation-fill', 'fill-pattern', ['image', ['match', ['get', 'id'], first, pattern, ...patterns, pattern]])
 
   const cessions = props.cessions.filter(item => item.sovereign && countryPalette.has(item.sovereign))
-  const [region, color, ...colors] = cessions.flatMap(item => [item.regionId, countryPalette.get(item.sovereign!)!])
+  const [region, color, ...shades] = cessions.flatMap(item => [item.regionId, countryPalette.get(item.sovereign)!])
   active.setFilter('cession-fill', ['in', ['get', 'id'], ['literal', cessions.map(item => item.regionId)]])
-  if (region && color) active.setPaintProperty('cession-fill', 'fill-color', ['match', ['get', 'id'], region, color, ...colors, color])
+  if (region && color) {
+    const current = props.atlasCountries.flatMap(c => c.regions.map(r => [r.id, c.id] as const))
+    const owners = new Map(current)
+    const nations = new Map(props.countries.map(c => [c.id, c]))
+    const affected = cessions.flatMap(t => {
+      const c = nations.get(owners.get(t.regionId) ?? t.sovereign)
+      return c ? [{ ...c, id: t.regionId }] : []
+    })
+    active.setPaintProperty('cession-fill', 'fill-color', props.metric === 'none'
+      ? ['match', ['get', 'id'], region, color, ...shades, color] : colors(affected, false))
+    active.setPaintProperty('cession-fill', 'fill-opacity', props.metric === 'none'
+      ? props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0
+      : nationalMetric(props.metric) ? 1 : 0)
+  }
 }
 
+let sovereignKey = ''
 function styleMap() {
   if (!map || !ready) return
+  map.setPaintProperty('ocean', 'background-color', prefs.theme==='light' ? '#adcdd9' : '#15232e')
+  map.setPaintProperty('countries-fill', 'fill-color-transition', { duration:prefs.reduced || motionPreference?.matches ? 0 : 450 })
   const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
   if ((regionVisible || props.administrationRegions.length || props.occupations.length || props.cessions.length || props.contestedRegions.length) && !regionsRequested) {
     regionsRequested = true
@@ -284,6 +331,9 @@ function styleMap() {
   map.setFilter('administration-outline', administrationFilter)
   map.setFilter('contested-outline', ['in', ['get', 'id'], ['literal', props.contestedRegions]])
   styleTerritorialControl()
+  const owner=owners.value.get(props.selected)
+  map.setFilter('selection-shade',['!=',['get','id'],owner ?? ''])
+  map.setPaintProperty('selection-shade','fill-opacity',owner && props.metric==='none' ? .18 : 0)
   for (const level of ['countries', 'regions', 'neutral']) {
     map.setFilter(level + '-selected', ['==', ['get', 'id'], props.selected])
   }
@@ -305,7 +355,25 @@ function styleMap() {
   map.setFilter('places', ['<=', ['get', 'zoom'], zoom.value])
   paintLabelOpacity()
   const pixelsPerWorldPixel = 2 ** zoom.value
-  map.setFilter('country-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
+  const members = props.constitution?.federations.flatMap(f => f.members) ?? []
+  map.setFilter('country-labels', ['all', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel],
+    ['!', ['in', ['get', 'id'], ['literal', members]]]])
+  map.setLayoutProperty('sovereign-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
+  map.setFilter('sovereign-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
+  const labels = [
+    ...(props.constitution?.states ?? []).map(s => ({ id: s.id, name: s.name, size: 0.95 })),
+    ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15 })),
+  ]
+  const source = map.getSource<GeoJSONSource>('sovereign-labels')
+  const key = JSON.stringify(labels)
+  if (source && key !== sovereignKey) {
+    sovereignKey = key
+    source.setData({ type: 'FeatureCollection', features: labels.flatMap(l => {
+      const seat = props.atlasCountries.find(c => c.id === l.id)
+      return seat ? [{ type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [seat.longitude, seat.latitude] },
+        properties: { ...l, text: l.name } }] : []
+    }) })
+  }
   map.setFilter('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
   map.setFilter('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
 }
@@ -953,7 +1021,7 @@ function animateTrade(time: number) {
 function focus(id: string, panelWidth = 0) {
   if (!map) return
   const offset: [number, number] = [-panelWidth / 2, 0]
-  const duration = motionPreference?.matches ? 0 : 450
+  const duration = motionPreference?.matches || prefs.reduced ? 0 : 450
   for (const country of props.atlasCountries) {
     if (country.id === id) {
       const area = country.areaKm2 ?? 100_000
@@ -971,6 +1039,7 @@ function focus(id: string, panelWidth = 0) {
 
 function home(duration = 400) {
   if (!map) return
+  if(prefs.reduced) duration=0
   const bounds = fictionalBounds
     ? map.cameraForBounds(fictionalBounds, { padding: { top: 135, bottom: 95, left: 48, right: 48 } })
     : map.cameraForBounds([[-179.999, -77], [179.999, 83.7]], { padding: 18 })
@@ -980,7 +1049,7 @@ function home(duration = 400) {
 function focusInfrastructure() {
   const site = props.focusedInfrastructure
   if (!map || !ready || !site) return
-  map.easeTo({ center: [site.longitude, site.latitude], zoom: Math.max(map.getZoom(), 8), duration: 450 })
+  map.easeTo({ center: [site.longitude, site.latitude], zoom: Math.max(map.getZoom(), 8), duration: prefs.reduced ? 0 : 450 })
 }
 
 function focusArmyMarker(regionId: string) {
@@ -998,7 +1067,8 @@ function focusJourney(item: Journey, width: number) {
     duration: motionPreference?.matches ? 0 : 350 })
 }
 
-defineExpose({ focus, home, focusArmyMarker, focusJourney })
+function place(x:number,y:number) { map?.easeTo({ center:[x,y],zoom:8,duration:prefs.reduced?0:450 }) }
+defineExpose({ place, focus, home, focusArmyMarker, focusJourney })
 
 let motionPreference: MediaQueryList | undefined
 
@@ -1026,6 +1096,7 @@ onMounted(() => {
           countries: { ...source('countries', 0), data: mapPath('countries.geojson') },
           neutral: props.scenario.map === 'earth' ? source('neutral', 0) :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'sovereign-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'country-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'territory-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'region-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -1071,7 +1142,7 @@ onMounted(() => {
           { id: 'regions-border', type: 'line', source: 'regions', layout: { visibility: 'none' },
             paint: { 'line-color': '#dbe5e1', 'line-width': 0.65, 'line-opacity': 0.55 } },
           { id: 'countries-border', type: 'line', source: 'countries',
-            paint: { 'line-color': '#263841', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.45, 7, 1.5] } },
+            paint: { 'line-color': '#263841', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.65, 7, 1.5] } },
           { id: 'contested-outline', type: 'line', source: 'regions', filter: ['==', ['get', 'id'], ''],
             paint: { 'line-color': '#f5bd49', 'line-width': 3, 'line-dasharray': [2, 1] } },
           { id: 'administration-outline', type: 'line', source: 'regions', filter: ['==', ['get', 'id'], ''],
@@ -1082,12 +1153,14 @@ onMounted(() => {
             'line-color': ['match', ['get', 'mode'], 'air', '#94d5ff', 'sea', '#70bcdb', '#b9a7f2'],
             'line-width': 3, 'line-opacity': 0.85,
           } },
+          { id:'selection-shade', type:'fill',source:'countries',paint:{'fill-color':'#041921','fill-opacity':0} },
           { id: 'countries-selected', type: 'line', source: 'countries',
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
           { id: 'regions-selected', type: 'line', source: 'regions',
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
           { id: 'neutral-selected', type: 'line', source: 'neutral',
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
+          territoryLabels('sovereign-labels', true),
           territoryLabels('country-labels', true),
           territoryLabels('region-labels', false),
           territoryLabels('territory-labels', false),
@@ -1185,6 +1258,11 @@ onMounted(() => {
         const id = String(item.properties.id)
         const name = String(item.properties.name)
         if (item.layer.id === 'passenger-links') emit('passenger', id, name)
+        else if (item.layer.id === 'cession-fill' && (props.level === 'country' || props.level === 'auto' && zoom.value < 4.5)) {
+          const owner = props.atlasCountries.find(c => c.regions.some(r => r.id === id))
+          if (owner) choose(owner.id, owner.name)
+          else choose(id, name)
+        }
         else if (item.layer.id === 'places') choose(id, String(item.properties.territory))
         else choose(id, name)
       } else if (props.showSeaRegions) {
@@ -1192,11 +1270,18 @@ onMounted(() => {
         if (sea?.id) emit('sea', String(sea.id), String(sea.name), Number(sea.areaKm2))
       }
     })
+    map.on('movestart',()=>{hover.value=undefined})
+    map.on('mouseout',()=>{hover.value=undefined})
     map.on('mousemove', event => {
-      if (map && ready) map.getCanvas().style.cursor =
-        map.queryRenderedFeatures(event.point, { layers: props.showSeaRegions
+      if (!map || !ready || map.isMoving()) return
+      const hits = map.queryRenderedFeatures(event.point, { layers: props.showSeaRegions
           ? [...(labelsVisible ? hitLayers : hitLayersWithoutLabels), 'sea-regions-fill']
-          : labelsVisible ? hitLayers : hitLayersWithoutLabels }).length ? 'pointer' : ''
+          : labelsVisible ? hitLayers : hitLayersWithoutLabels })
+      map.getCanvas().style.cursor = hits.length ? 'pointer' : ''
+      const id = hits.find(f=>landLayers.includes(f.layer.id))?.properties?.id
+      const {x,y}=event.point
+      hover.value= id && window.matchMedia('(hover:hover)').matches ? { id,
+        x: x+268>window.innerWidth ? x-258 : x+18, y:Math.max(4,Math.min(window.innerHeight-247,y+16)) } : undefined
     })
     map.on('error', event => {
       if (!ready) error.value = event.error.message
@@ -1208,7 +1293,7 @@ onMounted(() => {
 
 watch(() => props.showSeaRegions, showSeaRegionLayer)
 watch([
-  () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
+  () => prefs.contrast, () => prefs.theme, () => prefs.reduced, () => props.theme, () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
   () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
   () => props.politicalNames,
   () => props.administrationRegions.join(','),
@@ -1258,5 +1343,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="container" class="map-canvas" aria-label="Interactive political map" />
+  <aside v-if="hover && profile" class="country-peek" :style="{left:hover.x+'px', top:hover.y+'px'}">
+    <strong><svg viewBox="0 0 640 480"><use :href="flagAsset(profile.c.flag)" /></svg>{{ displayCountry(profile.c) }}</strong>
+    <div>{{ t('Population') }}<b>{{ compact(profile.c.accounting?.population ?? profile.c.presentPopulation) }}</b></div>
+    <div v-if="profile.r?.gdp!=null">GDP<b>{{ currency(profile.r.gdp*1e6,countries) }}</b></div>
+    <div v-if="profile.r">{{ t('Real GDP growth') }}<b>{{ formatValue(profile.r,'growth') }}</b></div>
+    <div v-if="profile.r">{{ t('Political stability') }}<b>{{ formatValue(profile.r,'stability') }}</b></div>
+    <div>{{ t('Satisfaction') }}<b>{{ profile.c.satisfaction.toFixed(1) }}</b></div>
+    <small v-if="metric!=='none'">{{ t(profile.label) }} · {{ profile.value }}</small>
+    <small v-else>{{ t(profile.c.regime) }}</small>
+  </aside>
   <p v-if="error" class="map-error" role="status">{{ error }}</p>
 </template>

@@ -29,6 +29,7 @@ internal static class SimulationAudit
         var failures = 0;
         var months = 0;
         var randomEvents = 0;
+        var tariffRounds = new Dictionary<string, int>();
         var activeFrontDays = 0;
         var mobilizationPeak = 0;
         var episodes = 0;
@@ -41,11 +42,26 @@ internal static class SimulationAudit
         {
             var previous = world;
             world = engine.Advance(previous, shockEnabled: true);
+            if (world.Countries.Length != previous.Countries.Length)
+            {
+                scenario = scenario.At(world);
+                regions = scenario.Countries.SelectMany(c => c.Regions).ToArray();
+                regionRates = scenario.Countries.SelectMany(c => c.Regions.Select(_ => rates[c.CurrencyId])).ToArray();
+                regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
+                Check(world.Regions.Select(r => r.Id).SequenceEqual(regions.Select(r => r.Id)) &&
+                    regionIds.SetEquals(regions.Select(r => r.Id)), "world", "constitutional territory");
+            }
             if (world.Security is { BattleUpdates.IsDefaultOrEmpty: false } daily)
                 activeFrontDays += daily.BattleUpdates.Count(item => item.Calculation is not null);
             foreach (var item in world.Events)
             {
                 Check(ids.Add(item.Id) && item.Date == world.Date, item.Id, "event identity or date");
+                if (item.Type == "tariff_dispute")
+                {
+                    var stage = item.Title.Split(" · ")[^1];
+                    tariffRounds[stage] = tariffRounds.GetValueOrDefault(stage) + 1;
+                    Check(item.CauseId == null || ids.Contains(item.CauseId), item.Id, "tariff decision chain");
+                }
                 if (item.Type == "political_crisis") crises++;
                 if (item.Type == "war_renewed") renewals++;
                 if (item.Type == "crisis_spreads") expansions++;
@@ -156,6 +172,15 @@ internal static class SimulationAudit
                         && d.Observation.Published == world.Date && d.InputCoverage is >= 0 and <= 1
                         && d.Trend > 0 && double.IsFinite(d.Trend), country.Id, "development accounts");
                 }
+                if (country.Society is { } society)
+                {
+                    Check(society.Published == world.Date && Balanced(society.Strata.Sum(s => s.Share), 1)
+                        && society.Strata.All(s => s.Opportunity is >= 0 and <= 1 && s.Approval is >= 0 and <= 100)
+                        && society.Administration is >= 0 and <= 100 && society.LocalBudget >= 0
+                        && society.WaterStress is >= 0 and <= 1 && society.Resources is >= 0 and <= 1
+                        && society.Relations.All(m => m.Partner != country.Id && m.Trust is >= 0 and <= 100)
+                        && (society.Talks == null || society.Talks.Updated <= world.Date), country.Id, "society and cooperation");
+                }
                 if (country.Politics is { } politics)
                 {
                     var parties = politics.Parties;
@@ -186,6 +211,17 @@ internal static class SimulationAudit
                     if (fiscal.Rating == "D" && prior.EconomyReport?.Treasury.Rating != "D") newDefaults++;
                     Check(report.Suppliers.All(contract => contract.DeliveredUsd >= 0 &&
                         contract.DeliveredUsd <= contract.OrderedUsd + 1e-8), country.Id, "industrial orders");
+                    if (report.Customs is { } customs)
+                    {
+                        var collected = fiscal.Receipts.Customs / previous.Currencies[currencyIndexes[scenario.Countries[index].CurrencyId]].UnitsPerDollar;
+                        var assessed = customs.IndustrialDutyUsd + customs.EnergyDutyUsd + customs.FoodDutyUsd;
+                        Check(collected >= 0 && collected <= assessed + .000001 &&
+                            Balanced(customs.IndustrialDutyUsd, report.Suppliers.Sum(s => s.DeliveredUsd * s.Tariff)) &&
+                            report.Suppliers.All(s => s.Tariff is >= 0 and <= 1 && s.RedirectedUsd >= 0 &&
+                                s.RedirectedUsd <= s.DeliveredUsd + 1e-8 && s.Duties?.Average == s.Tariff) &&
+                            customs.Disputes.All(d => d.Updated <= world.Date && d.Initiator != d.Respondent &&
+                                d.Surcharge is >= 0 and <= .5 && d.CounterDuty is >= 0 and <= .5), country.Id, "customs accounts");
+                    }
                     var bankLoans = report.Finance;
                     var payments = report.External;
                     Check(report.Month.AddMonths(1) == world.Date && report.History.Length <= 13 &&
@@ -271,6 +307,25 @@ internal static class SimulationAudit
                         ? outputWindow.TakeLast(12).Average() / openingOutput : (double?)null,
                     annualRealGrowth = outputWindow.Count == 24 && outputWindow.Take(12).Sum() > 0
                         ? outputWindow.TakeLast(12).Sum() / outputWindow.Take(12).Sum() - 1 : (double?)null,
+                    society = new
+                    {
+                        reporting = world.Countries.Count(c => c.Society != null),
+                        standard = world.Countries.Average(c => c.Society?.LivingStandard),
+                        confidence = world.Countries.Average(c => c.Society?.BusinessConfidence),
+                        waterStress = world.Countries.Average(c => c.Society?.WaterStress),
+                        urban = world.Countries.Sum(c => (c.Society?.Urban ?? 0) * (c.Development?.Observation.Population ?? 0)) / Math.Max(1, population),
+                        independent = world.Constitution?.States.Select(s => s.Id),
+                        federations = world.Constitution?.Federations.Select(f => f.Id),
+                        constitutionalProcesses = world.Constitution?.Processes.Select(p => new
+                        {
+                            p.Id,
+                            p.Stage,
+                            support = p.Mandates.Min(m => m.Support),
+                            consent = p.Mandates.All(m => m.Consent)
+                        }),
+                        forums = world.Forums?.Length,
+                        agreements = world.Countries.Count(c => c.Society?.Talks?.Stage == "In force")
+                    },
                     politics = new
                     {
                         countries = world.Countries.Count(c => c.Politics != null),
@@ -304,6 +359,9 @@ internal static class SimulationAudit
                     countriesWithoutDebt = world.Countries.Count(c => c.EconomyReport is not null && c.Debt <= 1e-8),
                     medianDebtRatio = reports.Length > 0 ? reports.Select(r => r.Treasury.DebtRatio).Order()
                         .Skip((reports.Length - 1) / 2).Take(2 - reports.Length % 2).Average() : (double?)null,
+                    tariffDecisions = new Dictionary<string, int>(tariffRounds),
+                    redirectedUsd = reports.Sum(r => r.Customs?.RedirectedUsd ?? 0),
+                    industrialDutyUsd = reports.Sum(r => r.Customs?.IndustrialDutyUsd ?? 0),
                     industrialContracts = reports.Sum(r => r.Suppliers.Length),
                     industrialTradeUsd = deliveredUsd,
                     annualIndustrialOrdersUsd = tradeWindow.Count == 12 ? tradeWindow.Sum(m => m.Ordered) : (double?)null,
@@ -331,6 +389,7 @@ internal static class SimulationAudit
             days,
             months,
             countries = world.Countries.Length,
+            sovereignStates = world.Countries.Length - (world.Constitution?.Federations.Sum(f => f.Members.Length - 1) ?? 0),
             regions = regions.Length,
             events = ids.Count,
             randomEvents,

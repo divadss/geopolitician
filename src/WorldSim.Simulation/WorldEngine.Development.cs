@@ -156,7 +156,9 @@ public sealed partial class WorldEngine
                     var total = group.Sum(item => item.Value);
                     var stress = group.Key == "Food security" ? observation.Shortfall : 1 - energy;
                     return group.Select(item => (Partner: result.Countries[item.Key.Seller].Id, Goal: group.Key,
-                        Share: item.Value / total, Score: item.Value / total * (1 + stress)));
+                        Share: item.Value / total, Score: item.Value / total * (1 + stress) *
+                            (.75 + (country.Society?.Relations.FirstOrDefault(m =>
+                                m.Partner == result.Countries[item.Key.Seller].Id)?.Trust ?? 50) / 200)));
                 }).Where(x => !disputed.Contains(BilateralDiplomacy.Key(country.Id, x.Partner)))
                     .OrderByDescending(x => x.Score).ThenBy(x => x.Partner, StringComparer.Ordinal).ThenBy(x => x.Goal, StringComparer.Ordinal);
                 var best = options.FirstOrDefault();
@@ -193,10 +195,14 @@ public sealed partial class WorldEngine
                     + (observation.Employment - .88) * .025 - (1 - energy) * .04;
                 trend *= Math.Pow(1 + Math.Clamp(growth, -0.025, 0.055), 1d / 12);
             }
-            var fertility = Math.Clamp(ages.WorkingAge / (basis * ages.InitialWorkingShare) *
-                (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.7, 1.2);
-            var mortality = Math.Clamp(1 + 3 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
-                + 0.1 * (1 - health) + 0.2 * observation.Shortfall, 0.8, 1.5);
+            // Bounded post-baseline demographic transition. Historical observations take precedence.
+            var elapsed = date.Year - _scenario.Start.Year + (date.Month - 1) / 12d;
+            var transition = 1.035 - .205 * Math.Clamp((elapsed - 12) / 13, 0, 1) * (.65 + .35 * education);
+            var healthGains = .14 * Math.Clamp((elapsed - 5) / 15, 0, 1) * (.5 + .5 * health);
+            var fertility = Math.Clamp(transition * ages.WorkingAge / (basis * ages.InitialWorkingShare) *
+                (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
+            var mortality = Math.Clamp(1 + .85 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
+                - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall, 0.75, 1.5);
             countries[index] = country with
             {
                 GovernmentSupport = observation.Support,

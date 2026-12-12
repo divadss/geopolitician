@@ -16,11 +16,17 @@ The local world is available to observe immediately. To sign in and enable admin
 
 The archive retains every annual checkpoint by default. Set `Archive__RetainedCheckpoints` to a positive integer before starting the server to retain just that many annual checkpoints per branch.
 
+## Explore the atlas
+
+Press **Ctrl+K** or **⌘K** to find a place, indicator or report. The left toolbar contains map presets, the world dashboard, favorites, news, history and preferences. [Observer guide in Czech](docs/OBSERVER.md)
+
+Only an administrator can pause the shared clock. In a live view an administrator can also opt into **Preferences → Pause on new reports**. This option is off by default and only applies while that live tab receives updates. Opening an archived date never pauses the simulation.
+
 ## Read the world journal
 
 Open **Journal** next to **Dispatches** in World 2000. The newspaper groups confirmed reports into daily, weekly or 31-day editions. Change the end date to browse earlier reports, filter by country, or open a headline to inspect its location and cause.
 
-Use **Compare & trends** to follow two countries across up to 600 published months. The profile below the chart shows the latest cabinet decision, age estimates, diplomatic priority, industrial supplies and technology milestones for the selected snapshot. In an existing save the graph starts with the first monthly close after the upgrade. [Model assumptions](docs/M5.md#vývoj-zemí-a-deník)
+Use **Compare & trends** to follow two countries. The journal loads up to 600 published months by default. Choose **All history** to retrieve older published months as well. The profile below the chart shows the latest cabinet decision, age estimates, diplomatic priority, industrial supplies and technology milestones for the selected snapshot. In an existing save the graph starts with the first monthly close after the upgrade. [Model assumptions](docs/M5.md#vývoj-zemí-a-deník)
 
 ## Follow an event
 

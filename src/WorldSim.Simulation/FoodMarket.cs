@@ -50,6 +50,8 @@ internal sealed class FoodMarket
         var harvestProductivity = _openingPopulation is null ? 1 :
             Math.Pow(1.0125, Math.Clamp(month.Year - _openingYear, 0, 30)) *
             Math.Pow(1.006, Math.Clamp(month.Year - _openingYear - 30, 0, 30));
+        // Opening harvests already incorporate the dated evidence, including the Slovak drought.
+        double LocalYield(int index) => month.Year == _openingYear ? 1 : world.Regions[index].Community?.HarvestFactor ?? 1;
         double totalDemand = 0;
         foreach (var (index, profile) in _profiles)
         {
@@ -60,7 +62,7 @@ internal sealed class FoodMarket
             if (harvesting && _openingPopulation is not null && month.Year > _openingYear &&
                 profile.AnnualHarvest > 0 && prior is { Demand: > 0 })
                 cultivation[index] = NextCultivation(prior.Cultivation, region.FoodStock / prior.Demand);
-            var harvest = harvesting ? profile.AnnualHarvest * harvestProductivity * cultivation[index] : 0;
+            var harvest = harvesting ? profile.AnnualHarvest * harvestProductivity * cultivation[index] * LocalYield(index) : 0;
             harvest *= 1 - (harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0);
             if (shortfall is not null && index == _shortfallIndex)
             {
@@ -85,7 +87,8 @@ internal sealed class FoodMarket
             var normalOffers = (double[])offers.Clone();
             var normalNeeds = (double[])needs.Clone();
             var humanitarian = aid?[_shortfallIndex] ?? default;
-            var normalHarvest = profile.AnnualHarvest * harvestProductivity * cultivation[_shortfallIndex] * (1 - (harvestAdjustments?.GetValueOrDefault(_shortfallIndex).LostShare ?? 0));
+            var normalHarvest = profile.AnnualHarvest * harvestProductivity * cultivation[_shortfallIndex] * LocalYield(_shortfallIndex)
+                * (1 - (harvestAdjustments?.GetValueOrDefault(_shortfallIndex).LostShare ?? 0));
             var affectedDemand = demand[_shortfallIndex];
             var normalBalance = world.Regions[_shortfallIndex].FoodStock + normalHarvest +
                 humanitarian.Received - humanitarian.Sent - affectedDemand;

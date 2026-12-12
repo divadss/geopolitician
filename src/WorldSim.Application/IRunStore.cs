@@ -10,7 +10,8 @@ public interface IRunStore
     RunState? Checkpoint(Guid branchId, DateOnly checkpointDate);
     IReadOnlyList<DateOnly> CheckpointDates(Guid branchId);
     IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null);
-    IReadOnlyList<CountryObservation> Observations(Guid branchId, string country, DateOnly through);
+    IReadOnlyList<CountryObservation> Observations(Guid branchId, string country, DateOnly through, bool fullHistory = false);
+    IReadOnlyList<CountryObservation> PublishedBetween(Guid branchId, DateOnly first, DateOnly through);
     WorldEvent? ReadEvent(Guid branchId, string eventId);
     IReadOnlyList<BattleDay> ReadBattleHistory(Guid branchId, string battleId, DateOnly through, int limit);
     (WorldCommand Command, CommandResult Result)? ReadCommand(Guid branchId, Guid commandId);

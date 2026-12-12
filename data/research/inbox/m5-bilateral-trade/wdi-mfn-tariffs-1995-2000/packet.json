@@ -1,0 +1,6728 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-bilateral-trade",
+  "batch_id": "wdi-mfn-tariffs-1995-2000",
+  "state": "ready",
+  "summary": "Poslední vážené sazby doložky nejvyšších výhod do roku 2000, průmyslové výrobky a primární produkty. Hodnoty nezahrnují modelované preference mezi členy obchodních dohod.",
+  "sources": [
+    {
+      "id": "wdi-manufactures",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, Tariff rate, most favored nation, weighted mean, manufactured products (%)",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MANF.WM.FN.ZS?date=1995:2000&format=json&per_page=3000",
+      "accessed_on": "2026-12-12",
+      "edition": "2026-11-11"
+    },
+    {
+      "id": "wdi-primary",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, Tariff rate, most favored nation, weighted mean, primary products (%)",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.TCOM.WM.FN.ZS?date=1995:2000&format=json&per_page=3000",
+      "accessed_on": "2026-12-12",
+      "edition": "2026-11-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "alb-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.05,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ALB, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "arg-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.31,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ARG, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "atg-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.39,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ATG, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.93,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "AUS, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aut-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "AUT, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bel-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BEL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bgd-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.09,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BGD, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bgr-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.97,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BGR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bhr-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BHR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bhs-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "Bahamas, The",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 32.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BHS, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "blr-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Belarus",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BLR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "blz-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BLZ",
+        "source_label": "Belize",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.57,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BLZ, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "bol-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.15,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BOL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bra-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.94,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BRA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "brb-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRB",
+        "source_label": "Barbados",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BRB, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "brn-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei Darussalam",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.12,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BRN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "btn-manufactures-1996",
+      "subject": {
+        "kind": "government",
+        "id": "BTN",
+        "source_label": "Bhutan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.75,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "BTN, TM.TAX.MANF.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "caf-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "CAF",
+        "source_label": "Central African Republic",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.52,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CAF, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "can-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.17,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CAN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "che-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CHE, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CHL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chn-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CHN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "civ-manufactures-1996",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Cote d'Ivoire",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.11,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CIV, TM.TAX.MANF.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "cmr-manufactures-1995",
+      "subject": {
+        "kind": "government",
+        "id": "CMR",
+        "source_label": "Cameroon",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.53,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CMR, TM.TAX.MANF.WM.FN.ZS, 1995"
+        }
+      ]
+    },
+    {
+      "id": "cog-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "COG",
+        "source_label": "Congo, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.21,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "COG, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "col-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.56,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "COL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cri-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.87,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CRI, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cub-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.63,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CUB, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cyp-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.11,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CYP, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cze-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.52,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "CZE, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "deu-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "DEU, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dji-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DJI",
+        "source_label": "Djibouti",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 31.17,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "DJI, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "dma-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "DMA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dnk-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "DNK, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dom-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.56,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "DOM, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dza-manufactures-1998",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.68,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "DZA, TM.TAX.MANF.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "ecu-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ECU, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "egy-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt, Arab Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.98,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "EGY, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "esp-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ESP, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "est-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.01,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "EST, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "eth-manufactures-1995",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.06,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ETH, TM.TAX.MANF.WM.FN.ZS, 1995"
+        }
+      ]
+    },
+    {
+      "id": "euu-manufactures-2000",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "EUU, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "fin-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "FIN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "fra-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "FRA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gab-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.18,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GAB, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gbr-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GBR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "geo-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GEO",
+        "source_label": "Georgia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.26,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GEO, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "gha-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.85,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GHA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gin-manufactures-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GIN",
+        "source_label": "Guinea",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.93,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GIN, TM.TAX.MANF.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "gnq-manufactures-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.59,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GNQ, TM.TAX.MANF.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "grc-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GRC, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "grd-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRD",
+        "source_label": "Grenada",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.29,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GRD, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gtm-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GTM",
+        "source_label": "Guatemala",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.14,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GTM, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "guy-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GUY",
+        "source_label": "Guyana",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.08,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "GUY, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "hnd-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "HND, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "hun-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.94,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "HUN, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "idn-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.71,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "IDN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ind-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 29.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "IND, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "irl-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "IRL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "irn-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "Iran, Islamic Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 28.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "IRN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "isl-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.87,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ISL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "isr-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.49,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ISR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ita-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ITA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "jam-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JAM",
+        "source_label": "Jamaica",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "JAM, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "jor-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.91,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "JOR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "jpn-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.18,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "JPN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ken-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.09,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "KEN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kgz-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KGZ",
+        "source_label": "Kyrgyz Republic",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.94,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "KGZ, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kna-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "St. Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.41,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "KNA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kor-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.98,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "KOR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lao-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao PDR",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.33,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LAO, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lbn-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LBN",
+        "source_label": "Lebanon",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LBN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lby-manufactures-1996",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "Libya",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 40.89,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LBY, TM.TAX.MANF.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "lca-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "St. Lucia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.71,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LCA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lka-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LKA",
+        "source_label": "Sri Lanka",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.65,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LKA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ltu-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.03,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LTU, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "lva-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.85,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "LVA, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "mar-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MAR",
+        "source_label": "Morocco",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26.41,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MAR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mda-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Moldova",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.86,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MDA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mdg-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDG",
+        "source_label": "Madagascar",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MDG, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mdv-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDV",
+        "source_label": "Maldives",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MDV, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mex-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MEX, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mli-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MLI",
+        "source_label": "Mali",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MLI, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "mlt-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.31,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MLT, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mmr-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.36,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MMR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mng-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MNG",
+        "source_label": "Mongolia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.81,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MNG, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mus-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MUS",
+        "source_label": "Mauritius",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MUS, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mwi-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MWI",
+        "source_label": "Malawi",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MWI, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mys-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "MYS, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nga-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "NGA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nic-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NIC",
+        "source_label": "Nicaragua",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.93,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "NIC, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nld-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "NLD, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.79,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "NOR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "npl-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Nepal",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20.87,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "NPL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nzl-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.56,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "NZL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "omn-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.92,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "OMN, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "pak-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26.06,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PAK, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "pan-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.67,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PAN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "per-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.35,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PER, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "phl-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.14,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PHL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "png-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.43,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PNG, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "pol-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.12,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "POL, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "prt-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PRT, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "pry-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRY",
+        "source_label": "Paraguay",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.73,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "PRY, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "rou-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.39,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ROU, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "rus-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.85,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "RUS, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "rwa-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RWA",
+        "source_label": "Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.37,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "RWA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sau-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.61,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SAU, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sdn-manufactures-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "Sudan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SDN, TM.TAX.MANF.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "sgp-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SGP, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "slv-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLV",
+        "source_label": "El Salvador",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.95,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SLV, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sur-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SUR",
+        "source_label": "Suriname",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SUR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "svn-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.36,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SVN, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "swe-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SWE, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "syc-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25.16,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "SYC, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tcd-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "TCD",
+        "source_label": "Chad",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.14,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TCD, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "tgo-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TGO",
+        "source_label": "Togo",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.85,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TGO, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tha-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "THA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tkm-manufactures-1998",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TKM, TM.TAX.MANF.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "tto-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.68,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TTO, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "tun-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23.61,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TUN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tur-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkiye",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.17,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TUR, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tza-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "Tanzania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "TZA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "uga-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "UGA",
+        "source_label": "Uganda",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "UGA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ukr-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.39,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "UKR, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "ury-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.44,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "URY, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.15,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "USA, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "vct-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "St. Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.55,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "VCT, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ven-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela, RB",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.35,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "VEN, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "vnm-manufactures-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.29,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "VNM, TM.TAX.MANF.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "yem-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Yemen, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.36,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "YEM, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ZAF, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zmb-manufactures-1997",
+      "subject": {
+        "kind": "government",
+        "id": "ZMB",
+        "source_label": "Zambia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.86,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ZMB, TM.TAX.MANF.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "zwe-manufactures-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZWE",
+        "source_label": "Zimbabwe",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.manufactures",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.99,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-manufactures",
+          "locator": "ZWE, TM.TAX.MANF.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "alb-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ALB, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "arg-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.96,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ARG, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "atg-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.37,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ATG, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.66,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "AUS, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aut-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "AUT, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bel-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BEL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bgd-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.33,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BGD, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bgr-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.43,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BGR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bhr-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.87,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BHR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bhs-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "Bahamas, The",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BHS, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "blr-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Belarus",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BLR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "blz-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BLZ",
+        "source_label": "Belize",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BLZ, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "bol-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.58,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BOL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "bra-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.41,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BRA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "brb-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRB",
+        "source_label": "Barbados",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.98,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BRB, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "brn-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei Darussalam",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BRN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "btn-primary-1996",
+      "subject": {
+        "kind": "government",
+        "id": "BTN",
+        "source_label": "Bhutan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.66,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "BTN, TM.TAX.TCOM.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "caf-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "CAF",
+        "source_label": "Central African Republic",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20.88,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CAF, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "can-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.06,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CAN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "che-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.35,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CHE, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CHL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chn-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.82,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CHN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "civ-primary-1996",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Cote d'Ivoire",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.09,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CIV, TM.TAX.TCOM.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "cmr-primary-1995",
+      "subject": {
+        "kind": "government",
+        "id": "CMR",
+        "source_label": "Cameroon",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.11,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CMR, TM.TAX.TCOM.WM.FN.ZS, 1995"
+        }
+      ]
+    },
+    {
+      "id": "cog-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "COG",
+        "source_label": "Congo, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "COG, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "col-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "COL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cri-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.82,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CRI, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cub-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.48,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CUB, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cyp-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CYP, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "cze-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.53,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "CZE, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "deu-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "DEU, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dji-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DJI",
+        "source_label": "Djibouti",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 534.76,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "DJI, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "dma-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.38,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "DMA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dnk-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "DNK, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dom-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.01,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "DOM, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "dza-primary-1998",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "DZA, TM.TAX.TCOM.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "ecu-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.87,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ECU, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "egy-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt, Arab Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.88,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "EGY, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "esp-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ESP, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "est-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.06,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "EST, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "eth-primary-1995",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.38,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ETH, TM.TAX.TCOM.WM.FN.ZS, 1995"
+        }
+      ]
+    },
+    {
+      "id": "euu-primary-2000",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "EUU, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "fin-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "FIN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "fra-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "FRA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gab-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.79,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GAB, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gbr-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GBR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "geo-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GEO",
+        "source_label": "Georgia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.98,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GEO, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "gha-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 27.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GHA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gin-primary-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GIN",
+        "source_label": "Guinea",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GIN, TM.TAX.TCOM.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "gnq-primary-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23.61,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GNQ, TM.TAX.TCOM.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "grc-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GRC, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "grd-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRD",
+        "source_label": "Grenada",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.68,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GRD, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "gtm-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GTM",
+        "source_label": "Guatemala",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GTM, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "guy-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GUY",
+        "source_label": "Guyana",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.99,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "GUY, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "hnd-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.02,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "HND, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "hun-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.43,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "HUN, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "idn-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.76,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "IDN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ind-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.89,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "IND, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "irl-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "IRL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "irn-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "Iran, Islamic Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.56,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "IRN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "isl-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.62,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ISL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "isr-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.38,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ISR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ita-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ITA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "jam-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JAM",
+        "source_label": "Jamaica",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.54,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "JAM, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "jor-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.97,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "JOR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "jpn-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "JPN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ken-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "KEN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kgz-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KGZ",
+        "source_label": "Kyrgyz Republic",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.54,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "KGZ, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kna-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "St. Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "KNA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kor-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "KOR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lao-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao PDR",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LAO, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lbn-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LBN",
+        "source_label": "Lebanon",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.69,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LBN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lby-primary-1996",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "Libya",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LBY, TM.TAX.TCOM.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "lca-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "St. Lucia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.56,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LCA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "lka-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LKA",
+        "source_label": "Sri Lanka",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LKA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ltu-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.97,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LTU, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "lva-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.96,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "LVA, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "mar-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MAR",
+        "source_label": "Morocco",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23.65,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MAR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mda-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Moldova",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.73,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MDA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mdg-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDG",
+        "source_label": "Madagascar",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.33,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MDG, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mdv-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDV",
+        "source_label": "Maldives",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18.79,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MDV, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mex-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.45,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MEX, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mli-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MLI",
+        "source_label": "Mali",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.49,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MLI, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "mlt-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MLT, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mmr-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.55,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MMR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mng-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MNG",
+        "source_label": "Mongolia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MNG, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mus-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MUS",
+        "source_label": "Mauritius",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MUS, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mwi-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MWI",
+        "source_label": "Malawi",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MWI, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "mys-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.28,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "MYS, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nga-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25.22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "NGA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nic-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NIC",
+        "source_label": "Nicaragua",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.08,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "NIC, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nld-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "NLD, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.78,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "NOR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "npl-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Nepal",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "NPL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nzl-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.43,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "NZL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "omn-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "OMN, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "pak-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.69,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PAK, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "pan-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.14,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PAN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "per-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.93,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PER, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "phl-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.03,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PHL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "png-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.72,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PNG, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "pol-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "POL, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "prt-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PRT, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "pry-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRY",
+        "source_label": "Paraguay",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.35,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "PRY, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "rou-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.53,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ROU, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "rus-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.29,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "RUS, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "rwa-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RWA",
+        "source_label": "Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.54,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "RWA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sau-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SAU, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sdn-primary-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "Sudan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1996-01-01",
+        "end": "1996-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SDN, TM.TAX.TCOM.WM.FN.ZS, 1996"
+        }
+      ]
+    },
+    {
+      "id": "sgp-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SGP, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "slv-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLV",
+        "source_label": "El Salvador",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SLV, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sur-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SUR",
+        "source_label": "Suriname",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.97,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SUR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "svn-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.49,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SVN, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "swe-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SWE, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "syc-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 33.76,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "SYC, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tcd-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "TCD",
+        "source_label": "Chad",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19.99,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TCD, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "tgo-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TGO",
+        "source_label": "Togo",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.64,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TGO, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tha-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.96,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "THA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tkm-primary-1998",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TKM, TM.TAX.TCOM.WM.FN.ZS, 1998"
+        }
+      ]
+    },
+    {
+      "id": "tto-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20.03,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TTO, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "tun-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22.55,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TUN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tur-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkiye",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.47,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TUR, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "tza-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "Tanzania",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.14,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "TZA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "uga-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "UGA",
+        "source_label": "Uganda",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.81,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "UGA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ukr-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.67,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "UKR, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "ury-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.03,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "URY, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "USA, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "vct-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "St. Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.29,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "VCT, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "ven-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela, RB",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "VEN, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "vnm-primary-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 28.01,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "VNM, TM.TAX.TCOM.WM.FN.ZS, 1999"
+        }
+      ]
+    },
+    {
+      "id": "yem-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Yemen, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.71,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "YEM, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.78,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ZAF, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zmb-primary-1997",
+      "subject": {
+        "kind": "government",
+        "id": "ZMB",
+        "source_label": "Zambia",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1997-01-01",
+        "end": "1997-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.93,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ZMB, TM.TAX.TCOM.WM.FN.ZS, 1997"
+        }
+      ]
+    },
+    {
+      "id": "zwe-primary-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZWE",
+        "source_label": "Zimbabwe",
+        "mapping": "exact"
+      },
+      "metric": "trade.tariff.mfn.primary",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.32,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-primary",
+          "locator": "ZWE, TM.TAX.TCOM.WM.FN.ZS, 2000"
+        }
+      ]
+    }
+  ],
+  "open_questions": []
+}

@@ -1,0 +1,90 @@
+import { computed, shallowRef, watch, type Ref } from 'vue'
+import { request, type World, type SecurityProfile } from '../api'
+import { formatValue, type Indicator, type RankedCountry, indicators } from '../rankings'
+import type { Metric } from '../map-metrics'
+export type AtlasSummary = { wars:number|null; unemployment:number|null; recessions:number|null; directory:{ id:string; names:string[] }[] }
+export type Lens = Indicator | 'relations' | 'borders'
+export type Mode = keyof typeof modes
+export const modes = {
+  political: 'Political map', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
+  conflicts: 'Conflicts', energy: 'Energy', government: 'Political regimes', science: 'Technology',
+  trade: 'Trade', climate: 'Environment', borders: 'Territorial changes',
+}
+export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
+export const themes: Partial<Record<Mode, Lens>> = { relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
+export type Theme = { label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string> }
+export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>, selected: Ref<string | undefined>, lens: Ref<Lens>) {
+  const snapshot = shallowRef<{ date: string; rows: RankedCountry[]; summary: AtlasSummary }>()
+  const ties = shallowRef<SecurityProfile['relationships']>()
+  const failed = shallowRef(false)
+  const retry = shallowRef(0)
+  const period = computed(() => world.value?.date.slice(0,7) + '/' + (world.value?.constitution?.states.length || 0) +
+    '/' + (world.value?.constitution?.federations.length || 0) + '/' + (world.value?.administration?.length || 0))
+  watch([scenario, date, period, retry], async (_,__,clean) => {
+    snapshot.value = undefined
+    failed.value = false
+    if (scenario.value !== 'world-2000' || !world.value) return
+    const controller = new AbortController()
+    clean(() => controller.abort())
+    try {
+      const data = await request<{ date: string; rows: RankedCountry[]; summary: AtlasSummary }>('/world-2000/rankings' + (date.value ? '?date=' + date.value : ''), { signal: controller.signal })
+      if (!controller.signal.aborted) snapshot.value = data
+    } catch { if (!controller.signal.aborted) failed.value = true }
+  }, { immediate: true })
+  watch([scenario, date, period, selected, lens], async (_,__,clean) => {
+    ties.value = undefined
+    if (lens.value !== 'relations' || !selected.value || scenario.value !== 'world-2000') return
+    const controller = new AbortController()
+    clean(() => controller.abort())
+    const query = new URLSearchParams({ territory:selected.value })
+    if (date.value) query.set('date', date.value)
+    try {
+      const data = await request<SecurityProfile>('/world-2000/security?' + query, { signal: controller.signal })
+      if (!controller.signal.aborted) ties.value = data.relationships
+    } catch { if (!controller.signal.aborted) ties.value = [] }
+  })
+  const rows = computed(() => {
+    if (!world.value || !snapshot.value || snapshot.value.date > world.value.date || (date.value && world.value.date !== date.value) || !!date.value !== world.value.historical) return []
+    return snapshot.value.rows
+  })
+  const theme = computed<Theme>(() => {
+    const key = lens.value
+    const values = new Map<string, number>()
+    const display = new Map<string, string>()
+    if (key === 'relations') {
+      for (const r of ties.value ?? []) {
+        values.set(r.countryId,r.towardPartner)
+        display.set(r.countryId,String(r.towardPartner))
+      }
+      const label = world.value?.countries.find(c => c.id === selected.value)?.name
+      return { values, display, label: label ? 'Relations · ' + label : 'Select a country', bounds:[-50,-10,10,50], legend:['Hostile','Cool','Neutral','Friendly','Close relations'] }
+    }
+    if (key === 'borders') {
+      const legend = ['Monitoring','Negotiations','Ratified','Settled']
+      for (const p of world.value?.constitution?.processes ?? []) {
+        const value = p.stage === 'Rejected' ? -1 : p.stage === 'Monitoring' ? 0 : p.stage === 'Negotiations' ? 1 : ['Ratified','Recognition'].includes(p.stage) ? 2 : 3
+        for (const id of [...p.members,p.id]) {
+          if (value <= (values.get(id) ?? -1)) continue
+          values.set(id,value)
+          display.set(id,p.name + ' · ' + p.stage)
+        }
+      }
+      return { values, display, label:'Territorial changes', bounds:[1,2,3], legend }
+    }
+    const numbers: number[] = []
+    for (const r of rows.value) {
+      const v = r[key]
+      if (v == null) continue
+      numbers.push(v)
+      for (const id of r.members ?? [r.id]) {
+        values.set(id, v)
+        display.set(id,formatValue(r,key))
+      }
+    }
+    numbers.sort((a,b) => a-b)
+    const bounds = [...new Set([.2,.4,.6,.8].map(p => numbers[Math.floor(numbers.length*p)]!))].filter(v => v > numbers[0]!)
+    const legend = numbers.length ? [numbers[0]!, ...bounds].map(n => '≥ ' + formatValue({ [key]: n },key)) : []
+    return { label:indicators[key][0], legend, bounds, values, display }
+  })
+  return { rows, theme, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
+}

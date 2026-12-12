@@ -84,7 +84,7 @@ internal sealed partial class PoliticalMonth
                 var reform = bill.Title is "Electoral safeguards" or "Executive powers";
                 if (reform && institutions.Transition != null) continue;
                 var minister = cabinet[bill.Title switch { "Social insurance" => 1, "Public investment" => 3, "Payroll relief" => 0, _ => 2 }];
-                var step = Math.Min(1 - bill.Implementation, (.04 + minister.Skill / 650) * (.5 + authority / 200)
+                var step = Math.Min(1 - bill.Implementation, (.04 + minister.Skill / 650) * (.6 + (state.Society?.Administration ?? 60) / 150) * (.5 + authority / 200)
                     * (.6 + minister.Integrity / 250) * (1 - .5 * (economy.Funding?.Stress ?? 0)));
                 switch (bill.Title)
                 {

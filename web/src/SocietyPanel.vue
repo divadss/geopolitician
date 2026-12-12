@@ -1,0 +1,89 @@
+<script setup lang="ts">
+export interface Society {
+  published: string; administration: number; livingStandard: number; householdConfidence: number; businessConfidence: number
+  localBudget: number; currency: string; urban: number; waterStress: number; pollution: number; resources: number
+  generationShift: number; mobility: number; priority: string; reason: string; decisionId: string | null
+  strata: { name: string; share: number; essentialShare: number; bufferMonths: number; opportunity: number; approval: number }[]
+  relations: { partner: string; trust: number; honoured: number; breaches: number; lastContact: string }[]
+  talks?: { forum: string; topic: string; stage: string; partner: string; round: number; reason: string; eventId: string; updated: string }
+  forums: { name: string; members: string[]; founded: string; cohesion: number; agreements: number }[]
+}
+defineProps<{ report: Society; name: (id: string) => string }>()
+const emit = defineEmits<{ trace: [id: string] }>()
+const score = new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format
+const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format
+</script>
+
+<template>
+  <section aria-label="Society and cooperation">
+    <small>Model estimates · {{ report.published }} · Scores out of 100</small>
+    <h3>{{ report.priority }}</h3>
+    <p>{{ report.reason }}</p>
+    <button v-if="report.decisionId" @click="emit('trace', report.decisionId)">View decision</button>
+    <div class="columns">
+      <article>
+        <h3>Households and firms</h3>
+        <dl>
+          <dt>Living standard</dt><dd>{{ score(report.livingStandard) }}</dd>
+          <dt>Household confidence</dt><dd>{{ score(report.householdConfidence) }}</dd>
+          <dt>Business confidence</dt><dd>{{ score(report.businessConfidence) }}</dd>
+          <dt>Social mobility</dt><dd>{{ percent(report.mobility) }}</dd>
+          <dt>Generational shift</dt><dd>{{ score(report.generationShift) }} pts</dd>
+        </dl>
+      </article>
+      <article>
+        <h3>Public services and resources</h3>
+        <dl>
+          <dt>Administration</dt><dd>{{ score(report.administration) }}</dd>
+          <dt>Local services</dt><dd>{{ score(report.localBudget) }} M {{ report.currency }}</dd>
+          <dt>Urban residents</dt><dd>{{ percent(report.urban) }}</dd>
+          <dt>Water stress</dt><dd>{{ percent(report.waterStress) }}</dd>
+          <dt>Pollution</dt><dd>{{ percent(report.pollution) }}</dd>
+          <dt>Resources left</dt><dd>{{ percent(report.resources) }}</dd>
+        </dl>
+      </article>
+    </div>
+    <div class="columns groups">
+      <article v-for="group in report.strata" :key="group.name">
+        <h4>{{ group.name }} · {{ percent(group.share) }}</h4>
+        <dl>
+          <dt>Essentials</dt><dd>{{ percent(group.essentialShare) }}</dd>
+          <dt>Reserves</dt><dd>{{ score(group.bufferMonths) }} mo.</dd>
+          <dt>Opportunity</dt><dd>{{ percent(group.opportunity) }}</dd>
+          <dt>Approval</dt><dd>{{ score(group.approval) }}%</dd>
+        </dl>
+      </article>
+    </div>
+    <article v-if="report.talks">
+      <small>{{ report.talks.forum }} · Round {{ report.talks.round }} · {{ report.talks.updated }}</small>
+      <h3>{{ name(report.talks.partner) }} · {{ report.talks.stage }}</h3>
+      <p>{{ report.talks.topic }} · {{ report.talks.reason }}</p>
+      <button @click="emit('trace', report.talks.eventId)">Negotiation history</button>
+    </article>
+    <article v-if="report.relations.length">
+      <h3>Diplomatic memory</h3>
+      <p v-for="r in report.relations" :key="r.partner">
+        <strong>{{ name(r.partner) }}</strong> · {{ r.lastContact }} · Trust {{ score(r.trust) }} · {{ r.honoured }} fulfilled · {{ r.breaches }} broken
+      </p>
+    </article>
+    <article v-for="forum in report.forums" :key="forum.name">
+      <h3>{{ forum.name }}</h3>
+      <p>Founded {{ forum.founded }} · Cohesion {{ score(forum.cohesion) }} · {{ forum.agreements }} agreements at review</p>
+      <details>
+        <summary>{{ forum.members.length }} members</summary>
+        <p>{{ forum.members.map(name).sort().join(' · ') }}</p>
+      </details>
+    </article>
+  </section>
+</template>
+
+<style scoped>
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 12px; }
+.groups { grid-template-columns: repeat(auto-fit, minmax(min(192px, 100%), 1fr)); }
+article { border-top: 1px solid var(--line); padding: 12px 0; margin-top: 10px; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin: 8px 0; }
+dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--mint); text-align: right; }
+small, dt, p { color: #b6c6d0; }
+p { margin: 5px 0 10px; }
+summary { cursor: pointer; }
+</style>

@@ -35,6 +35,9 @@ const branch = computed(() => props.report.industries[selected.value])
 const fifth = ref(2)
 const group = computed(() => living.value.groups[fifth.value])
 const deliveries = computed(() => props.report.suppliers.reduce((sum, item) => sum + item.deliveredUsd, 0))
+const customs = computed(() => props.report.customs)
+const origin = (year: number | null) => year ? 'WDI ' + year : 'Estimated'
+const rate = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 }).format
 const partner = (id: string) => props.countries.find(country => country.id === id)?.name ?? id
 const series = computed(() => props.report.history)
 const maximum = computed(() => Math.max(.001, ...series.value.map(p => p.real)))
@@ -156,7 +159,45 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <article v-for="item in report.suppliers" :key="item.supplier">
         <header><b>{{ partner(item.supplier) }}</b><span>{{ item.historical ? 'Opening route' : 'Estimated route' }}</span></header>
         {{ usd(item.deliveredUsd) }} / {{ usd(item.orderedUsd) }} · {{ pct(deliveries ? item.deliveredUsd / deliveries : 0) }}
-        <p>Freight {{ pct(item.freight) }} · Tariff {{ pct(item.tariff) }} · Quota {{ pct(item.quota) }}</p>
+        <p>Freight {{ pct(item.freight) }} · Tariff {{ rate(item.tariff) }} · Quota {{ pct(item.quota) }}</p>
+        <template v-if="item.duties">
+          <p v-if="item.agreement" class="agreement">{{ item.agreement }} · Preferential terms</p>
+          <details>
+            <summary>Sector tariffs</summary>
+            <dl>
+              <div><dt>Machinery</dt><dd>{{ rate(item.duties.machinery) }}</dd></div>
+              <div><dt>Electronics</dt><dd>{{ rate(item.duties.electronics) }}</dd></div>
+              <div><dt>Metals</dt><dd>{{ rate(item.duties.metals) }}</dd></div>
+              <div><dt>Vehicles</dt><dd>{{ rate(item.duties.vehicles) }}</dd></div>
+              <div><dt>Duty assessed</dt><dd>{{ usd(item.deliveredUsd * item.tariff) }}</dd></div>
+              <div><dt>Invoice including duty</dt><dd>{{ usd(item.deliveredUsd * (1 + item.tariff)) }}</dd></div>
+              <div><dt>Supplier discount</dt><dd>{{ usd(item.exportDiscountUsd ?? 0) }}</dd></div>
+              <div><dt>Redirected here</dt><dd>{{ usd(item.redirectedUsd ?? 0) }}</dd></div>
+            </dl>
+          </details>
+        </template>
+      </article>
+    </details>
+    <details v-if="customs">
+      <summary>Customs and trade disputes · {{ customs.disputes.filter(d => d.stage !== 'Settled').length }} active</summary>
+      <header><b>{{ partner(customs.authority) }}</b><span>Opening MFN rates</span></header>
+      <dl>
+        <div><dt>Manufactures · {{ origin(customs.manufacturesYear) }}</dt><dd>{{ rate(customs.manufactures) }}</dd></div>
+        <div><dt>Primary products · {{ origin(customs.primaryYear) }}</dt><dd>{{ rate(customs.primary) }}</dd></div>
+        <div><dt>Government adjustment</dt><dd>{{ delta.format(customs.policyAdjustment * 100) }} pp</dd></div>
+        <div><dt>Industry · assessed</dt><dd>{{ usd(customs.industrialDutyUsd) }}</dd></div>
+        <div><dt>Food · assessed</dt><dd>{{ usd(customs.foodDutyUsd) }}</dd></div>
+        <div><dt>Energy · assessed</dt><dd>{{ usd(customs.energyDutyUsd) }}</dd></div>
+        <div><dt>Customs collected</dt><dd>{{ money(tax.receipts.customs) }}</dd></div>
+        <div><dt>Redirected industrial imports</dt><dd>{{ usd(customs.redirectedUsd) }}</dd></div>
+      </dl>
+      <p>Sector rates and preferences are model estimates. Only duties collected enter the budget.</p>
+      <p v-if="!customs.disputes.length">No recent tariff disputes.</p>
+      <article v-for="d in customs.disputes" :key="d.eventId">
+        <header><b>{{ d.stage }} · Round {{ d.round }}</b><span>{{ d.updated }}</span></header>
+        <p>{{ partner(d.initiator) }} · {{ d.sector }} +{{ rate(d.surcharge) }}</p>
+        <p>{{ partner(d.respondent) }} · {{ d.counterSector }} +{{ rate(d.counterDuty) }}</p>
+        <p>{{ d.reason }}</p>
       </article>
     </details>
     <details v-if="exchange">
@@ -250,6 +291,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
 .track i { position: absolute; left: 50%; height: 70%; top: 15%; background: var(--mint); }
 .track .negative { left: auto; right: 50%; background: #f0ad79; }
 .markets article { padding: .6rem .7rem; border-left: 2px solid #639aa1; background: var(--raised); margin-block: .5rem; overflow-wrap: anywhere; }
+.markets p.agreement { color: var(--mint); }
 .markets article header { margin-bottom: .35rem; }
 @container (max-width: 360px) {
   .readings { grid-template-columns: repeat(2,minmax(0,1fr)); }

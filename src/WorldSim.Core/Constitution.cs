@@ -1,0 +1,89 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+// A federation has one international identity and multiple local fiscal and currency areas.
+public sealed record Mandate(string Member, double Support, double Turnout, bool Consent);
+public sealed record ConstitutionalProcess(string Id, string Name, string Kind, ImmutableArray<string> Members,
+    ImmutableArray<string> Regions, string Stage, int Years, DateOnly Updated, ImmutableArray<Mandate> Mandates,
+    string Reason, string EventId);
+public sealed record Independence(string Id, string Name, string Flag, string Parent, ImmutableArray<string> Regions, DateOnly Since);
+public sealed record Federation(string Id, string Name, string Flag, ImmutableArray<string> Members, DateOnly Since,
+    string Chair, double Cohesion, double IncomeTaxTarget);
+public sealed record ConstitutionalState(ImmutableArray<ConstitutionalProcess> Processes,
+    ImmutableArray<Independence> States, ImmutableArray<Federation> Federations);
+
+public static class ConstitutionalMap
+{
+    // Replay the dated changes over the original configuration. No mutation of the opening scenario
+    // or of older snapshots, and no renumbering of existing country indexes.
+    public static Scenario At(this Scenario opening, WorldState world)
+    {
+        if (world.Constitution is not { States.Length: > 0 } changes) return opening;
+        var scenario = opening;
+        foreach (var state in changes.States)
+            if (!scenario.Countries.Any(c => c.Id == state.Id)) scenario = Separate(scenario, state);
+        return scenario;
+    }
+
+    public static BankingBalance Share(this BankingBalance b, double f) =>
+        new(b.Loans * f, b.NonperformingLoans * f, b.LiquidAssets * f, b.OtherAssets * f, b.Deposits * f,
+            b.OtherFunding * f, b.Equity * f, b.CentralBankBorrowing * f, b.CentralBankInterestPayable * f);
+
+    private static Scenario Separate(Scenario scenario, Independence state)
+    {
+        var countries = scenario.Countries;
+        var parent = countries.Single(c => c.Id == state.Parent);
+        var selected = state.Regions.ToHashSet(StringComparer.Ordinal);
+        var regions = parent.Regions.Where(r => selected.Contains(r.Id)).ToImmutableArray();
+        if (regions.Length == 0 || regions.Length != state.Regions.Length || regions.Length >= parent.Regions.Length)
+            throw new InvalidDataException("A separation must transfer a proper subset of the parent's regions.");
+        var share = (double)regions.Sum(r => r.Population) / parent.Regions.Sum(r => r.Population);
+        IReadOnlyList<HistoricalYearCalibration>? Series(bool successor) => parent.Historical?.Select(row =>
+        {
+            if (row.NetMigration is not { } n) return row;
+            var count = (int)Math.Round(n * share);
+            return row with { NetMigration = successor ? count : n - count };
+        }).ToArray();
+        var remaining = parent with
+        {
+            Regions = [.. parent.Regions.Where(r => !selected.Contains(r.Id))],
+            Historical = Series(false),
+            OpeningDebtMillions = parent.OpeningDebtMillions * (1 - share)
+        };
+        // Continuity of institutions and currency. No inheritance of named officeholders,
+        // country-specific electoral calendars, historical memberships or external guarantees.
+        var child = new CountryDefinition(state.Id, state.Name, parent.CurrencyId, state.Flag, parent.Regime,
+            parent.IncomeTaxRate, parent.SalesTaxRate, parent.OpeningDebtMillions * share, regions,
+            Opening: parent.Opening, Institutions: parent.Institutions, ModeledPolitics: true, Fiscal: parent.Fiscal,
+            ResearchOutputShare: parent.ResearchOutputShare, OpeningDemand: parent.OpeningDemand, Historical: Series(true));
+        var pensions = scenario.Pensions;
+        if (pensions?.FirstOrDefault(p => p.CountryId == parent.Id) is { } p)
+        {
+            var count = (long)Math.Round(p.OpeningBeneficiaries * share);
+            pensions = pensions.Value.Replace(p, p with
+            {
+                AnnualSpendingMillions = p.AnnualSpendingMillions * (1 - share),
+                OpeningBeneficiaries = p.OpeningBeneficiaries - count
+            }).Add(p with
+            {
+                CountryId = child.Id,
+                AnnualSpendingMillions = p.AnnualSpendingMillions * share,
+                OpeningBeneficiaries = count
+            });
+        }
+        var banking = scenario.Banking;
+        if (banking?.FirstOrDefault(b => b.CountryId == parent.Id) is { } b)
+            banking = banking.Value.Replace(b, b with { Opening = b.Opening.Share(1 - share) }).Add(b with
+            {
+                CountryId = child.Id,
+                Opening = b.Opening.Share(share),
+                Shocks = null,
+                AssetSales = null,
+                Recapitalizations = null,
+                LoanTransfers = null,
+                Evidence = null
+            });
+        return scenario with { Countries = countries.Replace(parent, remaining).Add(child), Pensions = pensions, Banking = banking };
+    }
+}

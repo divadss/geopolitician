@@ -1,0 +1,82 @@
+export const indicators = {
+  gdp: ['GDP', 'millions of USD · monthly rate × 12', 'money'],
+  annualGdp: ['GDP · last 12 months', 'millions of USD · 12 settled months', 'money'],
+  perCapita: ['GDP per capita', 'USD per resident · monthly rate × 12', 'usd'],
+  realGdp: ['Real GDP', 'millions of opening USD · monthly rate × 12', 'money'],
+  growth: ['Real GDP growth', 'same month a year earlier', 'change'],
+  inflation: ['Inflation', 'consumer prices · year over year', 'change'],
+  debt: ['Public debt', 'millions of USD', 'money'],
+  debtRatio: ['Debt / GDP', '12-month GDP or annualized monthly rate', 'share'],
+  investment: ['Investment / GDP', 'fixed investment share', 'share'],
+  exports: ['Exports', 'millions of USD · monthly', 'money'],
+  population: ['Population', 'current residents', 'count'],
+  populationGrowth: ['Population growth', 'same month a year earlier', 'change'],
+  area: ['Land area', 'km² · scenario boundaries', 'number'],
+  density: ['Population density', 'residents per km²', 'number'],
+  births: ['Births', 'people · monthly', 'count'],
+  deaths: ['Ordinary deaths', 'people · monthly', 'count'],
+  migration: ['Net migration', 'people · monthly', 'count'],
+  employment: ['Employment', 'share of labour force', 'share'],
+  education: ['Education coverage', 'share of demand served', 'share'],
+  health: ['Health coverage', 'share of demand served', 'share'],
+  urban: ['Urban population', 'estimated share', 'share'],
+  inequality: ['Income inequality', 'Gini coefficient · 0–1', 'index'],
+  livingStandard: ['Living standard', 'estimated score · 0–100', 'number'],
+  satisfaction: ['Satisfaction', 'population-weighted score · 0–100', 'number'],
+  businessConfidence: ['Business confidence', 'estimated score · 0–100', 'number'],
+  support: ['Government support', 'approval · %', 'points'],
+  stability: ['Political stability', 'estimated score · 0–100', 'number'],
+  administration: ['Administration', 'estimated capacity · 0–100', 'number'],
+  corruption: ['Corruption', 'estimated score · 0–100', 'number'],
+  energy: ['Energy coverage', 'share of industrial demand served', 'share'],
+  foodShortfall: ['Food shortfall', 'share of food demand unmet', 'share'],
+  waterStress: ['Water stress', 'estimated pressure · 0–100%', 'share'],
+  pollution: ['Pollution', 'estimated burden · 0–100%', 'share'],
+} as const
+
+export type Indicator = keyof typeof indicators
+export type RankedCountry = Record<Indicator, number | null> & {
+  chair?: string
+  members?: string[]
+  id: string
+  name: string
+  flag: string
+  regime: string
+  sectors?: { industry:number; services:number; agriculture:number; energy:number; defense:number } | null
+  history: { published: string; employment?: number | null; support?: number | null; debtUsd?: number; population: number; nominalOutputUsd: number; realOutputUsd: number }[]
+}
+
+const numeric = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const decimal = new Intl.NumberFormat('en', { maximumFractionDigits: 4 })
+const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
+const change = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2, signDisplay: 'exceptZero' })
+const cash = new Intl.NumberFormat('en', { maximumFractionDigits: 2, style: 'currency', currency: 'USD' })
+
+export function formatValue(row: Partial<RankedCountry>, key: Indicator) {
+  const value = row[key]
+  if (value == null) return '—'
+  switch (indicators[key][2]) {
+    case 'money': return '$' + numeric.format(value) + 'M'
+    case 'usd': return cash.format(value)
+    case 'change': return change.format(value)
+    case 'share': return percent.format(value)
+    case 'points': return percent.format(value / 100)
+    case 'index': return decimal.format(value)
+    default: return numeric.format(value)
+  }
+}
+
+export function rankCountries(rows: RankedCountry[], key: Indicator, ascending: boolean) {
+  let rank = 0
+  return [...rows].sort((a, b) => {
+    const x = a[key]
+    const y = b[key]
+    if (x == null && y != null) return 1
+    if (x != null && y == null) return -1
+    if (x != null && y != null && x !== y) return ascending ? x - y : y - x
+    return a.name.localeCompare(b.name, 'en')
+  }).map((row, i, sorted) => {
+    if (!i || row[key] !== sorted[i - 1]?.[key]) rank = i + 1
+    return { row, rank: row[key] == null ? null : rank }
+  })
+}

@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { localize } from './localize.mjs'
 import vue from '@vitejs/plugin-vue'
 
 const atlas = createHash('sha256')
@@ -15,6 +16,6 @@ for (const directory of ['maps', 'flags']) {
 }
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [localize, vue()],
   define: { __ATLAS_REVISION__: JSON.stringify(atlas.digest('hex').slice(0, 16)) },
 })
