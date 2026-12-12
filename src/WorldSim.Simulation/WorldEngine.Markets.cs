@@ -7,6 +7,14 @@ public sealed partial class WorldEngine
 {
     private sealed class CrossBorder
     {
+        public Dictionary<string, InvestmentLink> Investors { get; } = [];
+        public void Link(string partner, double fdi, double exposure, double stress)
+        {
+            var old = Investors.GetValueOrDefault(partner);
+            Investors[partner] = new(partner, 0, fdi + (old?.NewInvestmentUsd ?? 0),
+                exposure + (old?.ExposureUsd ?? 0), Math.Max(stress, old?.Stress ?? 0), 0);
+        }
+
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
     }
 
@@ -52,6 +60,14 @@ public sealed partial class WorldEngine
             accounts[a].Transfers += remittance;
             accounts[b].Transfers -= remittance;
         }
+        // Returning households transfer accrued savings on the next settlement.
+        foreach (var (home, nation) in opening.Countries.Index())
+            foreach (var community in nation.Progress?.Diaspora ?? [])
+                if (community.SavingsBroughtHomeUsd > 0 && _countryIndex.TryGetValue(community.Host, out var host))
+                {
+                    accounts[home].Transfers += community.SavingsBroughtHomeUsd;
+                    accounts[host].Transfers -= community.SavingsBroughtHomeUsd;
+                }
         for (var buyer = 0; buyer < contracts.Length; buyer++)
             foreach (var contract in contracts[buyer])
             {
@@ -73,7 +89,12 @@ public sealed partial class WorldEngine
                 var interest = claim * (target.Banking?.PortfolioRate ?? 0) / 12;
                 accounts[seller].Income += interest;
                 accounts[buyer].Income -= interest;
-                var fdi = amount * .065 * openness * (1 - risk);
+                var ties = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
+                var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
+                var stress = source.EconomyReport?.Funding?.Stress ?? 0;
+                var fdi = amount * .065 * openness * (1 - risk) * (1 - .6 * stress)
+                    * (.45 + Appeal(target) + network);
+                accounts[buyer].Link(source.Id, fdi, claim, stress);
                 accounts[buyer].Inward += fdi;
                 accounts[seller].Outward += fdi;
             }
@@ -110,10 +131,11 @@ public sealed partial class WorldEngine
     }
 
     private WorldState CloseMarkets(WorldState opening, WorldState world, int[][]? moved,
-        List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs)
+        List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs, out ForeignFlows[]? partnerships)
     {
         var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
         var flows = SettleExternal(opening, world, moved, contracts, energyFactor);
+        partnerships = _scenario.Id == "world-2000" ? Partnerships(world, flows) : null;
         var countries = world.Countries.ToBuilder();
         var regions = world.Regions.ToBuilder();
         var events = world.Events.ToBuilder();
@@ -157,8 +179,13 @@ public sealed partial class WorldEngine
                 var factor = quote / local;
                 var reference = _scenario.Currencies[_regionCurrencies[i]].UnitsPerDollar;
                 var residents = Math.Max(0, definition.Population + presence.GetValueOrDefault(region.Id));
-                var housing = MarketDynamics.Housing(before.Housing, residents, dwellings?.GetValueOrDefault(region.Id) ?? residents,
-                    a.Expenditure.FixedInvestment, definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare);
+                var size = _scenario.Id == "world-2000" ? before.District?.HouseholdSize ??
+                    PopulationDynamics.HouseholdSize(definition, country, reference) : 2.55;
+                var previousHousing = before.Housing;
+                if (before.District == null && previousHousing != null)
+                    previousHousing = previousHousing with { Homes = previousHousing.Homes * 2.55 / size };
+                var housing = MarketDynamics.Housing(previousHousing, residents, dwellings?.GetValueOrDefault(region.Id) ?? residents,
+                    a.Expenditure.FixedInvestment, definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0);
                 regions[i] = region with { Housing = housing };
                 homes.Add(housing);
                 nominal += region.NominalOutput * factor;
@@ -220,7 +247,7 @@ public sealed partial class WorldEngine
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _currencyAnchors[currency] >= 0, observation.EnergyCoverage);
+                _currencyAnchors[currency] >= 0, observation.EnergyCoverage, partnerships?[index].NetBorrowingUsd ?? 0);
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
             if (shared.Contains(currency) || _datedCurrencyConversions.Any(c => c.Currency == currency && c.On <= world.Date))
@@ -229,12 +256,17 @@ public sealed partial class WorldEngine
                 flow.Exposure / Math.Max(.001, flow.Imports + flow.Exports), squeeze,
                 _randomEvents is null ? 1 : RandomEventCalendar.Sample(_scenario.EventSeed, month, "credit-reversal", country.Id),
                 _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]));
+            if (partnerships?[index] is { } financeLinks)
+                funding = funding with { Stress = Math.Min(1, funding.Stress + .08 * financeLinks.Contagion) };
             var exits = industries.Sum(i => i.Closed - i.Opened) / Math.Max(1d, industries.Sum(i => i.Small + i.Medium + i.Large));
             var demand = Math.Clamp(1 - .055 * funding.Stress - .045 * (living.ConsumptionPressure - .20) + .035 * (housingMarket.Price - 1) +
                 .025 * Math.Clamp(wageGrowth ?? 0, -.3, .3) + (cycle == "Recession" ? -.012 : 0), .88, 1.07);
             var capacity = Math.Clamp(1 - .025 * labour.SkillShortage / Math.Max(1, workforce) - .25 * exits +
                 .02 * labour.Commuters / Math.Max(1, workforce) - .015 * (external.Electricity - 1) +
                 .04 * Math.Clamp((flow.Inward - flow.Outward) * quote / Math.Max(.001, nominal), -.1, .1), .92, 1.04);
+            if (country.Progress is { } previousProgress)
+                capacity *= 1 - .20 * (1 - previousProgress.Chains.Average(x => x.Capacity))
+                    - .02 * previousProgress.Finance.Contagion;
             var person = Math.Max(1, observation.Population);
             var ppp = Math.Pow(560 / Math.Max(1, _scenario.Countries[index].Opening?.PurchasingPower ?? 560), .28);
             var report = new EconomicReport(month, history, cycle, annual, quarter, inflation, wageGrowth,

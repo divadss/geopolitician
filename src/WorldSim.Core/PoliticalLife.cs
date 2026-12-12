@@ -45,7 +45,7 @@ public sealed record PoliticalParty(string Id, string Name, int? Family, Manifes
 public sealed record PowerBloc(string Name, double Influence, double Loyalty, double Cohesion, double Ambition, string Ally);
 public sealed record PowerBalance(string Regime, string Pillar, double Legitimacy, double Loyalty, double Stability,
     double MediaControl, double Patronage, double Corruption, double Approval, double Declared, double Competition,
-    ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure);
+    ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure, SuccessionContest? Contest = null);
 public sealed record Constituency(string Id, string Name, long Eligible, double Turnout, double Authority,
     ImmutableArray<double> Support, string? Council, string? Mayor);
 public sealed record Electorate(string Name, double Share, double Approval, string Preference);

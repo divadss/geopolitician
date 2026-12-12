@@ -18,6 +18,7 @@ import TourismPanel from './TourismPanel.vue'
 import ServicesPanel from './ServicesPanel.vue'
 import TerminalPanel from './TerminalPanel.vue'
 import TransportPanel from './TransportPanel.vue'
+import DevelopmentPanel from './DevelopmentPanel.vue'
 import PublicSafetyPanel from './PublicSafetyPanel.vue'
 import PoliticsPanel from './PoliticsPanel.vue'
 import TerritoryProfilePanel from './TerritoryProfilePanel.vue'
@@ -294,6 +295,7 @@ const territoryTabs = computed<TerritoryTab[]>(() => [
   ...(foodMarketRegions.value.length || region.value?.accounts?.food ? ['food'] as const : []),
   ...(scenario.value?.hasTourism ? ['tourism'] as const : []),
   ...(scenario.value?.hasPublicServices ? ['services'] as const : []),
+  ...(country.value?.progress ? ['development'] as const : []),
   ...(country.value?.regions.some(r => r.transport) ? ['transport'] as const : []),
   ...(scenario.value?.hasCivilTransport ? ['terminals'] as const : []),
   ...(country.value?.safety ? ['safety'] as const : []),
@@ -1221,6 +1223,10 @@ onUnmounted(() => {
                   v-else-if="tab === 'services'" :region="region" :country="country"
                   :routes="world?.healthcareRoutes ?? []" @cause="openCause"
                 />
+                <DevelopmentPanel
+                  v-else-if="tab === 'development' && country.progress" :report="country.progress"
+                  :country="country" :region="region" :countries="world?.countries ?? []"
+                />
                 <TransportPanel v-else-if="tab === 'transport'" :region="region" :country="country" />
                 <TerminalPanel
                   v-else-if="tab === 'terminals'" :region="region" :country="country"
@@ -1268,7 +1274,7 @@ onUnmounted(() => {
           <button ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">Dispatches</button>
           <JournalPanel
             v-if="world && scenario?.id === 'world-2000'" ref="journal"
-            :key="scenario.id + date" :world-id="scenario.id" :countries="world.countries"
+            :key="scenario.id + date" :world-id="scenario.id" :countries="world.countries" :records="world.records"
             :selected="country?.id" :snapshot="date" @map="setLens" @open="openNews" @inspect="chooseAtlasCountry"
           />
           <label><span>Saved snapshot</span>

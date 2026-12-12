@@ -585,6 +585,8 @@ export interface RegionalTransport {
 
 export interface Region extends Territory {
   transport?: RegionalTransport
+  district?: { householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
+    identity: number; divergence: number; skills: number; assistance: number }
   community?: {
     urban: number; specialization: string; cluster: number; warming: number; rainfall: number; water: number
     stress: number; resources: number; pollution: number; localBudget: number; priority: string; delivery: number
@@ -705,7 +707,30 @@ export interface PoliticalReport {
   history: { date: string; kind: string; detail: string }[]
 }
 
+export interface WorldRecord { metric: string; holder: string; value: number; achieved: string }
+export interface CountryProgress {
+  published: string; reputation: number; skillBalance: number; crisisMemory: number; regionalGap: number
+  lifeExpectancy: number; householdSize: number; healthBurden: number; damage: number
+  upwardMoves: number; downwardMoves: number; growthMonths: number
+  diaspora: { host: string; residents: number; qualified: number; returned: number; skilledDepartures: number
+    skilledReturns: number; savingsBroughtHomeUsd: number }[]
+  minerals: { mineral: string; reserves: number; extracted: number; discovery: number; unitCost: number
+    demand: number; imported: number; exported: number; inventory: number; used: number
+    documentedOutput: boolean; documentedReserves: boolean }[]
+  chains: { sector: string; materialCoverage: number; supplierCoverage: number; capacity: number }[]
+  finance: {
+    capitalUsd: number; contagion: number; financialCentre?: string; shiftedUsd: number; hostedUsd: number
+    loanBalanceUsd: number; aidUsd: number; serviceUsd: number; investmentAppeal: number; netBorrowingUsd: number
+    investors: { partner: string; capitalUsd: number; newInvestmentUsd: number; exposureUsd: number; stress: number; influence: number }[]
+    programs: { recipient: string; started: string; purpose: string; outstandingUsd: number; disbursedUsd: number
+      principalUsd: number; interestUsd: number; grantUsd: number; months: number; arrears: number }[]
+  }
+}
 export interface Country extends Territory {
+  progress?: CountryProgress
+  blocs?: { id:string; members:string[]; former:string[]; cohesion:number; fractureYears:number; dissolved?:string|null }[]
+  ageBands?: number[]
+  succession?: { establishment: string; challenger: string; challengerSupport: number; opened: string; winner?: string }
   economyReport?: EconomicReport
   politics?: PoliticalReport
   commodities?: CommodityExchange
@@ -1044,6 +1069,7 @@ export interface Constitution {
 }
 
 export interface World {
+  records?: WorldRecord[] | null
   constitution?: Constitution | null
   populationBalance?: PopulationBalance | null
   displacementRoutes?: { id: string; from: string; to: string; away: number; displaced: number; returned: number }[]

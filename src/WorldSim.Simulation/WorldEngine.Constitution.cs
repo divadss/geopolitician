@@ -53,8 +53,14 @@ public sealed partial class WorldEngine
         var countries = world.Countries.ToDictionary(c => c.Id);
         var settled = new HashSet<string>();
         var year = date.Year;
-        foreach (var plan in Initiatives())
+        foreach (var proposal in Initiatives())
         {
+            var plan = proposal;
+            if (plan.Id == "USE" && world.Blocs?.FirstOrDefault(b => b.Id == "EU") is { } eu)
+            {
+                if (eu.Dissolved != null || eu.Members.Length < 2) continue;
+                plan = plan with { Members = [.. eu.Members] };
+            }
             if (plan.Members.Any(m => !countries.ContainsKey(m)) || countries.ContainsKey(plan.Id) ||
                 plan.Regions.Any(r => !_regionIndex.TryGetValue(r, out var i) ||
                     _regionCountries[i] != _countryIndex[plan.Members[0]])) continue;
@@ -132,7 +138,8 @@ public sealed partial class WorldEngine
                     var relative = output / Math.Max(.001, national.NominalOutputUsd) * national.Population / Math.Max(1, pop);
                     var votes = life.Regions.Where(r => plan.Regions.Contains(r.Id)).ToArray();
                     if (votes.Length > 0) turnout = votes.Sum(r => r.Turnout * r.Eligible) / Math.Max(1, votes.Sum(r => r.Eligible));
-                    support += .16 * (65 - satisfaction) + .13 * (60 - c.GovernmentSupport)
+                    var identity = ids.Sum(i => People(i) * ((world.Regions[i].District?.Identity ?? 60) - 60)) / Math.Max(1, pop);
+                    support += .12 * identity + .16 * (65 - satisfaction) + .13 * (60 - c.GovernmentSupport)
                         + .10 * (50 - axes.Decentralization) + .12 * (opinion - 50)
                         + Math.Min(8, Math.Abs(relative - 1) * 12) + .10 * (55 - power.Stability);
                     if (plan.Requirement == Condition.Transfer) electorate = "NIR";

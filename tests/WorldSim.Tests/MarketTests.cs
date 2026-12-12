@@ -41,7 +41,8 @@ public sealed class MarketTests
         Assert.All(reports, report =>
         {
             Assert.NotEmpty(report.Suppliers);
-            Assert.Equal(14, report.Industries.Length);
+            Assert.Equal(15, report.Industries.Length);
+            Assert.Contains(report.Industries, i => i.Name == "Textiles");
             Assert.Equal(5, report.Households.Groups.Length);
             Assert.Null(report.AnnualGrowth);
             Assert.Null(report.QuarterGrowth);
@@ -90,7 +91,8 @@ public sealed class MarketTests
                 Assert.Equal(old.Small + old.Medium + old.Large + current.Opened - current.Closed,
                     current.Small + current.Medium + current.Large);
             foreach (var (old, current) in a.Households.Groups.Zip(b.Households.Groups))
-                Close(old.Savings + current.Income, current.Expenses + current.Savings);
+                Close(old.Savings + current.NetSavingsMoved + current.Income, current.Expenses + current.Savings);
+            Close(0, b.Households.Groups.Sum(g => g.NetSavingsMoved));
         }
         var selected = second.Countries.Single(c => c.Id == "CZE").EconomyReport!;
         Close(100 * (selected.History[1].Real / selected.History[0].Real - 1), selected.Contributions.Sum(row => row.Points));

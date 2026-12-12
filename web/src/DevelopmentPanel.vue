@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { Country, CountryProgress, Region } from './api'
+import { displayCountry, prefs } from './observer/preferences'
+import { formatMoney } from './money'
+
+const props = defineProps<{ country:Country; report:CountryProgress; countries:Country[]; region?:Region }>()
+const names = computed(()=>new Map(props.countries.map(c=>[c.id,displayCountry(c)])))
+const area = computed(()=>props.region?.district ?? props.report)
+const money = (x:number)=>formatMoney(x,'USD',1)
+const num = (x:number,digits=1)=>x.toLocaleString(prefs.language,{maximumFractionDigits:digits})
+const pct = (x:number)=>num(x*100,2)+'%'
+const tonnes = (x:number)=>x.toLocaleString(prefs.language,{maximumSignificantDigits:5})+' t'
+const ages = computed(() => {
+  const values = props.country.ageBands ?? []
+  const max = Math.max(1,...values)
+  return values.map((n,i)=>({label:i === 17 ? '85+' : (5*i)+'–'+(5*i+4), width:100*n/max, n}))
+})
+const flows = computed(()=>props.report.finance)
+</script>
+
+<template>
+  <section class="development" aria-label="Population and development">
+    <p class="note">Model estimates · {{ report.published }}</p>
+    <div class="stats">
+      <div>People per home<strong>{{ num(area.householdSize,2) }}</strong></div>
+      <div>Life expectancy (years)<strong>{{ num(area.lifeExpectancy) }}</strong></div>
+      <div>Health pressure<strong>{{ pct(area.healthBurden) }}</strong></div>
+      <div>Damage awaiting repair<strong>{{ pct(area.damage) }}</strong></div>
+    </div>
+    <template v-if="region?.district">
+      <p>Regional identity <b>{{ num(region.district.identity) }} / 100</b></p>
+      <p>Capacity restored <b>{{ pct(region.district.rebuilt) }}</b></p>
+      <h4>{{ country.name }}</h4>
+    </template>
+    <details>
+      <summary>Age and social mobility</summary>
+      <div v-for="row in ages" :key="row.label" class="age">
+        <span>{{ row.label }}</span><div><i :style="{width:row.width+'%'}" /></div><span>{{ num(row.n,0) }}</span>
+      </div>
+      <p>Relative poverty <b>{{ pct(country.economyReport?.households.poverty ?? 0) }}</b></p>
+      <p>Moving up / down one fifth <b>{{ num(report.upwardMoves) }} / {{ num(report.downwardMoves) }}</b></p>
+      <p>Regional income gap <b>{{ num(report.regionalGap,3) }}</b></p>
+    </details>
+    <details>
+      <summary>Diaspora and returns</summary>
+      <p>Net skilled migration <b>{{ num(report.skillBalance) }}</b></p>
+      <p v-if="!report.diaspora.length">No recorded diaspora yet.</p>
+      <article v-for="d in report.diaspora" :key="d.host">
+        <strong>{{ names.get(d.host) ?? d.host }}</strong>
+        <p>Residents abroad / qualified <b>{{ num(d.residents) }} / {{ num(d.qualified) }}</b></p>
+        <p>Skilled departures <b>{{ num(d.skilledDepartures) }}</b></p>
+        <p>Returns / qualified <b>{{ num(d.returned) }} / {{ num(d.skilledReturns) }}</b></p>
+        <p>Savings brought home <b>{{ money(d.savingsBroughtHomeUsd) }}</b></p>
+      </article>
+    </details>
+    <details>
+      <summary>Strategic minerals</summary>
+      <p class="note">Opening output and reserves are estimates unless marked with a source. Monthly flows are simulated.</p>
+      <details v-for="m in report.minerals" :key="m.mineral">
+        <summary>{{ m.mineral }} · {{ tonnes(m.reserves) }}</summary>
+        <p v-if="m.documentedOutput">Opening output · BGS</p>
+        <p v-if="m.documentedReserves">Opening reserves · USGS</p>
+        <p>Extracted / discovered <b>{{ tonnes(m.extracted) }} / {{ tonnes(m.discovery) }}</b></p>
+        <p v-if="m.reserves>0">Cost per tonne <b>{{ num(m.unitCost) }} USD</b></p>
+        <p>Imports / exports <b>{{ tonnes(m.imported) }} / {{ tonnes(m.exported) }}</b></p>
+        <p>Used / required <b>{{ tonnes(m.used) }} / {{ tonnes(m.demand) }}</b></p>
+        <template v-if="m.demand>0">
+          <p>Demand covered <b>{{ pct(m.used / m.demand) }}</b></p>
+          <p>Demand beyond domestic extraction <b>{{ pct(Math.max(0, 1 - m.extracted / m.demand)) }}</b></p>
+        </template>
+        <p>Inventory <b>{{ tonnes(m.inventory) }}</b></p>
+      </details>
+    </details>
+    <details>
+      <summary>Industrial supply chains</summary>
+      <article v-for="chain in report.chains" :key="chain.sector">
+        <p><strong>{{ chain.sector }}</strong><b>{{ pct(chain.capacity) }}</b></p>
+        <p>Materials / components <b>{{ pct(chain.materialCoverage) }} / {{ pct(chain.supplierCoverage) }}</b></p>
+      </article>
+    </details>
+    <details>
+      <summary>Investment and financial exposure</summary>
+      <p>Foreign capital <b>{{ money(flows.capitalUsd) }}</b></p>
+      <p>Investment appeal <b>{{ pct(flows.investmentAppeal) }}</b></p>
+      <p>Imported financial stress <b>{{ pct(flows.contagion) }}</b></p>
+      <p v-if="flows.financialCentre">Profits shifted to {{ names.get(flows.financialCentre) }} <b>{{ money(flows.shiftedUsd) }}</b></p>
+      <p>Profits booked from abroad <b>{{ money(flows.hostedUsd) }}</b></p>
+      <article v-for="link in flows.investors" :key="link.partner">
+        <strong>{{ names.get(link.partner) ?? link.partner }}</strong>
+        <p>Economic influence <b>{{ num(link.influence) }} / 100</b></p>
+        <p>Capital / new investment <b>{{ money(link.capitalUsd) }} / {{ money(link.newInvestmentUsd) }}</b></p>
+        <p>Bank exposure <b>{{ money(link.exposureUsd) }}</b></p>
+      </article>
+    </details>
+    <details>
+      <summary>Development assistance</summary>
+      <p>Grants received <b>{{ money(flows.aidUsd) }}</b></p>
+      <p>Development debt <b>{{ money(flows.loanBalanceUsd) }}</b></p>
+      <p>Debt service <b>{{ money(flows.serviceUsd) }}</b></p>
+      <article v-for="p in flows.programs" :key="p.recipient">
+        <strong>{{ names.get(p.recipient) }} · {{ p.purpose }}</strong>
+        <p>Program started <b>{{ p.started }}</b></p>
+        <p>Grants / new loans <b>{{ money(p.grantUsd) }} / {{ money(p.disbursedUsd) }}</b></p>
+        <p>Outstanding principal <b>{{ money(p.outstandingUsd) }}</b></p>
+        <p>Principal repaid / interest <b>{{ money(p.principalUsd) }} / {{ money(p.interestUsd) }}</b></p>
+        <p>Months in arrears <b>{{ p.arrears }}</b></p>
+      </article>
+    </details>
+    <details>
+      <summary>Reputation and political memory</summary>
+      <p>International reputation <b>{{ num(report.reputation) }} / 100</b></p>
+      <p>Memory of crises <b>{{ pct(report.crisisMemory) }}</b></p>
+      <article v-for="bloc in country.blocs" :key="bloc.id">
+        <strong>{{ bloc.id }}</strong>
+        <p v-if="bloc.dissolved">Dissolved on {{ bloc.dissolved }}</p>
+        <p v-else-if="bloc.former.includes(country.id)">Former member</p>
+        <template v-else>
+          <p>Current members <b>{{ bloc.members.length }}</b></p>
+          <p>Bloc cohesion <b>{{ num(bloc.cohesion) }} / 100</b></p>
+        </template>
+      </article>
+      <article v-if="country.succession">
+        <strong>Succession contest</strong>
+        <p>{{ country.succession.establishment }} · {{ country.succession.challenger }}</p>
+        <p>Challenger support <b>{{ num(country.succession.challengerSupport) }}%</b></p>
+        <p v-if="country.succession.winner">Winning group <b>{{ country.succession.winner }}</b></p>
+      </article>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+.development {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.stats div,article {padding:10px;background:var(--raised);border-radius:8px;font-size:.92em}
+.stats strong {display:block;font-size:1.28em;color:var(--mint);margin-top:5px}
+details {border-top:1px solid var(--line);padding:10px 0}
+details details {margin:4px 0 0 8px}
+summary {cursor:pointer;font-weight:600;line-height:1.5}
+details details summary,article strong {color:var(--mint)}
+article {margin-top:7px}
+p {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:8px 0}
+.note {color:var(--muted);font-size:.87em}
+.age {display:grid;grid-template-columns:45px 1fr auto;align-items:center;font-size:.86em;gap:10px;margin:6px 0}
+.age div {background:var(--line);height:6px;border-radius:4px;overflow:hidden}
+.age i {display:block;height:100%;background:var(--mint)}
+</style>

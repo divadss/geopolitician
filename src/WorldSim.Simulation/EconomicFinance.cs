@@ -127,7 +127,7 @@ internal static class EconomicFinance
     }
 
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
-        double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy)
+        double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -138,7 +138,7 @@ internal static class EconomicFinance
             .04 * Math.Max(0, .96 - 2 * Math.Abs((inflation ?? target) - target)), .12, 1);
         var risk = Math.Min(.08, (country.Budget?.PaymentArrears > 0 ? .035 : 0) +
             (country.Banking?.CapitalConstrained == true ? .012 : 0) + Math.Max(0, .65 - credibility) * .1);
-        var balance = exports - imports + income + transfers + inward - outward;
+        var balance = exports - imports + income + transfers + inward - outward + developmentFinance;
         var desired = -.78 * balance * openness - output * risk * openness;
         var stock = previous?.ReservesUsd ?? country.InheritedReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
         var flow = balance + desired;

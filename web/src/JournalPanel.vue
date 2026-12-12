@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import Spark from './observer/AtlasSpark.vue'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
-import { request, type Country, type WorldEvent } from './api'
+import { request, type Country, type WorldRecord, type WorldEvent } from './api'
 
 import type { Indicator } from './rankings'
 import CountryRankings from './CountryRankings.vue'
 import WorldChronicle from './WorldChronicle.vue'
 import SocietyPanel, { type Society } from './SocietyPanel.vue'
 
-const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string }>()
+const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string; records?: WorldRecord[] | null }>()
 const emit = defineEmits<{ open: [entry: WorldEvent]; inspect: [id: string]; map:[key:Indicator] }>()
 const metrics = {
   population: 'Population', populationGrowth: 'Population growth · year over year', perCapita: 'GDP per capita · annualized USD',
@@ -239,7 +239,7 @@ function format(n?: number) {
       <KeepAlive v-if="active">
         <CountryRankings
           v-if="tab === 'ranks'" :world-id="worldId" :selected="selected" :snapshot="snapshot"
-          :organization="organization" :revision="revision" @map="dialog?.close();emit('map',$event)" @refresh="revision++" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
+          :records="records" :organization="organization" :revision="revision" @map="dialog?.close();emit('map',$event)" @refresh="revision++" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
         />
       </KeepAlive>
       <template v-if="tab !== 'ranks'">

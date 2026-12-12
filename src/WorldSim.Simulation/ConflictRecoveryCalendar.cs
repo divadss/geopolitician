@@ -197,7 +197,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         return requested - remaining;
     }
 
-    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null)
+    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null, IReadOnlyDictionary<string, DistrictProfile>? districts = null)
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
         var previous = (state.VitalBalances ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
@@ -224,6 +224,12 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             {
                 birthRate *= 1 - .16 * crisis.Burden;
                 deathRate *= 1 + .08 * crisis.Burden;
+            }
+            if ((rate.Evidence?.Regional != true || month.Year > scenario.Start.Year) &&
+                districts?.GetValueOrDefault(rate.RegionId) is { } local)
+            {
+                birthRate *= local.Fertility;
+                deathRate *= local.Mortality;
             }
             var birthForecast = birthRate * population / 12 + (old?.BirthRemainder ?? 0);
             var deathForecast = deathRate * population / 12 + (old?.DeathRemainder ?? 0);

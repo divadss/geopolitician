@@ -21,7 +21,7 @@ public sealed record IndustryBranch(string Name, double ValueAdded, double Payro
     double Stock, double Demand, double Productivity, double Profit, double PublicShare, double Concentration,
     long Small, long Medium, long Large, long Opened, long Closed, double Investment);
 public sealed record IncomeGroup(int Fifth, double Income, double Expenses, double Savings, double Debt,
-    double DirectTax, double EssentialShare, double ReserveMonths, double DebtService);
+    double DirectTax, double EssentialShare, double ReserveMonths, double DebtService, double NetSavingsMoved = 0);
 public sealed record LivingStandards(ImmutableArray<IncomeGroup> Groups, double Gini, double Poverty, double MedianWage,
     double Vulnerable, double Mobility, double ConsumptionPressure);
 public sealed record LabourMarket(double Workforce, double Unemployed, double Vacancies, double SkilledShare,

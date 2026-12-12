@@ -53,6 +53,7 @@ public sealed partial class WorldEngine
                     Children = children,
                     Seniors = seniors,
                     WorkingAge = pop - children - seniors,
+                    Bands = ages.Bands is { } bands ? [.. bands.Select(b => b * f)] : null,
                     ChildRemainder = ages.ChildRemainder * f,
                     SeniorRemainder = ages.SeniorRemainder * f
                 },

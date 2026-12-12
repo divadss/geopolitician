@@ -13,7 +13,9 @@ public sealed record PublishedParty(string Id, string Name, double Support);
 
 public sealed record AgeStructure(long Children, long WorkingAge, long Seniors,
     double InitialWorkingShare, double InitialSeniorShare, double InitialChildShare,
-    double ChildRemainder, double SeniorRemainder);
+    double ChildRemainder, double SeniorRemainder,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<double>? Bands = null);
 
 public sealed record TechnologyMilestone(string Name, DateOnly Adopted);
 public sealed record CabinetPolicy(string Priority, string Reason, DateOnly Since, int Term,

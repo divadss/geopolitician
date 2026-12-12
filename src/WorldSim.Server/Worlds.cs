@@ -68,7 +68,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool InFoodMarket = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Community = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? District = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -86,7 +87,11 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PublicMaintenanceView>? PublicMaintenance = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomicReport? EconomyReport = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PoliticalReport? Politics = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PoliticalReport? Politics = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<double>? AgeBands = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SuccessionContest? Succession = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EconomicBloc>? Blocs = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -164,7 +169,7 @@ internal sealed record WorldView(
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
     IReadOnlyList<RegionalControlDispute> ContestedControl,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
-    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution);
+    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records);
 
 internal static class WorldViews
 {
@@ -407,7 +412,18 @@ internal static class WorldViews
                     migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
                         ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
                     InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null,
-                    Transport: selected ? value.Transport : null,
+                    Transport: selected ? value.Transport : null, District: selected && value.District is { } district ? new
+                    {
+                        district.HouseholdSize,
+                        district.LifeExpectancy,
+                        district.HealthBurden,
+                        district.Damage,
+                        district.Rebuilt,
+                        district.Identity,
+                        district.Divergence,
+                        district.Skills,
+                        district.Assistance
+                    } : null,
                     Community: territoryId == region.Id && value.Community is { } local ? new
                     {
                         local.Urban,
@@ -496,6 +512,9 @@ internal static class WorldViews
                 EconomyReport: selected && usesMoney ? state.EconomyReport : null,
                 Commodities: selected && usesMoney ? world.Commodities : null,
                 Politics: selected && isState ? PoliticalReport.Describe(state) : null,
+                Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
+                Succession: selected ? state.Politics?.Power.Contest : null,
+                Blocs: selected ? world.Blocs?.Where(b => b.Members.Contains(state.Id) || b.Former.Contains(state.Id)).ToArray() : null,
                 AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world.Date, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
                     ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null,
@@ -655,7 +674,7 @@ internal static class WorldViews
                     territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
-                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution);
+                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution, world.Records);
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
         {

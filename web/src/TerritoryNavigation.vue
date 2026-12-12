@@ -8,7 +8,7 @@ const emit = defineEmits<{ select: [tab: TerritoryTab] }>()
 
 const primary: TerritoryTab[] = ['overview', 'economy', 'politics', 'diplomacy', 'military']
 const groups: { name: string; tabs: TerritoryTab[] }[] = [
-  { name: 'People and places', tabs: ['profile', 'services', 'safety'] },
+  { name: 'People and places', tabs: ['profile', 'development', 'services', 'safety'] },
   { name: 'Economy and resources', tabs: ['tax', 'energy', 'food'] },
   { name: 'Transport and travel', tabs: ['transport', 'terminals', 'tourism'] },
 ]

@@ -8,7 +8,7 @@ internal static class EnterpriseEconomy
     // Allocate each parent industry's value added once. Output taxes and public
     // administration stay in the national accounts outside the business sector.
     private static readonly string[] Names = ["Agriculture", "Energy", "Mining", "Metals", "Chemicals", "Machinery",
-        "Vehicles", "Electronics", "Construction", "Transport", "Finance", "Tourism", "IT and communications", "Other services"];
+        "Vehicles", "Electronics", "Construction", "Transport", "Finance", "Tourism", "IT and communications", "Other services", "Textiles"];
 
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
         double industry, double services, double tourism, double jobs, double payroll, double capital, double inventory,
@@ -24,11 +24,22 @@ internal static class EnterpriseEconomy
         var energyIntensity = Math.Clamp(energy / Math.Max(.001, industry + services), 0, .45);
         double[] weights = [1, 1, .07 + energyIntensity, .115, .12, .17 * skill, .12 * skill, .15 * skill,
             .13 + .5 * investmentShare, .16 + .2 * investmentShare, .12 * skill,
-            Math.Clamp(tourism / Math.Max(.001, services), 0, .8), .13 * skill, .56];
-        double[] costs = [1, 1, 1, 1.4, 1.3, 1.1, 1.15, .95, .88, 1.2, .4, .75, .48, .7];
+            Math.Clamp(tourism / Math.Max(.001, services), 0, .8), .13 * skill, .56, .055 / skill];
+        double[] costs = [1, 1, 1, 1.4, 1.3, 1.1, 1.15, .95, .88, 1.2, .4, .75, .48, .7, .82];
         var demand = new double[Names.Length];
         for (var i = 0; i < Names.Length; i++)
         {
+            var sector = country.Progress?.Chains.FirstOrDefault(b => b.Sector == Names[i]);
+            var capacity = sector?.Capacity ?? 1;
+            var specialization = (country.Id, Names[i]) switch
+            {
+                ("DEU" or "JPN" or "CZE" or "SVK" or "MEX", "Vehicles") => 1.65,
+                ("TWN" or "KOR" or "CHN" or "MYS" or "SGP", "Electronics") => 1.8,
+                ("BGD" or "VNM" or "PAK" or "IND" or "TUR", "Textiles") => 2.2,
+                ("USA" or "CHE" or "BEL", "Chemicals") => 1.4,
+                _ => 1
+            };
+            weights[i] *= capacity * specialization;
             var inputs = i switch
             {
                 2 or 3 => commodities.Markets[3].Price,
@@ -65,8 +76,8 @@ internal static class EnterpriseEconomy
                 }
                 signal += Math.Min(.18, .45 * burden / Math.Max(.001, imports));
             }
-            demand[i] = Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
-            if (previous is not null)
+            demand[i] = capacity * Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
+            if (previous is not null && i < previous.Industries.Length)
             {
                 var old = previous.Industries[i];
                 var firms = old.Small + old.Medium + old.Large;
@@ -75,12 +86,13 @@ internal static class EnterpriseEconomy
             }
         }
         var industrial = weights[2..9].Sum();
-        var service = weights[9..].Sum();
+        industrial += weights[14];
+        var service = weights[9..14].Sum();
         var value = weights.Select((w, i) => i switch
         {
             0 => agriculture,
             1 => energy,
-            < 9 => industry * w / industrial,
+            < 9 or 14 => industry * w / industrial,
             _ => services * w / service
         }).ToArray();
         var labor = value.Select((v, i) => Math.Max(0, v) / costs[i]).ToArray();
@@ -89,11 +101,11 @@ internal static class EnterpriseEconomy
         var result = ImmutableArray.CreateBuilder<IndustryBranch>();
         for (var i = 0; i < Names.Length; i++)
         {
-            var old = previous?.Industries[i];
+            var old = previous != null && previous.Industries.Length > i ? previous.Industries[i] : null;
             var share = Math.Max(0, value[i]) / positive;
             var workers = jobs * labor[i] / totalLabor;
             var wages = payroll * share;
-            var ownership = i < 9 ? practice?.Ownership.Industry : practice?.Ownership.Services;
+            var ownership = i < 9 || i == 14 ? practice?.Ownership.Industry : practice?.Ownership.Services;
             var owned = ownership is null ? .18 : ownership.Public / Math.Max(.001, ownership.Total);
             var profit = value[i] - wages - share * capital * (.005 + (country.Banking?.NewLoanRate ?? 0) / 120);
             var stress = Math.Clamp((1 - demand[i]) + (profit < 0 ? .15 : 0) +
@@ -108,7 +120,7 @@ internal static class EnterpriseEconomy
             var large = (long)Math.Round(count * (.006 + owned * .04));
             var medium = (long)Math.Round(count * (.065 + owned * .08));
             var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 1 / Math.Sqrt(count));
-            result.Add(new(Names[i], value[i], wages, workers, capital * share, i is >= 2 and <= 8 ? inventory * weights[i] / industrial : 0,
+            result.Add(new(Names[i], value[i], wages, workers, capital * share, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
                 count - medium - large, medium, large, opened, closed, investment * share));
         }
@@ -123,7 +135,7 @@ internal static class EnterpriseEconomy
         var unemployed = Math.Max(0, workforce * (1 - d.Observation.Employment));
         var need = Math.Clamp(.22 + .13 * tech + .02 * d.Milestones.Length, .2, .8);
         var skilled = old?.SkilledShare ?? .14 + .42 * d.Education;
-        var migration = d.Observation.NetMigration * .78 * Math.Clamp(skilled + .1, 0, 1);
+        var migration = country.Progress?.SkillBalance ?? d.Observation.NetMigration * .78 * Math.Clamp(skilled + .1, 0, 1);
         var retrained = Math.Min(unemployed * .04, Math.Max(0, need - skilled) * workforce * .025) * d.Education;
         skilled = Math.Clamp(skilled + (retrained + migration - skilled * d.Observation.NetMigration * .78) /
             Math.Max(1, workforce) + (.16 + .5 * d.Education - skilled) * .004, .05, .95);
@@ -162,6 +174,7 @@ internal static class EnterpriseEconomy
         var priorIncome = old?.Groups.Sum(g => g.Income) ?? 0;
         var openingSavings = Math.Max(0, savings + spent - available);
         var previousSavings = old?.Groups.Sum(g => g.Savings) ?? 0;
+        var carried = old is null ? null : PopulationDynamics.SavingsChanges(old.Groups, mobility);
         var cash = new double[5];
         var incomes = new double[5];
         for (var i = 0; i < 5; i++)
@@ -170,7 +183,7 @@ internal static class EnterpriseEconomy
             var persistent = priorIncome > 0 ? old!.Groups[i].Income / priorIncome * available : net;
             var income = (net * .65 + persistent * .35) * (1 - mobility) + available * .2 * mobility;
             incomes[i] = income;
-            var share = previousSavings > 0 ? old!.Groups[i].Savings / previousSavings : reserves[i];
+            var share = previousSavings > 0 ? (old!.Groups[i].Savings + carried![i]) / previousSavings : reserves[i];
             cash[i] = income + share * openingSavings;
         }
         // Debit purchases from each group's cash. Redistribute unmet orders among
@@ -193,13 +206,14 @@ internal static class EnterpriseEconomy
             var necessary = essential / 5 + housing.RentBurden * purchases[i] + service;
             var closing = Math.Max(0, cash[i] - purchases[i]);
             groups.Add(new(i + 1, incomes[i], purchases[i], closing, debts[i] * debt, tax * taxes[i],
-                Math.Clamp(necessary / Math.Max(.000001, incomes[i]), 0, 1), closing / Math.Max(.000001, purchases[i]), service));
+                Math.Clamp(necessary / Math.Max(.000001, incomes[i]), 0, 1), closing / Math.Max(.000001, purchases[i]), service,
+                carried?[i] ?? 0));
         }
-        var median = groups[2].Income;
+
         var gini = available <= 0 ? 0 : groups.Sum(a => groups.Sum(b => Math.Abs(a.Income - b.Income))) / (10 * available);
         var vulnerable = groups.Count(g => g.ReserveMonths < 1) * .2;
         var pressure = groups.Average(g => Math.Max(0, g.EssentialShare - .55)) + .2 * vulnerable;
-        return new(groups.ToImmutable(), gini, groups.Count(g => g.Income < .6 * median) * .2,
+        return new(groups.ToImmutable(), gini, PopulationDynamics.Poverty(incomes),
             wages * shares[2] * 5e6 / Math.Max(1, labour.Workforce - labour.Unemployed), vulnerable, mobility, pressure);
     }
 }

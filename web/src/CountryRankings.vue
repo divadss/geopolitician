@@ -2,12 +2,12 @@
 import { continents, organizations } from './observer/geography'
 import { czechName, displayCountry, prefs } from './observer/preferences'
 import { computed, onDeactivated, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { request } from './api'
+import { request, type WorldRecord } from './api'
 import { flagAsset } from './map-assets'
 import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator } from './rankings'
 
 interface Snapshot { date: string; month: string; rows: RankedCountry[] }
-const props = defineProps<{ worldId: string; snapshot: string; selected?: string; revision: number; organization?:string }>()
+const props = defineProps<{ worldId: string; snapshot: string; selected?: string; revision: number; organization?:string; records?:WorldRecord[] | null }>()
 const emit = defineEmits<{ compare: [first: string, second: string, indicator: Indicator]; inspect: [id: string]; refresh: []; map: [key:Indicator] }>()
 const data = shallowRef<Snapshot>()
 const failed = ref(false)
@@ -20,6 +20,10 @@ const pins = ref<string[]>([])
 const table = ref<HTMLElement>()
 const compareOpen = ref(false)
 const keys = Object.keys(indicators) as Indicator[]
+function recordValue(row: WorldRecord) {
+  const count = ['Growth streak', 'Population'].includes(row.metric)
+  return row.value.toLocaleString(prefs.language, { style: count ? 'decimal' : 'percent', maximumFractionDigits:count ? 0 : 3 })
+}
 const shortcuts: Indicator[] = ['gdp', 'population', 'perCapita', 'growth', 'stability']
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
@@ -43,6 +47,7 @@ const all = computed(()=>data.value?.rows ?? [])
 const continent = ref('')
 const org = ref(props.organization || '')
 const replay = ref('')
+const visibleRecords = computed(() => (props.records ?? []).filter(r => r.achieved <= (data.value?.date ?? '')))
 const playing = ref(false)
 let timer: number | undefined
 const dates = computed(()=>[...new Set(all.value.flatMap(r=>r.history.map(h=>h.published)))].sort())
@@ -147,6 +152,13 @@ function spark(row: RankedCountry) {
         <div><h3>{{ indicators[metric][0] }}</h3><span>{{ indicators[metric][1] }} · {{ replay || data.date }}</span></div>
         <button :disabled="!visible.length" @click="download">Export CSV</button>
       </div>
+      <details v-if="!replay && visibleRecords.length" class="records">
+        <summary>World records</summary>
+        <div v-for="r in visibleRecords" :key="r.metric">
+          <span>{{ r.metric }} <small>{{ r.achieved }}</small></span>
+          <button @click="emit('inspect',r.holder)">{{ r.holder }} · {{ recordValue(r) }}</button>
+        </div>
+      </details>
       <div class="choices">
         <button v-for="k in shortcuts" :key="k" :aria-pressed="metric === k" @click="sort(k)">{{ indicators[k][0] }}</button>
       </div>
@@ -248,6 +260,11 @@ function spark(row: RankedCountry) {
 </template>
 
 <style scoped>
+.records {padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.records summary {cursor:pointer;color:var(--gold)}
+.records div {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
+.records small {color:var(--muted)}
+
 .ranking { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 0; }
 .topline, .context, .choices, .pinned, .country { display: flex; align-items: center; gap: 7px; }
 .topline, .context, .choices, .pinned { flex-wrap: wrap; margin: 10px 0; }

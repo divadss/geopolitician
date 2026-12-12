@@ -17,7 +17,7 @@ Objem osmi výchozích smluv se mění s geometrickým průměrem relativního v
 
 Objednávky se zapisují před rozdělením zásob, takže uskutečněné dodávky nesnižují vykázanou poptávku. Firma může prodat nejvýše 60 % zásob, cílová zásoba se odvozuje z 12 % předchozí měsíční výroby s dolní hranicí 6 % výchozí produkce. Odběratelé mají pro objednávky společný limit 15 % produkce. V rámci země se rozděluje vývoz podle nabídky jednotlivých regionů a dovoz podle poptávky. Vývozce odepisuje dodané jednotky ze skladu. Odběratel účtuje jejich hodnotu do mezispotřeby. U ekonomiky s nulovým evidovaným průmyslem odebírají vstupy služby, pro odhad poptávky se používá 5 % jejich výstupu. Celní výnos prochází rozpočtem. Pokrytí objednávek ovlivňuje produktivitu dalšího období.
 
-Čtrnáct odvětví rozděluje přidanou hodnotu zemědělství, energie, průmyslu a služeb. Váhy zohledňují například vzdělání, investice, turistiku a minulou poptávku. Každé odvětví vykazuje zaměstnanost, mzdy, kapitál, investice, zisk a tři velikostní skupiny podniků. Jde o agregované skupiny se vznikem a zánikem podniků. Účetní výroba a omezení práce, zásob a energie zůstávají na úrovni základních sektorů.
+Patnáct odvětví včetně textilního průmyslu rozděluje přidanou hodnotu zemědělství, energie, průmyslu a služeb. Váhy zohledňují například vzdělání, investice, turistiku a minulou poptávku. Každé odvětví vykazuje zaměstnanost, mzdy, kapitál, investice, zisk a tři velikostní skupiny podniků. Jde o agregované skupiny se vznikem a zánikem podniků. Účetní výroba a omezení práce, zásob a energie zůstávají na úrovni základních sektorů.
 
 Ropa, plyn, uhlí, železná ruda, měď, dřevo a průmyslové materiály mají vlastní cenové indexy. Nabídka, poptávka a zásoby jsou vyjádřeny v násobcích běžného měsíce. Indexy ovlivňují náklady energie a investic. Domácí index elektřiny vychází z pokrytí energetické potřeby. Jediný trh jídla používá skutečné součty sklizně, potřeby a zásob v herních jednotkách jídla.
 
@@ -62,11 +62,11 @@ Přednost mají aktuální objednávky na spotřebu. Region s pokrytou spotřebo
 
 ## Domácnosti, práce a bydlení
 
-Pět stejně velkých příjmových skupin rozděluje příjem, daň, spotřebu, úspory a dluh domácností. Postupně utrácejí jen dostupné prostředky. Model zachovává část předchozího rozdělení a zohledňuje vzdělání, přerozdělování a nezaměstnanost mladých. Giniho koeficient porovnává pět skupin. Podíl pod hranicí 60 % prostředního příjmu proto postupuje po 20 procentních bodech. Dluhová služba a náklady na bydlení odhadují tlak na další spotřebu.
+Pět stejně velkých příjmových skupin rozděluje příjem, daň, spotřebu, úspory a dluh domácností. Postupně utrácejí jen dostupné prostředky. Model zachovává část předchozího rozdělení a zohledňuje vzdělání, přerozdělování a nezaměstnanost mladých. Giniho koeficient porovnává pět skupin. Podíl pod hranicí 60 % prostředního příjmu se odhaduje interpolací mezi průměry skupin. Při přesunu do sousední skupiny si domácnosti nesou poměrnou část úspor. Dluhová služba a náklady na bydlení odhadují tlak na další spotřebu.
 
 Model práce vyhodnocuje volná místa, rekvalifikace, migraci, nedostatek kvalifikace, dlouhodobou nezaměstnanost a možnosti dojíždění mezi regiony. Odhad věku odchodu do penze se při zadlužení pohybuje mezi 65 a 68 lety. Mění účast na trhu práce a základ pro výplatu penzí.
 
-Z výchozí bytové kapacity se odvozuje počet obydlí při 2,55 osobách na byt. Výstavba reaguje na investice, ceny a úvěry. Volná kapacita omezuje přistěhování. Vysoká nájemní zátěž tlumí porodnost. Národní ceny a nájmy jsou vážené počtem bytů.
+Ve World 2000 se počet obydlí odvozuje z bytové kapacity a [regionální velikosti domácností](DEVELOPMENT.md). Výstavba reaguje na investice, ceny a úvěry. Volná kapacita omezuje přistěhování. Vysoká nájemní zátěž tlumí porodnost. Národní ceny a nájmy jsou vážené počtem bytů.
 
 ## Veřejné finance a banky
 

@@ -71,7 +71,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             economy.Households.Gini > .4 ? "Inequality" : "Public services";
         var performance = Score(state.GovernmentSupport + Math.Clamp(65 * (growth - .025) +
             36 * (economy.AnnualWageGrowth ?? 0) - 65 * Math.Max(0, inflation - .035), -22, 12) - pressure * 10);
-        var memory = Adjust(prior?.Memory ?? state.GovernmentSupport, performance, .09);
+        var memory = Adjust(prior?.Memory ?? state.GovernmentSupport, performance - 12 * (state.Progress?.CrisisMemory ?? 0), .09);
         var power = Balance(memory, out var succession);
         var parties = Organize(power, memory, issue);
         var electorate = Survey(regions, parties, power, memory);

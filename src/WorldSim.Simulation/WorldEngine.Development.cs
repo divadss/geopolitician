@@ -127,6 +127,7 @@ public sealed partial class WorldEngine
             var seniors = _pensions[index].BeneficiariesPerResident;
             var ages = DevelopmentModel.Age(old?.Ages, pop, births, deaths, migration, birthRate,
                 seniors > 0 ? seniors : 0.21 - 5 * birthRate);
+            if (_scenario.Id == "world-2000") ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation);
             var pressure = DevelopmentModel.Escalate(country, observation, triggers[country.Id].FirstOrDefault()?.Id, events);
             if (old?.Pressure?.Stage != pressure?.Stage)
             {
@@ -150,6 +151,7 @@ public sealed partial class WorldEngine
             var research = result.Technology?.Countries[index].LastResearchShare ?? 0;
             // Disrupted schooling leaves a decaying gap in skills even after services reopen.
             var learning = education * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
+            learning = Math.Clamp(learning + 4 * (country.Progress?.SkillBalance ?? 0) / basis, 0, 1);
             var (progress, achieved) = DevelopmentModel.Innovate(old, research, learning, energy, share, lead, date);
             if (achieved.Length > count)
                 Publish("technology_milestone", achieved[^1].Name, "Funded research and investment enabled nationwide adoption.");

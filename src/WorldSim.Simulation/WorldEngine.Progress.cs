@@ -1,0 +1,184 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private WorldState CloseProgress(WorldState opening, WorldState world, int[][]? moved, ForeignFlows[] links)
+    {
+        var countries = world.Countries.ToBuilder();
+        var regions = world.Regions.ToBuilder();
+        var events = world.Events.ToBuilder();
+        var minerals = MaterialMarket.Clear(world, _scenario);
+        var partners = world.Countries.ToDictionary(c => c.Id);
+        var networks = SettleCommunities(world, out var skills);
+        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        var population = _regions.Select(r => Math.Max(0, r.Population + presence.GetValueOrDefault(r.Id))).ToArray();
+        var travel = new double[regions.Count];
+        foreach (var f in world.Tourism?.Flows ?? [])
+        {
+            var a = _regionIndex[f.FromRegionId];
+            var b = _regionIndex[f.ToRegionId];
+            var trips = f.DayTrips + f.OvernightTrips;
+            travel[a] += trips * (opening.Regions[b].District?.HealthBurden ?? 0);
+            travel[b] += trips * (opening.Regions[a].District?.HealthBurden ?? 0);
+        }
+        foreach (var f in world.Migration?.Flows ?? [])
+            travel[_regionIndex[f.ToRegionId]] += f.Moved * (opening.Regions[_regionIndex[f.FromRegionId]].District?.HealthBurden ?? 0);
+        var shocks = world.Events.Where(e => e.Date == world.Date && e.RegionId != null)
+            .ToLookup(e => e.RegionId!);
+        var autonomy = Initiatives().Where(p => !p.Union).SelectMany(p => p.Regions.Select(id => (id, p.Base)))
+            .GroupBy(p => p.id).ToDictionary(g => g.Key, g => g.Max(p => p.Base));
+        var programs = links.SelectMany(x => x.Programs).ToLookup(p => p.Recipient);
+        var blocs = ReviewBlocs(opening, world, events);
+        var records = (opening.Records ?? []).ToDictionary(r => r.Metric);
+
+        foreach (var (i, c) in world.Countries.Index())
+        {
+            if (c.Development is not { } d || c.EconomyReport is not { } e)
+            {
+                countries[i] = c with { Progress = null };
+                continue;
+            }
+            var o = d.Observation;
+            var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
+            var prior = c.Progress;
+            var people = Math.Max(1L, o.Population);
+            var chains = MaterialMarket.Chains(c, minerals[i], partners);
+            var help = programs[c.Id];
+            var health = help.Where(p => p.Purpose == "Healthcare").Sum(p => p.GrantUsd);
+            var school = links[i].AidUsd - health;
+            var income = Math.Max(.001, o.NominalOutputUsd);
+            var finance = Math.Clamp(help.Sum(p => p.DisbursedUsd) / income, 0, .05);
+            var foreign = Math.Clamp(links[i].CapitalUsd / (12 * income), 0, 1);
+            double Weighted(Func<DistrictProfile, double> read) =>
+                ids.Sum(j => read(regions[j].District!) * population[j]) / people;
+
+            foreach (var j in ids)
+            {
+                var r = regions[j];
+                var before = opening.Regions[j].District;
+                var def = _regions[j];
+                var usd = _scenario.Currencies[_regionCurrencies[j]].UnitsPerDollar;
+                var local = r.RealOutput / usd * 12e6 / Math.Max(1, population[j]);
+                var ratio = Math.Clamp(local * people / Math.Max(1, o.RealOutputUsd * 12e6), .2, 4);
+                var urban = r.Community?.Urban ?? def.OpeningUrban ?? .5;
+                var rent = r.Housing?.RentBurden ?? .23;
+                var clean = 1 - (r.Community?.Pollution ?? .1);
+                var gap = Math.Clamp(.96 * (before?.Divergence ?? 0) + .04 * Math.Log(ratio), -1, 1);
+                var identityBase = autonomy.TryGetValue(r.Id, out var movement) ? 42 + .48 * movement : 24;
+                var identity = Math.Clamp(.985 * (before?.Identity ?? identityBase) + .015 *
+                    (identityBase + 12 * Math.Abs(gap) + .2 * (60 - r.Satisfaction) - .08 *
+                    ((c.Institutions?.Practice.Axes.Decentralization ?? 50) - 50)), 0, 100);
+                var size = before?.HouseholdSize ?? PopulationDynamics.HouseholdSize(def, c, usd);
+                var target = PopulationDynamics.HouseholdSize(def, c, usd) + .55 * (d.Ages.Children / (double)people -
+                    d.Ages.InitialChildShare) + .3 * (rent - .23) - .3 * (urban - (def.OpeningUrban ?? urban));
+                size = Math.Clamp(size + .006 * (target - size), 1.6, 7);
+                var shock = shocks[r.Id].MaxBy(x => Damage(x.Type));
+                var loss = Damage(shock?.Type);
+                var priorDamage = before?.Damage ?? 0;
+                var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare + .0007 * d.Health +
+                    .025 * finance) * Math.Clamp(r.EnergyCoverage, .2, 1));
+                var damage = Math.Min(.5, priorDamage - rebuilt + loss);
+                var capacity = Math.Clamp(r.HealthCoverage + 2 * health / income, 0, 1);
+                var onset = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "health-pressure", r.Id) <
+                    .0004 + .0008 * (1 - capacity);
+                var burden = Math.Clamp((before?.HealthBurden ?? 0) * (.8 - .32 * capacity)
+                    + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (onset ? .32 : 0), 0, 1);
+                if (onset || loss > 0 || (priorDamage > 0 && damage <= 0))
+                {
+                    var type = onset ? "health_crisis" : loss > 0 ? "disaster_damage" : "restoration_complete";
+                    events.Add(new($"{world.Date:yyyyMMdd}/{type}/{r.Id}", type, world.Date, c.Id, r.Id,
+                        onset ? "Regional epidemic" : loss > 0 ? "Reconstruction begins" : "Reconstruction completed",
+                        onset ? "Illness has reduced local activity and strained healthcare." :
+                        loss > 0 ? "Housing, production and transport sustained damage." : "Local capacity has recovered.",
+                        loss > 0 ? shock?.Id : null));
+                }
+                var life = Math.Clamp(43 + 20 * capacity + 9 * local / (local + 4000) + 6 * clean +
+                    4 * r.EducationCoverage - 7 * o.Shortfall - 8 * burden - 4 * damage, 38, 90);
+                var fertility = Math.Clamp(1 + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
+                    + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
+                var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
+                var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003, -.12, .12);
+                var output = Math.Clamp(1 + .016 * gap + .022 * foreign + .22 * finance +
+                    .2 * knowhow - .20 * burden - .55 * damage, .60, 1.09);
+                var network = r.Transport;
+                if (network != null && (loss > 0 || rebuilt > 0))
+                {
+                    double Repair(double quality) => quality <= 0 ? 0 : Math.Clamp(quality + (rebuilt - loss) * 55, 1, 100);
+                    network = network with { MotorwayQuality = Repair(network.MotorwayQuality), RailQuality = Repair(network.RailQuality) };
+                }
+                regions[j] = r with
+                {
+                    Transport = network,
+                    District = new(size, life, fertility, 1, burden, damage, rebuilt,
+                    identity, gap, output, knowhow, assistance)
+                };
+            }
+            var expectancy = Weighted(r => r.LifeExpectancy);
+            var mean = Weighted(r => r.Fertility);
+            // Preserve observed national birth levels while varying regional rates.
+            foreach (var j in ids)
+            {
+                var local = regions[j].District!;
+                regions[j] = regions[j] with
+                {
+                    District = local with
+                    {
+                        Fertility = local.Fertility / Math.Max(.5, mean),
+                        Mortality = Math.Clamp(1 + (expectancy - local.LifeExpectancy) * .016 + .25 * local.HealthBurden +
+                        .1 * local.Damage, .65, 1.6)
+                    }
+                };
+            }
+            var shockMemory = Math.Clamp(.985 * (prior?.CrisisMemory ?? 0) + Math.Max(0, -(e.AnnualGrowth ?? 0)) * .34 +
+                .08 * o.Shortfall + .05 * (e.Funding?.Stress ?? 0) + (e.Treasury.Rating == "D" ? .04 : 0), 0, 1);
+            var reputation = prior?.Reputation ?? 50;
+            var talks = c.Society?.Talks;
+            var change = talks?.Updated == world.Date ? talks.Stage switch { "Completed" => 3, "Suspended" => -6, _ => 0 } : 0;
+            reputation = Math.Clamp(reputation + change + .003 * (50 - reputation) +
+                Math.Min(.08, links[i].Programs.Sum(p => p.GrantUsd) / income * 100) - .1 * help.Count(p => p.Arrears > 0), 0, 100);
+            var moves = (long)Math.Round(people * .8 * e.Households.Mobility);
+            var streak = e.AnnualGrowth > 0 ? (prior?.GrowthMonths ?? 0) + 1 : 0;
+            countries[i] = c with
+            {
+                Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
+                shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
+                Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak)
+            };
+            if (o.Population > 0) Record("Population", o.Population);
+            if (e.AnnualGrowth is { } growth)
+            {
+                if (growth > 0) Record("Annual growth", growth);
+                if (growth < 0) Record("Annual contraction", -growth);
+                if (streak > 0) Record("Growth streak", streak);
+            }
+            if (e.Inflation is > 0) Record("Annual inflation", e.Inflation.Value);
+            if (opening.Countries[i].Society is { } last && c.Society is { } now && now.Urban > last.Urban)
+                Record("Monthly urbanization", now.Urban - last.Urban);
+            void Record(string metric, double value)
+            {
+                if (!records.TryGetValue(metric, out var previous) || value > previous.Value)
+                    records[metric] = new(metric, c.Id, value, world.Date);
+            }
+        }
+        return world with
+        {
+            Countries = countries.ToImmutable(),
+            Regions = regions.ToImmutable(),
+            Events = events.ToImmutable(),
+            Blocs = blocs,
+            Records = [.. records.Values.OrderBy(r => r.Metric, StringComparer.Ordinal)]
+        };
+    }
+
+    private static double Damage(string? type) => type switch
+    {
+        "random_major_quake" => .12,
+        "random_river_flood" => .055,
+        "random_tropical_storm_disruption" => .075,
+        "random_mountain_landslide" or "random_inland_windstorm" or "random_ice_storm_breaks" => .035,
+        _ => 0
+    };
+}

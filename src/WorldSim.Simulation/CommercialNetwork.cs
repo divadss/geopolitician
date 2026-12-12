@@ -151,6 +151,8 @@ internal sealed class CommercialNetwork
                 // Recent seaborne fees and delays influence supplier choice without
                 // compounding the same freight bill in each subsequent quote.
                 var expectedFreight = old == null ? freight : .5 * (old.Freight + freight);
+                var diaspora = buyer.Progress?.Diaspora.FirstOrDefault(x => x.Host == seller.Id)?.Residents ?? 0;
+                expectedFreight *= 1 - Math.Min(.15, diaspora * 3d / Math.Max(1L, buyer.Development?.Observation.Population ?? 0));
                 var price = (origin.Accounts?.NextPrices.Industry ?? 1) * _rates[_currencies[originId]] /
                     world.Currencies[_currencies[originId]].UnitsPerDollar;
                 var size = Math.Log(1 + Math.Max(0, Math.Min(target, spare)));

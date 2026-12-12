@@ -103,15 +103,40 @@ internal sealed partial class PoliticalMonth
         var retirement = regime == "Single-party state" ? 76 : 84;
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
             crisis >= 6 && crisis % 6 == 0 && rival.Ambition > support);
+        var contest = old?.Contest;
+        if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
+        if (internalOffice && competition < 55 && (succession || contest is { Winner: null }))
+        {
+            if (contest is not { Winner: null })
+            {
+                contest = new(pillar, rival.Name, Score(.4 * rival.Ambition + .3 * rival.Cohesion +
+                    .3 * (100 - support)), date);
+                Record("Succession contest", $"{rival.Name} challenges {pillar} over the succession.", true);
+            }
+            var backing = blocs.FirstOrDefault(b => b.Name == contest.Challenger) ?? rival;
+            var backingScore = Score(contest.ChallengerSupport + .10 * (backing.Ambition - support) +
+                .07 * (backing.Cohesion - backing.Loyalty) + 10 * (Draw("succession vote") - .5));
+            contest = contest with { ChallengerSupport = backingScore };
+            stability = Score(stability - 7);
+            succession = leader.Health < 8 || date >= contest.Opened.AddMonths(3);
+        }
+        else if (contest is { Winner: null }) contest = null;
         if (succession)
         {
-            var incoming = Person(pillar, outgoing: leader.Name);
-            Record("Succession", $"{pillar} confirmed {incoming.Name} after {leader.Name}.", true);
+            var winner = contest is { Winner: null, ChallengerSupport: >= 50 } ? contest.Challenger : pillar;
+            if (contest != null) contest = contest with { Winner = winner };
+            var incoming = Person(winner, outgoing: leader.Name);
+            Record("Succession", $"{winner} confirmed {incoming.Name} after {leader.Name}.", true);
             leader = incoming;
+            if (winner != pillar)
+            {
+                legitimacy = Score(legitimacy - 5);
+                blocs = [.. blocs.Select(b => b with { Loyalty = Score(b.Loyalty + (b.Name == winner ? 12 : -3)) })];
+            }
         }
         var reform = Score(.32 * society.Education * 100 + .35 * (100 - legitimacy) + .23 * competition +
             .1 * (100 - control) + 25 * stress);
         return new(regime, pillar, legitimacy, support, stability, control, patronage, corruption, approval,
-            declared, competition, blocs, lobby, leader, crisis, reform);
+            declared, competition, blocs, lobby, leader, crisis, reform, contest);
     }
 }

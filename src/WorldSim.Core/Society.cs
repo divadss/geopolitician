@@ -17,4 +17,4 @@ public sealed record Society(DateOnly Published, double LivingStandard, double A
     ImmutableArray<DiplomaticMemory> Relations, Negotiation? Talks, string Priority, string Reason,
     string? DecisionId, double EnterpriseInvestment, double Consumption);
 public sealed record CooperationForum(string Name, string Focus, ImmutableArray<string> Members, DateOnly Founded,
-    double Cohesion, int Agreements);
+    double Cohesion, int Agreements, int FractureYears = 0);

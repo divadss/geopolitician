@@ -29,13 +29,14 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }, StringComparer.Ordinal);
         var elapsed = Math.Clamp((month.Year - scenario.Start.Year) * 12 + month.Month - scenario.Start.Month, 0, 360) / 12d;
         var housing = _regions.ToDictionary(item => item.RegionId, item => Math.Max(0,
-            (long)Math.Min(long.MaxValue / 2d, (world.Regions[indexes[item.RegionId]].Housing?.Homes * 2.55 ?? item.HousingCapacity * Math.Pow(1 + item.AnnualHousingGrowth, elapsed))) - residents[item.RegionId]),
+            (long)Math.Min(long.MaxValue / 2d, (world.Regions[indexes[item.RegionId]].Housing?.Homes * (world.Regions[indexes[item.RegionId]].District?.HouseholdSize ?? 2.55) * (1 - (world.Regions[indexes[item.RegionId]].District?.Damage ?? 0)) ?? item.HousingCapacity * Math.Pow(1 + item.AnnualHousingGrowth, elapsed))) - residents[item.RegionId]),
             StringComparer.Ordinal);
         var admission = (definition.EntryRules ?? []).Where(item => item.From <= month && (item.Until is null || item.Until > month))
             .ToDictionary(item => item.CountryId, item => (long)item.MonthlyAdmissions, StringComparer.Ordinal);
         var ownership = (world.Security?.Administration ?? []).ToDictionary(item => item.RegionId,
             item => item.Sovereign ?? item.RecognizedTerritory, StringComparer.Ordinal);
         var exposure = (world.Security?.CivilianImpacts ?? []).ToDictionary(item => item.RegionId, item => item.LastExposure, StringComparer.Ordinal);
+        var networks = world.Countries.ToDictionary(c => c.Id, c => (c.Progress?.Diaspora ?? []).ToDictionary(x => x.Host));
         var plans = _routes.Select(route =>
         {
             var origin = world.Regions[indexes[route.FromRegionId]];
@@ -44,6 +45,16 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var safety = exposure.GetValueOrDefault(origin.Id) - exposure.GetValueOrDefault(target.Id);
             var pull = (target.Community?.Attractiveness ?? .5) - (origin.Community?.Attractiveness ?? .5);
             var attractiveness = Math.Clamp(target.Employment - origin.Employment + pay * 0.25 + safety + .35 * pull, 0, 1);
+            var from = Owner(origin.Id);
+            var to = Owner(target.Id);
+            if (from != to)
+            {
+                var diaspora = networks.GetValueOrDefault(from)?.GetValueOrDefault(to)?.Residents ?? 0;
+                var potentialReturns = networks.GetValueOrDefault(to)?.GetValueOrDefault(from)?.Residents ?? 0;
+                var ties = Math.Min(.15, diaspora / Math.Max(1d, residents[origin.Id]) * .8);
+                var returning = Math.Min(.12, potentialReturns * .0015 / Math.Max(1, route.MonthlyCapacity));
+                attractiveness = Math.Min(1, attractiveness + ties + returning);
+            }
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
             return new Offer(route, Owner(origin.Id), Owner(target.Id), requested, requested);

@@ -54,14 +54,29 @@ internal sealed class CustomsUnion
         var authority = _authority;
         var groups = _groups;
         var agreements = _agreements;
+        foreach (var bloc in opening.Blocs ?? [])
+        {
+            if (bloc.Former.IsEmpty || bloc.Id is not ("EU" or "EFTA" or "MERCOSUR")) continue;
+            if (ReferenceEquals(authority, _authority)) authority = [.. _authority];
+            if (ReferenceEquals(agreements, _agreements)) agreements = (Preference[,])_agreements.Clone();
+            foreach (var id in bloc.Former)
+            {
+                if (!_index.TryGetValue(id, out var i)) continue;
+                if (authority[i] == bloc.Id) authority[i] = id;
+                for (var j = 0; j < countries.Length; j++)
+                    if (agreements[i, j].Name == bloc.Id || bloc.Id is "EU" or "EFTA" && agreements[i, j].Name == "EEA")
+                        agreements[i, j] = agreements[j, i] = default;
+            }
+            groups = [.. Enumerable.Range(0, countries.Length).GroupBy(i => authority[i]).Select(g => g.ToArray())];
+        }
         if (opening.Constitution is { Federations.Length: > 0 } changes)
         {
-            authority = [.. _authority];
+            authority = [.. authority];
             foreach (var federation in changes.Federations)
                 foreach (var member in federation.Members)
                     authority[_index[member]] = federation.Id;
             groups = [.. Enumerable.Range(0, countries.Length).GroupBy(i => authority[i]).Select(g => g.ToArray())];
-            agreements = (Preference[,])_agreements.Clone();
+            agreements = (Preference[,])agreements.Clone();
             // A federal government keeps only preferences shared by all its members.
             foreach (var group in groups.Where(g => authority[g[0]] != _authority[g[0]]))
                 for (var j = 0; j < countries.Length; j++)

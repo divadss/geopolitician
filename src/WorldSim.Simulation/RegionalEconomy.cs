@@ -132,14 +132,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var surplus = past?.BusinessOperatingSurplus ?? resources * 0.30;
         var earnings = Math.Max(0, surplus - (credit?.DebtService ?? 0));
         var assessedDuty = industrialTrade.TariffDue + industrialTrade.FoodDuty + industrialTrade.EnergyDuty;
+        var profitTransferTax = 0d;
         var taxes = authority is not null && hasState && usesMoney && past is not null
-            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority)
+            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority, out profitTransferTax)
             : null;
         // The calibrated payroll contribution fills the residual of total receipts.
         // Shift that part to the actual tax bases before distributing profits.
         if (taxes is not null)
         {
-            payrollContributions = Math.Max(0, payrollContributions - (taxes.Total - taxes.Customs));
+            payrollContributions = Math.Max(0, payrollContributions - (taxes.Total - taxes.Customs - profitTransferTax));
             earnings -= taxes.Total;
         }
         var openingCash = past?.BusinessCash ?? resources * 0.38;

@@ -1,0 +1,115 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private static double Appeal(CountryState c) => Math.Clamp(
+        .25 * (c.Politics?.Power.Stability ?? 50) / 100 +
+        .30 * (c.Development?.Education ?? .5) + .20 * (c.Society?.Administration ?? 50) / 100 +
+        .25 * (c.Progress?.Reputation ?? 50) / 100 - .35 * (c.EconomyReport?.Funding?.Stress ?? 0), 0, 1);
+
+    private ForeignFlows[] Partnerships(WorldState world, CrossBorder[] books)
+    {
+        var countries = world.Countries;
+        int n = countries.Length;
+        var hosted = new double[n];
+        var centres = new string?[n];
+        var shifted = new double[n];
+        var debt = new double[n];
+        var aid = new double[n];
+        var service = new double[n];
+        var borrowing = new double[n];
+        var programs = countries.Select(_ => new List<DevelopmentProgram>()).ToArray();
+        var blocked = (world.Security?.Disputes ?? []).Select(x => BilateralDiplomacy.Key(x.SideA, x.SideB)).ToHashSet();
+        double Output(int i) => countries[i].Development?.Observation.NominalOutputUsd ?? 0;
+        double Income(int i) => Output(i) * 12e6 / Math.Max(1L, countries[i].Development?.Observation.Population ?? 0);
+        bool Eligible(int i) => countries[i].Institutions is { HasState: true, UsesMoney: true } && Output(i) > 0;
+        var candidates = Enumerable.Range(0, n).Where(Eligible).Where(i => Income(i) < 5500).ToArray();
+        var hubs = Enumerable.Range(0, n).Where(Eligible).Where(i => countries[i].Id is "LUX" or "IRL" or "SGP" or "CHE" or "BHS" or "PAN").ToArray();
+        foreach (var (i, c) in countries.Index())
+        {
+            if (!Eligible(i)) continue;
+            var old = c.Progress?.Finance;
+            var openness = (c.Institutions!.Practice.Axes.InternationalOpenness / 100);
+            if (!hubs.Contains(i) && hubs.Length > 0 && old?.CapitalUsd > 0)
+            {
+                var j = hubs.Where(j => !blocked.Contains(BilateralDiplomacy.Key(c.Id, countries[j].Id)))
+                    .OrderByDescending(j => Appeal(countries[j]) + .25 * RandomEventCalendar.Sample(_scenario.EventSeed,
+                        new DateOnly(world.Date.Year, 1, 1), c.Id, countries[j].Id)).FirstOrDefault(-1);
+                if (j >= 0)
+                {
+                    var avoidance = openness * (1 - .007 * (c.Society?.Administration ?? 50));
+                    var profit = Math.Min(.004 * Output(i), .004 * old.CapitalUsd) * avoidance;
+                    centres[i] = countries[j].Id;
+                    shifted[i] = profit;
+                    hosted[j] += profit;
+                    books[i].Income -= profit;
+                    books[j].Income += profit;
+                }
+            }
+
+            // One development facility per donor. Principal is a capital flow,
+            // interest is income and grants are current transfers.
+            var prior = old?.Programs.FirstOrDefault();
+            var recipient = prior == null ? -1 : _countryIndex.GetValueOrDefault(prior.Recipient, -1);
+            if (prior == null && Income(i) > 12000 && world.Date.Month == 1 && (c.EconomyReport?.Funding?.Stress ?? 0) < .35)
+            {
+                recipient = candidates.Where(j => i != j && !blocked.Contains(BilateralDiplomacy.Key(c.Id, countries[j].Id)))
+                    .OrderByDescending(j => .22 * Appeal(countries[j]) + .18 * (countries[j].Progress?.Reputation ?? 50) / 100
+                        + .2 * (1 - Income(j) / 5500) + .2 * (books[j].Investors.ContainsKey(c.Id) ? 1 : 0)
+                        + .4 * RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, c.Id, countries[j].Id)).FirstOrDefault(-1);
+            }
+            if (recipient < 0 || recipient == i) continue;
+            var target = countries[recipient];
+            var active = Eligible(recipient) && !blocked.Contains(BilateralDiplomacy.Key(c.Id, target.Id));
+            var months = (prior?.Months ?? 0) + 1;
+            var principal = prior?.OutstandingUsd ?? 0;
+            var stressed = !active || target.Budget?.PaymentArrears > 0 || target.EconomyReport?.Treasury.Rating == "D";
+            var annual = Math.Min(.001 * Output(i), Math.Max(0, .01 * Output(recipient) - aid[recipient]));
+            var funding = active && months <= 60 && c.Budget?.PaymentArrears is not > 0
+                ? annual * (1 - (c.EconomyReport?.Funding?.Stress ?? 0)) : 0;
+            var grant = funding * (stressed ? 1 : .35);
+            var draw = months <= 24 && !stressed ? funding - grant : 0;
+            var repay = months <= 24 || stressed ? 0 : principal / Math.Max(1, 121 - months);
+            var interest = stressed ? 0 : principal * .015 / 12;
+            var outstanding = principal + draw - repay;
+            var purpose = prior?.Purpose ?? (target.Development!.Health < target.Development.Education ? "Healthcare" : "Education");
+            if (months <= 60 || principal > 0)
+                programs[i].Add(new(target.Id, prior?.Started ?? world.Date, purpose, outstanding, draw, repay, interest, grant, months,
+                    stressed && principal > 0 ? (prior?.Arrears ?? 0) + 1 : 0));
+            books[i].Transfers -= grant;
+            books[recipient].Transfers += grant;
+            books[i].Income += interest;
+            books[recipient].Income -= interest;
+            borrowing[i] -= draw - repay;
+            borrowing[recipient] += draw - repay;
+            debt[recipient] += outstanding;
+            service[recipient] += repay + interest;
+            aid[recipient] += grant;
+            if (grant + outstanding > 0) books[recipient].Link(c.Id, 0, 0, 0);
+        }
+
+        return [.. countries.Select((c,i) =>
+        {
+            var book = books[i];
+            var history = (c.Progress?.Finance.Investors ?? []).ToDictionary(x => x.Partner);
+            foreach (var link in history.Values)
+                if (link.CapitalUsd > .001 && _countryIndex.ContainsKey(link.Partner))
+                    book.Link(link.Partner,0,0,0);
+            var investors = book.Investors.Values.Select(x =>
+            {
+                var stock = .996 * (history.GetValueOrDefault(x.Partner)?.CapitalUsd ?? 0) + x.NewInvestmentUsd;
+                var loan = programs[_countryIndex[x.Partner]].FirstOrDefault(p => p.Recipient == c.Id);
+                var share = (stock + (loan?.OutstandingUsd ?? 0) + 12 * (loan?.GrantUsd ?? 0)) / Math.Max(.001,Output(i)*12);
+                var influence = Math.Clamp(400 * share + 20 * x.NewInvestmentUsd / Math.Max(.001,book.Inward),0,100);
+                return x with { CapitalUsd = stock, Influence = influence };
+            }).OrderByDescending(x => x.Influence).ThenBy(x => x.Partner,StringComparer.Ordinal).ToImmutableArray();
+            var stress = investors.Sum(x => x.Stress * x.ExposureUsd) + book.AtRisk;
+            var contagion = Math.Clamp(stress / Math.Max(.01,Output(i)*.08),0,1);
+            return new ForeignFlows(investors,[..programs[i]],investors.Sum(x => x.CapitalUsd),contagion,
+                centres[i],shifted[i],hosted[i],debt[i],aid[i],service[i],Appeal(c),borrowing[i]);
+        })];
+    }
+}

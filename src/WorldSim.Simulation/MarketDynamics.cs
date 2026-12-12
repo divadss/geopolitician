@@ -55,16 +55,17 @@ internal static class MarketDynamics
     }
 
     public static HousingMarket Housing(HousingMarket? old, long population, long openingCapacity, double investment,
-        double reference, double rate, double employment, double creditShare)
+        double reference, double rate, double employment, double creditShare, double householdSize = 2.55, double damage = 0)
     {
-        var required = Math.Max(1, population / 2.55);
-        var openingHomes = old?.Homes ?? Math.Max(required, openingCapacity / 2.55);
+        var required = Math.Max(1, population / householdSize);
+        var openingHomes = old?.Homes ?? Math.Max(required, openingCapacity / householdSize);
         var oldPrice = old?.Price ?? 1;
         var intensity = Math.Clamp(investment / Math.Max(.001, reference) * 5, 0, 2);
         var built = openingHomes * .0014 * intensity * Math.Clamp(oldPrice - .8 * rate, .3, 2.4);
         var homes = Math.Max(1, openingHomes * .9995 + built);
-        var vacancy = Math.Max(0, 1 - required / homes);
-        var tightness = Math.Clamp(required / homes - .94, -.25, .25);
+        var usable = Math.Max(1, homes * (1 - damage));
+        var vacancy = Math.Max(0, 1 - required / usable);
+        var tightness = Math.Clamp(required / usable - .94, -.25, .25);
         var momentum = Math.Clamp(.09 * tightness + .003 * creditShare - .035 * (rate - .05)
             - .014 * (.9 - employment) - .006 * (oldPrice - 1), -.04, .035);
         var price = Math.Clamp(oldPrice * (1 + momentum), .35, 4);
@@ -74,20 +75,31 @@ internal static class MarketDynamics
         var mortgage = .22 * price * (1 + 6 * (rate - .05)) / income;
         return new(homes, built, vacancy, price, rent, cost, mortgage,
             oldPrice > 1.25 && momentum < -.005 ? "Correction" : price > 1.45 && price / rent > 1.1 ? "Bubble risk" :
-            cost > .32 || required > homes ? "Shortage" : vacancy > .17 ? "Excess supply" : "Balanced");
+            cost > .32 || required > usable ? "Shortage" : vacancy > .17 ? "Excess supply" : "Balanced");
     }
 
     public static double Informality(CountryState country) =>
         Math.Clamp(.38 - .003 * (country.Institutions?.Practice.Axes.Economic.Contracts ?? 60)
             + .12 * (1 - (country.Development?.Observation.Employment ?? .9)), .04, .5);
 
-    public static TaxReceipts Collect(double earnings, double capital, double energy, double customs, CountryState government)
+    public static TaxReceipts Collect(double earnings, double capital, double energy, double customs, CountryState government) =>
+        Collect(earnings, capital, energy, customs, government, out _);
+
+    public static TaxReceipts Collect(double earnings, double capital, double energy, double customs,
+        CountryState government, out double profitTransferTax)
     {
         var practice = government.Institutions?.Practice;
         var share = practice?.Ownership.Industry;
         var publicRatio = share is null ? .2 : share.Public / Math.Max(.001, share.Total);
         var avoidance = Informality(government);
         var corporate = earnings * (.023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        var domesticCorporate = corporate;
+        if (government.Progress?.Finance is { } finance)
+        {
+            var output = Math.Max(.001, government.Development?.Observation.NominalOutputUsd ?? 0);
+            var net = (finance.HostedUsd - finance.ShiftedUsd) / output;
+            corporate *= Math.Clamp(1 + 4 * net, .75, 1.25);
+        }
         var property = capital * .000045;
         var resource = energy * .018;
         var dividends = earnings * publicRatio * .04;
@@ -98,6 +110,7 @@ internal static class MarketDynamics
         var collectible = assessed * (1 - avoidance) + collected;
         var paid = collectible > 0 ? Math.Min(1, earnings / collectible) : 0;
         var fraction = paid * (1 - avoidance);
+        profitTransferTax = (corporate - domesticCorporate) * fraction;
         return new(corporate * fraction, property * fraction, resource * fraction, collected * paid,
             dividends * fraction, Math.Max(0, assessed + customs - collectible * paid));
     }

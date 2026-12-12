@@ -14,14 +14,20 @@ public sealed partial class WorldEngine
         var result = ImmutableArray.CreateBuilder<CooperationForum>();
         foreach (var group in groups)
         {
-            var members = group.Where(c => c.Society?.Talks?.Stage != "Suspended").SelectMany(c =>
-                new[] { c.Id, c.Development!.Interest!.Partner }).Distinct().Order(StringComparer.Ordinal).ToImmutableArray();
-            if (members.Length < 3) continue;
             var former = old.GetValueOrDefault(group.Key);
+            var leaving = group.Where(c => c.Society?.Talks?.Stage == "Suspended" ||
+                former != null && (c.Progress?.Reputation ?? 50) < 25 && former.Cohesion < 40)
+                .Select(c => c.Id).ToHashSet();
+            var members = group.SelectMany(c => new[] { c.Id, c.Development!.Interest!.Partner })
+                .Where(id => !leaving.Contains(id)).Distinct().Order(StringComparer.Ordinal).ToImmutableArray();
+            if (members.Length < 3) continue;
             var active = group.Count(c => c.Society?.Talks?.Stage == "In force");
-            var cohesion = Ease(former?.Cohesion, 35 + 55d * active / group.Count(), .4);
+            var friction = leaving.Count / (double)group.Count();
+            var cohesion = Ease(former?.Cohesion, Math.Max(0, 35 + 55d * active / group.Count() - 55 * friction), .4);
+            var fractures = cohesion < 27 || friction > .4 ? (former?.FractureYears ?? 0) + 1 : 0;
+            if (fractures >= 3) continue;
             var name = group.Key + " forum";
-            result.Add(new(name, group.Key, members, former?.Founded ?? world.Date, cohesion, active));
+            result.Add(new(name, group.Key, members, former?.Founded ?? world.Date, cohesion, active, fractures));
             if (former == null || !former.Members.SequenceEqual(members))
                 Publish(members[0], name, former == null ? "Cooperation forum founded" : "Forum membership changes", members.Length);
             old.Remove(group.Key);
@@ -72,7 +78,9 @@ public sealed partial class WorldEngine
         var forum = forums.FirstOrDefault(f => f.Focus == topic && f.Members.Contains(c.Id) && f.Members.Contains(partner));
         var round = ongoing ? old!.Round + 1 : 1;
         var offer = ongoing ? old!.Offer : .4 + .25 * (goal?.Dependence ?? 0);
-        var willingness = .37 * trust + .26 * (other.Society?.Administration ?? 50) +
+        var influence = c.Progress?.Finance.Investors.FirstOrDefault(x => x.Partner == partner)?.Influence ?? 0;
+        var reputation = .5 * ((c.Progress?.Reputation ?? 50) + (other.Progress?.Reputation ?? 50));
+        var willingness = .18 * (reputation - 50) + .07 * influence + .37 * trust + .26 * (other.Society?.Administration ?? 50) +
             .22 * (50 + score.FromSecond / 2) + .15 * (forum?.Cohesion ?? 25) -
             18 * (other.EconomyReport?.Funding?.Stress ?? 0);
         var stage = blocked ? "Suspended" : old?.Stage == "In force" ? "Completed" :

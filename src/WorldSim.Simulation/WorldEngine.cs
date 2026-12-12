@@ -207,7 +207,11 @@ public sealed partial class WorldEngine
             var restored = previous.Institutions?.HasState == false ? previous :
                 ElectionCalendar.Restore(previous, _scenario.Countries[index], state.Date, readEvent);
             if (restored.Safety is null && _safety[index] is { } model) restored = restored with { Safety = model.Create() };
-            var institutions = _institutions[index].Restore(restored.Institutions, _scenario.Start);
+            // A settled development report already uses the calibrated institutional baseline.
+            // Reapplying opening evidence here can overwrite later constitutional changes.
+            var institutions = restored.Progress != null && restored.Institutions != null
+                ? restored.Institutions
+                : _institutions[index].Restore(restored.Institutions, _scenario.Start);
             if (!ReferenceEquals(institutions, restored.Institutions)) restored = restored with { Institutions = institutions };
             if (!ReferenceEquals(previous, restored))
             {
@@ -570,7 +574,7 @@ public sealed partial class WorldEngine
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    Productivity(previous.Development) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1), energyPriceFactor,
+                    Productivity(previous.Development) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     power?.Countries.GetValueOrDefault(definition.Id));
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
@@ -786,7 +790,8 @@ public sealed partial class WorldEngine
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = NuclearDiplomacy.DeliverRelief(funded, _scenario, state, date, events);
-        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration, state.Countries);
+        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration, state.Countries,
+            _transport == null ? null : state.Regions.Where(r => r.District != null).ToDictionary(r => r.Id, r => r.District!));
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
         foreach (var (index, regionalIndexes, bank) in bankClosures)
         {
@@ -826,8 +831,10 @@ public sealed partial class WorldEngine
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power);
         if (!_scenario.GlobalCalibration) return result;
         var developed = CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade);
-        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs);
-        return FederalPolicy(ClosePolitics(CloseSociety(state, markets, movedRegions), movedRegions));
+        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, out var links);
+        var society = CloseSociety(state, markets, movedRegions);
+        if (links != null) society = CloseProgress(state, society, movedRegions, links);
+        return FederalPolicy(ClosePolitics(society, movedRegions));
 
         double ProductionLoss(double existing, int index) =>
             randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - existing) * effect.Factor : existing;

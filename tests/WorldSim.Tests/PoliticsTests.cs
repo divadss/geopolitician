@@ -149,7 +149,16 @@ public sealed class PoliticsTests
         var life = saudi.Politics!;
         var retired = life.Power.Leader with { Age = 85 };
         var successor = Settle(saudi with { Politics = life with { Power = life.Power with { Leader = retired } } }, 42);
+        Assert.NotNull(successor.Politics!.Power.Contest);
+        Assert.Null(successor.Politics.Power.Contest.Winner);
+        for (var i = 0; i < 3; i++)
+        {
+            date = date.AddMonths(1);
+            successor = Settle(successor, 42);
+        }
+        Assert.NotNull(successor.Politics!.Power.Contest!.Winner);
         Assert.NotEqual(retired.Name, successor.Politics!.Power.Leader.Name);
+        date = new DateOnly(2002, 1, 1);
         Assert.Equal(successor.NationalOffice?.Name, successor.Politics.Power.Leader.Name);
         var czechia = first.Countries.Single(c => c.Id == "CZE");
         var divided = czechia.Politics! with { Parties = [.. czechia.Politics!.Parties.Select(p => p with { Cohesion = 15 })] };

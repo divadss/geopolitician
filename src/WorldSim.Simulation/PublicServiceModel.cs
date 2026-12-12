@@ -72,7 +72,7 @@ internal sealed class PublicServiceModel
                 var effect = randomEvents?.Get("school", index) ?? default;
                 var schoolPopulation = present - (double)preschool.GetValueOrDefault(settings.RegionId) / _regions[index].Population;
                 var places = AdjustCapacity(Prepare(education, appropriation, lostFte, schoolPopulation, settings.RegionId,
-                    PublicCapacityKind.Education, investment), effect.Factor);
+                    PublicCapacityKind.Education, investment), effect.Factor * (1 + (previous.District?.Assistance ?? 0)));
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 var cause = effect.Cause;
                 if (lostFte > 0)
@@ -93,7 +93,7 @@ internal sealed class PublicServiceModel
                 care = care with
                 {
                     PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - pressure.TreatmentLoss)),
-                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand)
+                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand + Math.Round(care.Demand * (previous.District?.HealthBurden ?? 0)))
                 };
                 capacity[index] = care;
                 local[index] = Math.Min(care.Demand, care.UsableUnits);
