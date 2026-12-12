@@ -21,7 +21,8 @@ public sealed partial class WorldEngine
                 var to = _countryIndex[b];
                 var total = group.Sum(f => (long)f.Moved);
                 var existing = links[to].GetValueOrDefault(a);
-                var back = Math.Min(total, (long)Math.Round((existing?.Residents ?? 0) * .002));
+                var repatriated = group.Where(f => f.Id.Contains("/refugee_return/", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
+                var back = Math.Min(existing?.Residents ?? 0, Math.Min(total, repatriated + (long)Math.Round((existing?.Residents ?? 0) * .002)));
                 var experienced = Math.Min(back, (long)Math.Round(back * (existing?.Qualified ?? 0) /
                     (double)Math.Max(1L, existing?.Residents ?? 0)));
                 return (from, to, total, back, experienced);

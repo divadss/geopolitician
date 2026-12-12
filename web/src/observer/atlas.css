@@ -67,7 +67,9 @@ button:not(:disabled,:where(.primary)):hover {background-color:var(--hover); bor
 .country-peek b {color:var(--text)}
 .country-peek small {display:block;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;color:var(--mint)}
 @keyframes open-card {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.inspector,dialog[open],.data-tile strong {animation:open-card .18s ease-out}
+.inspector {animation:open-panel .18s ease-out}
+@keyframes open-panel {from{opacity:0}to{opacity:1}}
+dialog[open],.data-tile strong {animation:open-card .18s ease-out}
 .inspector,dialog {font-size:calc(14px * var(--reading-scale,1));line-height:1.45}
 .inspector :is(dl,table,p,details,li),dialog :is(table,p,details,li) {font-size:calc(13px * var(--reading-scale,1))}
 .inspector small,dialog small {font-size:calc(12px * var(--reading-scale,1))}

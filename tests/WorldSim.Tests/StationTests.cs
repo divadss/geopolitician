@@ -1,0 +1,74 @@
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class StationTests
+{
+    private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+
+    [Fact]
+    public void OpeningSitesAreRegionalAggregatesAndForeignPostingsAreNotExtraPersonnel()
+    {
+        var scenario = Load();
+        var state = new WorldEngine(scenario).Create().Security!;
+        var book = state.Stations!;
+        Assert.NotEmpty(book.Agreements);
+        Assert.Contains(book.Sites, s => s.Shared);
+        Assert.True(book.Sites.Count(s => s.Country == "USA" && s.Country == s.Host && s.Branch == MilitaryBranch.Land) > 4);
+        Assert.True(book.Sites.Count(s => s.Country == "USA" && s.Branch == MilitaryBranch.Air) > 1);
+        Assert.All(book.Agreements, p => Assert.Contains(book.Sites, s => s.Host == p.Host && s.Region == p.Region && s.Country == p.Guest));
+        Assert.All(book.Sites, s => Assert.InRange(s.Permanent, 1, s.Capacity));
+        foreach (var f in state.Defense)
+            Assert.Equal(f.ActivePersonnel ?? 0, book.Sites.Where(s => s.Country == f.CountryId).Sum(s => s.Permanent + s.Temporary));
+    }
+
+    [Fact]
+    public void WithdrawalReconcilesPeopleAndPreservesEarlierPostings()
+    {
+        var scenario = Load();
+        var world = new WorldEngine(scenario).Create();
+        var state = world.Security!;
+        var before = state.Stations!;
+        var pact = before.Agreements.First();
+        var updated = state with { Stations = before with { Agreements = before.Agreements.SetItem(0, pact with { Support = 0 }) } };
+        var result = new StationCalendar(scenario).Update(updated, world.Countries.ToDictionary(c => c.Id), scenario.Start.AddMonths(1));
+        Assert.Null(pact.Ended);
+        Assert.NotNull(result.Stations!.Agreements.First().Ended);
+        Assert.Equal(before.Sites.Sum(s => s.Permanent), result.Stations.Sites.Sum(s => s.Permanent));
+        Assert.DoesNotContain(result.Stations.Sites, s => s.Host == pact.Host && s.Country == pact.Guest && s.Permanent > 0);
+        Assert.Contains(result.Stations.Postings, p => p.Formation.EndsWith("-" + pact.Host, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void MonthlyChronicleOnlyCountsConfirmedContactAndBalancesPayments()
+    {
+        var scenario = Load();
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        var count = 0;
+        while (world.Date < scenario.Start.AddMonths(2))
+        {
+            world = engine.Advance(world, true);
+            count += world.Security!.BattleUpdates.Count(x => x.Calculation != null);
+        }
+        var state = world.Security!;
+        var records = state.Disputes.Where(d => d.Chronicle != null).Select(d => d.Chronicle!).ToArray();
+        Assert.NotEmpty(records);
+        Assert.Equal(count, records.Sum(h => h.FrontDays));
+        Assert.All(records, h =>
+        {
+            Assert.Equal(h.Days, h.Timeline.Sum(m => m.Days));
+            Assert.Equal(h.Days > 0, h.FirstContact != null);
+            Assert.All(h.Timeline, m => Assert.True(m.Date <= world.Date));
+        });
+        Assert.Equal(0, state.Defense.Sum(f => f.Burden!.HostFeesUsd), 7);
+        Assert.Contains(state.Defense, f => f.Burden!.HostFeesUsd > 0);
+        var options = ScenarioLoader.JsonOptions;
+        var copy = JsonSerializer.Deserialize<SecurityState>(JsonSerializer.Serialize(state, options), options)!;
+        Assert.Equal(state.Stations!.Sites.Length, copy.Stations!.Sites.Length);
+        Assert.Equal(count, copy.Disputes.Sum(d => d.Chronicle?.FrontDays ?? 0));
+    }
+}

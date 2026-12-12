@@ -52,6 +52,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var previous = old?.Pressure ?? 0;
         var dormant = dispute.PeaceOn is { } peace && date.DayNumber - peace.DayNumber < 365;
         var grievance = Math.Max(issues.Pressure(a.Id, b.Id), issues.Pressure(b.Id, a.Id));
+        if (dispute.PeaceOn != null && dispute.Chronicle is { } past)
+            grievance += past.Grievance * (past.Agreement?.Autonomy == true ? .08 : .22);
         var safety = a.Safety?.SenseOfSafety ?? 60;
         var unrest = a.Development?.Pressure is { Months: >= 3, Stage: "Public protests" or "Confidence crisis" };
         if (dispute.PeaceOn.HasValue && !domestic && grievance < 12 && previous == 0)
@@ -181,6 +183,12 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
                     if (!countries.TryGetValue(id, out var member) || !responded.Add(id)) continue;
                     var abstain = member.Institutions?.HasState == false || member.GovernmentSupport < 45;
                     var shared = treaty.Recipients.Contains(dispute.SideA) && treaty.Recipients.Contains(dispute.SideB);
+                    if (!abstain && !shared && dispute.Chronicle is { Days: >= 60, Grievance: >= 40 } &&
+                        Draw(dispute.Id + id, dispute.WarSince!.Value, "trade restriction") < .24)
+                    {
+                        yield return new(id, partner == dispute.SideA ? dispute.SideB : dispute.SideA, "Economic sanctions", treaty.Name, date, 0);
+                        continue;
+                    }
                     yield return new(id, partner, abstain ? "Declined consultations" : shared ? "Offered mediation" :
                         "Backed diplomatic consultations", treaty.Name, date, abstain ? 0 : shared ? 5 : 2);
                 }

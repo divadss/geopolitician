@@ -117,6 +117,9 @@ internal sealed class CommercialNetwork
             committed[_owners[pair.To]] += amount;
         }
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
+        var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
+            .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
+            .Select(r => (r.CountryId, r.Partner)).ToHashSet();
         foreach (var b in _buyers)
         {
             var buyer = world.Countries[b];
@@ -137,7 +140,7 @@ internal sealed class CommercialNetwork
                 var dispute = disputes.GetValueOrDefault(pair.Key);
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations).FromFirst;
-                var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 ? .45 : 1;
+                var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
                 var terms = customs?.Quote(b, _owners[pair.From]);
                 var tariff = terms?.Rates.Average ?? (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota)) * (affinity > 55 ? .5 : 1);
                 var originId = Hub(pair.From);

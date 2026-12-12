@@ -1,0 +1,149 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed class ConflictEvolution(Scenario scenario)
+{
+    private readonly Dictionary<string, string> _currencies = scenario.Countries.ToDictionary(c => c.Id, c => c.CurrencyId);
+    private readonly Dictionary<string, double> _quotes = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+    private readonly Dictionary<string, DisputeDefinition> _inputs = scenario.Security!.Disputes.ToDictionary(d => d.Id);
+    private double Draw(string key, DateOnly date, string purpose) => RandomEventCalendar.Sample(scenario.EventSeed, date, key, purpose);
+
+    public static bool Approved(ConflictHistory h) => h.Rounds >= 2 && h.ConsentA >= 55 && h.ConsentB >= 55 &&
+        h.Factions.All(f => f.Support < 15 || f.Consent >= 40);
+
+    public DisputeState Negotiate(DisputeState d, DateOnly date, CountryState a, CountryState b)
+    {
+        if (d.Chronicle is not { } h || d.PeaceOn != null || d.WarSince == null) return d;
+        var domestic = d.DomesticOpposition;
+        var factions = h.Factions;
+        var pressure = d.Politics?.RegionalStrain ?? 0;
+        var support = domestic?.PublicSupport ?? b.GovernmentSupport;
+        if (domestic != null)
+        {
+            support = Math.Clamp(.88 * support + .12 * (100 - a.GovernmentSupport + pressure * .3) +
+                6 * (Draw(d.Id, date, "local support") - .5), 5, 95);
+            if (factions.IsEmpty) factions = [new(domestic.Name, support, 30)];
+            if (factions.Length < 3 && h.Days > 90 && support >= 36 && Draw(d.Id, date, "split") < .075)
+                factions = factions.Add(new(factions.Length == 1 ? "Regional assembly" : "Civic coalition", support * .3, 18));
+            var total = factions.Sum(f => f.Support);
+            factions = [..factions.Select(f=>f with { Support=f.Support*support/total,
+                Consent=Math.Clamp(f.Consent+(h.QuietDays>15?6:1)+10*(Draw(d.Id,date,f.Name)-.5),0,100) })];
+            domestic = domestic with { PublicSupport = support };
+        }
+        var mediation = Math.Min(8, d.Politics?.Responses.Sum(r => r.Mediation) ?? 0) + (d.MediationOfferedOn == null ? 0 : 3);
+        var fatigue = Math.Min(6, h.Days / 60d);
+        var round = h.QuietDays > 0 || h.Days >= 30;
+        var deadlock = Draw(d.Id, d.WarSince.Value, "constitutional dispute") < .12;
+        var resistance = h.Grievance * .07 + (deadlock ? Math.Max(0, 13 - h.Rounds * .18) : 0);
+        double Vote(double prior, double publicSupport, string party) => Math.Clamp(prior +
+            (round ? 3 + mediation * .45 + fatigue + (.5 - publicSupport / 100) * 5 + (h.QuietDays > 30 ? 4 : 0) - resistance : 0)
+            + 12 * (Draw(d.Id, date, party) - .5), 0, 100);
+        var consentA = Vote(h.ConsentA, a.GovernmentSupport, "delegation-a");
+        var consentB = Vote(h.ConsentB, support, "delegation-b");
+        var grievance = Math.Clamp(h.Grievance * .98 + (h.QuietDays == 0 ? 1 : -1) + .04 * pressure, 0, 100);
+        return d with
+        {
+            DomesticOpposition = domestic,
+            Chronicle = h with
+            {
+                ConsentA = consentA,
+                ConsentB = consentB,
+                Grievance = grievance,
+                Rounds = h.Rounds + (round ? 1 : 0),
+                Factions = factions
+            }
+        };
+    }
+
+    public SecurityState Record(SecurityState before, SecurityState after, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (after.BattleUpdates.IsDefaultOrEmpty && !after.Disputes.Any(d => d.PeaceOn == date)) return after;
+        var updates = after.BattleUpdates.ToDictionary(x => x.BattleId);
+        var forces = after.Defense.ToDictionary(f => f.CountryId);
+        var losses = (after.ServiceLosses ?? []).Where(x => x.LastRecordedOn == date).ToLookup(l => l.CountryId);
+        var used = new HashSet<string>();
+        var regions = new HashSet<string>();
+        var disputes = after.Disputes.ToBuilder();
+        foreach (var (index, d) in after.Disputes.Index())
+        {
+            if (d.WarSince is null || d.PeaceOn != null && d.PeaceOn != date) continue;
+            var old = d.Chronicle ?? new(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []);
+            var days = d.Battles.Where(b => updates.ContainsKey(b.Id)).Select(b => updates[b.Id]).Where(b => b.Calculation != null).ToArray();
+            var active = days.Length > 0;
+            var first = active && old.FirstContact == null;
+            var quiet = active ? 0 : old.QuietDays + 1;
+            var ceased = d.Battles.Any(b => b.CeasefireUntil != null);
+            var totalDays = old.Days + (active ? 1 : 0);
+            var intensity = active ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : 0;
+            var phase = d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
+                quiet >= 180 && old.FirstContact != null ? "Frozen" :
+                ceased ? "Ceasefire" : !active ? (old.FirstContact == null ? "Mobilization" : "Interrupted") :
+                totalDays <= 7 ? "Incident" : days.All(day => day.Status == "Stalemate") ? "Stalemate" :
+                intensity >= 3 || days.Length > 1 ? "Escalation" : intensity == 1 ? "Limited conflict" : "Open conflict";
+            long dead = 0, civilian = 0, injured = 0, displaced = 0;
+            double cost = 0;
+            foreach (var region in days.Select(day => day.RegionId!).Where(regions.Add))
+            {
+                var prev = before.CivilianCasualties?.FirstOrDefault(c => c.RegionId == region);
+                var now = after.CivilianCasualties?.FirstOrDefault(c => c.RegionId == region);
+                civilian += (now?.Deaths ?? 0) - (prev?.Deaths ?? 0);
+                injured += (now?.Injuries ?? 0) - (prev?.Injuries ?? 0);
+                displaced += Math.Max(0, (after.Displacement?.FirstOrDefault(x => x.OriginRegionId == region)?.Away ?? 0)
+                    - (before.Displacement?.FirstOrDefault(x => x.OriginRegionId == region)?.Away ?? 0));
+            }
+            foreach (var id in days.SelectMany(day => day.Participation ?? []).Select(p => p.CountryId).Where(used.Add))
+            {
+                if (!forces.TryGetValue(id, out var f)) continue;
+                cost += .25 * (f.ApprovedMonthlyBudget ?? 0) / _quotes[_currencies[id]] / DateTime.DaysInMonth(date.Year, date.Month);
+                foreach (var loss in losses[id])
+                {
+                    var previous = before.ServiceLosses?.FirstOrDefault(x => x.CountryId == id && x.Branch == loss.Branch);
+                    dead += (loss.Deaths ?? 0) - (previous?.Deaths ?? 0);
+                    injured += (loss.Injuries ?? 0) - (previous?.Injuries ?? 0);
+                }
+            }
+            var series = old.Timeline;
+            var month = new DateOnly(date.Year, date.Month, 1);
+            if (series.IsEmpty || series[^1].Date != month) series = series.Add(new(month, 0, 0, 0, phase, 0));
+            var point = series[^1];
+            series = series.SetItem(series.Length - 1, new(month, point.Days + (active ? 1 : 0), point.FrontDays + days.Length,
+                point.Intensity + intensity, phase, point.CostUsd + cost));
+            var agreement = old.Agreement;
+            if (d.PeaceOn == date)
+            {
+                var autonomy = d.DomesticOpposition != null && totalDays > 0 && old.ConsentB > 50;
+                var observer = totalDays > 0 && (d.MediationOfferedOn != null || old.Grievance > 40);
+                var score = d.Battles.Average(b => b.Score);
+                var payer = d.DomesticOpposition == null && Math.Abs(score) > 25 ? (score > 0 ? d.SideB : d.SideA) : null;
+                agreement = new(totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" : "Mutual recognition",
+                    autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, payer == null ? 0 : old.CostUsd * .12);
+            }
+            if (first && _inputs[d.Id].Modeled && d.EarlierWars is not { Length: > 0 })
+                events.Add(new($"{date:yyyyMMdd}/contact-{d.Id}", "war_opened", date, d.SideA, days[0].RegionId,
+                    "First armed contact", d.Name, null));
+            var report = old with
+            {
+                FirstContact = first ? date : old.FirstContact,
+                LastContact = active ? date : old.LastContact,
+                Phase = phase,
+                Days = totalDays,
+                FrontDays = old.FrontDays + days.Length,
+                Intensity = intensity,
+                Timeline = series,
+                ServiceDeaths = old.ServiceDeaths + dead,
+                CivilDeaths = old.CivilDeaths + civilian,
+                Injured = old.Injured + injured,
+                Displaced = old.Displaced + displaced,
+                CostUsd = old.CostUsd + cost,
+                Agreement = agreement,
+                QuietDays = quiet,
+                Pauses = old.Pauses + (phase == "Ceasefire" && old.Phase != phase ? 1 : 0),
+                Resumptions = old.Resumptions + (active && !first && old.QuietDays > 0 ? 1 : 0)
+            };
+            disputes[index] = d with { Chronicle = report };
+        }
+        return after with { Disputes = disputes.ToImmutable() };
+    }
+}

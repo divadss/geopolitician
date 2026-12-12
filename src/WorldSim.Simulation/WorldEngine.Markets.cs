@@ -36,6 +36,9 @@ public sealed partial class WorldEngine
             accounts[seller].Exposure += value * (opening.Countries[buyer].EconomyReport?.Funding?.Stress ?? 0);
             accounts[buyer].Exposure += value * (opening.Countries[seller].EconomyReport?.Funding?.Stress ?? 0);
         }
+        foreach (var force in world.Security?.Defense ?? [])
+            if (force.Burden is { } burden) accounts[_countryIndex[force.CountryId]].Transfers += burden.HostFeesUsd + burden.AidUsd + burden.ReparationsUsd;
+        var strain = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId, f => f.Burden);
         // A bilateral deal is visible in both ledgers. Settle only the buyer's copy.
         foreach (var force in world.Security?.Defense ?? [])
             foreach (var deal in force.Industry?.Deals ?? [])
@@ -93,7 +96,7 @@ public sealed partial class WorldEngine
                 var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
                 var stress = source.EconomyReport?.Funding?.Stress ?? 0;
                 var fdi = amount * .065 * openness * (1 - risk) * (1 - .6 * stress)
-                    * (.45 + Appeal(target) + network);
+                    * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
                 accounts[buyer].Link(source.Id, fdi, claim, stress);
                 accounts[buyer].Inward += fdi;
                 accounts[seller].Outward += fdi;

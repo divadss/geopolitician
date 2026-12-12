@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     // Workforce and pension profiles already include the opening age mix.
-    private static (long WorkforceChange, long PensionBase) PopulationBases(Development? prior, long opening, long delta, long children)
+    internal static (long WorkforceChange, long PensionBase) PopulationBases(Development? prior, long opening, long delta, long children)
     {
         if (prior is null) return (delta - children, Math.Max(0, opening + delta - children));
         var age = prior.Ages;

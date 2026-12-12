@@ -31,12 +31,18 @@ internal static class SimulationAudit
         var randomEvents = 0;
         var tariffRounds = new Dictionary<string, int>();
         var activeFrontDays = 0;
+        var stalemateDays = 0;
+        var mandates = 0;
         var mobilizationPeak = 0;
         var episodes = 0;
         var renewals = 0;
         var domestic = 0;
         var crises = 0;
         var expansions = 0;
+        var focus = scenario.Countries.Where(c => c.Id is "ETH" or "FJI" or "CHN" or "USA" or "CZE")
+            .ToDictionary(c => c.Id, c => (Population: c.Regions.Sum(r => r.Population),
+                Real: c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId],
+                Regions: c.Regions.Select(r => r.Id).ToHashSet(), Series: new Queue<CountryObservation>()));
         var cutoff = opening.AddDays(days);
         while (world.Date < cutoff)
         {
@@ -52,7 +58,10 @@ internal static class SimulationAudit
                     regionIds.SetEquals(regions.Select(r => r.Id)), "world", "constitutional territory");
             }
             if (world.Security is { BattleUpdates.IsDefaultOrEmpty: false } daily)
+            {
                 activeFrontDays += daily.BattleUpdates.Count(item => item.Calculation is not null);
+                stalemateDays += daily.BattleUpdates.Count(x => x.Status == "Stalemate" && x.Calculation != null);
+            }
             foreach (var item in world.Events)
             {
                 Check(ids.Add(item.Id) && item.Date == world.Date, item.Id, "event identity or date");
@@ -62,13 +71,14 @@ internal static class SimulationAudit
                     tariffRounds[stage] = tariffRounds.GetValueOrDefault(stage) + 1;
                     Check(item.CauseId == null || ids.Contains(item.CauseId), item.Id, "tariff decision chain");
                 }
+                if (item.Type == "mandate_opened") mandates++;
                 if (item.Type == "political_crisis") crises++;
                 if (item.Type == "war_renewed") renewals++;
                 if (item.Type == "crisis_spreads") expansions++;
                 if (item.Type == "war_opened")
                 {
                     episodes++;
-                    if (world.Security!.Disputes.Any(d => d.DomesticOpposition is not null && d.WarSince == world.Date &&
+                    if (world.Security!.Disputes.Any(d => d.DomesticOpposition is not null && (d.Chronicle?.FirstContact ?? d.WarSince) == world.Date &&
                         item.Id.EndsWith("-" + d.Id, StringComparison.Ordinal))) domestic++;
                 }
                 if (!item.Type.StartsWith("random_", StringComparison.Ordinal)) continue;
@@ -87,6 +97,17 @@ internal static class SimulationAudit
                 population == openingPopulation + births - ordinaryDeaths - conflictDeaths, "world", "population balance");
             if (world.Security is { } security)
             {
+                if (security.Stations is { } registry)
+                {
+                    Check(registry.Sites.All(s => s.Capacity > 0 && s.Permanent >= 0 && s.Permanent <= s.Capacity && s.Temporary >= 0 &&
+                        s.Condition is >= 0 and <= 1 && s.History[^1].Date <= world.Date), "world", "station capacity");
+                    Check(Balanced(security.Defense.Sum(f => f.Burden?.HostFeesUsd ?? 0), 0) &&
+                        Balanced(security.Defense.Sum(f => f.Burden?.ReparationsUsd ?? 0), 0) &&
+                        Balanced(security.Defense.Sum(f => f.Burden?.AidUsd ?? 0), 0), "world", "conflict payments");
+                    Check(security.Disputes.All(d => d.Chronicle is not { } h || h.Days == h.Timeline.Sum(m => m.Days) &&
+                        h.FrontDays == h.Timeline.Sum(m => m.FrontDays) && h.ServiceDeaths >= 0 && h.CivilDeaths >= 0 &&
+                        (h.FirstContact != null) == (h.Days > 0)), "world", "conflict timeline");
+                }
                 mobilizationPeak = Math.Max(mobilizationPeak, security.Defense.Sum(f => f.MobilizedPersonnel));
                 foreach (var force in security.Defense)
                 {
@@ -168,6 +189,11 @@ internal static class SimulationAudit
                 var prior = previous.Countries[index];
                 if (country.Development is { } d)
                 {
+                    if (focus.TryGetValue(country.Id, out var record))
+                    {
+                        if (record.Series.Count == 12) record.Series.Dequeue();
+                        record.Series.Enqueue(d.Observation);
+                    }
                     Check(d.Ages.Children + d.Ages.WorkingAge + d.Ages.Seniors == d.Observation.Population
                         && d.Observation.Published == world.Date && d.InputCoverage is >= 0 and <= 1
                         && d.Trend > 0 && double.IsFinite(d.Trend), country.Id, "development accounts");
@@ -341,7 +367,44 @@ internal static class SimulationAudit
                     totalBirths = births,
                     totalOrdinaryDeaths = ordinaryDeaths,
                     totalConflictDeaths = conflictDeaths,
+                    focus = world.Countries.Where(c => focus.ContainsKey(c.Id) && c.Development != null).Select(c =>
+                    {
+                        var openingCountry = focus[c.Id];
+                        var year = openingCountry.Series;
+                        var force = world.Security?.Defense.FirstOrDefault(f => f.CountryId == c.Id);
+                        return new
+                        {
+                            c.Id,
+                            openingPopulation = openingCountry.Population,
+                            year.Last().Population,
+                            births = year.Sum(r => r.Births),
+                            deaths = year.Sum(r => r.Deaths),
+                            netMigration = year.Sum(r => r.NetMigration),
+                            realRatio = year.Average(r => r.RealOutputUsd) / Math.Max(1e-8, openingCountry.Real),
+                            employment = year.Average(r => r.Employment),
+                            foodGap = year.Average(r => r.Shortfall),
+                            c.EconomyReport?.Treasury.DebtRatio,
+                            c.EconomyReport?.Inflation,
+                            c.Budget?.PaymentArrears,
+                            force?.ActivePersonnel,
+                            force?.MobilizedPersonnel,
+                            trauma = force?.Burden?.Trauma,
+                            activeSites = world.Security?.Stations?.Sites.Count(s => s.Country == c.Id && s.Permanent > 0),
+                            serviceDeaths = world.Security?.ServiceLosses?.Where(x => x.CountryId == c.Id).Sum(x => x.Deaths ?? 0),
+                            civilianDeaths = world.Security?.CivilianCasualties?.Where(x => openingCountry.Regions.Contains(x.RegionId)).Sum(x => x.Deaths),
+                            refugeesAbroad = world.Migration?.Refugees?.Where(g => openingCountry.Regions.Contains(g.Origin)).Sum(g => (long)g.Away)
+                        };
+                    }).ToArray(),
+                    resolvedWithoutContact = world.Security?.Disputes.Count(d => d.Chronicle is { Days: 0 } && d.PeaceOn != null),
                     activeFrontDays,
+                    stalemateDays,
+                    mandates,
+                    confirmedOngoing = world.Security?.Disputes.Count(d => d.Chronicle?.FirstContact != null && d.PeaceOn == null),
+                    frozen = world.Security?.Disputes.Count(d => d.Chronicle?.Phase == "Frozen"),
+                    militaryDeaths = world.Security?.ServiceLosses?.Sum(x => x.Deaths ?? 0),
+                    civilianDeaths = world.Security?.CivilianCasualties?.Sum(x => x.Deaths),
+                    indirectDeaths = world.Security?.VitalBalances?.Sum(x => x.IndirectDeaths),
+                    refugeesAbroad = world.Migration?.Refugees?.Sum(x => x.Away),
                     episodes,
                     domestic,
                     renewals,

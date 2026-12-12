@@ -11,6 +11,10 @@ public sealed partial class WorldEngine
         var regions = world.Regions.ToBuilder();
         var events = world.Events.ToBuilder();
         var minerals = MaterialMarket.Clear(world, _scenario);
+        var personnel = (world.Security?.Defense ?? []).ToDictionary(x => x.CountryId, x => x.Burden);
+        var jobs = (world.Security?.Stations?.Sites ?? []).ToLookup(x => x.Region);
+        var autonomyTerms = (world.Security?.Disputes ?? []).Where(x => x.Chronicle?.Agreement?.Autonomy == true)
+            .SelectMany(x => x.Battles).Select(x => x.RegionId).ToHashSet();
         var partners = world.Countries.ToDictionary(c => c.Id);
         var networks = SettleCommunities(world, out var skills);
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
@@ -64,12 +68,14 @@ public sealed partial class WorldEngine
                 var local = r.RealOutput / usd * 12e6 / Math.Max(1, population[j]);
                 var ratio = Math.Clamp(local * people / Math.Max(1, o.RealOutputUsd * 12e6), .2, 4);
                 var urban = r.Community?.Urban ?? def.OpeningUrban ?? .5;
-                var rent = r.Housing?.RentBurden ?? .23;
+                var concentration = Math.Min(.1, jobs[r.Id].Sum(s => (double)s.CivilJobs) / Math.Max(1, population[j]));
+                var strain = personnel.GetValueOrDefault(c.Id);
+                var rent = (r.Housing?.RentBurden ?? .23) + .4 * concentration;
                 var clean = 1 - (r.Community?.Pollution ?? .1);
                 var gap = Math.Clamp(.96 * (before?.Divergence ?? 0) + .04 * Math.Log(ratio), -1, 1);
                 var identityBase = autonomy.TryGetValue(r.Id, out var movement) ? 42 + .48 * movement : 24;
                 var identity = Math.Clamp(.985 * (before?.Identity ?? identityBase) + .015 *
-                    (identityBase + 12 * Math.Abs(gap) + .2 * (60 - r.Satisfaction) - .08 *
+                    (identityBase - (autonomyTerms.Contains(r.Id) ? 12 : 0) + 12 * Math.Abs(gap) + .2 * (60 - r.Satisfaction) - .08 *
                     ((c.Institutions?.Practice.Axes.Decentralization ?? 50) - 50)), 0, 100);
                 var size = before?.HouseholdSize ?? PopulationDynamics.HouseholdSize(def, c, usd);
                 var target = PopulationDynamics.HouseholdSize(def, c, usd) + .55 * (d.Ages.Children / (double)people -
@@ -101,7 +107,7 @@ public sealed partial class WorldEngine
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
                 var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
                 var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003, -.12, .12);
-                var output = Math.Clamp(1 + .016 * gap + .022 * foreign + .22 * finance +
+                var output = Math.Clamp(1 + .15 * concentration - .10 * (strain?.Informality ?? 0) - .025 * (strain?.Trauma ?? 0) + .016 * gap + .022 * foreign + .22 * finance +
                     .2 * knowhow - .20 * burden - .55 * damage, .60, 1.09);
                 var network = r.Transport;
                 if (network != null && (loss > 0 || rebuilt > 0))

@@ -148,7 +148,7 @@ public sealed record ConflictRenewal(string Id, DateOnly ReviewOn, string Reason
     double RelationshipShock, double MinimumGovernmentSupport = 50);
 
 public sealed record PreviousConflictEpisode(string Id, DateOnly BeganOn, bool StartKnown, DateOnly EndedOn,
-    string Decision, ImmutableArray<BattleState> Battles);
+    string Decision, ImmutableArray<BattleState> Battles, ConflictHistory? Chronicle = null);
 
 public sealed record FrontDefinition(string RegionId, double ParticipationA, double ParticipationB,
     double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,
@@ -267,7 +267,7 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BilateralBaselinesApplied = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<string, BilateralScore>? DiplomaticRelations = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RegionalControlDispute>? ContestedControl = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NuclearAffairs? NuclearAffairs = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NuclearAffairs? NuclearAffairs = null, StationRegister? Stations = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
@@ -282,7 +282,7 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ServiceMonth? Service = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MovementAccount? Travel = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NavyLedger? Navy = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefenseIndustryMonth? Industry = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefenseIndustryMonth? Industry = null, SocialBurden? Burden = null);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 
@@ -292,7 +292,7 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
     DateOnly? LastConsultation = null, DateOnly? MediationOfferedOn = null, bool WarStartKnown = true,
     string? ActiveWarId = null, ImmutableArray<PreviousConflictEpisode>? EarlierWars = null,
     DomesticConflictParty? DomesticOpposition = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConflictPolitics? Politics = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConflictPolitics? Politics = null, ConflictHistory? Chronicle = null);
 
 public sealed record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
     double Score, int ActiveDays, double ExhaustionA, double ExhaustionB, ImmutableArray<double> RecentScores,
@@ -303,9 +303,10 @@ public sealed record BattleState(string Id, string RegionId, string Administrato
     OpeningCeasefire? OpeningAgreement = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PeakExhaustionA = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PeakExhaustionB = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PauseReason = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PauseReason = null, bool Dynamic = false)
 {
-    public bool IsStalemate => RecentScores.Length == 8 && RecentScores.Max() - RecentScores.Min() <= 4;
+    public bool IsStalemate => RecentScores.Length == (Dynamic ? 22 : 8) &&
+        RecentScores.Max() - RecentScores.Min() <= (Dynamic ? 1.5 : 4);
     public string Status => ClosedOn is not null ? "Closed" : CeasefireUntil is not null ? "Ceasefire" :
         Suspended ? "Suspended" : IsStalemate ? "Stalemate" : "Active";
 }

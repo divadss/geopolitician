@@ -30,9 +30,17 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             if (participation.Length == 0) continue;
             var force = defense.FirstOrDefault(item => item.CountryId == rule.CountryId);
             if (force?.Composition is not { } composition || force.ActivePersonnel is not { } active) continue;
+            var limit = rule.PersonnelPerActiveDay;
+            if (scenario.Id == "world-2000" && rule.Recovery?.EstimatedFatalShare != null)
+            {
+                var intensity = state.BattleUpdates.Where(u => u.RegionId == rule.RegionId).Max(u => (int)(u.Intensity ?? BattleIntensity.Quiet));
+                var scale = Math.Clamp(Math.Sqrt(active / 25000d), .4, 6);
+                var estimate = scale * intensity * intensity * 1.6;
+                limit = (int)Math.Floor(estimate + RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, rule.CountryId));
+            }
             var eligibleLosses = participation.All(item => item.DeployedPersonnel.HasValue)
-                ? Math.Min(rule.PersonnelPerActiveDay, participation.Sum(item => item.DeployedPersonnel!.Value))
-                : rule.PersonnelPerActiveDay;
+                ? Math.Min(limit, participation.Sum(item => item.DeployedPersonnel!.Value))
+                : limit;
             var groups = ArmyFormations.For(composition).ToBuilder();
             var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false);
             if (lost == 0) continue;
@@ -200,6 +208,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
     public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null, IReadOnlyDictionary<string, DistrictProfile>? districts = null)
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
+        var exposure = (state.CivilianImpacts ?? []).ToDictionary(x => x.RegionId, x => x.LastExposure);
         var previous = (state.VitalBalances ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var changes = DisplacementLedger.PresenceChanges(state, migration);
         return state with
@@ -231,6 +240,10 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                 birthRate *= local.Fertility;
                 deathRate *= local.Mortality;
             }
+            var beforeConflict=deathRate;
+            var burden=scenario.Id=="world-2000"?Math.Clamp(exposure.GetValueOrDefault(rate.RegionId),0,1):0;
+            birthRate*=1-.14*burden;
+            deathRate*=1+.09*burden;
             var birthForecast = birthRate * population / 12 + (old?.BirthRemainder ?? 0);
             var deathForecast = deathRate * population / 12 + (old?.DeathRemainder ?? 0);
             var births = (long)Math.Floor(birthForecast);
@@ -238,7 +251,8 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             return new RegionalVitalBalance(rate.RegionId, (old?.TotalBirths ?? 0) + births,
                 (old?.TotalOrdinaryDeaths ?? 0) + deaths, births, deaths,
                 birthForecast - Math.Floor(birthForecast), deathForecast - Math.Floor(deathForecast), month,
-                scenario.GlobalCalibration ? AdvanceBirthCohorts(old, month, births, deaths, population, scenario.Start.Year) : null);
+                scenario.GlobalCalibration ? AdvanceBirthCohorts(old, month, births, deaths, population, scenario.Start.Year) : null,
+                (old?.IndirectDeaths??0)+Math.Max(0,deaths-(long)Math.Floor(beforeConflict*population/12+(old?.DeathRemainder??0))));
         })]
         };
     }

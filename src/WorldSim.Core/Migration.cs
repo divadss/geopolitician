@@ -18,4 +18,6 @@ public sealed record RegionalMigration(string RegionId, long TotalArrivals, long
 public sealed record MigrationFlow(string Id, string FromRegionId, string ToRegionId, string FromCountryId, string ToCountryId,
     int Requested, int Moved, string? CauseId);
 
-public sealed record MigrationState(DateOnly Month, ImmutableArray<RegionalMigration> Regions, ImmutableArray<MigrationFlow> Flows);
+public sealed record RefugeeGroup(string Origin, string Shelter, int Away, int Arrived, int Returned);
+public sealed record MigrationState(DateOnly Month, ImmutableArray<RegionalMigration> Regions, ImmutableArray<MigrationFlow> Flows,
+    ImmutableArray<RefugeeGroup>? Refugees = null);

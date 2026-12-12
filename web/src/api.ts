@@ -1247,7 +1247,32 @@ export interface DefenseIndustryMonth {
   }
 }
 
+export interface Site {
+  id:string; country:string; host:string; region:string; branch:string; permanent:number; temporary:number
+  capacity:number; condition:number; status:string; shared:boolean; operationsUsd:number; constructionUsd:number
+  civilJobs:number; publicSupport:number; history:{date:string; personnel:number; status:string}[]
+}
+export interface ConflictEpisode {
+  id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
+  fronts:{id:string; regionId:string; status:string; activeDays:number; outcome?:string; pauseReason?:string}[]
+  chronicle?:{
+    firstContact?:string; lastContact?:string; phase:string; days:number; frontDays:number; rounds:number; grievance:number
+    pauses:number; resumptions:number; consentA:number; consentB:number; serviceDeaths:number; civilDeaths:number
+    injured:number; displaced:number; costUsd:number; capitalLossUsd:number; quietDays:number
+    factions:{name:string; support:number; consent:number}[]
+    timeline:{date:string; days:number; intensity:number; phase:string; costUsd:number}[]
+    agreement?:{terms:string; autonomy:boolean; observers:boolean; recognition:number; reparationsUsd:number; paidUsd:number; payer?:string}
+  }
+}
 export interface SecurityProfile {
+  stations?:Site[]
+  stationAgreements?:{host:string; guest:string; region:string; from:string; until:string; basis:string; support:number; feeUsd:number; ended?:string; reason?:string}[]
+  postings?:{formation:string; region:string; since:string; personnel:number}[]
+  episodes?:ConflictEpisode[]
+  fledAbroad?:number
+  sheltered?:number
+  burden?:{trauma:number; protests:number; informality:number; recovery:number; missing:number; captive:number; disabled:number
+    indirectDeaths:number; aidUsd:number; reparationsUsd:number; hostFeesUsd:number; emergencyDebtUsd:number}
   nuclearAffairs: NuclearAffairs | null
   peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
     readiness: number; spendingShare: number | null; weariness: number | null }[]

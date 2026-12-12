@@ -29,7 +29,7 @@ public sealed record BirthCohort(int Year, long Children);
 
 public sealed record RegionalVitalBalance(string RegionId, long TotalBirths, long TotalOrdinaryDeaths,
     long LastMonthBirths, long LastMonthDeaths, double BirthRemainder, double DeathRemainder, DateOnly Month,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<BirthCohort>? BirthCohorts = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<BirthCohort>? BirthCohorts = null, long IndirectDeaths = 0)
 {
     public long ChildrenBelow(int age) => BirthCohorts?.Where(cohort => Month.Year - cohort.Year < age).Sum(cohort => cohort.Children) ?? 0;
 }

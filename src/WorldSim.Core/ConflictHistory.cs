@@ -1,0 +1,27 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+// Simulated regional accounts. No site coordinates. Costs in millions of USD.
+public sealed record StationChange(DateOnly Date, string Status, int Personnel);
+public sealed record Station(string Id, string Country, string Region, string Host, MilitaryBranch Branch,
+    int Capacity, int Permanent, int Temporary, double Condition, string Status, bool Shared,
+    double OperationsUsd, double ConstructionUsd, int CivilJobs, double PublicSupport, ImmutableArray<StationChange> History);
+public sealed record StationAgreement(string Guest, string Host, string Region, DateOnly From, DateOnly Until,
+    string Basis, string? Government, double Support, double FeeUsd, DateOnly? Ended = null, string? Reason = null);
+public sealed record Posting(string Formation, string Region, DateOnly Since, int Personnel);
+public sealed record StationRegister(ImmutableArray<Station> Sites, ImmutableArray<StationAgreement> Agreements,
+    ImmutableArray<Posting> Postings);
+
+public sealed record ConflictMonth(DateOnly Date, int Days, int FrontDays, int Intensity, string Phase, double CostUsd);
+public sealed record PoliticalFaction(string Name, double Support, double Consent);
+public sealed record Settlement(string Terms, bool Autonomy, bool Observers, double Recognition,
+    string? Payer, double ReparationsUsd, double PaidUsd = 0);
+public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
+    int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,
+    ImmutableArray<PoliticalFaction> Factions, ImmutableArray<ConflictMonth> Timeline,
+    long ServiceDeaths = 0, long CivilDeaths = 0, long Injured = 0, long Displaced = 0, double CostUsd = 0,
+    Settlement? Agreement = null, int Pauses = 0, int Resumptions = 0, int QuietDays = 0, double CapitalLossUsd = 0);
+public sealed record SocialBurden(double Trauma, double Protests, double Informality, double Recovery,
+    int Missing, int Captive, int Disabled, long IndirectDeaths, double AidUsd, double ReparationsUsd,
+    double HostFeesUsd, double EmergencyDebtUsd);

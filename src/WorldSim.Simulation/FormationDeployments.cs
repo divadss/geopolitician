@@ -24,6 +24,9 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
         var controllers = ArmyFormations.Controllers(security);
         string Controller(string region) => controllers.GetValueOrDefault(region, _owners[region]);
         var accessible = ArmyFormations.Stationable(scenario, _owners, controllers, force.CountryId, date);
+        foreach (var permit in security.Stations?.Agreements ?? [])
+            if (permit.Guest == force.CountryId && permit.Ended == null && permit.From <= date && date < permit.Until && Controller(permit.Region) == permit.Host)
+                accessible.Add(permit.Region);
         var groups = ArmyFormations.For(composition).ToBuilder();
         var contested = (security.ContestedControl ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
         accessible.ExceptWith(contested);
@@ -166,7 +169,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
                 if (!pending.Remove((front.BattleId, branch))) return;
                 var free = sustainable - groups.Where(DeploymentLogistics.IsAway).Sum(item => (double)item.Personnel);
                 var share = Math.Floor(free / (pending.Count + 1));
-                var candidates = groups.Where(group => group.Branch == branch && group.Mission is null && group.Movement is null &&
+                var candidates = groups.Where(group => group.Branch == branch && group.Mission is null && group.Movement is null && !group.Id.StartsWith("exchange-", StringComparison.Ordinal) &&
                     group.EquipmentPurchaseId is null && group.RegionId == group.Home && !(group.RestUntil > date) &&
                     (group.RegionId == front.RegionId || !scenario.GlobalCalibration || force.ApprovedMonthlyBudget > 0) &&
                     (group.Home == front.RegionId || DeploymentLogistics.CanDeploy(force, front.RegionId, date)) &&

@@ -2591,3 +2591,23 @@ test('reports development, strategic minerals and world records at the selected 
   await modal.getByText('World records',{exact:true}).click()
   await expect(modal.getByText(/^CHN ·/).first()).toBeVisible()
 })
+
+test('shows estimated stations and observed conflict months on mobile',async({page,request})=>{
+  const url='/api/v1/worlds/world-2000'
+  expect((await postCommand(request,url,{id:randomUUID(),kind:'month'})).ok()).toBe(true)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox',{name:'Explore country'}).selectOption('USA')
+  await chooseAdditionalSection(page,'Military')
+  const atlas=page.getByRole('region',{name:'Regional stationing and conflicts'})
+  await atlas.getByText(/^Regional bases ·/).click()
+  await atlas.getByLabel('Base category').selectOption('Land')
+  await expect(atlas.getByText('Simulated posting under a treaty framework').first()).toBeVisible()
+  await atlas.getByText('World conflicts',{exact:true}).click()
+  await atlas.getByText(/^ETH · ERI/).first().click()
+  const episode = atlas.getByText(/^ETH · ERI/).first().locator('..')
+  await episode.getByText('Monthly intensity').click()
+  await expect(episode.getByText(/2000-01 ·/)).toBeVisible()
+  await page.setViewportSize({width:360,height:720})
+  await expect.poll(()=>atlas.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+})

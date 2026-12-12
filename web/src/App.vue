@@ -64,6 +64,8 @@ const passengers = ref(localStorage.getItem('worldsim.showPassengers') === 'true
 const tab = ref<TerritoryTab>('overview')
 const showBattles = ref((localStorage.getItem('worldsim.showBattles') ?? localStorage.getItem('worldsim.showConflicts')) !== 'false')
 const showMilitary = ref(localStorage.getItem('worldsim.showMilitary') !== 'false')
+const showStations = ref(localStorage.getItem('worldsim.showStations') === 'true')
+watch(showStations, value=>localStorage.setItem('worldsim.showStations',String(value)))
 const showMilitaryPorts = ref(localStorage.getItem('worldsim.showMilitaryPorts') !== 'false')
 const showMilitaryAirfields = ref(localStorage.getItem('worldsim.showMilitaryAirfields') !== 'false')
 const showSeaRegions = ref(false)
@@ -481,6 +483,7 @@ function chooseOverlays(preset: 'trade' | 'military' | 'all' | 'none') {
   terminals.value = trade.value
   showMilitary.value = preset === 'military' || preset === 'all'
   showBattles.value = showMilitary.value
+  showStations.value = showMilitary.value
   showMilitaryPorts.value = showMilitary.value
   showMilitaryAirfields.value = showMilitary.value
   showInfrastructure.value = trade.value
@@ -857,7 +860,7 @@ onUnmounted(() => {
             :civic-markers="world?.civicMarkers ?? []" :show-civic="showCivic"
             :battle-markers="world?.battleMarkers ?? []" :show-battles="showBattles"
             :journeys="world?.journeys ?? []" :active-journey="armyTarget?.journeyId" :military-markers="world?.militaryMarkers ?? []"
-            :show-military="showMilitary" :show-military-ports="showMilitaryPorts"
+            :show-stations="showStations" :show-military="showMilitary" :show-military-ports="showMilitaryPorts"
             :show-military-airfields="showMilitaryAirfields" :show-sea-regions="showSeaRegions"
             :administration-regions="showAdministration ? world?.administration?.filter(item => item.administrator !== item.recognizedTerritory).map(item => item.regionId) ?? [] : []"
             :occupations="showAdministration ? world?.occupations ?? [] : []"
@@ -921,6 +924,7 @@ onUnmounted(() => {
                   Flag badges show national personnel totals. Zoom in or select a country for regional detail.
                 </p>
                 <label v-if="scenario?.hasSeaRegions"><input v-model="showSeaRegions" type="checkbox"> Sea regions</label>
+                <label v-if="scenario?.hasSecurity"><input v-model="showStations" type="checkbox"> Regional bases</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryPorts" type="checkbox"> Military ports</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryAirfields" type="checkbox"> Military airfields</label>
                 <label v-if="world?.administration?.length || world?.occupations?.length || world?.contestedControl?.length"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>

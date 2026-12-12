@@ -511,6 +511,7 @@ public sealed partial class WorldEngine
         var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel);
         if (customs != null && industrialTrade != null)
             SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market);
+        var securityStateForApproval = (state.Security?.Defense ?? []).ToDictionary(f => f.CountryId, f => f.Burden);
         var bankClosures = new List<(int Country, int[] Regions, BankingModel.BankingMonth Month)>();
         for (var index = 0; index < _countryRegions.Length; index++)
         {
@@ -700,6 +701,8 @@ public sealed partial class WorldEngine
                 : satisfaction - 8;
             if (serviceReports?.GetValueOrDefault(previous.Id) is { } service)
                 approvalTarget = Math.Max(0, approvalTarget - service.Weariness * 0.22 - service.RecoveryBurden * 0.08);
+            if (securityStateForApproval.GetValueOrDefault(previous.Id) is { } strain)
+                approvalTarget -= 12 * strain.Protests + 4 * strain.Trauma;
             if (previous.EconomyReport is { } social)
                 approvalTarget -= 4 * social.Households.ConsumptionPressure + 2 * social.Households.Poverty;
             // Voters adapt to prosperity. Beyond the opening mandate, satisfaction gains
@@ -830,7 +833,7 @@ public sealed partial class WorldEngine
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power);
         if (!_scenario.GlobalCalibration) return result;
-        var developed = CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade);
+        var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade));
         var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, out var links);
         var society = CloseSociety(state, markets, movedRegions);
         if (links != null) society = CloseProgress(state, society, movedRegions, links);

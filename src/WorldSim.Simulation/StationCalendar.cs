@@ -1,0 +1,227 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed class StationCalendar(Scenario scenario)
+{
+    private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    private readonly ILookup<string, string> _terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(t => t.RegionId, t => t.Mode);
+    private readonly Dictionary<string, double> _quotes = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+
+    // Treaty context only. Windows, host regions and detachments are simulation estimates.
+    private static readonly (string Guest, string Host, string Basis)[] Partnerships =
+    [
+        ("USA","DEU","NATO"), ("USA","ITA","NATO"), ("USA","GBR","NATO"),
+        ("USA","JPN","Bilateral"), ("USA","KOR","Bilateral"),
+        ("USA","MHL","Compact of Free Association"), ("USA","FSM","Compact of Free Association"),
+        ("USA","PLW","Compact of Free Association")
+    ];
+
+    public SecurityState Open(SecurityState state, Dictionary<string, CountryState> countries)
+    {
+        var agreements = ImmutableArray.CreateBuilder<StationAgreement>();
+        var units = state.Defense.ToBuilder();
+        foreach (var (i, f) in state.Defense.Index())
+        {
+            if (f.Composition is not { } composition || f.ActivePersonnel is not > 0) continue;
+            var regions = _countries[f.CountryId].Regions;
+            var formation = ImmutableArray.CreateBuilder<ArmyFormation>();
+            foreach (var group in ArmyFormations.For(composition).GroupBy(x => x.Branch))
+            {
+                var branch = group.Key;
+                var total = group.Sum(g => g.Personnel);
+                var existing = group.Select(g => g.RegionId).ToArray();
+                var target = Math.Max(existing.Length, (int)Math.Ceiling(Math.Sqrt(total / (branch == MilitaryBranch.Land ? 1100d : 2400))));
+                var hosts = regions.Where(r => existing.Contains(r.Id) || branch == MilitaryBranch.Land ||
+                    branch == MilitaryBranch.Air && _terminals[r.Id].Contains("airport") ||
+                    branch == MilitaryBranch.Navy && _terminals[r.Id].Contains("port"))
+                    .OrderByDescending(r => existing.Contains(r.Id)).ThenByDescending(r => r.Population)
+                    .ThenBy(r => r.Id, StringComparer.Ordinal).Take(target).ToArray();
+                if (hosts.Length == existing.Length || hosts.Length > total) { formation.AddRange(group); continue; }
+                var weights = hosts.Select(r => Math.Sqrt(Math.Max(1L, r.Population))).ToArray();
+                var sum = weights.Sum();
+                var remaining = total;
+                foreach (var (j, r) in hosts.Index())
+                {
+                    var n = j == hosts.Length - 1 ? remaining : 1 + (int)((total - hosts.Length) * weights[j] / sum);
+                    remaining -= n;
+                    formation.Add(new($"{branch}-{r.Id}", r.Id, branch, n, Mobility: group.First().Mobility));
+                }
+            }
+            foreach (var (guest, host, basis) in Partnerships.Where(p => p.Guest == f.CountryId))
+            {
+                if (!countries.TryGetValue(host, out var local)) continue;
+                var source = formation.Where(g => g.Branch == MilitaryBranch.Land && _owners[g.RegionId] == guest).MaxBy(g => g.Personnel);
+                if (source is not { Personnel: > 100 }) continue;
+                var region = _countries[host].Regions.MaxBy(r => r.Population)!;
+                var size = (int)Math.Min(source.Personnel / 20, Math.Max(5, Math.Min(3500, region.Population / 2000)));
+                formation[formation.IndexOf(source)] = source with { Personnel = source.Personnel - size };
+                formation.Add(new($"exchange-{host}", region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));
+                agreements.Add(new(guest, host, region.Id, scenario.Start, scenario.Start.AddYears(5), basis,
+                    local.NationalOffice?.Name, 55, 0));
+            }
+            units[i] = f with { Composition = ArmyFormations.Apply(composition, formation, scenario.Start) };
+        }
+        return Update(state with { Defense = units.ToImmutable(), Stations = new([], agreements.ToImmutable(), []) }, countries, scenario.Start, true);
+    }
+
+    public SecurityState Update(SecurityState state, Dictionary<string, CountryState> countries, DateOnly date, bool opening = false)
+    {
+        var previous = state.Stations ?? new StationRegister([], [], []);
+        var controlling = ArmyFormations.Controllers(state);
+        var units = state.Defense.ToBuilder();
+        var accords = previous.Agreements.ToBuilder();
+        var occupied = state.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null).SelectMany(d => d.Battles).Select(b => b.RegionId).ToHashSet();
+        foreach (var (i, p) in previous.Agreements.Index())
+        {
+            if (p.Ended != null) continue;
+            var host = countries[p.Host];
+            var power = host.NationalOffice?.Name;
+            var change = power != p.Government;
+            var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
+            var reason = controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
+                countries[p.Guest].Institutions?.HasState == false || state.Disputes.Any(d => d.WarSince != null && d.PeaceOn == null &&
+                ((d.SideA == p.Host && d.SideB == p.Guest) || (d.SideB == p.Host && d.SideA == p.Guest))) ? "Authority withdrawn" :
+                support < 30 || change && support < 43 ? "Consent withdrawn" : date >= p.Until && support < 50 ? "Expired" : null;
+            var idx = units.IndexOf(units.First(x => x.CountryId == p.Guest));
+            var force = units[idx];
+            var groups = ArmyFormations.For(force.Composition!);
+            var foreign = groups.Where(g => g.Id == "exchange-" + p.Host).ToArray();
+            if (reason != null)
+            {
+                // Monthly exchange personnel leave the roster abroad and rejoin their domestic service.
+                var home = groups.Where(g => g.Branch == MilitaryBranch.Land && _owners.GetValueOrDefault(g.Home) == p.Guest && g.Mission == null && g.Movement == null).MaxBy(g => g.Personnel);
+                if (home == null && foreign.Length > 0)
+                {
+                    var region = _countries[p.Guest].Regions.OrderByDescending(r => r.Population)
+                        .FirstOrDefault(r => controlling.GetValueOrDefault(r.Id, p.Guest) == p.Guest);
+                    if (region != null)
+                        units[idx] = force with
+                        {
+                            Composition = ArmyFormations.Apply(force.Composition!, groups.Except(foreign)
+                            .Append(new ArmyFormation("return-" + p.Host, region.Id, MilitaryBranch.Land, foreign.Sum(x => x.Personnel))), date)
+                        };
+                }
+                else if (home != null && foreign.Length > 0)
+                    units[idx] = force with
+                    {
+                        Composition = ArmyFormations.Apply(force.Composition!, groups.Except(foreign)
+                        .Select(g => g == home ? g with { Personnel = g.Personnel + foreign.Sum(x => x.Personnel) } : g), date)
+                    };
+            }
+            var fee = opening || reason != null ? 0 : Math.Min(foreign.Sum(x => x.Personnel) * .0004,
+                (force.LastMonthlySpending ?? 0) / _quotes[_countries[p.Guest].CurrencyId] * .001);
+            accords[i] = p with
+            {
+                Government = power,
+                Support = support,
+                FeeUsd = fee,
+                Ended = reason != null ? date : null,
+                Reason = reason,
+                Until = reason == null && date >= p.Until ? date.AddYears(5) : p.Until
+            };
+        }
+        var sites = ImmutableArray.CreateBuilder<Station>();
+        var oldSites = previous.Sites.ToDictionary(s => s.Id);
+        var postings = previous.Postings.ToBuilder();
+        var last = previous.Postings.GroupBy(p => p.Formation).ToDictionary(g => g.Key, g => g.Last());
+        for (var index = 0; index < units.Count; index++)
+        {
+            var f = units[index];
+            if (f.Composition is not { } comp) continue;
+            var groups = ArmyFormations.For(comp);
+            var budget = (f.LastMonthlySpending ?? 0) / _quotes[_countries[f.CountryId].CurrencyId];
+            var funding = Math.Clamp((f.LastMonthlySpending ?? 0) / Math.Max(.0001, f.ApprovedMonthlyBudget ?? 0), 0, 1);
+            // Annual consolidation or relocation. Normal travel still takes time.
+            if (!opening && date.Month == 1 && date.Year > scenario.Start.Year + 1 &&
+                !state.Disputes.Any(x => x.WarSince != null && x.PeaceOn == null && (x.SideA == f.CountryId || x.SideB == f.CountryId)))
+            {
+                var country = f.CountryId;
+                var home = groups.Where(g => g.Branch == MilitaryBranch.Land && g.Movement == null && g.Mission == null &&
+                    g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.Home == g.RegionId &&
+                    _owners.GetValueOrDefault(g.Home) == country && !groups.Any(h => h.DetachmentOf == g.Id)).ToArray();
+                var source = home.MinBy(g => g.Personnel);
+                if (source != null && home.Length > 2 && oldSites.TryGetValue($"{country}/{source.Home}/Land", out var site))
+                {
+                    var destination = _countries[country].Regions.Where(r => r.Id != source.Home &&
+                        controlling.GetValueOrDefault(r.Id, country) == country && !occupied.Contains(r.Id))
+                        .Where(r => funding < .55 ? oldSites.TryGetValue($"{country}/{r.Id}/Land", out var target) &&
+                            target.Capacity - target.Permanent >= source.Personnel : site.Condition < .6 && !groups.Any(g => g.Home == r.Id))
+                        .MaxBy(r => r.Population);
+                    if (destination != null)
+                    {
+                        groups = groups.Replace(source, source with { HomeRegionId = destination.Id });
+                        units[index] = f with { Composition = ArmyFormations.Apply(comp, groups, date) };
+                    }
+                }
+            }
+            foreach (var g in groups)
+            {
+                var id = f.CountryId + "/" + g.Id;
+                if (last.GetValueOrDefault(id)?.Region != g.RegionId) postings.Add(new(id, g.RegionId, date, g.Personnel));
+            }
+            var rooms = groups.Where(g => _owners.ContainsKey(g.RegionId)).GroupBy(g => (g.RegionId, g.Branch));
+            foreach (var room in rooms)
+            {
+                var (region, branch) = room.Key;
+                var id = $"{f.CountryId}/{region}/{branch}";
+                oldSites.Remove(id, out var old);
+                var staff = room.Where(g => g.Home == region && g.Movement == null).Sum(g => g.Personnel);
+                var visitors = room.Sum(g => g.Personnel) - staff;
+                if (staff == 0 && old == null && visitors == 0) continue;
+                var status = staff > 0 ? "Active" : "Temporary";
+                var authorized = room.Where(x => x.Home == region).Sum(x => x.Personnel);
+                var capacity = old?.Capacity ?? Math.Max(1, (int)Math.Ceiling(authorized * 1.18));
+                var build = staff + visitors > capacity * .95 && funding > .6 && !opening;
+                var share = (staff + visitors) / (double)Math.Max(1, f.ActivePersonnel ?? 1);
+                var costs = share * budget;
+                var condition = Math.Clamp((old?.Condition ?? .85) + (opening ? 0 : .012 * (funding - .58)) -
+                    (occupied.Contains(region) && !opening ? .004 : 0), .1, 1);
+                var work = build || !opening && old == null && staff > 0 || condition < .65 && funding > .55 ? costs * .025 : 0;
+                if (build) capacity += Math.Max(1, (int)Math.Ceiling(capacity * .08));
+                if (!opening && funding < .45 && date.Month == 1) capacity = Math.Max(1, (int)(capacity * .95));
+                visitors += Math.Max(0, staff - capacity);
+                staff = Math.Min(staff, capacity);
+                if (work > 0) condition = Math.Min(1, condition + .012);
+                var history = old?.History ?? [];
+                if (history.IsEmpty || history[^1].Status != status || history[^1].Personnel != staff + visitors)
+                    history = history.Add(new(date, status, staff + visitors));
+                sites.Add(new(id, f.CountryId, region, _owners[region], branch, capacity, staff, visitors, condition, status,
+                    _terminals[region].Contains(branch == MilitaryBranch.Air ? "airport" : branch == MilitaryBranch.Navy ? "port" : "-"),
+                    costs * .045, work, (int)((staff + visitors) * .055 * condition),
+                    accords.FirstOrDefault(x => x.Region == region && x.Guest == f.CountryId)?.Support ?? countries[f.CountryId].GovernmentSupport,
+                    history.Length > 60 ? history.RemoveAt(0) : history));
+            }
+        }
+        foreach (var old in oldSites.Values)
+        {
+            var elapsed = date.DayNumber - old.History[^1].Date.DayNumber;
+            var status = old.Status == "Temporary" ? "Closed" : old.Status switch
+            {
+                "Reserve" when elapsed >= 365 => "Closed",
+                "Closed" when elapsed >= 730 => "Civil use",
+                "Closed" or "Civil use" => old.Status,
+                _ => "Reserve"
+            };
+            sites.Add(old with
+            {
+                Status = status,
+                Permanent = 0,
+                Temporary = 0,
+                OperationsUsd = 0,
+                ConstructionUsd = 0,
+                CivilJobs = status == "Civil use" ? old.Capacity / 40 : 0,
+                Condition = Math.Max(.1, old.Condition - .002),
+                History = status == old.Status ? old.History : old.History.Add(new(date, status, 0))
+            });
+        }
+        return state with
+        {
+            Defense = units.ToImmutable(),
+            Stations = new(sites.ToImmutable(), accords.ToImmutable(),
+            [.. postings.GroupBy(p => p.Formation).SelectMany(g => g.TakeLast(12))])
+        };
+    }
+}

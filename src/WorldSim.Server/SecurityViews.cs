@@ -75,6 +75,13 @@ internal static class SecurityViews
         var inventories = (scenario.Security?.NavalInventories ?? []).Where(item => item.EffectiveOn <= date)
             .GroupBy(item => item.CountryId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.MaxBy(item => item.EffectiveOn)!, StringComparer.Ordinal);
+        foreach (var site in security.Stations?.Sites ?? [])
+        {
+            if (site.Status is "Closed" or "Civil use" || !territories.TryGetValue(site.Region, out var area)) continue;
+            var owner = countries[site.Country];
+            result.Add(new(owner.Id, owner.Name, owner.Flag, area, site.Branch.ToString(), 0, false, true,
+                site.Host, SiteName: site.Country + " · " + site.Status));
+        }
         foreach (var defense in security.Defense)
         {
             var country = countries[defense.CountryId];
@@ -519,6 +526,37 @@ internal static class SecurityViews
             PopulationBalance = PopulationBalance(scenario, run.World, territory, country),
             VitalBalances = (security.VitalBalances ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 regionIds.Contains(item.RegionId)).Select(item => new { Region = regionNames[item.RegionId], Record = item }),
+            Stations = security.Stations?.Sites.Where(s => territory == country.Id ? s.Country == country.Id || s.Host == country.Id : s.Region == territory),
+            StationAgreements = security.Stations?.Agreements.Where(s => s.Host == country.Id || s.Guest == country.Id),
+            Postings = security.Stations?.Postings.Where(p => territory == country.Id ? p.Formation.StartsWith(country.Id + "/", StringComparison.Ordinal) : p.Region == territory),
+            Burden = defense?.Burden,
+            FledAbroad = (run.World.Migration?.Refugees ?? []).Where(g => regionIds.Contains(g.Origin)).Sum(g => (long)g.Away),
+            Sheltered = (run.World.Migration?.Refugees ?? []).Where(g => regionIds.Contains(g.Shelter)).Sum(g => (long)g.Away),
+            Episodes = security.Disputes.Where(d => d.WarSince != null || d.Politics?.Pressure > 0).SelectMany(d =>
+                (d.EarlierWars ?? []).Select(p => new
+                {
+                    p.Id,
+                    d.Name,
+                    d.SideA,
+                    d.SideB,
+                    Domestic = d.DomesticOpposition != null,
+                    Start = (DateOnly?)p.BeganOn,
+                    End = (DateOnly?)p.EndedOn,
+                    p.Chronicle,
+                    Fronts = p.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason })
+                })
+                .Append(new
+                {
+                    Id = d.ActiveWarId ?? d.Id,
+                    d.Name,
+                    d.SideA,
+                    d.SideB,
+                    Domestic = d.DomesticOpposition != null,
+                    Start = d.WarStartKnown ? d.WarSince : null,
+                    End = d.PeaceOn,
+                    d.Chronicle,
+                    Fronts = d.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason })
+                })),
             BasingPermits = (runner.Scenario.Security?.BasingPermits ?? []).Where(item => item.From <= run.World.Date &&
                 (item.RegionId == territory || territory == country.Id && (item.CountryId == country.Id || regionIds.Contains(item.RegionId))))
                 .Select(item => new

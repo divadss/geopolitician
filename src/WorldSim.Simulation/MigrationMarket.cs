@@ -82,6 +82,59 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }).ToImmutableArray();
         var estimates = SettlePooledMigration(month, date, events, flows, available, housing, admission, Owner);
         flows = flows.AddRange(estimates);
+        ImmutableArray<RefugeeGroup>? refugees = null;
+        if (scenario.Id == "world-2000")
+        {
+            var recorded = flows.ToBuilder();
+            var camps = (world.Migration?.Refugees ?? []).Where(g => g.Away > 0)
+                .ToDictionary(g => (g.Origin, g.Shelter), g => g with { Arrived = 0, Returned = 0 });
+            var permits = admission.ToDictionary();
+            foreach (var flow in flows)
+            {
+                available[flow.FromRegionId] -= flow.Moved;
+                housing[flow.ToRegionId] -= flow.Moved;
+                if (flow.FromCountryId != flow.ToCountryId && permits.ContainsKey(flow.ToCountryId)) permits[flow.ToCountryId] -= flow.Moved;
+            }
+            int Move(string from, string to, int request, string kind)
+            {
+                var country = Owner(to);
+                var actual = (int)Math.Max(0, Math.Min(request, Math.Min(available[from], Math.Min(housing[to], permits.GetValueOrDefault(country, long.MaxValue)))));
+                if (actual == 0) return 0;
+                var id = $"{date:yyyyMMdd}/{kind}/{from}/{to}";
+                recorded.Add(new(id, from, to, Owner(from), country, request, actual, id));
+                events.Add(new(id, kind, date, country, to, kind == "refugee_return" ? "Refugees return" : "Refugees arrive",
+                    FormattableString.Invariant($"{actual:N0} people · {from} → {to}"), null));
+                available[from] -= actual;
+                housing[to] -= actual;
+                if (permits.ContainsKey(country)) permits[country] -= actual;
+                return actual;
+            }
+            foreach (var group in camps.Values.ToArray())
+            {
+                available[group.Shelter] = Math.Min(available[group.Shelter], Math.Max(0, residents[group.Shelter] - 1));
+                if (exposure.GetValueOrDefault(group.Origin) > .01) continue;
+                var returned = Move(group.Shelter, group.Origin, (group.Away + 17) / 18, "refugee_return");
+                camps[(group.Origin, group.Shelter)] = group with { Away = group.Away - returned, Returned = returned };
+            }
+            foreach (var (from, impact) in exposure.Where(x => x.Value >= .10 && available.GetValueOrDefault(x.Key) > 0))
+            {
+                var origin = Owner(from);
+                var safe = scenario.Countries.Where(c => c.Id != origin && permits.GetValueOrDefault(c.Id, long.MaxValue) > 0)
+                    .OrderBy(c => DistanceSquared(_countryLocations[origin], _countryLocations[c.Id]))
+                    .Select(c => c.Regions.Where(r => Owner(r.Id) != origin && housing.GetValueOrDefault(r.Id) > 0 && exposure.GetValueOrDefault(r.Id) < .01)
+                        .MaxBy(r => housing[r.Id])?.Id).Where(id => id != null).Take(12).ToArray();
+                var need = (int)Math.Min(int.MaxValue, residents[from] * .00065 * impact);
+                foreach (var to in safe.Take(2).Concat(safe.Skip(5).Take(1)))
+                {
+                    var arrived = Move(from, to!, to == safe[0] ? need / 2 : need / 4, "refugee_arrival");
+                    if (arrived == 0) continue;
+                    var group = camps.GetValueOrDefault((from, to!)) ?? new RefugeeGroup(from, to!, 0, 0, 0);
+                    camps[(from, to!)] = group with { Away = group.Away + arrived, Arrived = arrived };
+                }
+            }
+            refugees = [.. camps.Values];
+            flows = recorded.ToImmutable();
+        }
         var previous = world.Migration?.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal) ?? [];
         var arrivals = flows.ToLookup(item => item.ToRegionId, StringComparer.Ordinal);
         var departures = flows.ToLookup(item => item.FromRegionId, StringComparer.Ordinal);
@@ -93,7 +146,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             return new RegionalMigration(item.RegionId, (old?.TotalArrivals ?? 0) + inbound,
                 (old?.TotalDepartures ?? 0) + outbound, inbound, outbound);
         }).ToImmutableArray();
-        return new(month, totals, flows);
+        return new(month, totals, flows, refugees);
 
         string Owner(string region) => ownership.GetValueOrDefault(region, _owners[region]);
     }

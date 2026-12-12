@@ -1,5 +1,7 @@
 # Implementation status and roadmap
 
+[World 2000 regional bases, conflict histories and calibration](CONFLICTS.md) covers the current world scenario. Earlier measurements below describe previous versions.
+
 | Milestone | Implemented | Remaining |
 | --- | --- | --- |
 | M0 · Time and map | Wrapping atlas with 3,470 regions, political, physical and combined views, thematic shading, zoom-dependent landscape names, detailed lakes, rivers and clickable settlements. Toggleable borders, names and flags. Six speeds, pause and stepping, configurable annual archives, snapshot checksum recovery, CI and a small-world performance baseline. | Complete |

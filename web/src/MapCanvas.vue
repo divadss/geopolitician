@@ -52,6 +52,7 @@ const props = defineProps<{
   activeJourney?: string
   militaryMarkers: MilitaryMarker[]
   showMilitary: boolean
+  showStations: boolean
   showMilitaryPorts: boolean
   showMilitaryAirfields: boolean
   showSeaRegions: boolean
@@ -687,8 +688,8 @@ function drawBattles() {
 }
 
 function militarySiteVisible(entry: MilitaryMarker) {
-  return entry.approximateSite && zoom.value >= 4 &&
-    (entry.service === 'Navy' ? props.showMilitaryPorts : props.showMilitaryAirfields)
+  return entry.approximateSite && zoom.value >= 4 && (props.showStations ||
+    (entry.service === 'Navy' ? props.showMilitaryPorts : entry.service === 'Air' && props.showMilitaryAirfields))
 }
 
 function drawFlags() {
@@ -867,13 +868,25 @@ function drawMilitary() {
     militaryMapMarkers.push(new Marker({ element: button, offset: [...offset], anchor: 'bottom' })
       .setLngLat([fleet.territory.longitude, fleet.territory.latitude]).addTo(view))
   }
+  const sites = new Map<string, MilitaryMarker[]>()
   for (const entry of props.militaryMarkers) {
     if (!militarySiteVisible(entry) || (entry.sharedTerminalId && props.showTerminals)) continue
+    const key = entry.territory.id
+    if (!sites.has(key)) sites.set(key, [])
+    sites.get(key)!.push(entry)
+  }
+  for(const rows of sites.values()) {
+    const entry=rows[0]!
+    const symbols:Record<string,string>={Land:'◆',Air:'✈',Navy:'⚓',Joint:'✦'}
+    const foreign = rows.find(row=>row.administrator && row.countryId!==row.administrator)
+    const point = project(entry.territory)
+    if(point.x < -30 || point.y < -30 || point.x>view.getContainer().clientWidth+30 || point.y>view.getContainer().clientHeight+30) continue
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'military-site'
-    button.textContent = entry.service === 'Navy' ? '⚓' : '✈'
-    button.title = (entry.siteName ?? (entry.service === 'Navy' ? 'Military port' : 'Military airfield')) + ' · ' + entry.territory.name
+    button.textContent = [...new Set(rows.map(r=>symbols[r.service]??'◆'))].join('')+(rows.length>1?' '+rows.length:'')+(foreign?' '+foreign.countryId:'')
+    if (foreign?.flag) button.prepend(flagIcon(foreign.flag))
+    button.title = entry.territory.name+' · '+rows.map(r=>r.siteName??r.service).join(' / ')
     button.setAttribute('aria-label', button.title)
     button.addEventListener('click', event => {
       event.stopPropagation()
@@ -1315,7 +1328,7 @@ watch([() => props.showBattles, () => props.battleMarkers.flatMap(item => item.b
   drawBattles()
   drawMilitary()
 })
-watch([() => props.atlasCountries, () => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
+watch([() => props.atlasCountries, () => props.showStations, () => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
   () => props.militaryMarkers.map(item =>
     [item.countryId, item.territory.id, item.service, item.personnel, item.approximateSite, item.sharedTerminalId, item.submarines].join('/')).join(',')], () => {
   drawMilitary()

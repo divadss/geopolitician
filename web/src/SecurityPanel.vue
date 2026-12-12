@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
+import StationsPanel from './StationsPanel.vue'
 import JourneyList from './JourneyList.vue'
 import type { Journey, BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
@@ -348,6 +349,7 @@ async function showDay(date: string) {
     </template>
     <p v-else-if="!profile" role="status">Loading security data…</p>
     <template v-else-if="mode === 'military'">
+      <StationsPanel v-if="profile.stations" :profile="profile" :location="location" @inspect="(id, region) => emit('battle', id, region)" />
       <template v-if="!national">
         <h3>Forces in this region</h3>
         <button
