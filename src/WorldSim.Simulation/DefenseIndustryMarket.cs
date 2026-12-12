@@ -24,7 +24,7 @@ internal sealed partial class DefenseIndustryMarket
             / rates[c.CurrencyId]).Take(8).Select(c => c.Id).ToArray();
         _partners = scenario.Countries.ToDictionary(c => c.Id, c => trade[c.Id]
             .OrderByDescending(l => l.MonthlyValueUsdMillions).Select(l => owner[l.FromRegionId]).Distinct().Take(10)
-            .Concat((scenario.Security?.OpeningRelationships?.GetValueOrDefault(c.Id) ?? []).Select(r => r.PartnerId))
+            .Concat((scenario.Security?.OpeningRelationships?.GetValueOrDefault(c.Id, []) ?? []).Select(r => r.PartnerId))
             .Concat(large).Where(id => id != c.Id).Distinct().ToArray());
     }
 
@@ -99,7 +99,7 @@ internal sealed partial class DefenseIndustryMarket
             if (buyer.Budget <= 0) continue;
             var old = buyer.Force.Industry;
             var prior = (old?.Deals ?? []).Where(d => d.Buyer == buyer.Id).ToDictionary(d => d.Seller);
-            var ties = _scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer.Id) ?? [];
+            var ties = _scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer.Id, []) ?? [];
             var offers = new List<(Book Seller, double Score, double Relation)>();
             foreach (var id in _partners[buyer.Id].Concat(prior.Keys).Distinct())
             {
