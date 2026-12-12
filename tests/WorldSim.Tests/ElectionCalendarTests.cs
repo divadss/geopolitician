@@ -444,6 +444,7 @@ public sealed class ElectionCalendarTests
             catalog["legislatures"]!.AsObject().Remove("BFA");
             catalog["legislatures"]!.AsObject().Remove("CAN");
             catalog.Remove("assembliesFile");
+            catalog.Remove("baselinesFile");
             catalog.Remove("affiliationsFile");
             catalog.Remove("institutionEvidenceFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());

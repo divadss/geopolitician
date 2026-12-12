@@ -6,6 +6,19 @@ public readonly record struct PartyPlatform(double EconomicFreedom, double Socia
 {
     public static PartyPlatform? ForGovernment(CountryDefinition country, CountryState government, DateOnly date)
     {
+        if (government.Politics is { } politics && government.Assembly?.Cabinet is { Count: > 0 } cabinet)
+        {
+            double weight = 0, market = 0, progress = 0;
+            foreach (var member in politics.Parties)
+            {
+                if (!cabinet.Contains(member.Id)) continue;
+                var votes = Math.Max(1, government.Assembly.Seats.GetValueOrDefault(member.Id));
+                weight += votes;
+                market += member.Program.Market * votes;
+                progress += member.Program.Progress * votes;
+            }
+            if (weight > 0) return new(market / weight, progress / weight);
+        }
         if (country.Assembly?.Parties is not { } parties) return null;
         if (government.Assembly is { Cabinet.Count: > 0 } assembly)
         {

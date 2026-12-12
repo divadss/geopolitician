@@ -83,7 +83,8 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     IReadOnlyList<BankingEvidence>? BankingEvidence = null, IReadOnlyList<PublicProjectView>? PublicProjects = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PublicMaintenanceView>? PublicMaintenance = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomicReport? EconomyReport = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PoliticalReport? Politics = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -281,16 +282,22 @@ internal static class WorldViews
             selected && cycle.Runoff is { } runoff
                 ? [PoliticalViews.Candidate(definition, runoff.First), PoliticalViews.Candidate(definition, runoff.Second)] :
             selected && pending is null
-                ? DisplayCandidates(definition, definition.CompetitiveElections?.Presidency, cycle.NextElection,
+                ? DisplayCandidates(definition, state, definition.CompetitiveElections?.Presidency, cycle.NextElection,
                     candidate => rules.CanStand(cycle, candidate.Name) &&
                         (candidate.Name is null || cycle.DeceasedOfficeholders?.Contains(candidate.Name, StringComparer.Ordinal) != true)) : null,
             nextTermYears == termYears ? null : nextTermYears,
             rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit, cycle.Runoff is not null);
     }
 
-    private static CandidateView[]? DisplayCandidates(CountryDefinition definition, ElectionRoster? roster, DateOnly date,
+    private static CandidateView[]? DisplayCandidates(CountryDefinition definition, CountryState state, ElectionRoster? roster, DateOnly date,
         Predicate<ElectionCandidate>? eligible = null)
     {
+        if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted))
+        {
+            var campaigns = politics.Parties.Where(p => p.Admitted && p.Campaign > 0)
+                .Select(p => new CandidateView(PoliticalViews.PartyLabel(p.Name))).ToArray();
+            return campaigns.Length == 0 ? null : campaigns;
+        }
         if (date == DateOnly.MaxValue || roster is null || roster.Candidates(date.Year) is not { Length: > 0 } candidates) return null;
         return candidates.Where(candidate => eligible?.Invoke(candidate) != false)
             .Select(candidate => PoliticalViews.Candidate(definition, candidate)).Distinct().ToArray();
@@ -332,6 +339,7 @@ internal static class WorldViews
         {
             var definition = scenario.Countries[index];
             var state = world.Countries[index];
+            if (state.Politics is { } life) definition = life.WithParties(definition);
             var knowledge = world.Technology?.Countries[index];
             var frontier = world.Technology?.Frontier;
             var currency = currencies[definition.CurrencyId];
@@ -434,7 +442,7 @@ internal static class WorldViews
                         law.IsObservedPoll(cycle.LastElection, state.NextElection), cycle.EarlyElectionCalledOn.HasValue, law.TermIsMaximum,
                         law.SharedSchedule?.TermIsEstimated == true, law.SharedSchedule?.RenewsInParts == true, law.FormsGovernment,
                         state.LegislativeWinner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
-                        selected ? DisplayCandidates(definition, definition.CompetitiveElections?.Legislature, state.NextElection) : null,
+                        selected ? DisplayCandidates(definition, state, definition.CompetitiveElections?.Legislature, state.NextElection) : null,
                         cycle.RerunOrderedOn.HasValue)
                     : null,
                 isState ? DescribeExecutive(definition, state, world.Date, selected) : null,
@@ -458,6 +466,7 @@ internal static class WorldViews
                 Banking: selected && usesMoney ? state.Banking : null,
                 EconomyReport: selected && usesMoney ? state.EconomyReport : null,
                 Commodities: selected && usesMoney ? world.Commodities : null,
+                Politics: selected && isState ? PoliticalReport.Describe(state) : null,
                 AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world.Date, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
                     ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null,

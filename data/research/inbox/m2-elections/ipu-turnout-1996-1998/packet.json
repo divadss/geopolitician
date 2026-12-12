@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-elections",
+  "batch_id": "ipu-turnout-1996-1998",
+  "state": "ready",
+  "summary": "Účast v posledních předstartovních volbách do dolní komory. Váha v modelu je odhad.",
+  "sources": [
+    {
+      "id": "ipu-cze-1998",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Czech Republic · parliamentary elections 1998",
+      "url": "https://data.ipu.org/election-summary/HTML/2083_98.htm",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "ipu-deu-1998",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Germany · parliamentary elections 1998",
+      "url": "https://data.ipu.org/election-summary/HTML/2121_98.htm",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "ipu-gbr-1997",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "United Kingdom · parliamentary elections 1997",
+      "url": "https://data.ipu.org/election-summary/HTML/2335_97.htm",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "ipu-jpn-1996",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Japan · parliamentary elections 1996",
+      "url": "https://data.ipu.org/election-summary/HTML/2161_96.htm",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "ipu-aus-1998",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Australia · parliamentary elections 1998",
+      "url": "https://data.ipu.org/election-summary/HTML/2015_98.htm",
+      "accessed_on": "2026-12-12"
+    }
+  ],
+  "records": [
+    {
+      "id": "ipu-cze-1998-turnout",
+      "record_set": "ipu-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "1998-06-19",
+        "end": "1998-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-cze-1998",
+          "locator": "Statistics, Voters"
+        }
+      ],
+      "notes": "Procento podle IPU, Japonsko zaokrouhleno. Datum označuje první den hlasování."
+    },
+    {
+      "id": "ipu-deu-1998-turnout",
+      "record_set": "ipu-deu-1998",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "1998-09-27",
+        "end": "1998-09-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 82.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-deu-1998",
+          "locator": "Statistics, Voters"
+        }
+      ],
+      "notes": "Procento podle IPU, Japonsko zaokrouhleno. Datum označuje první den hlasování."
+    },
+    {
+      "id": "ipu-gbr-1997-turnout",
+      "record_set": "ipu-gbr-1997",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 71.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-gbr-1997",
+          "locator": "Statistics, Voters"
+        }
+      ],
+      "notes": "Procento podle IPU, Japonsko zaokrouhleno. Datum označuje první den hlasování."
+    },
+    {
+      "id": "ipu-jpn-1996-turnout",
+      "record_set": "ipu-jpn-1996",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "1996-10-20",
+        "end": "1996-10-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 59,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-jpn-1996",
+          "locator": "Statistics, Voters"
+        }
+      ],
+      "notes": "Procento podle IPU, Japonsko zaokrouhleno. Datum označuje první den hlasování."
+    },
+    {
+      "id": "ipu-aus-1998-turnout",
+      "record_set": "ipu-aus-1998",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "1998-10-03",
+        "end": "1998-10-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 95.19,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-aus-1998",
+          "locator": "Statistics, Voters"
+        }
+      ],
+      "notes": "Procento podle IPU, Japonsko zaokrouhleno. Datum označuje první den hlasování."
+    }
+  ],
+  "open_questions": [
+    "Rozšířit pokrytí zemí, odlišit oprávněné a registrované voliče."
+  ]
+}

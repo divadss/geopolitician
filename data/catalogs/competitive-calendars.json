@@ -1,4 +1,5 @@
 {
+  "baselinesFile": "political-baselines.json",
   "ballotsFile": "competitive-ballots.json",
   "assembliesFile": "assemblies-2000.json",
   "additionalAssembliesFile": "assemblies-2000-supplement.json",

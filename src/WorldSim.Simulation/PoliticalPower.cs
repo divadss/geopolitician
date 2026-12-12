@@ -1,0 +1,117 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class PoliticalMonth
+{
+    internal static (string Regime, string Pillar) Profile(CountryDefinition country) => country.Id switch
+    {
+        "CHN" => ("Single-party state", "Central committee"),
+        "VNM" => ("Single-party state", "Party congress"),
+        "CUB" => ("Single-party state", "Council of State"),
+        "LAO" => ("Single-party state", "Politburo"),
+        "PRK" => ("Dynastic personalism", "Ruling family"),
+        "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" or "ARE" => ("Absolute monarchy", "Royal court"),
+        "IRN" => ("Clerical republic", "Clerical council"),
+        "AFG" => ("Theocracy", "Religious leadership"),
+        "MMR" or "PAK" or "SDN" => ("Military government", "Officer council"),
+        "LBY" => ("Personalist rule", "Revolutionary committees"),
+        "BLR" => ("Electoral autocracy", "Presidential administration"),
+        "RUS" => ("Electoral autocracy", "Federal executive"),
+        "TLS" or "BIH" or "XKX" => ("Transitional government", "Interim administration"),
+        _ => country.Regime switch
+        {
+            "Closed autocracy" => ("Personalist rule", "Executive circle"),
+            "Electoral autocracy" => ("Electoral autocracy", "Governing alliance"),
+            "Unspecified" => ("Hybrid government", "Public institutions"),
+            _ => (country.Regime, "Elected government")
+        }
+    };
+
+    private PowerBalance Balance(double memory, out bool succession)
+    {
+        var old = prior?.Power;
+        var (opening, pillar) = Profile(country);
+        var competition = axes.Competition;
+        var original = country.InstitutionEvidence?.Competition?.Estimate * 100 ?? InstitutionProfiles.Opening(country).Practice.Axes.Competition;
+        var regime = opening;
+        if (Math.Abs(competition - original) > 6)
+            regime = competition >= 80 && axes.CivilLiberties >= 75 && axes.ExecutiveChecks >= 75 ? "Liberal democracy" :
+                competition >= 68 && axes.CivilLiberties >= 55 ? "Electoral democracy" :
+                competition >= 50 ? "Hybrid government" : competition >= 28 ? "Electoral autocracy" :
+                opening is "Electoral democracy" or "Liberal democracy" ? "Personalist rule" : opening;
+        if (competition >= original && opening == "Liberal democracy") regime = opening;
+        if (old is not null && regime != old.Regime) Record("Regime transition", $"{old.Regime} → {regime}", true);
+        if (regime != opening) pillar = competition >= 60 ? "Elected government" : "Executive circle";
+        var stress = society.Pressure?.Severity ?? 0;
+        var capture = economy.Industries.Average(b => b.Concentration) * 100;
+        var patronage = Adjust(old?.Patronage ?? 85 - .7 * axes.ExecutiveChecks,
+            68 - .65 * axes.ExecutiveChecks + .22 * capture - 14 * (economy.Funding?.Stress ?? 0), .06);
+        var control = Adjust(old?.MediaControl ?? 100 - axes.CivilLiberties,
+            100 - .7 * axes.CivilLiberties - .3 * competition + stress * 8, .12);
+        var scandal = Draw("disclosure") < (.001 + (old?.Corruption ?? 20) / 4000) * (1 - control / 125);
+        var corruption = Adjust(old?.Corruption ?? patronage, .64 * patronage + .36 * (100 - axes.ExecutiveChecks), .05);
+        if (scandal)
+        {
+            corruption = Score(corruption + 12);
+            Record("Public inquiry", "A procurement inquiry damaged cabinet credibility.", true);
+        }
+        var approval = Score(.6 * memory + .4 * state.GovernmentSupport - (scandal ? 11 : 0));
+        var legitimacy = Adjust(old?.Legitimacy ?? memory, .6 * approval + .2 * axes.CivilLiberties +
+            .2 * (100 - corruption) - stress * 20, .12);
+        var declared = approval + (100 - approval) * control * (100 - competition) / 11500;
+        var lobby = economy.Households.Poverty > .22 || economy.Labour.YouthRate > .18 ? "Trade unions" :
+            capture > 39 ? "Business groups" : "Regional administrations";
+        string[] names = [pillar, "Civil service", "Regional administrations", "Business groups",
+            "Trade unions", axes.Secularity < 45 ? "Faith communities" : "Civic associations"];
+        var concentration = regime switch
+        {
+            "Absolute monarchy" or "Dynastic personalism" => 1.55,
+            "Single-party state" or "Theocracy" or "Military government" => 1.25,
+            "Transitional government" => .7,
+            _ => 1
+        };
+        var weights = names.Select((name, i) => (i == 0 ? (105 - competition * .78) * concentration :
+            i == 2 ? 10 + axes.Decentralization * .4 : i == 3 ? 10 + patronage * .36 :
+            i >= 4 ? 5 + axes.CivilLiberties * .34 : 24) + (name == lobby ? 9 : 0)).ToArray();
+        var sum = weights.Sum();
+        var blocs = names.Select((name, i) =>
+        {
+            var previous = old?.Blocs.FirstOrDefault(b => b.Name == name);
+            var ambition = previous?.Ambition ?? 25 + Draw(name) * 60;
+            var cohesion = Adjust(previous?.Cohesion ?? 65, 75 - 30 * stress + (i == 0 ? 8 : -8), .08);
+            var ally = names[i switch { 0 => 1, 1 => 0, 2 => 3, 3 => 2, 4 => 5, _ => 4 }];
+            var loyalty = Adjust(previous?.Loyalty ?? 62, 25 + .55 * legitimacy + (i < 4 ? .33 : -.14) * patronage
+                - ambition * .13 - 20 * stress + .12 * ((old?.Blocs.FirstOrDefault(b => b.Name == ally)?.Loyalty ?? 50) - 50), .1);
+            return new PowerBloc(name, weights[i] * 100 / sum, loyalty, cohesion, ambition, ally);
+        }).ToImmutableArray();
+        var support = blocs.Sum(b => b.Influence * b.Loyalty) / 100;
+        var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
+        var stability = Score(.39 * legitimacy + .41 * support + .2 * authority - stress * 20);
+        var crisis = stability < 34 || support < 30 || state.Assembly?.ConfidenceLostOn is not null
+            ? (old?.CrisisMonths ?? 0) + 1 : 0;
+        if (crisis == 1) Record("Leadership crisis", $"Support for {pillar} is under strain.", true);
+        if (crisis == 0 && old?.CrisisMonths > 0) Record("Crisis resolved", "Institutional support recovered.");
+        var holder = state.NationalOffice?.Name ?? (country.Leadership?.SeparateOffice == true ? country.Leadership.Opening.Holder :
+            state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
+        var leader = old is null || holder != null && holder != old.Leader.Name
+            ? Person(pillar, holder) : Age(old.Leader);
+        var rival = blocs.Skip(1).MaxBy(b => b.Ambition * b.Cohesion * (100 - b.Loyalty))!;
+        var internalOffice = country.Leadership?.SeparateOffice == true ||
+            state.ExecutiveCycle is null && state.ParliamentaryOffices is null && country.ElectionLaw?.FormsGovernment != true;
+        var retirement = regime == "Single-party state" ? 76 : 84;
+        succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
+            crisis >= 6 && crisis % 6 == 0 && rival.Ambition > support);
+        if (succession)
+        {
+            var incoming = Person(pillar, outgoing: leader.Name);
+            Record("Succession", $"{pillar} confirmed {incoming.Name} after {leader.Name}.", true);
+            leader = incoming;
+        }
+        var reform = Score(.32 * society.Education * 100 + .35 * (100 - legitimacy) + .23 * competition +
+            .1 * (100 - control) + 25 * stress);
+        return new(regime, pillar, legitimacy, support, stability, control, patronage, corruption, approval,
+            declared, competition, blocs, lobby, leader, crisis, reform);
+    }
+}

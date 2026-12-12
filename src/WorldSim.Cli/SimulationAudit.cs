@@ -156,6 +156,22 @@ internal static class SimulationAudit
                         && d.Observation.Published == world.Date && d.InputCoverage is >= 0 and <= 1
                         && d.Trend > 0 && double.IsFinite(d.Trend), country.Id, "development accounts");
                 }
+                if (country.Politics is { } politics)
+                {
+                    var parties = politics.Parties;
+                    Check(politics.AsOf == world.Date && parties.DistinctBy(p => p.Id).Count() == parties.Length &&
+                        Balanced(parties.Sum(p => p.Support), 100) && Balanced(parties.Sum(p => p.Poll), 100)
+                        && Balanced(parties.Sum(p => p.Official), parties.Any(p => p.Admitted) ? 100 : 0)
+                        && politics.Regions.All(r => r.Support.Length == parties.Length && Balanced(r.Support.Sum(), 100)
+                            && r.Eligible >= 0 && r.Turnout is >= 0 and <= 100)
+                        && Balanced(politics.Groups.Sum(g => g.Share), 100), country.Id, "political representation");
+                    Check(Balanced(politics.Power.Blocs.Sum(b => b.Influence), 100)
+                        && politics.Power.Stability is >= 0 and <= 100 && politics.Power.Declared >= politics.Power.Approval
+                        && politics.Bills.All(b => b.Yes <= b.Total && b.Implementation is >= 0 and <= 1)
+                        && (politics.Senate is null || politics.Senate.Values.Sum() == politics.System.UpperSeats)
+                        && (country.Assembly?.Ballots?.All(b => b.Turnout <= b.Eligible && b.Votes.Values.Sum() == b.Turnout) ?? true),
+                        country.Id, "political institutions");
+                }
                 if (country.EconomyReport is { } report)
                 {
                     var fiscal = report.Treasury;
@@ -255,6 +271,17 @@ internal static class SimulationAudit
                         ? outputWindow.TakeLast(12).Average() / openingOutput : (double?)null,
                     annualRealGrowth = outputWindow.Count == 24 && outputWindow.Take(12).Sum() > 0
                         ? outputWindow.TakeLast(12).Sum() / outputWindow.Take(12).Sum() - 1 : (double?)null,
+                    politics = new
+                    {
+                        countries = world.Countries.Count(c => c.Politics != null),
+                        parties = world.Countries.Sum(c => c.Politics?.Parties.Length ?? 0),
+                        crises = world.Countries.Count(c => c.Politics?.Power.CrisisMonths > 0),
+                        turnout = world.Countries.Average(c => c.Politics?.Turnout),
+                        stability = world.Countries.Average(c => c.Politics?.Power.Stability),
+                        reforms = world.Countries.Count(c => c.Politics?.Bills.Any(b => b.Status == "In force") == true),
+                        regimes = world.Countries.Where(c => c.Politics != null).GroupBy(c => c.Politics!.Power.Regime)
+                            .ToDictionary(g => g.Key, g => g.Count())
+                    },
                     milestones = world.Countries.Sum(c => c.Development?.Milestones.Length ?? 0),
                     totalBirths = births,
                     totalOrdinaryDeaths = ordinaryDeaths,

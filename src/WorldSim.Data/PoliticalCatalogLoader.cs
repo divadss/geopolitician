@@ -15,6 +15,8 @@ internal static class PoliticalCatalogLoader
 
         var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs"));
         var catalog = Read<Catalog>(directory, catalogName);
+        var baselines = catalog.BaselinesFile is { } file
+            ? Read<Dictionary<string, PoliticalBaseline>>(directory, file) : null;
         var ballots = Read<Dictionary<string, CountryBallots>>(directory, catalog.BallotsFile);
         var leadership = catalog.LeadershipFile is { } leadershipFile
             ? Read<Dictionary<string, LeadershipProfile>>(directory, leadershipFile) : null;
@@ -28,6 +30,7 @@ internal static class PoliticalCatalogLoader
         var institutionEvidence = catalog.InstitutionEvidenceFile is { } evidenceFile
             ? Read<InstitutionEvidenceCatalog>(directory, evidenceFile).Validate(scenario.Start, ids) : null;
         if (catalog.Legislatures.Keys.Concat(catalog.Presidencies.Keys).Concat(ballots.Keys).Concat(leadership is null ? [] : leadership.Keys)
+            .Concat(baselines is null ? [] : baselines.Keys)
             .Concat(assemblies is null ? [] : assemblies.Keys).Concat(additionalAssemblies is null ? [] : additionalAssemblies.Keys)
             .Concat(affiliations is null ? [] : affiliations.Keys).Concat(catalog.NoOpeningLegislatures ?? [])
             .Any(id => !ids.Contains(id)) || (assemblies is not null && additionalAssemblies?.Keys.Any(assemblies.ContainsKey) == true))
@@ -41,12 +44,21 @@ internal static class PoliticalCatalogLoader
             var presidency = country.ExecutiveElectionLaw ?? catalog.Presidencies.GetValueOrDefault(country.Id);
 
             var candidates = ballots.GetValueOrDefault(country.Id);
+            var baseline = baselines?.GetValueOrDefault(country.Id);
+            var chamber = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly;
+            if (baseline != null && (baseline.Turnout is < 0 or > 100 || baseline.Parties.Any(entry =>
+                chamber?.Opening.Seats.ContainsKey(entry.Key) != true || entry.Value is
+            { Market: < 0 or > 100 } or { Progress: < 0 or > 100 } or { Welfare: < 0 or > 100 } or
+            { Liberties: < 0 or > 100 } or { Openness: < 0 or > 100 } or { Secularism: < 0 or > 100 } or
+            { Devolution: < 0 or > 100 } or { Votes: < 0 or > 100 })))
+                throw new InvalidDataException($"Invalid political baseline for {country.Id}.");
             return country with
             {
                 ElectionLaw = legislature,
                 ExecutiveElectionLaw = presidency,
                 Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
-                Assembly = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly,
+                Assembly = chamber,
+                PoliticalBaseline = baseline ?? country.PoliticalBaseline,
                 Affiliations = affiliations?.GetValueOrDefault(country.Id) ?? country.Affiliations,
                 InstitutionEvidence = country.Institutions is null
                     ? institutionEvidence?.GetValueOrDefault(country.Id) ?? country.InstitutionEvidence : null,
@@ -136,7 +148,7 @@ internal static class PoliticalCatalogLoader
     private sealed record Catalog(string BallotsFile, Dictionary<string, ElectionSchedule> Schedules,
         Dictionary<string, Legislature> Legislatures, Dictionary<string, ExecutiveElectionLaw> Presidencies, string? LeadershipFile = null,
         string? AssembliesFile = null, string? AffiliationsFile = null, string? AdditionalAssembliesFile = null,
-        string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null);
+        string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null, string? BaselinesFile = null);
     private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
         string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
     private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);

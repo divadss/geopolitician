@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import PoliticalLife from './PoliticalLife.vue'
 import type { Country, InstitutionProfile, Region } from './api'
 import { politicalAxes } from './political-axes'
 
@@ -33,6 +34,10 @@ const preferenceGroups = computed(() => {
 
 <template>
   <section class="politics-profile" aria-label="Political profile">
+    <PoliticalLife
+      v-if="country.politics" :key="country.id" :life="country.politics"
+      :assembly="country.assembly" :region-id="region?.id"
+    />
     <dl>
       <div><dt>Constitutional form</dt><dd>{{ profile.form }}</dd></div>
       <div><dt>Authority in practice</dt><dd>{{ authority[profile.practice.authority] }}</dd></div>

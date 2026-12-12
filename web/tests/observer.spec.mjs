@@ -773,8 +773,14 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   expect(czechia.economyReport.treasury.receipts.total).toBeGreaterThan(0)
   expect(czechia.economyReport.history.map(item => item.month)).toEqual(['2000-01-01', '2000-02-01'])
   expect(live.countries.filter(item => item.economyReport)).toHaveLength(1)
+  expect(live.countries.filter(item => item.politics)).toHaveLength(1)
+  expect(czechia.politics.asOf).toBe('2000-03-01')
+  expect(czechia.politics.parties.find(p => p.id === 'CZ5').program.market).toBe(85)
+  expect(czechia.politics.parties[0].official).toBeUndefined()
+  expect(czechia.politics.turnout).toBeNull()
   const archivedEconomy = await (await request.get(world + '?territory=CZE&date=2000-01-01')).json()
   expect(archivedEconomy.countries.find(item => item.id === 'CZE').economyReport).toBeUndefined()
+  expect(archivedEconomy.countries.find(item => item.id === 'CZE').politics).toBeUndefined()
   const accounts = centralBohemia.accounts
   const coverage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format(centralBohemia.energyCoverage)
   expect(centralBohemia.energyCoverage).toBeLessThan(1)
@@ -828,6 +834,16 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await page.getByRole('button', { name: '← Czechia', exact: true }).click()
   await expect(page.getByText('Chamber of Deputies term', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Baseline election law' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const politics = page.getByRole('region', { name: 'Political life' })
+  await politics.getByText('Parties, seats and polls').click()
+  await expect(politics.getByRole('table', { name: 'Party support' })).toBeVisible()
+  await politics.getByLabel('Party profile').selectOption('CZ5')
+  await expect(politics.getByRole('meter', { name: 'Economic freedom' })).toHaveAttribute('value', '85')
+  await politics.getByText('Cabinet and legislation').click()
+  await expect(politics.getByRole('table', { name: 'Cabinet ministers' })).toBeVisible()
+  await politics.getByText('Power and influence').click()
+  await expect(politics.getByRole('table', { name: 'Power blocs' }).getByRole('row')).toHaveCount(7)
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
   await expect(page.getByLabel('National economic output').getByText('Monthly GDP')).toBeVisible()
@@ -1733,6 +1749,31 @@ test('compares political practice with law, then reads the enacted reform from t
   expect(country.institutions.practice.axes.decentralization).toBeGreaterThan(46)
   await profile.getByRole('button', { name: 'View the institutional change' }).click()
   await expect(page.getByRole('heading', { name: 'Regional Government Act takes effect' })).toBeVisible()
+})
+
+test('distinguishes restricted competition from appointed councils', async ({ page, request }) => {
+  test.setTimeout(60_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await page.goto('/')
+  const chooser = page.getByRole('combobox', { name: 'Explore country' })
+  await chooser.selectOption('CHN')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'Political life' })
+  await expect(panel.getByRole('heading', { name: 'Single-party state' })).toBeVisible()
+  await panel.getByText('Parties, seats and polls').press('Enter')
+  await expect(panel.getByText('Outside ballot')).toHaveCount(1)
+  await chooser.selectOption('SAU')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  await expect(panel.getByRole('heading', { name: 'Absolute monarchy' })).toBeVisible()
+  await panel.getByText('Power and influence').press('Enter')
+  await expect(panel.getByRole('heading', { name: 'Royal court' })).toBeVisible()
+  const { countries } = await (await request.get(path + '?territory=SAU')).json()
+  const { power, parties } = countries.find(item => item.id === 'SAU').politics
+  expect(power.declared).toBeGreaterThan(power.approval)
+  expect(parties.every(p => !p.admitted)).toBe(true)
 })
 
 test('reads public safety counts, court queues and a civic issue from the live world', async ({ page, request }) => {

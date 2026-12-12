@@ -604,8 +604,55 @@ interface ParliamentaryOffice {
   termYears: number | null
 }
 
+interface Politician {
+  name: string
+  age: number
+  health: number
+  experience: number
+  ambition: number
+  appeal: number
+}
+
+export interface PoliticalReport {
+  asOf: string
+  system: { method: string; threshold: number; upperSeats: number; preferential: boolean }
+  agreement: string
+  issue: string
+  trust: number
+  memory: number
+  services: number
+  transfers: number
+  payroll: number
+  turnout: number | null
+  pollDate: string | null
+  senate: Record<string, number> | null
+  power: {
+    regime: string; pillar: string; legitimacy: number; loyalty: number; stability: number; mediaControl: number
+    patronage: number; corruption: number; approval: number; declared: number; competition: number
+    lobby: string; leader: Politician; crisisMonths: number; reformPressure: number
+    blocs: { name: string; influence: number; loyalty: number; cohesion: number; ambition: number; ally: string }[]
+  }
+  parties: {
+    id: string; name: string; leader: Politician; program: Record<string, number>
+    support: number; poll: number; campaign: number; credibility: number; cohesion: number
+    reformWing: number; loyalty: number; admitted: boolean; votes: number | null
+  }[]
+  groups: { name: string; share: number; approval: number; preference: string }[]
+  regions: {
+    id: string; name: string; eligible: number; support: number[]; authority: number
+    council: string | null; mayor: string | null
+  }[]
+  ministers: { office: string; party: string; name: string; skill: number; integrity: number }[]
+  bills: {
+    title: string; proposed: string; decided: string | null; yes: number; total: number; status: string
+    implementation: number; referendum: number | null; upperYes: number | null
+  }[]
+  history: { date: string; kind: string; detail: string }[]
+}
+
 export interface Country extends Territory {
   economyReport?: EconomicReport
+  politics?: PoliticalReport
   commodities?: CommodityExchange
   presentPopulation: number
   accounting: { population: number; nominalOutput: number; foodStock: number } | null

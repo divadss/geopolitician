@@ -1,0 +1,55 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+public sealed record PoliticalBaseline(IReadOnlyDictionary<string, PartyEstimate> Parties, double? Turnout = null);
+public sealed record PartyEstimate(double? Market = null, double? Progress = null, double? Welfare = null,
+    double? Openness = null, double? Devolution = null, double? Liberties = null, double? Secularism = null,
+    double? Votes = null);
+
+// Scores and vote shares are percentage points. Only completed observations are retained.
+public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerBalance Power,
+    ImmutableArray<PoliticalParty> Parties, ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups,
+    ImmutableArray<Minister> Ministers, ImmutableArray<Bill> Bills, ImmutableArray<PoliticalRecord> History,
+    IReadOnlyDictionary<string, int>? Senate, double Memory, double Trust, double Services, double Transfers,
+    double Payroll, double Turnout, string Agreement, string Issue, int Term)
+{
+    public CountryDefinition WithParties(CountryDefinition definition)
+    {
+        if (definition.Assembly is not { } chamber) return definition;
+        var parties = chamber.Parties.ToDictionary(StringComparer.Ordinal);
+        foreach (var party in Parties)
+            parties[party.Id] = new(party.Name, party.Family, Platform:
+                new(DateOnly.MinValue, DateOnly.MaxValue, party.Program.Market, party.Program.Progress));
+        return definition with { Assembly = chamber with { Parties = parties } };
+    }
+}
+
+public sealed record PoliticalSystem(string Method, double Threshold, int UpperSeats, bool Preferential);
+public sealed record Manifesto(double Market, double Taxes, double Welfare, double Progress, double Migration,
+    double Openness, double Integration, double Environment, double Devolution, double Liberties,
+    double Secularism, double Defence)
+{
+    public double Distance(Manifesto other) =>
+        (Math.Abs(Market - other.Market) + Math.Abs(Taxes - other.Taxes) + Math.Abs(Welfare - other.Welfare)
+        + Math.Abs(Progress - other.Progress) + Math.Abs(Migration - other.Migration) + Math.Abs(Openness - other.Openness)
+        + Math.Abs(Integration - other.Integration) + Math.Abs(Environment - other.Environment)
+        + Math.Abs(Devolution - other.Devolution) + Math.Abs(Liberties - other.Liberties)
+        + Math.Abs(Secularism - other.Secularism) + Math.Abs(Defence - other.Defence)) / 12;
+}
+
+public sealed record Politician(string Name, int Age, double Health, double Experience, double Ambition, double Appeal);
+public sealed record PoliticalParty(string Id, string Name, int? Family, Manifesto Program, Politician Leader,
+    double Base, double Support, double Poll, double Campaign, double Credibility, double Cohesion, double ReformWing,
+    double Loyalty, double Official, bool Admitted, double PreferenceVotes = 0);
+public sealed record PowerBloc(string Name, double Influence, double Loyalty, double Cohesion, double Ambition, string Ally);
+public sealed record PowerBalance(string Regime, string Pillar, double Legitimacy, double Loyalty, double Stability,
+    double MediaControl, double Patronage, double Corruption, double Approval, double Declared, double Competition,
+    ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure);
+public sealed record Constituency(string Id, string Name, long Eligible, double Turnout, double Authority,
+    ImmutableArray<double> Support, string? Council, string? Mayor);
+public sealed record Electorate(string Name, double Share, double Approval, string Preference);
+public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity);
+public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,
+    double Implementation, double? Referendum = null, int? UpperYes = null);
+public sealed record PoliticalRecord(DateOnly Date, string Kind, string Detail);

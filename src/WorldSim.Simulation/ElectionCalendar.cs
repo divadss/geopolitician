@@ -123,6 +123,7 @@ internal static class ElectionCalendar
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null, double? legislativeSupport = null)
     {
+        if (state.Politics is { } politics) definition = politics.WithParties(definition);
         var convened = AssemblyCalendar.Convene(state, definition, date, events);
         var reviewed = ExtraordinaryCalendar.IsDue(definition.Assembly, date)
             ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;

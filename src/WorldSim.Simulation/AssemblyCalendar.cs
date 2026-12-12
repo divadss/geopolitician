@@ -83,7 +83,12 @@ internal static class AssemblyCalendar
             legislativeSupport: legislativeSupport);
         var available = seats.Where(pair => !profile.Parties[pair.Key].Unaffiliated)
             .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key).ToArray();
-        var winner = available.Length == 0 ? null : Nominee(definition, available[0], poll);
+        ElectionCandidate Candidate(string id)
+        {
+            var party = state.Politics?.Parties.FirstOrDefault(p => p.Id == id);
+            return party is null ? Nominee(definition, id, poll) : new(party.Leader.Name, id, party.Name);
+        }
+        var winner = available.Length == 0 ? null : Candidate(available[0]);
         var provisional = profile.PollReviews?.Any(review => review.PollOn == poll) == true;
         var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet, Confidence: provisional ? state.Assembly?.Confidence : null,
             ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
@@ -91,7 +96,7 @@ internal static class AssemblyCalendar
         if (winner is not null && law.FormsGovernment && !provisional)
         {
             var majority = seats.Values.Sum() / 2 + 1;
-            var historical = profile.Results.GetValueOrDefault(poll.Year);
+            var historical = state.Politics is null ? profile.Results.GetValueOrDefault(poll.Year) : null;
             var confidence = HistoricalConfidence(assembly, historical, available[0], majority);
             var modeled = historical?.Cabinet is null && confidence is null && definition.ModeledPolitics
                 ? ModeledConfidence(profile, assembly, available, majority) : null;
@@ -99,6 +104,8 @@ internal static class AssemblyCalendar
             var cabinet = modeled is not null ? [available[0]] : confidence is not null ? historical!.Cabinet!.ToArray() :
                 FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
             var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
+            if (state.Politics is { } politics && politics.Parties.Any(p => p.Id == available[0]))
+                (cabinet, confidence, delay) = PoliticalBallots.Negotiate(politics, assembly, available, majority);
             var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
                 appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
                 ? appointed
@@ -107,7 +114,7 @@ internal static class AssemblyCalendar
             {
                 confidence = confidence with { EffectiveOn = takesOffice };
             }
-            assembly = assembly with { Pending = new(takesOffice, cabinet, Nominee(definition, cabinet[0], poll), confidence) };
+            assembly = assembly with { Pending = new(takesOffice, cabinet, Candidate(cabinet[0]), confidence) };
         }
 
         const string type = "general_election";
@@ -129,7 +136,9 @@ internal static class AssemblyCalendar
 
         var nominee = appointment.Nominee;
         var sameParty = assembly.Cabinet is { Count: > 0 } current && nominee.PartyId == current[0];
-        state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, sameParty);
+        var retain = sameParty && (state.Politics is null ||
+            nominee.Name == (state.ParliamentaryOffices?.HeadOfGovernment ?? state.NationalOffice)?.Name);
+        state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, retain);
 
         var explanation = appointment.Caretaker ? "An independent technocratic cabinet took office." : appointment.Parties.Count == 1
             ? $"{nominee.Party} formed a government."
@@ -150,7 +159,8 @@ internal static class AssemblyCalendar
                 ConfidenceLostOn = appointment.Caretaker ? assembly.ConfidenceLostOn : null
             },
             GovernmentTerm = state.GovernmentTerm + 1,
-            GovernmentSupport = sameParty ? state.GovernmentSupport : 53,
+            GovernmentSupport = sameParty ? state.GovernmentSupport : state.Politics is { } politics
+                ? Math.Clamp(35 + .35 * politics.Parties.Where(p => appointment.Parties.Contains(p.Id)).Sum(p => p.Support), 35, 70) : 53,
         };
     }
 
@@ -178,6 +188,9 @@ internal static class AssemblyCalendar
         CountryDefinition country, AssemblyDefinition profile, CountryState state, DateOnly date,
         bool partialRenewal, string? recordedWinner = null, double? legislativeSupport = null)
     {
+        if (state.Politics is { } politics && state.Assembly is { } current && recordedWinner is null &&
+            politics.Parties.Any(p => p.Admitted) && current.Seats.Any(s => !profile.Parties[s.Key].Unaffiliated))
+            return PoliticalBallots.Count(country, current, politics, date, partialRenewal);
         var reference = profile.Results.GetValueOrDefault(date.Year)?.Seats ?? state.Assembly?.Seats ?? profile.Opening.Seats;
         var incumbent = (state.Assembly?.Cabinet ?? profile.Opening.Cabinet)?.ToHashSet(StringComparer.Ordinal) ?? [];
         if (incumbent.Count == 0)

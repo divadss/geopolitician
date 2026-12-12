@@ -153,7 +153,9 @@ internal static class ExecutiveCalendar
         }
         else
         {
-            winner = CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
+            winner = state.Politics is { } life && life.Parties.Any(p => p.Admitted)
+                ? Candidates(definition, state, date, roster, law.Estimated).Where(c => Eligible(c.Name)).MaxBy(c => c.Weight)
+                : CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
                 candidate => Eligible(candidate.Name));
         }
         var reelected = winner is null
@@ -184,6 +186,16 @@ internal static class ExecutiveCalendar
     private static IEnumerable<ElectionCandidate> Candidates(CountryDefinition definition, CountryState state, DateOnly date,
         ElectionRoster? roster, bool estimated)
     {
+        if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted))
+            return politics.Parties.Where(p => p.Admitted).Select(p =>
+            {
+                var cycle = state.ExecutiveCycle!;
+                var rules = definition.ExecutiveElectionLaw!.RulesFor(date, date);
+                var name = cycle.Officeholder.PartyId == p.Id ? cycle.Officeholder.Name : p.Leader.Name;
+                if (!rules.CanStand(cycle, name) || !IsLivingCandidate(cycle, name))
+                    name = definition.Leadership?.NameFor(date, p.Id, name);
+                return new ElectionCandidate(name, p.Id, p.Name, Math.Max(1, (int)Math.Round(p.Official * 1000)));
+            });
         var recorded = roster?.Candidates(date.Year) ?? [];
         if (recorded.Length > 0 || !estimated || definition.Assembly is not { } assembly)
             return recorded;

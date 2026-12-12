@@ -753,7 +753,7 @@ public sealed partial class WorldEngine
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences);
         if (!_scenario.GlobalCalibration) return result;
         var developed = CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade);
-        return CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor);
+        return ClosePolitics(CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor), movedRegions);
 
         double ProductionLoss(double existing, int index) =>
             randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - existing) * effect.Factor : existing;
@@ -777,6 +777,13 @@ public sealed partial class WorldEngine
                 cabinet.Assembly?.Caretaker != true && choice.Term == cabinet.GovernmentTerm &&
                 (cabinet.Budget?.PaymentArrears is not > 0 || choice.Priority == "Debt stabilization"))
                 plan = plan with { CivilFunding = plan.CivilFunding * choice.Services, FlexibleTransfers = plan.FlexibleTransfers * choice.Transfers };
+            if (state.Countries[index] is { Politics: { } politics, Institutions.HasState: true, Institutions.UsesMoney: true })
+                plan = plan with
+                {
+                    CivilFunding = plan.CivilFunding * (1 + politics.Services),
+                    FlexibleTransfers = plan.FlexibleTransfers * (1 + politics.Transfers),
+                    PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
+                };
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)
                 plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index]);
             plans[index] = plan;
