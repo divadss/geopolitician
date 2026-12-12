@@ -83,8 +83,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double seasonalHarvestLoss = 0, double publicConstructionBudget = 0, double publicOperatingCost = 0,
         double pensionPayments = 0, double publicMaintenance = 0, double payrollContributionRate = 0, double flexibleTransfers = 1,
         IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1,
-        CountryState? authority = null, double materialCost = 1)
+        CountryState? authority = null, double materialCost = 1, PowerAccount? power = null)
     {
+        var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
+        var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
+        var fuels = power?.Fuels;
+        var shortageShare = fuels is null ? 0 : 1 - fuels.Skip(1).Sum(f => f.Used) / Math.Max(1e-10, fuels.Skip(1).Sum(f => f.Demand));
+        productionLoss = 1 - (1 - productionLoss) * (1 - .24 * blackout - .08 * Math.Clamp(shortageShare, 0, 1));
         var energyPrice = EnergyPriceUsd * exchangeRate * energyPriceFactor;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
             : region.MonthlyOutputMillions * HarvestPrice;
@@ -123,7 +128,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing + publicOperatingCost + publicMaintenance;
         var transfers = Math.Max(resources * 0.03 * flexibleTransfers, pensionPayments)
             + resources * (shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
-        transfers = hasState ? transfers + defense.VeteranBenefits : 0;
+        transfers = hasState ? transfers + defense.VeteranBenefits + resources * (power?.ReliefShare ?? 0) : 0;
         var surplus = past?.BusinessOperatingSurplus ?? resources * 0.30;
         var earnings = Math.Max(0, surplus - (credit?.DebtService ?? 0));
         var assessedDuty = industrialTrade.TariffDue + industrialTrade.FoodDuty + industrialTrade.EnergyDuty;
@@ -223,6 +228,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var internalFunds = Math.Min(terms.InternalFunds, investmentSpending * (1 - terms.Share));
             investmentSpending = Math.Min(investmentSpending, internalFunds + terms.Limit);
         }
+        // Grid and generation orders use part of the existing investment envelope.
+        if (power is { Demand: > 0 } && grid is not null && investmentSpending > 0)
+        {
+            var committed = power.InvestmentUsd * exchangeRate * grid.Demand / power.Demand;
+            industryInvestmentShare += (.82 - industryInvestmentShare) * Math.Clamp(committed / investmentSpending, 0, .35);
+        }
         var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
         var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
         var technology = (old.TechnologyAdoption?.InUse.Industry ?? old.Technology) / (old.TechnologyReference ?? 1);
@@ -314,6 +325,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             Math.Max(.001, (manufactured + providedServices) * prices.Industry);
         var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate) * benchmark;
         var landedCost = Math.Min(.25, tariffCost) * benchmark;
+        if (grid is not null) landedCost += .055 * (grid.Price - 1) * benchmark;
         var nextPrices = new GoodsPrices(
             calibratedMarket ? CalibratedPrice(prices.Industry, industrialOrders,
                 Math.Max(0, industryAvailable + industrialTrade.ExportUnits - inventoryTarget),
@@ -326,10 +338,17 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
             + 0.15 * nextPrices.Food + 0.10 * exchangeRate / referenceExchangeRate;
+        if (grid is not null)
+        {
+            // Relief has already reached household income via transfers. Include the gross tariff here.
+            var gross = grid.Price - (power?.History.LastOrDefault()?.Regulation ?? 0);
+            consumerPrices += .045 * (gross - 1) * benchmark;
+            consumerPrices = Math.Max(.01, consumerPrices);
+        }
         var purchasingPowerRatio = disposableIncome * potential / referenceIncome / consumerPrices;
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
         var satisfaction = Economy.Adjust(old.Satisfaction,
-            Math.Clamp(_satisfactionTarget + (purchasingPowerRatio - 1) * 40 - shortage * 11, 0, 100), 0.42);
+            Math.Clamp(_satisfactionTarget + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * blackout - 4 * (power?.Poverty ?? 0), 0, 100), 0.42);
 
         var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome + donatedConsumptionValue,
             Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,

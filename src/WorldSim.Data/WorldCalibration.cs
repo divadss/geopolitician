@@ -74,6 +74,7 @@ internal sealed partial class WorldCalibration
             OriginalEnergyRouteCount = _world.EnergyLinks.Length,
             Migration = Migration(passengerRoutes),
             Tariffs = _opening.Tariffs,
+            EnergyOrigins = _opening.EnergyOrigins,
             IndustrialTrade = IndustrialTrade(),
             VolcanicRegions = VolcanicRegions(),
             PublicServices = services,

@@ -122,7 +122,12 @@ internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly
     DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, CandidateView? PresidentElect,
     IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit, bool Runoff);
 internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HouseholdEnergyView? Household = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HouseholdEnergyView? Household = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EnergyOrigin? Origin = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PowerAccount? Physical = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? Prices = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PowerSale[]? Sales = null);
+internal sealed record PowerSale(string Buyer, PowerFlow Flow);
 internal sealed record HouseholdEnergyView(double Demand, double Use);
 
 internal sealed record TourismIndicators(long BedNights, long AvailableBedNights, double ForeignReceiptsUsd,
@@ -147,7 +152,7 @@ internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRou
 internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator);
 internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
 internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity, string? ActiveRestriction = null);
-internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements);
+internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements, MaritimeMonth? Maritime);
 
 internal sealed record WorldView(
     Guid RunId, Guid BranchId, DateOnly Date, long Revision, bool Historical, bool Paused, int Speed,
@@ -450,7 +455,12 @@ internal static class WorldViews
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
                     regions.Sum(region => region.EnergyStock), regions.Sum(region => region.EnergyImports),
                     regions.Sum(region => region.EnergyExports),
-                    householdDemand is { } demand ? new(demand, householdUse) : null),
+                    householdDemand is { } demand ? new(demand, householdUse) : null,
+                    selected ? scenario.EnergyOrigins.GetValueOrDefault(definition.Id) : null,
+                    selected ? world.Power?.Countries.GetValueOrDefault(definition.Id) : null,
+                    selected ? world.Power?.Prices : null,
+                    selected ? world.Power?.Countries.SelectMany(pair => pair.Value.Purchases
+                        .Where(f => f.Supplier == definition.Id).Select(f => new PowerSale(pair.Key, f))).ToArray() : null),
                 regionalMetrics || selected ? regions : [], selected && isState ? state.Budget : null, nationalTourism,
                 nationalServices,
                 isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
@@ -553,9 +563,22 @@ internal static class WorldViews
                 return terminal with { MonthlyCapacity = capacity };
             }).Where(terminal => terminal.MonthlyCapacity is { Passengers: > 0 } or { Energy: > 0 } or { Food: > 0 }).ToArray();
             var openIds = openTerminals.Select(terminal => terminal.Id).ToHashSet(StringComparer.Ordinal);
+            var maritime = world.CivilTransport?.Maritime;
+            if (maritime != null)
+            {
+                // Keep the live map small. Only the inspected country needs route detail.
+                var inspected = openTerminals.Where(t => t.Mode == "port" && inspectedCountry != null &&
+                    (t.RegionId == territoryId || (inspectedCountry.Id == territoryId &&
+                        inspectedCountry.Regions.Any(r => r.Id == t.RegionId)))).Select(t => t.Id).ToHashSet();
+                maritime = maritime with
+                {
+                    Shipments = [.. maritime.Shipments.Where(s => inspected.Contains(s.From) || inspected.Contains(s.To))]
+                };
+            }
             civilTransport = new([.. openTerminals.Select(terminal => new CivilTerminalView(terminal,
                 activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))],
-                [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))]);
+                [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))],
+                maritime);
         }
         var civicMarkers = world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
             .Where(issue => issue.Status != "Resolved" && !issue.Timeline.IsEmpty && territories.ContainsKey(issue.RegionId))

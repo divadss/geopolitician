@@ -1,0 +1,261 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// A physical satellite account. Monetary settlement remains in the national accounts.
+internal sealed partial class PowerMarket
+{
+    private readonly Scenario _scenario;
+    private readonly Dictionary<string, int> _regions;
+    private readonly Dictionary<string, int> _currency;
+    private readonly Dictionary<string, HashSet<string>> _borders;
+    private readonly Dictionary<string, string[]> _suppliers;
+    private readonly Dictionary<(string, string), int> _links = [];
+    private static readonly double[] Conversion = [.37, .45, .34];
+    private static readonly double[] Life = [43, 32, 35, 54, 80, 24, 28, 35];
+    private static readonly double[] UnitCost = [34, 39, 61, 31, 22, 75, 235, 52];
+    private static readonly double[] UnitPrice = [17, 11, 6, 24, 45];
+
+    public PowerMarket(Scenario scenario)
+    {
+        _scenario = scenario;
+        _regions = scenario.Countries.SelectMany(c => c.Regions).Select((r, i) => (r.Id, i)).ToDictionary();
+        _currency = scenario.Currencies.Select((c, i) => (c.Id, i)).ToDictionary();
+        var owner = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id))).ToDictionary();
+        _borders = scenario.Countries.ToDictionary(c => c.Id, _ => new HashSet<string>(StringComparer.Ordinal));
+        foreach (var link in scenario.Security?.FormationNetwork?.Links ?? [])
+        {
+            if (link.SeaCrossing || link.FleetOnly || !owner.TryGetValue(link.From, out var a) ||
+                !owner.TryGetValue(link.To, out var b) || a == b) continue;
+            _borders[a].Add(b);
+            _borders[b].Add(a);
+        }
+        // The small enclaves have no regional transport edge in some map resolutions.
+        foreach (var (buyer, seller) in new (string, string)[] { ("AND", "ESP"), ("AND", "FRA"),
+            ("MCO", "FRA"), ("SMR", "ITA"), ("VAT", "ITA"), ("LIE", "AUT"), ("LIE", "CHE"),
+            ("LUX", "DEU"), ("LUX", "BEL"), ("PSX", "ISR") })
+            if (_borders.TryGetValue(buyer, out var from) && _borders.TryGetValue(seller, out var to))
+            {
+                from.Add(seller);
+                to.Add(buyer);
+            }
+        foreach (var (i, link) in scenario.EnergyLinks.Index())
+        {
+            var a = owner[link.FromRegionId];
+            var b = owner[link.ToRegionId];
+            if (a != b) _links.TryAdd((a, b), i);
+        }
+        var sites = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!);
+        _suppliers = sites.ToDictionary(x => x.Key, x => sites.Keys.Where(id => id != x.Key)
+            .OrderBy(id => _borders[x.Key].Contains(id) ? -2 : _links.ContainsKey((id, x.Key)) ? -1 :
+                Math.Abs(x.Value.Latitude - sites[id].Latitude) +
+                Math.Abs(Math.IEEERemainder(x.Value.Longitude - sites[id].Longitude, 360)))
+            .ThenBy(id => id, StringComparer.Ordinal).ToArray());
+    }
+
+    internal static PowerAccount Partition(PowerAccount b, HashSet<string> ids, bool child, double share)
+    {
+        var regions = b.Regions.Where(r => ids.Contains(r.Region) == child).ToArray();
+        return b with
+        {
+            Regions = regions,
+            History = [],
+            Plants = b.Plants.Select(p => p with
+            {
+                Region = ids.Contains(p.Region) == child ? p.Region : regions[0].Region,
+                Capacity = p.Capacity * share,
+                Output = p.Output * share,
+                Offline = p.Offline * share,
+                Retired = p.Retired * share,
+                Building = p.Building * share,
+                Jobs = p.Jobs * share
+            }).ToArray(),
+            Fuels = b.Fuels.Select(f => new FuelBook(f.Opening * share, f.Production * share, f.Imports * share,
+                f.Exports * share, f.Demand * share, f.Used * share, f.Closing * share, f.ReserveDays,
+                f.Deposit * share, f.Discovery * share, f.Capacity * share)).ToArray(),
+            Storage = b.Storage.Select(s => new StorageBook(s.Capacity * share, s.Opening * share,
+                s.Charge * share, s.Discharge * share, s.Closing * share, s.Efficiency)).ToArray(),
+            Purchases = b.Purchases.Select(f => f with { Volume = f.Volume * share, Capacity = f.Capacity * share }).ToArray(),
+            Sectors = b.Sectors.Select(x => x * share).ToArray(),
+            Generation = b.Generation * share,
+            Demand = b.Demand * share,
+            Imports = b.Imports * share,
+            Exports = b.Exports * share,
+            Used = b.Used * share,
+            Lost = b.Lost * share,
+            Spill = b.Spill * share,
+            Unserved = b.Unserved * share,
+            InvestmentUsd = b.InvestmentUsd * share,
+            Jobs = b.Jobs * share,
+            LngCapacity = b.LngCapacity * share,
+            LngSent = b.LngSent * share,
+            AtSea = b.AtSea * share,
+            TransitRevenue = b.TransitRevenue * share,
+            Quota = b.Quota * share,
+            Accident = b.Accident is not null && ids.Contains(b.Accident) == child ? b.Accident : null
+        };
+    }
+
+    private sealed class Book(CountryDefinition country, EnergyOrigin origin, PowerAccount? old)
+    {
+        internal readonly CountryDefinition Country = country;
+        internal readonly EnergyOrigin Origin = origin;
+        internal readonly PowerAccount? Old = old;
+        internal string Id => Country.Id;
+        internal readonly double[] Opening = new double[5], Output = new double[5], Need = new double[5],
+            Imports = new double[5], Exports = new double[5], Target = new double[5], Deposit = new double[4],
+            Discovery = new double[4], Capacity = new double[4], Prices = new double[5], Sectors = new double[5];
+        internal readonly FuelBook[] Fuels = new FuelBook[4];
+        internal readonly GeneratorFleet[] Plants = new GeneratorFleet[8];
+        internal readonly List<PowerFlow> Purchases = [];
+        internal double Lng, Sent, AtSea, Fees, Quota, Compliance, Temperature, Runoff, Fx, Efficiency,
+            Welfare, Green, Finance, Gdp, Investment, Industry, Wealth, Technology, Weather, BaseOil;
+        internal string? Accident;
+        internal double Balance(int k) => Opening[k] + Output[k] + Imports[k] - Exports[k];
+        internal double Available(int k) => Math.Max(0, Balance(k) - Need[k] - Target[k]);
+    }
+
+    internal PowerSystem Close(WorldState world, DateOnly month, double[] flows, MaritimeTrade? shipping,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        var before = world.Power?.Prices ?? [1, 1, 1, 1, 1];
+        var books = new Dictionary<string, Book>(StringComparer.Ordinal);
+        foreach (var (index, country) in _scenario.Countries.Index())
+        {
+            if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
+            var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id));
+            Prepare(b, world, world.Countries[index], month, before, events);
+            books.Add(b.Id, b);
+        }
+        var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
+        var prices = new double[5];
+        for (var k = 0; k < 5; k++)
+        {
+            var supply = books.Values.Sum(b => b.Output[k]);
+            var demand = books.Values.Sum(b => b.Need[k]);
+            var cover = books.Values.Sum(b => b.Opening[k]) / Math.Max(.001, books.Values.Sum(b => b.Target[k]));
+            var imbalance = 1 - supply / Math.Max(.001, demand);
+            var target = 1 + 2.8 * imbalance + (k == 4 ? 0 : .35 * (1 - cover));
+            prices[k] = Math.Clamp(.84 * before[k] + .16 * target, .45, 3.5);
+            foreach (var b in books.Values) b.Prices[k] = prices[k];
+            Trade(k, books, flows, shipping, world, disputes, month, prices[k]);
+            if (k == 4) break;
+            foreach (var b in books.Values)
+            {
+                var used = Math.Min(b.Need[k], Math.Max(0, b.Balance(k)));
+                var stock = Math.Max(0, b.Balance(k) - used);
+                b.Fuels[k] = new(b.Opening[k], b.Output[k], b.Imports[k], b.Exports[k], b.Need[k], used, stock,
+                    b.Need[k] > 0 ? stock * DateTime.DaysInMonth(month.Year, month.Month) / b.Need[k] : 0,
+                    b.Deposit[k], b.Discovery[k], b.Capacity[k]);
+                if (k == 0) b.Output[3] = used * .92;
+                if (k == 3) Dispatch(b);
+            }
+        }
+        return new(month, books.ToDictionary(x => x.Key, x => Settle(x.Value, month, events)), prices);
+    }
+
+    private void Prepare(Book b, WorldState world, CountryState state, DateOnly month, double[] prices,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        var d = b.Country;
+        var old = b.Old;
+        var opening = b.Origin;
+        var money = _currency[d.CurrencyId];
+        var currency = _scenario.Currencies[money].UnitsPerDollar;
+        b.Fx = Math.Clamp(world.Currencies[money].UnitsPerDollar / currency, .4, 3);
+        var population = d.Regions.Sum(r => (double)r.Population);
+        var residents = Math.Clamp((state.Development?.Observation.Population ?? population) / population, .1, 10);
+        var output = d.Regions.Sum(r => r.MonthlyOutputMillions);
+        b.Gdp = Math.Max(.001, d.Regions.Sum(r => world.Regions[_regions[r.Id]].RealOutput) / currency);
+        var income = Math.Clamp(b.Gdp * currency / output / residents, .3, 5);
+        b.Wealth = Math.Clamp(output * 12e6 / currency / population / 32000, .03, 1);
+        b.Technology = Math.Clamp(d.Regions.Sum(r => r.Population * world.Regions[_regions[r.Id]].Technology /
+            Math.Max(.1, r.OpeningTechnology)) / population, .4, 4);
+        b.Industry = d.Regions.Sum(r => r.MonthlyOutputMillions * r.IndustrialShare) / output;
+        var cabinet = state.Politics?.Parties.Where(p => state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray() ?? [];
+        var party = state.Politics?.Parties.MaxBy(p => p.Support)?.Program;
+        b.Green = (cabinet.Length > 0 ? cabinet.Average(p => p.Program.Environment) : party?.Environment ?? 45) / 100;
+        b.Welfare = state.Institutions?.HasState == false ? 0 :
+            (cabinet.Length > 0 ? cabinet.Average(p => p.Program.Welfare) : party?.Welfare ?? 50) / 100;
+        b.Finance = Math.Clamp((1 - (state.EconomyReport?.Funding?.Stress ?? 0) * .55) /
+            (1 + Math.Max(0, state.Debt / (12 * output) - .6) * .5), .18, 1);
+        var price = old?.Price ?? 1;
+        b.Efficiency = Math.Min(1.95, (old?.Efficiency ?? 1) * (1 + .00075 * b.Finance *
+            (.3 + b.Green + .4 * Math.Max(0, price - 1)) * Math.Sqrt(b.Technology)));
+        double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, month, key, b.Id);
+        var latitude = d.Regions.Sum(r => r.Latitude * r.Population) / population;
+        var winter = Math.Cos((month.Month - 1) * Math.PI / 6) * Math.Clamp(latitude / 55, -1, 1);
+        b.Temperature = (Draw("power-temperature") - .5) * 7;
+        b.Runoff = Math.Clamp(.72 * (old?.Runoff ?? 1) + .28 * (.55 + .9 * Draw("runoff")) - .012 * b.Temperature, .45, 1.4);
+        var heat = Math.Max(0, winter - .12 * b.Temperature);
+        var cooling = Math.Max(0, .35 - winter + .10 * b.Temperature);
+        var seasonal = d.Regions[0].HouseholdEnergySeason?[month.Month - 1] ?? (1 + .19 * heat + .1 * cooling - .085);
+        var scale = residents * Math.Pow(income, .42) / b.Efficiency / Math.Pow(price, .10);
+        var baseLoad = opening.Demand / 12 * scale;
+        var industry = Math.Clamp(.22 + .55 * b.Industry, .2, .60);
+        b.Sectors[0] = baseLoad * industry * Math.Pow(income, .15);
+        b.Sectors[1] = baseLoad * .035 * (1 + .18 * (1 - b.Runoff));
+        b.Sectors[2] = baseLoad * .025 * Math.Sqrt(b.Technology);
+        b.Sectors[3] = baseLoad * .27 * Math.Clamp(seasonal + .03 * (heat + cooling - .8), .65, 1.65);
+        b.Sectors[4] = baseLoad * (.67 - industry) * (1 + .05 * (cooling - .5));
+        b.Need[4] = b.Sectors.Sum();
+        b.Weather = .08 * (heat + cooling - .85) + .2 * (1 - b.Runoff) * opening.Generation[4] / Math.Max(.001, opening.Demand);
+        if (Draw("energy-incident") < .00024 * (2 - b.Wealth) * Math.Clamp(Math.Sqrt(opening.Demand / 60), .25, 4))
+        {
+            b.Accident = d.Regions.MaxBy(r => r.EnergyProduction + r.MonthlyOutputMillions * .0001)!.Id;
+            events.Add(new($"power-fault-{b.Id}-{month:yyyyMM}", "EnergyAccident", month.AddMonths(1), b.Id, b.Accident,
+                "Industrial energy accident", "Emergency shutdowns reduced available capacity and required repairs.", null));
+        }
+        Invest(b, month, prices, winter, Draw("wind"));
+        // Split primary demand into power station fuel and direct end uses, then refine crude once.
+        var fuel = new[] { 2, 1, 0 };
+        for (var k = 0; k < 3; k++)
+        {
+            var i = fuel[k];
+            var direct = Math.Max(0, opening.Use[k] - opening.Generation[i] / Conversion[i]) / 12;
+            b.Need[k] = direct * scale * Math.Pow(prices[k], -.16) * (k == 1 ? 1 + .18 * winter : 1)
+                + b.Plants[i].Output / Conversion[i];
+        }
+        // The primary oil series includes refining losses. Only end use is expressed in products.
+        var boilerOil = b.Plants[2].Output / Conversion[2];
+        b.Need[3] = boilerOil + Math.Max(0, b.Need[0] - boilerOil) * .92;
+        b.BaseOil = opening.Use[0] / 12;
+        var refinery = Math.Min(b.BaseOil * 1.05 + opening.Extraction[0] * .012,
+            b.BaseOil * (.45 + .62 * Math.Sqrt(b.Wealth)) + opening.Extraction[0] * .02);
+        var hub = b.Id is "SGP" or "NLD" or "KOR" or "IND" or "BEL" or "ITA" or "USA";
+        if (hub) refinery = Math.Max(refinery, b.BaseOil * 1.15);
+        var installed = old?.Fuels[3].Capacity ?? refinery;
+        b.Capacity[3] = installed + .005 * b.Finance * Math.Max(0, b.Need[3] * 1.12 - installed);
+        var excess = Math.Max(0, (old?.Fuels[3].Closing ?? 0) - b.Need[3] * (1.3 + .5 * b.Wealth));
+        var feed = b.Need[3] / .92 + opening.Extraction[0] * .009 + (hub ? b.BaseOil * .10 : 0);
+        b.Need[0] = Math.Min(b.Capacity[3] * (b.Accident is null ? 1 : .55), Math.Max(0, feed - excess / .92));
+        b.Lng = (old?.LngCapacity ?? (b.Id is "JPN" or "KOR" or "TWN" ? 1.05 : .28) * (opening.Use[1] + opening.Extraction[1]) / 12)
+            + .009 * b.Finance * (old?.Concentration ?? 0) * Math.Max(0, b.Need[1] - (old?.LngCapacity ?? 0));
+        b.Imports[1] = old?.AtSea ?? 0;
+        for (var k = 0; k < 4; k++)
+        {
+            var days = k switch { 0 => 26 + 55 * b.Wealth, 1 => 14 + Math.Abs(latitude) * .62, 2 => 45, _ => 18 + 14 * b.Wealth };
+            b.Target[k] = days / 30 * b.Need[k];
+            b.Opening[k] = old?.Fuels[k].Closing ?? b.Target[k];
+            if (k == 3) break;
+            var baseline = opening.Extraction[k] / 12;
+            var reserves = old?.Fuels[k].Deposit ?? baseline * (k == 2 ? 1320 : 480) * (.6 + Draw("geology-" + k));
+            var effort = b.Finance * Math.Min(2, prices[k]);
+            b.Discovery[k] = Draw("exploration-" + k) < .024 * effort ? baseline * 18 * Draw("field-" + k) : 0;
+            reserves += b.Discovery[k];
+            b.Capacity[k] = Math.Min(reserves, (old?.Fuels[k].Capacity ?? baseline * 1.12) *
+                Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * 60 ? .01 : 0), .985, 1.004));
+            var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);
+            if (k == 0 && b.Id is "DZA" or "IDN" or "IRN" or "IRQ" or "KWT" or "LBY" or "NGA" or "QAT" or "SAU" or "ARE" or "VEN")
+            {
+                b.Quota = b.Capacity[k] * Math.Clamp(.90 + .16 * (prices[k] - 1), .72, 1);
+                b.Compliance = Math.Clamp(.55 + .38 * b.Finance - .12 * Draw("quota"), 0, 1);
+                extraction -= Math.Max(0, extraction - b.Quota) * b.Compliance;
+            }
+            b.Output[k] = Math.Min(extraction * (b.Accident is null ? 1 : .8),
+                Math.Max(0, b.Need[k] + b.Target[k] + b.Capacity[k] * 1.5 - b.Opening[k]));
+            b.Deposit[k] = reserves - b.Output[k];
+        }
+    }
+}

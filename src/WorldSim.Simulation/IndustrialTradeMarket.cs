@@ -15,7 +15,7 @@ internal sealed class IndustrialTradeMarket(
         .Select(link => new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyValueUsdMillions))];
 
     public IndustrialTradeSettlement[] Close(WorldState world, int[][]? changedOwners, HashSet<TradeContact> contacts, List<SupplyContract>[]? contracts = null,
-        CustomsMonth? customs = null)
+        CustomsMonth? customs = null, MaritimeTrade? shipping = null)
     {
         var count = network is null ? regions.Length : world.Countries.Length;
         // The network quotes contracts between countries. Allocate the physical flows to
@@ -120,6 +120,15 @@ internal sealed class IndustrialTradeMarket(
             var offer = terms[index];
             var from = regionCountries[offer.Route.From];
             var to = regionCountries[offer.Route.To];
+            if (shipping != null && delivered[index] > 0)
+            {
+                var freight = shipping.Industry(world.Countries[from].Id, world.Countries[to].Id, delivered[index]);
+                var held = delivered[index] - freight.Delivered;
+                imports[Market(offer.Route.To)] -= held;
+                exports[Market(offer.Route.From)] -= held;
+                delivered[index] = freight.Delivered;
+                offer = offer with { Freight = offer.Freight + freight.Surcharge };
+            }
             // The supplier absorbs 15% of the assessed duty by reducing the
             // invoice. Physical inventory is debited at the original unit price.
             var invoice = delivered[index] / (1 + (renegotiate ? .15 * offer.Tariff : 0));

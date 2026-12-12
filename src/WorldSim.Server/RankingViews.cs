@@ -82,6 +82,23 @@ internal static class RankingViews
                 Defense = Sector(p => p.Defense)
             };
             double? annual = lastYear.Length == 12 ? lastYear.Sum(o => o.NominalOutputUsd) : null;
+            var power = members.Select(m => world.Power?.Countries.GetValueOrDefault(m)).OfType<PowerAccount>().ToArray();
+            double? SumPower(Func<PowerAccount, double> read) => power.Length == members.Length ? power.Sum(read) : null;
+            double? PowerMean(Func<PowerAccount, double> read) => power.Length == members.Length
+                ? Ratio(power.Sum(p => read(p) * p.Demand), power.Sum(p => p.Demand)) : null;
+            var Generation = SumPower(p => p.Generation);
+            var PowerImports = SumPower(p => p.Purchases.Where(f => f.Carrier == 4 && !members.Contains(f.Supplier)).Sum(f => f.Volume));
+            var PowerExports = SumPower(p => p.Exports - p.Purchases.Where(f => f.Carrier == 4 && members.Contains(f.Supplier)).Sum(f => f.Volume));
+            var PowerUse = people > 0 ? SumPower(p => p.Used) * 1e9 / people : null;
+            var PowerPrice = PowerMean(p => p.Price);
+            var Independence = PowerMean(p => p.Independence);
+            var Efficiency = volume > 0 ? SumPower(p => p.Used) * 1000 / volume : null;
+            var CleanPower = Generation > 0 ? SumPower(p => p.Plants.Skip(3).Sum(g => g.Output)) / Generation : null;
+            var Unserved = PowerMean(p => p.Unserved / Math.Max(1e-10, p.Demand));
+            var OilProduction = SumPower(p => p.Fuels[0].Production);
+            var GasProduction = SumPower(p => p.Fuels[1].Production);
+            var CoalProduction = SumPower(p => p.Fuels[2].Production);
+            var EnergyPoverty = PowerMean(p => p.Poverty);
             var support = c.Politics?.Power;
             var social = c.Society;
             var debt = observed?.DebtUsd ?? c.Debt / rate;
@@ -128,6 +145,19 @@ internal static class RankingViews
                     BusinessConfidence = Average(m => m.Society?.BusinessConfidence),
                     WaterStress = Average(m => m.Society?.WaterStress),
                     Pollution = Average(m => m.Society?.Pollution),
+                    Generation,
+                    PowerImports,
+                    PowerExports,
+                    PowerUse,
+                    PowerPrice,
+                    Independence,
+                    Efficiency,
+                    CleanPower,
+                    Unserved,
+                    OilProduction,
+                    GasProduction,
+                    CoalProduction,
+                    EnergyPoverty,
                     Energy = Mean(r => r.EnergyCoverage),
                     FoodShortfall = Average(m => m.Development?.Observation.Shortfall),
                     Births = joint.Sum(m => m.Development?.Observation.Births),
@@ -175,6 +205,19 @@ internal static class RankingViews
                 BusinessConfidence = social?.BusinessConfidence,
                 WaterStress = social?.WaterStress,
                 Pollution = social?.Pollution,
+                Generation,
+                PowerImports,
+                PowerExports,
+                PowerUse,
+                PowerPrice,
+                Independence,
+                Efficiency,
+                CleanPower,
+                Unserved,
+                OilProduction,
+                GasProduction,
+                CoalProduction,
+                EnergyPoverty,
                 Energy = observed?.EnergyCoverage ?? Mean(r => r.EnergyCoverage),
                 FoodShortfall = observed?.Shortfall,
                 Births = observed?.Births,

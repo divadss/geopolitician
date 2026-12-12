@@ -1,0 +1,20 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+// Financial registers, not additional personnel or inventory in the simulation.
+public sealed record FleetEntry(string Id, string Home, int Personnel, double AgeYears, DateOnly Since,
+    ImmutableArray<FleetMonth> History);
+public sealed record FleetMonth(DateOnly Month, string Location, int Personnel, double AgeYears, double? Spending);
+public sealed record NavyLedger(ImmutableArray<FleetEntry> Fleets, double? AgeCost, double? LocalOrders,
+    ImmutableArray<Shipyard> Yards);
+public sealed record Shipyard(string RegionId, int Jobs, double CapacityUsd, double OutputUsd);
+
+public sealed record MaritimeMonth(DateOnly Month, ImmutableArray<PassageReport> Passages,
+    ImmutableArray<PortReport> Ports, ImmutableArray<SeaFreight> Shipments);
+public sealed record PassageReport(string Id, double Capacity, double Available, double Used, double FeesUsd,
+    double WaitDays, double RestrictedShare);
+public sealed record PortReport(string TerminalId, string CountryId, double Capacity, double Handled, double Waiting,
+    double WaitDays, double ReceiptsUsd, int Jobs, Shipyard? Yard);
+public sealed record SeaFreight(string Traffic, string From, string To, double ValueUsd, double Slots,
+    ImmutableArray<string> Via, double Days, double FeesUsd, bool Rerouted, double HeldUsd);

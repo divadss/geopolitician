@@ -1,0 +1,155 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { Country } from './api'
+import { t } from './observer/locale'
+import { prefs } from './observer/preferences'
+import { indicators, type Indicator } from './rankings'
+import Spark from './observer/AtlasSpark.vue'
+const props = defineProps<{ energy:Country['energy'];region?:string;location:(id:string)=>string;carrier:number }>()
+defineEmits<{routes:[number];map:[Indicator]}>()
+const p = computed(() => props.energy.physical)
+const origin = computed(() => props.energy.origin!)
+const grid = computed(() => p.value?.regions.find(r=>r.region === props.region))
+const last = computed(() => p.value?.history.at(-1))
+const mix = computed(() => p.value?.plants.map(x=>x.output) ?? origin.value.generation)
+const total = computed(() => mix.value.reduce((sum,x)=>sum+x,0))
+const sources = ['Coal','Natural gas','Oil and residual','Nuclear power','Hydropower','Wind','Solar','Other renewables']
+const colors = ['#9caec2','#67c6c0','#df9978','#b196e6','#71acff','#99d384','#f4c664','#d2a0b7']
+const carriers = ['Crude oil','Natural gas','Coal','Refined products','Electricity']
+const sectors = ['Industry','Agriculture','Transport','Households','Services']
+const layers:Indicator[] = ['generation','powerPrice','unserved','independence','cleanPower','energyPoverty']
+const drivers = ['fuel','weather','currency','grid','regulation'] as const
+const labels = ['Production and fuel','Weather','Currency','Grid and scarcity','Price relief']
+const series = ['price','generation','demand'] as const
+const deals = computed(() => [...(p.value?.purchases ?? []).map(f=>({f,id:f.supplier,sign:'←'})),
+  ...(props.energy.sales ?? []).map(s=>({f:s.flow,id:s.buyer,sign:'→'}))]
+  .filter(x=>props.carrier===-1 || x.f.carrier===props.carrier).sort((a,b)=>b.f.volume-a.f.volume))
+const num = (x:number) => x.toLocaleString(prefs.language==='cs'?'cs':'en',{maximumFractionDigits:Math.abs(x)<.1?5:3})
+const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
+</script>
+
+<template>
+  <section class="power" aria-label="Electricity and fuels">
+    <div class="line"><strong>Electricity generation</strong><small>{{ last?.month.slice(0,7) ?? t('Opening year 2000') }}</small></div>
+    <div class="total">{{ num(total) }} <small>TWh</small></div>
+    <div v-if="total" class="mix">
+      <i v-for="(value,i) in mix" :key="i" :style="{width:100*value/total+'%', background:colors[i]}" />
+    </div>
+    <div class="key">
+      <template v-for="(value,i) in mix" :key="i">
+        <span v-if="value>0"><i :style="{background:colors[i]}" />{{ t(sources[i]!) }} · {{ pct(value/total) }}</span>
+      </template>
+    </div>
+    <p class="note">Opening mix · {{ t(origin.source) }} · {{ origin.estimatedFuels ? t('Fuel demand estimated') : t('Fuel demand calibrated') }}</p>
+    <template v-if="p">
+      <div v-if="grid" class="local">
+        <strong>{{ location(grid.region) }}</strong>
+        <p>Generation · {{ num(grid.generation) }} TWh · Net transfer · {{ num(grid.netIn) }} TWh</p>
+        <p>Grid capacity · {{ num(grid.capacity) }} TWh · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
+        <p>Electricity price · {{ num(grid.price) }}</p>
+      </div>
+      <p v-if="p.accident" class="alert">Industrial energy accident · {{ location(p.accident) }}</p>
+      <div class="figures">
+        <div><small>Delivered</small><b>{{ num(p.used) }} TWh</b></div>
+        <div><small>Electricity shortfall</small><b :class="{alert:p.unserved>.05*p.demand}">{{ pct(p.unserved/p.demand) }}</b></div>
+        <div><small>Electricity price</small><b>{{ num(p.price) }} ×</b></div>
+        <div><small>Energy independence</small><b>{{ pct(p.independence) }}</b></div>
+      </div>
+      <details>
+        <summary>Demand and grid losses</summary>
+        <p>Gross demand by sector · TWh</p>
+        <div v-for="(v,i) in p.sectors" :key="i" class="line"><span>{{ t(sectors[i]!) }}</span><b>{{ num(v) }}</b></div>
+        <p>Net demand · {{ num(p.demand) }} TWh</p>
+        <p>Imports · {{ num(p.imports) }} TWh · Exports · {{ num(p.exports) }} TWh</p>
+        <p>Losses · {{ num(p.lost) }} TWh · Curtailment · {{ num(p.spill) }} TWh</p>
+        <p>Temperature anomaly · {{ num(p.temperatureAnomaly) }} °C · Runoff · {{ pct(p.runoff) }}</p>
+        <article v-for="(s,i) in p.storage" :key="i">
+          <strong>{{ i ? t('Batteries') : t('Pumped storage') }}</strong>
+          <p>{{ num(s.closing) }} / {{ num(s.capacity) }} TWh · {{ pct(s.efficiency) }}</p>
+          <small>Charge · {{ num(s.charge) }} TWh · Discharge · {{ num(s.discharge) }} TWh</small>
+        </article>
+      </details>
+      <details>
+        <summary>Fuel stocks and refining</summary>
+        <article v-for="(f,i) in p.fuels" :key="i">
+          <div class="line"><strong>{{ t(carriers[i]!) }}</strong><b>{{ num(f.reserveDays) }} {{ t('days') }}</b></div>
+          <p>Production · {{ num(f.production) }} / {{ num(f.capacity) }} TWh</p>
+          <p>Used · {{ num(f.used) }} / {{ num(f.demand) }} TWh</p>
+          <p>Imports · {{ num(f.imports) }} TWh · Exports · {{ num(f.exports) }} TWh</p>
+          <p>Stock · {{ num(f.opening) }} → {{ num(f.closing) }} TWh</p>
+          <p v-if="f.deposit">Underground · {{ num(f.deposit) }} TWh · Discoveries · {{ num(f.discovery) }} TWh</p>
+          <p v-if="i===0 && p.quota">Oil quota · {{ num(p.quota) }} TWh · Compliance · {{ pct(p.compliance) }}</p>
+          <small v-if="energy.prices">World price index · {{ num(energy.prices[i]!) }}</small>
+        </article>
+      </details>
+      <details>
+        <summary>Energy trade and routes</summary>
+        <select aria-label="Map energy flows" :value="carrier" @change="$emit('routes', Number(($event.target as HTMLSelectElement).value))">
+          <option :value="-1">All contracts</option>
+          <option v-for="(name,i) in carriers" :key="name" :value="i">{{ t(name) }}</option>
+        </select>
+        <p>Supplier concentration · {{ pct(p.concentration) }}</p>
+        <p>LNG · {{ num(p.atSea) }} TWh {{ t('in transit') }} · {{ num(p.lngSent) }} TWh {{ t('sent') }}</p>
+        <p>Terminal capacity · {{ num(p.lngCapacity) }} TWh · Transit fees · {{ num(p.transitRevenue) }} M USD</p>
+        <p v-if="!deals.length" class="note">No settled routes</p>
+        <article v-for="({f,id,sign},i) in deals" :key="i">
+          <div class="line"><strong>{{ sign }} {{ location(id) }}</strong><span>{{ t(carriers[f.carrier]!) }}</span></div>
+          <p>{{ t(f.mode) }} {{ f.transit ? ' · '+location(f.transit) : '' }} · {{ num(f.volume) }} / {{ num(f.capacity) }} TWh</p>
+          <small>{{ f.contractMonths ? t('Contract') : t('Spot') }} · {{ num(f.price) }} × · {{ t('Fee index') }} +{{ num(f.fee) }}</small>
+        </article>
+      </details>
+      <details>
+        <summary>Power plants and investment</summary>
+        <p>Investment · {{ num(p.investmentUsd) }} M USD · Jobs · {{ num(Math.round(p.jobs)) }}</p>
+        <p>Efficiency index · {{ num(p.efficiency) }}</p>
+        <template v-for="(g,i) in p.plants" :key="i">
+          <article v-if="g.capacity || g.building">
+            <div class="line"><strong>{{ t(sources[i]!) }}</strong>{{ location(g.region) }}</div>
+            <p>{{ num(g.output) }} / {{ num(g.capacity) }} TWh · {{ num(g.age) }} {{ t('years') }} · {{ num(g.cost) }} USD/MWh</p>
+            <small>Offline · {{ num(g.offline) }} TWh · Retired · {{ num(g.retired) }} TWh</small>
+            <p v-if="g.building">Under construction · {{ num(g.building) }} TWh · {{ g.progress }} {{ t('months') }}</p>
+          </article>
+        </template>
+      </details>
+      <details v-if="last">
+        <summary>Prices and history</summary>
+        <p>Energy poverty · {{ pct(p.poverty) }} · Relief share · {{ pct(p.reliefShare) }}</p>
+        <p>Retail price contributions · base 1</p>
+        <div v-for="(key,i) in drivers" :key="key" class="line"><span>{{ t(labels[i]!) }}</span><b>{{ last[key]>0?'+':'' }}{{ num(last[key]) }}</b></div>
+        <template v-if="p.history.length>1">
+          <article v-for="(key,i) in series" :key="key">
+            <strong>{{ t(['Electricity price','Generation','Net demand'][i]!) }}</strong>
+            <Spark :label="key" :values="p.history.map(v=>v[key])" />
+            <small class="line"><span>{{ p.history[0]!.month.slice(0,7) }} · {{ num(p.history[0]![key]) }}</span><span>{{ last.month.slice(0,7) }} · {{ num(last[key]) }}</span></small>
+          </article>
+        </template>
+      </details>
+      <details>
+        <summary>Energy maps</summary>
+        <div class="key"><button v-for="key in layers" :key="key" @click="$emit('map',key)">{{ t(indicators[key][0]) }}</button></div>
+      </details>
+    </template>
+    <p v-else>Annual electricity demand · {{ num(origin.demand) }} TWh</p>
+  </section>
+</template>
+
+<style scoped>
+.power{padding:14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.power small,.note{color:var(--muted)}
+.total{font-size:1.55rem;font-weight:650;margin-top:8px}
+.mix,.key,.line{display:flex;align-items:center}
+.line{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mix{height:10px;border-radius:6px;overflow:hidden;margin:12px 0}
+.mix i{height:100%}
+.key{flex-wrap:wrap;gap:6px 12px;font-size:.81rem}
+.key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;margin:12px 0}
+.figures div,.local{background:var(--panel);padding:10px;border-radius:8px}
+.figures b{display:block;margin-top:4px}
+.power details,.power article{border-top:1px solid var(--line);padding:7px 0}
+.power summary{cursor:pointer;font-weight:600;padding:5px 0}
+.power p{font-size:.85rem;margin:7px 0}
+.power select{width:100%;margin:8px 0}
+.power .alert{color:var(--gold)}
+.power .spark{display:block;color:var(--mint);width:100%;height:50px;margin:6px 0}
+</style>

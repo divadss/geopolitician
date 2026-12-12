@@ -280,7 +280,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     ImmutableArray<EquipmentPurchase>? EquipmentPurchases = null, double EquipmentSpending = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<AircraftLoss>? AircraftLosses = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ServiceMonth? Service = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MovementAccount? Travel = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MovementAccount? Travel = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NavyLedger? Navy = null);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 

@@ -21,6 +21,7 @@ public sealed partial class WorldEngine
     private readonly Dictionary<string, int> _countryIndex;
     private readonly HashSet<int> _importersExposedToShock;
     private readonly FoodMarket? _foodMarket;
+    private readonly PowerMarket? _power;
     private readonly IndustrialTradeMarket? _industrialTrade;
     private readonly CustomsUnion? _customs;
     private readonly ILookup<DateOnly, SeasonalHarvestShortfall> _seasonalHarvestShortfalls;
@@ -44,6 +45,7 @@ public sealed partial class WorldEngine
     public WorldEngine(Scenario scenario)
     {
         _scenario = scenario;
+        if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0) _power = new(scenario);
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
         var regionIndex = _regionIndex = _regions.Select((region, index) => (region.Id, index)).ToDictionary();
         _countryIndex = scenario.Countries.Select((country, index) => (country.Id, index)).ToDictionary();
@@ -151,6 +153,12 @@ public sealed partial class WorldEngine
             countries,
             [.. _scenario.Currencies.Select(currency => new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
             [.. new double[_energyRoutes.Length]], [], Security: _security?.Open(countries), Technology: _technology.Open(regions));
+        if (_scenario.Id == "world-2000")
+            world = world with
+            {
+                Security = MaritimeAccounts.Register(_scenario, world, world.Security,
+                MaritimeAccounts.Yards(_scenario, world), world.Date, opening: true)
+            };
         return _scenario.GlobalCalibration || _scenario.OpeningCalibrationCatalog is not null
             ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
@@ -342,8 +350,9 @@ public sealed partial class WorldEngine
         var investment = _publicInvestment?.Plan(state, month, movedRegions);
         var defenseRegions = movedRegions?.Select((indexes, index) => (_scenario.Countries[index].Id, Regions: indexes.Select(i => _regions[i]).ToArray()))
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
+        var yards = _scenario.Id == "world-2000" ? MaritimeAccounts.Yards(_scenario, state) : null;
         var defense = _security is not null && state.Security is { } securityState
-            ? _security.Close(securityState, month, state, defenseRegions, presence, events) : default;
+            ? _security.Close(securityState, month, state, defenseRegions, presence, events, yards) : default;
         // Share the same settled market pressure with the actual and comparison accounts.
         var nuclear = defense.State?.NuclearAffairs;
         if (nuclear is not null && state.Security is { } original)
@@ -353,6 +362,7 @@ public sealed partial class WorldEngine
         var serviceReports = defense.State?.Defense.ToDictionary(force => force.CountryId, force => force.Service, StringComparer.Ordinal);
         var aid = defense.State is { } closedSecurity ? _security!.DeliverAid(state, closedSecurity, month, date, events) : default;
         var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure, investment);
+        if (yards != null && terminals != null) terminals.StartShipping(_scenario, state, month, yards);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
         var imports = new double[_regions.Length];
         var exports = new double[_regions.Length];
@@ -483,7 +493,8 @@ public sealed partial class WorldEngine
         var tradeContacts = new HashSet<TradeContact>(state.Technology?.TradeContacts ?? []);
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
         var customs = _customs?.Review(state, date, events);
-        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs);
+        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping);
+        var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events);
         if (customs != null && industrialTrade != null)
             SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market);
         var bankClosures = new List<(int Country, int[] Regions, BankingModel.BankingMonth Month)>();
@@ -550,7 +561,8 @@ public sealed partial class WorldEngine
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
                     Productivity(previous.Development) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1), energyPriceFactor,
-                    _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1);
+                    _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
+                    power?.Countries.GetValueOrDefault(definition.Id));
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
@@ -781,11 +793,24 @@ public sealed partial class WorldEngine
         if (randomEvents is not null) funded = randomEvents.ApplyRelations(funded);
         var settledTransport = terminals?.Finish();
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration, regions, settledTransport) : null;
+        if (settledTransport?.Maritime is { } maritime)
+        {
+            foreach (var group in maritime.Shipments.Where(s => s.Rerouted || s.HeldUsd > 0).GroupBy(s => s.From))
+            {
+                var port = maritime.Ports.First(p => p.TerminalId == group.Key);
+                var held = group.Sum(s => s.HeldUsd);
+                var diverted = group.Sum(s => s.ValueUsd);
+                if (held + diverted < .01) continue;
+                events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}/maritime_delay/{group.Key}"),
+                    "maritime_delay", date, port.CountryId, _scenario.CivilTransport!.Terminals.First(t => t.Id == group.Key).RegionId,
+                    "Maritime trade disrupted", FormattableString.Invariant($"Alternative routes carried USD {diverted:N2} million. USD {held:N2} million remained unshipped."), null));
+            }
+        }
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts);
         var publicProjects = investment?.Close(state, regions, date, events);
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
-            technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution);
+            technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power);
         if (!_scenario.GlobalCalibration) return result;
         var developed = CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade);
         var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs);

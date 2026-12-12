@@ -9,6 +9,7 @@ import { equipmentNames, equipmentTypeNames } from './equipment'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
 import TradePanel from './TradePanel.vue'
+import FleetAccounts from './FleetAccounts.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
 import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
@@ -465,6 +466,10 @@ async function showDay(date: string) {
         </section>
         <section v-if="navy || fleet" aria-label="Naval fleet">
           <h3>Navy</h3>
+          <FleetAccounts
+            v-if="navy && profile.defense?.navy" :service="navy" :ledger="profile.defense.navy"
+            :currency="profile.currencyId" :rate="profile.unitsPerDollar"
+          />
           <dl>
             <div><dt>Naval personnel</dt><dd>{{ count(navy?.plan.personnel ?? null, navy?.plan.personnelEvidence) }}</dd></div>
             <div><dt>Surface fleet</dt><dd>{{ count(fleet ? fleet.surfaceFleet : navy?.plan.surfaceFleet ?? null) }}</dd></div>

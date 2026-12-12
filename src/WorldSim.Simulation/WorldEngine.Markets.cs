@@ -216,6 +216,8 @@ public sealed partial class WorldEngine
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
                 _currencyAnchors[currency] >= 0, observation.EnergyCoverage);
+            if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
+                external = external with { Electricity = power.Price };
             if (shared.Contains(currency) || _datedCurrencyConversions.Any(c => c.Currency == currency && c.On <= world.Date))
                 external = external with { Target = .02, FloatingAfterCrisis = false };
             var funding = FundingCycle.Close(country, nominal,

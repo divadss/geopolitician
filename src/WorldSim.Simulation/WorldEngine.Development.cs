@@ -47,8 +47,21 @@ public sealed partial class WorldEngine
             var key = (owners[to], owners[from], goal);
             deliveries[key] = deliveries.GetValueOrDefault(key) + amount;
         }
-        for (var route = 0; route < _energyRoutes.Length; route++)
-            Record(_energyRoutes[route].From, _energyRoutes[route].To, "Energy security", result.EnergyFlows[route]);
+        if (result.Power is { } power)
+        {
+            foreach (var (buyer, book) in power.Countries)
+                foreach (var deal in book.Purchases)
+                {
+                    if (!_countryIndex.TryGetValue(deal.Supplier, out var seller)) continue;
+                    var key = (_countryIndex[buyer], seller, "Energy security");
+                    deliveries[key] = deliveries.GetValueOrDefault(key) + deal.Volume;
+                }
+        }
+        else
+        {
+            for (var route = 0; route < _energyRoutes.Length; route++)
+                Record(_energyRoutes[route].From, _energyRoutes[route].To, "Energy security", result.EnergyFlows[route]);
+        }
         foreach (var flow in result.FoodMarket?.Flows ?? [])
             Record(_regionIndex[flow.FromRegionId], _regionIndex[flow.ToRegionId], "Food security", flow.Delivered);
         var imports = deliveries.ToLookup(item => item.Key.Buyer);

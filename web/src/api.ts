@@ -694,7 +694,7 @@ export interface Country extends Territory {
   usesMoney: boolean
   governmentSupport: number
   governmentTerm: number
-  energy: { coverage: number; stock: number; imports: number; exports: number; household?: { demand: number; use: number } }
+  energy: { origin?:EnergyOrigin;physical?:PowerAccount;prices?:number[];sales?:{buyer:string;flow:PowerFlow}[];coverage: number; stock: number; imports: number; exports: number; household?: { demand: number; use: number } }
   election: {
     chamber: string
     termYears: number
@@ -939,12 +939,49 @@ export interface TerminalMovement {
   recoveredEnergy: number
 }
 
+export interface Shipyard { regionId: string; jobs: number; capacityUsd: number; outputUsd: number }
+export interface NavyLedger {
+  ageCost: number | null
+  localOrders: number | null
+  yards: Shipyard[]
+  fleets: { id: string; home: string; personnel: number; ageYears: number; since: string
+    history: { month: string; location: string; personnel: number; ageYears: number; spending: number | null }[] }[]
+}
+export interface MaritimeMonth {
+  month: string
+  passages: { id: string; capacity: number; available: number; used: number; feesUsd: number; waitDays: number; restrictedShare: number }[]
+  ports: { terminalId: string; countryId: string; capacity: number; handled: number; waiting: number
+    waitDays: number; receiptsUsd: number; jobs: number; yard: Shipyard | null }[]
+  shipments: { traffic: string; from: string; to: string; valueUsd: number; slots: number; via: string[]
+    days: number; feesUsd: number; rerouted: boolean; heldUsd: number }[]
+}
 export interface CivilTransport {
+  maritime?: MaritimeMonth | null
   terminals: CivilTerminalView[]
   movements: TerminalMovement[]
 }
 
+export interface PowerFlow {
+  supplier:string;carrier:number;mode:string;volume:number;capacity:number;price:number;fee:number;transit?:string;contractMonths:number
+}
+export interface EnergyOrigin {
+  source:string;estimatedFuels:boolean;generation:number[];demand:number;extraction:number[];use:number[]
+}
+export interface PowerAccount {
+  plants:{region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
+  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;deposit:number;discovery:number;capacity:number}[]
+  purchases:PowerFlow[]
+  sectors:number[]
+  storage:{capacity:number;opening:number;charge:number;discharge:number;closing:number;efficiency:number}[]
+  regions:{region:string;generation:number;demand:number;netIn:number;lost:number;unserved:number;capacity:number;price:number}[]
+  history:{month:string;price:number;generation:number;demand:number;fuel:number;weather:number;currency:number;grid:number;regulation:number}[]
+  generation:number;demand:number;used:number;imports:number;exports:number;lost:number;spill:number;unserved:number
+  price:number;efficiency:number;poverty:number;reliefShare:number;investmentUsd:number;jobs:number;independence:number
+  concentration:number;lngCapacity:number;lngSent:number;atSea:number;transitRevenue:number;quota:number;compliance:number
+  temperatureAnomaly:number;runoff:number;accident?:string
+}
 export interface EnergyRoute {
+  mode?:string
   from: RouteEndpoint
   to: RouteEndpoint
   contracted: number
@@ -1153,7 +1190,7 @@ export interface SecurityProfile {
   countryId: string
   currencyId: string
   unitsPerDollar: number
-  defense: { activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
+  defense: { navy?: NavyLedger | null; activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
     service?: ServiceMonth
     budgetHistory?: { month: string; spending: number | null; service?: ServiceMonth }[] | null
     lastMonthlySpending: number | null; lastPayroll: number | null; readiness: number; settledMonth: string | null;

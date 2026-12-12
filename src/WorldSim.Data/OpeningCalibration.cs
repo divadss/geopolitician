@@ -16,6 +16,9 @@ internal sealed record OpeningCalibration(
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyDictionary<string, OpeningTariffs> Tariffs { get; init; } = new Dictionary<string, OpeningTariffs>();
 
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, EnergyOrigin> EnergyOrigins { get; init; } = new Dictionary<string, EnergyOrigin>();
+
     public static OpeningCalibration Load(string? file, string scenarioPath, DateOnly start)
     {
         if (file is null) return new(start, new Dictionary<string, CountryCalibration>(), new Dictionary<string, RegionCalibration>(), []);
@@ -66,6 +69,16 @@ internal sealed record OpeningCalibration(
             if (observations is null || observations.Values.Any(t => t is null || !Valid(t.Manufactures) || !Valid(t.Primary)))
                 throw new InvalidDataException("Invalid tariff calibration.");
             result = result with { Tariffs = observations };
+        }
+        var energy = Path.Combine(Path.GetDirectoryName(catalog)!, "energy-2000.json");
+        if (file == "opening-calibration-2000.json" && File.Exists(energy))
+        {
+            var origins = JsonSerializer.Deserialize<Dictionary<string, EnergyOrigin>>(File.ReadAllText(energy), ScenarioLoader.JsonOptions);
+            if (origins is null || origins.Values.Any(x => x is null || !Positive(x.Demand) || x.Generation is not { Length: 8 } ||
+                x.Use is not { Length: 3 } || x.Extraction is not { Length: 3 } ||
+                x.Generation.Concat(x.Use).Concat(x.Extraction).Any(v => v < 0 || !double.IsFinite(v))))
+                throw new InvalidDataException("Invalid energy calibration.");
+            result = result with { EnergyOrigins = origins };
         }
         var urban = Path.Combine(Path.GetDirectoryName(catalog)!, "urban-2000.json");
         if (file != "opening-calibration-2000.json" || !File.Exists(urban)) return result;

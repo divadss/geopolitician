@@ -574,8 +574,8 @@ function drawTrade() {
     const label = document.createElement('button')
     label.type = 'button'
     label.className = 'trade-marker'
-    label.textContent = '⛴'
-    label.title = route.from.name + ' → ' + route.to.name + ': ' + route.delivered + ' / ' + route.contracted + ' energy units'
+    label.textContent = route.mode === 'grid' ? '⚡' : route.mode === 'pipeline' ? '⇢' : '⛴'
+    label.title = route.from.name + ' → ' + route.to.name + ': ' + (route.mode ? route.delivered.toPrecision(3) + ' TWh · ' + route.mode : route.delivered + ' / ' + route.contracted + ' energy units')
     label.addEventListener('click', event => {
       event.stopPropagation()
       choose(route.to.id, route.to.name)
@@ -1302,7 +1302,7 @@ watch([
     .map(item => metrics[props.metric].value(item)).join(','),
 ], styleMap)
 watch([() => props.trade, () => props.selected, () => props.atlasCountries,
-  () => props.routes.map(route => [route.from.id, route.to.id, route.delivered].join('/')).join(',')], drawTrade)
+  () => props.routes.map(route => [route.from.id, route.to.id, route.delivered, route.mode].join('/')).join(',')], drawTrade)
 watch([() => props.showPassengers, () => props.passengerRoutes.map(route =>
   [route.from.id, route.to.id, route.flow.overnightTrips, route.flow.dayTrips, route.flow.passengerCapacity].join('/')).join(',')], drawPassengers)
 watch([() => props.showTerminals, () => props.civilTransport?.terminals.map(item =>

@@ -84,6 +84,12 @@ public static class ConstitutionalMap
                 LoanTransfers = null,
                 Evidence = null
             });
-        return scenario with { Countries = countries.Replace(parent, remaining).Add(child), Pensions = pensions, Banking = banking };
+        var origins = scenario.EnergyOrigins.ToDictionary();
+        if (origins.TryGetValue(parent.Id, out var energy))
+        {
+            origins[parent.Id] = energy.Portion(1 - share);
+            origins[child.Id] = energy.Portion(share);
+        }
+        return scenario with { Countries = countries.Replace(parent, remaining).Add(child), Pensions = pensions, Banking = banking, EnergyOrigins = origins };
     }
 }

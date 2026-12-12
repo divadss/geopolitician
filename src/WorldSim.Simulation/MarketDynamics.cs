@@ -21,6 +21,14 @@ internal static class MarketDynamics
         var markets = ImmutableArray.CreateBuilder<ResourceIndex>();
         void Quote(string name, double produced, double consumed)
         {
+            if (world.Power is { } power && markets.Count < 3)
+            {
+                var k = markets.Count;
+                var fuels = power.Countries.Values.Select(p => p.Fuels[k]).ToArray();
+                var demand = Math.Max(.001, fuels.Sum(f => f.Demand));
+                markets.Add(new(name, power.Prices[k], fuels.Sum(f => f.Production) / demand, 1, fuels.Sum(f => f.Closing) / demand));
+                return;
+            }
             var old = previous?.Markets.FirstOrDefault(m => m.Name == name);
             var price = old?.Price ?? 1;
             var available = Math.Max(.1, produced + .22 * (price - 1));

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import PortDetail from './PortDetail.vue'
 import type { CivilTransport, Country, Region, TerminalTraffic, TerminalVolumes } from './api'
 
 const props = defineProps<{
@@ -56,6 +57,7 @@ function label(traffic: TerminalTraffic) {
       <p class="comparison-note">{{ terminal.terminal.mode === 'port' ? 'Civil port' : 'Civil airport' }}</p>
       <p v-if="terminal.activeRestriction === 'blockade'">Naval blockade in effect</p>
       <p v-else-if="terminal.activeRestriction === 'conflict'">Conflict disruption in effect</p>
+      <PortDetail v-if="terminal.terminal.mode==='port' && transport?.maritime" :id="terminal.terminal.id" :month="transport.maritime" :names="names" />
       <table aria-label="Terminal capacity">
         <thead><tr><th scope="col">Traffic</th><th scope="col">Normal</th><th scope="col">Available</th><th scope="col">Handled</th><th scope="col">Use</th></tr></thead>
         <tbody>

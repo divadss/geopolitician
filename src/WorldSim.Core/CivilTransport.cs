@@ -27,4 +27,5 @@ public sealed record TerminalMovement(string Traffic, string FromTerminalId, str
     double Requested, double Delivered, string? CauseId, double? WithoutRestriction = null,
     double EquivalentDelayDays = 0, double ForegoneReceiptsMillionsUsd = 0, double DeferredEnergy = 0,
     double RecoveredEnergy = 0, string? DeferredCauseId = null);
-public sealed record CivilTransportState(ImmutableArray<TerminalActivity> Terminals, ImmutableArray<TerminalMovement> Movements);
+public sealed record CivilTransportState(ImmutableArray<TerminalActivity> Terminals, ImmutableArray<TerminalMovement> Movements,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] MaritimeMonth? Maritime = null);

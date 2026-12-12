@@ -11,6 +11,7 @@ import AccountPanel from './AccountPanel.vue'
 import DispatchPanel from './DispatchPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import EconomicPanel from './EconomicPanel.vue'
+import PowerPanel from './PowerPanel.vue'
 import MarketPanel from './MarketPanel.vue'
 import FoodPanel from './FoodPanel.vue'
 import TourismPanel from './TourismPanel.vue'
@@ -273,6 +274,15 @@ const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
 })))
 const selectedInfrastructure = computed(() =>
   infrastructureSites.value.find(site => site.id === selectedInfrastructureId.value))
+// A historical site and a regional model terminal are distinct records.
+const nearbyTerminal = computed(() => {
+  const site = selectedInfrastructure.value
+  if (site?.kind !== 'port') return
+  const distance = (t: { longitude:number; latitude:number }) => Math.hypot(
+    (t.longitude-site.longitude)*Math.cos(site.latitude*Math.PI/180),t.latitude-site.latitude)*111
+  return world.value?.civilTransport?.terminals.map(row=>row.terminal)
+    .filter(t=>t.mode==='port' && distance(t)<250).sort((a,b)=>distance(a)-distance(b))[0]
+})
 const foodMarketRegions = computed(() => (region.value ? [region.value] : country.value?.regions ?? [])
   .filter(item => item.inFoodMarket))
 const territoryTabs = computed<TerritoryTab[]>(() => [
@@ -307,6 +317,25 @@ const progress = computed(() => {
   return Math.min(1, state.dayProgress + Math.max(0, now.value - loadedAt.value) * state.speed / 60000)
 })
 const isLive = computed(() => !!world.value && !date.value)
+const powerCarrier = ref(-1)
+watch([selected, tab], () => { powerCarrier.value = -1 })
+const powerRoutes = computed(() => {
+  const target = country.value
+  const p = target?.energy.physical
+  if (!target || !p || powerCarrier.value < 0 || tab.value !== 'energy') return world.value?.energyRoutes ?? []
+  const sales = target.energy.sales ?? []
+  return [...p.purchases.map(flow => ({ buyer:target.id,flow })), ...sales].flatMap(({buyer, flow}) => {
+    if (flow.carrier !== powerCarrier.value) return []
+    const from = atlasCountries.value.find(c => c.id === flow.supplier)
+    const to = atlasCountries.value.find(c => c.id === buyer)
+    if (!from || !to) return []
+    return [{from,to,delivered:flow.volume,contracted:flow.capacity,mode:flow.mode}]
+  })
+})
+function showPowerRoutes(k:number) {
+  powerCarrier.value = k
+  trade.value = true
+}
 const territoryRoutes = computed(() => world.value?.energyRoutes.filter(route =>
   country.value?.regions.some(item => (!region.value || item.id === region.value.id) &&
     (item.id === route.from.id || item.id === route.to.id))) ?? [])
@@ -412,7 +441,7 @@ function selectCivicIssue(id: string, regionId: string, name: string) {
 }
 
 function selectTerminal(id: string, regionId: string) {
-  const target = world.value?.countries.flatMap(item => item.regions).find(item => item.id === regionId)
+  const target = atlasIndex.value.get(regionId)?.region ?? world.value?.countries.flatMap(item => item.regions).find(item => item.id === regionId)
   if (!target) return
   select(target.id, target.name)
   selectedTerminal.value = id
@@ -816,7 +845,7 @@ onUnmounted(() => {
             v-if="scenario" :key="scenario.id"
             ref="map" :theme="metric==='thematic' ? theme : undefined" :rows="rows" :scenario="scenario"
             :countries="world?.countries ?? []" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="level"
-            :selected="selected" :opacity="opacity" :routes="world?.energyRoutes ?? []" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
+            :selected="selected" :opacity="opacity" :routes="powerRoutes" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
             :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
             :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
             :rivers="rivers" :lakes="lakes" :landscape-names="landscapeNames" :show-places="showPlaces"
@@ -998,6 +1027,9 @@ onUnmounted(() => {
               </div>
             </header>
             <div ref="inspectorBody" class="inspector-body">
+              <button v-if="nearbyTerminal" class="overview-link" @click="selectTerminal(nearbyTerminal.id,nearbyTerminal.regionId)">
+                Nearby simulated port · {{ nearbyTerminal.name }} →
+              </button>
               <dl v-if="selectedInfrastructure.containerVesselCalls !== null || selectedInfrastructure.containerThroughput || selectedInfrastructure.cargoThroughput">
                 <div v-if="selectedInfrastructure.containerVesselCalls !== null">
                   <dt>Container vessel calls</dt>
@@ -1142,6 +1174,11 @@ onUnmounted(() => {
                   </template>
                 </EconomicPanel>
                 <template v-else-if="tab === 'energy'">
+                  <PowerPanel
+                    v-if="country.energy.origin" :energy="country.energy" :region="region?.id" :location="dispatchLocation"
+                    :carrier="powerCarrier" @routes="showPowerRoutes" @map="setLens"
+                  />
+                  <h4 v-if="country.energy.origin">Energy contracts · model units</h4>
                   <dl aria-label="Energy balance">
                     <template v-if="region?.accounts?.energyHouseholdDemand != null">
                       <div><dt>Household energy demand</dt><dd>{{ numbers.format(region.accounts.energyHouseholdDemand) }} units</dd></div>

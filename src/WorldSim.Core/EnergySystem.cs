@@ -1,0 +1,30 @@
+namespace WorldSim.Core;
+
+// TWh per year at opening, TWh per settled month thereafter. Source order:
+// coal, gas, oil/residual, nuclear, hydro, wind, solar, other renewables.
+// Fuel order: crude, gas, coal, refined products. Electricity is carrier 4.
+public sealed record EnergyOrigin(string Source, bool EstimatedFuels, double[] Generation, double Demand,
+    double[] Extraction, double[] Use)
+{
+    public EnergyOrigin Portion(double share) => new("Estimated", true, Generation.Select(x => x * share).ToArray(),
+        Demand * share, Extraction.Select(x => x * share).ToArray(), Use.Select(x => x * share).ToArray());
+}
+
+public sealed record PowerSystem(DateOnly Month, Dictionary<string, PowerAccount> Countries, double[] Prices);
+public sealed record FuelBook(double Opening, double Production, double Imports, double Exports, double Demand,
+    double Used, double Closing, double ReserveDays, double Deposit, double Discovery, double Capacity);
+public sealed record PowerFlow(string Supplier, int Carrier, string Mode, double Volume, double Capacity,
+    double Price, double Fee, string? Transit, int ContractMonths);
+public sealed record GeneratorFleet(string Region, double Capacity, double Output, double Age, double Offline,
+    double Retired, double Building, int Progress, double Cost, double Jobs);
+public sealed record PowerGrid(string Region, double Generation, double Demand, double NetIn, double Lost,
+    double Unserved, double Capacity, double Price);
+public sealed record StorageBook(double Capacity, double Opening, double Charge, double Discharge, double Closing, double Efficiency);
+public sealed record PowerPoint(DateOnly Month, double Price, double Demand, double Generation,
+    double Fuel, double Weather, double Currency, double Grid, double Regulation);
+public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, PowerGrid[] Regions, PowerFlow[] Purchases,
+    StorageBook[] Storage, double[] Sectors, double Generation, double Demand, double Imports, double Exports,
+    double Used, double Lost, double Spill, double Unserved, double Price, double Efficiency, double Poverty,
+    double ReliefShare, double InvestmentUsd, double Jobs, double Independence, double Concentration,
+    double LngCapacity, double LngSent, double AtSea, double TransitRevenue, double Quota, double Compliance,
+    double TemperatureAnomaly, double Runoff, string? Accident, PowerPoint[] History);

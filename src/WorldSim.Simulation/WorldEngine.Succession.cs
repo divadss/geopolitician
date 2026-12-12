@@ -135,8 +135,17 @@ public sealed partial class WorldEngine
             var neutral = new NuclearPosition(child.Id, "Diplomatic engagement", 0, 50, 0, 0, false, [], 1);
             security = security with { NuclearAffairs = diplomacy with { Countries = diplomacy.Countries.Add(child.Id, neutral) } };
         }
+        var power = world.Power;
+        if (power?.Countries.GetValueOrDefault(parent.Id) is { } account)
+        {
+            var books = power.Countries.ToDictionary();
+            books[parent.Id] = PowerMarket.Partition(account, ids, false, 1 - share);
+            books[child.Id] = PowerMarket.Partition(account, ids, true, share);
+            power = power with { Countries = books };
+        }
         return world with
         {
+            Power = power,
             Security = security,
             Countries = world.Countries.SetItem(index, remaining).Add(child),
             Technology = technology,

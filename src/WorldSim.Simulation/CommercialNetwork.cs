@@ -147,11 +147,14 @@ internal sealed class CommercialNetwork
                 var quality = (origin.EnergyCoverage + (seller.Development?.InputCoverage ?? 1)) / 2;
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
                 var freight = .01 + .048 * pair.Distance / infrastructure + .04 * (1 - quality);
+                // Recent seaborne fees and delays influence supplier choice without
+                // compounding the same freight bill in each subsequent quote.
+                var expectedFreight = old == null ? freight : .5 * (old.Freight + freight);
                 var price = (origin.Accounts?.NextPrices.Industry ?? 1) * _rates[_currencies[originId]] /
                     world.Currencies[_currencies[originId]].UnitsPerDollar;
                 var size = Math.Log(1 + Math.Max(0, Math.Min(target, spare)));
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
-                    (Math.Clamp(price, .6, 2) * (1 + 6 * freight + 4 * tariff));
+                    (Math.Clamp(price, .6, 2) * (1 + 6 * expectedFreight + 4 * tariff));
                 var amount = pair.Base > 0 ? Indexed(pair) : Math.Min(spare, target * .25);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.

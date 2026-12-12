@@ -111,6 +111,15 @@ internal sealed class CivilTransportNetwork
             _strongestLoss = _losses.MaxBy(item => item.LostShare);
         }
 
+        public MaritimeTrade? Shipping { get; private set; }
+
+        public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards)
+        {
+            var capacity = _network._definition.Terminals.Select((t, i) => (t.Id, Share: 1 - _losses[i].LostShare))
+                .ToDictionary(p => p.Id, p => p.Share);
+            Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id));
+        }
+
         public void ExcludeTerminalRoutes(TerminalTraffic traffic, CapacitatedLink[] routes)
         {
             foreach (var binding in _network._bindings[(int)traffic])
@@ -131,6 +140,9 @@ internal sealed class CivilTransportNetwork
                 return delivered;
             }
 
+            // Allocate may return the input array itself. Keep original orders intact.
+            if (Shipping != null && traffic != TerminalTraffic.Passengers && ReferenceEquals(delivered, requested))
+                delivered = (double[])requested.Clone();
             var normal = _strongestLoss.LostShare <= 0 ? null : Allocate(traffic, requested, bindings, restricted: false);
             var ordinal = (int)traffic;
             foreach (var binding in bindings)
@@ -161,6 +173,12 @@ internal sealed class CivilTransportNetwork
                         _importerCauses[key] = (cause, shortfall);
                 }
 
+                if (Shipping != null && traffic != TerminalTraffic.Passengers)
+                {
+                    amount = Shipping.Primary(binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
+                        binding.Connection.Traffic, amount, binding.ReferencePriceMillionsUsd);
+                    delivered[binding.Route] = amount;
+                }
                 _handled[binding.From, ordinal] += amount;
                 _handled[binding.To, ordinal] += amount;
                 if (traffic == TerminalTraffic.Energy) _energyMovements.Add(binding.Route, _movements.Count);
@@ -192,6 +210,9 @@ internal sealed class CivilTransportNetwork
                         Available(binding.To, TerminalTraffic.Energy, true) - _handled[binding.To, ordinal]);
                     recovered = Math.Max(0, Math.Min(prior.DeferredEnergy, Math.Min(portSpace, exporterSurplus[provider])));
                 }
+                if (recovered > CapacityAllocator.QuantityTolerance && Shipping != null)
+                    recovered = Shipping.Primary(connection.FromTerminalId, connection.ToTerminalId, "energy",
+                        recovered, binding.ReferencePriceMillionsUsd);
                 if (recovered <= CapacityAllocator.QuantityTolerance) recovered = 0;
                 if (recovered > 0)
                 {
@@ -221,7 +242,7 @@ internal sealed class CivilTransportNetwork
                     Available(index, TerminalTraffic.Food, true)),
                 new(_handled[index, 0], _handled[index, 1], _handled[index, 2]),
                 _losses[index].CauseId))],
-            _movements.ToImmutable());
+            _movements.ToImmutable(), Shipping?.Finish());
 
         public ImmutableArray<WorldEvent> Events => _events.ToImmutable();
 

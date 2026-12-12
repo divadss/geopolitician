@@ -247,8 +247,9 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
 
     public (SecurityState State, Dictionary<string, DefenseAllocation> Regions) Close(SecurityState state, DateOnly month,
         WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, IReadOnlyDictionary<string, Shipyard>? yards = null)
     {
+        var navalRates = yards == null ? null : world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var allocations = new Dictionary<string, DefenseAllocation>(StringComparer.Ordinal);
         var governments = world.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
         var affairs = _nuclear?.Close(state, governments, month, events);
@@ -285,6 +286,9 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             var standingPayroll = item.StandingPayroll ?? input.BudgetShare * country.Regions.Sum(region => region.MonthlyOutputMillions)
                 * 0.75 * MilitaryAccounting.PayrollShare(MilitaryAccounting.Open(input, null));
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority);
+            if (yards != null)
+                next = MaritimeAccounts.Account(next, month, navalRates![country.CurrencyId],
+                    accountable.Where(r => yards.ContainsKey(r.Id)).Select(r => yards[r.Id]), opening: false);
             var stationed = (item.Composition?.Presence ?? []).GroupBy(row => row.RegionId)
                 .ToDictionary(group => group.Key, group => group.Sum(row => row.Personnel), StringComparer.Ordinal);
             var localPersonnel = accountable.Select((region, index) =>
