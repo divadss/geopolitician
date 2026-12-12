@@ -353,13 +353,19 @@ public sealed class WorldCalibrationTests
         Assert.False(routes.CanStation(MilitaryBranch.Air, offshore));
         Assert.Null(routes.Find(harbor, "GBR", new HashSet<string>()));
 
-        var ordered = engine.OrderFleet(world, new(Guid.NewGuid(), "fleet-transfer", null,
-            Army: new("AUS", harbor.Id, world.Revision, offshore)));
+        Assert.Throws<InvalidOperationException>(() => engine.OrderFleet(world, new(Guid.NewGuid(), "fleet-transfer", null,
+            Army: new("AUS", harbor.Id, world.Revision, offshore))));
+        // A journey already underway in a previous version remains loadable.
+        var route = routes.Find(harbor, offshore, new HashSet<string>())!;
+        var moving = harbor with { Movement = new(offshore, world.Date.AddDays(route.Days), "legacy",
+            Route: route.Regions, StartedOn: world.Date, LegArrivalDays: route.LegArrivalDays) };
+        var groups = ArmyFormations.For(australian.Composition!).Replace(harbor, moving);
+        var force = australian with { Composition = ArmyFormations.Apply(australian.Composition!, groups, world.Date) };
+        var ordered = world with { Security = world.Security with { Defense = world.Security.Defense.Replace(australian, force) } };
         var persisted = JsonSerializer.Deserialize<WorldState>(JsonSerializer.Serialize(ordered, ScenarioLoader.JsonOptions),
             ScenarioLoader.JsonOptions)!;
         Assert.True(engine.CanRestore(persisted));
-        var arrival = Fleet(persisted).Movement!.ArrivesOn;
-        while (persisted.Date < arrival) persisted = engine.Advance(persisted, false);
+        for (var day = 0; day < 90 && Fleet(persisted).Movement is not null; day++) persisted = engine.Advance(persisted, false);
         var group = Fleet(persisted);
         Assert.Equal(offshore, group.RegionId);
         Assert.Equal(offshore, group.Home);

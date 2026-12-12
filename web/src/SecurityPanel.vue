@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
-import type { BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
+import JourneyList from './JourneyList.vue'
+import type { Journey, BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
 import { equipmentNames, equipmentTypeNames } from './equipment'
@@ -10,12 +11,14 @@ import EquipmentTable from './EquipmentTable.vue'
 import TradePanel from './TradePanel.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
 import DefenseOverview from './DefenseOverview.vue'
+import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 
 const props = defineProps<{
+  journeys: Journey[]
   worldId: string; territoryId: string; archiveDate: string; currentDate: string; countryName: string
   mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean; canControl: boolean
 }>()
-const emit = defineEmits<{ battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
+const emit = defineEmits<{ follow: [item: Journey]; battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; military: [id: string, name: string];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
@@ -376,6 +379,28 @@ async function showDay(date: string) {
         </dl>
       </template>
       <template v-if="national">
+        <JourneyList :items="journeys.filter(item => item.countryId === profile?.countryId)" @follow="emit('follow', $event)" />
+        <section v-if="profile.defense?.travel" aria-label="Travel costs">
+          <h3>Travel costs</h3>
+          <dl>
+            <div><dt>This month</dt><dd>{{ amount(profile.defense.travel.accrued.total, profile) }}</dd></div>
+            <div><dt>Included in last month's operations</dt><dd>{{ amount(profile.defense.travel.lastMonth.total, profile) }}</dd></div>
+          </dl>
+          <details>
+            <summary>This month by expense</summary>
+            <dl>
+              <div v-for="key in (['transport', 'allowances', 'lodging', 'civil', 'transit'] as const)" :key="key">
+                <dt>{{ key.charAt(0).toUpperCase() + key.slice(1) }}</dt><dd>{{ amount(profile.defense.travel.accrued[key], profile) }}</dd>
+              </div>
+            </dl>
+          </details>
+        </section>
+        <dl v-if="profile.nuclearAffairs?.position.policySpending">
+          <div>
+            <dt>Nuclear policy · included in operations</dt>
+            <dd>{{ amount(profile.nuclearAffairs.position.policySpending, profile) }}</dd>
+          </div>
+        </dl>
         <DefenseOverview v-if="profile.defense" :key="profile.countryId" :profile="profile" />
         <h3>Defense and personnel</h3>
         <dl v-if="profile.defense">
@@ -738,6 +763,10 @@ async function showDay(date: string) {
           </dl>
         </details>
       </template>
+      <NuclearAffairsPanel
+        v-if="profile.nuclearAffairs && national" :affairs="profile.nuclearAffairs"
+        :currency="profile.currencyId" :rate="profile.unitsPerDollar"
+      />
       <slot name="treaties" />
       <template v-if="profile.memberships.length">
         <h3>Organization membership</h3>

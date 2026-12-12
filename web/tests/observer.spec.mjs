@@ -381,6 +381,7 @@ test('reconciles all national totals with their regions in live and archived vie
 test('loads physical tiles on demand and shows opening CTBT status', async ({ page, request }) => {
   test.setTimeout(60_000)
   const profile = async id => (await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')).json()
+  expect((await profile('CZE')).nuclearPolicy.simulatedChanges).toEqual({})
   expect((await profile('CZE')).nuclearPolicy.ctbtStatus).toBe('Ratified')
   expect((await profile('RUS')).nuclearPolicy.ctbtStatus).toBe('Signed')
   expect((await profile('IND')).nuclearPolicy.ctbtStatus).toBe('No deposit recorded')
@@ -484,6 +485,27 @@ test('opens Crimea and Sevastopol under Ukrainian administration', async ({ page
   }
 })
 
+test('follows automatic journeys without offering movement orders', async ({ page, request }) => {
+  const url = '/api/v1/worlds/m4-laboratory'
+  for (const kind of ['pause', 'step']) expect((await postCommand(request, url, { id: randomUUID(), kind })).ok()).toBeTruthy()
+  const state = await (await request.get(url)).json()
+  const trip = state.journeys.find(item => item.countryId === 'ARV' && item.branch === 'Land')
+  expect(trip).toMatchObject({ legIndex: 0, legProgress: 0, elapsedDays: 0, purpose: 'Deployment' })
+  expect(trip).not.toHaveProperty('arrivesOn')
+  const roster = await (await request.get(url + '/armies/ARV/ARV-01')).json()
+  expect(roster.formations.find(item => item.id === trip.formationId).movement).not.toHaveProperty('arrivesOn')
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByRole('button', { name: /Inspect journey · Arvenia · Land/ }).click()
+  const panel = page.getByRole('complementary', { name: 'Army · North Coast' })
+  await expect(panel.getByRole('button', { name: /Move formation|Move fleet|Confirm transfer/ })).toHaveCount(0)
+  await expect(panel.getByRole('button', { name: 'Following' })).toBeVisible()
+  await panel.getByRole('button', { name: 'Advance one day' }).click()
+  await expect(panel.getByRole('progressbar').first()).not.toHaveAttribute('value', '0')
+  await panel.getByText('Route and costs', { exact: false }).first().click()
+  await expect(panel.getByText('Allowances', { exact: true }).first()).toBeVisible()
+})
+
 test('negotiates a territorial clause and verifies occupation stripes, cession and fictional reserve use', async ({ page, request }) => {
   test.setTimeout(60_000)
   await page.goto('/')
@@ -550,6 +572,13 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   await country.selectOption('LYD')
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Military occupation' })).toBeVisible()
+  const policy = page.getByRole('region', { name: 'Nuclear diplomacy' })
+  await expect(policy).toContainText('Humanitarian emergency · Industrial Valley')
+  await expect(policy.getByRole('progressbar')).toHaveCount(2)
+  await expect(policy.getByRole('button')).toHaveCount(0)
+  const openingPolicy = await (await request.get('/api/v1/worlds/m4-laboratory/security?territory=LYD&date=2000-01-01')).json()
+  expect(openingPolicy.nuclearAffairs.emergencies).toEqual([])
+  expect(openingPolicy.nuclearAffairs.crises).toEqual([])
   await expect(page.getByRole('heading', { name: 'Strategic incidents' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Military', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Strategic incidents' })).toBeVisible()
@@ -2181,7 +2210,7 @@ test('shows settled pensions, maintenance and household energy in World 2000', a
   await expect(page.getByLabel('Energy balance').getByText('Sent to other regions', { exact: true })).toBeVisible()
 })
 
-test('loads equal-area sea regions and shows a transferred fleet at sea', async ({ page, request }) => {
+test('loads equal-area sea regions and rejects manual transfers', async ({ page, request }) => {
   const world = '/api/v1/worlds/world-2000'
   const network = JSON.parse(await readFile(new URL('../../data/catalogs/formation-network-2000.json', import.meta.url), 'utf8'))
   const marine = new Set(network.seaRegions.map(region => region.id))
@@ -2210,24 +2239,14 @@ test('loads equal-area sea regions and shows a transferred fleet at sea', async 
   const target = features.find(item => item.properties.id === destination)
   expect(target.properties.areaKm2).toBeCloseTo(features[0].properties.areaKm2, 6)
 
-  const order = await postCommand(request, world, { id: randomUUID(), kind: 'fleet-transfer', army: {
-    countryId: 'AUS', formationId: fleet.id, expectedRevision: harbor.revision, destinationRegionId: destination,
-  } })
-  expect(order.ok()).toBeTruthy()
-  const departing = await (await request.get(`${world}/armies/AUS/${harbor.regionId}`)).json()
-  const movement = departing.formations.find(item => item.id === fleet.id).movement
-  expect(movement.destinationRegionId).toBe(destination)
-  let date = departing.date
-  while (date < movement.arrivesOn) {
-    const step = await postCommand(request, world, { id: randomUUID(), kind: 'step' })
-    expect(step.ok()).toBeTruthy()
-    date = (await step.json()).date
+  for (const kind of ['fleet-transfer', 'army-move']) {
+    const order = await postCommand(request, world, { id: randomUUID(), kind, army: {
+      countryId: 'AUS', formationId: fleet.id, expectedRevision: harbor.revision, destinationRegionId: destination,
+    } })
+    expect(order.status()).toBe(400)
   }
-  const stationed = await (await request.get(`${world}/armies/AUS/${destination}`)).json()
-  expect(stationed.formations).toContainEqual(expect.objectContaining({ id: fleet.id, movement: null, personnel: fleet.personnel }))
-  const moved = await (await request.get(world)).json()
-  expect(moved.militaryMarkers).toContainEqual(expect.objectContaining({ countryId: 'AUS', service: 'Navy',
-    national: false, territory: expect.objectContaining({ id: destination }) }))
+  const station = await (await request.get(`${world}/armies/AUS/${harbor.regionId}`)).json()
+  expect(station.formations).toContainEqual(expect.objectContaining({ id: fleet.id, movement: null, personnel: fleet.personnel }))
 })
 
 test('reads the journal and compares monthly results without exposing later history', async ({ request, page }) => {

@@ -266,7 +266,8 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EnergyExportCut>? EnergyExportCuts = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BilateralBaselinesApplied = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<string, BilateralScore>? DiplomaticRelations = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RegionalControlDispute>? ContestedControl = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RegionalControlDispute>? ContestedControl = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NuclearAffairs? NuclearAffairs = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
@@ -278,7 +279,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     DefenseCapacity? Capacity = null, MilitaryGovernanceState? Governance = null, DeploymentSupply? DeploymentSupply = null,
     ImmutableArray<EquipmentPurchase>? EquipmentPurchases = null, double EquipmentSpending = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<AircraftLoss>? AircraftLosses = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ServiceMonth? Service = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ServiceMonth? Service = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MovementAccount? Travel = null);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 

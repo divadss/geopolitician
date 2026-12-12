@@ -39,7 +39,8 @@ internal sealed class IndustrialTradeMarket(
             var reliability = Math.Clamp(world.Regions[from].EnergyCoverage, 0, 1)
                 * (0.8 + 0.2 * (exporter.Development?.InputCoverage ?? 1));
             offers[from] = inventory * 0.60 * UnitPrice(from) / ExchangeRate(from) * reliability;
-            openRoutes.Add(route);
+            var shock = world.Security?.NuclearAffairs?.MarketShock ?? 0;
+            openRoutes.Add(exporter.Id == importer.Id || shock == 0 ? route : route with { Capacity = route.Capacity * (1 - shock) });
         }
 
         // All routes compete for the same inventory and buyer budget in invoice currency.

@@ -72,6 +72,7 @@ export interface TerritoryProfile {
   nuclearPolicy?: {
     publicStatus: string
     nptStatus: string
+    simulatedChanges: Record<string, string> | null
     confidence: string
     ctbtStatus: string | null
     regionalTreaties: { id: string; name: string; status: string }[] | null
@@ -684,6 +685,7 @@ export interface World {
   battleMarkers: BattleMarker[]
   migrationRoutes: { id: string; from: string; to: string; requested: number; moved: number; causeId: string | null }[]
   militaryMarkers: MilitaryMarker[]
+  journeys: Journey[]
   administration: RegionalAdministration[]
   occupations: RegionalOccupation[]
   contestedControl: { regionId: string; since: string; claimants: string[] }[]
@@ -717,6 +719,16 @@ export interface NuclearReserveMarker {
 export interface BattleMarker {
   id: string; territory: RouteEndpoint; status: string; count: number
   battles: { id: string; war: string; status: string }[]
+}
+export interface MovementCosts {
+  transport: number; allowances: number; lodging: number; civil: number; transit: number; total: number
+}
+export interface Journey {
+  id: string; countryId: string; country: string; formationId: string; branch: string; personnel: number
+  purpose: 'Deployment' | 'Return' | 'Transfer'; path: RouteEndpoint[]; destination: RouteEndpoint
+  legIndex: number; legProgress: number; distanceKm: number; mode: string | null; waiting: string | null
+  waitingDays: number; elapsedDays: number; reroutes: number; fatigue: number; costs: MovementCosts
+  currencyId: string; unitsPerDollar: number; transit: { countryId: string; basis: string }[]
 }
 export interface MilitaryMarker {
   countryId: string; country: string; flag: string; territory: RouteEndpoint; service: string
@@ -754,16 +766,16 @@ export interface InterceptionOutcome {
 }
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
-  revision: number; personnel: number; nationalPersonnel: number | null; commandable: boolean; fleetTransfer: boolean; seaAreaKm2: number | null
+  revision: number; personnel: number; nationalPersonnel: number | null; commandable: boolean; seaAreaKm2: number | null
   units: { branch: string; personnel: number }[]
   nationalEquipment: ArmyEquipment[]
   equipment: ArmyEquipment[]
   airDefense: RegionalAirDefense | null
   procurement: ArmyProcurement
   formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
-    equipmentCrew: boolean;
+    equipmentCrew: boolean; fatigue: number; resting: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
-    movement: { destinationRegionId: string; destination: string; arrivesOn: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null }[]
+    movement: { destinationRegionId: string; destination: string; orderId: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null }[]
 }
 export interface MilitaryService {
   plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;
@@ -818,7 +830,20 @@ export interface ServiceMonth {
   reserveStatus: string; spendingShare: number; activeDays: number; deaths: number; displaced: number; extraCost: number
 }
 
+export interface NuclearAffairs {
+  settledMonth: string | null
+  marketShock: number
+  position: {
+    posture: string; concern: number; disarmamentSupport: number; assuranceConfidence: number
+    approvalChange: number; demonstrations: boolean; policySpending: number; reliefContribution: number; lastDecision: string | null
+    treaties: { id: string; name: string; status: string; changedOn: string | null }[]
+  }
+  crises: { name: string; response: string; openedOn: string; resolvedOn: string | null; eventId: string }[]
+  emergencies: { region: string; on: string; burden: number; displaced: number; awaitingCare: number; lastMonthReliefTreatments: number; causeId: string }[]
+}
+
 export interface SecurityProfile {
+  nuclearAffairs: NuclearAffairs | null
   peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
     readiness: number; spendingShare: number | null; weariness: number | null }[]
   equipment: ArmyEquipment[]
@@ -836,6 +861,7 @@ export interface SecurityProfile {
     lastCallups: number; lastReleases: number; mobilizedPersonnel: number; serviceSystem: string | null; commitmentMonths: number | null;
     spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;
     lastVeteranBenefits: number;
+    travel?: { accrued: MovementCosts; lastMonth: MovementCosts }
     deploymentSupply: { accruedCost: number; lastMonthSpending: number } | null;
     capacity: { equipmentIndex: number; trainingCoverage: number; maintenanceCoverage: number;
       trainingSpending: number; maintenanceSpending: number; investmentCommissioned: number;

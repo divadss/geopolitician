@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 internal static class DefenseReadiness
 {
     public static DefenseState Settle(DefenseState force, DefenseDefinition definition, DateOnly month, double? spending,
-        double openingOutput)
+        double openingOutput, double policyCost = 0)
     {
         if (definition.ReadinessPolicy is not { } policy)
         {
@@ -21,7 +21,7 @@ internal static class DefenseReadiness
         var baselineInvestment = baseline.Sum(service => service.Approved.GetValueOrDefault() * service.Plan.InvestmentShare);
         var services = force.Composition?.Services ?? [];
         var operations = Math.Max(0, services.Sum(service => service.Operations.GetValueOrDefault())
-            - (force.DeploymentSupply?.LastMonthSpending ?? 0));
+            - (force.DeploymentSupply?.LastMonthSpending ?? 0) - (force.Travel?.LastMonth.Total ?? 0) - policyCost);
         var investment = Math.Max(0, services.Sum(service => service.Investment.GetValueOrDefault()) - force.EquipmentSpending);
         var old = force.Capacity;
         var queue = old?.PendingInvestments ?? [];

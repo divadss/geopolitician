@@ -140,7 +140,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
     }
 
     public static string? Initiator(DisputeState dispute, Dictionary<string, CountryState> countries,
-        IReadOnlyDictionary<string, DefenseState> forces)
+        IReadOnlyDictionary<string, DefenseState> forces, NuclearAffairs? affairs = null)
     {
         if (dispute.Politics is not { Months: >= 3, Pressure: >= 72 } policy) return null;
         var a = countries[dispute.SideA];
@@ -155,6 +155,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             return domesticCrisis || policy.RegionalStrain >= 12 && a.GovernmentSupport < 55 ? a.Id : null;
         }
         var review = dispute.Escalation?.LastOrDefault();
+        var restraint = NuclearDiplomacy.Restraint(affairs, dispute, review);
         var mandateA = Mandate(a, review?.ViewedByA);
         var mandateB = Mandate(b, review?.ViewedByB);
         if (!mandateA && !mandateB) return null;
@@ -162,7 +163,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
 
         bool Mandate(CountryState government, EscalationAssessment? assessment) =>
             forces[government.Id].Governance?.CanAuthorize != false && government.GovernmentSupport >= 45 &&
-            policy.Pressure >= 72 + (assessment?.PoliticalCost ?? 0) + (forces[government.Id].Service?.Weariness ?? 0) / 2;
+            policy.Pressure >= 72 + (assessment?.PoliticalCost ?? 0) + (government.Id == a.Id ? restraint.A : restraint.B) +
+                (forces[government.Id].Service?.Weariness ?? 0) / 2;
     }
 
     private IEnumerable<ForeignResponse> Responses(DisputeState dispute, Dictionary<string, CountryState> countries,

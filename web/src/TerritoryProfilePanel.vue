@@ -4,6 +4,10 @@ import type { TerritoryProfile } from './api'
 import { flagAsset } from './map-assets'
 
 const props = defineProps<{ profile: TerritoryProfile; regional: boolean; section: 'place' | 'currency' | 'diplomacy' }>()
+function treatyStatus(id: string, status: string) {
+  const date = props.profile.nuclearPolicy?.simulatedChanges?.[id]
+  return date ? status + ' · Simulated decision on ' + date : status
+}
 const labels = { place: 'Territory profile', currency: 'Currency and monetary policy', diplomacy: 'International status' }
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const exchange = new Intl.NumberFormat('en', { maximumSignificantDigits: 5 })
@@ -120,9 +124,9 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
       <h3 v-if="profile.nuclearPolicy">Nuclear policy and treaties</h3>
       <dl v-if="profile.nuclearPolicy">
         <div><dt>Public status</dt><dd>{{ profile.nuclearPolicy.publicStatus }}</dd></div>
-        <div><dt>Non-Proliferation Treaty</dt><dd>{{ profile.nuclearPolicy.nptStatus }}</dd></div>
-        <div v-if="profile.nuclearPolicy.ctbtStatus"><dt>Comprehensive Nuclear-Test-Ban Treaty</dt><dd>{{ profile.nuclearPolicy.ctbtStatus }}</dd></div>
-        <div v-for="treaty in profile.nuclearPolicy.regionalTreaties" :key="treaty.id"><dt>{{ treaty.name }}</dt><dd>{{ treaty.status }}</dd></div>
+        <div><dt>Non-Proliferation Treaty</dt><dd>{{ treatyStatus('npt', profile.nuclearPolicy.nptStatus) }}</dd></div>
+        <div v-if="profile.nuclearPolicy.ctbtStatus"><dt>Comprehensive Nuclear-Test-Ban Treaty</dt><dd>{{ treatyStatus('ctbt', profile.nuclearPolicy.ctbtStatus) }}</dd></div>
+        <div v-for="treaty in profile.nuclearPolicy.regionalTreaties" :key="treaty.id"><dt>{{ treaty.name }}</dt><dd>{{ treatyStatus(treaty.id, treaty.status) }}</dd></div>
       </dl>
       <h3 v-if="profile.assurances?.length">Security commitments</h3>
       <dl v-if="profile.assurances?.length">

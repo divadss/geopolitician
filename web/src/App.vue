@@ -15,6 +15,8 @@ import PoliticsPanel from './PoliticsPanel.vue'
 import TerritoryProfilePanel from './TerritoryProfilePanel.vue'
 import SecurityPanel from './SecurityPanel.vue'
 import ArmyPanel from './ArmyPanel.vue'
+import JourneyList from './JourneyList.vue'
+import type { Journey } from './api'
 import TerritoryNavigation from './TerritoryNavigation.vue'
 import TerritoryOverview from './TerritoryOverview.vue'
 import { territoryTabLabels } from './territory-tabs'
@@ -57,11 +59,32 @@ const showMilitaryPorts = ref(localStorage.getItem('worldsim.showMilitaryPorts')
 const showMilitaryAirfields = ref(localStorage.getItem('worldsim.showMilitaryAirfields') !== 'false')
 const showSeaRegions = ref(false)
 const selectedSea = ref<{ id: string; name: string; area: number }>()
-const fleetPicking = ref(false)
-const fleetDestination = ref<{ id: string; name: string }>()
 const showAdministration = ref(true)
 const selectedBattle = ref('')
-const armyTarget = ref<{ countryId: string; regionId: string; name: string }>()
+const armyTarget = ref<{ countryId: string; regionId: string; name: string; journeyId?: string }>()
+const armyJourneys = computed(() => world.value?.journeys.filter(item => item.countryId === armyTarget.value?.countryId &&
+  item.path[item.legIndex]?.id === armyTarget.value.regionId) ?? [])
+function followJourney(item: Journey) {
+  const point = item.path[item.legIndex]
+  if (!point) return
+  showMilitary.value = true
+  openArmy(item.countryId, point.id, point.name, item.id)
+  centerJourney(item)
+}
+function centerJourney(item: Journey) {
+  void nextTick(() => map.value?.focusJourney(item, modalInspector.value ? 0 : panelClose.value?.closest('aside')?.clientWidth ?? 0))
+}
+watch(world, (current, previous) => {
+  const target = armyTarget.value
+  if (!target?.journeyId || !current) return
+  const journey = current.journeys.find(item => item.id === target.journeyId && item.countryId === target.countryId)
+  const old = previous?.journeys.find(item => item.id === target.journeyId)
+  if (journey && (old?.legIndex !== journey.legIndex || old?.legProgress !== journey.legProgress)) centerJourney(journey)
+  const arrived = current.events.some(item => item.type === 'army_arrived' && item.causeId === target.journeyId)
+  const point = journey?.path[journey.legIndex] ?? (arrived ? old?.destination : null)
+  if (point) armyTarget.value = { countryId: target.countryId, regionId: point.id, name: point.name, journeyId: journey?.id }
+  else target.journeyId = undefined
+})
 const armyCountries = computed(() => world.value?.militaryMarkers.filter(item =>
   !item.national && !item.approximateSite && item.personnel > 0 && item.territory.id === armyTarget.value?.regionId) ?? [])
 let closingArmy = false
@@ -92,7 +115,7 @@ const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureK
 const detailsOpen = ref(false)
 const compactViewport = matchMedia('(max-width: 790px), (max-width: 1100px) and (max-height: 480px), (max-width: 980px) and (hover: none) and (pointer: coarse)')
 const compactInspector = ref(compactViewport.matches)
-const panelOpen = computed(() => !fleetPicking.value && (!!armyTarget.value || detailsOpen.value))
+const panelOpen = computed(() => !!armyTarget.value || detailsOpen.value)
 const modalInspector = computed(() => compactInspector.value && panelOpen.value)
 const countryPicker = ref<HTMLSelectElement>()
 const panelClose = ref<HTMLButtonElement>()
@@ -344,16 +367,12 @@ function chooseOverlays(preset: 'trade' | 'military' | 'all' | 'none') {
 function selectInfrastructure(id: string) {
   selectedInfrastructureId.value = id
   if (!selectedInfrastructure.value) return
-  fleetPicking.value = false
-  fleetDestination.value = undefined
   armyTarget.value = undefined
   cause.value = undefined
   detailsOpen.value = !!id
 }
 
 function select(id: string, name: string, focus = false) {
-  fleetPicking.value = false
-  fleetDestination.value = undefined
   selectedSea.value = undefined
   armyTarget.value = undefined
   battleReturn.value = undefined
@@ -368,19 +387,7 @@ function select(id: string, name: string, focus = false) {
   if (focus) map.value?.focus(id)
 }
 
-function beginFleetPick() {
-  fleetDestination.value = undefined
-  fleetPicking.value = true
-}
-
-function selectMapRegion(id: string, name: string) {
-  if (!fleetPicking.value) return select(id, name)
-  fleetDestination.value = { id, name }
-  fleetPicking.value = false
-}
-
 function selectSeaRegion(id: string, name: string, area: number) {
-  if (fleetPicking.value) return selectMapRegion(id, name)
   selectedSea.value = { id, name, area }
   const fleet = world.value?.militaryMarkers.find(item => !item.national && item.territory.id === id)
   if (fleet) openArmy(fleet.countryId, id, name)
@@ -423,19 +430,15 @@ function openMilitary(id: string, name: string) {
   tab.value = 'military'
 }
 
-function openArmy(countryId: string, regionId: string, name: string) {
-  if (fleetPicking.value) return selectMapRegion(regionId, name)
-  fleetDestination.value = undefined
-  armyTarget.value = { countryId, regionId, name }
+function openArmy(countryId: string, regionId: string, name: string, journeyId?: string) {
+  armyTarget.value = { countryId, regionId, name, journeyId }
   void nextTick(() => panelClose.value?.focus({ preventScroll: true }))
 }
 
 function closeArmy() {
   const regionId = armyTarget.value?.regionId
   closingArmy = true
-  fleetPicking.value = false
   armyTarget.value = undefined
-  fleetDestination.value = undefined
   void nextTick(() => {
     closingArmy = false
     if (modalInspector.value) panelClose.value?.focus({ preventScroll: true })
@@ -537,8 +540,7 @@ function keyboard(event: KeyboardEvent) {
     }
   }
   if (event.key === 'Escape' && armyTarget.value) {
-    if (fleetPicking.value) fleetPicking.value = false
-    else closeArmy()
+    closeArmy()
     return
   }
   if (!canControl.value || modalInspector.value || event.code !== 'Space' || event.repeat || !isLive.value || !world.value) return
@@ -698,7 +700,7 @@ onUnmounted(() => {
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <MapCanvas
             v-if="scenario" :key="scenario.id" ref="map" :scenario="scenario"
-            :countries="world?.countries ?? []" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="fleetPicking ? 'region' : level"
+            :countries="world?.countries ?? []" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="level"
             :selected="selected" :opacity="opacity" :routes="world?.energyRoutes ?? []" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
             :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
             :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
@@ -706,15 +708,16 @@ onUnmounted(() => {
             :political-borders="politicalBorders" :political-names="politicalNames" :show-flags="showFlags" :animate-traffic="isLive && !!world && !world.paused"
             :civic-markers="world?.civicMarkers ?? []" :show-civic="showCivic"
             :battle-markers="world?.battleMarkers ?? []" :show-battles="showBattles"
-            :military-markers="world?.militaryMarkers ?? []" :show-military="showMilitary"
-            :show-military-ports="showMilitaryPorts" :show-military-airfields="showMilitaryAirfields"
-            :show-sea-regions="showSeaRegions || fleetPicking"
+            :journeys="world?.journeys ?? []" :active-journey="armyTarget?.journeyId" :military-markers="world?.militaryMarkers ?? []"
+            :show-military="showMilitary" :show-military-ports="showMilitaryPorts"
+            :show-military-airfields="showMilitaryAirfields" :show-sea-regions="showSeaRegions"
             :administration-regions="showAdministration ? world?.administration?.filter(item => item.administrator !== item.recognizedTerritory).map(item => item.regionId) ?? [] : []"
             :occupations="showAdministration ? world?.occupations ?? [] : []"
             :contested-regions="showAdministration ? world?.contestedControl?.map(item => item.regionId) ?? [] : []"
             :cessions="world?.administration?.filter(item => item.sovereign && item.sovereign !== item.recognizedTerritory) ?? []"
             :nuclear-reserves="showMilitary ? world?.nuclearReserves ?? [] : []"
-            @select="selectMapRegion" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
+            @journey="followJourney"
+            @select="select" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <div class="map-toolbar">
@@ -763,6 +766,9 @@ onUnmounted(() => {
                 <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Civic life</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
+                <p v-if="showMilitary && world?.journeys.length" class="map-layer-hint">
+                  {{ world.journeys.length }} journeys · Solid lines show travel so far. Dashes show the current route.
+                </p>
                 <p v-if="showMilitary && scenario?.map === 'earth'" class="map-layer-hint">
                   Flag badges show national personnel totals. Zoom in or select a country for regional detail.
                 </p>
@@ -803,11 +809,7 @@ onUnmounted(() => {
             <label v-if="basemap === 'combined'" class="opacity">Overlay opacity
               <input v-model.number="opacity" type="range" min="0.15" max="0.9" step="0.01">
             </label>
-            <div v-if="fleetPicking" class="legend fleet-picker">
-              <span>Choose a destination on the map.</span>
-              <button type="button" @click="fleetPicking = false">Cancel</button>
-            </div>
-            <span v-else-if="showSeaRegions && selectedSea">{{ selectedSea.name }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
+            <span v-if="showSeaRegions && selectedSea">{{ selectedSea.name }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
             <div v-if="showAdministration && world?.occupations?.length" class="legend">Striped regions indicate military occupation</div>
             <div v-if="showAdministration && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
             <div v-if="physicalLayer" class="legend" :aria-label="physicalLayers[physicalLayer].label">
@@ -825,7 +827,7 @@ onUnmounted(() => {
         </section>
 
         <aside
-          v-if="armyTarget && scenario && world" v-show="!fleetPicking" key="army-panel" class="inspector" aria-labelledby="army-title"
+          v-if="armyTarget && scenario && world" key="army-panel" class="inspector" aria-labelledby="army-title"
           :role="modalInspector ? 'dialog' : undefined" :aria-modal="modalInspector || undefined"
           @keydown.esc.stop="closeArmy"
         >
@@ -848,11 +850,11 @@ onUnmounted(() => {
                   <option v-for="entry in armyCountries" :key="entry.countryId" :value="entry.countryId">{{ entry.country }}</option>
                 </select>
               </label>
+              <JourneyList :items="armyJourneys" :active="armyTarget.journeyId" @follow="followJourney" />
               <ArmyPanel
                 :key="armyTarget.countryId + '/' + armyTarget.regionId"
                 :world-id="scenario.id" :country-id="armyTarget.countryId" :region-id="armyTarget.regionId"
                 :archive-date="date" :revision="world.revision" :can-control="canControl" :paused="world.paused"
-                :fleet-destination="fleetDestination" @pick-fleet-destination="beginFleetPick"
                 @defense="openArmyDefense" @ordered="refresh(true)"
               />
             </div>
@@ -970,9 +972,10 @@ onUnmounted(() => {
                 </template>
                 <SecurityPanel
                   v-else-if="scenario?.hasSecurity && world && (tab === 'diplomacy' || tab === 'military' || tab === 'battle')"
-                  :mode="tab" :world-id="scenario.id" :territory-id="selected" :archive-date="date" :current-date="world.date"
-                  :country-name="country.name"
-                  :revision="world.revision" :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle"
+                  :journeys="world.journeys" :mode="tab"
+                  :world-id="scenario.id" :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="country.name"
+                  :revision="world.revision"
+                  :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle" @follow="followJourney"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="openBattle" @back="tab = 'diplomacy'" @economy="tab = 'economy'"
                   @country="openBattleParticipant" @military="openMilitary"
                   @army="openArmy"

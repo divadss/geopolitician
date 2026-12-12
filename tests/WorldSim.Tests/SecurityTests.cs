@@ -630,6 +630,12 @@ public sealed class SecurityTests
         var source = Groups(opening).Single(item => item.RegionId == "ARV-01" && item.Branch == MilitaryBranch.Land);
         var split = new WorldCommand(Guid.NewGuid(), "army-split", null, new("ARV", source.Id, opening.Revision, Personnel: 250));
         Assert.True(WorldRunner.IsValid(split));
+        foreach (var kind in new[] { "army-move", "fleet-transfer", "army-split" })
+        {
+            var command = split with { Kind = kind, Army = new("ARV", source.Id, opening.Revision, DestinationRegionId: "ARV-02") };
+            Assert.False(WorldRunner.IsValid(command));
+            Assert.Throws<InvalidOperationException>(() => engine.OrderArmy(opening, command));
+        }
         var divided = engine.OrderArmy(opening, split);
         var detached = Assert.Single(Groups(divided), item => item.Id != source.Id && item.RegionId == source.RegionId &&
             item.Branch == source.Branch && item.Personnel == 250);
@@ -1132,8 +1138,12 @@ public sealed class SecurityTests
         Assert.True(losses.Deaths > 0);
         Assert.Equal(losses.Injuries, losses.Recovering);
         Assert.Equal(losses.PersonnelUnavailable, losses.Deaths + losses.Injuries);
-        Assert.Equal(vital.TotalBirths - vital.TotalOrdinaryDeaths - losses.Deaths,
+        var civilians = Assert.Single(january.Security.CivilianCasualties ?? []);
+        var evacuees = Assert.Single(january.Security.Displacement ?? []);
+        Assert.True(civilians.Deaths > 0 && evacuees.Away > 0);
+        Assert.Equal(vital.TotalBirths - vital.TotalOrdinaryDeaths - losses.Deaths - civilians.Deaths - evacuees.Away,
             DisplacementLedger.PresenceChanges(january.Security)["LYD-01"]);
+        Assert.Equal(evacuees.Away, DisplacementLedger.PresenceChanges(january.Security)[evacuees.HostRegionId]);
         var staple = Assert.Single(january.FoodMarket!.Flows);
         Assert.InRange(staple.Capacity, 30, 40);
         Assert.True(january.Regions.Single(item => item.Id == "LYD-01").Accounts!.Food!.AidReceived > 0);
@@ -1150,9 +1160,13 @@ public sealed class SecurityTests
         Assert.True(benefits > 0);
         Assert.Equal(benefits, march.Regions.Where(region => region.Id.StartsWith("LYD-", StringComparison.Ordinal))
             .Sum(region => region.Accounts!.VeteranBenefits), 8);
-        var grant = Assert.Single(march.Security!.ReconstructionGrants ?? []);
+        // The global disruption delays the first net repair by one month.
+        Assert.Equal(0, Assert.Single(march.Security!.ReconstructionGrants ?? []).SpentMillionsUsd);
+        Assert.Equal(0, march.Regions.Single(item => item.Id == "LYD-01").Accounts!.CapitalRecovery!.SettledSpending);
+        var april = Advance(engine, new DateOnly(2000, 5, 1));
+        var grant = Assert.Single(april.Security!.ReconstructionGrants ?? []);
         Assert.InRange(grant.SpentMillionsUsd, 0.0001, 15);
-        var repair = march.Regions.Single(item => item.Id == "LYD-01").Accounts!.CapitalRecovery!;
+        var repair = april.Regions.Single(item => item.Id == "LYD-01").Accounts!.CapitalRecovery!;
         Assert.InRange(repair.ExternalGrantSpending, 0.0001, repair.SettledSpending);
         var arv = february.Security.Defense.Single(item => item.CountryId == "ARV").Composition!;
         Assert.Equal(790, arv.Services.Single(item => item.Plan.Branch == MilitaryBranch.Joint).Plan.Personnel);
@@ -1353,7 +1367,11 @@ public sealed class SecurityTests
         var spending = force.DeploymentSupply!.LastMonthSpending;
         var operations = force.Composition!.Services.Sum(item => item.Operations!.Value);
         Assert.InRange(spending, 0.0000001, operations);
-        Assert.Equal(operations - spending, force.Capacity!.TrainingSpending + force.Capacity.MaintenanceSpending, 8);
+        var movement = Assert.IsType<MovementAccount>(force.Travel);
+        Assert.InRange(movement.LastMonth.Total, .0000001, operations - spending);
+        var policyCost = state.Security.NuclearAffairs!.Countries[force.CountryId].PolicySpending;
+        Assert.InRange(policyCost, 0, operations - spending - movement.LastMonth.Total);
+        Assert.Equal(operations - spending - movement.LastMonth.Total - policyCost, force.Capacity!.TrainingSpending + force.Capacity.MaintenanceSpending, 8);
     }
 
     [Fact]

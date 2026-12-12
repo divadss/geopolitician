@@ -4,6 +4,8 @@ namespace WorldSim.Core;
 
 public sealed record FormationRoute(int Days, ImmutableArray<string> Regions, ImmutableArray<int>? LegArrivalDays = null);
 
+public readonly record struct JourneyLeg(double Km, double Days, string Mode);
+
 public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
 {
     private readonly Dictionary<string, (double Longitude, double Latitude)> _locations = scenario.Countries.SelectMany(item => item.Regions)
@@ -41,8 +43,45 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
         return 12_742 * Math.Asin(Math.Sqrt(Math.Clamp(chord, 0, 1))) * network.DistanceScale;
     }
 
+    private readonly HashSet<string> _rail = (scenario.CivilTransport?.Terminals ?? [])
+        .Where(site => site.Mode == "rail").Select(site => site.RegionId).ToHashSet(StringComparer.Ordinal);
+
+    public double Latitude(string region) => _locations[region].Latitude;
+
+    public JourneyLeg? Leg(ArmyFormation group, string from, string to, DateOnly? date)
+    {
+        if (group.Branch == MilitaryBranch.Air)
+        {
+            var km = Distance(from, to);
+            return km <= 2400 && _airfields.Contains(from) && _airfields.Contains(to) ? new(km, Math.Max(.01, km / 1200), "Air") : null;
+        }
+        JourneyLeg? best = null;
+        foreach (var link in _links[from].Where(link => link.To == to))
+            if (Step(group, link, date) is { } leg && (best is null || leg.Days < best.Value.Days)) best = leg;
+        return best;
+    }
+
+    private JourneyLeg? Step(ArmyFormation group, FormationLink link, DateOnly? date)
+    {
+        var (from, to, sea, fleetOnly, seaDistance) = link;
+        var navy = group.Branch == MilitaryBranch.Navy;
+        if (navy ? !sea : fleetOnly) return null;
+        var km = seaDistance ?? Distance(from, to);
+        if (sea) return new(km, navy ? Math.Max(.01, km / 360) : 1 + km / 170, "Sea");
+        var capacity = LandCapacity(from, to, date);
+        if (capacity <= 0) return null;
+        // An inter-hub rail connection is a proxy where only transport access is known.
+        bool Hub(string id) => _rail.Contains(id) || scenario.GlobalCalibration && _terrain?.GetValueOrDefault(id)?.TransportAccess >= .65;
+        var rail = km >= 100 && Hub(from) && Hub(to);
+        var road = group.Mobility == GroundMobility.Mechanized || group.Branch == MilitaryBranch.Joint ||
+            scenario.GlobalCalibration && _terrain?.GetValueOrDefault(from)?.TransportAccess >= .3;
+        var speed = rail ? 270 : !road ? 55 : group.Mobility == GroundMobility.Mechanized ? 145 : 105;
+        return new(km, Math.Max(.01, km / (speed * capacity) + (rail ? .35 : 0)), rail ? "Rail" : road ? "Road" : "Foot");
+    }
+
     public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
-        bool front = false, DateOnly? date = null)
+        bool front = false, DateOnly? date = null, IReadOnlySet<string>? transit = null,
+        Func<string, string, string, bool>? open = null)
     {
         var origin = formation.RegionId;
         if (!front && !Accessible(formation.Branch, destination, accessible) || !CanStation(formation.Branch, destination)) return null;
@@ -50,16 +89,11 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
         if (!CanStation(formation.Branch, origin)) return null;
         if (formation.Branch == MilitaryBranch.Air)
         {
-            var distance = Distance(origin, destination);
-            return distance <= 2_400 ? new(Math.Max(1, (int)Math.Ceiling(distance / 1_200)), [origin, destination]) : null;
+            if (open?.Invoke(origin, destination, "Air") == false || Leg(formation, origin, destination, date) is not { } flight) return null;
+            var duration = (int)Math.Ceiling(flight.Days);
+            return new(duration, [origin, destination], [0, duration]);
         }
 
-        var speed = formation.Branch switch
-        {
-            MilitaryBranch.Navy => 360,
-            MilitaryBranch.Joint => 105,
-            _ => formation.Mobility == GroundMobility.Mechanized ? 145 : 55
-        };
         var distanceByRegion = new Dictionary<string, double>(StringComparer.Ordinal) { [origin] = 0 };
         var previous = new Dictionary<string, string>(StringComparer.Ordinal);
         var queue = new PriorityQueue<string, (double Time, string Region)>(
@@ -75,17 +109,14 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
                 while (previous.TryGetValue(route[^1], out var prior)) route.Add(prior);
                 route.Reverse();
                 var days = Math.Max(1, (int)Math.Ceiling(priority.Time));
-                return formation.Branch == MilitaryBranch.Navy
-                    ? new(days, [.. route], [.. route.Select(region => (int)Math.Ceiling(distanceByRegion[region]))]) : new(days, [.. route]);
+                return new(days, [.. route], [.. route.Select(region => (int)Math.Ceiling(distanceByRegion[region]))]);
             }
-            foreach (var (_, next, sea, fleetOnly, seaDistance) in _links[current])
+            foreach (var link in _links[current])
             {
-                if (!Accessible(formation.Branch, next, accessible) && next != destination ||
-                    (formation.Branch == MilitaryBranch.Navy ? !sea : fleetOnly)) continue;
-                var capacity = sea ? 1 : LandCapacity(current, next, date);
-                if (capacity <= 0) continue;
-                var travel = seaDistance ?? Distance(current, next);
-                var time = priority.Time + (sea && formation.Branch != MilitaryBranch.Navy ? 1 + travel / 170 : travel / (speed * capacity));
+                var next = link.To;
+                if (next != destination && !Accessible(formation.Branch, next, transit ?? accessible)) continue;
+                if (Step(formation, link, date) is not { } leg || open?.Invoke(current, next, leg.Mode) == false) continue;
+                var time = priority.Time + leg.Days;
                 if (time >= distanceByRegion.GetValueOrDefault(next, double.PositiveInfinity)) continue;
                 distanceByRegion[next] = time;
                 previous[next] = current;
@@ -97,12 +128,6 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
 
     public bool Accessible(MilitaryBranch branch, string region, IReadOnlySet<string> accessible) =>
         accessible.Contains(region) || (branch == MilitaryBranch.Navy && _seaRegions.Contains(region));
-
-    public bool CanComplete(MilitaryBranch branch, FormationMovement movement, IReadOnlySet<string> accessible) =>
-        Accessible(branch, movement.DestinationRegionId, accessible) && IntermediateAccess(branch, movement, accessible);
-
-    public bool IntermediateAccess(MilitaryBranch branch, FormationMovement movement, IReadOnlySet<string> accessible) =>
-        movement.Route?.Skip(1).SkipLast(1).All(region => Accessible(branch, region, accessible)) ?? true;
 
     public bool IsOpen(MilitaryBranch branch, FormationMovement movement, DateOnly date)
     {

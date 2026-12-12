@@ -4,7 +4,7 @@ import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, LngLatBounds, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, MilitaryMarker, PassengerRoute, Region, RegionalAdministration, RegionalOccupation, RouteEndpoint, Scenario } from './api'
+import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Region, RegionalAdministration, RegionalOccupation, RouteEndpoint, Scenario } from './api'
 import { metrics, nationalMetric, palette } from './map-metrics'
 import { flagAsset, mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
@@ -41,6 +41,8 @@ const props = defineProps<{
   showCivic: boolean
   battleMarkers: BattleMarker[]
   showBattles: boolean
+  journeys: Journey[]
+  activeJourney?: string
   militaryMarkers: MilitaryMarker[]
   showMilitary: boolean
   showMilitaryPorts: boolean
@@ -63,6 +65,7 @@ const emit = defineEmits<{
   civic: [id: string, regionId: string, name: string]
   battle: [id: string, regionId: string, name: string]
   military: [id: string, name: string]
+  journey: [item: Journey]
   army: [countryId: string, regionId: string, regionName: string]
   sea: [regionId: string, name: string, area: number]
 }>()
@@ -361,6 +364,102 @@ function drawNuclearReserves() {
     })
     return new Marker({ element: button }).setLngLat([territory.longitude, territory.latitude]).addTo(map!)
   })
+}
+
+const journeyMarkers = new Map<string, { marker: Marker; item: Journey }>()
+let journeyFrame = 0
+
+function drawJourneys() {
+  if (!map || !ready) return
+  cancelAnimationFrame(journeyFrame)
+  const items = props.showMilitary ? props.journeys : []
+  const active = new Set(items.map(item => item.id))
+  for (const [id, entry] of journeyMarkers) {
+    if (!active.has(id)) {
+      entry.marker.remove()
+      journeyMarkers.delete(id)
+    }
+  }
+  const lines: FeatureCollection<LineString | MultiLineString> = { type: 'FeatureCollection', features: [] }
+  const transitions: ((fraction: number) => void)[] = []
+  const stacks = new Map<string, number>()
+  for (const item of items) {
+    const current = item.path[item.legIndex]
+    if (!current) continue
+    const next = item.path[item.legIndex + 1] ?? current
+    const selected = props.activeJourney === item.id
+    const color = { Deployment: '#a53b1c', Return: '#126551', Transfer: '#32579c' }[item.purpose]
+    const [lon, latitude] = routePosition(current, next, item.legProgress)
+    const here = { longitude: ((lon + 540) % 360) - 180, latitude }
+    function segment(from: Position, to: Position, completed: boolean) {
+      if (from.longitude === to.longitude && from.latitude === to.latitude) return
+      lines.features.push({ type: 'Feature', properties: { color, completed, width: selected ? 5 : 2.5,
+        opacity: !props.activeJourney || selected ? 1 : .45 }, geometry: routeLine(from, to) })
+    }
+    for (let i = 0; i + 1 < item.path.length; i++) {
+      if (i === item.legIndex) {
+        segment(current, here, true)
+        segment(here, next, false)
+      } else segment(item.path[i]!, item.path[i + 1]!, i < item.legIndex)
+    }
+    let entry = journeyMarkers.get(item.id)
+    if (!entry) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'journey-marker'
+      button.append(document.createElement('span'))
+      button.addEventListener('click', event => {
+        event.stopPropagation()
+        const journey = journeyMarkers.get(item.id)?.item
+        if (journey) emit('journey', journey)
+      })
+      const marker = new Marker({ element: button, offset: [0, -23] }).setLngLat([lon, latitude]).addTo(map)
+      entry = { marker, item }
+      journeyMarkers.set(item.id, entry)
+    }
+    const { marker, item: previous } = entry
+    const key = lon.toFixed(3) + ',' + latitude.toFixed(3)
+    const stack = stacks.get(key) ?? 0
+    stacks.set(key, stack + 1)
+    marker.setOffset([30 * Math.ceil(stack / 2) * (stack % 2 === 0 ? 1 : -1), -23])
+    const button = marker.getElement()
+    button.title = [item.country, item.branch, item.purpose, current.name + ' → ' + item.destination.name,
+      item.waiting ?? item.mode].filter(Boolean).join(' · ')
+    button.setAttribute('aria-label', 'Inspect journey · ' + button.title)
+    button.classList.toggle('selected', selected)
+    button.style.backgroundColor = color
+    const arrow = button.firstElementChild as HTMLElement
+    arrow.textContent = item.waiting ? 'Ⅱ' : '➤'
+    const end = routePosition(current, next, 1)
+    arrow.style.transform = item.waiting ? '' : 'rotate(' + Math.atan2(current.latitude - end[1], end[0] - current.longitude) + 'rad)'
+    if (props.animateTraffic && !motionPreference?.matches && previous.reroutes === item.reroutes &&
+      previous.legIndex === item.legIndex && previous.legProgress < item.legProgress) {
+      const start = previous.legProgress
+      transitions.push(t => marker.setLngLat(routePosition(current, next, start + t * (item.legProgress - start))))
+    } else marker.setLngLat([lon, latitude])
+    entry.item = item
+  }
+  const source = map.getSource<GeoJSONSource>('journeys')
+  if (source) source.setData(lines)
+  else if (items.length) {
+    map.addSource('journeys', { type: 'geojson', data: lines })
+    for (const completed of [true, false]) {
+      map.addLayer({ id: completed ? 'journey-done' : 'journey-planned', type: 'line', source: 'journeys',
+        filter: ['==', ['get', 'completed'], completed], paint: {
+          'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'],
+          ...(!completed ? { 'line-dasharray': [2, 2] } : {}),
+        } })
+    }
+  }
+  if (transitions.length) {
+    const start = performance.now()
+    const frame = (now: number) => {
+      const fraction = Math.min(1, (now - start) / 400)
+      for (const update of transitions) update(fraction)
+      if (fraction < 1) journeyFrame = requestAnimationFrame(frame)
+    }
+    journeyFrame = requestAnimationFrame(frame)
+  }
 }
 
 function routePosition(from: Position, to: Position, fraction: number): [number, number] {
@@ -891,7 +990,15 @@ function focusArmyMarker(regionId: string) {
   return true
 }
 
-defineExpose({ focus, home, focusArmyMarker })
+function focusJourney(item: Journey, width: number) {
+  const point = item.path[item.legIndex]
+  if (!map || !point) return
+  const next = item.path[item.legIndex + 1] ?? point
+  map.easeTo({ center: routePosition(point, next, item.legProgress), offset: [-width / 2, 0],
+    duration: motionPreference?.matches ? 0 : 350 })
+}
+
+defineExpose({ focus, home, focusArmyMarker, focusJourney })
 
 let motionPreference: MediaQueryList | undefined
 
@@ -1009,6 +1116,7 @@ onMounted(() => {
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
     map.on('load', () => {
       ready = true
+      drawJourneys()
       zoom.value = map?.getZoom() ?? 2
       map?.getSource<GeoJSONSource>('country-labels')?.setData(mapPath('country-labels.geojson'))
       const countrySource = map?.getSource<GeoJSONSource>('countries')
@@ -1128,10 +1236,13 @@ watch([() => props.atlasCountries, () => props.showMilitary, () => props.showMil
   drawMilitary()
   if (props.militaryMarkers.some(item => item.sharedTerminalId)) drawTerminals()
 })
+watch([() => props.journeys, () => props.showMilitary, () => props.activeJourney], drawJourneys)
 watch(() => props.focusedInfrastructure, focusInfrastructure)
 watch(() => props.nuclearReserves.map(item => item.territory.id + '/' + item.available).join(','), drawNuclearReserves)
 watch(() => props.animateTraffic, restartMotion)
 onBeforeUnmount(() => {
+  for (const entry of journeyMarkers.values()) entry.marker.remove()
+  cancelAnimationFrame(journeyFrame)
   for (const marker of civicMapMarkers) marker.remove()
   for (const marker of battleMapMarkers) marker.remove()
   for (const marker of militaryMapMarkers) marker.remove()

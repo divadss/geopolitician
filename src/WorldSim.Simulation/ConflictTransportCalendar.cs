@@ -10,7 +10,7 @@ internal sealed class ConflictTransportCalendar(Scenario scenario, ImmutableArra
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
 
     public SecurityState Advance(SecurityState state, IReadOnlyDictionary<string, CountryState> countries, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder? events = null)
+        ImmutableArray<WorldEvent>.Builder? events = null, MovementDay? traffic = null)
     {
         var old = (state.Transport?.Actions ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var exposure = (state.Transport?.Exposure ?? []).ToDictionary(item => item.TerminalId, StringComparer.Ordinal);
@@ -45,6 +45,13 @@ internal sealed class ConflictTransportCalendar(Scenario scenario, ImmutableArra
             var strongest = daily.GetValueOrDefault(rule.TerminalId);
             if (active && rule.LostShare > strongest.LostShare) daily[rule.TerminalId] = (rule.LostShare, action.CauseId);
         }
+        if (traffic is not null)
+            foreach (var (site, reservation) in traffic.Reservations)
+            {
+                var oldLoss = daily.GetValueOrDefault(site);
+                daily[site] = (oldLoss.LostShare + (1 - oldLoss.LostShare) * reservation.Share,
+                    oldLoss.CauseId ?? reservation.Cause);
+            }
         foreach (var (terminal, (share, cause)) in daily)
         {
             var previous = exposure.GetValueOrDefault(terminal) ?? new(terminal, 0, 0, null, 0);

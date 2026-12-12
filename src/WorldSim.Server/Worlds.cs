@@ -131,6 +131,10 @@ internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, stri
 internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
     string Service, int Personnel, bool National, bool ApproximateSite, string? Administrator,
     string? SharedTerminalId = null, string? SiteName = null, int? Submarines = null);
+internal sealed record JourneyView(string Id, string CountryId, string Country, string FormationId, MilitaryBranch Branch,
+    int Personnel, MarchPurpose Purpose, IReadOnlyList<RouteEndpoint> Path, RouteEndpoint Destination, int LegIndex,
+    double LegProgress, double DistanceKm, string? Mode, string? Waiting, int WaitingDays, int ElapsedDays, int Reroutes,
+    double Fatigue, MovementCosts Costs, string CurrencyId, double UnitsPerDollar, IReadOnlyList<TransitPermit> Transit);
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
 internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
@@ -144,7 +148,7 @@ internal sealed record WorldView(
     double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<EventView> Events,
     IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
-    IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers,
+    IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers, IReadOnlyList<JourneyView> Journeys,
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
     IReadOnlyList<RegionalControlDispute> ContestedControl,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
@@ -568,7 +572,7 @@ internal static class WorldViews
         return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
             runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
-            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, administration,
+            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, SecurityViews.Journeys(scenario, world, territories), administration,
             world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||

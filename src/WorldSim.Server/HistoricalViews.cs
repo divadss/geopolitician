@@ -31,6 +31,8 @@ internal static class HistoricalViews
             history.Currencies[memberCountries.First(member => member.CurrencyId == monetaryArea).Id].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies[governmentId];
+        var commitments = world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(governmentId)?.Treaties;
+        string? Status(string id) => commitments?.FirstOrDefault(item => item.Id == id)?.Status;
         var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
         var memberships = (world.Security?.Memberships ?? []).Where(item => item.EffectiveOn <= world.Date)
             .GroupBy(item => item.BodyId).ToDictionary(group => group.Key,
@@ -76,11 +78,13 @@ internal static class HistoricalViews
             NuclearPolicy = new
             {
                 policy.PublicStatus,
-                policy.NptStatus,
+                NptStatus = Status("npt") ?? policy.NptStatus,
                 policy.Confidence,
-                CtbtStatus = history.Ctbt is null ? null : ctbt?.Status ?? "No deposit recorded",
+                SimulatedChanges = commitments?.Where(item => item.ChangedOn is not null)
+                    .ToDictionary(item => item.Id, item => item.ChangedOn),
+                CtbtStatus = history.Ctbt is null ? null : Status("ctbt") ?? ctbt?.Status ?? "No deposit recorded",
                 RegionalTreaties = history.NuclearFreeZones?.Zones.Where(zone => zone.Parties.ContainsKey(governmentId))
-                    .Select(zone => new { zone.Id, zone.Name, zone.Parties[governmentId].Status })
+                    .Select(zone => new { zone.Id, zone.Name, Status = Status(zone.Id) ?? zone.Parties[governmentId].Status })
             },
             Organizations = history.Organizations.SelectMany(Organization),
             Assurances = history.Assurances.Where(assurance => assurance.Providers.Contains(governmentId) ||

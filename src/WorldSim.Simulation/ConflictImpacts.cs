@@ -52,11 +52,32 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             };
             weights[group.Key] = weight;
         }
+        if (state.NuclearAffairs is { } affairs)
+        {
+            foreach (var record in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
+                item.Incident.Kind == StrategicIncidentKind.NuclearUse && IncidentWeight(item) > 0))
+            {
+                var region = record.Incident.RegionId;
+                var emergencies = affairs.Emergencies.RemoveAll(item => item.RegionId == region);
+                affairs = affairs with { Emergencies = emergencies.Add(new(region, _regions[region], record.EventId, date, 1)) };
+            }
+            state = state with { NuclearAffairs = affairs };
+        }
         var movements = (state.Displacement ?? []).ToDictionary(item => item.OriginRegionId, StringComparer.Ordinal);
         var losses = (state.CivilianCasualties ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         foreach (var entry in definitions)
         {
-            if (entry.Casualties is null && entry.Displacement is null) continue;
+            var emergency = state.NuclearAffairs?.Emergencies.FirstOrDefault(item => item.RegionId == entry.RegionId);
+            var casualtiesPolicy = entry.Casualties;
+            var displacementPolicy = entry.Displacement;
+            // Where a fixture lacks local rates, use fictional relief caseloads only on the confirmed emergency day.
+            if (emergency?.On == date) casualtiesPolicy ??= new(5, 25);
+            if (emergency is not null && displacementPolicy is null)
+            {
+                var host = _regions.FirstOrDefault(item => item.Key != entry.RegionId && item.Value == emergency.CountryId).Key;
+                if (host is not null) displacementPolicy = new(host, emergency.On == date ? 250 : 0, 20, 2000, 30);
+            }
+            if (casualtiesPolicy is null && displacementPolicy is null) continue;
             var migrationBalance = migration?.Regions.FirstOrDefault(item => item.RegionId == entry.RegionId);
             var vitalBalance = state.VitalBalances?.FirstOrDefault(item => item.RegionId == entry.RegionId);
             var homePopulation = _population[entry.RegionId] + (migrationBalance?.TotalArrivals ?? 0)
@@ -65,7 +86,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var weight = weights.GetValueOrDefault(entry.RegionId);
             var ledger = movements.GetValueOrDefault(entry.RegionId);
             var casualties = losses.GetValueOrDefault(entry.RegionId);
-            if (entry.Casualties is { } estimates && weight > 0)
+            if (casualtiesPolicy is { } estimates && weight > 0)
             {
                 casualties ??= new(entry.RegionId);
                 var residents = Math.Max(0, homePopulation - casualties.Deaths - casualties.AwaitingCare - (ledger?.Away ?? 0) - 1);
@@ -85,13 +106,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 };
                 losses[entry.RegionId] = casualties;
             }
-            if (entry.Displacement is not { } policy) continue;
+            if (displacementPolicy is not { } policy) continue;
             if (ledger is null && weight == 0) continue;
             ledger ??= new(entry.RegionId, policy.HostRegionId);
             var limit = (int)Math.Min(policy.ShelterCapacity,
                 Math.Max(0, homePopulation - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
-            var returning = weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
+            var returning = !(emergency?.Burden > .65) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
             movements[entry.RegionId] = ledger with
             {
@@ -119,7 +140,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         {
             var exposure = Math.Min(1, item.WeightedDays / days);
             // Some limits persist for the next period while services reopen.
-            var effective = Math.Max(exposure, item.LastExposure * 0.35);
+            var emergency = state.NuclearAffairs?.Emergencies.FirstOrDefault(entry => entry.RegionId == item.RegionId);
+            var effective = Math.Max(Math.Max(exposure, item.LastExposure * 0.35), .3 * (emergency?.Burden ?? 0));
             var policy = _policies[item.RegionId];
             const string type = "conflict_civilian_impacts";
             var id = FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.RegionId}");
@@ -135,7 +157,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 effects.Add(item.RegionId, new(productionLoss, treatmentLoss, extraCare, id, damage));
                 events.Add(new(id, type, date, _regions[item.RegionId], item.RegionId, "Conflict constrains civilian activity",
                     FormattableString.Invariant($"Production capacity fell {productionLoss:P1}, treatment capacity fell {treatmentLoss:P1} and {extraCare} additional treatments were requested. The capital stock lost {damage:P1} of its opening value."),
-                    item.IncidentCauseId ?? item.LastCauseId));
+                    item.IncidentCauseId ?? emergency?.CauseId ?? item.LastCauseId));
             }
             return item with
             {

@@ -88,7 +88,7 @@ internal sealed class FoodMarket
 
         var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals);
         var scarcity = needs.Sum() / totalDemand;
-        var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity);
+        var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity) * (1 + .4 * (world.Security?.NuclearAffairs?.MarketShock ?? 0));
         var supplies = new FoodSupply?[count];
         foreach (var (index, _) in _profiles)
         {

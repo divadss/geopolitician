@@ -8,18 +8,16 @@ import EquipmentPurchasePanel from './EquipmentPurchasePanel.vue'
 
 const props = defineProps<{
   worldId: string; countryId: string; regionId: string; archiveDate: string; revision: number; canControl: boolean; paused: boolean
-  fleetDestination?: { id: string; name: string }
 }>()
-const emit = defineEmits<{ defense: [id: string, name: string]; ordered: []; pickFleetDestination: [] }>()
+const emit = defineEmits<{ defense: [id: string, name: string]; ordered: [] }>()
 const army = shallowRef<RegionalArmy>()
 const error = ref('')
-const selectedFleet = ref('')
 const splitPersonnel = ref<number>()
 const mergePartner = ref('')
 const selectedAction = ref<{ id: string; kind: 'army-split' | 'army-merge' }>()
 type Formation = RegionalArmy['formations'][number]
-const fleetMessage = ref('')
-const fleetPending = ref(false)
+const orderMessage = ref('')
+const orderPending = ref(false)
 const traveling = computed(() => army.value?.formations.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0) ?? 0)
 const number = new Intl.NumberFormat('en')
 const branches: Record<string, string> = {
@@ -34,31 +32,18 @@ const unitTypes: Record<string, string> = {
   Joint: 'Command, logistics and medical support',
 }
 
-function pickDestination(formationId: string) {
-  selectedFleet.value = formationId
-  fleetMessage.value = ''
-  emit('pickFleetDestination')
-}
-
-function moveFleet() {
-  const item = army.value?.formations.find(formation => formation.id === selectedFleet.value)
-  if (item && props.fleetDestination)
-    return sendOrder(item.branch === 'Navy' ? 'fleet-transfer' : 'army-move', item,
-      { destinationRegionId: props.fleetDestination.id })
-}
-
 function partners(item: Formation) {
   return army.value?.formations.filter(other => other.id !== item.id && other.branch === item.branch &&
     other.mobility === item.mobility && other.home === item.home && !other.movement && !other.mission &&
     !other.equipmentCrew && !other.detachment) ?? []
 }
 
-async function sendOrder(kind: string, item: Formation, fields: {
-  destinationRegionId?: string; personnel?: number; mergeWith?: string
+async function sendOrder(kind: 'army-split' | 'army-merge', item: Formation, fields: {
+  personnel?: number; mergeWith?: string
 }) {
-  if (!props.canControl || !army.value?.commandable || (kind !== 'fleet-transfer' && !props.paused) || fleetPending.value) return
-  fleetPending.value = true
-  fleetMessage.value = ''
+  if (!props.canControl || !army.value?.commandable || !props.paused || orderPending.value) return
+  orderPending.value = true
+  orderMessage.value = ''
   try {
     await request('/' + encodeURIComponent(props.worldId) + '/commands', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -68,14 +53,13 @@ async function sendOrder(kind: string, item: Formation, fields: {
         },
       }),
     })
-    selectedFleet.value = ''
     selectedAction.value = undefined
-    fleetMessage.value = 'Formation order recorded.'
+    orderMessage.value = 'Formation order recorded.'
     emit('ordered')
   } catch (reason) {
-    fleetMessage.value = reason instanceof Error ? reason.message : String(reason)
+    orderMessage.value = reason instanceof Error ? reason.message : String(reason)
   } finally {
-    fleetPending.value = false
+    orderPending.value = false
   }
 }
 
@@ -116,29 +100,23 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
           <li v-for="item in army.formations" :key="item.id">
             {{ item.equipmentCrew ? 'Equipment crew' : (branches[item.branch] ?? item.branch) }}<template v-if="item.detachment"> detachment</template> · {{ number.format(item.personnel) }}
             <template v-if="item.movement">
-              · {{ movements[item.movement.purpose] }} {{ item.movement.destination }} · arrival {{ item.movement.arrivesOn }}
+              · {{ movements[item.movement.purpose] }} {{ item.movement.destination }}
             </template>
             <template v-else-if="item.mission">
               · {{ item.branch !== 'Land' ? 'Supporting' : item.mission.defending ? 'Defending' : 'Deployed in' }} {{ item.mission.region }}
             </template>
             <template v-else> · Stationed in {{ item.home }}</template>
+            <template v-if="item.fatigue > 0"> · Fatigue {{ Math.round(item.fatigue) }} / 100</template>
+            <template v-if="item.resting"> · Resting</template>
             <template v-if="item.branch === 'Land' && !item.equipmentCrew"> · {{ item.mobility ?? 'Infantry' }}</template>
             <template v-if="canControl && army.commandable && !item.movement && !item.mission">
-              <button
-                v-if="item.branch === 'Navy' ? army.fleetTransfer : paused" type="button" class="text-button"
-                :disabled="fleetPending" @click="pickDestination(item.id)"
-              >{{ item.branch === 'Navy' ? 'Move fleet' : 'Move formation' }}</button>
-              <div v-if="selectedFleet === item.id && fleetDestination">
-                Destination · {{ fleetDestination.name }}
-                <button type="button" :disabled="fleetPending || fleetDestination.id === regionId" @click="moveFleet">Confirm transfer</button>
-              </div>
               <template v-if="paused && !item.equipmentCrew && !item.detachment">
                 <button
-                  v-if="item.personnel > 1" type="button" class="text-button" :disabled="fleetPending"
+                  v-if="item.personnel > 1" type="button" class="text-button" :disabled="orderPending"
                   @click="selectedAction = { id: item.id, kind: 'army-split' }; splitPersonnel = undefined"
                 >Split</button>
                 <button
-                  v-if="partners(item).length" type="button" class="text-button" :disabled="fleetPending"
+                  v-if="partners(item).length" type="button" class="text-button" :disabled="orderPending"
                   @click="selectedAction = { id: item.id, kind: 'army-merge' }; mergePartner = ''"
                 >Merge</button>
                 <form
@@ -146,7 +124,7 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
                   @submit.prevent="sendOrder('army-split', item, { personnel: splitPersonnel })"
                 >
                   <label>Personnel to split off <input v-model.number="splitPersonnel" type="number" min="1" :max="item.personnel - 1" required></label>
-                  <button type="submit" :disabled="fleetPending">Confirm split</button>
+                  <button type="submit" :disabled="orderPending">Confirm split</button>
                 </form>
                 <form
                   v-if="selectedAction?.id === item.id && selectedAction.kind === 'army-merge'"
@@ -160,13 +138,13 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
                       </option>
                     </select>
                   </label>
-                  <button type="submit" :disabled="fleetPending">Confirm merge</button>
+                  <button type="submit" :disabled="orderPending">Confirm merge</button>
                 </form>
               </template>
             </template>
           </li>
         </ul>
-        <p v-if="fleetMessage" role="status">{{ fleetMessage }}</p>
+        <p v-if="orderMessage" role="status">{{ orderMessage }}</p>
       </template>
       <details v-if="army.units.length" class="security-relation">
         <summary>Personnel by service</summary>

@@ -281,7 +281,7 @@ public sealed partial class WorldEngine
             var security = state.Security;
             if (_security is not null && security is not null)
                 security = _security.Advance(security, dayCountries, date,
-                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration);
+                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration, civil: state.CivilTransport);
             return state with
             {
                 Date = date,
@@ -318,6 +318,12 @@ public sealed partial class WorldEngine
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
         var defense = _security is not null && state.Security is { } securityState
             ? _security.Close(securityState, month, state, defenseRegions, presence, events) : default;
+        // Share the same settled market pressure with the actual and comparison accounts.
+        var nuclear = defense.State?.NuclearAffairs;
+        if (nuclear is not null && state.Security is { } original)
+            state = state with { Security = original with { NuclearAffairs = nuclear } };
+        var marketShock = nuclear?.MarketShock ?? 0;
+        var energyPriceFactor = 1 + .6 * marketShock;
         var serviceReports = defense.State?.Defense.ToDictionary(force => force.CountryId, force => force.Service, StringComparer.Ordinal);
         var aid = defense.State is { } closedSecurity ? _security!.DeliverAid(state, closedSecurity, month, date, events) : default;
         var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure, investment);
@@ -329,6 +335,7 @@ public sealed partial class WorldEngine
         {
             var route = _energyRoutes[index];
             energyFlows[index] = route.Units * (shockActive && route.ShockSource ? 1 - shock!.LostShare : 1);
+            if (_regionCountries[route.From] != _regionCountries[route.To]) energyFlows[index] *= 1 - .25 * marketShock;
         }
         string?[]? restrictedRoutes = null;
         var settledSecurityAccounts = aid.State is { } securityAccounts
@@ -431,7 +438,7 @@ public sealed partial class WorldEngine
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, aid.Regions?[index] ?? default,
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding, Productivity(previousCountry.Development));
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding, Productivity(previousCountry.Development), energyPriceFactor);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -454,7 +461,7 @@ public sealed partial class WorldEngine
         {
             var definition = _scenario.Countries[index];
             var previous = state.Countries[index];
-            var investmentRisk = Economy.Adjust(previous.CrisisInvestmentRisk, crisisRisk.GetValueOrDefault(previous.Id), 0.35);
+            var investmentRisk = Economy.Adjust(previous.CrisisInvestmentRisk, Math.Min(.4, crisisRisk.GetValueOrDefault(previous.Id) + .5 * marketShock), 0.35);
             var hasState = previous.Institutions?.HasState != false;
             var usesMoney = previous.Institutions?.UsesMoney != false;
             var pension = _pensions[index];
@@ -467,7 +474,7 @@ public sealed partial class WorldEngine
             var (openingRegions, openingSatisfaction) = _countryRegions[index];
             var regionalIndexes = movedRegions?[index] ?? openingRegions;
             var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency,
-                policy.Credit?.Limit, randomEvents?.Get("credit", index).Factor ?? 1);
+                policy.Credit?.Limit, (randomEvents?.Get("credit", index).Factor ?? 1) * (1 - marketShock));
             if (bank is not null) bankClosures.Add((index, regionalIndexes, bank));
             double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, publicConsumption = 0, transfers = 0, publicInvestment = 0;
             double weightedSatisfaction = 0, purchasingPower = 0, disruptionTransfers = 0, alternativeServices = 0;
@@ -504,7 +511,7 @@ public sealed partial class WorldEngine
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    Productivity(previous.Development));
+                    Productivity(previous.Development), energyPriceFactor);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
@@ -515,7 +522,7 @@ public sealed partial class WorldEngine
                 if (terminals?.ImporterCause(TerminalTraffic.Food, region.Id) is { } foodRestrictionCause && accounts.Food is { } staples)
                     accounts = accounts with { Food = staples with { CauseId = foodRestrictionCause } };
                 var travelRestrictionCause = terminals?.ImporterCause(TerminalTraffic.Passengers, region.Id) ??
-                    randomEvents?.Get("tourism", regionIndex).Cause;
+                    randomEvents?.Get("tourism", regionIndex).Cause ?? nuclear?.MarketCause;
                 if (travelRestrictionCause is not null && accounts.Tourism is { } trips)
                     accounts = accounts with { Tourism = trips with { CauseId = travelRestrictionCause } };
                 if (!ReferenceEquals(next.Accounts, accounts)) next = next with { Accounts = accounts };
@@ -649,7 +656,8 @@ public sealed partial class WorldEngine
                 PublicMaintenance = publicMaintenance,
                 PayrollContributions = payrollContributions
             };
-            var approvalChange = randomEvents?.Get("approval", index).Delta ?? 0;
+            var approvalChange = (randomEvents?.Get("approval", index).Delta ?? 0) +
+                (nuclear?.Countries.GetValueOrDefault(previous.Id)?.ApprovalChange ?? 0);
             var updated = previous with
             {
                 GovernmentSupport = Math.Clamp(approval + approvalChange, 0, 100),
@@ -703,6 +711,7 @@ public sealed partial class WorldEngine
                 terminals, aid.Regions, seasonalLosses);
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
+        if (funded is not null) funded = NuclearDiplomacy.DeliverRelief(funded, _scenario, state, date, events);
         if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration, state.Countries);
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
         foreach (var (index, regionalIndexes, bank) in bankClosures)
@@ -720,11 +729,12 @@ public sealed partial class WorldEngine
         if (funded?.Transport is { } transport)
             funded = funded with { Transport = transport with { Exposure = [] } };
         if (randomEvents is not null) funded = randomEvents.ApplyRelations(funded);
-        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration, regions) : null;
+        var settledTransport = terminals?.Finish();
+        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration, regions, settledTransport) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts);
         var publicProjects = investment?.Close(state, regions, date, events);
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
-            [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish(), settledSecurity,
+            [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences);
         return _scenario.GlobalCalibration ? CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade) : result;
 

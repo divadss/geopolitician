@@ -34,6 +34,33 @@ internal static class SecurityViews
         reserve.GameUnits - (security?.StrategicHistory ?? []).Count(row =>
             row.Incident.CountryId == reserve.CountryId && row.Incident.ReserveRegionId == reserve.RegionId);
 
+    public static IReadOnlyList<JourneyView> Journeys(Scenario scenario, WorldState world,
+        IReadOnlyDictionary<string, RouteEndpoint> territories)
+    {
+        RouteEndpoint Point(string id)
+        {
+            if (territories.TryGetValue(id, out var region)) return region;
+            var sea = SeaRegionAt(scenario, id)!;
+            return new(id, sea.Name, sea.Longitude, sea.Latitude);
+        }
+        var result = new List<JourneyView>();
+        foreach (var force in world.Security?.Defense ?? [])
+        foreach (var group in force.Composition?.Formations ?? [])
+        {
+            if (group.Movement is not { } move) continue;
+            var country = scenario.Countries.First(item => item.Id == force.CountryId);
+            var rate = world.Currencies.First(item => item.Id == country.CurrencyId).UnitsPerDollar;
+            var route = move.Route is { Length: > 0 } path ? path : [group.RegionId];
+            var leg = move.LegIndex < route.Length && route[move.LegIndex] == group.RegionId
+                ? move.LegIndex : Math.Max(0, route.IndexOf(group.RegionId));
+            result.Add(new(move.OrderId, country.Id, country.Name, group.Id, group.Branch, group.Personnel, move.Purpose,
+                route.Select(Point).ToArray(), Point(move.DestinationRegionId), leg, move.LegProgress, move.DistanceKm,
+                move.Mode, move.Waiting, move.WaitingDays, world.Date.DayNumber - (move.StartedOn ?? world.Date).DayNumber,
+                move.Reroutes, group.Fatigue, move.Costs ?? new(), country.CurrencyId, rate, move.Transit ?? []));
+        }
+        return result;
+    }
+
     public static IReadOnlyList<MilitaryMarkerView> Markers(Scenario scenario, SecurityState? security,
         IReadOnlyDictionary<string, RouteEndpoint> territories, DateOnly date)
     {
@@ -119,13 +146,14 @@ internal static class SecurityViews
             item.Branch,
             item.Personnel,
             item.Mobility,
+            item.Fatigue,
+            Resting = item.RestUntil > run.World.Date,
             EquipmentCrew = item.EquipmentPurchaseId is not null,
             Home = LocationName(item.Home),
             Detachment = item.DetachmentOf is not null,
             Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
             Movement = item.Movement is { } move ? new
             {
-                move.ArrivesOn,
                 move.Purpose,
                 move.DestinationRegionId,
                 move.OrderId,
@@ -146,9 +174,8 @@ internal static class SecurityViews
             NationalPersonnel = force.ActivePersonnel,
             Units = units,
             Commandable = date is null && scenario.Security?.FormationNetwork is not null &&
-                (run.Paused || scenario.Security.FormationNetwork.SeaRegions is { IsEmpty: false }) &&
+                run.Paused &&
                 force.Governance?.CanAuthorize != false && government.Institutions?.HasState != false,
-            FleetTransfer = scenario.Security?.FormationNetwork?.SeaRegions is { IsEmpty: false },
             Formations = roster,
             NationalEquipment = inventory.Concat(EquipmentRoster.PurchasesAt(force, run.World.Date)),
             Equipment = equipment,
@@ -287,7 +314,22 @@ internal static class SecurityViews
             CountryId = country.Id,
             country.CurrencyId,
             currency.UnitsPerDollar,
-            Defense = defense,
+            NuclearAffairs = security.NuclearAffairs is { } affairs && affairs.Countries.TryGetValue(country.Id, out var position)
+                ? new
+                {
+                    Position = position,
+                    affairs.SettledMonth,
+                    affairs.MarketShock,
+                    Crises = affairs.Crises.Where(crisis => security.Disputes.Any(dispute => dispute.Id == crisis.DisputeId &&
+                        (dispute.SideA == country.Id || dispute.SideB == country.Id)))
+                        .Select(crisis => new { Name = security.Disputes.First(row => row.Id == crisis.DisputeId).Name, crisis.Response,
+                            crisis.OpenedOn, crisis.ResolvedOn, crisis.EventId }),
+                    Emergencies = affairs.Emergencies.Where(item => item.CountryId == country.Id)
+                        .Select(item => new { Region = regionNames[item.RegionId], item.On, item.Burden, item.CauseId, item.LastMonthReliefTreatments,
+                            Displaced = security.Displacement?.FirstOrDefault(row => row.OriginRegionId == item.RegionId)?.Away ?? 0,
+                            AwaitingCare = security.CivilianCasualties?.FirstOrDefault(row => row.RegionId == item.RegionId)?.AwaitingCare ?? 0 })
+                } : null,
+            Defense = defense?.Composition is { } units ? defense with { Composition = units with { Formations = null } } : defense,
             Peers = security.Defense.Where(f => f.CountryId != country.Id).Select(f => new
             {
                 f.CountryId, Name = names[f.CountryId], f.ActivePersonnel, f.Reserves, f.Readiness,

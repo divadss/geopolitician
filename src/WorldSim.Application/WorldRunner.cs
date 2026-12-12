@@ -133,7 +133,7 @@ public sealed class WorldRunner
                 command is { Speed: null, Army: null, Peace: null, Ceasefire: null, Trade: { ExpectedRevision: >= 0 } order } &&
                 !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
             "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" => ValidCeasefireOrder(command),
-            "fleet-transfer" or "army-move" or "army-split" or "army-merge" => ValidArmyOrder(command),
+            "army-split" or "army-merge" => ValidArmyOrder(command),
             "equipment-buy" => command is
             {
                 Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: null,
@@ -150,7 +150,7 @@ public sealed class WorldRunner
         {
             "army-split" => order is { Personnel: > 0, DestinationRegionId: null, MergeWith: null },
             "army-merge" => order is { Personnel: null, DestinationRegionId: null } && !string.IsNullOrWhiteSpace(order.MergeWith),
-            _ => order is { Personnel: null, MergeWith: null } && !string.IsNullOrWhiteSpace(order.DestinationRegionId)
+            _ => false
         };
 
     private static bool ValidCeasefireOrder(WorldCommand command) =>
@@ -190,7 +190,7 @@ public sealed class WorldRunner
             if (command.Peace is not null || command.Trade is not null || command.Ceasefire is not null || command.Equipment is not null ||
                 command.Army is not null)
             {
-                if (!_current.Paused && command.Equipment is null && command.Kind != "fleet-transfer")
+                if (!_current.Paused && command.Equipment is null)
                     throw new InvalidOperationException("Pause the world before issuing this order.");
                 var ordered = command switch
                 {

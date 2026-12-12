@@ -15,7 +15,16 @@ internal static class DeploymentLogistics
         var supply = IsAway(formation)
             ? force?.DeploymentSupply?.Regions.FirstOrDefault(item => item.RegionId == formation.Mission!.RegionId)
             : null;
-        return formation.Personnel * (supply?.Coverage ?? 1);
+        return formation.Personnel * (supply?.Coverage ?? 1) * (1 - formation.Fatigue / 250);
+    }
+
+    public static double FundedCapacity(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date)
+    {
+        var days = DateTime.DaysInMonth(date.Year, date.Month);
+        var operations = force.Composition!.Services.Sum(item => item.Plan.BudgetShare * (1 - item.Plan.PayrollShare - item.Plan.InvestmentShare));
+        var budget = force.ApprovedMonthlyBudget.GetValueOrDefault() * 0.75 * operations * policy.OperationsBudgetShare / days;
+        var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
+        return Math.Min(policy.DailyTransportCapacity, budget / unitCost);
     }
 
     public static DefenseState Advance(DefenseState force, DeploymentLogisticsPolicy policy,
@@ -28,11 +37,8 @@ internal static class DeploymentLogistics
         var old = force.DeploymentSupply;
         if (demand.Count == 0 && old is null) return force;
         var prior = (old?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
-        var days = DateTime.DaysInMonth(date.Year, date.Month);
-        var operations = composition.Services.Sum(item => item.Plan.BudgetShare * (1 - item.Plan.PayrollShare - item.Plan.InvestmentShare));
-        var budget = force.ApprovedMonthlyBudget.GetValueOrDefault() * 0.75 * operations * policy.OperationsBudgetShare / days;
         var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
-        var available = Math.Min(policy.DailyTransportCapacity, budget / unitCost);
+        var available = FundedCapacity(force, policy, date);
         var reachable = demand.ToDictionary(pair => pair.Key,
             pair => Math.Min(pair.Value, policy.DailyTransportCapacity * (1 - (regionalLosses?.GetValueOrDefault(pair.Key) ?? 0))),
             StringComparer.Ordinal);
@@ -82,11 +88,13 @@ internal static class DeploymentLogistics
 
     public static DefenseState Close(DefenseState force)
     {
-        if (force.DeploymentSupply is not { } supply) return force;
         var operations = force.Composition?.Services.Sum(item => item.Operations ?? 0) ?? 0;
         return force with
         {
-            DeploymentSupply = supply with { AccruedCost = 0, LastMonthSpending = Math.Min(operations, supply.AccruedCost) }
+            DeploymentSupply = force.DeploymentSupply is { } supply
+                ? supply with { AccruedCost = 0, LastMonthSpending = Math.Min(operations, supply.AccruedCost) } : null,
+            Travel = force.Travel is { } travel ? new(new(), travel.Accrued.Scale(Math.Min(1,
+                Math.Max(0, operations - (force.DeploymentSupply?.AccruedCost ?? 0)) / Math.Max(1e-12, travel.Accrued.Total)))) : null
         };
     }
 }

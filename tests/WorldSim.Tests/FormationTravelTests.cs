@@ -1,0 +1,155 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class FormationTravelTests
+{
+    private readonly Scenario _scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
+
+    [Fact]
+    public void FullTerminalClosureStopsTravelAndReopeningResumesIt()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var scenario = _scenario with
+        {
+            Security = _scenario.Security! with
+            {
+                TransportRestrictions = [new("shut", "case", "north-coast-port", world.Date, world.Date.AddDays(2), 1)]
+            }
+        };
+        var travel = new FormationTravel(scenario, new(scenario, scenario.Security!.FormationNetwork!));
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var stations = owners.Keys.ToHashSet();
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var group = new ArmyFormation("passengers", "ARV-01", MilitaryBranch.Land, 50,
+            new("LYD-01", world.Date.AddDays(3), "test", Route: ["ARV-01", "LYD-01"]));
+        var state = world.Security! with { Transport = new([new("shut", true, world.Date, null)], []) };
+        for (var i = 1; i <= 2; i++)
+        {
+            var date = world.Date.AddDays(i);
+            var traffic = new MovementDay(scenario, state, governments, date, null, null);
+            var transit = new TransitAccess(traffic, "ARV", stations, owners, new Dictionary<string, string>(), [], false);
+            group = travel.Advance("ARV", group, group.Movement!, false, stations, transit, traffic, date, 1, .001, events, out _);
+            if (i == 1)
+            {
+                Assert.NotNull(group.Movement!.Waiting);
+                Assert.Equal(0, group.Movement.DistanceKm);
+            }
+        }
+        Assert.Null(group.Movement!.Waiting);
+        Assert.True(group.Movement.DistanceKm > 0);
+    }
+
+    [Fact]
+    public void JourneyUsesReachedRegionAfterRestartAndReroutesOnlyRemainingLegs()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var scenario = _scenario with { GlobalCalibration = true };
+        var network = new FormationNetwork([new("ARV-02", "ARV-01"), new("ARV-01", "LYD-01", true),
+            new("LYD-01", "LYD-02"), new("ARV-01", "VES-01", true), new("VES-01", "LYD-02")], DistanceScale: .025);
+        var routes = new FormationRoutes(scenario, network);
+        var travel = new FormationTravel(scenario, routes);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var date = scenario.Start;
+        var allowed = owners.Keys.ToHashSet();
+        var group = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 1000,
+            new("LYD-02", date.AddDays(10), "test", Route: ["ARV-02", "ARV-01", "LYD-01", "LYD-02"], StartedOn: date));
+        var day = Step();
+        Assert.Equal("ARV-02", group.Home);
+        Assert.Equal("ARV-01", group.RegionId);
+        Assert.Equal(1, group.Movement!.LegIndex);
+        Assert.Equal("Sea", group.Movement.Mode);
+        Assert.InRange(group.Movement.LegProgress, .001, .999);
+        Assert.True(group.Fatigue > 0);
+        Assert.True(group.Movement.Costs!.Civil > 0);
+        Assert.Contains("north-coast-port", day.Reservations.Keys);
+        var exposure = new ConflictTransportCalendar(scenario, []).Advance(world.Security!, governments, date, events, day);
+        Assert.Contains(exposure.Transport!.Exposure, item => item.TerminalId == "north-coast-port" && item.LostCapacityDays > 0);
+        group = JsonSerializer.Deserialize<ArmyFormation>(JsonSerializer.Serialize(group, ScenarioLoader.JsonOptions), ScenarioLoader.JsonOptions)!;
+        var distance = group.Movement!.DistanceKm;
+        allowed.Remove("LYD-01");
+        allowed.Remove("VES-01");
+        Step();
+        Assert.Equal("ARV-01", group.RegionId);
+        Assert.NotNull(group.Movement!.Waiting);
+        Assert.Equal(distance, group.Movement.DistanceKm);
+        Step();
+        Assert.Single(events, item => item.Type == "army_waiting");
+        allowed.Add("VES-01");
+        Step();
+        Assert.Equal(1, group.Movement!.Reroutes);
+        Assert.Equal(["ARV-02", "ARV-01", "VES-01", "LYD-02"], group.Movement.Route!.Value.ToArray());
+        Assert.Null(group.Movement.Waiting);
+        Assert.True(group.Movement.DistanceKm > distance);
+        for (var i = 0; i < 30 && group.Movement is not null; i++) Step();
+        Assert.Equal("LYD-02", group.RegionId);
+        Assert.Null(group.Movement);
+        Assert.True(group.RestUntil > date);
+        Assert.Single(events, item => item.Type == "army_arrived");
+
+        MovementDay Step()
+        {
+            date = date.AddDays(1);
+            var traffic = new MovementDay(scenario, world.Security!, governments, date, null, null);
+            var access = new TransitAccess(traffic, "ARV", allowed, owners, new Dictionary<string, string>(), [], false);
+            group = travel.Advance("ARV", group, group.Movement!, false, allowed, access, traffic, date, .1, .000001, events, out var cost);
+            Assert.InRange(cost.Total, 0, .1);
+            return traffic;
+        }
+    }
+
+    [Fact]
+    public void TransitIsSeparateFromStationingAndExpiresOrCanBeRevoked()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var owners = ArmyFormations.RegionOwners(_scenario);
+        var stations = new HashSet<string> { "ARV-01", "ARV-02" };
+        var routes = new FormationRoutes(_scenario, new([new("ARV-01", "VES-01"), new("VES-01", "ARV-02")]));
+        var group = new ArmyFormation("test", "ARV-01", MilitaryBranch.Land, 100);
+        var day = Day(70);
+        var transit = new TransitAccess(day, "ARV", stations, owners, new Dictionary<string, string>(), [], false);
+        var path = routes.Find(group, "ARV-02", stations, transit: transit.Allowed)!;
+        var permit = Assert.Single(transit.Used(path.Regions));
+        Assert.Equal("Temporary", permit.Basis);
+        Assert.Null(routes.Find(group, "VES-01", stations, transit: transit.Allowed));
+        Assert.Null(Day(70, 30).Permission("ARV", "VES", false, permit));
+        Assert.Null(Day(-30).Permission("ARV", "VES", false, permit));
+        Assert.Equal("Single journey", Day(50).Permission("ARV", "VES", false, null)?.Basis);
+        Assert.Equal("Paid", Day(35).Permission("ARV", "VES", false, null)?.Basis);
+        Assert.Null(Day(15).Permission("ARV", "VES", false, null));
+        Assert.Equal("Humanitarian return", Day(15).Permission("ARV", "VES", true, null)?.Basis);
+
+        MovementDay Day(double consent, int elapsed = 0)
+        {
+            var relations = ImmutableDictionary<string, BilateralScore>.Empty.Add("ARV+VES", new(0, consent));
+            return new(_scenario, world.Security! with { DiplomaticRelations = relations }, governments, world.Date.AddDays(elapsed), null, null);
+        }
+    }
+
+    [Fact]
+    public void SeasonFundingCongestionAndFatigueAffectTravelInCalibratedWorld()
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var governments = world.Countries.ToDictionary(item => item.Id);
+        var scenario = _scenario with { GlobalCalibration = true };
+        var group = new ArmyFormation("test", "ARV-01", MilitaryBranch.Land, 1000,
+            new("ARV-02", world.Date.AddDays(3), "test", Route: ["ARV-01", "ARV-02"]));
+        var day = new MovementDay(scenario, world.Security!, governments, world.Date, null, null);
+        var pace = day.Pace(group, "ARV-02", 60, null, 1);
+        Assert.True(day.Pace(group, "ARV-02", -60, null, 1) > pace);
+        Assert.True(day.Pace(group, "ARV-02", 60, null, 0) < pace);
+        Assert.True(day.Pace(group with { Fatigue = 70 }, "ARV-02", 60, null, 1) < pace);
+        var force = world.Security!.Defense[0];
+        var busy = force with { Composition = force.Composition! with { Formations = [group, group with { Id = "other" }] } };
+        var traffic = new MovementDay(scenario, world.Security with { Defense = [busy] }, governments, world.Date, null, null);
+        Assert.True(traffic.Pace(group, "ARV-02", 60, null, 1) < pace);
+    }
+}

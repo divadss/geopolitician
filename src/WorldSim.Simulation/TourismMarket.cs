@@ -79,6 +79,8 @@ internal sealed class TourismMarket
             var demandFactor = Math.Clamp(incomeRatio / originPriceRatio, 0, 3) * route.Destination.SeasonWeights[month.Month - 1];
 
             demandFactor *= randomEvents?.Get("tourism", route.To).Factor ?? 1;
+            if (_regions[route.From].CountryId != _regions[route.To].CountryId)
+                demandFactor *= 1 - (world.Security?.NuclearAffairs?.MarketShock ?? 0);
             var overnight = link.AnnualOvernightDemand * demandFactor;
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;

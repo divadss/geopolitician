@@ -8,7 +8,9 @@ public sealed record ArmyOrder(string CountryId, string FormationId, long Expect
 
 public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Branch, int Personnel,
     FormationMovement? Movement = null, string? HomeRegionId = null, GroundMobility? Mobility = null,
-    FormationMission? Mission = null, string? DetachmentOf = null, Guid? EquipmentPurchaseId = null)
+    FormationMission? Mission = null, string? DetachmentOf = null, Guid? EquipmentPurchaseId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Fatigue = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? RestUntil = null)
 {
     public string Home => HomeRegionId ?? RegionId;
 }
@@ -23,7 +25,22 @@ public sealed record FormationMission(string BattleId, string RegionId, bool Def
 
 public sealed record FormationMovement(string DestinationRegionId, DateOnly ArrivesOn, string OrderId,
     MarchPurpose Purpose = MarchPurpose.Transfer, ImmutableArray<string>? Route = null, DateOnly? StartedOn = null,
-    ImmutableArray<int>? LegArrivalDays = null);
+    ImmutableArray<int>? LegArrivalDays = null, int LegIndex = 0, double LegProgress = 0, double DistanceKm = 0,
+    string? Mode = null, string? Waiting = null, MovementCosts? Costs = null, int Reroutes = 0,
+    ImmutableArray<TransitPermit>? Transit = null, int WaitingDays = 0);
+
+public sealed record TransitPermit(string CountryId, string Basis, DateOnly? Until = null);
+
+public sealed record MovementCosts(double Transport = 0, double Allowances = 0, double Lodging = 0,
+    double Civil = 0, double Transit = 0)
+{
+    public double Total => Transport + Allowances + Lodging + Civil + Transit;
+    public MovementCosts Scale(double ratio) => new(Transport * ratio, Allowances * ratio, Lodging * ratio, Civil * ratio, Transit * ratio);
+    public MovementCosts Add(MovementCosts other) => new(Transport + other.Transport, Allowances + other.Allowances,
+        Lodging + other.Lodging, Civil + other.Civil, Transit + other.Transit);
+}
+
+public sealed record MovementAccount(MovementCosts Accrued, MovementCosts LastMonth);
 
 public sealed record FormationLink(string From, string To, bool SeaCrossing = false, bool FleetOnly = false,
     int? SeaDistanceKm = null);

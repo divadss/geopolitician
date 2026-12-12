@@ -219,6 +219,12 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                 birthRate *= development.FertilityFactor;
                 deathRate *= development.MortalityFactor;
             }
+            if (state.NuclearAffairs?.Emergencies is { Length: > 0 } emergencies &&
+                emergencies.FirstOrDefault(item => item.RegionId == rate.RegionId) is { } crisis)
+            {
+                birthRate *= 1 - .16 * crisis.Burden;
+                deathRate *= 1 + .08 * crisis.Burden;
+            }
             var birthForecast = birthRate * population / 12 + (old?.BirthRemainder ?? 0);
             var deathForecast = deathRate * population / 12 + (old?.DeathRemainder ?? 0);
             var births = (long)Math.Floor(birthForecast);

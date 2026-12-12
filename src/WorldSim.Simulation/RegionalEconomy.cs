@@ -56,7 +56,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     public (double Services, double Funding) AssessTravel(RegionState old, DateOnly month, EnergyBalance energy,
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
-        double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1, double trend = 1)
+        double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1, double trend = 1, double energyPriceFactor = 1)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
@@ -69,7 +69,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
         var available = savings + payroll - incomeTax - payroll * payrollContributionRate +
             Math.Max(region.MonthlyOutputMillions * 0.03 * flexibleTransfers, pensionPayments) + defense.VeteranBenefits
-            - energy.HouseholdUse * EnergyPriceUsd * exchangeRate
+            - energy.HouseholdUse * EnergyPriceUsd * exchangeRate * energyPriceFactor
             - Math.Max(0, (staple?.Demand ?? 1) - foodAid.Received) * FoodPrice(old, exchangeRate, staple);
         return (ServiceCapacity(old, services, shortage) * (1 - productionLoss) * potential, Math.Max(0, available));
     }
@@ -82,9 +82,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double productionLoss = 0, long populationChange = 0, double capitalDamageShare = 0, InvestmentCredit? credit = null,
         double seasonalHarvestLoss = 0, double publicConstructionBudget = 0, double publicOperatingCost = 0,
         double pensionPayments = 0, double publicMaintenance = 0, double payrollContributionRate = 0, double flexibleTransfers = 1,
-        IndustrialTradeSettlement industrialTrade = default, double trend = 1)
+        IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1)
     {
-        var energyPrice = EnergyPriceUsd * exchangeRate;
+        var energyPrice = EnergyPriceUsd * exchangeRate * energyPriceFactor;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
             : region.MonthlyOutputMillions * HarvestPrice;
         var energy = allottedEnergy ?? AllocateEnergy(old, month.Month, imports, exports);
