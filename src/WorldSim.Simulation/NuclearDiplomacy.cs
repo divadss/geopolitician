@@ -49,8 +49,11 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             if (count == 0) continue;
             remaining -= count;
             treated += count;
-            casualties = casualties.Replace(queue, queue with { AwaitingCare = queue.AwaitingCare - count,
-                LastMonthTreated = queue.LastMonthTreated + count });
+            casualties = casualties.Replace(queue, queue with
+            {
+                AwaitingCare = queue.AwaitingCare - count,
+                LastMonthTreated = queue.LastMonthTreated + count
+            });
             emergencies[index] = emergency with { LastMonthReliefTreatments = count };
             events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-emergency_relief-{emergency.RegionId}"),
                 "emergency_relief", date, emergency.CountryId, emergency.RegionId, "International medical relief delivered",
@@ -61,8 +64,12 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
         foreach (var donor in donors)
             policies[donor.Id] = policies[donor.Id] with
             { ReliefContribution = policies[donor.Id].PolicySpending * .1 * (treated * unitCost / total) };
-        return state with { CivilianCasualties = casualties, NuclearAffairs = affairs with
-            { Countries = policies.ToImmutable(), Emergencies = emergencies.ToImmutable() } };
+        return state with
+        {
+            CivilianCasualties = casualties,
+            NuclearAffairs = affairs with
+            { Countries = policies.ToImmutable(), Emergencies = emergencies.ToImmutable() }
+        };
     }
 
     public static (double A, double B) Restraint(NuclearAffairs? affairs, DisputeState dispute, EscalationReview? review)
@@ -132,8 +139,8 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
         {
             if (agreement.Since > date) continue;
             foreach (var provider in agreement.Providers.Where(_participants.Contains))
-            foreach (var recipient in agreement.Recipients)
-                Backing(provider, recipient, agreement.Kind is "Collective defense" or "Bilateral defense treaty" ? .75 : .45);
+                foreach (var recipient in agreement.Recipients)
+                    Backing(provider, recipient, agreement.Kind is "Collective defense" or "Bilateral defense treaty" ? .75 : .45);
         }
         foreach (var dispute in state.Disputes)
         {
@@ -186,8 +193,14 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             var government = governments[id];
             if (government.Institutions?.HasState == false)
             {
-                positions[id] = previous with { Posture = "No government", ApprovalChange = 0, Demonstrations = false,
-                    AssuranceConfidence = 0, PolicySpending = 0 };
+                positions[id] = previous with
+                {
+                    Posture = "No government",
+                    ApprovalChange = 0,
+                    Demonstrations = false,
+                    AssuranceConfidence = 0,
+                    PolicySpending = 0
+                };
                 continue;
             }
             var axes = government.Institutions?.Practice.Axes;
@@ -216,8 +229,13 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
                 treaties = ReviewTreaties(previous, posture, mandate, date, events);
             positions[id] = previous with
             {
-                Concern = concern, DisarmamentSupport = support, Posture = posture, ApprovalChange = approval,
-                Demonstrations = protest, Treaties = treaties, GovernmentTerm = government.GovernmentTerm,
+                Concern = concern,
+                DisarmamentSupport = support,
+                Posture = posture,
+                ApprovalChange = approval,
+                Demonstrations = protest,
+                Treaties = treaties,
+                GovernmentTerm = government.GovernmentTerm,
                 AssuranceConfidence = providers.GetValueOrDefault(id),
                 LastDecision = posture != previous.Posture || previous.LastDecision is null || elected ? date : previous.LastDecision
             };
@@ -249,36 +267,36 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
     {
         var parties = _participants.Where(positions.ContainsKey).Order(StringComparer.Ordinal).ToArray();
         for (var i = 0; i < parties.Length; i++)
-        foreach (var b in parties.Skip(i + 1))
-        {
-            var a = parties[i];
-            var key = BilateralDiplomacy.Key(a, b);
-            var id = "accord-" + key;
-            var prior = positions[a].Treaties.FirstOrDefault(item => item.Id == id);
-            var war = state.Disputes.Any(item => item.WarSince is not null && item.PeaceOn is null &&
-                (item.SideA == a && item.SideB == b || item.SideA == b && item.SideB == a));
-            bool Ready(string country) => governments[country].Institutions?.HasState != false &&
-                governments[country].Assembly?.Caretaker != true && positions[country].Posture != "Review commitments";
-            var willing = Ready(a) && Ready(b) && !war && (positions[a].Posture == "Seek agreements" ||
-                positions[b].Posture == "Seek agreements");
-            var status = prior?.Status switch
+            foreach (var b in parties.Skip(i + 1))
             {
-                "In force" when war || (!Ready(a) || !Ready(b)) && Roll(id, "withdraw", date) < .1 => "Withdrawn",
-                "Negotiations" when !willing => "Suspended",
-                "Negotiations" when willing && Roll(id, "ratify", date) < .5 => "In force",
-                null or "Suspended" or "Withdrawn" when willing && Roll(id, "consult", date) < .055 => "Negotiations",
-                _ => null
-            };
-            if (status is null) continue;
-            var treaty = new TreatyParticipation(id, $"Arms limitation · {_countries[a].Name} and {_countries[b].Name}", status, date);
-            foreach (var party in new[] { a, b })
-            {
-                var policy = positions[party];
-                positions[party] = policy with { Treaties = policy.Treaties.RemoveAll(entry => entry.Id == id).Add(treaty) };
+                var a = parties[i];
+                var key = BilateralDiplomacy.Key(a, b);
+                var id = "accord-" + key;
+                var prior = positions[a].Treaties.FirstOrDefault(item => item.Id == id);
+                var war = state.Disputes.Any(item => item.WarSince is not null && item.PeaceOn is null &&
+                    (item.SideA == a && item.SideB == b || item.SideA == b && item.SideB == a));
+                bool Ready(string country) => governments[country].Institutions?.HasState != false &&
+                    governments[country].Assembly?.Caretaker != true && positions[country].Posture != "Review commitments";
+                var willing = Ready(a) && Ready(b) && !war && (positions[a].Posture == "Seek agreements" ||
+                    positions[b].Posture == "Seek agreements");
+                var status = prior?.Status switch
+                {
+                    "In force" when war || (!Ready(a) || !Ready(b)) && Roll(id, "withdraw", date) < .1 => "Withdrawn",
+                    "Negotiations" when !willing => "Suspended",
+                    "Negotiations" when willing && Roll(id, "ratify", date) < .5 => "In force",
+                    null or "Suspended" or "Withdrawn" when willing && Roll(id, "consult", date) < .055 => "Negotiations",
+                    _ => null
+                };
+                if (status is null) continue;
+                var treaty = new TreatyParticipation(id, $"Arms limitation · {_countries[a].Name} and {_countries[b].Name}", status, date);
+                foreach (var party in new[] { a, b })
+                {
+                    var policy = positions[party];
+                    positions[party] = policy with { Treaties = policy.Treaties.RemoveAll(entry => entry.Id == id).Add(treaty) };
+                }
+                events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{id}"), "nuclear_accord", date, a, null,
+                    treaty.Name, $"Bilateral agreement · {status} (simulated decision).", null));
             }
-            events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{id}"), "nuclear_accord", date, a, null,
-                treaty.Name, $"Bilateral agreement · {status} (simulated decision).", null));
-        }
     }
 
     private ImmutableArray<TreatyParticipation> ReviewTreaties(NuclearPosition position, string posture, double mandate,

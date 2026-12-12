@@ -58,9 +58,12 @@ internal static class ArmyFormationOperations
             formation.EquipmentPurchaseId is not null || formation.DetachmentOf is not null ||
             groups.Any(item => item.DetachmentOf == partner.Id || item.DetachmentOf == formation.Id))
             throw new InvalidOperationException("Choose two compatible formations at the same station with no active detachments.");
-        var merged = formation with { Personnel = formation.Personnel + partner.Personnel,
+        var merged = formation with
+        {
+            Personnel = formation.Personnel + partner.Personnel,
             Fatigue = Math.Max(formation.Fatigue, partner.Fatigue),
-            RestUntil = formation.RestUntil.GetValueOrDefault() > partner.RestUntil.GetValueOrDefault() ? formation.RestUntil : partner.RestUntil };
+            RestUntil = formation.RestUntil.GetValueOrDefault() > partner.RestUntil.GetValueOrDefault() ? formation.RestUntil : partner.RestUntil
+        };
         return new(groups.Remove(partner).Replace(formation, merged), "army_merged", "Formations merged",
             "Both personnel rosters are recorded under one formation.");
     }

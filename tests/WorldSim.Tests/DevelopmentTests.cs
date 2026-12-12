@@ -109,7 +109,8 @@ public sealed class DevelopmentTests
         try
         {
             var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
-                with { GlobalCalibration = true };
+                with
+            { GlobalCalibration = true };
             using var store = new SqliteRunStore(Path.Combine(directory.FullName, "test.db"));
             var runner = new WorldRunner(scenario, store, TimeProvider.System);
             var first = runner.Execute(new(Guid.NewGuid(), "month", null));

@@ -357,8 +357,11 @@ public sealed class WorldCalibrationTests
             Army: new("AUS", harbor.Id, world.Revision, offshore))));
         // A journey already underway in a previous version remains loadable.
         var route = routes.Find(harbor, offshore, new HashSet<string>())!;
-        var moving = harbor with { Movement = new(offshore, world.Date.AddDays(route.Days), "legacy",
-            Route: route.Regions, StartedOn: world.Date, LegArrivalDays: route.LegArrivalDays) };
+        var moving = harbor with
+        {
+            Movement = new(offshore, world.Date.AddDays(route.Days), "legacy",
+            Route: route.Regions, StartedOn: world.Date, LegArrivalDays: route.LegArrivalDays)
+        };
         var groups = ArmyFormations.For(australian.Composition!).Replace(harbor, moving);
         var force = australian with { Composition = ArmyFormations.Apply(australian.Composition!, groups, world.Date) };
         var ordered = world with { Security = world.Security with { Defense = world.Security.Defense.Replace(australian, force) } };

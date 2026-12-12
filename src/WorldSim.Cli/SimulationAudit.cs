@@ -182,7 +182,13 @@ internal static class SimulationAudit
                     totalBirths = births,
                     totalOrdinaryDeaths = ordinaryDeaths,
                     totalConflictDeaths = conflictDeaths,
-                    activeFrontDays, episodes, domestic, renewals, crises, expansions, mobilizationPeak,
+                    activeFrontDays,
+                    episodes,
+                    domestic,
+                    renewals,
+                    crises,
+                    expansions,
+                    mobilizationPeak,
                     ongoing = world.Security?.Disputes.Count(d => d.WarSince.HasValue && !d.PeaceOn.HasValue),
                     crossBorderMoves = migration?.Flows.Where(item => item.FromCountryId != item.ToCountryId).Sum(item => (long)item.Moved),
                     regionsWithUnmetFoodDemand = world.Regions.Count(item => item.Accounts?.Food?.UnmetDemand > 1e-6),
@@ -193,8 +199,22 @@ internal static class SimulationAudit
 
         output.WriteLine(JsonSerializer.Serialize(new
         {
-            scenario.Id, scenario.EventSeed, opening, openingPopulation, world.Date, days, months, countries = world.Countries.Length, regions = regions.Length,
-            events = ids.Count, randomEvents, randomEventTypes = types.Count, samples, failures, issues, passed = failures == 0,
+            scenario.Id,
+            scenario.EventSeed,
+            opening,
+            openingPopulation,
+            world.Date,
+            days,
+            months,
+            countries = world.Countries.Length,
+            regions = regions.Length,
+            events = ids.Count,
+            randomEvents,
+            randomEventTypes = types.Count,
+            samples,
+            failures,
+            issues,
+            passed = failures == 0,
         }, ScenarioLoader.JsonOptions));
         return failures == 0;
 

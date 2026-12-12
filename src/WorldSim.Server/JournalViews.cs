@@ -23,10 +23,16 @@ internal static class JournalViews
         const int pageSize = 25;
         return Results.Ok(new
         {
-            world.Date, Opening = runner.Scenario.Start, From = start, Through = end, Total = news.Length, PageSize = pageSize,
+            world.Date,
+            Opening = runner.Scenario.Start,
+            From = start,
+            Through = end,
+            Total = news.Length,
+            PageSize = pageSize,
             Countries = news.Select(e => e.CountryId).Distinct().Count(),
             Items = news.Skip((page ?? 0) * pageSize).Take(pageSize).Select(e => WorldViews.DescribeEvent(runner.Scenario, e)),
-            Primary = Profile(first), Comparison = second is null ? null : Profile(second)
+            Primary = Profile(first),
+            Comparison = second is null ? null : Profile(second)
         });
 
         object Profile(CountryState state)
@@ -35,11 +41,24 @@ internal static class JournalViews
             var d = state.Development;
             return new
             {
-                state.Id, History = runner.Observations(state.Id, world.Date),
+                state.Id,
+                History = runner.Observations(state.Id, world.Date),
                 Report = d is null ? null : new
                 {
-                    d.Ages.Children, d.Ages.WorkingAge, d.Ages.Seniors, d.Policy.Priority, d.Policy.Reason, d.Policy.Since,
-                    d.Pressure, d.Interest, d.InputCoverage, d.InputReserve, d.Milestones, d.InvestmentShare, d.Education, d.Health
+                    d.Ages.Children,
+                    d.Ages.WorkingAge,
+                    d.Ages.Seniors,
+                    d.Policy.Priority,
+                    d.Policy.Reason,
+                    d.Policy.Since,
+                    d.Pressure,
+                    d.Interest,
+                    d.InputCoverage,
+                    d.InputReserve,
+                    d.Milestones,
+                    d.InvestmentShare,
+                    d.Education,
+                    d.Health
                 }
             };
         }

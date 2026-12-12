@@ -45,19 +45,19 @@ internal static class SecurityViews
         }
         var result = new List<JourneyView>();
         foreach (var force in world.Security?.Defense ?? [])
-        foreach (var group in force.Composition?.Formations ?? [])
-        {
-            if (group.Movement is not { } move) continue;
-            var country = scenario.Countries.First(item => item.Id == force.CountryId);
-            var rate = world.Currencies.First(item => item.Id == country.CurrencyId).UnitsPerDollar;
-            var route = move.Route is { Length: > 0 } path ? path : [group.RegionId];
-            var leg = move.LegIndex < route.Length && route[move.LegIndex] == group.RegionId
-                ? move.LegIndex : Math.Max(0, route.IndexOf(group.RegionId));
-            result.Add(new(move.OrderId, country.Id, country.Name, group.Id, group.Branch, group.Personnel, move.Purpose,
-                route.Select(Point).ToArray(), Point(move.DestinationRegionId), leg, move.LegProgress, move.DistanceKm,
-                move.Mode, move.Waiting, move.WaitingDays, world.Date.DayNumber - (move.StartedOn ?? world.Date).DayNumber,
-                move.Reroutes, group.Fatigue, move.Costs ?? new(), country.CurrencyId, rate, move.Transit ?? []));
-        }
+            foreach (var group in force.Composition?.Formations ?? [])
+            {
+                if (group.Movement is not { } move) continue;
+                var country = scenario.Countries.First(item => item.Id == force.CountryId);
+                var rate = world.Currencies.First(item => item.Id == country.CurrencyId).UnitsPerDollar;
+                var route = move.Route is { Length: > 0 } path ? path : [group.RegionId];
+                var leg = move.LegIndex < route.Length && route[move.LegIndex] == group.RegionId
+                    ? move.LegIndex : Math.Max(0, route.IndexOf(group.RegionId));
+                result.Add(new(move.OrderId, country.Id, country.Name, group.Id, group.Branch, group.Personnel, move.Purpose,
+                    route.Select(Point).ToArray(), Point(move.DestinationRegionId), leg, move.LegProgress, move.DistanceKm,
+                    move.Mode, move.Waiting, move.WaitingDays, world.Date.DayNumber - (move.StartedOn ?? world.Date).DayNumber,
+                    move.Reroutes, group.Fatigue, move.Costs ?? new(), country.CurrencyId, rate, move.Transit ?? []));
+            }
         return result;
     }
 
@@ -322,18 +322,36 @@ internal static class SecurityViews
                     affairs.MarketShock,
                     Crises = affairs.Crises.Where(crisis => security.Disputes.Any(dispute => dispute.Id == crisis.DisputeId &&
                         (dispute.SideA == country.Id || dispute.SideB == country.Id)))
-                        .Select(crisis => new { Name = security.Disputes.First(row => row.Id == crisis.DisputeId).Name, crisis.Response,
-                            crisis.OpenedOn, crisis.ResolvedOn, crisis.EventId }),
+                        .Select(crisis => new
+                        {
+                            Name = security.Disputes.First(row => row.Id == crisis.DisputeId).Name,
+                            crisis.Response,
+                            crisis.OpenedOn,
+                            crisis.ResolvedOn,
+                            crisis.EventId
+                        }),
                     Emergencies = affairs.Emergencies.Where(item => item.CountryId == country.Id)
-                        .Select(item => new { Region = regionNames[item.RegionId], item.On, item.Burden, item.CauseId, item.LastMonthReliefTreatments,
+                        .Select(item => new
+                        {
+                            Region = regionNames[item.RegionId],
+                            item.On,
+                            item.Burden,
+                            item.CauseId,
+                            item.LastMonthReliefTreatments,
                             Displaced = security.Displacement?.FirstOrDefault(row => row.OriginRegionId == item.RegionId)?.Away ?? 0,
-                            AwaitingCare = security.CivilianCasualties?.FirstOrDefault(row => row.RegionId == item.RegionId)?.AwaitingCare ?? 0 })
+                            AwaitingCare = security.CivilianCasualties?.FirstOrDefault(row => row.RegionId == item.RegionId)?.AwaitingCare ?? 0
+                        })
                 } : null,
             Defense = defense?.Composition is { } units ? defense with { Composition = units with { Formations = null } } : defense,
             Peers = security.Defense.Where(f => f.CountryId != country.Id).Select(f => new
             {
-                f.CountryId, Name = names[f.CountryId], f.ActivePersonnel, f.Reserves, f.Readiness,
-                SpendingShare = f.Service?.SpendingShare, Weariness = f.Service?.Weariness
+                f.CountryId,
+                Name = names[f.CountryId],
+                f.ActivePersonnel,
+                f.Reserves,
+                f.Readiness,
+                SpendingShare = f.Service?.SpendingShare,
+                Weariness = f.Service?.Weariness
             }).OrderBy(f => f.Name, StringComparer.Ordinal),
             DeploymentRegions = (defense?.DeploymentSupply?.Regions ?? []).Select(item => new
             {

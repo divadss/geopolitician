@@ -50,8 +50,12 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
             if (group.Mission is { } mission && (!fronts.Any(item => item.BattleId == mission.BattleId) ||
                 DeploymentLogistics.IsAway(group) && !DeploymentLogistics.CanDeploy(force, mission.RegionId, date)))
             {
-                group = group with { Mission = null, RestUntil = scenario.GlobalCalibration
-                    ? date.AddDays(Math.Min(2, DateOnly.MaxValue.DayNumber - date.DayNumber)) : group.RestUntil };
+                group = group with
+                {
+                    Mission = null,
+                    RestUntil = scenario.GlobalCalibration
+                    ? date.AddDays(Math.Min(2, DateOnly.MaxValue.DayNumber - date.DayNumber)) : group.RestUntil
+                };
                 if (group.Movement is { } cancelled)
                     group = ArmyFormationOperations.Complete(force.CountryId, group, cancelled, false, date, events,
                         "The original assignment ended before arrival.");
@@ -100,9 +104,12 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
             if (parent.RegionId != detachment.RegionId || parent.Movement is not null || parent.Mission is not null ||
                 parent.Branch != detachment.Branch || parent.Mobility.GetValueOrDefault() != detachment.Mobility.GetValueOrDefault())
                 continue;
-            groups[groups.IndexOf(parent)] = parent with { Personnel = parent.Personnel + detachment.Personnel,
+            groups[groups.IndexOf(parent)] = parent with
+            {
+                Personnel = parent.Personnel + detachment.Personnel,
                 Fatigue = (parent.Fatigue * parent.Personnel + detachment.Fatigue * detachment.Personnel) / (parent.Personnel + detachment.Personnel),
-                RestUntil = detachment.RestUntil > parent.RestUntil.GetValueOrDefault() ? detachment.RestUntil : parent.RestUntil };
+                RestUntil = detachment.RestUntil > parent.RestUntil.GetValueOrDefault() ? detachment.RestUntil : parent.RestUntil
+            };
             groups.RemoveAt(index);
             var id = FormattableString.Invariant($"army-rejoined-{detachment.Id}-{date:yyyy-MM-dd}");
             events.Add(new(id, "army_formations_merged", date, force.CountryId, parent.RegionId, "Detachment rejoins its formation",
@@ -218,9 +225,12 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
             events.Add(new(id, purpose == MarchPurpose.Return ? "army_return_ordered" : "army_deployment_ordered",
                 date, force.CountryId, group.RegionId, purpose == MarchPurpose.Return ? "Formation returning to base" : "Formation deployed",
                 "The formation roster records the selected itinerary.", null));
-            return group with { Movement = new(destination, date.AddDays(route.Days), id, purpose, route.Regions,
+            return group with
+            {
+                Movement = new(destination, date.AddDays(route.Days), id, purpose, route.Regions,
                 date, route.LegArrivalDays, Mode: route.Regions.Length > 1 ? routes.Leg(group, group.RegionId, route.Regions[1], date)?.Mode : null,
-                Transit: Access(purpose == MarchPurpose.Return).Used(route.Regions.Skip(1).SkipLast(1))) };
+                Transit: Access(purpose == MarchPurpose.Return).Used(route.Regions.Skip(1).SkipLast(1)))
+            };
         }
     }
 

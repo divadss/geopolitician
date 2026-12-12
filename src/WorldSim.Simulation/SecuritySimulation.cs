@@ -175,10 +175,13 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                 {
                     ServiceSystem = fresh.ServiceSystem,
                     CommitmentMonths = fresh.CommitmentMonths,
-                    Composition = savedRoster with { Services = [.. savedRoster.Services.Select(row => row with
+                    Composition = savedRoster with
+                    {
+                        Services = [.. savedRoster.Services.Select(row => row with
                     {
                         Plan = row.Plan with { Reserves = reserves.GetValueOrDefault(row.Plan.Branch) }
-                    })] }
+                    })]
+                    }
                 };
             }
             if (previous.Governance is null && item.Governance is not null)
@@ -528,8 +531,13 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             var decision = dispute.DomesticOpposition is not null ? "Domestic political negotiations broke down"
                 : initiator is null ? "Both governments authorized armed participation"
                 : $"{_countries[initiator].Name} authorized escalation of a sustained bilateral dispute";
-            dispute = dispute with { WarSince = date, Battles = OpenFronts(input, date), Decision = decision,
-                Politics = dispute.Politics is { } crisis ? ConflictCalendar.Mark(crisis, date, decision) : null };
+            dispute = dispute with
+            {
+                WarSince = date,
+                Battles = OpenFronts(input, date),
+                Decision = decision,
+                Politics = dispute.Politics is { } crisis ? ConflictCalendar.Mark(crisis, date, decision) : null
+            };
             if (initiator is null) Publish(events, dispute, date, "war_opened", "War begins", decision);
             else events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-war_opened-{dispute.Id}"),
                 "war_opened", date, initiator, null, "War begins", decision, null));
@@ -542,8 +550,12 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         {
             var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true)[dispute.Battles.Length];
             const string expanded = "Unresolved crisis spreads to a second region";
-            dispute = dispute with { Battles = dispute.Battles.Add(next), Decision = expanded,
-                Politics = ConflictCalendar.Mark(politics, date, expanded) };
+            dispute = dispute with
+            {
+                Battles = dispute.Battles.Add(next),
+                Decision = expanded,
+                Politics = ConflictCalendar.Mark(politics, date, expanded)
+            };
             Publish(events, dispute, date, "crisis_spreads", expanded, politics.Cause, next);
         }
         var seekA = dispute.Politics?.GoalA == "Seek a settlement";
@@ -737,7 +749,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         {
             ActiveWarId = id,
             Politics = updated.Politics is { } politics ? ConflictCalendar.Mark(politics with
-                { Responses = [], GoalA = input.ObjectiveA, GoalB = input.ObjectiveB }, date, "Conflict renewed") : null,
+            { Responses = [], GoalA = input.ObjectiveA, GoalB = input.ObjectiveB }, date, "Conflict renewed") : null,
             EarlierWars = (dispute.EarlierWars ?? []).Add(prior),
             WarSince = date,
             WarStartKnown = true,
@@ -769,7 +781,9 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         var limits = (front.AccessRestrictions ?? []).Where(item => item.From <= date && item.Until > date).ToArray();
         var pace = _calendar is null ? 1 : battle.MandatedIntensity switch
         {
-            BattleIntensity.Low => 0.10, BattleIntensity.High => 0.30, _ => 0.18
+            BattleIntensity.Low => 0.10,
+            BattleIntensity.High => 0.30,
+            _ => 0.18
         };
         var availability = limits.Aggregate(front.Availability, (current, item) => current * item.Factor);
         var equipment = EquipmentContest.Compare(a, b, definition, forces, front.IncludesNavalEquipment, date);

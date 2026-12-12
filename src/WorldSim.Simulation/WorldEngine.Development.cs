@@ -193,8 +193,12 @@ public sealed partial class WorldEngine
                 (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.7, 1.2);
             var mortality = Math.Clamp(1 + 3 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
                 + 0.1 * (1 - health) + 0.2 * observation.Shortfall, 0.8, 1.5);
-            countries[index] = country with { GovernmentSupport = observation.Support, Development = new(observation, ages,
-                policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality) };
+            countries[index] = country with
+            {
+                GovernmentSupport = observation.Support,
+                Development = new(observation, ages,
+                policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality)
+            };
 
             void Publish(string type, string title, string reason, string? cause = null, string? partner = null) =>
                 events.Add(new(FormattableString.Invariant($"{date:yyyyMMdd}/{type}/{country.Id}"), type, date, country.Id,

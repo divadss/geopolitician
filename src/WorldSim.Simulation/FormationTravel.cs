@@ -43,8 +43,14 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
                 return group with
                 {
                     Fatigue = Math.Max(0, fatigue - 8),
-                    Movement = movement with { Waiting = reason, WaitingDays = movement.WaitingDays + 1,
-                        LegIndex = index, LegProgress = 0, StartedOn = started }
+                    Movement = movement with
+                    {
+                        Waiting = reason,
+                        WaitingDays = movement.WaitingDays + 1,
+                        LegIndex = index,
+                        LegProgress = 0,
+                        StartedOn = started
+                    }
                 };
             }
             if (path.Length <= index + 1 || path[index + 1] != alternative.Regions[1]) progress = 0;
@@ -58,8 +64,15 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             {
                 Fatigue = Math.Max(0, fatigue - 20),
                 RestUntil = fatigue >= 80 ? Later(2) : group.RestUntil,
-                Movement = log with { Route = path, LegIndex = index, LegProgress = progress, Transit = permits,
-                    Waiting = "Rest", WaitingDays = movement.WaitingDays + 1 }
+                Movement = log with
+                {
+                    Route = path,
+                    LegIndex = index,
+                    LegProgress = progress,
+                    Transit = permits,
+                    Waiting = "Rest",
+                    WaitingDays = movement.WaitingDays + 1
+                }
             };
 
         var remaining = 1d;
@@ -103,8 +116,18 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             { RestUntil = scenario.GlobalCalibration ? Later(2) : null };
         return group with
         {
-            Movement = log with { Route = path, LegIndex = index, LegProgress = progress, DistanceKm = distance,
-                Mode = mode, Waiting = null, Transit = permits, StartedOn = started, Costs = (log.Costs ?? new()).Add(spent) }
+            Movement = log with
+            {
+                Route = path,
+                LegIndex = index,
+                LegProgress = progress,
+                DistanceKm = distance,
+                Mode = mode,
+                Waiting = null,
+                Transit = permits,
+                StartedOn = started,
+                Costs = (log.Costs ?? new()).Add(spent)
+            }
         };
 
         DateOnly Later(int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));

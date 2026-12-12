@@ -70,8 +70,13 @@ public sealed class ConflictCalendarTests
         var episode = opened.Disputes.Single(d => d.Id == input.Id);
         Assert.Single(episode.Battles);
         var date = new DateOnly(2002, 1, 1);
-        var settled = episode with { PeaceOn = date.AddDays(-400), AttitudeA = -80, AttitudeB = -80,
-            Politics = politics with { Pressure = 100 } };
+        var settled = episode with
+        {
+            PeaceOn = date.AddDays(-400),
+            AttitudeA = -80,
+            AttitudeB = -80,
+            Politics = politics with { Pressure = 100 }
+        };
         var resumed = engine.Advance(opened with { Disputes = opened.Disputes.Replace(episode, settled) }, governments, date, events);
         var renewal = resumed.Disputes.Single(d => d.Id == input.Id);
         Assert.Equal(date, renewal.WarSince);

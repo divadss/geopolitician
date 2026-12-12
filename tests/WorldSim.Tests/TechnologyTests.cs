@@ -39,8 +39,14 @@ public sealed class TechnologyTests
     [Fact]
     public void OnlyDeliveredTradeCarriesKnowledgeThroughASettlementAndRestart()
     {
-        var scenario = Fixture() with { EnergyLinks = [], FoodMarket = null, CivilTransport = null,
-            IndustrialTrade = [new("VES-01", "LYD-01", 0.01)], Technology = new(0, 0.12, 1) };
+        var scenario = Fixture() with
+        {
+            EnergyLinks = [],
+            FoodMarket = null,
+            CivilTransport = null,
+            IndustrialTrade = [new("VES-01", "LYD-01", 0.01)],
+            Technology = new(0, 0.12, 1)
+        };
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();
         var technology = opening.Technology!;

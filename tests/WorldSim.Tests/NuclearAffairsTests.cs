@@ -69,8 +69,11 @@ public sealed class NuclearAffairsTests
         {
             governments["VES"] = governments["VES"] with { GovernmentSupport = support };
             var model = new NuclearDiplomacy(scenario with { EventSeed = seed }, rules);
-            var security = world.Security with { Disputes = [dispute with
-                { AttitudeA = attitude, AttitudeB = attitude, Escalation = null }] };
+            var security = world.Security with
+            {
+                Disputes = [dispute with
+                { AttitudeA = attitude, AttitudeB = attitude, Escalation = null }]
+            };
             return model.Close(security, governments, scenario.Start, ImmutableArray.CreateBuilder<WorldEvent>());
         }
 
