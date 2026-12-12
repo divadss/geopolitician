@@ -37,12 +37,12 @@ internal static class EconomicFinance
     }
 
     public static TreasuryReport Treasury(CountryState country, TaxReceipts receipts, double output, double openingOutput,
-        double education, double health, double research, double defense)
+        double education, double health, double research, double defense, double? annualNominal = null)
     {
         var prior = country.EconomyReport?.Treasury;
         var b = country.Budget;
         var debt = country.Debt;
-        var ratio = debt / Math.Max(1e-8, output * 12);
+        var ratio = debt / Math.Max(1e-8, annualNominal ?? output * 12);
         var line = Tranche(prior, openingOutput);
         // Only exposed maturities suffer a funding stop. Forced extensions remain
         // in outstanding debt, without adding a second borrowing or a cash receipt.

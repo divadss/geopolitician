@@ -28,13 +28,27 @@ internal sealed partial class WorldCalibration
             incomeCoverage.Sum(region => region.Population);
         var tech = national?.Productivity is { } productivity ? Math.Clamp(Math.Sqrt(productivity), 0.4, 1.6) : 1;
         var season = national?.ElectricityUse is { } electricityUse ? Normalize(electricityUse, 12) : null;
+        // Smooth unusually strong pre-opening cycles in mature economies. Regional technology
+        // and capital investment also raise output independently of the demand trend.
+        var trend = Math.Clamp(national?.PreOpeningGrowth ?? .02, 0, .05);
+        var maturity = Math.Clamp(((national?.Productivity ?? .35) - .35) / .65, 0, 1);
+        trend *= 1 - .58 * maturity;
+        var investment = national?.InvestmentShare ?? .24;
+        var saving = national?.GrossSavingShare ?? .20;
+        var funded = Math.Min(investment, saving + .04);
+        var convergence = Math.Clamp((funded - .245) / .08, 0, 1) * (1 - maturity);
+        var initialRate = national?.Historical is { Count: > 0 } series ? series[0] : null;
+        var naturalIncrease = (initialRate?.BirthRate ?? 0) - (initialRate?.DeathRate ?? 0);
+        // Investment supports catch-up. Fast population growth also expands domestic demand.
+        trend += convergence * (.013 + Math.Max(0, .018 - trend)) +
+            Math.Clamp((naturalIncrease - .014) * 1.6, 0, .028);
         return _workServices.CalibrateLabor(country with
         {
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
             Historical = national?.Historical ?? country.Historical,
             OpeningDemand = new(Math.Clamp(national?.ConsumptionShare ?? 0.60, 0.38, 0.72),
                 Math.Clamp(national?.InvestmentShare ?? 0.24, 0.09, 0.40),
-                Math.Clamp(national?.PreOpeningGrowth ?? 0.02, 0, 0.05), national?.GrossSavingShare ?? 0.20),
+                trend, national?.GrossSavingShare ?? 0.20),
             Regions = [.. country.Regions.Select(region =>
             {
                 var local = _opening.Regions.GetValueOrDefault(region.Id);

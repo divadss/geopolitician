@@ -1810,5 +1810,9 @@
   "Reserve": "Záložní",
   "Occupancy": "Obsazenost",
   "Refugees abroad / hosted": "Uprchlíci v zahraničí / přijatí",
-  "Capital damage": "Škody na kapitálu"
+  "Capital damage": "Škody na kapitálu",
+  "Daily peak intensity adds up to three points per recorded day.": "Součet denních maxim intenzity, nejvýše tři body za každý uplynulý den.",
+  "Regional days of fighting": "Součet dnů bojů v jednotlivých regionech",
+  "Support / consent": "Podpora / souhlas s dohodou",
+  "The balance remained within 1.5 points over 21 active days": "Rozdíl mezi krajními hodnotami za 21 dnů bojů nepřekročil 1,5 bodu."
 }

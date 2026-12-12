@@ -699,7 +699,7 @@ td:first-child, th:first-child { text-align: left; }
   cursor: pointer;
 }
 .national-summary { min-height: 21px; padding-inline: 5px; background: #192632f2; border-color: #b7ad88; box-shadow: 0 2px 6px #10192452; }
-.military-marker svg { width: 12px; height: 9px; flex: none; }
+.military-marker svg, .military-site svg { width: 12px; height: 9px; flex: none; }
 .naval-summary { border-color: #82cfec; color: #d3f0fc; }
 .submarine-badge { border-left: 1px solid currentColor; padding-left: 4px; font-size: 0.62rem; }
 .formation-orders { display: grid; gap: .55rem; margin-block: .8rem; }
@@ -721,7 +721,7 @@ td:first-child, th:first-child { text-align: left; }
 .territory-flag-marker svg { width: 100%; height: 100%; }
 .battle-participant { display: inline-flex; align-items: center; gap: .35rem; }
 .battle-participant svg { width: 18px; height: 14px; flex: none; }
-.military-site { background: #222b34; color: #fff1cd; border: 1px solid #e8ca85; border-radius: 5px; cursor: pointer; }
+.military-site { display: flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 6px; background: #222b34; color: #fff1cd; border: 1px solid #e8ca85; border-radius: 5px; cursor: pointer; }
 .shared-terminal button { display: block; white-space: nowrap; margin-top: 4px; }
 .battle-group { min-width: 22px; }
 .battle-group summary { cursor: pointer; list-style: none; }

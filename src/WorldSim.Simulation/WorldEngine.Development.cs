@@ -205,16 +205,39 @@ public sealed partial class WorldEngine
                 // Investment and education also improve capacity directly. Their additional
                 // contribution to productivity falls as accumulated capital deepens.
                 var investmentGap = share - .20;
-                var dividend = .0018 + Math.Max(0, investmentGap) * .075 + (education - .5) * .012;
-                var growth = dividend / Math.Sqrt(Math.Max(1, trend)) + Math.Min(0, investmentGap) * .12
+                var dividend = .0105 + Math.Max(0, investmentGap) * .075 + (education - .5) * .012;
+                // Carry a funded expansion across the end of the opening demand series.
+                // Its contribution tapers over two decades, and drops with weak investment or missing inputs.
+                var years = (date.Year - _scenario.Start.Year - 5) + (date.Month - 1) / 12d;
+                var transitionShare = Math.Clamp(1 - years / 20, 0, 1);
+                var capitalDeepening = Math.Clamp((share - .15) / .12, 0, 1);
+                var carry = Math.Clamp(((definition.OpeningDemand?.PotentialGrowth ?? 0) - .035) * 2.8, 0, .083)
+                    * capitalDeepening * Math.Sqrt(transitionShare) * coverage;
+                // The opening basket uses the initial population. Growth in the domestic
+                // market is sustainable only with investment and adequate employment.
+                var naturalGrowth = Math.Clamp(12d * (births - deaths) / basis, -.02, .035);
+                var labourConstraint = Math.Clamp(12d * migration / basis, -.012, 0)
+                    + Math.Clamp(naturalGrowth - .004, -.008, 0);
+                var expansion = Math.Max(0, naturalGrowth - .012) * capitalDeepening * observation.Employment;
+                dividend += labourConstraint + expansion;
+                // Keep the labour contribution separate from the falling return on capital.
+                var labourGrowth = Math.Clamp(expansion * 1.5, 0, .024) * coverage;
+                var growth = (dividend + carry) / Math.Sqrt(Math.Max(1, trend)) + Math.Min(0, investmentGap) * .12
                     + (observation.Employment - .88) * .025 - (1 - energy) * .04;
-                trend *= Math.Pow(1 + Math.Clamp(growth, -0.025, 0.055), 1d / 12);
+                trend *= Math.Pow(1 + Math.Clamp(growth + labourGrowth, -0.025, 0.055 + .50 * carry + labourGrowth), 1d / 12);
             }
             // Bounded post-baseline demographic transition. Historical observations take precedence.
             var elapsed = date.Year - _scenario.Start.Year + (date.Month - 1) / 12d;
             var transition = 1.035 - .205 * Math.Clamp((elapsed - 12) / 13, 0, 1) * (.65 + .35 * education);
             var healthGains = .14 * Math.Clamp((elapsed - 5) / 15, 0, 1) * (.5 + .5 * health);
-            var fertility = Math.Clamp(transition * ages.WorkingAge / (basis * ages.InitialWorkingShare) *
+            // Sustained emigration of younger households reduces births beyond the
+            // national age average. Better access to care matters most at high initial mortality.
+            var emigration = Math.Clamp(-migration * 12d / basis, 0, .012);
+            var migrantEffect = Math.Clamp((emigration - .003) * 60, 0, .30) * Math.Clamp((elapsed - 5) / 5, 0, 1);
+            var highMortality = Math.Clamp(((definition.Historical is { Count: > 0 } series ?
+                series[0].DeathRate : null) ?? .008) / .008 - 1, 0, 1);
+            healthGains += highMortality * .30 * health * Math.Clamp((elapsed - 5) / 10, 0, 1);
+            var fertility = Math.Clamp((1 - migrantEffect) * transition * ages.WorkingAge / (basis * ages.InitialWorkingShare) *
                 (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
             var mortality = Math.Clamp(1 + .85 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
                 - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall, 0.75, 1.5);

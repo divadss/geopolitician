@@ -23,6 +23,13 @@ public sealed class WorldCalibrationTests
         Assert.Equal(regions, scenario.HarvestWeather!.Areas.SelectMany(item => item.RegionIds).Order());
         Assert.Equal(regions, scenario.PublicServices!.Regions.Select(item => item.RegionId).Order());
         Assert.Equal(regions, scenario.Migration!.Regions.Select(item => item.RegionId).Order());
+        var fiji = scenario.Countries.Single(c => c.Id == "FJI");
+        var islands = fiji.Regions.Select(r => r.Id).ToHashSet();
+        var capacity = scenario.Migration.Regions.Where(r => islands.Contains(r.RegionId))
+            .Sum(r => Math.Floor(r.MonthlyDepartureShare * fiji.Regions.Single(x => x.Id == r.RegionId).Population));
+        Assert.True(capacity * 12 >= -fiji.Historical![0].NetMigration);
+        Assert.Contains(scenario.FoodMarket.Links, link => islands.Contains(link.ToRegionId)
+            && !islands.Contains(link.FromRegionId) && link.MonthlyCapacity > 0);
         Assert.Equal(regions, scenario.Tourism!.Destinations.Select(item => item.RegionId).Order());
         Assert.Equal(regions, scenario.Security!.VitalRates!.Value.Select(item => item.RegionId).Order());
         Assert.Equal(countries, state.Security.Disputes.SelectMany(item => new[] { item.SideA, item.SideB }).Distinct().Order());

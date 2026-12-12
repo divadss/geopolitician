@@ -348,6 +348,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             consumerPrices += .045 * (gross - 1) * benchmark;
             consumerPrices = Math.Max(.01, consumerPrices);
         }
+        // The small simulated basket overweights currency, wholesale and food price shocks.
+        // Anchor the broader consumption basket to the national price level when observed.
+        if (calibratedMarket && historical is { Count: > 0 })
+        {
+            // Keep the basket weights fixed when the observed rates give way to the model.
+            consumerPrices += .68 * (benchmark - consumerPrices);
+        }
         var purchasingPowerRatio = disposableIncome * potential / referenceIncome / consumerPrices;
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
         var satisfaction = Economy.Adjust(old.Satisfaction,

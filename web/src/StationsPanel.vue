@@ -11,6 +11,12 @@ const filter=ref('')
 const num=(n:number)=>n.toLocaleString(prefs.language,{maximumFractionDigits:1})
 const usd=(n:number)=>formatMoney(n,'USD',1)
 const pct=(n:number)=>num(n*100)+'%'
+function monthlyMaximum(date:string) {
+  const start = new Date(date+'T00:00:00Z')
+  const last = new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0)).getUTCDate()
+  const elapsed = date.slice(0,7)===props.profile.date.slice(0,7) ? Number(props.profile.date.slice(8,10)) : last
+  return 3 * elapsed
+}
 const burden=computed(()=>props.profile.burden)
 const rows=computed(()=>(props.profile.stations??[]).filter(s=>!filter.value||s.branch===filter.value))
 const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==='local'?
@@ -70,20 +76,24 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==
       </select>
       <p v-if="!episodes.length">No matching episodes.</p>
       <details v-for="e in episodes" :key="e.id">
-        <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · {{ e.chronicle?.phase ?? (e.start?'Opening conflict':'Political crisis') }}</summary>
+        <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · {{ e.chronicle?.phase ?? (e.fronts.length?'Opening conflict':'Political crisis') }}</summary>
         <strong>{{ e.name }}</strong>
-        <p>{{ e.start }} <b v-if="e.end">{{ e.end }}</b></p>
+        <p v-if="e.start||e.end">{{ e.start }} <b v-if="e.end">{{ e.end }}</b></p>
         <template v-if="e.chronicle">
           <h4 v-if="e.end">Postwar report</h4>
           <p v-if="e.chronicle.firstContact">First / last contact <b>{{ e.chronicle.firstContact }} / {{ e.chronicle.lastContact }}</b></p>
           <p v-else>No recorded combat days</p>
           <p>Days of fighting <b>{{ e.chronicle.days }}</b></p>
+          <p>Regional days of fighting <b>{{ e.chronicle.frontDays }}</b></p>
           <p>Days without contact <b>{{ e.chronicle.quietDays }}</b></p>
           <p>Pauses / resumptions <b>{{ e.chronicle.pauses }} / {{ e.chronicle.resumptions }}</b></p>
           <p>Negotiating rounds <b>{{ e.chronicle.rounds }}</b></p>
           <p>Consent A / B <b>{{ num(e.chronicle.consentA) }}% / {{ num(e.chronicle.consentB) }}%</b></p>
           <p>Unresolved grievances <b>{{ num(e.chronicle.grievance) }} / 100</b></p>
-          <p v-for="f in e.chronicle.factions" :key="f.name">{{ f.name }} <b>{{ num(f.support) }}%</b></p>
+          <article v-for="f in e.chronicle.factions" :key="f.name">
+            <strong>{{ f.name }}</strong>
+            <p>Support / consent <b>{{ num(f.support) }}% / {{ num(f.consent) }}%</b></p>
+          </article>
           <p>Service / civilian deaths <b>{{ num(e.chronicle.serviceDeaths) }} / {{ num(e.chronicle.civilDeaths) }}</b></p>
           <p>Injuries / displacements <b>{{ num(e.chronicle.injured) }} / {{ num(e.chronicle.displaced) }}</b></p>
           <p>Capital damage <b>{{ usd(e.chronicle.capitalLossUsd) }}</b></p>
@@ -96,11 +106,12 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==
           </article>
           <details>
             <summary>Monthly intensity</summary>
+            <p class="note">Daily peak intensity adds up to three points per recorded day.</p>
             <div class="bars" aria-hidden="true">
-              <i v-for="m in e.chronicle.timeline" :key="m.date" :title="m.date" :style="{height:(2+56*m.intensity/93)+'px'}" />
+              <i v-for="m in e.chronicle.timeline" :key="m.date" :title="m.date" :style="{height:(2+56*m.intensity/monthlyMaximum(m.date))+'px'}" />
             </div>
             <div class="scroll">
-              <p v-for="m in e.chronicle.timeline" :key="m.date">{{ m.date.slice(0,7) }} · {{ m.phase }} <b>{{ m.intensity }} / 93</b></p>
+              <p v-for="m in e.chronicle.timeline" :key="m.date">{{ m.date.slice(0,7) }} · {{ m.phase }} <b>{{ m.intensity }} / {{ monthlyMaximum(m.date) }}</b></p>
             </div>
           </details>
         </template>

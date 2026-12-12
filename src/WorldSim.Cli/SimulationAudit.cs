@@ -257,7 +257,7 @@ internal static class SimulationAudit
                     Check(Balanced(bankLoans.BusinessLoans + bankLoans.Mortgages + bankLoans.ConsumerLoans,
                         country.Banking?.Balance.Loans ?? 0), country.Id, "loan portfolios");
                     Check(payments.ReservesUsd >= 0 && Balanced(payments.CurrentUsd + payments.InvestmentInUsd +
-                        payments.PortfolioUsd + payments.InterventionUsd, payments.InvestmentOutUsd), country.Id, "balance of payments");
+                        payments.PortfolioUsd + payments.InterventionUsd + (country.Progress?.Finance.NetBorrowingUsd ?? 0), payments.InvestmentOutUsd), country.Id, "balance of payments");
                     Check(report.Households.Gini is >= 0 and <= 1 && report.Households.Groups.All(group =>
                         group.Savings >= 0 && group.Debt >= 0 && group.Income >= 0) && report.Housing.Vacancy is >= 0 and <= 1,
                         country.Id, "distribution and housing");

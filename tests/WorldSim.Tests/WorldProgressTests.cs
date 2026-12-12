@@ -26,6 +26,14 @@ public sealed class WorldProgressTests
             var reports = countries.Select(c => c.Progress!).ToArray();
             Assert.All(countries, c =>
             {
+                var flows = c.EconomyReport!.External;
+                Assert.Equal(flows.InvestmentOutUsd, flows.CurrentUsd + flows.InvestmentInUsd + flows.PortfolioUsd
+                    + flows.InterventionUsd + c.Progress!.Finance.NetBorrowingUsd, 6);
+                if (month >= 12)
+                {
+                    var annual = c.EconomyReport.History.TakeLast(12).Sum(p => p.Nominal);
+                    Assert.Equal(c.Debt / Math.Max(1e-8, annual), c.EconomyReport.Treasury.DebtRatio, 7);
+                }
                 var ages = c.Development!.Ages;
                 Assert.Equal(18, ages.Bands!.Value.Length);
                 Assert.Equal((double)c.Development.Observation.Population, ages.Bands.Value.Sum(), .0001);
@@ -38,6 +46,12 @@ public sealed class WorldProgressTests
             });
             Assert.Equal(0, reports.Sum(p => p.SkillBalance), 6);
             returning += reports.SelectMany(p => p.Diaspora).Sum(x => x.Returned);
+            var migration = world.Migration!;
+            var refugees = migration.Refugees ?? [];
+            var abroad = (prior.Migration?.Refugees ?? []).Sum(g => (long)g.Away);
+            Assert.Equal(abroad + refugees.Sum(g => (long)g.Arrived - g.Returned), refugees.Sum(g => (long)g.Away));
+            Assert.Equal(refugees.Sum(g => g.Arrived), migration.Flows
+                .Where(f => f.Id.Contains("/refugee_arrival/", StringComparison.Ordinal)).Sum(f => f.Moved));
             var finance = reports.Select(p => p.Finance).ToArray();
             var programs = finance.SelectMany(f => f.Programs).ToArray();
             Assert.Equal(0, finance.Sum(f => f.NetBorrowingUsd), 6);

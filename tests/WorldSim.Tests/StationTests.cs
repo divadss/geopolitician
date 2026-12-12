@@ -43,6 +43,26 @@ public sealed class StationTests
     }
 
     [Fact]
+    public void StalemateRequiresThreeFullWeeksWithLittleChangeInWorldScenario()
+    {
+        var battle = new BattleState("episode", "region", "owner", new(2000, 1, 1), 0, 21, 0, 0,
+            [.. Enumerable.Repeat(0d, 21)], Dynamic: true);
+        Assert.False(battle.IsStalemate);
+        Assert.True((battle with { RecentScores = battle.RecentScores.Add(1.5) }).IsStalemate);
+        Assert.False((battle with { RecentScores = battle.RecentScores.Add(1.51) }).IsStalemate);
+    }
+
+    [Fact]
+    public void SubstantialOppositionMustConsentToASettlement()
+    {
+        var report = new ConflictHistory(null, null, "Ceasefire", 0, 0, 0, 2, 60, 65, 20,
+            [new("Assembly", 18, 30)], []);
+        Assert.False(ConflictEvolution.Approved(report));
+        Assert.True(ConflictEvolution.Approved(report with { Factions = [new("Assembly", 18, 40)] }));
+        Assert.False(ConflictEvolution.Approved(report with { Rounds = 1, Factions = [] }));
+    }
+
+    [Fact]
     public void MonthlyChronicleOnlyCountsConfirmedContactAndBalancesPayments()
     {
         var scenario = Load();
@@ -64,6 +84,9 @@ public sealed class StationTests
             Assert.Equal(h.Days > 0, h.FirstContact != null);
             Assert.All(h.Timeline, m => Assert.True(m.Date <= world.Date));
         });
+        Assert.Equal((state.ServiceLosses ?? []).Sum(s => (long)(s.Deaths ?? 0)), records.Sum(r => r.ServiceDeaths));
+        Assert.Equal((state.CivilianCasualties ?? []).Sum(s => s.Deaths), records.Sum(r => r.CivilDeaths));
+        Assert.All(state.Stations!.Sites, s => Assert.InRange(s.Permanent, 0, s.Capacity));
         Assert.Equal(0, state.Defense.Sum(f => f.Burden!.HostFeesUsd), 7);
         Assert.Contains(state.Defense, f => f.Burden!.HostFeesUsd > 0);
         var options = ScenarioLoader.JsonOptions;

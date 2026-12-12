@@ -302,8 +302,15 @@ internal sealed partial class WorldCalibration
         }
         var coasts = _nations.Where(nation => nation.Port is not null).ToArray();
         var foodPilots = (_world.FoodMarket?.Regions ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
+        // Nearby islands may share the same deficit. Give import-dependent ports a
+        // commercial connection to a surplus market, still subject to terminal capacity.
+        var exporters = coasts.Where(n => _opening.Countries.GetValueOrDefault(n.Id)?.CerealTonnes >
+            .45 * n.Population && !foodPilots.Contains(n.Port!.Id)).ToArray();
         portRoutes = [.. TwoWay(coasts.SelectMany(nation =>
-            Nearest(nation, coasts, other => other.Port!, 1, nation.Port).Select(other => (nation.Port!.Id, other.Port!.Id))))
+            Nearest(nation, coasts, other => other.Port!, 1, nation.Port)
+                .Concat(_opening.Countries.GetValueOrDefault(nation.Id)?.CerealTonnes < .2 * nation.Population
+                    ? Nearest(nation, exporters, other => other.Port!, 2, nation.Port) : [])
+                .Select(other => (nation.Port!.Id, other.Port!.Id))))
             .Where(route => !foodPilots.Contains(route.From) && !foodPilots.Contains(route.To))];
         var boundEnergyRoutes = original.Connections.Where(item => item.Traffic == "energy")
             .Select(item => (From: original.Terminals.First(terminal => terminal.Id == item.FromTerminalId).RegionId,
@@ -340,8 +347,17 @@ internal sealed partial class WorldCalibration
     private MigrationDefinition Migration(IEnumerable<(string From, string To)> routes)
     {
         var original = _world.Migration ?? new([], []);
+        // Net departures are a lower bound for gross moves. Leave room for local moves
+        // in high-emigration countries without overriding authored route or entry limits.
+        var departureShares = _nations.ToDictionary(n => n.Id, n =>
+        {
+            var net = _opening.Countries.GetValueOrDefault(n.Id)?.Historical?
+                .FirstOrDefault(y => y.Year == _world.Start.Year)?.NetMigration ?? 0;
+            return Math.Clamp(.00025 - net / (12d * Math.Max(1L, n.Population)), .00055, .004);
+        });
         var regions = Complete(original.Regions, item => item.RegionId, _regions.Select(region =>
-            new MigrationRegion(region.Id, region.Population + Math.Max(1, region.Population / 40), 0.00055, 0.012)));
+            new MigrationRegion(region.Id, region.Population + Math.Max(1, region.Population / 40),
+                departureShares[_owners[region.Id].Id], 0.012)));
         var links = routes.Select(route =>
         {
             var scale = Math.Min(_regionById[route.From].Population, _regionById[route.To].Population);

@@ -51,7 +51,21 @@ internal sealed class FoodMarket
             Math.Pow(1.0125, Math.Clamp(month.Year - _openingYear, 0, 30)) *
             Math.Pow(1.006, Math.Clamp(month.Year - _openingYear - 30, 0, 30));
         // Opening harvests already incorporate the dated evidence, including the Slovak drought.
-        double LocalYield(int index) => month.Year == _openingYear ? 1 : world.Regions[index].Community?.HarvestFactor ?? 1;
+        double LocalYield(int index)
+        {
+            if (month.Year == _openingYear) return 1;
+            var region = world.Regions[index];
+            var yield = region.Community?.HarvestFactor ?? 1;
+            if (_openingPopulation == null || month.Year <= _openingYear + 5 || region.Accounts?.Food is not { Demand: > 0 } food)
+                return yield;
+            // Under pressure from a growing resident population, funded technology adoption
+            // can raise yields. Local water stress and weather still apply to the entire harvest.
+            var growth = populationChanges!.GetValueOrDefault(region.Id) / (double)Math.Max(1L, _openingPopulation[region.Id]);
+            var adoption = region.Technology / Math.Max(.01, region.TechnologyReference ?? 1) - 1;
+            var gain = Math.Clamp(Math.Min(growth * .5, adoption * .5), 0, .18);
+            var scarce = Math.Clamp(1 - region.FoodStock / (food.Demand * 4), 0, 1);
+            return yield * (1 + gain * scarce * Math.Clamp((month.Year - _openingYear - 5) / 5d, 0, 1));
+        }
         double totalDemand = 0;
         foreach (var (index, profile) in _profiles)
         {
@@ -152,7 +166,7 @@ internal sealed class FoodMarket
         double ExportOffer(StapleRegion profile, double available, double domesticDemand, double humanitarianReceipts)
         {
             var untilHarvest = (profile.HarvestMonth - month.Month + 11) % 12;
-            var reserve = _openingPopulation is null ? 0 : domesticDemand * 0.12 * untilHarvest;
+            var reserve = _openingPopulation is null ? 0 : domesticDemand * .36 * untilHarvest;
             return Math.Max(0, available - Math.Max(domesticDemand + reserve, humanitarianReceipts));
         }
     }

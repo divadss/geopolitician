@@ -230,9 +230,12 @@ public sealed partial class WorldEngine
                 Weighted(h => h.Rent), Weighted(h => h.RentBurden), Weighted(h => h.MortgageBurden),
                 homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
             var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
+            // Annualize only missing months at opening. A single harvest month is not an annual GDP estimate.
+            var priorMonths = old?.History.TakeLast(11).ToArray() ?? [];
+            var annualNominal = nominal + priorMonths.Sum(m => m.Nominal) + (11 - priorMonths.Length) * _openingOutput[index];
             var treasury = EconomicFinance.Treasury(country, taxes, nominal, priorOutput, d.Education, d.Health,
                 ResearchSpending(opening.Technology?.Countries[index], world.Technology?.Countries[index], month,
-                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense);
+                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal);
             var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
             var living = EnterpriseEconomy.Households(country, finance, housingMarket, labour, available, spending, savings, payroll, essential, treasury.Progressive);
             var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,

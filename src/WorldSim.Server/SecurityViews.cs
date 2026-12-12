@@ -540,7 +540,7 @@ internal static class SecurityViews
                     d.SideA,
                     d.SideB,
                     Domestic = d.DomesticOpposition != null,
-                    Start = (DateOnly?)p.BeganOn,
+                    Start = p.StartKnown ? (DateOnly?)p.BeganOn : null,
                     End = (DateOnly?)p.EndedOn,
                     p.Chronicle,
                     Fronts = p.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason })
