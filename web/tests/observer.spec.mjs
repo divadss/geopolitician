@@ -2509,3 +2509,28 @@ test('shows settled energy balances, fuel routes and electricity trends', async 
   await page.setViewportSize({width:360,height:720})
   await expect.poll(()=>panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
 })
+
+test('shows settled defense industry accounts and public sentiment', async ({ request, page }) => {
+  test.setTimeout(110000)
+  const url = '/api/v1/worlds/world-2000'
+  const start = await (await request.get(url + '/security?territory=USA&date=2000-01-01')).json()
+  expect(start.defense.industry).toBeFalsy()
+  expect((await postCommand(request,url,{id:randomUUID(),kind:'month'})).ok()).toBe(true)
+  const current = await (await request.get(url + '/security?territory=USA')).json()
+  const book = current.defense.industry
+  expect(book.firms.length).toBeGreaterThan(0)
+  expect(book.budget).toBeCloseTo(book.domestic+book.imports+book.otherInvestment,6)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox',{name:'Explore country'}).selectOption('USA')
+  await chooseAdditionalSection(page,'Military')
+  const panel = page.getByRole('region',{name:'Defense industry',exact:true})
+  await expect(panel).toBeVisible()
+  await panel.getByText(/^Regional contractors/).click()
+  await expect(panel.getByText('Operating result').first()).toBeVisible()
+  await panel.getByText(/^Trade and export controls/).click()
+  await panel.getByText('Spending debate').click()
+  await expect(panel.getByText('Public support for orders')).toBeVisible()
+  await page.setViewportSize({width:360,height:720})
+  await expect.poll(()=>panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+})

@@ -9,12 +9,14 @@ import { equipmentNames, equipmentTypeNames } from './equipment'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
 import TradePanel from './TradePanel.vue'
+import DefenseIndustry from './DefenseIndustry.vue'
 import FleetAccounts from './FleetAccounts.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
 import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 
 const props = defineProps<{
+  location:(id:string)=>string
   journeys: Journey[]
   worldId: string; territoryId: string; archiveDate: string; currentDate: string; countryName: string
   mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean; canControl: boolean
@@ -403,6 +405,10 @@ async function showDay(date: string) {
           </div>
         </dl>
         <DefenseOverview v-if="profile.defense" :key="profile.countryId" :profile="profile" />
+        <DefenseIndustry
+          v-if="profile.defense?.industry" :key="profile.countryId" :book="profile.defense.industry"
+          :country="profile.countryId" :location="location" :currency="profile.currencyId" :rate="profile.unitsPerDollar"
+        />
         <h3>Defense and personnel</h3>
         <dl v-if="profile.defense">
           <div><dt>Active personnel</dt><dd>{{ count(profile.defense.activePersonnel) }}</dd></div>

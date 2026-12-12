@@ -8,7 +8,7 @@ internal static class ServiceCalendar
 {
     public static DefenseState Close(DefenseState force, DefenseDefinition policy, CountryState government,
         SecurityState security, CountryDefinition country, double workers, double output, double spending,
-        double benefits, DateOnly month, bool authorized, ImmutableArray<WorldEvent>.Builder events)
+        double benefits, DateOnly month, bool authorized, ImmutableArray<WorldEvent>.Builder events, DefenseReview? review = null)
     {
         if (policy.ActivePersonnel is not > 0 || force.ActivePersonnel is null || force.Composition is null) return force;
         var id = force.CountryId;
@@ -95,10 +95,14 @@ internal static class ServiceCalendar
         var debt = government.Debt / (output * 12);
         var priority = government.Development?.Policy.Priority;
         var fiscal = priority == "Debt stabilization" ? 0.9 : priority == "Household relief" ? 0.96 : 1;
-        var target = output * policy.BudgetShare.Value * fiscal * (war ? 1.22 : 1) * (1 - Math.Min(0.2, debt * 0.1));
+        var preference = review?.CabinetPreference ?? 50;
+        var adjustment = review == null ? 0 : Math.Clamp((preference - 50) * .002 + (review.PublicSupport - 50) * .001 +
+            .0004 * review.BusinessPressure + .0003 * review.UnionPressure -
+            .06 * (review.SchoolGap + review.HealthGap + review.InfrastructureGap), -.14, .14);
+        var target = output * policy.BudgetShare.Value * fiscal * (1 + adjustment) * (war ? 1.22 : 1) * (1 - Math.Min(0.2, debt * 0.1));
         var previous = force.ApprovedMonthlyBudget.Value;
         var budget = Math.Clamp(Economy.Adjust(previous, target, 0.6), previous * 0.85, previous * 1.25);
-        var reason = FormattableString.Invariant($"Annual review · debt {debt:P1} of annualized output · {priority ?? "ordinary budget"} · {(war ? "conflict" : "peacetime")}");
+        var reason = FormattableString.Invariant($"Annual review · cabinet preference {preference:F0}/100 · debt {debt:P1} of annualized output · {priority ?? "ordinary budget"} · {(war ? "conflict" : "peacetime")}");
         return force with { PendingBudget = new($"annual-{id}-{report.Year}", report, report, reason, budget, null) };
     }
 }

@@ -60,7 +60,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
-        var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
+        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
         var potential = Potential(month) * trend;
         var payroll = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false)) * potential + defense.Payroll + PublicPayroll(old, publicFinancing);
@@ -112,7 +112,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // The participation estimate cannot be lower than the number already on payroll.
         var availableWorkers = Math.Max(defense.Personnel, Workforce(populationChange) - defense.RecoveringWorkers);
         var civilianWorkers = Math.Max(0, availableWorkers - defense.Personnel);
-        var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
+        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
 
         var nominalBase = PriceLevel(month, false);
@@ -239,8 +239,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var technology = (old.TechnologyAdoption?.InUse.Industry ?? old.Technology) / (old.TechnologyReference ?? 1);
         var capitalRatio = referenceCapital > 0 ? Math.Clamp(usableCapital / referenceCapital, 0, 1.5) : 0;
         var capacity = demandCalibration is null ? capitalRatio : Math.Pow(capitalRatio, 0.38) * Math.Pow(potential, 0.62);
-        var industryCapacity = _industry * _capacityFactor * technology * capacity * (1 - productionLoss);
-        var industryLaborCapacity = _industry * _capacityFactor * technology * industry.AvailableShare * potential;
+        // Contract employees and capital remain in the industrial totals. Only the
+        // uncommitted share can also satisfy civilian orders.
+        var industryCapacity = _industry * _capacityFactor * technology * capacity * (1 - productionLoss) * (1 - defense.CapitalShare);
+        var industryLaborCapacity = _industry * _capacityFactor * technology * industry.AvailableShare * potential * (1 - defense.LaborShare);
         var energyCapacity = _industry * _capacityFactor * technology * coverage * potential;
         var constructionOrders = publicConstructionBudget / prices.Industry;
         var inventoryTarget = InventoryTargetShare * (calibratedMarket && past is not null
@@ -283,7 +285,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             services.WorkedHours(providedServices, serviceCapacity), providedServices * prices.Services, _industry > 0 ? 0 : industrialTrade.ImportCost, serviceWages,
             providedServices);
         var production = new ProductionAccounts(manufacturing, privateServices, harvest * foodTradePrice,
-            region.EnergyProduction * energyPrice, government, productTaxes, defense.Spending,
+            region.EnergyProduction * energyPrice, government, productTaxes, defense.Spending + defense.Exports - defense.Imports,
             foodPurchased * (foodPrice - foodTradePrice));
 
         var foodConsumed = foodPurchased + donatedConsumption;
@@ -300,13 +302,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             + (foodStock - old.FoodStock) * foodTradePrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
         var expenditure = new ExpenditureAccounts(householdConsumption + donatedConsumptionValue,
             government + defense.Spending, totalInvestment,
-            inventoryValueChange, exports * energyPrice + foodExports * foodTradePrice + visitorReceipts + aidDispatches + operatorReceipts + industrialExports,
-            imports * energyPrice + foodImports * foodTradePrice + travelSpending + aidReceipts + industrialTrade.ImportCost, publicInvestment,
+            inventoryValueChange, exports * energyPrice + foodExports * foodTradePrice + visitorReceipts + aidDispatches + operatorReceipts + industrialExports + defense.Exports,
+            imports * energyPrice + foodImports * foodTradePrice + travelSpending + aidReceipts + industrialTrade.ImportCost + defense.Imports, publicInvestment,
             capitalServices * prices.Services);
         var baseEnergyPrice = EnergyPriceUsd * referenceExchangeRate;
         var realGdp = manufactured + providedServices + harvest * foodBasePrice - industrialTrade.ImportCost / prices.Industry
             + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20 * publicFinancing
-            + (retailGoods + residentServices + travelServices) * effectiveSalesTax + (defense.Spending + publicOperatingCost + publicMaintenance) / old.PriceIndex;
+            + (retailGoods + residentServices + travelServices) * effectiveSalesTax + (defense.Spending + defense.Exports - defense.Imports + publicOperatingCost + publicMaintenance) / old.PriceIndex;
         var depreciation = usableCapital * CapitalDepreciation;
         var damagedCapital = (past?.CapitalRecovery?.Unrestored ?? past?.ConflictCapitalLoss ?? 0) + capitalLoss;
         CapitalRecoveryAccounts? recovery = null;
@@ -348,7 +350,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var purchasingPowerRatio = disposableIncome * potential / referenceIncome / consumerPrices;
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
         var satisfaction = Economy.Adjust(old.Satisfaction,
-            Math.Clamp(_satisfactionTarget + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * blackout - 4 * (power?.Poverty ?? 0), 0, 100), 0.42);
+            Math.Clamp(_satisfactionTarget + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * blackout - 4 * (power?.Poverty ?? 0) - 25 * defense.JobShock, 0, 100), 0.42);
 
         var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome + donatedConsumptionValue,
             Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,
@@ -378,9 +380,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             _opening.Employment - shortage * 0.02 + LaborDemand(old.Accounts?.Production.Services),
             0.26, _services, _workers * (1 - _industryJobs));
 
-    private Labor PlanIndustryLabor(RegionState old, double shortage, double workers) =>
+    private Labor PlanIndustryLabor(RegionState old, double shortage, double workers, double jobShock) =>
         Hire(workers * _industryJobs, old.Accounts?.Production.Industry.Jobs, old.Employment,
-            _opening.Employment - shortage * 0.26 + LaborDemand(old.Accounts?.Production.Industry),
+            _opening.Employment - shortage * 0.26 - jobShock + LaborDemand(old.Accounts?.Production.Industry),
             0.52, _industry, _workers * _industryJobs);
 
     private double LaborDemand(SectorAccounts? prior) => calibratedMarket && prior is { AvailableHours: > 0 }

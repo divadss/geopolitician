@@ -1178,6 +1178,19 @@ export interface NuclearAffairs {
   emergencies: { region: string; on: string; burden: number; displaced: number; awaitingCare: number; lastMonthReliefTreatments: number; causeId: string }[]
 }
 
+export interface DefenseIndustryMonth {
+  month:string;budget:number;domestic:number;imports:number;exports:number;otherInvestment:number;costIndex:number
+  firms:{id:string;regionId:string;public:boolean;capacity:number;jobs:number;revenue:number;costs:number;equity:number;lossMonths:number;cancelled:number;change?:string}[]
+  deals:{seller:string;buyer:string;value:number;months:number}[]
+  restrictions:{seller:string;buyer:string;reason:string}[]
+  program?:{first:string;second:string;since:string;firstShare:number;secondShare:number}
+  review:{
+    cabinetPreference:number;publicSupport:number;businessPressure:number;unionPressure:number
+    schoolGap:number;healthGap:number;infrastructureGap:number;serviceCut:number;projectCut:number
+    vote?:{authority:string;yes:number;total:number;upperYes?:number;upperTotal?:number;requested:number;approved:number;reason:string}
+  }
+}
+
 export interface SecurityProfile {
   nuclearAffairs: NuclearAffairs | null
   peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
@@ -1190,7 +1203,7 @@ export interface SecurityProfile {
   countryId: string
   currencyId: string
   unitsPerDollar: number
-  defense: { navy?: NavyLedger | null; activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
+  defense: { industry?:DefenseIndustryMonth; navy?: NavyLedger | null; activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
     service?: ServiceMonth
     budgetHistory?: { month: string; spending: number | null; service?: ServiceMonth }[] | null
     lastMonthlySpending: number | null; lastPayroll: number | null; readiness: number; settledMonth: string | null;

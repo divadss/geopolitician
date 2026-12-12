@@ -6,10 +6,13 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct DefenseAllocation(double Spending, double Payroll, double Personnel,
-    double RecoveringWorkers = 0, double VeteranBenefits = 0);
+    double RecoveringWorkers = 0, double VeteranBenefits = 0,
+    double Imports = 0, double Exports = 0, double LaborShare = 0, double CapitalShare = 0, double JobShock = 0);
 
 internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition definition)
 {
+    private readonly DefenseIndustryMarket? _industry = scenario is { GlobalCalibration: true, Id: "world-2000" }
+        ? new(scenario) : null;
     private readonly FormationDeployments? _deployments = definition.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly ConflictCalendar? _calendar = scenario.GlobalCalibration ? new(scenario, definition) : null;
     private readonly NuclearDiplomacy? _nuclear = scenario.History is not null || definition.NuclearReserves is { Length: > 0 }
@@ -249,7 +252,10 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence,
         ImmutableArray<WorldEvent>.Builder events, IReadOnlyDictionary<string, Shipyard>? yards = null)
     {
-        var navalRates = yards == null ? null : world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        var reviews = new Dictionary<string, DefenseReview>(StringComparer.Ordinal);
+        var regional = _industry == null ? null : world.Regions.ToDictionary(r => r.Id);
+        var condition = (world.PublicMaintenance ?? []).ToLookup(r => r.CountryId);
+        var navalRates = yards == null && _industry == null ? null : world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var allocations = new Dictionary<string, DefenseAllocation>(StringComparer.Ordinal);
         var governments = world.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
         var affairs = _nuclear?.Close(state, governments, month, events);
@@ -283,6 +289,21 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                 ? benefits[item.CountryId].Sum(entry => entry.Recipients * entry.MonthlyBenefitMillions) : 0;
             var personnel = hasAuthority ? Math.Min(item.ActivePersonnel ?? 0, Math.Max(0, totalWorkers - 1)) : 0;
             var input = _defense[item.CountryId];
+            if (_industry != null)
+            {
+                var people = Math.Max(1, accountable.Sum(r => (double)r.Population));
+                double Gap(Func<RegionState, double> read) =>
+                    Math.Clamp(1 - accountable.Sum(r => r.Population * read(regional![r.Id])) / people, 0, 1);
+                var infrastructure = condition[item.CountryId].Where(r => r.Kind is not (PublicCapacityKind.Education or PublicCapacityKind.Healthcare))
+                    .Select(r => 1 - r.Condition).DefaultIfEmpty().Average();
+                var review = DefensePolitics.Review(governments[item.CountryId], item, month,
+                    Gap(r => r.EducationCoverage), Gap(r => r.HealthCoverage), Math.Clamp(infrastructure, 0, 1),
+                    accountable.Select((r, i) => outputs[r.Id] * fiscalQuote / localQuotes[i]).Sum(),
+                    navalRates![country.CurrencyId], hasAuthority && nominal > 0 &&
+                    input.BudgetRevisions?.Any(r => r.ApprovedOn == month.AddMonths(1)) != true, events);
+                reviews.Add(item.CountryId, review);
+                spending += review.Vote?.Approved ?? 0;
+            }
             var standingPayroll = item.StandingPayroll ?? input.BudgetShare * country.Regions.Sum(region => region.MonthlyOutputMillions)
                 * 0.75 * MilitaryAccounting.PayrollShare(MilitaryAccounting.Open(input, null));
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority);
@@ -325,7 +346,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             {
                 var output = accountable.Select((r, i) => outputs[r.Id] * fiscalQuote / localQuotes[i]).Sum();
                 next = ServiceCalendar.Close(next, input, government, state, country, totalWorkers, output,
-                    spending ?? 0, veteranBenefits, month, hasAuthority, events);
+                    spending ?? 0, veteranBenefits, month, hasAuthority, events, reviews.GetValueOrDefault(item.CountryId));
             }
             return next with
             {
@@ -335,6 +356,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                 LastVeteranBenefits = veteranBenefits
             };
         }).ToImmutableArray();
+        if (_industry is not null)
+            defense = _industry.Close(world, state, month, defense, allocations, accountingRegions, reviews, events);
         foreach (var (region, workers) in recovering)
             allocations.TryAdd(region, new(0, 0, 0, RecoveringWorkers: workers));
         return (state with

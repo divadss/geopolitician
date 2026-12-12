@@ -28,6 +28,11 @@ public sealed partial class WorldEngine
             accounts[seller].Exposure += value * (opening.Countries[buyer].EconomyReport?.Funding?.Stress ?? 0);
             accounts[buyer].Exposure += value * (opening.Countries[seller].EconomyReport?.Funding?.Stress ?? 0);
         }
+        // A bilateral deal is visible in both ledgers. Settle only the buyer's copy.
+        foreach (var force in world.Security?.Defense ?? [])
+            foreach (var deal in force.Industry?.Deals ?? [])
+                if (deal.Buyer == force.CountryId)
+                    Record(_countryIndex[deal.Seller], _countryIndex[deal.Buyer], deal.Value);
         for (var route = 0; route < _energyRoutes.Length; route++)
             Record(owners[_energyRoutes[route].From], owners[_energyRoutes[route].To],
                 world.EnergyFlows[route] * RegionalEconomy.EnergyPriceUsd * energyFactor);

@@ -347,12 +347,13 @@ public sealed partial class WorldEngine
         var presence = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
         var children = (state.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId, balance => balance.ChildrenBelow(15));
         var movedRegions = AccountingRegions(state.Security);
-        var investment = _publicInvestment?.Plan(state, month, movedRegions);
         var defenseRegions = movedRegions?.Select((indexes, index) => (_scenario.Countries[index].Id, Regions: indexes.Select(i => _regions[i]).ToArray()))
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
         var yards = _scenario.Id == "world-2000" ? MaritimeAccounts.Yards(_scenario, state) : null;
         var defense = _security is not null && state.Security is { } securityState
             ? _security.Close(securityState, month, state, defenseRegions, presence, events, yards) : default;
+        var reviews = defense.State?.Defense.ToDictionary(f => f.CountryId, f => f.Industry?.Review);
+        var investment = _publicInvestment?.Plan(state, month, movedRegions, reviews);
         // Share the same settled market pressure with the actual and comparison accounts.
         var nuclear = defense.State?.NuclearAffairs;
         if (nuclear is not null && state.Security is { } original)
@@ -416,7 +417,7 @@ public sealed partial class WorldEngine
         var countries = ImmutableArray.CreateBuilder<CountryState>(_countryRegions.Length);
         var crisisRisk = CrisisDiplomacy.InvestmentRisk(state.Security);
         var inflation = new Dictionary<string, (double WeightedChange, double Weight)>(StringComparer.Ordinal);
-        var fiscal = PlanFiscalPolicies(state, month, movedRegions, out var civilFunding);
+        var fiscal = PlanFiscalPolicies(state, month, movedRegions, reviews, out var civilFunding);
         var serviceSettlement = _publicServices?.Close(state, month, schoolStaffShortageEnabled, healthcareRestrictionEnabled,
             conflict.Pressure, presence, investment, civilFunding, randomEvents);
         if (serviceSettlement is { } publishedServices)
@@ -696,6 +697,8 @@ public sealed partial class WorldEngine
                 approvalTarget -= .52 * gain;
                 approvalTarget += .12 * (publicMood.HouseholdConfidence - 50);
             }
+            if (reviews?.GetValueOrDefault(previous.Id) is { Vote: { } vote } review)
+                approvalTarget += .035 * (review.PublicSupport - 50) * (vote.Approved > 0 ? 1 : -1);
             var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
             var existingRate = policy.Credit?.OutstandingCoupon ?? currency.PolicyRate;
             var interest = previous.Debt * (Math.Pow(1 + existingRate, 1.0 / 12) - 1);
@@ -820,7 +823,8 @@ public sealed partial class WorldEngine
             randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - existing) * effect.Factor : existing;
     }
 
-    private FiscalPolicy[] PlanFiscalPolicies(WorldState state, DateOnly month, int[][]? accountingRegions, out double[] regionalFunding)
+    private FiscalPolicy[] PlanFiscalPolicies(WorldState state, DateOnly month, int[][]? accountingRegions,
+        IReadOnlyDictionary<string, DefenseReview?>? reviews, out double[] regionalFunding)
     {
         var plans = new FiscalPolicy[_countryRegions.Length];
         regionalFunding = new double[_regions.Length];
@@ -847,6 +851,8 @@ public sealed partial class WorldEngine
                 };
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)
                 plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index]);
+            if (reviews?.GetValueOrDefault(country.Id) is { ServiceCut: > 0 } review)
+                plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
             plans[index] = plan;
             foreach (var region in regions) regionalFunding[region] = country.Fiscal is null ? 1 : plan.CivilFunding;
         }

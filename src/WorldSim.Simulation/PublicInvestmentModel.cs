@@ -44,7 +44,8 @@ internal sealed class PublicInvestmentModel
         _byCountry = [.. scenario.Countries.Select((_, index) => projects[index].ToArray())];
     }
 
-    public Month Plan(WorldState world, DateOnly month, int[][]? accountingRegions)
+    public Month Plan(WorldState world, DateOnly month, int[][]? accountingRegions,
+        IReadOnlyDictionary<string, DefenseReview?>? reviews = null)
     {
         var previous = (world.PublicProjects ?? []).ToDictionary(item => item.ProjectId, StringComparer.Ordinal);
         var terminalDemand = new Dictionary<(string Terminal, string Traffic), double>();
@@ -105,6 +106,7 @@ internal sealed class PublicInvestmentModel
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);
             var remainingUsd = canSpend && budget is not null
                 ? Math.Max(0, budget.Revenue - (budget.Pensions?.Payments ?? 0)) * governmentShare / rate : 0;
+            remainingUsd *= 1 - (reviews?.GetValueOrDefault(government.Id)?.ProjectCut ?? 0);
             if (budget is { BorrowingLimit: not null, PaymentArrears: > 0 })
                 remainingUsd = Math.Min(remainingUsd, Math.Max(0, budget.Balance + budget.Cash) / rate);
             foreach (var (asset, region) in assetsByCountry[country]

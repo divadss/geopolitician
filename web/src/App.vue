@@ -1124,7 +1124,7 @@ onUnmounted(() => {
                 </template>
                 <SecurityPanel
                   v-else-if="scenario?.hasSecurity && world && (tab === 'diplomacy' || tab === 'military' || tab === 'battle')"
-                  :journeys="world.journeys" :mode="tab"
+                  :journeys="world.journeys" :mode="tab" :location="dispatchLocation"
                   :world-id="scenario.id" :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="country.name"
                   :revision="world.revision"
                   :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle" @follow="followJourney"
