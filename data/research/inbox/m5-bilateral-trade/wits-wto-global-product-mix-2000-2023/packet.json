@@ -1,0 +1,588 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-bilateral-trade",
+  "batch_id": "wits-wto-global-product-mix-2000-2023",
+  "state": "ready",
+  "summary": "Světové podíly tří skupin zboží ve vývozu WITS a nezávislé srovnání podle klasifikace WTO. Slouží ke kontrole řádu velikosti modelovaných vstupů.",
+  "sources": [
+    {
+      "id": "wits-2000",
+      "publisher": "World Bank",
+      "title": "WITS, World exports to World by product group 2000",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/WLD/Year/2000/TradeFlow/Export/Partner/WLD/Product/All-Groups",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "wits-2004",
+      "publisher": "World Bank",
+      "title": "WITS, World exports to World by product group 2004",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/WLD/Year/2004/TradeFlow/Export/Partner/WLD/Product/All-Groups",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "wits-2009",
+      "publisher": "World Bank",
+      "title": "WITS, World exports to World by product group 2009",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/WLD/Year/2009/TradeFlow/Export/Partner/WLD/Product/All-Groups",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "wits-2014",
+      "publisher": "World Bank",
+      "title": "WITS, World exports to World by product group 2014",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/WLD/Year/2014/TradeFlow/Export/Partner/WLD/Product/All-Groups",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "wits-2019",
+      "publisher": "World Bank",
+      "title": "WITS, World exports to World by product group 2019",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/WLD/Year/2019/TradeFlow/Export/Partner/WLD/Product/All-Groups",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "wits-2023",
+      "publisher": "World Bank",
+      "title": "WITS, World exports to World by product group 2023",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/WLD/Year/2023/TradeFlow/Export/Partner/WLD/Product/All-Groups",
+      "accessed_on": "2026-12-12"
+    },
+    {
+      "id": "wto-2000",
+      "publisher": "World Trade Organization",
+      "title": "International Trade Statistics 2001, Table IV.1",
+      "url": "https://www.wto.org/english/res_e/statis_e/its2001_e/section4/iv01.xls",
+      "accessed_on": "2026-12-12"
+    }
+  ],
+  "records": [
+    {
+      "id": "wld-exports-share-machinery-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.machinery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 30.53,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2000",
+          "locator": "Mach and Elec, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-metals-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.metals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.11,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2000",
+          "locator": "Metals, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-transport-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2000",
+          "locator": "Transportation, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-machinery-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.machinery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 27.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2004",
+          "locator": "Mach and Elec, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-metals-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.metals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.07,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2004",
+          "locator": "Metals, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-transport-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.48,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2004",
+          "locator": "Transportation, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-machinery-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.machinery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25.46,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2009",
+          "locator": "Mach and Elec, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-metals-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.metals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2009",
+          "locator": "Metals, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-transport-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.67,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2009",
+          "locator": "Transportation, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-machinery-2014",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.machinery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 24.11,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2014",
+          "locator": "Mach and Elec, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-metals-2014",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.metals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.68,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2014",
+          "locator": "Metals, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-transport-2014",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.28,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2014",
+          "locator": "Transportation, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-machinery-2019",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.machinery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26.15,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2019",
+          "locator": "Mach and Elec, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-metals-2019",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.metals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2019",
+          "locator": "Metals, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-transport-2019",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.19,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2019",
+          "locator": "Transportation, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-machinery-2023",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.machinery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26.32,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2023",
+          "locator": "Mach and Elec, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-metals-2023",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.metals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.56,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2023",
+          "locator": "Metals, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-share-transport-2023",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.share.transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.49,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wits-2023",
+          "locator": "Transportation, Export Product Share (%)"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-wto-total-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.wto.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6185.600964374078,
+      "unit": "billion USD",
+      "citations": [
+        {
+          "source_id": "wto-2000",
+          "locator": "IV.1, C8, All products"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-wto-steel-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.wto.steel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 143.50156905097262,
+      "unit": "billion USD",
+      "citations": [
+        {
+          "source_id": "wto-2000",
+          "locator": "IV.1, C17, Iron and steel"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-wto-machinery-transport-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "exports.wto.machinery-transport",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2565.8610975977845,
+      "unit": "billion USD",
+      "citations": [
+        {
+          "source_id": "wto-2000",
+          "locator": "IV.1, C20, Machinery and transport equipment"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Podíl HS 72 a HS 87 uvnitř širších skupin ve světě a podíl mezispotřeby v jednotlivých letech."
+  ]
+}

@@ -133,6 +133,15 @@ public sealed class EconomicAccountsTests
                 var equivalent = development is null ? residents - (children?.GetValueOrDefault(definition.Id) ?? 0)
                     : Math.Round(residents * Math.Clamp(development.Ages.WorkingAge /
                         (development.Observation.Population * development.Ages.InitialWorkingShare), 0.5, 2));
+                if (development is not null && beforeSettlement.Countries.First(c => c.Id == owner).EconomyReport is { } report &&
+                    report.Labour.RetirementAge > 65)
+                {
+                    var baseline = scenario.Countries.First(c => c.Id == owner).Regions.Sum(r => r.Population);
+                    var pensionShare = (double)scenario.Pensions!.Value.First(p => p.CountryId == owner).OpeningBeneficiaries / baseline;
+                    var pensionBasis = Math.Round(residents * Math.Clamp(development.Ages.Seniors /
+                        (development.Observation.Population * development.Ages.InitialSeniorShare), 0.5, 2));
+                    equivalent += Math.Round(pensionBasis * pensionShare * (report.Labour.RetirementAge - 65) / 20);
+                }
                 var workforce = equivalent * laborForceShare - accounts.RecoveringServicePersonnel;
                 CloseEnough(workforce, accounts.LaborForce!.Value);
                 var modeledEmployment = workforce > 0 ? (industry.Jobs + services.Jobs + accounts.DefensePersonnel) / workforce : 0;
@@ -157,7 +166,9 @@ public sealed class EconomicAccountsTests
                 CloseEnough(regions.Sum(item => item.Production.ProductTaxes), country.SalesTaxCollected);
                 CloseEnough(regions.Sum(item => item.IncomeTax), country.IncomeTaxCollected);
                 CloseEnough(regions.Sum(item => item.PayrollContributions), budget.PayrollContributions);
-                CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions, budget.Revenue);
+                var companyTaxes = regions.Sum(item => item.BusinessTaxes?.Total ?? 0);
+                CloseEnough(companyTaxes, country.EconomyReport?.Treasury.Receipts.Total ?? 0);
+                CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions + companyTaxes, budget.Revenue);
                 CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
                 CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment);

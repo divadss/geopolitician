@@ -1,0 +1,358 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class MarketTests
+{
+    private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+    private static WorldState Month(WorldEngine engine, WorldState world)
+    {
+        var date = world.Date.AddMonths(1);
+        while (world.Date < date) world = engine.Advance(world, true);
+        return world;
+    }
+
+    [Fact]
+    public void MonthlyMarketsReconcileNationalAndCrossBorderAccountsAndPreserveSnapshots()
+    {
+        var scenario = Load();
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var first = Month(engine, opening);
+        Assert.Null(opening.Commodities);
+        Assert.All(opening.Countries, country => Assert.Null(country.EconomyReport));
+        Assert.Equal(8, first.Commodities!.Markets.Length);
+        Assert.Single(first.Commodities.Markets, item => item.Name == "Food");
+        var reports = first.Countries.Select(c => c.EconomyReport!).ToArray();
+        Assert.Equal(8, reports.Sum(r => r.Suppliers.Count(s => s.Historical)));
+        var contracts = reports.SelectMany(r => r.Suppliers).ToArray();
+        Assert.All(contracts, item => Assert.InRange(item.DeliveredUsd, 0, item.OrderedUsd + 1e-8));
+        Close(scenario.IndustrialTrade.Sum(t => t.MonthlyValueUsdMillions),
+            contracts.Where(t => t.Historical).Sum(t => t.OrderedUsd));
+        // WDI merchandise exports, WITS global product shares adjusted using BACI,
+        // and the scenario's 12% intermediate-use assumption. Millions of USD.
+        const double benchmark = 6_485_089 * .4260 * .12 / 12;
+        Assert.InRange(contracts.Sum(t => t.DeliveredUsd), .75 * benchmark, 1.25 * benchmark);
+        Assert.True(reports.Length > 190);
+        Assert.All(reports, report =>
+        {
+            Assert.NotEmpty(report.Suppliers);
+            Assert.Equal(14, report.Industries.Length);
+            Assert.Equal(5, report.Households.Groups.Length);
+            Assert.Null(report.AnnualGrowth);
+            Assert.Null(report.QuarterGrowth);
+            Assert.Empty(report.Contributions);
+            Assert.InRange(report.Households.Gini, 0, 1);
+            Assert.InRange(report.Housing.Vacancy, 0, 1);
+            Assert.True(report.External.ReservesUsd >= 0);
+        });
+        Close(reports.Sum(r => r.External.ExportsUsd), reports.Sum(r => r.External.ImportsUsd));
+        Close(reports.Sum(r => r.External.InvestmentInUsd), reports.Sum(r => r.External.InvestmentOutUsd));
+        Close(reports.Sum(r => r.Finance.InterbankAssetsUsd), reports.Sum(r => r.Finance.InterbankFundingUsd));
+        Assert.True(reports.Sum(r => r.Finance.InterbankAssetsUsd) > 0);
+        var regions = first.Regions.ToDictionary(r => r.Id);
+        foreach (var (country, definition) in first.Countries.Zip(scenario.Countries))
+        {
+            var report = country.EconomyReport!;
+            var rows = definition.Regions.Select(r => regions[r.Id].Accounts!).ToArray();
+            var quote = opening.Currencies.Single(c => c.Id == definition.CurrencyId).UnitsPerDollar;
+            Close(report.Suppliers.Sum(c => c.DeliveredUsd), rows.Sum(r => r.IndustrialImports) / quote);
+            Close(contracts.Where(c => c.Supplier == country.Id).Sum(c => c.DeliveredUsd),
+                rows.Sum(r => r.IndustrialExports) / quote);
+            foreach (var (region, row) in definition.Regions.Zip(rows))
+                Assert.InRange(row.IndustrialExports, 0, region.MonthlyOutputMillions * .77 * region.IndustrialShare * .12 * .60 + 1e-6);
+            Close(rows.Sum(r => r.HouseholdIncome), report.Households.Groups.Sum(g => g.Income));
+            Close(rows.Sum(r => r.Expenditure.HouseholdConsumption), report.Households.Groups.Sum(g => g.Expenses));
+            Close(rows.Sum(r => r.HouseholdSavings), report.Households.Groups.Sum(g => g.Savings));
+            Close(country.IncomeTaxCollected, report.Households.Groups.Sum(g => g.DirectTax));
+            Close(rows.Sum(r => r.Expenditure.FixedInvestment), report.Industries.Sum(i => i.Investment));
+            Close(rows.Sum(r => r.Production.Gdp - r.Production.PublicServices - r.Production.Defense - r.Production.ProductTaxes),
+                report.Industries.Sum(i => i.ValueAdded));
+            Close(country.Debt, report.Treasury.ShortBonds + report.Treasury.MediumBonds + report.Treasury.LongBonds);
+            Close(country.Banking!.Balance.Loans, report.Finance.BusinessLoans + report.Finance.Mortgages + report.Finance.ConsumerLoans);
+        }
+        // An importer with no industrial branch still buys supplies for services.
+        var venezuela = first.Countries.Single(c => c.Id == "VEN").EconomyReport!;
+        Assert.True(venezuela.Suppliers.Sum(c => c.DeliveredUsd) > 0);
+        var usa = scenario.Countries.Single(c => c.Id == "USA");
+        Assert.True(usa.Regions.Count(r => regions[r.Id].Accounts!.IndustrialExports > 0) > 1);
+        var second = Month(engine, first);
+        foreach (var (before, after) in first.Countries.Zip(second.Countries))
+        {
+            var a = before.EconomyReport!;
+            var b = after.EconomyReport!;
+            Close(a.External.ReservesUsd - b.External.InterventionUsd, b.External.ReservesUsd);
+            foreach (var (old, current) in a.Industries.Zip(b.Industries))
+                Assert.Equal(old.Small + old.Medium + old.Large + current.Opened - current.Closed,
+                    current.Small + current.Medium + current.Large);
+            foreach (var (old, current) in a.Households.Groups.Zip(b.Households.Groups))
+                Close(old.Savings + current.Income, current.Expenses + current.Savings);
+        }
+        var selected = second.Countries.Single(c => c.Id == "CZE").EconomyReport!;
+        Close(100 * (selected.History[1].Real / selected.History[0].Real - 1), selected.Contributions.Sum(row => row.Points));
+        Assert.Single(first.Countries[0].EconomyReport!.History);
+        Assert.True(selected.Treasury.Receipts.Total > 0);
+        Assert.All(selected.Suppliers, c => Assert.True(c.DeliveredUsd >= 0));
+        Assert.Contains(selected.Suppliers, c => c.Supplier == "DEU" && c.Historical && c.DeliveredUsd > 0);
+    }
+
+    [Fact]
+    public void SavedMarketsReplayAndAnEmbargoStopsNewDeliveries()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
+            with
+        { GlobalCalibration = true };
+        var engine = new WorldEngine(scenario);
+        var state = Month(engine, engine.Create());
+        var options = ScenarioLoader.JsonOptions;
+        var copy = JsonSerializer.Deserialize<WorldState>(JsonSerializer.Serialize(state, options), options)!;
+        var replay = Month(engine, copy);
+        var next = Month(engine, state);
+        Assert.Equal(JsonSerializer.Serialize(next.Countries[0].EconomyReport, options),
+            JsonSerializer.Serialize(replay.Countries[0].EconomyReport, options));
+        var country = state.Countries[0];
+        var supplier = Assert.Single(country.EconomyReport!.Suppliers.Take(1)).Supplier;
+        var dispute = new DisputeState("embargo", "", country.Id, supplier, "", "", -96, -96, null, null, null, "", []);
+        var isolated = state with { Security = new([], [dispute]) };
+        var regions = scenario.Countries.SelectMany(c => c.Regions).ToArray();
+        var lookup = regions.Select((r, i) => (r.Id, i)).ToDictionary();
+        var owners = scenario.Countries.SelectMany((c, i) => c.Regions.Select(_ => i)).ToArray();
+        var quotes = owners.Select(i => scenario.Currencies.First(c => c.Id == scenario.Countries[i].CurrencyId))
+            .Select(c => scenario.Currencies.IndexOf(c)).ToArray();
+        var network = new CommercialNetwork(scenario, regions, owners, quotes, lookup);
+        Assert.DoesNotContain(network.Match(isolated, new double[scenario.Countries.Length]), o => owners[o.Route.To] == 0 &&
+            state.Countries[owners[o.Route.From]].Id == supplier && o.Quota > 0);
+    }
+
+    [Fact]
+    public void BidsReflectAvailableInventoryAndPreserveOpeningContracts()
+    {
+        var scenario = Load();
+        var state = new WorldEngine(scenario).Create();
+        var regions = scenario.Countries.SelectMany(c => c.Regions).ToArray();
+        var lookup = regions.Select((r, i) => (r.Id, i)).ToDictionary();
+        var owners = scenario.Countries.SelectMany((c, i) => c.Regions.Select(_ => i)).ToArray();
+        var currencies = scenario.Currencies.Select((c, i) => (c.Id, i)).ToDictionary();
+        var quotes = owners.Select(i => currencies[scenario.Countries[i].CurrencyId]).ToArray();
+        var network = new CommercialNetwork(scenario, regions, owners, quotes, lookup);
+        var available = Enumerable.Repeat(1e10, scenario.Countries.Length).ToArray();
+        var normal = network.Match(state, available).ToArray();
+        var biggest = normal.Where(o => !o.Historical).MaxBy(o => o.Route.Capacity);
+        var seller = owners[biggest.Route.From];
+        var buyer = owners[biggest.Route.To];
+        available[seller] = 0;
+        var limited = network.Match(state, available).ToArray();
+        Assert.DoesNotContain(limited, o => owners[o.Route.To] == buyer && owners[o.Route.From] == seller);
+        Assert.Equal(normal.Where(o => o.Historical).ToArray(), limited.Where(o => o.Historical).ToArray());
+        Close(.10, CommercialNetwork.StockScore(-1, 100));
+        Close(.55, CommercialNetwork.StockScore(50, 100));
+        Close(1, CommercialNetwork.StockScore(125, 100));
+    }
+
+    [Fact]
+    public void CreditCrisisDrawsOnlyFundedAmountsAndASeparateLiquidityShockAffectsWithdrawals()
+    {
+        var scenario = Load();
+        var engine = new WorldEngine(scenario);
+        var state = Month(engine, engine.Create());
+        var government = state.Countries.Single(c => c.Id == "CZE");
+        var report = government.EconomyReport!;
+        var budget = new BudgetAccounts(10, 11, 0, 3, 0, 0, 0, PaymentArrears: 90, InterestPaid: 0, BorrowingLimit: 0);
+        var stressed = government with
+        {
+            Budget = budget,
+            Debt = 600,
+            EconomyReport = report with
+            { Treasury = report.Treasury with { DistressMonths = 2, ShortBonds = 200, MediumBonds = 200, LongBonds = 200 } }
+        };
+        var receipts = new TaxReceipts(0, 0, 0, 0, 0, 0);
+        var supplierArrears = EconomicFinance.Treasury(stressed with { Budget = budget with { InterestPaid = 3 } },
+            receipts, 100, 100, .5, .5, 0, 0);
+        Assert.NotEqual("D", supplierArrears.Rating);
+        Assert.Equal(0, supplierArrears.DistressMonths);
+        var defaulted = EconomicFinance.Treasury(stressed, receipts, 100, 100, .5, .5, 0, 0);
+        Assert.Equal("D", defaulted.Rating);
+        Assert.True(defaulted.Restructured > 0);
+        Assert.Equal(12, defaulted.ProgramMonths);
+        Assert.Equal(0, defaulted.FundDraw);
+        var terms = EconomicFinance.Review(new(0, 1, 1), new(.05, .06, 0, 90), report with { Treasury = defaulted }, 100);
+        Assert.Equal(2.5, terms.Credit!.Value.Limit);
+        Close(.05 * .86, terms.Credit.Value.OutstandingCoupon);
+        var drawn = Economy.SettleBudget(10, 11.25, 0, 0, 600, 0, 0, terms.Credit.Value, 0);
+        Close(1.25, drawn.NewBorrowing);
+        Close((600 * .05 * .86 + 1.25 * .04) / 601.25, drawn.DebtCoupon!.Value);
+        var funded = stressed with
+        {
+            EconomyReport = report with { Treasury = defaulted },
+            Budget = budget with { BorrowingLimit = 2.5, NewBorrowing = 1.25 }
+        };
+        var settlement = EconomicFinance.Treasury(funded, receipts, 100, 100, .5, .5, 0, 0);
+        Assert.Equal(1.25, settlement.FundBalance);
+        var bank = government.Banking!;
+        var failed = government with { Banking = bank with { Balance = bank.Balance with { Equity = -1 } } };
+        var risk = EconomicFinance.Finance(failed, report.Housing, 1, 0, .8, 100);
+        Assert.True(risk.RunShare > 0);
+        Assert.Equal("Insolvent", risk.Condition);
+        var definition = scenario.Banking!.Value.Single(b => b.CountryId == government.Id);
+        var model = new BankingModel(definition, .05, true);
+        var normal = model.Prepare(bank, state.Date, .05, 100, 0, 0).Close(state.Date.AddMonths(1), 0);
+        var run = model.Prepare(bank, state.Date, .05, 100, 0, 0, exposure: risk).Close(state.Date.AddMonths(1), 0);
+        Assert.True(run.Flows!.Withdrawals > normal.Flows!.Withdrawals);
+        Close(run.Balance.Assets, run.Balance.LiabilitiesAndEquity);
+    }
+
+    [Fact]
+    public void CyclesUseOnlyCompletedWindowsAndHousingRespondsToPopulationAndBorrowingCosts()
+    {
+        ImmutableArray<EconomicPoint> History(params double[] values) => [.. values.Select((value, i) =>
+            new EconomicPoint(new DateOnly(2000, 1, 1).AddMonths(i), value, 1, 1, value, 0, 0, 0, 0, 0))];
+        Assert.Null(MarketDynamics.Activity(History(1, 1), .9, null, false).Quarter);
+        Assert.Equal("Recession", MarketDynamics.Activity(History(12, 12, 12, 11, 11, 11, 10, 10, 10), .9, null, false).Phase);
+        Assert.Equal("Recovery", MarketDynamics.Activity(History(12, 12, 12, 11, 11, 11, 12, 12, 12), .9, null, false).Phase);
+        var baseCase = MarketDynamics.Housing(null, 1000, 1200, 20, 100, .04, .95, .6);
+        var tight = MarketDynamics.Housing(baseCase, 1550, 1200, 20, 100, .04, .95, .6);
+        var expensive = MarketDynamics.Housing(baseCase, 1550, 1200, 20, 100, .15, .95, .6);
+        Assert.True(tight.Rent > baseCase.Rent && tight.Vacancy < baseCase.Vacancy);
+        Assert.True(expensive.MortgageBurden > tight.MortgageBurden && expensive.Built < tight.Built);
+    }
+
+    [Fact]
+    public void ReserveSalesStopAtZeroAndOnlyAStressedPegCanBreak()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
+            with
+        { GlobalCalibration = true };
+        var engine = new WorldEngine(scenario);
+        var government = Month(engine, engine.Create()).Countries[0];
+        var prior = government.EconomyReport!;
+        var stressed = government with
+        {
+            Budget = new(0, 0, 0, 0, 0, 0, 0, PaymentArrears: 1),
+            EconomyReport = prior with { External = prior.External with { ReservesUsd = 5, Credibility = .2 } }
+        };
+        ExternalAccounts Shock(bool peg) => EconomicFinance.External(stressed, 100, 0, 120, 0, 0, 0, 0, .15, .02, peg, .9);
+        var result = Shock(true);
+        Close(5, result.InterventionUsd);
+        Close(0, result.ReservesUsd);
+        Close(0, result.CurrentUsd + result.PortfolioUsd + result.InterventionUsd);
+        Assert.True(result.FloatingAfterCrisis);
+        Assert.False(Shock(false).FloatingAfterCrisis);
+    }
+
+    [Fact]
+    public void HighShortRatesOnlyRepriceTheFloatingPartOfOpeningDebt()
+    {
+        Close(.05, FiscalBaseline.OpeningCoupon(.05));
+        Close(.065 + .15 * (.40 - .065), FiscalBaseline.OpeningCoupon(.40));
+        var credit = new SovereignCredit(.06, .20, 7, 0, FundLimit: 2);
+        Close(0, credit.Draw(5));
+        Close(1, credit.Draw(6));
+        Close(2, credit.Draw(7));
+    }
+
+    [Fact]
+    public void StressPropagatesFromSettledTradeAndThenDecays()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
+            with
+        { GlobalCalibration = true, RandomEvents = [] };
+        var engine = new WorldEngine(scenario);
+        var first = Month(engine, engine.Create());
+        var buyer = first.Countries[0];
+        var seller = buyer.EconomyReport!.Suppliers.First(s => s.DeliveredUsd > 0).Supplier;
+        var index = first.Countries.IndexOf(first.Countries.Single(c => c.Id == seller));
+        var country = first.Countries[index];
+        var prior = country.EconomyReport!;
+        var stressed = country with { EconomyReport = prior with { Funding = new(.8, 1, 0, 0) } };
+        var baseline = Month(engine, first);
+        var propagated = Month(engine, first with { Countries = first.Countries.SetItem(index, stressed) });
+        var risk = propagated.Countries[0].EconomyReport!.Funding!;
+        Assert.True(risk.PartnerStress > 0);
+        Assert.True(risk.Stress > baseline.Countries[0].EconomyReport!.Funding!.Stress);
+        Assert.True(propagated.Countries[index].EconomyReport!.Funding!.Stress < 1);
+        Assert.Equal(0, first.Countries[index].EconomyReport!.Funding!.Stress);
+        Assert.True(propagated.Countries[0].EconomyReport!.DemandFactor < baseline.Countries[0].EconomyReport!.DemandFactor);
+    }
+
+    [Fact]
+    public void GlobalCreditShockRequiresExposureAndUsesTheSeededStream()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
+            with
+        { GlobalCalibration = true };
+        var engine = new WorldEngine(scenario);
+        var initial = Month(engine, engine.Create());
+        Assert.False(FundingCycle.Squeeze(initial, 0));
+        var leveraged = initial with
+        {
+            Countries = [.. initial.Countries.Select(c => c with
+            {
+                EconomyReport = c.EconomyReport! with { Funding = new(.9, 0, 0, 0) }
+            })]
+        };
+        Assert.True(FundingCycle.Squeeze(leveraged, .001));
+        Assert.False(FundingCycle.Squeeze(leveraged, .5));
+        double Sample(int seed) => RandomEventCalendar.Sample(seed, initial.Date, "wholesale-funding", "world");
+        Assert.Equal(Sample(2000), Sample(2000));
+        Assert.NotEqual(Sample(2000), Sample(2047));
+        var reversal = FundingCycle.Close(leveraged.Countries[0], 100, 0, true, 1);
+        Assert.True(reversal.Stress > 0 && reversal.Vulnerability < .9);
+    }
+
+    [Fact]
+    public void FailedRefinancingExtendsPrincipalOnlyWhenCashAndCreditAreInsufficient()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
+            with
+        { GlobalCalibration = true };
+        var engine = new WorldEngine(scenario);
+        var country = Month(engine, engine.Create()).Countries[0];
+        var report = country.EconomyReport!;
+        var prior = report.Treasury with
+        {
+            ShortBonds = 240,
+            MediumBonds = 300,
+            LongBonds = 60,
+            ForeignHeld = 150,
+            FundBalance = 0,
+            ProgramMonths = 0,
+            DistressMonths = 2
+        };
+        var full = country with
+        {
+            Debt = 600,
+            Budget = new(12, 10, 0, 2, 0, 0, 0, BorrowingLimit: 0, InterestPaid: 2),
+            EconomyReport = report with { Treasury = prior, Funding = new(.7, 1, 0, 0) }
+        };
+        TreasuryReport CloseTreasury(CountryState c) => EconomicFinance.Treasury(c, prior.Receipts, 100, 100, .5, .5, 0, 0);
+        var excluded = CloseTreasury(full);
+        Close(7.4, excluded.ForcedExtension);
+        Assert.Equal("D", excluded.Rating);
+        Close(600, excluded.ShortBonds + excluded.MediumBonds + excluded.LongBonds);
+        foreach (var funded in new[] { full.Budget! with { Cash = 8 }, full.Budget! with { BorrowingLimit = 8 } })
+        {
+            var result = CloseTreasury(full with { Budget = funded });
+            Close(0, result.ForcedExtension);
+            Assert.NotEqual("D", result.Rating);
+            Close(excluded.Refinanced + excluded.ForcedExtension, result.Refinanced);
+        }
+    }
+
+    [Fact]
+    public void FiscalTargetAllowsGrowthButTightensWithDebtAndFundingStress()
+    {
+        var neutral = FundingCycle.TargetBalance(.60, .60, 0);
+        Close(-.60 * .045 / 1.045, neutral);
+        Assert.True(FundingCycle.TargetBalance(.60, .90, 0) > neutral);
+        Assert.True(FundingCycle.TargetBalance(.60, .60, .8) > neutral);
+        Assert.True(FundingCycle.TargetBalance(.20, .60, 0) > neutral);
+        Close(.025, FundingCycle.TargetBalance(.20, 2, 1));
+        Close(-.035, FundingCycle.TargetBalance(1.4, 0, 0));
+    }
+
+    private static void Close(double a, double b) => Assert.Equal(a, b, 1e-8 * Math.Max(1, Math.Abs(a)));
+}

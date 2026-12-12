@@ -79,7 +79,8 @@ public sealed record RegionState(
     double FoodStock, double EducationCoverage, double HealthCoverage, double TourismOutput,
     string? CauseId, MonthlyAccounts? Accounts = null, RegionalPublicServices? PublicServices = null,
     TechnologyAdoption? TechnologyAdoption = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? TechnologyReference = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? TechnologyReference = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,
@@ -89,7 +90,8 @@ public sealed record CountryState(
     ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
     AssemblyState? Assembly = null, SafetyState? Safety = null, InstitutionState? Institutions = null,
     double CrisisInvestmentRisk = 0, BankingState? Banking = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Development? Development = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Development? Development = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomicReport? EconomyReport = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null);
@@ -106,7 +108,8 @@ public sealed record WorldState(
     PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null, SecurityState? Security = null,
     TechnologyState? Technology = null, MigrationState? Migration = null, ImmutableArray<PublicProjectAccount>? PublicProjects = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<PublicMaintenanceAccount>? PublicMaintenance = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RandomEventOccurrence>? RandomEvents = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RandomEventOccurrence>? RandomEvents = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

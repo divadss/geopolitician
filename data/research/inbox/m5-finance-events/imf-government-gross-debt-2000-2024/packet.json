@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "imf-government-gross-debt-2000-2024",
+  "state": "ready",
+  "summary": "Vlastní souhrn odhadů MMF pro kódy zemí shodné se 198 vládami World 2000 po vyloučení MNE a SDS podle historického profilu. Pro každý rok samostatně vynecháváme chybějící údaje. Srovnání v auditu je orientační vzhledem k odlišnostem ve vymezení dluhu, pokrytí zemí a jmenovateli HDP.",
+  "sources": [
+    {
+      "id": "imf-debt",
+      "publisher": "International Monetary Fund",
+      "title": "World Economic Outlook, General government gross debt, percent of GDP (GGXWDG_NGDP)",
+      "url": "https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP?periods=2000,2004,2009,2024",
+      "accessed_on": "2026-12-12"
+    }
+  ],
+  "records": [
+    {
+      "id": "imf-debt-coverage-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.coverage",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 161,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2000"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: AFG, AND, BFA, BGD, BLR, BLZ, COK, CUB, DJI, ECU, IRQ, KAZ, KOR, KOS, LAO, LIE, MCO, MNG, MWI, NIU, NRU, PRK, PSX, SAH, SLE, SMR, SOM, STP, TGO, TLS, TUV, TZA, USA, VAT, VEN, YEM, ZWE"
+    },
+    {
+      "id": "imf-debt-median-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.median",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 53.6,
+      "unit": "percent of GDP",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2000"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: AFG, AND, BFA, BGD, BLR, BLZ, COK, CUB, DJI, ECU, IRQ, KAZ, KOR, KOS, LAO, LIE, MCO, MNG, MWI, NIU, NRU, PRK, PSX, SAH, SLE, SMR, SOM, STP, TGO, TLS, TUV, TZA, USA, VAT, VEN, YEM, ZWE"
+    },
+    {
+      "id": "imf-debt-above-forty-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.above-forty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 106,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2000"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: AFG, AND, BFA, BGD, BLR, BLZ, COK, CUB, DJI, ECU, IRQ, KAZ, KOR, KOS, LAO, LIE, MCO, MNG, MWI, NIU, NRU, PRK, PSX, SAH, SLE, SMR, SOM, STP, TGO, TLS, TUV, TZA, USA, VAT, VEN, YEM, ZWE"
+    },
+    {
+      "id": "imf-debt-coverage-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.coverage",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 178,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2004"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, DJI, KOR, KOS, LIE, MCO, MNG, NIU, NRU, PRK, PSX, SAH, SOM, TGO, TUV, VAT, VEN, YEM, ZWE"
+    },
+    {
+      "id": "imf-debt-median-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.median",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 47.75,
+      "unit": "percent of GDP",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2004"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, DJI, KOR, KOS, LIE, MCO, MNG, NIU, NRU, PRK, PSX, SAH, SOM, TGO, TUV, VAT, VEN, YEM, ZWE"
+    },
+    {
+      "id": "imf-debt-above-forty-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.above-forty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 111,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2004"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, DJI, KOR, KOS, LIE, MCO, MNG, NIU, NRU, PRK, PSX, SAH, SOM, TGO, TUV, VAT, VEN, YEM, ZWE"
+    },
+    {
+      "id": "imf-debt-coverage-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.coverage",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 184,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2009"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, KOR, KOS, LIE, MCO, NIU, PRK, PSX, SAH, SOM, VAT, VEN, YEM"
+    },
+    {
+      "id": "imf-debt-median-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.median",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 36.3,
+      "unit": "percent of GDP",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2009"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, KOR, KOS, LIE, MCO, NIU, PRK, PSX, SAH, SOM, VAT, VEN, YEM"
+    },
+    {
+      "id": "imf-debt-above-forty-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.above-forty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2009"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, KOR, KOS, LIE, MCO, NIU, PRK, PSX, SAH, SOM, VAT, VEN, YEM"
+    },
+    {
+      "id": "imf-debt-coverage-2024",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.coverage",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 184,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2024"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, ERI, KOS, MCO, NIU, PRK, PSX, SAH, SOM, SYR, VAT, VEN, YEM"
+    },
+    {
+      "id": "imf-debt-median-2024",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.median",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 54.3,
+      "unit": "percent of GDP",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2024"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, ERI, KOS, MCO, NIU, PRK, PSX, SAH, SOM, SYR, VAT, VEN, YEM"
+    },
+    {
+      "id": "imf-debt-above-forty-2024",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World 2000 countries with exact DataMapper codes",
+        "mapping": "partial"
+      },
+      "metric": "gross.debt.above-forty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 128,
+      "unit": "countries",
+      "citations": [
+        {
+          "source_id": "imf-debt",
+          "locator": "values.GGXWDG_NGDP.*.2024"
+        }
+      ],
+      "notes": "Vynechané kódy World 2000 podle dostupnosti údajů: COK, CUB, ERI, KOS, MCO, NIU, PRK, PSX, SAH, SOM, SYR, VAT, VEN, YEM"
+    }
+  ],
+  "open_questions": [
+    "Rozlišit dluh centrální vlády od závazků dalších složek veřejné správy."
+  ]
+}

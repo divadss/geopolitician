@@ -82,7 +82,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double productionLoss = 0, long populationChange = 0, double capitalDamageShare = 0, InvestmentCredit? credit = null,
         double seasonalHarvestLoss = 0, double publicConstructionBudget = 0, double publicOperatingCost = 0,
         double pensionPayments = 0, double publicMaintenance = 0, double payrollContributionRate = 0, double flexibleTransfers = 1,
-        IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1)
+        IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1,
+        CountryState? authority = null, double materialCost = 1)
     {
         var energyPrice = EnergyPriceUsd * exchangeRate * energyPriceFactor;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
@@ -103,7 +104,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var usableCapital = openingCapital - capitalLoss;
         var resources = region.MonthlyOutputMillions;
 
-        var availableWorkers = Math.Max(0, Workforce(populationChange) - defense.RecoveringWorkers);
+        // The participation estimate cannot be lower than the number already on payroll.
+        var availableWorkers = Math.Max(defense.Personnel, Workforce(populationChange) - defense.RecoveringWorkers);
         var civilianWorkers = Math.Max(0, availableWorkers - defense.Personnel);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
@@ -124,6 +126,16 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         transfers = hasState ? transfers + defense.VeteranBenefits : 0;
         var surplus = past?.BusinessOperatingSurplus ?? resources * 0.30;
         var earnings = Math.Max(0, surplus - (credit?.DebtService ?? 0));
+        var taxes = authority is not null && hasState && usesMoney && past is not null
+            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, industrialTrade.TariffDue, authority)
+            : null;
+        // The calibrated payroll contribution fills the residual of total receipts.
+        // Shift that part to the actual tax bases before distributing profits.
+        if (taxes is not null)
+        {
+            payrollContributions = Math.Max(0, payrollContributions - taxes.Total);
+            earnings -= taxes.Total;
+        }
         var openingCash = past?.BusinessCash ?? resources * 0.38;
         // Retain cash up to the next investment budget. Distribute the remainder once.
         var retained = demandCalibration is null ? 0 : Math.Min(earnings * 0.52,
@@ -147,6 +159,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // own benchmark and pass part of a temporary change through to desired purchases.
         var incomeRatio = demandIncome > 0 && past is not null ? past.HouseholdIncome / demandIncome : 1;
         var demand = Math.Clamp(demandCalibration is null ? incomeRatio : 1 + 0.35 * (incomeRatio - 1), 0.1, 2);
+        demand *= authority?.EconomyReport?.DemandFactor ?? 1;
         var effectiveSalesTax = salesTaxRate * Economy.TaxCollection;
 
         // Energy and the staple crop have first claim on the household budget.
@@ -187,7 +200,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var plannedInvestment = targetInvestment * potential * nominalBase;
         // Gross fixed capital formation already includes public construction.
         if (demandCalibration is not null) plannedInvestment = Math.Max(0, plannedInvestment - publicConstructionBudget);
-        var investmentSpending = plannedInvestment * (1 - investmentRisk)
+        var investmentSpending = plannedInvestment * (1 - .165 * (authority?.EconomyReport?.Funding?.Stress ?? 0))
+            * (1 - investmentRisk) / Math.Pow(materialCost, .10)
             * Math.Clamp(1 - rateChange * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
         if (demandCalibration is null) investmentSpending *= prices.Industry;
         var investmentCreditLimit = 0d;
@@ -213,7 +227,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industryLaborCapacity = _industry * _capacityFactor * technology * industry.AvailableShare * potential;
         var energyCapacity = _industry * _capacityFactor * technology * coverage * potential;
         var constructionOrders = publicConstructionBudget / prices.Industry;
-        var industryPlan = Math.Max(0, goodsOrders + investmentOrders + constructionOrders + _industry * InventoryTargetShare - openingInventory + industrialTrade.ExportUnits);
+        var inventoryTarget = InventoryTargetShare * (calibratedMarket && past is not null
+            ? Math.Max(.5 * _industry, past.Production.Industry.RealOutput) : _industry);
+        var industryPlan = Math.Max(0, goodsOrders + investmentOrders + constructionOrders + inventoryTarget - openingInventory + industrialTrade.ExportUnits);
         var manufactured = Math.Min(Math.Min(industryPlan, industryCapacity), Math.Min(industryLaborCapacity, energyCapacity));
         var industrialEnergy = energyCapacity > 0 ? energy.IndustrialUse * (manufactured / energyCapacity) : 0;
         var closingEnergy = energy.ClosingStock + (energy.IndustrialUse - industrialEnergy);
@@ -246,9 +262,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         var manufacturing = new SectorAccounts(industry.Jobs, industry.AvailableHours,
             industry.WorkedHours(manufactured, industryLaborCapacity), manufactured * prices.Industry,
-            industrialEnergy * energyPrice + industrialTrade.ImportCost, industryWages, manufactured);
+            industrialEnergy * energyPrice + (_industry > 0 ? industrialTrade.ImportCost : 0), industryWages, manufactured);
         var privateServices = new SectorAccounts(services.Jobs, services.AvailableHours,
-            services.WorkedHours(providedServices, serviceCapacity), providedServices * prices.Services, 0, serviceWages,
+            services.WorkedHours(providedServices, serviceCapacity), providedServices * prices.Services, _industry > 0 ? 0 : industrialTrade.ImportCost, serviceWages,
             providedServices);
         var production = new ProductionAccounts(manufacturing, privateServices, harvest * foodTradePrice,
             region.EnergyProduction * energyPrice, government, productTaxes, defense.Spending,
@@ -292,7 +308,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate) * benchmark;
         var nextPrices = new GoodsPrices(
             calibratedMarket ? CalibratedPrice(prices.Industry, industrialOrders,
-                Math.Max(0, industryAvailable - _industry * InventoryTargetShare),
+                Math.Max(0, industryAvailable + industrialTrade.ExportUnits - inventoryTarget),
                 0.75 * localUnitLaborCost + 0.25 * importCost, shortage)
                 : NextPrice(prices.Industry, industrialOrders, industryAvailable, shortage * 0.02),
             calibratedMarket ? CalibratedPrice(prices.Services, serviceDemand, serviceCapacity / _capacityFactor,
@@ -311,11 +327,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,
             usableCapital + capitalGoods + capitalServices - depreciation, depreciation, energy.HouseholdUse, industrialEnergy, nextPrices,
             staple.HasValue || foodAid != default || seasonalHarvestLoss != 0
-                ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent)
+                ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent,
+                    staple?.Cultivation ?? 1)
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
-            pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers);
+            pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers, BusinessTaxes: taxes);
 
         var employment = availableWorkers > 0 ? (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers : 0;
         return new(old.Id, closingEnergy, coverage, imports, exports, employment,

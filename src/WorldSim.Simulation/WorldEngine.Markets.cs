@@ -1,0 +1,260 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private sealed class CrossBorder
+    {
+        public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
+    }
+
+    private CrossBorder[] SettleExternal(WorldState opening, WorldState world, int[][]? moved,
+        List<SupplyContract>[] contracts, double energyFactor)
+    {
+        var accounts = world.Countries.Select(_ => new CrossBorder()).ToArray();
+        var owners = (int[])_regionCountries.Clone();
+        if (moved is not null)
+            for (var c = 0; c < moved.Length; c++)
+                foreach (var r in moved[c]) owners[r] = c;
+        int Owner(string id) => owners[_regionIndex[id]];
+        double Rate(int c) => opening.Currencies[_countryCurrencies[c]].UnitsPerDollar;
+        void Record(int seller, int buyer, double value)
+        {
+            if (seller == buyer) return;
+            accounts[seller].Exports += value;
+            accounts[buyer].Imports += value;
+            accounts[seller].Exposure += value * (opening.Countries[buyer].EconomyReport?.Funding?.Stress ?? 0);
+            accounts[buyer].Exposure += value * (opening.Countries[seller].EconomyReport?.Funding?.Stress ?? 0);
+        }
+        for (var route = 0; route < _energyRoutes.Length; route++)
+            Record(owners[_energyRoutes[route].From], owners[_energyRoutes[route].To],
+                world.EnergyFlows[route] * RegionalEconomy.EnergyPriceUsd * energyFactor);
+        if (world.FoodMarket is { } food)
+            foreach (var f in food.Flows) Record(Owner(f.FromRegionId), Owner(f.ToRegionId), f.Delivered * food.UnitPriceUsd);
+        foreach (var trip in world.Tourism?.Flows ?? [])
+        {
+            Record(Owner(trip.ToRegionId), Owner(trip.FromRegionId), trip.SpendingUsd);
+            if (trip.OperatorRegionId is { } id) Record(Owner(id), Owner(trip.FromRegionId), trip.FareRevenueUsd);
+        }
+        foreach (var flow in world.Migration?.Flows ?? [])
+        {
+            var a = Owner(flow.FromRegionId);
+            var b = Owner(flow.ToRegionId);
+            if (a == b || world.Countries[b].Development is not { } d) continue;
+            var remittance = flow.Moved * .12 * d.Observation.NominalOutputUsd / Math.Max(1, d.Observation.Population);
+            accounts[a].Transfers += remittance;
+            accounts[b].Transfers -= remittance;
+        }
+        for (var buyer = 0; buyer < contracts.Length; buyer++)
+            foreach (var contract in contracts[buyer])
+            {
+                var seller = _countryIndex[contract.Supplier];
+                var amount = contract.DeliveredUsd;
+                Record(seller, buyer, amount);
+                if (amount <= 0) continue;
+                var source = world.Countries[seller];
+                var target = world.Countries[buyer];
+                var openness = (target.Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100;
+                var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
+                // Tag matched shares of existing non-loan assets and wholesale funding.
+                var assets = Math.Max(0, .1 * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);
+                var funding = Math.Max(0, .1 * (target.Banking?.Balance.OtherFunding ?? 0) / Rate(buyer) - accounts[buyer].Funding);
+                var claim = Math.Min(Math.Min(assets, funding), amount * 2 * openness);
+                accounts[seller].Claims += claim;
+                accounts[buyer].Funding += claim;
+                accounts[seller].AtRisk += claim * risk;
+                var interest = claim * (target.Banking?.PortfolioRate ?? 0) / 12;
+                accounts[seller].Income += interest;
+                accounts[buyer].Income -= interest;
+                var fdi = amount * .065 * openness * (1 - risk);
+                accounts[buyer].Inward += fdi;
+                accounts[seller].Outward += fdi;
+            }
+        return accounts;
+    }
+
+    private WorldState CloseMarkets(WorldState opening, WorldState world, int[][]? moved,
+        List<SupplyContract>[] contracts, double energyFactor)
+    {
+        var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
+        var flows = SettleExternal(opening, world, moved, contracts, energyFactor);
+        var countries = world.Countries.ToBuilder();
+        var regions = world.Regions.ToBuilder();
+        var events = world.Events.ToBuilder();
+        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        var dwellings = _scenario.Migration?.Regions.ToDictionary(r => r.RegionId, r => r.HousingCapacity);
+        var month = world.Date.AddMonths(-1);
+        var squeeze = _randomEvents is not null && FundingCycle.Squeeze(opening,
+            RandomEventCalendar.Sample(_scenario.EventSeed, month, "wholesale-funding", "world"));
+        var shared = _countryCurrencies.GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        for (var index = 0; index < countries.Count; index++)
+        {
+            var country = countries[index];
+            if (country.Development is not { } d || country.Institutions?.UsesMoney == false)
+            {
+                countries[index] = country with { EconomyReport = null };
+                continue;
+            }
+            var flow = flows[index];
+            var ids = moved?[index] ?? _countryRegions[index].RegionIndexes;
+            var old = country.EconomyReport;
+            var observation = d.Observation;
+            var currency = _countryCurrencies[index];
+            var quote = opening.Currencies[currency].UnitsPerDollar;
+            var bankRate = country.Banking?.NewLoanRate ?? opening.Currencies[currency].PolicyRate;
+            var creditShare = Math.Clamp((country.Banking?.Balance.Loans ?? 0) /
+                Math.Max(.001, observation.NominalOutputUsd * quote * 12), 0, 2);
+            double available = 0, savings = 0, spending = 0, essential = 0, payroll = 0, workforce = 0, jobs = 0,
+                agri = 0, energy = 0, industry = 0, services = 0, tourism = 0, tech = 0, imports = 0,
+                capital = 0, inventory = 0, investment = 0, realIndustry = 0, realServices = 0, harvest = 0,
+                realEnergy = 0, shortages = 0, surplus = 0, priorOutput = 0, nominal = 0, defense = 0;
+            var taxes = new TaxReceipts(0, 0, 0, 0, 0, 0);
+            var homes = new List<HousingMarket>();
+            foreach (var i in ids)
+            {
+                var before = opening.Regions[i];
+                var region = world.Regions[i];
+                var definition = _regions[i];
+                var a = region.Accounts!;
+                var p = a.Production;
+                var local = opening.Currencies[_regionCurrencies[i]].UnitsPerDollar;
+                var factor = quote / local;
+                var reference = _scenario.Currencies[_regionCurrencies[i]].UnitsPerDollar;
+                var residents = Math.Max(0, definition.Population + presence.GetValueOrDefault(region.Id));
+                var housing = MarketDynamics.Housing(before.Housing, residents, dwellings?.GetValueOrDefault(region.Id) ?? residents,
+                    a.Expenditure.FixedInvestment, definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare);
+                regions[i] = region with { Housing = housing };
+                homes.Add(housing);
+                nominal += region.NominalOutput * factor;
+                priorOutput += before.NominalOutput * factor;
+                available += a.HouseholdIncome * factor;
+                spending += a.Expenditure.HouseholdConsumption * factor;
+                savings += a.HouseholdSavings * factor;
+                essential += ((a.Food?.Consumed ?? 0) * (a.Food?.UnitPrice ?? 0) +
+                    a.EnergyHouseholdUse * local * RegionalEconomy.EnergyPriceUsd * energyFactor) * factor;
+                payroll += (p.Industry.Wages + p.Services.Wages) * factor;
+                var workers = a.LaborForce ?? 0;
+                workforce += workers;
+                jobs += p.Industry.Jobs + p.Services.Jobs;
+                shortages += Math.Max(0, region.Employment - .95) * workers;
+                surplus += Math.Max(0, .91 - region.Employment) * workers;
+                tech += workers * region.Technology;
+                agri += p.Agriculture * factor;
+                energy += p.Energy * factor;
+                industry += p.Industry.ValueAdded * factor;
+                services += (p.Services.ValueAdded + p.FoodDistribution) * factor;
+                tourism += region.TourismOutput * factor;
+                capital += a.ProductiveCapital * factor;
+                inventory += a.IndustryInventory * (before.Accounts?.NextPrices.Industry ?? before.PriceIndex) * factor;
+                investment += a.Expenditure.FixedInvestment * factor;
+                defense += p.Defense * factor;
+                realIndustry += p.Industry.RealOutput / reference;
+                realServices += p.Services.RealOutput / reference;
+                harvest += (a.Food?.Harvest ?? 0) * (_scenario.FoodMarket?.ReferencePriceUsd ?? 0);
+                realEnergy += (definition.EnergyProduction - a.EnergyIndustrialUse) * RegionalEconomy.EnergyPriceUsd;
+                imports += a.IndustrialImports / (before.Accounts?.NextPrices.Industry ?? before.PriceIndex) / reference;
+                if (a.BusinessTaxes is { } t)
+                    taxes = new(taxes.Corporation + t.Corporation * factor, taxes.Property + t.Property * factor,
+                        taxes.Resources + t.Resources * factor, taxes.Customs + t.Customs * factor,
+                        taxes.StateDividends + t.StateDividends * factor, taxes.Uncollected + t.Uncollected * factor);
+            }
+            var stock = homes.Sum(h => h.Homes);
+            double Weighted(Func<HousingMarket, double> read) => homes.Sum(h => read(h) * h.Homes) / Math.Max(1, stock);
+            var housingMarket = new HousingMarket(stock, homes.Sum(h => h.Built), Weighted(h => h.Vacancy), Weighted(h => h.Price),
+                Weighted(h => h.Rent), Weighted(h => h.RentBurden), Weighted(h => h.MortgageBurden),
+                homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
+            var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
+            var treasury = EconomicFinance.Treasury(country, taxes, nominal, priorOutput, d.Education, d.Health,
+                ResearchSpending(opening.Technology?.Countries[index], world.Technology?.Countries[index], month,
+                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense);
+            var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
+            var living = EnterpriseEconomy.Households(country, finance, housingMarket, labour, available, spending, savings, payroll, essential, treasury.Progressive);
+            var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,
+                capital, inventory, investment, exchange, flow.Inward * quote);
+            var real = observation.RealOutputUsd;
+            var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
+                nominal, realIndustry, realServices, harvest, realEnergy, -imports);
+            var history = (old?.History ?? []).Add(point);
+            if (history.Length > 13) history = history.RemoveAt(0);
+            var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
+            var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
+            var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
+            var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
+                flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
+                _currencyAnchors[currency] >= 0, observation.EnergyCoverage);
+            if (shared.Contains(currency) || _datedCurrencyConversions.Any(c => c.Currency == currency && c.On <= world.Date))
+                external = external with { Target = .02, FloatingAfterCrisis = false };
+            var funding = FundingCycle.Close(country, nominal,
+                flow.Exposure / Math.Max(.001, flow.Imports + flow.Exports), squeeze,
+                _randomEvents is null ? 1 : RandomEventCalendar.Sample(_scenario.EventSeed, month, "credit-reversal", country.Id),
+                _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]));
+            var exits = industries.Sum(i => i.Closed - i.Opened) / Math.Max(1d, industries.Sum(i => i.Small + i.Medium + i.Large));
+            var demand = Math.Clamp(1 - .055 * funding.Stress - .045 * (living.ConsumptionPressure - .20) + .035 * (housingMarket.Price - 1) +
+                .025 * Math.Clamp(wageGrowth ?? 0, -.3, .3) + (cycle == "Recession" ? -.012 : 0), .88, 1.07);
+            var capacity = Math.Clamp(1 - .025 * labour.SkillShortage / Math.Max(1, workforce) - .25 * exits +
+                .02 * labour.Commuters / Math.Max(1, workforce) - .015 * (external.Electricity - 1) +
+                .04 * Math.Clamp((flow.Inward - flow.Outward) * quote / Math.Max(.001, nominal), -.1, .1), .92, 1.04);
+            var person = Math.Max(1, observation.Population);
+            var ppp = Math.Pow(560 / Math.Max(1, _scenario.Countries[index].Opening?.PurchasingPower ?? 560), .28);
+            var report = new EconomicReport(month, history, cycle, annual, quarter, inflation, wageGrowth,
+                real * 1e6 / person, real * 1e6 / person * Math.Clamp(ppp, .65, 3),
+                Contributions(history), industries, living, labour, housingMarket, treasury, finance, external,
+                [.. contracts[index]], demand, capacity, funding);
+            countries[index] = country with
+            {
+                EconomyReport = report,
+                Development = d with
+                { FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28, 0, .25)) }
+            };
+            if (old is not null)
+            {
+                if (funding.Stress >= .5 && (old.Funding?.Stress ?? 0) < .5)
+                    Publish("funding_squeeze", "Credit conditions tighten", squeeze
+                        ? "International lenders reduced funding after a period of credit expansion."
+                        : "Local financing tightened under pressure from bank or sovereign risk.");
+                if (cycle != old.Cycle && cycle is "Recession" or "Depression" or "Recovery" or "Overheating")
+                    Publish("business_cycle", cycle, "The latest three months of real output were compared with the preceding quarter.");
+                if (treasury.Rating == "D" && old.Treasury.Rating != "D")
+                    Publish("debt_distress", "Sovereign default", treasury.ForcedExtension > 0
+                        ? "The government could not refinance maturing debt on agreed terms."
+                        : "Persistent unpaid interest triggered an extension of short maturities.");
+                if (treasury.ProgramMonths == 12) Publish("fund_program", "IMF stabilization program", "Conditional financing approved for twelve months.");
+                if (finance.Condition != old.Finance.Condition && finance.Condition is "Deposit flight" or "Insolvent")
+                    Publish("financial_stress", finance.Condition, "Funding and credit conditions deteriorated.");
+                if (external.FloatingAfterCrisis && !old.External.FloatingAfterCrisis)
+                    Publish("currency_float", "Exchange rate commitment ends", "The monetary authority exhausted its available reserves.");
+            }
+            void Publish(string kind, string title, string detail) =>
+                events.Add(new($"{world.Date:yyyyMMdd}-{kind}-{country.Id}", kind, world.Date, country.Id, null, title, detail, null));
+        }
+        return world with { Countries = countries.ToImmutable(), Regions = regions.ToImmutable(), Events = events.ToImmutable(), Commodities = exchange };
+    }
+
+    private static double ResearchSpending(NationalTechnology? previous, NationalTechnology? current, DateOnly month,
+        double output, double reference)
+    {
+        if (current is null) return 0;
+        var funded = month.Month == 12 ? current.LastResearchShare * ((previous?.ResearchOutput ?? 0) + output) :
+            current.FundedResearch;
+        return Math.Max(0, funded - (previous?.FundedResearch ?? 0)) * reference;
+    }
+
+    private static ImmutableArray<GrowthContribution> Contributions(ImmutableArray<EconomicPoint> history)
+    {
+        if (history.Length < 2 || history[^2].Real <= 0) return [];
+        var last = history[^2];
+        var current = history[^1];
+        var scale = 100 / last.Real;
+        var items = new GrowthContribution[]
+        {
+            new("Industry", (current.IndustrialOutput - last.IndustrialOutput) * scale),
+            new("Services", (current.ServicesOutput - last.ServicesOutput) * scale),
+            new("Harvest", (current.Harvest - last.Harvest) * scale),
+            new("Net energy", (current.Energy - last.Energy) * scale),
+            new("Imported inputs", (current.ImportedInputs - last.ImportedInputs) * scale)
+        };
+        return [.. items, new("Public output, taxes and other", (current.Real - last.Real) * scale - items.Sum(i => i.Points))];
+    }
+}

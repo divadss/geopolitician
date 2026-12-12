@@ -1,0 +1,71 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class FundingCycle
+{
+    // A common funding shock needs a build-up of credit. Its timing uses a separate
+    // seed stream. Neither the draw nor the trigger depends on a historical crisis date.
+    internal static bool Squeeze(WorldState opening, double draw)
+    {
+        double exposed = 0, output = 0;
+        foreach (var country in opening.Countries)
+        {
+            if (country.EconomyReport is not { Funding: { } state } report) continue;
+            var weight = report.History[^1].Real;
+            output += weight;
+            exposed += weight * state.Vulnerability;
+        }
+        var risk = output > 0 ? exposed / output : 0;
+        return draw < .018 * Math.Clamp((risk - .40) / .32, 0, 1);
+    }
+
+    internal static FundingConditions Close(CountryState country, double output, double partnerStress,
+        bool squeeze, double localDraw, double openingDebtRatio = .60)
+    {
+        output = Math.Max(.001, output);
+        var old = country.EconomyReport?.Funding;
+        var stress = old?.Stress ?? 0;
+        var balance = country.Banking?.Balance;
+        var loans = (balance?.Loans ?? 0) / (12 * output);
+        var creditFlow = (country.Banking?.Flows?.NewLoans ?? 0) / output;
+        var leverage = Math.Clamp(.70 * loans + 9 * creditFlow, 0, 1);
+        var openness = (country.Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100;
+        var vulnerability = Math.Clamp((old?.Vulnerability ?? 0) * .984 + .019 * leverage - .09 * stress, 0, 1);
+        var external = Math.Clamp(partnerStress, 0, 1);
+        var bankRisk = Math.Clamp(((balance?.NonperformingShare ?? 0) - .12) * 2, 0, 1);
+        var debt = country.Debt / (12 * output);
+        var fragility = Math.Clamp(bankRisk + .45 * (debt - .45) +
+            (country.Budget?.PaymentArrears > 0 ? .12 : 0), 0, 1);
+        var reversal = localDraw < .012 * fragility * (.3 + vulnerability);
+        var impulse = squeeze ? .28 + .36 * leverage + .36 * openness : 0;
+        if (reversal) impulse = Math.Max(impulse, .55 + .35 * fragility);
+        // Existing stress decays. A trading partner can transmit only a fraction of its loss.
+        var next = Math.Max(impulse, .895 * stress + .055 * openness * external);
+        if (impulse > 0) vulnerability *= .2;
+
+        // Budget the overall deficit relative to nominal growth, with gradual
+        // consolidation if debt rises above the country's medium-term anchor.
+        var support = old?.TransferShare ?? 0;
+        if (country.Budget is { } budget && country.Institutions?.HasState != false)
+        {
+            var target = TargetBalance(openingDebtRatio, debt, stress);
+            var gap = budget.Balance / output - target;
+            if (budget.PaymentArrears > 0 || country.EconomyReport?.Treasury.Rating == "D")
+                gap = Math.Min(gap, -.02);
+            // A temporary fall in revenue should not cancel commitments in one month.
+            var ceiling = Math.Clamp(.70 * budget.Revenue / output, 0, .17);
+            support = Math.Clamp(support + .12 * Math.Clamp(gap, -.10, .05), 0,
+                Math.Max(ceiling, support - .005));
+        }
+        return new(vulnerability, Math.Clamp(next, 0, 1), external, support);
+    }
+
+    internal static double TargetBalance(double openingDebtRatio, double debtRatio, double stress)
+    {
+        var anchor = Math.Clamp(.15 + .75 * openingDebtRatio, .20, .95);
+        const double nominalGrowth = .045;
+        var sustainableDeficit = anchor * nominalGrowth / (1 + nominalGrowth);
+        return Math.Clamp(.065 * (debtRatio - anchor) - sustainableDeficit * (1 - stress), -.035, .025);
+    }
+}

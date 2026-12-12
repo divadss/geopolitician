@@ -65,7 +65,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     RegionalPublicServices? PublicServices, ServiceIndicators? Services, PoliticalPreferences? Preferences,
     RegionalBallotView? Ballot, double? StapleCoverage, long PresentPopulation, TechnologyView? TechnologyProgress,
     MigrationView? Migration,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool InFoodMarket = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool InFoodMarket = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -80,7 +81,9 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     AccountingTerritoryView? Accounting = null, TechnologyView? TechnologyProgress = null, MigrationView? Migration = null,
     BankingState? Banking = null, AuthorityFacilityView? AuthorityFacility = null,
     IReadOnlyList<BankingEvidence>? BankingEvidence = null, IReadOnlyList<PublicProjectView>? PublicProjects = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PublicMaintenanceView>? PublicMaintenance = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PublicMaintenanceView>? PublicMaintenance = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EconomicReport? EconomyReport = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CommodityExchange? Commodities = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -387,7 +390,7 @@ internal static class WorldViews
                         value.TechnologyAdoption?.Limitation) : null,
                     migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
                         ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
-                    InFoodMarket: foodRegions?.Contains(region.Id) == true));
+                    InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null));
             }
 
             var people = regions.Sum(region => region.Population);
@@ -453,6 +456,8 @@ internal static class WorldViews
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) : null,
                 Banking: selected && usesMoney ? state.Banking : null,
+                EconomyReport: selected && usesMoney ? state.EconomyReport : null,
+                Commodities: selected && usesMoney ? world.Commodities : null,
                 AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world.Date, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
                     ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null,

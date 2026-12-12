@@ -36,8 +36,9 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var newRate = policyRate + Math.Min(0.18, 0.006 + 0.022 * debtRatio +
             0.11 * Math.Pow(1 - access, 2));
         var headroom = Math.Max(0, cutoff * 12 * output - government.Debt - arrears);
-        var credit = new SovereignCredit(government.Budget?.DebtCoupon ?? openingCoupon, newRate,
-            Math.Min(headroom, output * 0.065 * access), arrears);
+        var legacyCoupon = FiscalBaseline.OpeningCoupon(openingCoupon);
+        var credit = new SovereignCredit(government.Budget?.DebtCoupon ?? legacyCoupon, newRate,
+            Math.Min(headroom, output * SovereignCredit.NormalAccess * access), arrears);
         if (government.Budget is { BorrowingLimit: not null } previous && (access < 0.35 || arrears > 0))
         {
             var interest = government.Debt * (Math.Pow(1 + credit.OutstandingCoupon, 1.0 / 12) - 1);
@@ -101,6 +102,12 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
     }
 }
 
-internal readonly record struct SovereignCredit(double OutstandingCoupon, double NewRate, double Limit, double OpeningArrears);
+internal readonly record struct SovereignCredit(double OutstandingCoupon, double NewRate, double Limit, double OpeningArrears,
+    double FundLimit = 0)
+{
+    public const double NormalAccess = .065;
+
+    public double Draw(double issued) => Math.Clamp(issued - Math.Max(0, Limit - FundLimit), 0, FundLimit);
+}
 
 internal readonly record struct TaxDecision(double Rate, string Alternative);

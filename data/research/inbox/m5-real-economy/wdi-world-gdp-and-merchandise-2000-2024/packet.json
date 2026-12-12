@@ -1,0 +1,1278 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-real-economy",
+  "batch_id": "wdi-world-gdp-and-merchandise-2000-2024",
+  "state": "ready",
+  "summary": "Roční změna světového reálného HDP a hodnota světového vývozu zboží v běžných USD. Jen pro kontrolu uzavřených období simulace.",
+  "sources": [
+    {
+      "id": "wdi-growth",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, GDP growth (annual %)",
+      "url": "https://api.worldbank.org/v2/country/WLD/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=100",
+      "accessed_on": "2026-12-12",
+      "edition": "2026-11-11"
+    },
+    {
+      "id": "wdi-exports",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, Merchandise exports (current US$)",
+      "url": "https://api.worldbank.org/v2/country/WLD/indicator/TX.VAL.MRCH.CD.WT?format=json&per_page=100",
+      "accessed_on": "2026-12-12",
+      "edition": "2026-11-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "wld-growth-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.56720186018067,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2000"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2001",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.02994447591409,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2001"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2002",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.31891535273219,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2002"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2003",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.07416318395298,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2003"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.49537859755034,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2004"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2005",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.0591513939052,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2005"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2006",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2006-01-01",
+        "end": "2006-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.48913510541212,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2006"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2007",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2007-01-01",
+        "end": "2007-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.43123376835284,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2007"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2008",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2008-01-01",
+        "end": "2008-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.09160448064915,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2008"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": -1.33303814192512,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2009"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2010",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2010-01-01",
+        "end": "2010-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.52085213873801,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2010"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2011",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.31431839310659,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2011"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2012",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.74743359443481,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2012"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2013",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.88974765617328,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2013"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2014",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.16849193058364,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2014"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2015",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.12721325699906,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2015"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2016",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.78974074234588,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2016"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2017",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.44658623167963,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2017"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2018",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.28663086462807,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2018"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2019",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.680308747553,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2019"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2020",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": -2.8862118545708,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2020"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2021",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.48508887596732,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2021"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2022",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.44001097265658,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2022"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2023",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.85938493335971,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2023"
+        }
+      ]
+    },
+    {
+      "id": "wld-growth-2024",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "gdp.real.growth",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.90001340156711,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "wdi-growth",
+          "locator": "WLD, NY.GDP.MKTP.KD.ZG, 2024"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2000",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6485088993773.56,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2000"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2001",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6225452620307.55,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2001"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2002",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6531459636304.23,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2002"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2003",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7627882692147.86,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2003"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2004",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9267996658622.53,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2004"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2005",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10576563646572.1,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2005"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2006",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2006-01-01",
+        "end": "2006-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12203896560935.1,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2006"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2007",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2007-01-01",
+        "end": "2007-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14113063788015.1,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2007"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2008",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2008-01-01",
+        "end": "2008-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16273252911429,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2008"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2009",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2009-01-01",
+        "end": "2009-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12648869407865.2,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2009"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2010",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2010-01-01",
+        "end": "2010-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15381262687149.4,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2010"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2011",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18432018703931.3,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2011"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2012",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18605844854053.5,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2012"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2013",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19055464803010.8,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2013"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2014",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19104312260943.4,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2014"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2015",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16646105654420.3,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2015"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2016",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16128622859301.6,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2016"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2017",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17825250671274.5,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2017"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2018",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19643736517947.3,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2018"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2019",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19101899445690.9,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2019"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2020",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17734593054238.5,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2020"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2021",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22400021018447.9,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2021"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2022",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25037933627192,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2022"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2023",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 24020257385719.3,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2023"
+        }
+      ]
+    },
+    {
+      "id": "wld-exports-2024",
+      "subject": {
+        "kind": "other",
+        "id": "world-2000",
+        "source_label": "World (WLD)",
+        "mapping": "partial"
+      },
+      "metric": "trade.merchandise.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 24622126055009.9,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "wdi-exports",
+          "locator": "WLD, TX.VAL.MRCH.CD.WT, 2024"
+        }
+      ]
+    }
+  ],
+  "open_questions": []
+}

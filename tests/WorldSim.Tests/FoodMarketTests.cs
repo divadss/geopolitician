@@ -196,6 +196,73 @@ public sealed class FoodMarketTests : IDisposable
         Assert.Throws<InvalidDataException>(() => ScenarioLoader.Load(path));
     }
 
+    [Theory]
+    [InlineData(4.25, 1, .25)]
+    [InlineData(4, 1, 0)]
+    [InlineData(8, .15, .15)]
+    [InlineData(8, 0, 0)]
+    public void AdvancePurchasesRespectCurrentOrdersFutureConsumptionAndOpenRoutes(
+        double supplierStock, double capacity, double expectedReserve)
+    {
+        var world = new WorldEngine(Scenario()).Create();
+        var regions = world.Regions.Take(3).Select((r, i) => r with
+        {
+            FoodStock = i switch { 0 => supplierStock, 1 => 0, _ => 1 }
+        }).ToArray();
+        var index = regions.Select((r, i) => (r.Id, i)).ToDictionary();
+        var profiles = regions.Select(r => new StapleRegion(r.Id, 1, 12, 4, r.FoodStock));
+        var market = new FoodMarketDefinition(1, [.. profiles],
+            [new(regions[0].Id, regions[1].Id, 1), new(regions[0].Id, regions[2].Id, 1)], null);
+        var month = new DateOnly(2000, 1, 1);
+        var food = new FoodMarket(market, index, month, regions.ToDictionary(r => r.Id, _ => 100L));
+        var settlement = food.Close(world with { Regions = [.. regions] }, month, false,
+            stapleCapacities: [1, capacity], populationChanges: new Dictionary<string, long>());
+        CloseEnough(1, settlement.Market.Flows[0].Delivered);
+        CloseEnough(expectedReserve, settlement.Market.Flows[1].Delivered);
+        CloseEnough(1 + expectedReserve, settlement.Supplies[0]!.Value.Exports);
+        CloseEnough(expectedReserve, settlement.Supplies[2]!.Value.Imports);
+        CloseEnough(1, settlement.Market.UnitPriceUsd);
+    }
+
+    [Fact]
+    public void CultivationRespondsToLastYearsReservesAndSurvivesLegacySaves()
+    {
+        CloseEnough(1.015, FoodMarket.NextCultivation(1, 0));
+        CloseEnough(1, FoodMarket.NextCultivation(1, 2.75));
+        CloseEnough(.95, FoodMarket.NextCultivation(1, 18));
+        CloseEnough(.1, FoodMarket.NextCultivation(.1, 18));
+        CloseEnough(1.5, FoodMarket.NextCultivation(1.5, 0));
+        var options = ScenarioLoader.JsonOptions;
+        var legacy = JsonSerializer.Deserialize<FoodAccounts>("""{"demand":1,"closingStock":2}""", options)!;
+        CloseEnough(1, legacy.Cultivation);
+        var actual = legacy with { Cultivation = 1.1 };
+        Assert.Equal(actual, JsonSerializer.Deserialize<FoodAccounts>(JsonSerializer.Serialize(actual, options), options));
+    }
+
+    [Fact]
+    public void WorldUpdatesCultivationOnlyAtTheNextHarvest()
+    {
+        var scenario = Scenario() with { GlobalCalibration = true, RandomEvents = [] };
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        var next = SettlementDate.AddYears(1);
+        while (world.Date < next)
+        {
+            if (world.Date.Day == 1) CloseEnough(1, FoodOrOpening(world));
+            world = engine.Advance(world, true);
+        }
+        var crop = Food(world, "ARV-02");
+        CloseEnough(1.015, crop.Cultivation);
+        CloseEnough(14 * 1.0125 * crop.Cultivation, crop.Harvest);
+        var following = next.AddMonths(1);
+        while (world.Date < following) world = engine.Advance(world, true);
+        CloseEnough(crop.Cultivation, Food(world, "ARV-02").Cultivation);
+        CloseEnough(0, Food(world, "ARV-02").Harvest);
+        CloseEnough(1, Food(world, "LYD-02").Cultivation);
+
+        static double FoodOrOpening(WorldState state) => Region(state, "ARV-02").Accounts?.Food?.Cultivation ?? 1;
+    }
+
     private SqliteRunStore Store() => new(Path.Combine(_directory.FullName, "food.db"));
     private static Scenario Scenario() =>
         ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));

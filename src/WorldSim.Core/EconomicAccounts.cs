@@ -46,7 +46,8 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double IndustrialExports = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double IndustrialImports = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? LaborForce = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DomesticEnergyNet = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DomesticEnergyNet = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TaxReceipts? BusinessTaxes = null)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
@@ -78,4 +79,8 @@ public sealed record BudgetAccounts(
 
 public sealed record PensionDefinition(string CountryId, double AnnualSpendingMillions, long OpeningBeneficiaries, string Source);
 public sealed record PensionAccounts(double Payments, long Beneficiaries);
-public sealed record FiscalBaseline(double PayrollContributionRate, double CivilPurchasesShare);
+public sealed record FiscalBaseline(double PayrollContributionRate, double CivilPurchasesShare)
+{
+    // Only the floating portion of legacy debt tracks exceptionally high short rates.
+    public static double OpeningCoupon(double shortRate) => shortRate - .85 * Math.Max(0, shortRate - .065);
+}

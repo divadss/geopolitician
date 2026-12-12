@@ -1,0 +1,109 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class MarketDynamics
+{
+    // One world basket in opening-price units. Supply and demand for the non-food
+    // indices are relative to one normal month, so stocks are measured in months.
+    public static CommodityExchange Commodities(WorldState world, CommodityExchange? previous, double foodBase)
+    {
+        var countries = world.Countries.Where(c => c.Development is not null).ToArray();
+        var output = Math.Max(.001, countries.Sum(c => c.Development!.Observation.RealOutputUsd));
+        double Average(Func<Development, double> read) =>
+            countries.Sum(c => read(c.Development!) * c.Development!.Observation.RealOutputUsd) / output;
+        var energy = Average(d => d.Observation.EnergyCoverage);
+        var supply = Average(d => d.InputCoverage);
+        var investment = Math.Clamp(Average(d => d.InvestmentShare) - .2, -.15, .2);
+        var travel = world.Tourism?.Flows.Sum(flow => flow.OvernightTrips + (double)flow.DayTrips) ?? 0;
+        var trips = Math.Clamp(travel / Math.Max(1, countries.Sum(c => (double)c.Development!.Observation.Population)), 0, .1);
+        var markets = ImmutableArray.CreateBuilder<ResourceIndex>();
+        void Quote(string name, double produced, double consumed)
+        {
+            var old = previous?.Markets.FirstOrDefault(m => m.Name == name);
+            var price = old?.Price ?? 1;
+            var available = Math.Max(.1, produced + .22 * (price - 1));
+            var orders = Math.Max(.1, consumed - .14 * (price - 1));
+            var stock = Math.Clamp((old?.Stock ?? 1) + available - orders, 0, 3);
+            var target = 1 + .6 * (orders - available) + .12 * (1 - stock);
+            markets.Add(new(name, Math.Clamp(.77 * price + .23 * target, .45, 2.8), available, orders, stock));
+        }
+        Quote("Oil", energy, 1 + trips + .2 * investment);
+        Quote("Natural gas", .65 * energy + .35 * supply, 1 + .35 * investment);
+        Quote("Coal", .8 * energy + .2, 1 + .5 * investment);
+        Quote("Iron ore", .8 * supply + .2 * energy, 1 + investment);
+        Quote("Copper", .6 * supply + .4 * energy, 1 + .7 * investment + trips);
+        Quote("Timber", .9 + .1 * supply, 1 + .6 * investment);
+        Quote("Industrial materials", supply, 1 + .85 * investment);
+        if (world.FoodMarket is { } food && foodBase > 0)
+        {
+            var accounts = world.Regions.Select(r => r.Accounts!.Food).OfType<FoodAccounts>().ToArray();
+            markets.Add(new("Food", food.UnitPriceUsd / foodBase, accounts.Sum(f => f.Harvest),
+                accounts.Sum(f => f.Demand), accounts.Sum(f => f.ClosingStock)));
+        }
+        return new(markets.ToImmutable(), .45 * markets[0].Price + .35 * markets[1].Price + .2 * markets[2].Price,
+            markets.Skip(3).Take(4).Average(item => item.Price));
+    }
+
+    public static HousingMarket Housing(HousingMarket? old, long population, long openingCapacity, double investment,
+        double reference, double rate, double employment, double creditShare)
+    {
+        var required = Math.Max(1, population / 2.55);
+        var openingHomes = old?.Homes ?? Math.Max(required, openingCapacity / 2.55);
+        var oldPrice = old?.Price ?? 1;
+        var intensity = Math.Clamp(investment / Math.Max(.001, reference) * 5, 0, 2);
+        var built = openingHomes * .0014 * intensity * Math.Clamp(oldPrice - .8 * rate, .3, 2.4);
+        var homes = Math.Max(1, openingHomes * .9995 + built);
+        var vacancy = Math.Max(0, 1 - required / homes);
+        var tightness = Math.Clamp(required / homes - .94, -.25, .25);
+        var momentum = Math.Clamp(.09 * tightness + .003 * creditShare - .035 * (rate - .05)
+            - .014 * (.9 - employment) - .006 * (oldPrice - 1), -.04, .035);
+        var price = Math.Clamp(oldPrice * (1 + momentum), .35, 4);
+        var rent = Math.Clamp((old?.Rent ?? 1) * (1 + .04 * tightness) + .015 * (price - (old?.Rent ?? 1)), .45, 3.5);
+        var income = Math.Max(.5, employment / .9);
+        var cost = .23 * rent / income;
+        var mortgage = .22 * price * (1 + 6 * (rate - .05)) / income;
+        return new(homes, built, vacancy, price, rent, cost, mortgage,
+            oldPrice > 1.25 && momentum < -.005 ? "Correction" : price > 1.45 && price / rent > 1.1 ? "Bubble risk" :
+            cost > .32 || required > homes ? "Shortage" : vacancy > .17 ? "Excess supply" : "Balanced");
+    }
+
+    public static double Informality(CountryState country) =>
+        Math.Clamp(.38 - .003 * (country.Institutions?.Practice.Axes.Economic.Contracts ?? 60)
+            + .12 * (1 - (country.Development?.Observation.Employment ?? .9)), .04, .5);
+
+    public static TaxReceipts Collect(double earnings, double capital, double energy, double customs, CountryState government)
+    {
+        var practice = government.Institutions?.Practice;
+        var share = practice?.Ownership.Industry;
+        var publicRatio = share is null ? .2 : share.Public / Math.Max(.001, share.Total);
+        var avoidance = Informality(government);
+        var corporate = earnings * (.023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        var property = capital * .000045;
+        var resource = energy * .018;
+        var dividends = earnings * publicRatio * .04;
+        var assessed = corporate + property + resource + customs + dividends;
+        var fraction = assessed > 0 ? Math.Min(1 - avoidance, earnings / assessed) : 0;
+        return new(corporate * fraction, property * fraction, resource * fraction, customs * fraction,
+            dividends * fraction, assessed * (1 - fraction));
+    }
+
+    public static double? Growth(double value, double basis) => basis > 0 ? value / basis - 1 : null;
+
+    public static (string Phase, double? Annual, double? Quarter) Activity(ImmutableArray<EconomicPoint> history,
+        double jobs, double? inflation, bool bubble)
+    {
+        var n = history.Length;
+        var annual = n >= 13 ? Growth(history[^1].Real, history[^13].Real) : null;
+        if (n < 6) return ("Establishing baseline", annual, null);
+        double Quarter(int lag) => history.Skip(n - lag - 3).Take(3).Sum(p => p.Real);
+        var q = Growth(Quarter(0), Quarter(3));
+        var last = n >= 9 ? Growth(Quarter(3), Quarter(6)) : null;
+        var phase = annual < -.1 && q < 0 && last < 0 ? "Depression"
+            : q < 0 && last < 0 ? "Recession" : q < 0 ? "Slowdown" : last < 0 ? "Recovery"
+            : jobs > .94 && (inflation > .06 || bubble) ? "Overheating"
+            : jobs > .94 && q > .01 ? "Boom" : "Expansion";
+        return (phase, annual, q);
+    }
+}

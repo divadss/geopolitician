@@ -65,6 +65,7 @@ const fiscal = computed(() => {
   <dl v-if="!regional" aria-label="National economic output">
     <div><dt>Monthly GDP</dt><dd>{{ money(nationalOutput) }}</dd></div>
   </dl>
+  <slot name="markets" />
   <section v-if="accounts && regional" aria-label="Regional economic accounts">
     <h3>{{ months.format(new Date(accounts.month + 'T00:00:00Z')) }} economic accounts</h3>
     <table aria-label="Sector accounts">

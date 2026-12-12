@@ -1,0 +1,56 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+// Financial flows are monthly, in millions of local currency except explicit USD fields.
+// Prices are indices relative to opening. These are simulation estimates.
+public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint> History,
+    string Cycle, double? AnnualGrowth, double? QuarterGrowth, double? Inflation, double? AnnualWageGrowth,
+    double RealPerCapita, double PurchasingPowerPerCapita, ImmutableArray<GrowthContribution> Contributions,
+    ImmutableArray<IndustryBranch> Industries, LivingStandards Households, LabourMarket Labour,
+    HousingMarket Housing, TreasuryReport Treasury, FinancialSystem Finance, ExternalAccounts External,
+    ImmutableArray<SupplyContract> Suppliers, double DemandFactor, double CapacityFactor,
+    FundingConditions? Funding = null);
+
+public sealed record FundingConditions(double Vulnerability, double Stress, double PartnerStress, double TransferShare);
+
+public sealed record EconomicPoint(DateOnly Month, double Real, double Prices, double RealWage, double Nominal,
+    double IndustrialOutput, double ServicesOutput, double Harvest, double Energy, double ImportedInputs);
+public sealed record GrowthContribution(string Name, double Points);
+public sealed record IndustryBranch(string Name, double ValueAdded, double Payroll, double Workers, double Capital,
+    double Stock, double Demand, double Productivity, double Profit, double PublicShare, double Concentration,
+    long Small, long Medium, long Large, long Opened, long Closed, double Investment);
+public sealed record IncomeGroup(int Fifth, double Income, double Expenses, double Savings, double Debt,
+    double DirectTax, double EssentialShare, double ReserveMonths, double DebtService);
+public sealed record LivingStandards(ImmutableArray<IncomeGroup> Groups, double Gini, double Poverty, double MedianWage,
+    double Vulnerable, double Mobility, double ConsumptionPressure);
+public sealed record LabourMarket(double Workforce, double Unemployed, double Vacancies, double SkilledShare,
+    double SkillShortage, double Retrained, double LongTerm, double YouthRate, double Commuters,
+    double SkilledMigration, double Automated, double RetirementAge);
+public sealed record HousingMarket(double Homes, double Built, double Vacancy, double Price, double Rent,
+    double RentBurden, double MortgageBurden, string Phase);
+public sealed record TaxReceipts(double Corporation, double Property, double Resources, double Customs,
+    double StateDividends, double Uncollected)
+{
+    public double Total => Corporation + Property + Resources + Customs + StateDividends;
+}
+public sealed record TreasuryReport(TaxReceipts Receipts, double Excise, bool Progressive, double InformalShare,
+    double Schools, double Healthcare, double Administration, double Subsidies, double Research,
+    double ForeignHeld, double ForeignCurrency, double ShortBonds, double MediumBonds, double LongBonds,
+    double Refinanced, string Rating, int DistressMonths, double FundBalance, double FundDraw, int ProgramMonths,
+    double DebtRatio, double Restructured, double ForcedExtension = 0);
+public sealed record FinancialSystem(double BusinessLoans, double ConsumerLoans, double Mortgages,
+    double InsuredDeposits, double InterbankAssetsUsd, double InterbankFundingUsd, double ForeignRisk,
+    double RunShare, double DefaultPremium, bool CreditBoom, string Condition);
+public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, double IncomeUsd, double TransfersUsd,
+    double InvestmentInUsd, double InvestmentOutUsd, double PortfolioUsd, double ReservesUsd,
+    double InterventionUsd, double Target, double Independence, double Credibility, double Openness,
+    double ExchangePressure, bool FloatingAfterCrisis, double Electricity, string PriceRegime)
+{
+    public double TradeUsd => ExportsUsd - ImportsUsd;
+    public double CurrentUsd => TradeUsd + IncomeUsd + TransfersUsd;
+}
+public sealed record SupplyContract(string Supplier, double OrderedUsd, double DeliveredUsd, double Freight,
+    double Tariff, double Quota, bool Historical, DateOnly ReviewOn);
+public sealed record ResourceIndex(string Name, double Price, double Supply, double Demand, double Stock);
+public sealed record CommodityExchange(ImmutableArray<ResourceIndex> Markets, double EnergyCost, double MaterialCost);

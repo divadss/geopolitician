@@ -3,7 +3,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct FoodSupply(double Demand, double Harvest, double Imports, double Exports,
-    double UnitPriceUsd, double TradePriceUsd, double ReferencePriceUsd, bool ExposedToShortfall);
+    double UnitPriceUsd, double TradePriceUsd, double ReferencePriceUsd, bool ExposedToShortfall, double Cultivation = 1);
 
 internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
 
@@ -37,6 +37,7 @@ internal sealed class FoodMarket
             _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
         var count = world.Regions.Length;
         var harvests = new double[count];
+        var cultivation = new double[count];
         var offers = new double[count];
         var needs = new double[count];
         var imports = new double[count];
@@ -47,11 +48,19 @@ internal sealed class FoodMarket
 
         var shortfall = shortfallEnabled && _definition.Shortfall?.Month == month ? _definition.Shortfall : null;
         var harvestProductivity = _openingPopulation is null ? 1 :
-            Math.Pow(1.0125, Math.Clamp(month.Year - _openingYear, 0, 30));
+            Math.Pow(1.0125, Math.Clamp(month.Year - _openingYear, 0, 30)) *
+            Math.Pow(1.006, Math.Clamp(month.Year - _openingYear - 30, 0, 30));
         double totalDemand = 0;
         foreach (var (index, profile) in _profiles)
         {
-            var harvest = month.Month == profile.HarvestMonth ? profile.AnnualHarvest * harvestProductivity : 0;
+            var region = world.Regions[index];
+            var prior = region.Accounts?.Food;
+            var harvesting = month.Month == profile.HarvestMonth;
+            cultivation[index] = prior?.Cultivation ?? 1;
+            if (harvesting && _openingPopulation is not null && month.Year > _openingYear &&
+                profile.AnnualHarvest > 0 && prior is { Demand: > 0 })
+                cultivation[index] = NextCultivation(prior.Cultivation, region.FoodStock / prior.Demand);
+            var harvest = harvesting ? profile.AnnualHarvest * harvestProductivity * cultivation[index] : 0;
             harvest *= 1 - (harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0);
             if (shortfall is not null && index == _shortfallIndex)
             {
@@ -76,7 +85,7 @@ internal sealed class FoodMarket
             var normalOffers = (double[])offers.Clone();
             var normalNeeds = (double[])needs.Clone();
             var humanitarian = aid?[_shortfallIndex] ?? default;
-            var normalHarvest = profile.AnnualHarvest * harvestProductivity * (1 - (harvestAdjustments?.GetValueOrDefault(_shortfallIndex).LostShare ?? 0));
+            var normalHarvest = profile.AnnualHarvest * harvestProductivity * cultivation[_shortfallIndex] * (1 - (harvestAdjustments?.GetValueOrDefault(_shortfallIndex).LostShare ?? 0));
             var affectedDemand = demand[_shortfallIndex];
             var normalBalance = world.Regions[_shortfallIndex].FoodStock + normalHarvest +
                 humanitarian.Received - humanitarian.Sent - affectedDemand;
@@ -87,6 +96,32 @@ internal sealed class FoodMarket
         }
 
         var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals);
+        if (_openingPopulation is not null)
+        {
+            // Reserve purchases use only spare capacity after actual consumption orders.
+            // Terminal movements have already been settled and cannot be booked twice.
+            var spare = new CapacitatedLink[routes.Length];
+            for (var i = 0; i < routes.Length; i++)
+                spare[i] = routes[i] with { Capacity = Math.Max(0, routes[i].Capacity - flows[i]) };
+            terminals?.ExcludeTerminalRoutes(TerminalTraffic.Food, spare);
+            var restock = new double[count];
+            foreach (var (index, profile) in _profiles)
+            {
+                var assistance = aid?[index] ?? default;
+                var available = world.Regions[index].FoodStock + harvests[index] + assistance.Received -
+                    assistance.Sent - exports[index] + imports[index];
+                var remaining = available - demand[index];
+                var untilHarvest = (profile.HarvestMonth - month.Month + 11) % 12;
+                // Keep the entire remaining season at the origin for discretionary sales.
+                offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(available - assistance.Received,
+                    remaining - demand[index] * untilHarvest));
+                if (exports[index] == 0 && needs[index] <= CapacityAllocator.QuantityTolerance)
+                    restock[index] = Math.Max(0, Math.Min(demand[index] * .5,
+                        demand[index] * Math.Min(2, untilHarvest) - remaining));
+            }
+            var buffers = CapacityAllocator.Allocate(spare, offers, restock, imports, exports);
+            for (var i = 0; i < flows.Length; i++) flows[i] += buffers[i];
+        }
         var scarcity = needs.Sum() / totalDemand;
         var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity) * (1 + .4 * (world.Security?.NuclearAffairs?.MarketShock ?? 0));
         var supplies = new FoodSupply?[count];
@@ -105,7 +140,7 @@ internal sealed class FoodMarket
             }
             supplies[index] = new(demand[index], harvests[index], imports[index], exports[index],
                 localPrice, price, _definition.ReferencePriceUsd,
-                normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance);
+                normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance, cultivation[index]);
         }
         var shipments = _definition.Links.Select((link, index) =>
             new FoodTradeFlow(link.FromRegionId, link.ToRegionId, routes[index].Capacity, flows[index]));
@@ -117,6 +152,14 @@ internal sealed class FoodMarket
             var reserve = _openingPopulation is null ? 0 : domesticDemand * 0.12 * untilHarvest;
             return Math.Max(0, available - Math.Max(domesticDemand + reserve, humanitarianReceipts));
         }
+    }
+
+    // One adjustment per harvest. Last season's sparse reserves encourage planting,
+    // while repeated unsold surpluses reduce cultivation. Weather affects yield separately.
+    internal static double NextCultivation(double previous, double monthsInStock)
+    {
+        var adjustment = Math.Clamp(.008 * (2.75 - monthsInStock), -.05, .015);
+        return Math.Clamp(previous * (1 + adjustment), .10, 1.50);
     }
 
     private static double[] Allocate(CapacitatedLink[] routes, double[] offers, double[] needs, double[] imports, double[] exports,

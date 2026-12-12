@@ -111,6 +111,12 @@ internal sealed class CivilTransportNetwork
             _strongestLoss = _losses.MaxBy(item => item.LostShare);
         }
 
+        public void ExcludeTerminalRoutes(TerminalTraffic traffic, CapacitatedLink[] routes)
+        {
+            foreach (var binding in _network._bindings[(int)traffic])
+                routes[binding.Route] = routes[binding.Route] with { Capacity = 0 };
+        }
+
         public double[] Settle(TerminalTraffic traffic, double[] requested, bool record = true)
         {
             var bindings = _network._bindings[(int)traffic];

@@ -12,7 +12,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
 
     public BankingMonth Prepare(BankingState state, DateOnly month, double policyRate, double privateSurplus,
         double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null,
-        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0)
+        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null)
     {
         var old = state.Balance;
         var transfer = (definition.LoanTransfers ?? []).FirstOrDefault(item => item.Month == month);
@@ -25,7 +25,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         };
         var shock = (definition.Shocks ?? []).FirstOrDefault(item => item.Month == month);
         var requested = Math.Min(old.Deposits, (state.Flows?.UnpaidWithdrawals ?? 0) +
-            old.Deposits * (shock?.DepositWithdrawalShare ?? 0) + (shock?.DepositWithdrawalAmount ?? 0));
+            old.Deposits * ((shock?.DepositWithdrawalShare ?? 0) + (exposure?.RunShare ?? 0)) + (shock?.DepositWithdrawalAmount ?? 0));
         var sale = (definition.AssetSales ?? []).FirstOrDefault(item => item.Month == month);
         var assetsSold = Math.Min(old.OtherAssets * (sale?.ShareOfOtherAssets ?? 0),
             BankInterventions.SaleCapacity(old, definition.LiquidityFacility));
@@ -44,7 +44,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var depositInterest = deposits * (definition.InterestBearingDepositShare ?? 1) * MonthlyRate(depositRate);
         var newlyNonperforming = Math.Min(performing - principalPaid,
             (performing - principalPaid) * (definition.MonthlyDefaultShare + 0.03 * proportionOfOutputLost +
-                (shock?.ExtraDefaultShare ?? 0)) + (principalDue - principalPaid) * (calibrated ? 0.18 : 1));
+                (shock?.ExtraDefaultShare ?? 0) + (exposure?.DefaultPremium ?? 0)) + (principalDue - principalPaid) * (calibrated ? 0.18 : 1));
         var writtenOff = old.NonperformingLoans * definition.MonthlyWriteOffShare;
         var cured = calibrated ? (old.NonperformingLoans - writtenOff) * 0.02 * (1 - proportionOfOutputLost) : 0;
         var securitiesInterest = calibrated ? Math.Min(Math.Max(0, sovereignInterest) * 0.45,

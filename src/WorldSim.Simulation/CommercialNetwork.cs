@@ -1,0 +1,158 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// Sparse contracts, global supplier search. Historical trade values are preserved as base capacity.
+internal sealed class CommercialNetwork
+{
+    internal readonly record struct Offer(CapacitatedLink Route, double Freight, double Tariff, double Quota,
+        bool Historical, DateOnly ReviewOn);
+    private readonly record struct Pair(int From, int To, double Base, double Distance,
+        BilateralRelationship? Opening, string Key);
+    private readonly Pair[][] _markets;
+    private readonly int[] _owners;
+    private readonly double[] _opening;
+    private readonly RegionDefinition[] _regions;
+    private readonly Pair[] _historical;
+    private readonly int[] _buyers;
+    private readonly double[] _rates;
+    private readonly int[] _currencies;
+
+    public CommercialNetwork(Scenario scenario, RegionDefinition[] regions, int[] owners, int[] currencies,
+        Dictionary<string, int> indexes)
+    {
+        _owners = owners;
+        _currencies = currencies;
+        _rates = [.. scenario.Currencies.Select(c => c.UnitsPerDollar)];
+        // Economies without recorded manufacturing still require inputs for services.
+        var hubs = scenario.Countries.Select(c => indexes[c.Regions.OrderByDescending(r => r.MonthlyOutputMillions * r.IndustrialShare)
+            .ThenByDescending(r => r.MonthlyOutputMillions).First().Id]).ToArray();
+        var values = scenario.IndustrialTrade.Where(link => indexes.ContainsKey(link.FromRegionId) && indexes.ContainsKey(link.ToRegionId))
+            .GroupBy(link => (owners[indexes[link.FromRegionId]], owners[indexes[link.ToRegionId]]))
+            .ToDictionary(g => g.Key, g => g.Sum(link => link.MonthlyValueUsdMillions));
+        _regions = regions;
+        _opening = new double[hubs.Length];
+        for (var i = 0; i < regions.Length; i++)
+            _opening[owners[i]] += Opening(i) / _rates[currencies[i]];
+        _buyers = [.. Enumerable.Range(0, hubs.Length).OrderByDescending(b => _opening[b]).ThenBy(b => scenario.Countries[b].Id, StringComparer.Ordinal)];
+        _markets = new Pair[hubs.Length][];
+        for (var b = 0; b < hubs.Length; b++)
+        {
+            var buyer = scenario.Countries[b].Id;
+            var links = scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer) ?? [];
+            var candidates = new List<Pair>();
+            var to = hubs[b];
+            for (var s = 0; s < hubs.Length; s++)
+            {
+                if (b == s) continue;
+                var seller = scenario.Countries[s].Id;
+                var from = hubs[s];
+                var a = regions[from];
+                var z = regions[to];
+                const double rad = Math.PI / 180;
+                var distance = Math.Acos(Math.Clamp(Math.Sin(a.Latitude * rad) * Math.Sin(z.Latitude * rad) +
+                    Math.Cos(a.Latitude * rad) * Math.Cos(z.Latitude * rad) * Math.Cos((a.Longitude - z.Longitude) * rad), -1, 1));
+                candidates.Add(new(from, to, values.GetValueOrDefault((s, b)), distance,
+                    links.FirstOrDefault(link => link.PartnerId == seller), BilateralDiplomacy.Key(buyer, seller)));
+            }
+            _markets[b] = [.. candidates];
+        }
+        _historical = [.. _markets.SelectMany(m => m).Where(p => p.Base > 0)];
+    }
+
+    internal static double StockScore(double available, double requested) =>
+        .10 + .90 * Math.Clamp(available / Math.Max(.000001, requested), 0, 1);
+
+    private double Opening(int i) => _regions[i].MonthlyOutputMillions * .77 *
+        (_regions[i].IndustrialShare > 0 ? _regions[i].IndustrialShare : .05);
+
+    public IEnumerable<Offer> Match(WorldState world, double[] availableUsd, int[][]? changedOwners = null)
+    {
+        // Use the entire industrial base, even in countries split into many small regions.
+        var volume = new double[_markets.Length];
+        var manufacturing = new double[_markets.Length];
+        for (var i = 0; i < _regions.Length; i++)
+        {
+            var c = _owners[i];
+            if (changedOwners is not null && !changedOwners[c].Contains(i)) continue;
+            var a = world.Regions[i].Accounts;
+            var production = a is null ? Opening(i) : _regions[i].IndustrialShare > 0
+                ? a.Production.Industry.GrossOutput : .05 * a.Production.Services.GrossOutput;
+            var usd = production / world.Currencies[_currencies[i]].UnitsPerDollar;
+            volume[c] += usd;
+            if (_regions[i].IndustrialShare > 0) manufacturing[c] += usd;
+        }
+        // Reserve established contracts before quoting estimated business. The
+        // indicative book is separate from the stock actually available at settlement.
+        var room = manufacturing.Select(v => v * .072).ToArray();
+        var committed = new double[volume.Length];
+        double Indexed(Pair p)
+        {
+            var from = _owners[p.From];
+            var to = _owners[p.To];
+            return p.Base * Math.Sqrt(volume[from] / _opening[from] * (volume[to] / _opening[to]));
+        }
+        foreach (var pair in _historical)
+        {
+            var amount = Indexed(pair);
+            room[_owners[pair.From]] -= amount;
+            committed[_owners[pair.To]] += amount;
+        }
+        var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
+        foreach (var b in _buyers)
+        {
+            var buyer = world.Countries[b];
+            var prior = buyer.EconomyReport?.Suppliers ?? [];
+            var opening = prior.Where(c => c.ReviewOn > world.Date).ToDictionary(c => c.Supplier);
+            var freedom = buyer.Institutions?.Practice.Axes.Economic.Trade ?? 60;
+            if (buyer.Institutions?.UsesMoney == false) continue;
+            // The input basket covers machinery, steel and vehicles, not all merchandise.
+            var financing = 1 - .22 * (buyer.EconomyReport?.Funding?.Stress ?? 0);
+            var target = Math.Max(0, volume[b] * (.035 + .020 * freedom / 100) * financing - committed[b]);
+            var options = new List<(double Score, Offer Contract)>();
+            foreach (var pair in _markets[b])
+            {
+                var seller = world.Countries[_owners[pair.From]];
+                var spare = room[_owners[pair.From]];
+                if (seller.Institutions?.UsesMoney == false || pair.Base <= 0 && (target <= 0 || spare <= 0)) continue;
+                var old = opening.GetValueOrDefault(seller.Id);
+                var dispute = disputes.GetValueOrDefault(pair.Key);
+                var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
+                    world.Security?.DiplomaticRelations).FromFirst;
+                var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 ? .45 : 1;
+                var counterparty = seller.EconomyReport?.Suppliers.FirstOrDefault(c => c.Supplier == buyer.Id);
+                var retaliation = affinity < -30 && counterparty?.Tariff > .065 ? .035 : 0;
+                var tariff = (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota) + retaliation) * (affinity > 55 ? .5 : 1);
+                var origin = world.Regions[pair.From];
+                var quality = (origin.EnergyCoverage + (seller.Development?.InputCoverage ?? 1)) / 2;
+                var infrastructure = Math.Clamp((origin.Technology + world.Regions[pair.To].Technology) / 2, .5, 1.5);
+                var freight = .01 + .048 * pair.Distance / infrastructure + .04 * (1 - quality);
+                var price = (origin.Accounts?.NextPrices.Industry ?? 1) * _rates[_currencies[pair.From]] /
+                    world.Currencies[_currencies[pair.From]].UnitsPerDollar;
+                var size = Math.Log(1 + Math.Max(0, Math.Min(target, spare)));
+                var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
+                    (Math.Clamp(price, .6, 2) * (1 + 6 * freight + 4 * tariff));
+                var amount = pair.Base > 0 ? Indexed(pair) : Math.Min(spare, target * .25);
+                // Keep the requested quantity independent of settlement. For new bids,
+                // discount output that has already sold or is reserved for other buyers.
+                if (pair.Base <= 0)
+                {
+                    var originCountry = _owners[pair.From];
+                    var reserved = manufacturing[originCountry] * .072 - spare;
+                    score *= StockScore(availableUsd[originCountry] - reserved, amount);
+                }
+                if (pair.Base <= 0 && old is null && prior.Length > 0 && prior.All(c => c.Supplier != seller.Id))
+                    amount *= .5; // New sources ramp up before the first full contract.
+                var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, pair.Base > 0,
+                    old?.ReviewOn ?? world.Date.AddMonths(6));
+                if (pair.Base > 0) yield return contract;
+                else if (quota > 0) options.Add((score * (old is null ? 1 : 3), contract));
+            }
+            foreach (var selected in options.OrderByDescending(c => c.Score).Take(4))
+            {
+                room[_owners[selected.Contract.Route.From]] -= selected.Contract.Route.Capacity;
+                yield return selected.Contract;
+            }
+        }
+    }
+}

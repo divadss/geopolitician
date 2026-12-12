@@ -49,8 +49,10 @@ public static class Economy
         var newDebt = borrowing + earmarkedBorrowing;
         var lastingPrincipal = openingDebt - principal;
         var totalDebt = lastingPrincipal + newDebt;
+        var fundDraw = credit.Draw(newDebt);
+        var interestOnIssues = (newDebt - fundDraw) * credit.NewRate + fundDraw * Math.Min(.04, credit.NewRate);
         double? coupon = totalDebt > 0
-            ? (lastingPrincipal * credit.OutstandingCoupon + newDebt * credit.NewRate) / totalDebt : null;
+            ? (lastingPrincipal * credit.OutstandingCoupon + interestOnIssues) / totalDebt : null;
         return new(revenue, publicConsumption, transfers, interest, newDebt, principal,
             Math.Max(0, remainingCash - principal), PublicInvestment: publicInvestment,
             DebtCoupon: coupon, NewBorrowingRate: credit.NewRate, BorrowingLimit: credit.Limit, PaymentArrears: arrears,

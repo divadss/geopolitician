@@ -13,7 +13,11 @@ internal static class SimulationAudit
         var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var openingOutput = scenario.Countries.Sum(c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
         var regionRates = scenario.Countries.SelectMany(c => c.Regions.Select(_ => rates[c.CurrencyId])).ToArray();
+        var foodWindow = new Queue<(double Demand, double Unmet, double Unaffordable)>(12);
         var outputWindow = new Queue<double>(24);
+        var tradeWindow = new Queue<(double Ordered, double Delivered, int Defaults, int Forced, double Stress)>(12);
+        var currencyIndexes = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();
+        var regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
         var openingPopulation = regions.Sum(region => region.Population);
         var regionIds = regions.Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
         var world = engine.Create();
@@ -89,6 +93,7 @@ internal static class SimulationAudit
                     "world", "migration");
             }
 
+            double foodDemand = 0, unmet = 0, unaffordable = 0, stock = 0, foodIn = 0, foodOut = 0;
             for (var index = 0; index < regions.Length; index++)
             {
                 var source = regions[index];
@@ -98,7 +103,7 @@ internal static class SimulationAudit
                 var id = region.Id;
                 Check(source.Population + presence.GetValueOrDefault(id) > 0, id, "population");
                 Check(region.Employment is >= 0 and <= 1.000000001 && region.PriceIndex > 0 && double.IsFinite(region.PriceIndex)
-                    && region.Satisfaction is >= 0 and <= 100, id, "labor, prices or satisfaction");
+                    && region.Satisfaction is >= 0 and <= 100, id, $"employment={region.Employment}, price={region.PriceIndex}, satisfaction={region.Satisfaction}");
                 Check(Balanced(accounts.Production.Gdp, accounts.Expenditure.Gdp)
                     && double.IsFinite(region.RealOutput) && region.RealOutput >= 0, id, "GDP");
                 Check(accounts.IndustryInventory >= -1e-8 && accounts.ProductiveCapital >= 0 && accounts.HouseholdSavings >= 0,
@@ -107,9 +112,18 @@ internal static class SimulationAudit
                     && Balanced(before.EnergyStock + source.EnergyProduction + region.EnergyImports,
                         region.EnergyExports + accounts.EnergyHouseholdUse + accounts.EnergyIndustrialUse + region.EnergyStock), id, "energy");
                 if (accounts.Food is { } food)
-                    Check(region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
+                {
+                    foodDemand += food.Demand;
+                    unmet += food.UnmetDemand;
+                    // Closing inventory was physically present but left unpurchased.
+                    unaffordable += Math.Min(food.UnmetDemand, Math.Max(0, food.ClosingStock));
+                    stock += food.ClosingStock;
+                    foodIn += food.Imports;
+                    foodOut += food.Exports;
+                    Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
                             food.Exports + food.AidSent + food.Consumed + region.FoodStock), id, "food");
+                }
                 if (accounts.Tourism is { } tourism)
                     Check(tourism.BedNights >= 0 && tourism.BedNights <= tourism.AvailableBedNights, id, "bed capacity");
                 if (region.PublicServices?.Healthcare is { } care)
@@ -118,6 +132,16 @@ internal static class SimulationAudit
                     Check(school.UnmetDemand >= 0 && school.Admitted <= school.Capacity.UsableUnits, id, "school intake");
             }
 
+            if (foodWindow.Count == 12) foodWindow.Dequeue();
+            foodWindow.Enqueue((foodDemand, unmet, unaffordable));
+            if (world.FoodMarket is { } staples)
+            {
+                var shipped = staples.Flows.Sum(f => f.Delivered);
+                Check(Balanced(foodIn, shipped) && Balanced(foodOut, shipped) &&
+                    staples.Flows.All(f => f.Delivered >= -1e-8 && f.Delivered <= f.Capacity + 1e-8),
+                    "world", "food shipments");
+            }
+            var newDefaults = 0;
             foreach (var terminal in world.CivilTransport?.Terminals ?? [])
                 Check(terminal.Handled.Food <= terminal.Available.Food + 1e-8 &&
                     terminal.Handled.Passengers <= terminal.Available.Passengers + 1e-8 &&
@@ -132,6 +156,37 @@ internal static class SimulationAudit
                         && d.Observation.Published == world.Date && d.InputCoverage is >= 0 and <= 1
                         && d.Trend > 0 && double.IsFinite(d.Trend), country.Id, "development accounts");
                 }
+                if (country.EconomyReport is { } report)
+                {
+                    var fiscal = report.Treasury;
+                    Check(report.Funding is
+                    {
+                        Stress: >= 0 and <= 1, PartnerStress: >= 0 and <= 1,
+                        Vulnerability: >= 0 and <= 1, TransferShare: >= 0 and <= .17
+                    }, country.Id, "funding cycle");
+                    Check(fiscal.Refinanced >= -1e-8 && fiscal.ForcedExtension >= 0 &&
+                        fiscal.ForcedExtension <= (prior.EconomyReport?.Treasury.ShortBonds ?? 0) / 12 + 1e-8,
+                        country.Id, "rollover and extensions");
+                    if (fiscal.Rating == "D" && prior.EconomyReport?.Treasury.Rating != "D") newDefaults++;
+                    Check(report.Suppliers.All(contract => contract.DeliveredUsd >= 0 &&
+                        contract.DeliveredUsd <= contract.OrderedUsd + 1e-8), country.Id, "industrial orders");
+                    var bankLoans = report.Finance;
+                    var payments = report.External;
+                    Check(report.Month.AddMonths(1) == world.Date && report.History.Length <= 13 &&
+                        report.History.All(p => p.Month < world.Date), country.Id, "economic publication date");
+                    Check(Balanced(fiscal.ShortBonds + fiscal.MediumBonds + fiscal.LongBonds, country.Debt) &&
+                        fiscal.FundBalance <= country.Debt + 1e-6, country.Id, "sovereign maturities");
+                    Check(Balanced(bankLoans.BusinessLoans + bankLoans.Mortgages + bankLoans.ConsumerLoans,
+                        country.Banking?.Balance.Loans ?? 0), country.Id, "loan portfolios");
+                    Check(payments.ReservesUsd >= 0 && Balanced(payments.CurrentUsd + payments.InvestmentInUsd +
+                        payments.PortfolioUsd + payments.InterventionUsd, payments.InvestmentOutUsd), country.Id, "balance of payments");
+                    Check(report.Households.Gini is >= 0 and <= 1 && report.Households.Groups.All(group =>
+                        group.Savings >= 0 && group.Debt >= 0 && group.Income >= 0) && report.Housing.Vacancy is >= 0 and <= 1,
+                        country.Id, "distribution and housing");
+                    if (report.History.Length > 1 && report.History[^2].Real > 0)
+                        Check(Balanced(report.Contributions.Sum(row => row.Points), 100 * (report.History[^1].Real /
+                            report.History[^2].Real - 1)), country.Id, "growth contributions");
+                }
                 Check(country.GovernmentSupport is >= 0 and <= 100, country.Id, "government support");
                 if (country.Banking is { Balance: var bank })
                     Check(Balanced(bank.Assets, bank.LiabilitiesAndEquity), country.Id, "bank balance");
@@ -145,6 +200,28 @@ internal static class SimulationAudit
                 }
             }
 
+            var reports = world.Countries.Select(c => c.EconomyReport).OfType<EconomicReport>().ToArray();
+            var deliveredUsd = reports.Sum(r => r.Suppliers.Sum(s => s.DeliveredUsd));
+            if (tradeWindow.Count == 12) tradeWindow.Dequeue();
+            var stress = reports.Sum(r => r.History[^1].Real * (r.Funding?.Stress ?? 0)) /
+                Math.Max(1, reports.Sum(r => r.History[^1].Real));
+            tradeWindow.Enqueue((reports.Sum(r => r.Suppliers.Sum(s => s.OrderedUsd)), deliveredUsd, newDefaults,
+                reports.Count(r => r.Treasury.ForcedExtension > 0), stress));
+            if (scenario.GlobalCalibration)
+            {
+                double imports = 0, exports = 0;
+                for (var i = 0; i < regions.Length; i++)
+                {
+                    var quote = previous.Currencies[regionCurrencies[i]].UnitsPerDollar;
+                    imports += world.Regions[i].Accounts!.IndustrialImports / quote;
+                    exports += world.Regions[i].Accounts!.IndustrialExports / quote;
+                }
+                Check(Balanced(deliveredUsd, imports) && Balanced(deliveredUsd, exports), "world", "industrial invoices");
+                Check(Balanced(reports.Sum(r => r.External.ExportsUsd), reports.Sum(r => r.External.ImportsUsd)), "world", "external trade");
+                Check(Balanced(reports.Sum(r => r.Finance.InterbankAssetsUsd), reports.Sum(r => r.Finance.InterbankFundingUsd)), "world", "interbank exposures");
+                Check(world.Currencies.All(c => c.UnitsPerDollar > 0 && double.IsFinite(c.UnitsPerDollar)), "world", "exchange rates");
+                Check(world.Commodities is { } market && market.Markets.All(m => m.Price > 0 && m.Stock >= -1e-6), "world", "commodities");
+            }
             double realOutput = 0;
             var offset = 0;
             foreach (var country in scenario.Countries)
@@ -192,6 +269,26 @@ internal static class SimulationAudit
                     ongoing = world.Security?.Disputes.Count(d => d.WarSince.HasValue && !d.PeaceOn.HasValue),
                     crossBorderMoves = migration?.Flows.Where(item => item.FromCountryId != item.ToCountryId).Sum(item => (long)item.Moved),
                     regionsWithUnmetFoodDemand = world.Regions.Count(item => item.Accounts?.Food?.UnmetDemand > 1e-6),
+                    foodStockMonths = foodDemand > 0 ? stock / foodDemand : (double?)null,
+                    annualUnmetFoodShare = foodWindow.Count == 12 && foodWindow.Sum(f => f.Demand) > 0
+                        ? foodWindow.Sum(f => f.Unmet) / foodWindow.Sum(f => f.Demand) : (double?)null,
+                    annualUnaffordableFoodShare = foodWindow.Count == 12 && foodWindow.Sum(f => f.Demand) > 0
+                        ? foodWindow.Sum(f => f.Unaffordable) / foodWindow.Sum(f => f.Demand) : (double?)null,
+                    countriesWithoutDebt = world.Countries.Count(c => c.EconomyReport is not null && c.Debt <= 1e-8),
+                    medianDebtRatio = reports.Length > 0 ? reports.Select(r => r.Treasury.DebtRatio).Order()
+                        .Skip((reports.Length - 1) / 2).Take(2 - reports.Length % 2).Average() : (double?)null,
+                    industrialContracts = reports.Sum(r => r.Suppliers.Length),
+                    industrialTradeUsd = deliveredUsd,
+                    annualIndustrialOrdersUsd = tradeWindow.Count == 12 ? tradeWindow.Sum(m => m.Ordered) : (double?)null,
+                    annualIndustrialTradeUsd = tradeWindow.Count == 12 ? tradeWindow.Sum(m => m.Delivered) : (double?)null,
+                    annualDefaultEntries = tradeWindow.Count == 12 ? tradeWindow.Sum(m => m.Defaults) : (int?)null,
+                    annualPeakFundingStress = tradeWindow.Count == 12 ? tradeWindow.Max(m => m.Stress) : (double?)null,
+                    annualForcedExtensionCountryMonths = tradeWindow.Count == 12 ? tradeWindow.Sum(m => m.Forced) : (int?)null,
+                    countriesWithDebtOver40Percent = reports.Count(r => r.Treasury.DebtRatio > .4),
+                    defaults = reports.Count(r => r.Treasury.Rating == "D"),
+                    recessions = reports.Count(r => r.Cycle is "Recession" or "Depression"),
+                    highInflation = reports.Count(r => r.Inflation > .15),
+                    exchangeCrises = reports.Count(r => r.External.FloatingAfterCrisis),
                     governmentsInArrears = world.Countries.Count(item => item.Budget?.PaymentArrears > 1e-6),
                     banksWithNegativeEquity = world.Countries.Count(item => item.Banking?.Balance.Equity < 0),
                 });

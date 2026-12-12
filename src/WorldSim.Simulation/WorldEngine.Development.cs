@@ -181,12 +181,16 @@ public sealed partial class WorldEngine
             }
 
             var trend = old?.Trend ?? 1;
-            if (date >= _scenario.Start.AddYears(5))
+            if (date > _scenario.Start.AddYears(5))
             {
                 // Research already raises sector productivity via technology adoption.
                 // Only investment above the replacement benchmark adds to this trend.
-                var growth = 0.006 + (share - 0.20) * 0.12 + (education - 0.5) * 0.015
-                    + (observation.Employment - 0.88) * 0.04 - (1 - energy) * 0.04;
+                // Investment and education also improve capacity directly. Their additional
+                // contribution to productivity falls as accumulated capital deepens.
+                var investmentGap = share - .20;
+                var dividend = .0018 + Math.Max(0, investmentGap) * .075 + (education - .5) * .012;
+                var growth = dividend / Math.Sqrt(Math.Max(1, trend)) + Math.Min(0, investmentGap) * .12
+                    + (observation.Employment - .88) * .025 - (1 - energy) * .04;
                 trend *= Math.Pow(1 + Math.Clamp(growth, -0.025, 0.055), 1d / 12);
             }
             var fertility = Math.Clamp(ages.WorkingAge / (basis * ages.InitialWorkingShare) *

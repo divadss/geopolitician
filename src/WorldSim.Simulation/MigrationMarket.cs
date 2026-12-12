@@ -29,7 +29,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }, StringComparer.Ordinal);
         var elapsed = Math.Clamp((month.Year - scenario.Start.Year) * 12 + month.Month - scenario.Start.Month, 0, 360) / 12d;
         var housing = _regions.ToDictionary(item => item.RegionId, item => Math.Max(0,
-            (long)Math.Min(long.MaxValue / 2d, item.HousingCapacity * Math.Pow(1 + item.AnnualHousingGrowth, elapsed)) - residents[item.RegionId]),
+            (long)Math.Min(long.MaxValue / 2d, (world.Regions[indexes[item.RegionId]].Housing?.Homes * 2.55 ?? item.HousingCapacity * Math.Pow(1 + item.AnnualHousingGrowth, elapsed))) - residents[item.RegionId]),
             StringComparer.Ordinal);
         var admission = (definition.EntryRules ?? []).Where(item => item.From <= month && (item.Until is null || item.Until > month))
             .ToDictionary(item => item.CountryId, item => (long)item.MonthlyAdmissions, StringComparer.Ordinal);

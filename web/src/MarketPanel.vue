@@ -1,0 +1,258 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { formatMoney } from './money'
+import type { CommodityExchange, Country, EconomicReport, HousingMarket } from './api'
+
+const props = defineProps<{
+  report: EconomicReport
+  regional: boolean
+  housing?: HousingMarket
+  exchange?: CommodityExchange
+  currency: string
+  unitsPerDollar: number
+  referenceUnitsPerDollar: number
+  isState: boolean
+  countries: Country[]
+}>()
+const compact = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const whole = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
+const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
+const delta = new Intl.NumberFormat('en', { signDisplay: 'exceptZero', maximumFractionDigits: 2 })
+const fmt = (v: number) => compact.format(v)
+const pct = (v: number | null) => v == null ? '—' : percent.format(v)
+const count = (v: number) => whole.format(v)
+const usd = (v: number) => formatMoney(v, 'USD', 1)
+const money = (v: number, rate = props.unitsPerDollar) => formatMoney(v, props.currency, rate)
+const month = (v: string) => v.slice(0, 7)
+const home = computed(() => props.regional ? props.housing : props.report.housing)
+const tax = computed(() => props.report.treasury)
+const finance = computed(() => props.report.finance)
+const foreign = computed(() => props.report.external)
+const work = computed(() => props.report.labour)
+const living = computed(() => props.report.households)
+const selected = ref(0)
+const branch = computed(() => props.report.industries[selected.value])
+const fifth = ref(2)
+const group = computed(() => living.value.groups[fifth.value])
+const deliveries = computed(() => props.report.suppliers.reduce((sum, item) => sum + item.deliveredUsd, 0))
+const partner = (id: string) => props.countries.find(country => country.id === id)?.name ?? id
+const series = computed(() => props.report.history)
+const maximum = computed(() => Math.max(.001, ...series.value.map(p => p.real)))
+const focus = ref<number | null>(null)
+const point = computed(() => series.value[focus.value ?? -1] ?? series.value.at(-1)!)
+const contributions = computed(() => [...props.report.contributions].sort((a, b) => Math.abs(b.points) - Math.abs(a.points)))
+const change = computed(() => contributions.value.reduce((sum, row) => sum + row.points, 0))
+const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Math.abs(row.points))))
+</script>
+
+<template>
+  <section v-if="!regional" class="markets" aria-label="Economic dashboard">
+    <header><span>{{ month(report.month) }} · Settled</span><strong>{{ report.cycle }}</strong></header>
+    <div class="readings">
+      <div>Real GDP · year<strong>{{ pct(report.annualGrowth) }}</strong></div>
+      <div>GDP · 3 months<strong>{{ pct(report.quarterGrowth) }}</strong></div>
+      <div>Inflation · year<strong>{{ pct(report.inflation) }}</strong></div>
+      <div>Unemployment<strong>{{ pct(work.workforce > 0 ? work.unemployed / work.workforce : null) }}</strong></div>
+      <div v-if="isState">Debt / output<strong>{{ pct(tax.debtRatio) }}</strong></div>
+      <div v-if="isState">Credit rating<strong>{{ tax.rating }}</strong></div>
+    </div>
+    <p v-if="report.annualGrowth == null">Annual comparisons appear after 13 monthly reports.</p>
+    <div class="chart">
+      <header><span>Real GDP · {{ month(point.month) }}</span><b>{{ usd(point.real) }}</b></header>
+      <div class="bars" role="group" aria-label="Monthly real GDP at opening exchange rates" @mouseleave="focus = null" @focusout="focus = null">
+        <button
+          v-for="(sample, i) in series" :key="sample.month" type="button"
+          :aria-label="month(sample.month) + ' · ' + usd(sample.real)" :class="{ active: sample === point }"
+          @focus="focus = i" @mouseenter="focus = i" @click="focus = i"
+        >
+          <span :style="{ height: pct(sample.real / maximum) }" />
+        </button>
+      </div>
+      <header><span>{{ month(series[0]?.month ?? report.month) }}</span><span>Opening USD</span><span>{{ month(report.month) }}</span></header>
+    </div>
+    <p>Estimated breakdowns use model assumptions. Changes are measured over settled months.</p>
+    <details v-if="contributions.length" open>
+      <summary>Monthly real GDP change · {{ delta.format(change) }}%</summary>
+      <div v-for="row in contributions" :key="row.name" class="bridge">
+        <span>{{ row.name }}</span>
+        <span class="track"><i :class="{ negative: row.points < 0 }" :style="{ width: pct(.5 * Math.abs(row.points) / scale) }" /></span>
+        <b>{{ delta.format(row.points) }} pp</b>
+      </div>
+      <p>Contributions in percentage points. Values may differ by rounding.</p>
+    </details>
+    <details>
+      <summary>Households and living standards</summary>
+      <dl>
+        <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
+        <div><dt>Purchasing power estimate</dt><dd>{{ fmt(report.purchasingPowerPerCapita) }} int. dollars</dd></div>
+        <div><dt>Median monthly pay</dt><dd>{{ fmt(living.medianWage) }} {{ currency }}</dd></div>
+        <div><dt>Real pay · annual change</dt><dd>{{ pct(report.annualWageGrowth) }}</dd></div>
+        <div><dt>Gini coefficient · five groups</dt><dd>{{ fmt(living.gini) }}</dd></div>
+        <div><dt>Below 60% of median income</dt><dd>{{ pct(living.poverty) }}</dd></div>
+        <div><dt>Income mobility estimate</dt><dd>{{ pct(living.mobility) }}</dd></div>
+        <div><dt>Under one month of reserves</dt><dd>{{ pct(living.vulnerable) }}</dd></div>
+      </dl>
+      <select v-model="fifth" aria-label="Income group">
+        <option v-for="(item, i) in living.groups" :key="item.fifth" :value="i">Income percentile {{ i * 20 }}–{{ (i + 1) * 20 }}</option>
+      </select>
+      <p>Totals for this fifth of the population</p>
+      <dl v-if="group">
+        <div><dt>Disposable income</dt><dd>{{ money(group.income) }}</dd></div>
+        <div><dt>Spending</dt><dd>{{ money(group.expenses) }}</dd></div>
+        <div><dt>Income tax paid</dt><dd>{{ money(group.directTax) }}</dd></div>
+        <div><dt>Essential costs / income</dt><dd>{{ pct(group.essentialShare) }}</dd></div>
+        <div><dt>Savings</dt><dd>{{ money(group.savings) }}</dd></div>
+        <div><dt>Outstanding debt</dt><dd>{{ money(group.debt) }}</dd></div>
+        <div><dt>Debt service</dt><dd>{{ money(group.debtService) }}</dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>Industries and businesses · {{ report.industries.length }}</summary>
+      <select v-model="selected" aria-label="Industry breakdown">
+        <option v-for="(item, i) in report.industries" :key="item.name" :value="i">{{ item.name }}</option>
+      </select>
+      <dl v-if="branch">
+        <div><dt>Value added</dt><dd>{{ money(branch.valueAdded) }}</dd></div>
+        <div><dt>Demand</dt><dd>{{ money(branch.demand) }}</dd></div>
+        <div><dt>Jobs</dt><dd>{{ count(branch.workers) }}</dd></div>
+        <div><dt>Value added per worker</dt><dd>{{ fmt(branch.productivity * 1e6) }} {{ currency }}</dd></div>
+        <div><dt>Payroll</dt><dd>{{ money(branch.payroll) }}</dd></div>
+        <div><dt>Operating profit</dt><dd>{{ money(branch.profit) }}</dd></div>
+        <div><dt>Capital · opening prices</dt><dd>{{ money(branch.capital, referenceUnitsPerDollar) }}</dd></div>
+        <div><dt>Investment</dt><dd>{{ money(branch.investment) }}</dd></div>
+        <div><dt>Inventory</dt><dd>{{ money(branch.stock) }}</dd></div>
+        <div><dt>Small / medium / large firms</dt><dd>{{ count(branch.small) }} / {{ count(branch.medium) }} / {{ count(branch.large) }}</dd></div>
+        <div><dt>New / closed firms</dt><dd>{{ count(branch.opened) }} / {{ count(branch.closed) }}</dd></div>
+        <div><dt>Public ownership</dt><dd>{{ pct(branch.publicShare) }}</dd></div>
+        <div><dt>Concentration index</dt><dd>{{ fmt(branch.concentration) }}</dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>Employment and skills</summary>
+      <dl>
+        <div><dt>Labour force</dt><dd>{{ count(work.workforce) }}</dd></div>
+        <div><dt>Unemployed / long-term</dt><dd>{{ count(work.unemployed) }} / {{ count(work.longTerm) }}</dd></div>
+        <div><dt>Youth unemployment</dt><dd>{{ pct(work.youthRate) }}</dd></div>
+        <div><dt>Vacancies</dt><dd>{{ count(work.vacancies) }}</dd></div>
+        <div><dt>Qualified workforce</dt><dd>{{ pct(work.skilledShare) }}</dd></div>
+        <div><dt>Skills gap / retrained</dt><dd>{{ count(work.skillShortage) }} / {{ count(work.retrained) }}</dd></div>
+        <div><dt>Commuters</dt><dd>{{ count(work.commuters) }}</dd></div>
+        <div><dt>Net skilled migration</dt><dd>{{ count(work.skilledMigration) }}</dd></div>
+        <div><dt>Jobs automated</dt><dd>{{ count(work.automated) }}</dd></div>
+        <div><dt>Effective retirement age</dt><dd>{{ fmt(work.retirementAge) }}</dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>Trade and suppliers · {{ report.suppliers.length }}</summary>
+      <dl>
+        <div><dt>Exports / imports</dt><dd>{{ usd(foreign.exportsUsd) }} / {{ usd(foreign.importsUsd) }}</dd></div>
+        <div><dt>Trade balance</dt><dd>{{ usd(foreign.tradeUsd) }}</dd></div>
+        <div><dt>Net income / transfers</dt><dd>{{ usd(foreign.incomeUsd) }} / {{ usd(foreign.transfersUsd) }}</dd></div>
+        <div><dt>Current account</dt><dd>{{ usd(foreign.currentUsd) }}</dd></div>
+        <div><dt>Direct investment · in / out</dt><dd>{{ usd(foreign.investmentInUsd) }} / {{ usd(foreign.investmentOutUsd) }}</dd></div>
+        <div><dt>Net portfolio flow</dt><dd>{{ usd(foreign.portfolioUsd) }}</dd></div>
+      </dl>
+      <p>Industrial inputs · delivered / ordered · share of deliveries</p>
+      <article v-for="item in report.suppliers" :key="item.supplier">
+        <header><b>{{ partner(item.supplier) }}</b><span>{{ item.historical ? 'Opening route' : 'Estimated route' }}</span></header>
+        {{ usd(item.deliveredUsd) }} / {{ usd(item.orderedUsd) }} · {{ pct(deliveries ? item.deliveredUsd / deliveries : 0) }}
+        <p>Freight {{ pct(item.freight) }} · Tariff {{ pct(item.tariff) }} · Quota {{ pct(item.quota) }}</p>
+      </article>
+    </details>
+    <details v-if="exchange">
+      <summary>Commodity prices</summary>
+      <p>Price index · opening = 100. Supply, demand and stocks in months of normal supply. Food in food units.</p>
+      <dl>
+        <div v-for="item in exchange.markets" :key="item.name">
+          <dt>{{ item.name }} · {{ fmt(100 * item.price) }}</dt>
+          <dd>Supply {{ fmt(item.supply) }} · demand {{ fmt(item.demand) }} · stock {{ fmt(item.stock) }}</dd>
+        </div>
+        <div><dt>Domestic electricity</dt><dd>{{ fmt(100 * foreign.electricity) }}</dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>Currency and financial stability</summary>
+      <dl>
+        <div><dt>Prices / inflation target</dt><dd>{{ foreign.priceRegime }} / {{ pct(foreign.target) }}</dd></div>
+        <div><dt>Central bank independence</dt><dd>{{ pct(foreign.independence) }}</dd></div>
+        <div><dt>Credibility</dt><dd>{{ pct(foreign.credibility) }}</dd></div>
+        <div><dt>Foreign exchange reserves</dt><dd>{{ usd(foreign.reservesUsd) }}</dd></div>
+        <div><dt>Net sales of reserves</dt><dd>{{ usd(foreign.interventionUsd) }}</dd></div>
+        <div v-if="foreign.floatingAfterCrisis"><dt>Exchange rate regime</dt><dd>Floating after reserve depletion</dd></div>
+        <template v-if="report.funding">
+          <div><dt>Funding stress · domestic</dt><dd>{{ pct(report.funding.stress) }}</dd></div>
+          <div><dt>Funding stress · trade partners</dt><dd>{{ pct(report.funding.partnerStress) }}</dd></div>
+        </template>
+        <div><dt>Banking conditions</dt><dd>{{ finance.condition }}</dd></div>
+        <div><dt>Corporate lending</dt><dd>{{ money(finance.businessLoans) }}</dd></div>
+        <div><dt>Consumer loans</dt><dd>{{ money(finance.consumerLoans) }}</dd></div>
+        <div><dt>Mortgages</dt><dd>{{ money(finance.mortgages) }}</dd></div>
+        <div><dt>Insured deposits</dt><dd>{{ money(finance.insuredDeposits) }}</dd></div>
+        <div><dt>Interbank claims / funding abroad</dt><dd>{{ usd(finance.interbankAssetsUsd) }} / {{ usd(finance.interbankFundingUsd) }}</dd></div>
+      </dl>
+    </details>
+    <details v-if="isState">
+      <summary>Taxes, public spending and debt</summary>
+      <p>{{ tax.progressive ? 'Progressive' : 'Flat' }} income tax distribution · {{ pct(tax.informalShare) }} informal activity</p>
+      <dl>
+        <div><dt>Corporate tax</dt><dd>{{ money(tax.receipts.corporation) }}</dd></div>
+        <div><dt>Property tax</dt><dd>{{ money(tax.receipts.property) }}</dd></div>
+        <div><dt>Resource royalties</dt><dd>{{ money(tax.receipts.resources) }}</dd></div>
+        <div><dt>Customs</dt><dd>{{ money(tax.receipts.customs) }}</dd></div>
+        <div><dt>State dividends</dt><dd>{{ money(tax.receipts.stateDividends) }}</dd></div>
+        <div><dt>Uncollected assessments</dt><dd>{{ money(tax.receipts.uncollected) }}</dd></div>
+        <div><dt>Excise included in sales taxes</dt><dd>{{ money(tax.excise) }}</dd></div>
+        <div><dt>Schools / healthcare</dt><dd>{{ money(tax.schools) }} / {{ money(tax.healthcare) }}</dd></div>
+        <div><dt>Administration / subsidies</dt><dd>{{ money(tax.administration) }} / {{ money(tax.subsidies) }}</dd></div>
+        <div><dt>Funded research · opening prices</dt><dd>{{ money(tax.research, referenceUnitsPerDollar) }}</dd></div>
+        <div><dt>Short / medium / long debt</dt><dd>{{ money(tax.shortBonds) }} / {{ money(tax.mediumBonds) }} / {{ money(tax.longBonds) }}</dd></div>
+        <div><dt>Foreign-held debt</dt><dd>{{ money(tax.foreignHeld) }}</dd></div>
+        <div><dt>Foreign currency debt</dt><dd>{{ money(tax.foreignCurrency) }}</dd></div>
+        <div><dt>Rolled over / restructured</dt><dd>{{ money(tax.refinanced) }} / {{ money(tax.restructured) }}</dd></div>
+        <div v-if="tax.forcedExtension > 0"><dt>Maturities extended under pressure</dt><dd>{{ money(tax.forcedExtension) }}</dd></div>
+        <div v-if="tax.programMonths"><dt>IMF program · months left</dt><dd>{{ tax.programMonths }}</dd></div>
+        <div><dt>IMF program · draw / outstanding</dt><dd>{{ money(tax.fundDraw) }} / {{ money(tax.fundBalance) }}</dd></div>
+      </dl>
+    </details>
+  </section>
+  <details v-if="home" class="housing">
+    <summary>Housing · {{ home.phase }}</summary>
+    <dl>
+      <div><dt>Dwellings / completed</dt><dd>{{ count(home.homes) }} / {{ count(home.built) }}</dd></div>
+      <div><dt>Vacancy rate</dt><dd>{{ pct(home.vacancy) }}</dd></div>
+      <div><dt>Price / rent index · opening = 100</dt><dd>{{ fmt(home.price * 100) }} / {{ fmt(home.rent * 100) }}</dd></div>
+      <div><dt>Rent / income</dt><dd>{{ pct(home.rentBurden) }}</dd></div>
+      <div><dt>Mortgage payments / income</dt><dd>{{ pct(home.mortgageBurden) }}</dd></div>
+    </dl>
+  </details>
+</template>
+
+<style scoped>
+.markets { font-size: 13px; font-variant-numeric: tabular-nums; container-type: inline-size; }
+.markets header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem; }
+.markets header span, .markets p { color: var(--muted); font-size: 12px; }
+.markets p { margin-block: .45rem; }
+.markets header strong { color: var(--gold); }
+.readings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); border-radius: 7px; overflow: hidden; margin: .75rem 0; }
+.readings div { padding: .65rem; background: var(--raised); color: #b7c8d0; font-size: 12px; overflow-wrap: anywhere; }
+.readings strong { display: block; color: var(--text); font-size: 1.12rem; margin-top: .25rem; }
+.chart { margin: 1rem 0; }
+.bars { display: flex; height: 80px; gap: 3px; margin-block: .6rem .3rem; border-bottom: 1px solid var(--line); }
+.bars button { display: flex; align-items: flex-end; justify-content: center; padding: 0; background: transparent; border: none; flex: 1; min-width: 0; }
+.bars span { background: #527d84; border-radius: 3px 3px 0 0; width: 100%; max-width: 40px; }
+.bars button:is(.active,:hover) span { background: var(--mint); }
+.markets details, .housing { border-top: 1px solid var(--line); padding-top: .75rem; }
+.markets summary { margin-bottom: .5rem; }
+.markets select { width: 100%; margin-top: .5rem; }
+.bridge { display: grid; align-items: center; grid-template-columns: 1.4fr 1fr auto; gap: 8px; padding-block: .3rem; font-size: 12px; }
+.bridge b { text-align: right; min-width: 65px; font-weight: 500; }
+.track { position: relative; height: .75rem; background: linear-gradient(90deg, transparent 49%, #76949d 49% 51%, transparent 51%); }
+.track i { position: absolute; left: 50%; height: 70%; top: 15%; background: var(--mint); }
+.track .negative { left: auto; right: 50%; background: #f0ad79; }
+.markets article { padding: .6rem .7rem; border-left: 2px solid #639aa1; background: var(--raised); margin-block: .5rem; overflow-wrap: anywhere; }
+.markets article header { margin-bottom: .35rem; }
+@container (max-width: 360px) {
+  .readings { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bridge { grid-template-columns: 1.4fr .7fr auto; }
+}
+</style>

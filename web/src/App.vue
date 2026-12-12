@@ -6,6 +6,7 @@ import AccountPanel from './AccountPanel.vue'
 import DispatchPanel from './DispatchPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import EconomicPanel from './EconomicPanel.vue'
+import MarketPanel from './MarketPanel.vue'
 import FoodPanel from './FoodPanel.vue'
 import TourismPanel from './TourismPanel.vue'
 import ServicesPanel from './ServicesPanel.vue'
@@ -1008,6 +1009,14 @@ onUnmounted(() => {
                   <template #currency>
                     <TerritoryProfilePanel v-if="historicalProfile?.currency" :profile="historicalProfile" :regional="!!region" section="currency" />
                   </template>
+                  <template #markets>
+                    <MarketPanel
+                      v-if="country.economyReport" :key="region?.id ?? country.id" :report="country.economyReport"
+                      :currency="country.currency" :housing="region?.housing" :regional="!!region" :exchange="country.commodities"
+                      :units-per-dollar="country.unitsPerDollar" :reference-units-per-dollar="country.referenceUnitsPerDollar"
+                      :is-state="country.isState" :countries="world?.countries ?? []"
+                    />
+                  </template>
                   <template #jurisdiction>
                     <details v-if="country.accounting && !region" class="overview-disclosure">
                       <summary>Fiscal jurisdiction</summary>
@@ -1079,6 +1088,10 @@ onUnmounted(() => {
                     <div><dt>Sales tax collected</dt><dd>{{ formatMoney(country.salesTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
                     <div v-if="country.budget?.payrollContributions != null">
                       <dt>Payroll contributions</dt><dd>{{ formatMoney(country.budget.payrollContributions, country.currency, country.unitsPerDollar) }}</dd>
+                    </div>
+                    <div v-if="country.economyReport">
+                      <dt>Business taxes and state dividends</dt>
+                      <dd>{{ formatMoney(country.economyReport.treasury.receipts.total, country.currency, country.unitsPerDollar) }}</dd>
                     </div>
                     <div><dt>Budget balance</dt><dd>{{ formatMoney(country.budgetBalance, country.currency, country.unitsPerDollar) }}</dd></div>
                   </dl>

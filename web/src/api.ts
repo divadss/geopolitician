@@ -321,7 +321,220 @@ export interface BudgetAccounts {
   paymentArrears?: number
 }
 
+export interface EconomicReport {
+  month: string
+  history: EconomicPoint[]
+  cycle: string
+  annualGrowth: number | null
+  quarterGrowth: number | null
+  inflation: number | null
+  annualWageGrowth: number | null
+  realPerCapita: number
+  purchasingPowerPerCapita: number
+  contributions: GrowthContribution[]
+  industries: IndustryBranch[]
+  households: LivingStandards
+  labour: LabourMarket
+  housing: HousingMarket
+  treasury: TreasuryReport
+  finance: FinancialSystem
+  external: ExternalAccounts
+  suppliers: SupplyContract[]
+  demandFactor: number
+  capacityFactor: number
+  funding?: {
+    vulnerability: number
+    stress: number
+    partnerStress: number
+    transferShare: number
+  } | null
+}
+
+export interface EconomicPoint {
+  month: string
+  real: number
+  prices: number
+  realWage: number
+  nominal: number
+  industrialOutput: number
+  servicesOutput: number
+  harvest: number
+  energy: number
+  importedInputs: number
+}
+
+export interface GrowthContribution {
+  name: string
+  points: number
+}
+
+export interface IndustryBranch {
+  name: string
+  valueAdded: number
+  payroll: number
+  workers: number
+  capital: number
+  stock: number
+  demand: number
+  productivity: number
+  profit: number
+  publicShare: number
+  concentration: number
+  small: number
+  medium: number
+  large: number
+  opened: number
+  closed: number
+  investment: number
+}
+
+export interface IncomeGroup {
+  fifth: number
+  income: number
+  expenses: number
+  savings: number
+  debt: number
+  directTax: number
+  essentialShare: number
+  reserveMonths: number
+  debtService: number
+}
+
+export interface LivingStandards {
+  groups: IncomeGroup[]
+  gini: number
+  poverty: number
+  medianWage: number
+  vulnerable: number
+  mobility: number
+  consumptionPressure: number
+}
+
+export interface LabourMarket {
+  workforce: number
+  unemployed: number
+  vacancies: number
+  skilledShare: number
+  skillShortage: number
+  retrained: number
+  longTerm: number
+  youthRate: number
+  commuters: number
+  skilledMigration: number
+  automated: number
+  retirementAge: number
+}
+
+export interface HousingMarket {
+  homes: number
+  built: number
+  vacancy: number
+  price: number
+  rent: number
+  rentBurden: number
+  mortgageBurden: number
+  phase: string
+}
+
+export interface TaxReceipts {
+  corporation: number
+  property: number
+  resources: number
+  customs: number
+  stateDividends: number
+  uncollected: number
+  total: number
+}
+
+export interface TreasuryReport {
+  receipts: TaxReceipts
+  excise: number
+  progressive: boolean
+  informalShare: number
+  schools: number
+  healthcare: number
+  administration: number
+  subsidies: number
+  research: number
+  foreignHeld: number
+  foreignCurrency: number
+  shortBonds: number
+  mediumBonds: number
+  longBonds: number
+  refinanced: number
+  rating: string
+  distressMonths: number
+  fundBalance: number
+  fundDraw: number
+  programMonths: number
+  debtRatio: number
+  restructured: number
+  forcedExtension: number
+}
+
+export interface FinancialSystem {
+  businessLoans: number
+  consumerLoans: number
+  mortgages: number
+  insuredDeposits: number
+  interbankAssetsUsd: number
+  interbankFundingUsd: number
+  foreignRisk: number
+  runShare: number
+  defaultPremium: number
+  creditBoom: boolean
+  condition: string
+}
+
+export interface ExternalAccounts {
+  exportsUsd: number
+  importsUsd: number
+  incomeUsd: number
+  transfersUsd: number
+  investmentInUsd: number
+  investmentOutUsd: number
+  portfolioUsd: number
+  reservesUsd: number
+  interventionUsd: number
+  target: number
+  independence: number
+  credibility: number
+  openness: number
+  exchangePressure: number
+  floatingAfterCrisis: boolean
+  electricity: number
+  priceRegime: string
+  tradeUsd: number
+  currentUsd: number
+}
+
+export interface SupplyContract {
+  supplier: string
+  orderedUsd: number
+  deliveredUsd: number
+  freight: number
+  tariff: number
+  quota: number
+  historical: boolean
+  reviewOn: string
+}
+
+export interface ResourceIndex {
+  name: string
+  price: number
+  supply: number
+  demand: number
+  stock: number
+}
+
+export interface CommodityExchange {
+  markets: ResourceIndex[]
+  energyCost: number
+  materialCost: number
+}
+
 export interface Region extends Territory {
+  housing?: HousingMarket
   presentPopulation: number
   longitude: number
   latitude: number
@@ -392,6 +605,8 @@ interface ParliamentaryOffice {
 }
 
 export interface Country extends Territory {
+  economyReport?: EconomicReport
+  commodities?: CommodityExchange
   presentPopulation: number
   accounting: { population: number; nominalOutput: number; foodStock: number } | null
   flag: string

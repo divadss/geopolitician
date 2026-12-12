@@ -400,6 +400,9 @@ internal sealed class RandomEventCalendar
         return hash;
     }
 
+    internal static double Sample(int seed, DateOnly month, string channel, string target) =>
+        Roll(seed, month, Hash(channel), Hash(target));
+
     private static double Roll(int seed, DateOnly month, uint eventHash, uint targetHash)
     {
         var bits = ((ulong)eventHash << 32) | targetHash;
