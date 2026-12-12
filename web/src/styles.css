@@ -189,7 +189,7 @@ button.infrastructure-marker canvas { display: block; width: 20px; height: 20px;
 button.infrastructure-marker:focus-visible, button.infrastructure-marker:hover { z-index: 2; background: #354e5c; border-color: #edf5f2; }
 .map-layers { position: relative; }
 .map-layers summary { cursor: pointer; white-space: nowrap; padding: 8px 10px; border: 1px solid #49606e; min-height: 34px; border-radius: 5px; background: #253742; }
-.map-layer-options { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 3; min-width: 175px; width: min(302px, calc(100vw - 24px)); max-height: min(37rem, calc(100dvh - var(--toolbar-top) - 48px)); overflow-y: auto; overscroll-behavior: contain; padding: 9px; background: #192a33; border: 1px solid #55666b; border-radius: 6px; box-shadow: 0 4px 12px #0008; }
+.map-layer-options { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 3; min-width: 175px; width: min(302px, calc(100vw - 24px)); max-height: min(37rem, calc(100dvh - var(--panel-top) - var(--lower-height, 54px) - 20px)); overflow-y: auto; overscroll-behavior: contain; padding: 9px; background: #192a33; border: 1px solid #55666b; border-radius: 6px; box-shadow: 0 4px 12px #0008; }
 .map-layer-options label { display: flex; gap: 8px; align-items: center; padding: 6px 4px; min-height: 32px; border-radius: 4px; font-size: 13px; }
 .map-layer-options label:hover { background: #253b46; }
 .map-layer-options input { margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--mint); }

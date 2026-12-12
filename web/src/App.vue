@@ -126,6 +126,7 @@ const historyOpen = ref(false)
 const controls = ref<HTMLElement>()
 const dispatchButton = ref<HTMLButtonElement>()
 const layers = ref<HTMLDetailsElement>()
+const lowerControls = ref<HTMLElement>()
 let controlsObserver: ResizeObserver | undefined
 
 function closeDispatches() {
@@ -601,12 +602,17 @@ watch(metric, active => {
 })
 
 onMounted(async () => {
-  // Keep the map tools below the actual clock and pickers, even with text zoom.
-  controlsObserver = new ResizeObserver(([entry]) => {
-    const bar = entry?.target
-    bar?.parentElement?.style.setProperty('--toolbar-top', Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px')
+  // Leave room for both control bars when labels wrap or the archive opens.
+  controlsObserver = new ResizeObserver(entries => {
+    const shell = controls.value?.parentElement
+    for (const { target } of entries) {
+      const bounds = target.getBoundingClientRect()
+      if (target === controls.value) shell?.style.setProperty('--toolbar-top', Math.ceil(bounds.bottom + 8) + 'px')
+      if (target === lowerControls.value) shell?.style.setProperty('--lower-height', Math.ceil(bounds.height) + 'px')
+    }
   })
   if (controls.value) controlsObserver.observe(controls.value)
+  if (lowerControls.value) controlsObserver.observe(lowerControls.value)
   compactViewport.addEventListener('change', updateInspectorLayout)
   document.addEventListener('keydown', keyboard)
   timer = setInterval(() => { now.value = performance.now() }, 100)
@@ -1090,7 +1096,7 @@ onUnmounted(() => {
         </aside>
       </div>
 
-      <div class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
+      <div ref="lowerControls" class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
         <section class="timeline" aria-label="Archive">
           <button ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">Dispatches</button>
           <JournalPanel
