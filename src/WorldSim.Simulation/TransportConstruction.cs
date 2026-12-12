@@ -1,0 +1,85 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed record TransportConstruction(int Region, TransportProject Project, double Limit, int Currency)
+{
+    internal static TransportConstruction? Plan(WorldState world, int[] domestic, int[] currencies, DateOnly month,
+        double limitUsd, bool canStart, int seed)
+    {
+        if (limitUsd <= 0) return null;
+        var best = 0d;
+        var target = -1;
+        TransportProject? project = null;
+        foreach (var i in domestic)
+        {
+            var r = world.Regions[i];
+            if (r.Transport is not { } n) continue;
+            if (n.Project is { CompletedOn: null } active)
+            {
+                target = i;
+                project = active;
+                break;
+            }
+            if (!canStart || n.Activity is not { } a) continue;
+            var annualUsd = 12 * r.NominalOutput / world.Currencies[currencies[i]].UnitsPerDollar;
+            var road = a.CarKm + a.RoadTonneKm * 1.6;
+            var rail = a.RailTonneKm * 3 + a.RoadTonneKm * 1.3 + .24 * a.CarKm;
+            Consider("motorwayAccess", road, n.MotorwayAccess, .008, 42);
+            Consider("railAccess", rail, n.RailAccess, .007, 48);
+            Consider("motorwayQuality", road * n.MotorwayAccess / 100, n.MotorwayQuality, .003, 24);
+            Consider("railQuality", rail * n.RailAccess / 100, n.RailQuality, .003, 30);
+
+            void Consider(string kind, double use, double score, double share, int months)
+            {
+                var cost = Math.Max(.05, annualUsd * share);
+                // Weigh unmet demand against cost, allowing for economies of scale.
+                var benefit = use * Math.Pow(1 - score / 100, 2) / Math.Sqrt(cost);
+                if (benefit <= best || score >= 95) return;
+                best = benefit;
+                target = i;
+                // Local site preparation varies by up to a year. Fix the duration with the first payment.
+                var preparation = (int)(13 * RandomEventCalendar.Sample(seed, month, kind, r.Id));
+                project = new(kind, month, months + preparation, cost);
+            }
+        }
+        if (project is null) return null;
+        var currency = currencies[target];
+        var payment = Math.Min(limitUsd, Math.Min(project.CostMillionsUsd - project.SpentMillionsUsd,
+            project.CostMillionsUsd / project.ConstructionMonths));
+        return new(target, project, payment * world.Currencies[currency].UnitsPerDollar, currency);
+    }
+
+    internal RegionalTransport Settle(RegionalTransport network, double paidUsd, DateOnly date)
+    {
+        if (paidUsd <= 0) return network;
+        var spent = Math.Min(Project.CostMillionsUsd, Project.SpentMillionsUsd + paidUsd);
+        var done = Project.CostMillionsUsd - spent <= 1e-9 * Project.CostMillionsUsd;
+        network = network with
+        {
+            Project = Project with
+            {
+                SpentMillionsUsd = spent,
+                LastSpendMillionsUsd = paidUsd,
+                CompletedOn = done ? date : null
+            }
+        };
+        if (!done) return network;
+        return Project.Kind switch
+        {
+            "motorwayAccess" => network with
+            {
+                MotorwayAccess = Math.Min(100, network.MotorwayAccess + 6),
+                MotorwayQuality = network.MotorwayAccess == 0 ? 55 : network.MotorwayQuality
+            },
+            "railAccess" => network with
+            {
+                RailAccess = Math.Min(100, network.RailAccess + 6),
+                RailQuality = network.RailAccess == 0 ? 55 : network.RailQuality
+            },
+            "motorwayQuality" => network with { MotorwayQuality = Math.Min(100, network.MotorwayQuality + 9) },
+            "railQuality" => network with { RailQuality = Math.Min(100, network.RailQuality + 9) },
+            _ => throw new InvalidOperationException(Project.Kind)
+        };
+    }
+}

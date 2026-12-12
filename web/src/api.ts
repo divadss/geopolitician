@@ -554,7 +554,37 @@ export interface CommodityExchange {
   materialCost: number
 }
 
+export interface RegionalTransport {
+  motorwayAccess: number
+  motorwayQuality: number
+  railAccess: number
+  railQuality: number
+  carsPerThousand: number
+  river: string | null
+  activity?: {
+    month: string
+    carKm: number
+    roadTonneKm: number
+    railTonneKm: number
+    riverTonneKm: number
+    fuelLitres: number
+    navigability: number
+    restriction: 'ice' | 'flood' | 'drought' | null
+    riverSaving: number
+  } | null
+  project?: {
+    kind: 'motorwayQuality' | 'motorwayAccess' | 'railQuality' | 'railAccess'
+    startedOn: string
+    constructionMonths: number
+    costMillionsUsd: number
+    spentMillionsUsd: number
+    lastSpendMillionsUsd: number
+    completedOn: string | null
+  } | null
+}
+
 export interface Region extends Territory {
+  transport?: RegionalTransport
   community?: {
     urban: number; specialization: string; cluster: number; warming: number; rainfall: number; water: number
     stress: number; resources: number; pollution: number; localBudget: number; priority: string; delivery: number

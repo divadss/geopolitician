@@ -10,7 +10,7 @@ const primary: TerritoryTab[] = ['overview', 'economy', 'politics', 'diplomacy',
 const groups: { name: string; tabs: TerritoryTab[] }[] = [
   { name: 'People and places', tabs: ['profile', 'services', 'safety'] },
   { name: 'Economy and resources', tabs: ['tax', 'energy', 'food'] },
-  { name: 'Transport and travel', tabs: ['terminals', 'tourism'] },
+  { name: 'Transport and travel', tabs: ['transport', 'terminals', 'tourism'] },
 ]
 const menu = ref<HTMLDetailsElement>()
 const visiblePrimary = computed(() => primary.filter(tab => props.available.includes(tab)))

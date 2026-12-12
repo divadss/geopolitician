@@ -17,6 +17,7 @@ import FoodPanel from './FoodPanel.vue'
 import TourismPanel from './TourismPanel.vue'
 import ServicesPanel from './ServicesPanel.vue'
 import TerminalPanel from './TerminalPanel.vue'
+import TransportPanel from './TransportPanel.vue'
 import PublicSafetyPanel from './PublicSafetyPanel.vue'
 import PoliticsPanel from './PoliticsPanel.vue'
 import TerritoryProfilePanel from './TerritoryProfilePanel.vue'
@@ -293,6 +294,7 @@ const territoryTabs = computed<TerritoryTab[]>(() => [
   ...(foodMarketRegions.value.length || region.value?.accounts?.food ? ['food'] as const : []),
   ...(scenario.value?.hasTourism ? ['tourism'] as const : []),
   ...(scenario.value?.hasPublicServices ? ['services'] as const : []),
+  ...(country.value?.regions.some(r => r.transport) ? ['transport'] as const : []),
   ...(scenario.value?.hasCivilTransport ? ['terminals'] as const : []),
   ...(country.value?.safety ? ['safety'] as const : []),
 ])
@@ -1219,6 +1221,7 @@ onUnmounted(() => {
                   v-else-if="tab === 'services'" :region="region" :country="country"
                   :routes="world?.healthcareRoutes ?? []" @cause="openCause"
                 />
+                <TransportPanel v-else-if="tab === 'transport'" :region="region" :country="country" />
                 <TerminalPanel
                   v-else-if="tab === 'terminals'" :region="region" :country="country"
                   :transport="world?.civilTransport ?? null" :selected-terminal="selectedTerminal"

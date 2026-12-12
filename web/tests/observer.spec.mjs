@@ -2534,3 +2534,28 @@ test('shows settled defense industry accounts and public sentiment', async ({ re
   await page.setViewportSize({width:360,height:720})
   await expect.poll(()=>panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
 })
+
+test('shows regional transport scores and river freight on mobile', async ({ request, page }) => {
+  const url = '/api/v1/worlds/world-2000'
+  const opening = await (await request.get(url + '?date=2000-01-01&territory=CZE&regionalMetrics=true')).json()
+  const elbe = opening.countries.find(c => c.id === 'CZE').regions.find(r => r.id === 'CZ-42').transport
+  expect(elbe.river).toBe('Elbe')
+  expect(elbe.activity).toBeFalsy()
+  expect(elbe.project).toBeFalsy()
+  expect(opening.countries.find(c => c.id === 'USA').regions[0].transport).toBeFalsy()
+  for (let i=0;i<2;i++) expect((await postCommand(request,url,{id:randomUUID(),kind:'month'})).ok()).toBe(true)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox',{name:'Explore country'}).selectOption('CZE')
+  await chooseAdditionalSection(page,'Transport')
+  const panel = page.getByRole('region',{name:'Regional transport'})
+  await expect(panel.getByText('Motorway coverage',{exact:true})).toBeVisible()
+  await expect(panel.getByText('Rail quality',{exact:true})).toBeVisible()
+  await expect(panel.getByText('Fuel consumed')).toBeVisible()
+  await panel.getByLabel('Transport area').selectOption('CZ-42')
+  await expect(panel.getByText(/^Elbe ·/)).toHaveCount(1)
+  await page.setViewportSize({width:360,height:720})
+  await expect.poll(()=>panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+  await panel.getByLabel('Transport area').selectOption('CZ-10')
+  await expect(panel.getByText('Inland waterways')).toHaveCount(0)
+})

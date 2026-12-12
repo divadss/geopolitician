@@ -58,6 +58,12 @@ public sealed class PublicInvestmentTests
         };
         var engine = new WorldEngine(scenario);
         var before = Advance(engine, engine.Create(), new DateOnly(2000, 10, 31));
+        // Compare new authorizations without inherited commitments of either type.
+        before = before with
+        {
+            PublicProjects = [],
+            Regions = [.. before.Regions.Select(r => r with { Transport = r.Transport! with { Project = null } })]
+        };
         var regionIndex = Array.FindIndex(before.Regions.ToArray(), item => item.Id == target);
         var region = before.Regions[regionIndex];
         var services = region.PublicServices!;
@@ -75,7 +81,6 @@ public sealed class PublicInvestmentTests
 
         WorldState WithCabinet(string party, bool caretaker = false) => engine.Advance(before with
         {
-            PublicProjects = [],
             Regions = before.Regions.SetItem(regionIndex, region with
             {
                 PublicServices = services with

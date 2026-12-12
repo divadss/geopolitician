@@ -8,6 +8,8 @@ internal sealed class PublicInvestmentModel
     private const double MonthlyWear = 0.03;
     private const double MonthlyRepair = 0.04;
     private readonly PublicInvestmentDefinition _definition;
+    private readonly bool _regionalTransport;
+    private readonly int _seed;
     private readonly ImmutableArray<CountryDefinition> _countries;
     private readonly Project[][] _byCountry;
     private readonly Dictionary<string, CivilTerminal> _terminals;
@@ -23,6 +25,8 @@ internal sealed class PublicInvestmentModel
     public PublicInvestmentModel(Scenario scenario, PublicInvestmentDefinition definition, IReadOnlyDictionary<string, int> regions)
     {
         _definition = definition;
+        _seed = scenario.EventSeed;
+        _regionalTransport = scenario is { GlobalCalibration: true, Id: "world-2000" };
         _countries = scenario.Countries;
         _terminals = (scenario.CivilTransport?.Terminals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         _services = (scenario.PublicServices?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
@@ -58,6 +62,7 @@ internal sealed class PublicInvestmentModel
             terminalDemand[destination] = terminalDemand.GetValueOrDefault(destination) + requested;
         }
         var orders = new Dictionary<int, (Project Project, double Limit, int CurrencyIndex)>();
+        var transport = new Dictionary<int, TransportConstruction>();
         var completed = new Dictionary<(string Target, PublicCapacityKind Kind), double>();
         var operating = new Dictionary<(string Target, PublicCapacityKind Kind), (double Capacity, double Funding)>();
         var operatingCosts = new Dictionary<int, double>();
@@ -95,7 +100,7 @@ internal sealed class PublicInvestmentModel
         for (var country = 0; country < _byCountry.Length; country++)
         {
             var government = world.Countries[country];
-            if (_byCountry[country].Length == 0 && !assetsByCountry.Contains(country)) continue;
+            if (_byCountry[country].Length == 0 && !assetsByCountry.Contains(country) && !_regionalTransport) continue;
             var rate = world.Currencies[_countryCurrencies[country]].UnitsPerDollar;
             var canSpend = government.Institutions?.HasState != false && government.Institutions?.UsesMoney != false;
             var budget = government.Budget;
@@ -128,15 +133,22 @@ internal sealed class PublicInvestmentModel
                         + spending * world.Currencies[_regionCurrencies[region]].UnitsPerDollar;
             }
 
-            if (_byCountry[country].Length == 0 || budget is null || remainingUsd <= 0) continue;
+            if (budget is null || remainingUsd <= 0) continue;
             var domesticRegions = (accountingRegions ?? _openingRegions)[country];
             var annualOutput = 12 * domesticRegions.Sum(index =>
                 world.Regions[index].NominalOutput * rate / world.Currencies[_regionCurrencies[index]].UnitsPerDollar);
+            var canStart = government.Assembly?.Caretaker != true && government.Debt <= annualOutput * _definition.DebtToAnnualOutputLimit;
+            var works = !_regionalTransport ? null : TransportConstruction.Plan(world, domesticRegions, _regionCurrencies, month,
+                remainingUsd * .25 * transportPriority, canStart, _seed);
+            if (works != null)
+            {
+                transport.Add(works.Region, works);
+                remainingUsd -= works.Limit / world.Currencies[works.Currency].UnitsPerDollar;
+            }
             var candidates = _byCountry[country].Where(item => owners[item.RegionIndex] == country &&
                 previous.GetValueOrDefault(item.Definition.Id)?.CompletedOn is null).ToArray();
             var project = candidates.FirstOrDefault(item => previous.ContainsKey(item.Definition.Id));
-            if (project is null && government.Assembly?.Caretaker != true &&
-                government.Debt <= annualOutput * _definition.DebtToAnnualOutputLimit)
+            if (project is null && canStart)
             {
                 project = candidates.Select(item => (Project: item, Shortage: Shortage(world, item, completed, terminalDemand)))
                     .Where(item => item.Shortage >= 0.02)
@@ -153,7 +165,7 @@ internal sealed class PublicInvestmentModel
             var currency = _regionCurrencies[supplier];
             orders.Add(supplier, (project, limitUsd * world.Currencies[currency].UnitsPerDollar, currency));
         }
-        return new Month(previous, orders, completed, operating, operatingCosts, maintenanceCosts, condition,
+        return new Month(previous, orders, transport, completed, operating, operatingCosts, maintenanceCosts, condition,
             _assets.Length > 0 ? maintenance.MoveToImmutable() : null);
     }
 
@@ -205,6 +217,7 @@ internal sealed class PublicInvestmentModel
     internal sealed class Month(
         Dictionary<string, PublicProjectAccount> previous,
         Dictionary<int, (Project Project, double Limit, int CurrencyIndex)> orders,
+        Dictionary<int, TransportConstruction> transport,
         Dictionary<(string, PublicCapacityKind), double> completed,
         Dictionary<(string, PublicCapacityKind), (double Capacity, double Funding)> operating,
         Dictionary<int, double> operatingCosts, Dictionary<int, double> maintenanceCosts,
@@ -212,7 +225,7 @@ internal sealed class PublicInvestmentModel
         ImmutableArray<PublicMaintenanceAccount>? maintenance)
     {
         public ImmutableArray<PublicMaintenanceAccount>? Maintenance => maintenance;
-        public double SpendingLimit(int region) => orders.GetValueOrDefault(region).Limit;
+        public double SpendingLimit(int region) => orders.GetValueOrDefault(region).Limit + (transport.GetValueOrDefault(region)?.Limit ?? 0);
         public double OperatingCost(int region) => operatingCosts.GetValueOrDefault(region);
         public double MaintenanceCost(int region) => maintenanceCosts.GetValueOrDefault(region);
         public double AddedCapacity(string target, PublicCapacityKind kind) => completed.GetValueOrDefault((target, kind));
@@ -224,10 +237,21 @@ internal sealed class PublicInvestmentModel
             ImmutableArray<WorldEvent>.Builder events)
         {
             var accounts = previous.Values.ToDictionary(item => item.ProjectId, item => item with { LastSpendMillionsUsd = 0 }, StringComparer.Ordinal);
+            // The supplier can run out of construction inputs. Split its actual invoice pro rata.
+            double Payment(int index, double limit, int currency) =>
+                (settled[index].Accounts?.Expenditure.PublicInvestment ?? 0) * (limit / SpendingLimit(index)) /
+                world.Currencies[currency].UnitsPerDollar;
+
+            foreach (var (index, work) in transport)
+            {
+                var local = settled[index];
+                var paid = Payment(index, work.Limit, work.Currency);
+                var network = work.Settle(local.Transport!, paid, date);
+                settled[index] = local with { Transport = network };
+            }
             foreach (var (index, order) in orders)
             {
-                var amount = (settled[index].Accounts?.Expenditure.PublicInvestment ?? 0) /
-                    world.Currencies[order.CurrencyIndex].UnitsPerDollar;
+                var amount = Payment(index, order.Limit, order.CurrencyIndex);
                 if (amount <= 0) continue;
                 var project = order.Project.Definition;
                 var prior = accounts.GetValueOrDefault(project.Id);

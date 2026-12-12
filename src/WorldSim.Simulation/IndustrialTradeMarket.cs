@@ -15,7 +15,7 @@ internal sealed class IndustrialTradeMarket(
         .Select(link => new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyValueUsdMillions))];
 
     public IndustrialTradeSettlement[] Close(WorldState world, int[][]? changedOwners, HashSet<TradeContact> contacts, List<SupplyContract>[]? contracts = null,
-        CustomsMonth? customs = null, MaritimeTrade? shipping = null)
+        CustomsMonth? customs = null, MaritimeTrade? shipping = null, double[]? transport = null)
     {
         var count = network is null ? regions.Length : world.Countries.Length;
         // The network quotes contracts between countries. Allocate the physical flows to
@@ -48,7 +48,7 @@ internal sealed class IndustrialTradeMarket(
             .Select(dispute => BilateralDiplomacy.Key(dispute.SideA, dispute.SideB)).ToHashSet(StringComparer.Ordinal);
         var terms = new List<CommercialNetwork.Offer>();
         var openRoutes = new List<CapacitatedLink>();
-        var candidates = network?.Match(world, offers, changedOwners, customs) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));
+        var candidates = network?.Match(world, offers, changedOwners, customs, transport) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));
         foreach (var offer in candidates)
         {
             var route = offer.Route;

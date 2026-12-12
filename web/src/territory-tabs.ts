@@ -9,6 +9,7 @@ export const territoryTabLabels = {
   food: 'Food',
   tourism: 'Tourism',
   services: 'Services',
+  transport: 'Transport',
   terminals: 'Terminals',
   safety: 'Public safety',
   tax: 'Tax',

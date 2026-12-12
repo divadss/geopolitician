@@ -28,7 +28,8 @@ public sealed class DefenseIndustryTests
             Assert.Equal(ledgers.Sum(b => b.Imports), ledgers.Sum(b => b.Exports), 7);
             Assert.Contains(ledgers, b => b.Firms.Any(f => f.Public));
             Assert.Contains(ledgers, b => b.Firms.Any(f => !f.Public && f.Jobs > 0));
-            Assert.All(world.Regions, r => Assert.Equal(r.Accounts!.Expenditure.Gdp, r.Accounts.Production.Gdp, 5));
+            // Equivalent sums can straddle a decimal rounding boundary in high-denomination currencies.
+            Assert.All(world.Regions, r => Assert.Equal(r.Accounts!.Expenditure.Gdp, r.Accounts.Production.Gdp, 0.000005));
             foreach (var (id, force) in forces)
             {
                 var b = force.Industry!;

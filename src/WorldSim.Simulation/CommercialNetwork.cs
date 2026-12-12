@@ -78,7 +78,7 @@ internal sealed class CommercialNetwork
         (_regions[i].IndustrialShare > 0 ? _regions[i].IndustrialShare : .05);
 
     public IEnumerable<Offer> Match(WorldState world, double[] availableUsd, int[][]? changedOwners = null,
-        CustomsMonth? customs = null)
+        CustomsMonth? customs = null, double[]? transport = null)
     {
         customs ??= _customs?.Review(world, new DateOnly(world.Date.Year, world.Date.Month, 1).AddMonths(1),
             System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>());
@@ -146,7 +146,8 @@ internal sealed class CommercialNetwork
                 var origin = world.Regions[originId];
                 var quality = (origin.EnergyCoverage + (seller.Development?.InputCoverage ?? 1)) / 2;
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
-                var freight = .01 + .048 * pair.Distance / infrastructure + .04 * (1 - quality);
+                var inlandCost = transport == null ? 1 : (transport[_owners[pair.From]] + transport[b]) / 2;
+                var freight = (.01 + .048 * pair.Distance / infrastructure) * inlandCost + .04 * (1 - quality);
                 // Recent seaborne fees and delays influence supplier choice without
                 // compounding the same freight bill in each subsequent quote.
                 var expectedFreight = old == null ? freight : .5 * (old.Freight + freight);

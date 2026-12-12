@@ -67,7 +67,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     MigrationView? Migration,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool InFoodMarket = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Community = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Community = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -406,6 +407,7 @@ internal static class WorldViews
                     migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
                         ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
                     InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null,
+                    Transport: selected ? value.Transport : null,
                     Community: territoryId == region.Id && value.Community is { } local ? new
                     {
                         local.Urban,

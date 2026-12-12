@@ -22,6 +22,7 @@ public sealed partial class WorldEngine
     private readonly HashSet<int> _importersExposedToShock;
     private readonly FoodMarket? _foodMarket;
     private readonly PowerMarket? _power;
+    private readonly TransportProfile[]? _transport;
     private readonly IndustrialTradeMarket? _industrialTrade;
     private readonly CustomsUnion? _customs;
     private readonly ILookup<DateOnly, SeasonalHarvestShortfall> _seasonalHarvestShortfalls;
@@ -97,7 +98,11 @@ public sealed partial class WorldEngine
             .Select(group => group.ToArray())];
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex, scenario.Start, scenario.GlobalCalibration
             ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null) : null;
-        if (scenario.GlobalCalibration && scenario.Id == "world-2000") _customs = new CustomsUnion(scenario);
+        if (scenario.GlobalCalibration && scenario.Id == "world-2000")
+        {
+            _customs = new CustomsUnion(scenario);
+            _transport = TransportMonth.Opening(scenario);
+        }
         if (scenario.GlobalCalibration || scenario.IndustrialTrade.Count > 0)
             _industrialTrade = new(scenario.IndustrialTrade, regionIndex, _regions, _regionCurrencies, _regionCountries,
                 scenario.GlobalCalibration ? new CommercialNetwork(scenario, _regions, _regionCountries, _regionCurrencies, regionIndex, _customs) : null);
@@ -149,6 +154,7 @@ public sealed partial class WorldEngine
             Institutions: _institutions[index].Open(_scenario.Start), Banking: _banking[index]?.Open()),
             country, _scenario.Start, _scenario.Map != "earth")).ToImmutableArray();
         var regions = _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5))).ToImmutableArray();
+        if (_transport != null) regions = [.. regions.Select((r, i) => r with { Transport = _transport[i].Network })];
         var world = new WorldState(_scenario.Start, 0, regions,
             countries,
             [.. _scenario.Currencies.Select(currency => new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
@@ -494,8 +500,11 @@ public sealed partial class WorldEngine
         var tradeContacts = new HashSet<TradeContact>(state.Technology?.TradeContacts ?? []);
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
         var customs = _customs?.Review(state, date, events);
-        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping);
-        var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events);
+        var mobility = _transport is null ? null : new TransportMonth(_scenario, state, month, _regions, _regionIndex,
+            CommercialNetwork.AccountingOwners(_regionCountries, movedRegions), _regionCurrencies, _transport, presence);
+        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping, mobility?.FreightFactors);
+        var transportFuel = mobility?.Measure(industrialTrade, tourism?.State, food?.Market);
+        var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel);
         if (customs != null && industrialTrade != null)
             SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market);
         var bankClosures = new List<(int Country, int[] Regions, BankingModel.BankingMonth Month)>();
@@ -810,6 +819,7 @@ public sealed partial class WorldEngine
             }
         }
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts);
+        mobility?.Close(regions, power);
         var publicProjects = investment?.Close(state, regions, date, events);
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,

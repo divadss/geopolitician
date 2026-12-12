@@ -87,7 +87,8 @@ public sealed record RegionState(
     TechnologyAdoption? TechnologyAdoption = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? TechnologyReference = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Community? Community = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Community? Community = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,

@@ -117,7 +117,7 @@ internal sealed partial class PowerMarket
     }
 
     internal PowerSystem Close(WorldState world, DateOnly month, double[] flows, MaritimeTrade? shipping,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, TransportFuel[]? transport = null)
     {
         var before = world.Power?.Prices ?? [1, 1, 1, 1, 1];
         var books = new Dictionary<string, Book>(StringComparer.Ordinal);
@@ -125,7 +125,7 @@ internal sealed partial class PowerMarket
         {
             if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
             var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id));
-            Prepare(b, world, world.Countries[index], month, before, events);
+            Prepare(b, world, world.Countries[index], month, before, events, transport?[index] ?? default);
             books.Add(b.Id, b);
         }
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
@@ -155,8 +155,18 @@ internal sealed partial class PowerMarket
         return new(month, books.ToDictionary(x => x.Key, x => Settle(x.Value, month, events)), prices);
     }
 
+    internal static double OpeningProducts(EnergyOrigin origin) =>
+        Math.Max(0, origin.Use[0] - origin.Generation[2] / Conversion[2]) * .92 / 12;
+
+    internal static (double Temperature, double Runoff) Weather(int seed, DateOnly month, string country, PowerAccount? old)
+    {
+        var temperature = (RandomEventCalendar.Sample(seed, month, "power-temperature", country) - .5) * 7;
+        var rain = RandomEventCalendar.Sample(seed, month, "runoff", country);
+        return (temperature, Math.Clamp(.72 * (old?.Runoff ?? 1) + .28 * (.55 + .9 * rain) - .012 * temperature, .45, 1.4));
+    }
+
     private void Prepare(Book b, WorldState world, CountryState state, DateOnly month, double[] prices,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, TransportFuel transport)
     {
         var d = b.Country;
         var old = b.Old;
@@ -186,8 +196,7 @@ internal sealed partial class PowerMarket
         double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, month, key, b.Id);
         var latitude = d.Regions.Sum(r => r.Latitude * r.Population) / population;
         var winter = Math.Cos((month.Month - 1) * Math.PI / 6) * Math.Clamp(latitude / 55, -1, 1);
-        b.Temperature = (Draw("power-temperature") - .5) * 7;
-        b.Runoff = Math.Clamp(.72 * (old?.Runoff ?? 1) + .28 * (.55 + .9 * Draw("runoff")) - .012 * b.Temperature, .45, 1.4);
+        (b.Temperature, b.Runoff) = Weather(_scenario.EventSeed, month, b.Id, old);
         var heat = Math.Max(0, winter - .12 * b.Temperature);
         var cooling = Math.Max(0, .35 - winter + .10 * b.Temperature);
         var seasonal = d.Regions[0].HouseholdEnergySeason?[month.Month - 1] ?? (1 + .19 * heat + .1 * cooling - .085);
@@ -219,7 +228,10 @@ internal sealed partial class PowerMarket
         }
         // The primary oil series includes refining losses. Only end use is expressed in products.
         var boilerOil = b.Plants[2].Output / Conversion[2];
-        b.Need[3] = boilerOil + Math.Max(0, b.Need[0] - boilerOil) * .92;
+        // Replace the implicit opening road/rail/river component in end use.
+        var products = Math.Max(0, b.Need[0] - boilerOil) * .92;
+        var implicitTransport = transport.Reference * scale * Math.Pow(prices[0], -.16);
+        b.Need[3] = boilerOil + Math.Max(0, products - implicitTransport) + transport.Demand;
         b.BaseOil = opening.Use[0] / 12;
         var refinery = Math.Min(b.BaseOil * 1.05 + opening.Extraction[0] * .012,
             b.BaseOil * (.45 + .62 * Math.Sqrt(b.Wealth)) + opening.Extraction[0] * .02);
