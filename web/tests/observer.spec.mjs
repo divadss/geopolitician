@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { useBasemapOnly } from './map-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 
@@ -16,11 +17,6 @@ async function postCommand(request, url, data) {
   }
   return request.post(url + '/commands', { data, headers: { 'X-WorldSim-CSRF': commandTokens.get(request) } })
 }
-const useBasemapOnly = page => page.addInitScript(() => {
-  for (const layer of ['showMilitary', 'showConflicts', 'showBattles', 'showTrade']) {
-    localStorage.setItem('worldsim.' + layer, 'false')
-  }
-})
 
 async function expectNoDataSources(panel) {
   // Include closed disclosures and tooltip text, not just the visible rows.
@@ -2485,11 +2481,9 @@ test('loads equal-area sea regions and rejects manual transfers', async ({ page,
 })
 
 test('reads the journal and compares monthly results without exposing later history', async ({ request, page }) => {
+  test.setTimeout(90_000)
   const world = '/api/v1/worlds/world-2000'
-  for (let i = 0; i < 2; i++) {
-    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
-    expect(response.ok(), await response.text()).toBe(true)
-  }
+  await advanceUntil(request, world, '2000-03-01')
   const endpoint = world + '/journal?country=CZE&partner=SVK'
   const historical = await (await request.get(endpoint + '&date=2000-01-01')).json()
   expect(historical.primary.history).toEqual([])
@@ -2499,14 +2493,27 @@ test('reads the journal and compares monthly results without exposing later hist
   expect(edition.primary.history.length).toBeGreaterThanOrEqual(2)
   expect(edition.items.every(e => e.countryId === 'CZE' || e.partnerCountryId === 'CZE')).toBe(true)
   expect(edition.primary.report.workingAge).toBeGreaterThan(0)
+  await useBasemapOnly(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Journal', exact: true }).click()
   const modal = page.getByRole('dialog', { name: 'World journal' })
-  await expect(modal.getByText(/stories ·/)).toBeVisible()
+  async function loadEdition(action, partner = null) {
+    const [response] = await Promise.all([
+      page.waitForResponse(response => {
+        const url = new URL(response.url())
+        return url.pathname === world + '/journal' && url.searchParams.get('partner') === partner
+      }),
+      action(),
+    ])
+    expect(response.ok()).toBe(true)
+    return response.json()
+  }
+  const stories = await loadEdition(() => page.getByRole('button', { name: 'Journal', exact: true }).click())
+  await expect(modal.getByText(`${stories.total} stories ·`)).toBeVisible({ timeout: 15_000 })
   await modal.getByLabel('Main country').selectOption('CZE')
   await modal.getByRole('button', { name: 'Compare & trends' }).click()
-  await modal.getByLabel('Compare with').selectOption('SVK')
-  await expect(modal.getByRole('heading', { name: 'Slovakia' })).toBeVisible()
+  const pair = await loadEdition(() => modal.getByLabel('Compare with').selectOption('SVK'), 'SVK')
+  expect([pair.primary.id, pair.comparison.id]).toEqual(['CZE', 'SVK'])
+  await expect(modal.getByRole('heading', { name: 'Slovakia' })).toBeVisible({ timeout: 15_000 })
   await expect(modal.locator('svg path[fill="none"]')).toHaveCount(2)
   const fullSeries = page.waitForResponse(r => r.url().includes('/journal?') && r.url().includes('fullHistory=true'))
   await modal.getByLabel('Chart period').selectOption({ label:'All history' })
@@ -2634,8 +2641,10 @@ test('opens monthly port books and autonomous fleet histories in World 2000', as
   await chooseAdditionalSection(page, 'Military')
   const books = page.getByRole('region',{name:'Fleet accounts'})
   await expect(books.getByText('Monthly naval budget')).toBeVisible()
-  await books.locator('summary').first().click()
-  await expect(books.locator('tbody tr').first()).toContainText(ledger.month.slice(0,7))
+  const history = books.locator('details').filter({ has: page.getByText(/^Fleet 1 ·/) })
+  await history.locator('summary').click()
+  await expect(history.getByRole('columnheader', { name: 'Month' })).toBeVisible()
+  await expect(history.locator('tbody tr').first().locator('th')).toHaveText(ledger.month.slice(0, 7))
   await page.setViewportSize({width:360,height:720})
   await expect.poll(()=>books.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
 })
@@ -2759,8 +2768,14 @@ test('reports development, strategic minerals and world records at the selected 
 })
 
 test('shows estimated stations and observed conflict months on mobile',async({page,request})=>{
+  test.setTimeout(60_000)
   const url='/api/v1/worlds/world-2000'
-  expect((await postCommand(request,url,{id:randomUUID(),kind:'month'})).ok()).toBe(true)
+  await advanceUntil(request, url, '2000-02-01')
+  // Other tests may already have advanced the shared world beyond the end of this episode.
+  const profile = await (await request.get(url + '/security?territory=USA')).json()
+  const original = profile.episodes.find(e => e.sideA === 'ETH' && e.sideB === 'ERI' &&
+    e.chronicle?.timeline.some(m => m.date.startsWith('2000-01')))
+  expect(original).toBeTruthy()
   await useBasemapOnly(page)
   await page.goto('/')
   await page.getByRole('combobox',{name:'Explore country'}).selectOption('USA')
@@ -2770,8 +2785,10 @@ test('shows estimated stations and observed conflict months on mobile',async({pa
   await atlas.getByLabel('Base category').selectOption('Land')
   await expect(atlas.getByText('Simulated posting under a treaty framework').first()).toBeVisible()
   await atlas.getByText('World conflicts',{exact:true}).click()
-  await atlas.getByText(/^ETH · ERI/).first().click()
-  const episode = atlas.getByText(/^ETH · ERI/).first().locator('..')
+  await atlas.getByLabel('Conflict filter').selectOption(original.end ? 'past' : 'open')
+  const episode = atlas.locator('details').filter({ has: page.locator(':scope > summary').filter({ hasText: /^ETH · ERI/ }) })
+    .filter({ has: page.getByText(original.name, { exact: true }) })
+  await episode.locator(':scope > summary').click()
   await episode.getByText('Monthly intensity').click()
   await expect(episode.getByText(/2000-01 ·/)).toBeVisible()
   await page.setViewportSize({width:360,height:720})

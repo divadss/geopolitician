@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { useBasemapOnly } from './map-fixture.mjs'
 import { fixtureSignIn } from './identity-fixture.mjs'
 
 test('player spends credits with preview, private receipt and public history', async ({ browser, baseURL, request, page: adminPage }) => {
@@ -19,6 +20,7 @@ test('player spends credits with preview, private receipt and public history', a
     const policy = (await (await visitor.request.get(api + '?country=CZE')).json()).policy
     expect((await visitor.request.post(api + '/policy', { headers, data: policy })).status()).toBe(403)
     const page = await visitor.newPage()
+    await useBasemapOnly(page)
     await page.goto('/')
     await expect(page.getByRole('button', { name: 'Preferences' })).toBeVisible()
     await page.keyboard.press('Control+k')
@@ -47,10 +49,8 @@ test('player spends credits with preview, private receipt and public history', a
     await expect(panel.getByRole('button', { name: 'Ověřit účtenku' })).toBeVisible({ timeout: 20000 })
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Preferences' })).toBeVisible()
-    await page.keyboard.press('Control+k')
-    await search.getByRole('searchbox').fill('Cesko')
-    await search.getByText('Czechia', { exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Account and credits' })).toHaveText('0 credits')
+    await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
     await page.getByRole('button', { name: 'Změnit za kredity · GDP per capita' }).click()
     await expect(panel.getByText(/Provedeno/)).toBeVisible({ timeout: 20000 })
     await expect(panel.getByText(/Předchozí platba už proběhla/)).toBeVisible()
@@ -85,6 +85,7 @@ test('player spends credits with preview, private receipt and public history', a
     await visitor.close()
   }
 
+  await useBasemapOnly(adminPage)
   await adminPage.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
   await adminPage.goto('/')
   await adminPage.getByRole('button', { name: 'Účet a kredity' }).click()

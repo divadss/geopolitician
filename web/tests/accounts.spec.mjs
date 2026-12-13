@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { useBasemapOnly } from './map-fixture.mjs'
 import { fixtureSignIn } from './identity-fixture.mjs'
 
 test('signs in, grants credits once per day and restricts world controls and account listings', async ({ browser, baseURL, page, request }) => {
@@ -19,6 +20,7 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await visitor.request.get(performance)).status()).toBe(401)
     const missing = adminDirectory + '/' + randomUUID() + '/spending'
     expect((await visitor.request.get(missing)).status()).toBe(401)
+    await useBasemapOnly(guestPage)
     await guestPage.goto('/')
     await guestPage.getByRole('button', { name: 'Sign in', exact: true }).click()
     await expect(guestPage.getByRole('link', { name: 'Continue with Test provider' })).toBeVisible()
@@ -81,12 +83,16 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect(allowed.ok()).toBe(true)
     expect((await (await request.get(world)).json()).speed).toBe(speed)
     expect((await request.post(commands, { data: { ...cmd('speed'), speed: opening.speed }, headers: adminHeaders })).ok()).toBe(true)
+    await useBasemapOnly(page)
     await page.goto('/')
     await expect(page.getByRole('combobox', { name: 'Simulation speed' })).toBeVisible()
     await page.getByRole('button', { name: 'Account and credits' }).click()
-    await page.getByRole('button', { name: 'Server performance' }).click()
+    const [stats] = await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === performance),
+      page.getByRole('button', { name: 'Server performance' }).click(),
+    ])
+    expect(stats.ok()).toBe(true)
     await expect(page.getByText('Live connections', { exact: true })).toBeVisible()
-    const stats = await request.get(performance)
     expect(stats.headers()['cache-control']).toContain('no-store')
     const report = await stats.json()
     expect(report.worlds.map(w => w.scenarioId)).toContain('world-2000')
