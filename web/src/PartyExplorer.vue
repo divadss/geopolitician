@@ -51,7 +51,7 @@ const rows = computed(() => {
     <div v-if="tab === 'profile' && org">
       <h4>{{ party.name }}</h4>
       <p>{{ org.ideology }} · {{ org.character }} · {{ org.status }}</p>
-      <small>{{ org.origin }} · {{ org.since }} · {{ org.evidence }}</small>
+      <small>{{ org.origin }} · {{ org.since }}</small>
       <p v-if="org.home">{{ life.regions.find(r => r.id === org?.home)?.name ?? org.home }}</p>
       <p v-if="org.parent">Split from · {{ name(org.parent) }} · {{ org.defectors }} MPs</p>
       <p v-if="org.listPartner">Joint list · {{ name(org.listPartner) }}</p>

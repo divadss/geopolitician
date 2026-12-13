@@ -56,11 +56,9 @@ const flows = computed(()=>props.report.finance)
     </details>
     <details>
       <summary>Strategic minerals</summary>
-      <p class="note">Opening output and reserves are estimates unless marked with a source. Monthly flows are simulated.</p>
+      <p class="note">Opening output and reserves may include estimates. Monthly flows are simulated.</p>
       <details v-for="m in report.minerals" :key="m.mineral">
         <summary>{{ m.mineral }} · {{ tonnes(m.reserves) }}</summary>
-        <p v-if="m.documentedOutput">Opening output · BGS</p>
-        <p v-if="m.documentedReserves">Opening reserves · USGS</p>
         <p>Extracted / discovered <b>{{ tonnes(m.extracted) }} / {{ tonnes(m.discovery) }}</b></p>
         <p v-if="m.reserves>0">Cost per tonne <b>{{ num(m.unitCost) }} USD</b></p>
         <p>Imports / exports <b>{{ tonnes(m.imported) }} / {{ tonnes(m.exported) }}</b></p>

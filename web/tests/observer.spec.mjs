@@ -22,6 +22,16 @@ const useBasemapOnly = page => page.addInitScript(() => {
   }
 })
 
+async function expectNoDataSources(panel) {
+  // Include closed disclosures and tooltip text, not just the visible rows.
+  await expect(panel.locator('a[href]')).toHaveCount(0)
+  const copy = await panel.evaluate(root => [
+    root.textContent,
+    ...[...root.querySelectorAll('[title],[aria-label]')].flatMap(el => [el.title, el.getAttribute('aria-label')]),
+  ].join(' '))
+  expect(copy).not.toMatch(/https?:\/\/|world bank|eurostat|český statistický úřad|world population prospects|\b(WDI|BGS|USGS)\b|regional source|opening sources|výchozí zdroje|regionální zdroj|contemporary UN report|the NBS reports?\b/i)
+}
+
 async function chooseAdditionalSection(scope, name) {
   const navigation = scope.getByRole('group', { name: 'Territory view' })
   const section = navigation.getByRole('button', { name, exact: true })
@@ -287,11 +297,13 @@ test('shows opening civil administration at the scope of each territory', async 
   await expect(authority.getByRole('heading', { name: 'Gaza Strip civil jurisdiction' })).toBeVisible()
   await expect(authority.getByRole('heading', { name: 'West Bank areas A, B and C' })).toHaveCount(0)
   await expect(authority.getByText(/the atlas shows|in the game/i)).toHaveCount(0)
-  await expect(authority.getByRole('link', { name: /Article XVII/ })).toHaveAttribute('href', /^https:\/\/www\.peaceagreements\.org\//)
+  await expect(authority.getByText('Palestinian Council jurisdiction')).toBeVisible()
+  await expectNoDataSources(authority)
   await countries.selectOption('TLS')
   await chooseAdditionalSection(page, 'Profile')
   await expect(authority.getByText('Transitional Administrator arrives')).toBeVisible()
   await expect(authority.getByText('Judicial training in December 1999')).toBeVisible()
+  await expectNoDataSources(authority)
 })
 
 test('distinguishes historical monetary authority, currency and banknote issuance', async ({ page, request }) => {
@@ -883,7 +895,8 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await dashboard.getByText('Sector tariffs', { exact: true }).first().click()
   await expect(dashboard.getByText('Invoice including duty').first()).toBeVisible()
   await dashboard.getByText(/Customs and trade disputes/).click()
-  await expect(dashboard.getByText('Manufactures · WDI 2000')).toBeVisible()
+  await expect(dashboard.getByText('Manufactures · 2000')).toBeVisible()
+  await expectNoDataSources(dashboard)
   await expect(dashboard.getByText('Customs collected')).toBeVisible()
   await dashboard.getByText('Currency and financial stability', { exact: true }).click()
   await expect(dashboard.getByText('Funding stress · domestic')).toBeVisible()
@@ -1892,6 +1905,19 @@ test('reads public safety counts, court queues and a civic issue from the live w
   expect(report.issues[0].timeline.find(item => item.kind === 'Assembly').interruptedHours).toBe(0)
 })
 
+test('keeps Czech regional indicators and rates without displaying data sources', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('CZE')
+  await page.getByLabel('Vybrat region', { exact: true }).selectOption('CZ-10')
+  const overview = page.locator('.territory-overview')
+  await expect(overview.getByText('Pokrytí vzdělání', { exact: true })).toBeVisible()
+  await overview.getByText('Výchozí míry porodnosti a úmrtnosti').click()
+  await expect(overview.getByText('Prague · 2000')).toBeVisible()
+  await expectNoDataSources(overview)
+})
+
 test('shows historical vital rates and monthly population changes in Overview', async ({ page, request }) => {
   test.setTimeout(60_000)
   const openingPath = '/api/v1/worlds/world-2000'
@@ -1914,10 +1940,10 @@ test('shows historical vital rates and monthly population changes in Overview', 
   await expect(balance).toHaveCount(0)
   await page.getByRole('button', { name: 'Overview', exact: true }).click()
   await expect(balance.getByText('Natural change', { exact: true })).toBeVisible()
-  await balance.getByText('Opening rates and sources').click()
+  await balance.getByText('Opening birth and death rates').click()
   await expect(balance.getByText('Prague · 2000')).toBeVisible()
-  await expect(balance.getByRole('link', { name: 'Český statistický úřad' })).toHaveCount(14)
-  await expect(balance.getByRole('link', { name: 'UN World Population Prospects' })).toHaveCount(0)
+  await expect(balance.getByText(/deaths per 1,000 per year/)).toHaveCount(14)
+  await expectNoDataSources(balance)
   const [profile, snapshot] = await Promise.all([
     request.get(openingPath + '/security?territory=CZE').then(response => response.json()),
     request.get(openingPath + '?territory=CZE', { timeout: 20_000 }).then(response => response.json()),
@@ -2007,6 +2033,7 @@ test('shows historical WTO disputes by date with the original complainants', asy
   await docket.getByText('DS214 · Safeguards on steel wire rod and line pipe', { exact: true }).click()
   await expect(docket.getByText('European Communities (complainant) · United States (respondent)')).toBeVisible()
   await expect(docket.getByText('European Communities requested consultations', { exact: true })).toBeVisible()
+  await expectNoDataSources(docket)
   if (date < '2001-08-08')
     await expect(docket.getByText('European Communities requested a panel', { exact: true })).toHaveCount(0)
 })
@@ -2261,7 +2288,44 @@ test('shows bank withdrawals, a lending freeze and the subsequent liquidity reco
   await expect(sector.getByText(/banking flows/)).toHaveCount(0)
 })
 
+async function advanceUntil(request, url, through) {
+  let { date } = await (await request.get(url)).json()
+  while (date < through) {
+    const step = date.slice(0, 7) === through.slice(0, 7)
+    const response = await postCommand(request, url, { id: randomUUID(), kind: step ? 'step' : 'month' })
+    expect(response.ok()).toBeTruthy()
+    date = (await response.json()).date
+  }
+}
+
+test('keeps historical diplomacy details without document references', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2001-01-01')
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('LTU')
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  const history = page.locator('details').filter({ has: page.getByText('Historical events', { exact: true }) })
+  await history.getByText('Historical events', { exact: true }).click()
+  await expect(history.getByText('The WTO General Council approved the accession of Lithuania.')).toBeVisible()
+  await expect(history).not.toContainText('WT/')
+  await expectNoDataSources(history)
+})
+
+test('keeps the harvest reduction without the citation in archived reports', async ({ request }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  const archive = '2001-01-01'
+  await advanceUntil(request, world, archive)
+  const harvest = await request.get(world + '/event', {
+    params: { eventId: '2000-09-01/harvest_shortfall/SVK', date: archive },
+  })
+  expect(harvest.ok()).toBe(true)
+  expect((await harvest.json()).explanation).toMatch(/^The model applies a 29\.8\s*% harvest reduction\.$/)
+})
+
 test('shows monetary lending and treasury equity with dated Czech bank records', async ({ request, page }) => {
+  test.setTimeout(120_000)
   const laboratory = '/api/v1/worlds/m4-laboratory'
   const world = '/api/v1/worlds/world-2000'
   const country = async (url, territory, date) => {
@@ -2269,16 +2333,7 @@ test('shows monetary lending and treasury equity with dated Czech bank records',
     expect(response.ok()).toBeTruthy()
     return (await response.json()).countries.find(item => item.id === territory)
   }
-  const advance = async (url, through) => {
-    let { date } = await (await request.get(url)).json()
-    while (date < through) {
-      const step = date.slice(0, 7) === through.slice(0, 7)
-      const response = await postCommand(request, url, { id: randomUUID(), kind: step ? 'step' : 'month' })
-      expect(response.ok()).toBeTruthy()
-      date = (await response.json()).date
-    }
-  }
-  await advance(world, '2001-01-01')
+  await advanceUntil(request, world, '2001-01-01')
   expect((await country(world, 'CZE', '2000-01-01')).bankingEvidence).toEqual([])
   const czech = await country(world, 'CZE', '2001-01-01')
   expect(czech.bankingEvidence).toEqual(expect.arrayContaining([
@@ -2288,13 +2343,21 @@ test('shows monetary lending and treasury equity with dated Czech bank records',
     expect.objectContaining({ on: '2000-06-23', title: 'State guarantees specified indemnity losses' }),
   ]))
 
-  await advance(laboratory, '2000-10-01')
+  await advanceUntil(request, laboratory, '2000-10-01')
   const relief = await country(laboratory, 'ARV')
   expect(relief.banking.flows.intervention.liquidityDrawn).toBeGreaterThan(0)
   expect(relief.authorityFacility.accounts.loansToBanks).toBe(relief.banking.balance.centralBankBorrowing)
   expect(relief.budget.publicBankEquityCost).toBe(0)
 
+  await useBasemapOnly(page)
   await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  const history = page.getByText('Banking events', { exact: true }).locator('..')
+  await history.getByText('Banking events', { exact: true }).click()
+  await expect(history.getByText(/CZK 7,352 million/)).toBeVisible()
+  await expectNoDataSources(history)
+  await page.getByRole('button', { name: 'Close details' }).click()
   await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('ARV')
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
@@ -2302,7 +2365,7 @@ test('shows monetary lending and treasury equity with dated Czech bank records',
   const banking = page.getByRole('region', { name: 'Banking sector' })
   await expect(banking.getByText('Central bank loans outstanding', { exact: true })).toBeVisible()
 
-  await advance(laboratory, '2000-12-01')
+  await advanceUntil(request, laboratory, '2000-12-01')
   const recap = await country(laboratory, 'ARV')
   expect(recap.budget.publicBankEquityCost).toBeGreaterThan(0)
   expect(recap.banking.flows.intervention.publicEquityPurchase).toBe(recap.budget.bankEquityPurchase)
@@ -2581,6 +2644,7 @@ test('shows settled energy balances, fuel routes and electricity trends', async 
   await chooseAdditionalSection(page,'Energy')
   const panel = page.getByRole('region',{name:'Electricity and fuels'})
   await expect(panel).toBeVisible()
+  await expectNoDataSources(panel)
   await panel.getByText('Fuel stocks and refining').click()
   await expect(panel.getByText('Refined products',{exact:true}).first()).toBeVisible()
   await panel.getByText('Prices and history').click()
@@ -2667,7 +2731,8 @@ test('reports development, strategic minerals and world records at the selected 
   const panel = page.getByRole('region',{name:'Population and development'})
   await panel.getByText('Strategic minerals',{exact:true}).click()
   await panel.getByText(/^Copper ·/).click()
-  await expect(panel.getByText('Opening reserves · USGS').first()).toBeVisible()
+  await expect(panel.getByText('Extracted / discovered').filter({visible:true})).toBeVisible()
+  await expectNoDataSources(panel)
   await expect(panel.getByText('Demand covered').filter({visible:true})).toBeVisible()
   await expect(panel.getByText('Demand beyond domestic extraction').filter({visible:true})).toBeVisible()
   await panel.getByText('Age and social mobility').click()

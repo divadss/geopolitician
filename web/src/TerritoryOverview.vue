@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import OpeningEvidence from './observer/OpeningEvidence.vue'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { WorldEvent } from './api'
 import { currency, prefs } from './observer/preferences'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { Country, PopulationBalance, Region, World } from './api'
 import TerritoryGovernmentSummary from './TerritoryGovernmentSummary.vue'
 import type { TerritoryTab } from './territory-tabs'
@@ -23,14 +22,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ intervene: [metric: string]; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
-const evidence = ref<InstanceType<typeof OpeningEvidence>>()
-function showEvidence() {
-  const panel = evidence.value?.$el as HTMLDetailsElement | undefined
-  if (!panel) return
-  panel.open = true
-  panel.querySelector('summary')?.focus()
-  panel.scrollIntoView({ block: 'nearest' })
-}
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const population = new Intl.NumberFormat('en')
 const percentage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
@@ -84,13 +75,10 @@ const indicators = computed(() => [
             >±</button>
           </dt>
           <dd>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
-            <button
-              v-if="item.name === 'GDP per capita' && region?.openingEvidence" type="button" class="overview-link" @click="showEvidence"
-            >{{ region.openingEvidence.outputSource ? 'Regional calibration' : 'Regional estimate' }}</button>
+            <small v-if="item.name === 'GDP per capita' && region?.openingEvidence && !region.openingEvidence.outputSource">Regional estimate</small>
           </dd>
         </div>
       </dl>
-      <OpeningEvidence v-if="region?.openingEvidence" :key="region.id" ref="evidence" :region="region" :evidence="region.openingEvidence" />
       <button v-if="region?.causeId" type="button" class="overview-link overview-explanation" @click="emit('cause', region.causeId)">
         Why did these indicators change? <span aria-hidden="true">&rarr;</span>
       </button>
@@ -149,15 +137,12 @@ const indicators = computed(() => [
         </dl>
         <p v-else>Monthly totals appear after the first accounting month.</p>
         <details v-if="populationBalance.baselines.length" class="overview-disclosure">
-          <summary>Opening rates and sources</summary>
+          <summary>Opening birth and death rates</summary>
           <dl>
             <div v-for="row in populationBalance.baselines" :key="row.evidence.areaId">
               <dt>{{ row.evidence.area }} · {{ row.evidence.year }}</dt>
               <dd>{{ rates.format(row.birthsPerThousand) }} births and {{ rates.format(row.deathsPerThousand) }} deaths per 1,000 per year</dd>
               <dd>Applied to {{ population.format(row.regions) }} {{ row.regions === 1 ? 'region' : 'regions' }}</dd>
-              <dd><a :href="row.evidence.source" :title="row.evidence.publication ?? undefined" target="_blank" rel="noopener noreferrer">
-                {{ row.evidence.publisher ?? 'Source' }}
-              </a></dd>
             </div>
           </dl>
         </details>
@@ -229,13 +214,13 @@ const indicators = computed(() => [
         <div v-if="country.usesMoney">
           <dt>Purchasing power</dt>
           <dd>{{ number.format(territory.purchasingPower) }}
-            <button v-if="region?.openingEvidence" class="text-button" @click="showEvidence">Model estimate</button>
+            <small v-if="region?.openingEvidence">Model estimate</small>
           </dd>
         </div>
         <div v-if="region?.openingEvidence">
           <dt>Education coverage</dt>
           <dd>{{ percentage.format(region.educationCoverage) }}
-            <button class="text-button" @click="showEvidence">Model estimate</button>
+            <small>Model estimate</small>
           </dd>
         </div>
         <div><dt>Industrial energy coverage</dt><dd>{{ percentage.format(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>

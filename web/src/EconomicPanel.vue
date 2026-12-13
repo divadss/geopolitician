@@ -274,11 +274,11 @@ const fiscal = computed(() => {
     </dl>
   </section>
   <details v-if="bankingEvidence?.length && !regional">
-    <summary>Banking data notes</summary>
+    <summary>Banking events</summary>
     <dl>
       <div v-for="entry in bankingEvidence" :key="entry.on + entry.title">
-        <dt>{{ entry.on }} · {{ entry.title }}</dt>
-        <dd>{{ entry.detail }} <a :href="entry.source" target="_blank" rel="noopener noreferrer">Source</a></dd>
+        <dt><time :datetime="entry.on">{{ entry.on }}</time> · {{ entry.title }}</dt>
+        <dd>{{ entry.detail }}</dd>
       </div>
     </dl>
   </details>

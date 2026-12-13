@@ -808,6 +808,12 @@ internal static class WorldViews
         var explanation = item.Type switch
         {
             "coalition_joined" => SecurityViews.CoalitionMandateText(item.Explanation),
+            // National harvest events include a catalog citation after the loss
+            // percentage, including in archived saves. Keep the event itself intact.
+            "harvest_shortfall" when item.RegionId is null &&
+                item.Explanation.StartsWith("The model applies a ", StringComparison.Ordinal) &&
+                item.Explanation.IndexOf(". ", StringComparison.Ordinal) is var end && end >= 0 =>
+                item.Explanation[..(end + 1)],
             "conflict_civilian_impacts" when item.Explanation.StartsWith(oldCapacity, StringComparison.Ordinal) =>
                 "Production capacity" + item.Explanation[oldCapacity.Length..],
             _ => item.Explanation

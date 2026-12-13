@@ -820,7 +820,6 @@ async function showDay(date: string) {
             <dd>{{ item.channel.mediator }} · {{ item.dispute }} · {{ item.active ? 'Available' : 'Inactive' }}</dd>
             <dd>Available from {{ item.channel.from }}<template v-if="item.channel.until"> until {{ item.channel.until }}</template>.</dd>
             <dd v-if="item.active">Support for talks · {{ numbers.format(item.channel.politicalSupport) }}</dd>
-            <dd><a :href="item.channel.source" target="_blank" rel="noopener noreferrer">Historical source</a></dd>
           </div>
         </dl>
       </template>
@@ -985,15 +984,15 @@ async function showDay(date: string) {
           <div v-for="grant in profile.reconstructionGrants" :key="grant.id">
             <dt>{{ grant.region }}</dt>
             <dd>{{ numbers.format(grant.pledgedMillionsUsd) }} million USD pledged · {{ numbers.format(grant.record?.spentMillionsUsd ?? 0) }}
-              million USD paid · {{ grant.source }}</dd>
+              million USD paid</dd>
           </div>
         </dl>
       </template>
       <details v-if="profile.periodEvidence.length" class="security-relation">
-        <summary>Historical evidence</summary>
+        <summary>Historical events</summary>
         <ul>
           <li v-for="item in profile.periodEvidence" :key="[item.kind, item.on].join('/')">
-            {{ item.on }} · {{ item.kind }} · {{ item.title }} <a :href="item.source">Source</a>
+            {{ item.on }} · {{ item.kind }} · {{ item.title }}
           </li>
         </ul>
       </details>

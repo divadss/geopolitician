@@ -172,7 +172,7 @@
         {"on":"2001-08-08","title":"European Communities requested a panel","source":"https://www.wto.org/english/res_e/booksp_e/anrep_e/anrep02_e.pdf#page=108"},
         {"on":"2001-09-10","title":"Panel established","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds214_e.htm"},
         {"on":"2001-11-24","title":"Wire rod quota split among suppliers","detail":"The amended US tariff schedule allocated shares of the wire rod quota, including a separate share for the European Community.","source":"https://www.govinfo.gov/content/pkg/FR-2001-11-28/pdf/FR-2001-11-28.pdf#page=7"},
-        {"on":"2003-08-07","title":"European Commission account published","detail":"The Commission reported a wire rod agreement in November 2001 and that it had suspended its own line pipe proceedings while consultations continued.","source":"https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A52003DC0481"}
+        {"on":"2003-08-07","title":"Update on wire rod and line pipe","detail":"The parties reached a wire rod agreement in November 2001. The European Commission suspended its own line pipe proceedings while consultations continued.","source":"https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A52003DC0481"}
       ]
     }
   ],
@@ -189,23 +189,23 @@
     }
   ],
   "periodEvidence": [
-    {"countryId":"LTU","on":"2000-12-08","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Lithuania under protocol WT/ACC/LTU/54.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
+    {"countryId":"LTU","on":"2000-12-08","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Lithuania.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
     {"countryId":"LTU","on":"2001-05-01","kind":"WTO protocol accepted","title":"Lithuania accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
     {"countryId":"LTU","on":"2001-05-31","kind":"WTO membership effective","title":"Lithuania became the 141st member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
-    {"countryId":"MDA","on":"2001-05-08","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Moldova under protocol WT/ACC/MOL/40.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
+    {"countryId":"MDA","on":"2001-05-08","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Moldova.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
     {"countryId":"MDA","on":"2001-06-26","kind":"WTO protocol accepted","title":"Moldova accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
     {"countryId":"MDA","on":"2001-07-26","kind":"WTO membership effective","title":"Moldova became the 142nd member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
-    {"countryId":"ARM","on":"2002-12-10","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Armenia under protocol WT/L/506.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
+    {"countryId":"ARM","on":"2002-12-10","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Armenia.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
     {"countryId":"ARM","on":"2003-01-06","kind":"WTO protocol accepted","title":"Armenia accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
     {"countryId":"ARM","on":"2003-02-05","kind":"WTO membership effective","title":"Armenia became the 145th member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
-    {"countryId":"MKD","on":"2002-10-15","kind":"WTO accession approved","title":"The WTO General Council approved the accession of the former Yugoslav Republic of Macedonia under protocol WT/L/494.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
+    {"countryId":"MKD","on":"2002-10-15","kind":"WTO accession approved","title":"The WTO General Council approved the accession of the former Yugoslav Republic of Macedonia.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
     {"countryId":"MKD","on":"2003-03-05","kind":"WTO protocol accepted","title":"The former Yugoslav Republic of Macedonia accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
     {"countryId":"MKD","on":"2003-04-04","kind":"WTO membership effective","title":"The former Yugoslav Republic of Macedonia became the 146th member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
-    {"countryId":"CHN","on":"2001-11-10","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved China’s accession. Its protocol is WT/L/432 and its goods schedule is WT/ACC/CHN/49/Add.1.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
-    {"countryId":"CHN","on":"2001-11-11","kind":"WTO protocol accepted","title":"China accepted its protocol of accession, as recorded in WT/LET/408.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
+    {"countryId":"CHN","on":"2001-11-10","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved China’s accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
+    {"countryId":"CHN","on":"2001-11-11","kind":"WTO protocol accepted","title":"China accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
     {"countryId":"CHN","on":"2001-12-11","kind":"WTO membership effective","title":"China became the 143rd member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
-    {"countryId":"TWN","on":"2001-11-11","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved the accession of Chinese Taipei as a separate customs territory. Its protocol is WT/L/433 and its goods schedule is WT/ACC/TPKM/18/Add.1.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
-    {"countryId":"TWN","on":"2001-12-02","kind":"WTO protocol accepted","title":"Chinese Taipei accepted its protocol of accession, as recorded in WT/LET/411.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
+    {"countryId":"TWN","on":"2001-11-11","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved the accession of Chinese Taipei as a separate customs territory.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
+    {"countryId":"TWN","on":"2001-12-02","kind":"WTO protocol accepted","title":"Chinese Taipei accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
     {"countryId":"TWN","on":"2002-01-01","kind":"WTO membership effective","title":"Chinese Taipei became the 144th member of the WTO as the separate customs territory of Taiwan, Penghu, Kinmen and Matsu.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
     { "countryId": "PAN", "on": "1999-12-31", "kind": "Infrastructure handover",
       "title": "The Panama Canal treaties concluded the withdrawal of United States forces and transferred the remaining former military property.",

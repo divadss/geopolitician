@@ -25,12 +25,12 @@
     "evidence": [
       {
         "on": "2000-06-14", "title": "Deposit run intensifies",
-        "detail": "IPB reported a decline in deposits totaling CZK 17,000 million from 12 to 14 June. Withdrawals included cash and transfers to other banks.",
+        "detail": "Deposits at IPB fell by CZK 17,000 million from 12 to 14 June. Withdrawals included cash and transfers to other banks.",
         "source": "https://www.cnb.cz/export/sites/cnb/cs/dohled-financni-trh/.galleries/download/Zprava_pro_PS_IPB_cerven_2000.pdf#page=24"
       },
       {
-        "on": "2000-06-15", "title": "IPB reports cash withdrawals",
-        "detail": "IPB reported CZK 1,600 million of cash withdrawals. The simulation treats this observed cash component as a one-off June outflow from the sector. Transfers between banks and bank-specific guarantees remain historical observations.",
+        "on": "2000-06-15", "title": "Cash withdrawals at IPB",
+        "detail": "Customers withdrew CZK 1,600 million in cash from IPB. The simulation treats this observed cash component as a one-off June outflow from the sector. Transfers between banks and bank-specific guarantees remain historical observations.",
         "source": "https://www.cnb.cz/export/sites/cnb/cs/dohled-financni-trh/.galleries/download/Zprava_pro_PS_IPB_cerven_2000.pdf#page=24"
       },
       {
@@ -70,7 +70,7 @@
       },
       {
         "on": "2000-12-31", "title": "Year-end contingent liabilities",
-        "detail": "The CNB recorded CZK 54,200 million under its guarantee to IPB creditors and CZK 7,945 million in reported indemnity claims covered by a corresponding state guarantee.",
+        "detail": "The CNB’s guarantee to IPB creditors amounted to CZK 54,200 million. A state guarantee covered a further CZK 7,945 million in indemnity claims.",
         "source": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=24"
       }
     ]
@@ -103,19 +103,19 @@
       {
         "on": "1999-12-31",
         "title": "Opening balance after restructuring",
-        "detail": "The NBS reported that about SKK 82.3 billion of impaired loans had been transferred from three banks under restructuring. The observed end-1999 balance already reflects the earlier transfers.",
+        "detail": "Three banks undergoing restructuring transferred about SKK 82.3 billion in impaired loans. The observed end-1999 balance already reflects the earlier transfers.",
         "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap03.pdf#page=4"
       },
       {
         "on": "2000-06-30",
         "title": "Second step of the bank loan restructuring",
-        "detail": "The NBS reports SKK 105 billion transferred across two steps. The opening balance reflects the estimated SKK 82.3 billion first step. The game places the remaining SKK 22.7 billion at the end of the first half and books a consolidation-agency claim of equal carrying amount.",
+        "detail": "Loan transfers totaled SKK 105 billion across two steps. The opening balance reflects the estimated SKK 82.3 billion first step. The game places the remaining SKK 22.7 billion at the end of the first half and books a consolidation-agency claim of equal carrying amount.",
         "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG2000/AR2000_chap03.pdf#page=1"
       },
       {
         "on": "2000-12-31",
         "title": "Year-end comparison for the Slovak banking sector",
-        "detail": "Under its supervisory definition, the NBS reported SKK 847.0 billion in assets, SKK 408.2 billion in loans and SKK 88.6 billion in classified loans. This observation is a historical comparison for the simulated closing balance.",
+        "detail": "Under the supervisory definition, the banking sector held SKK 847.0 billion in assets, SKK 408.2 billion in loans and SKK 88.6 billion in classified loans. This observation is a historical comparison for the simulated closing balance.",
         "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG2000/AR2000_chap03.pdf#page=6"
       }
     ]

@@ -53,7 +53,6 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
         <dt>{{ forum.name }}</dt>
         <dd v-if="forum.member">Member<template v-if="forum.memberSince"> since {{ forum.memberSince }}</template></dd>
         <dd v-else>No membership on this date</dd>
-        <dd v-if="forum.source"><a :href="forum.source" target="_blank" rel="noopener noreferrer">Membership source</a></dd>
       </div>
     </dl>
     <form
@@ -72,9 +71,6 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
     <section v-for="item in docket.cases" :key="item.id" class="security-relation" :aria-label="item.title">
       <h4>{{ item.title }}</h4>
       <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>
-      <p v-if="item.source">
-        <a :href="item.source" target="_blank" rel="noopener noreferrer">Historical case record</a>
-      </p>
       <dl v-if="item.progress">
         <div><dt>Consultations requested</dt><dd>{{ item.progress.requestedOn }}</dd></div>
         <div><dt>Dispute duration</dt><dd>{{ numbers.format(item.elapsedDays ?? 0) }} days</dd></div>
@@ -159,9 +155,7 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
         <dl>
           <div v-for="milestone in item.milestones" :key="milestone.on + '/' + milestone.title">
             <dt>{{ milestone.title }}</dt>
-            <dd>{{ milestone.on }}<template v-if="milestone.detail"> · {{ milestone.detail }}</template>
-              <a :href="milestone.source" target="_blank" rel="noopener noreferrer"> Source</a>
-            </dd>
+            <dd>{{ milestone.on }}<template v-if="milestone.detail"> · {{ milestone.detail }}</template></dd>
           </div>
         </dl>
       </details>

@@ -36,7 +36,6 @@ const fifth = ref(2)
 const group = computed(() => living.value.groups[fifth.value])
 const deliveries = computed(() => props.report.suppliers.reduce((sum, item) => sum + item.deliveredUsd, 0))
 const customs = computed(() => props.report.customs)
-const origin = (year: number | null) => year ? 'WDI ' + year : 'Estimated'
 const rate = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 }).format
 const partner = (id: string) => props.countries.find(country => country.id === id)?.name ?? id
 const series = computed(() => props.report.history)
@@ -186,8 +185,8 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <summary>Customs and trade disputes · {{ customs.disputes.filter(d => d.stage !== 'Settled').length }} active</summary>
       <header><b>{{ partner(customs.authority) }}</b><span>Opening MFN rates</span></header>
       <dl>
-        <div><dt>Manufactures · {{ origin(customs.manufacturesYear) }}</dt><dd>{{ rate(customs.manufactures) }}</dd></div>
-        <div><dt>Primary products · {{ origin(customs.primaryYear) }}</dt><dd>{{ rate(customs.primary) }}</dd></div>
+        <div><dt>Manufactures · {{ customs.manufacturesYear ?? 'Estimated' }}</dt><dd>{{ rate(customs.manufactures) }}</dd></div>
+        <div><dt>Primary products · {{ customs.primaryYear ?? 'Estimated' }}</dt><dd>{{ rate(customs.primary) }}</dd></div>
         <div><dt>Government adjustment</dt><dd>{{ delta.format(customs.policyAdjustment * 100) }} pp</dd></div>
         <div><dt>Industry · assessed</dt><dd>{{ usd(customs.industrialDutyUsd) }}</dd></div>
         <div><dt>Food · assessed</dt><dd>{{ usd(customs.foodDutyUsd) }}</dd></div>

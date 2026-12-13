@@ -40,7 +40,7 @@ const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
         <span v-if="value>0"><i :style="{background:colors[i]}" />{{ t(sources[i]!) }} · {{ pct(value/total) }}</span>
       </template>
     </div>
-    <p class="note">Opening mix · {{ t(origin.source) }} · {{ origin.estimatedFuels ? t('Fuel demand estimated') : t('Fuel demand calibrated') }}</p>
+    <p v-if="origin.estimatedFuels" class="note">Fuel demand estimated</p>
     <template v-if="p">
       <div v-if="grid" class="local">
         <strong>{{ location(grid.region) }}</strong>

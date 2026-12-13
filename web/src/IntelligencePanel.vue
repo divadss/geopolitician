@@ -37,7 +37,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
         <dl>
           <div v-if="r.concerned !== country"><dt>Ally concerned</dt><dd>{{ r.concernedName }}</dd></div>
           <div v-if="r.activityMonth"><dt>Reporting month</dt><dd>{{ r.activityMonth.slice(0, 7) }}</dd></div>
-          <div><dt>Source</dt><dd>{{ r.source === country ? 'Own service' : r.sourceName }}</dd></div>
+          <div><dt>Reported by</dt><dd>{{ r.source === country ? 'Own service' : r.sourceName }}</dd></div>
           <div v-if="r.treaty"><dt>Shared under</dt><dd>{{ r.treaty }}</dd></div>
           <div><dt>Report confidence</dt><dd>{{ r.confidence }} / 100</dd></div>
           <div v-if="r.firstOn !== r.on"><dt>First report</dt><dd>{{ r.firstOn }}</dd></div>

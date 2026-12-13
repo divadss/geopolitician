@@ -35,7 +35,6 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
             <div v-for="evidence in item.evidence" :key="evidence.title">
               <dt>{{ evidence.title }}</dt>
               <dd><time v-if="evidence.on" :datetime="evidence.on">{{ evidence.on }} · </time>{{ evidence.detail }}</dd>
-              <dd><a :href="evidence.sourceUrl" target="_blank" rel="noopener noreferrer">{{ evidence.source }} · {{ evidence.locator }}</a></dd>
             </div>
           </dl>
         </template>
