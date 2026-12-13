@@ -1,0 +1,120 @@
+using System.Text.Json;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class PowerMarket
+{
+    private sealed record Corridor(int Carrier, string A, string B, double Annual, int Year);
+    private sealed record Terminal(string Country, bool Export, double Annual, int Year);
+    private sealed record Exchange(string A, string B, int Month, double Volume);
+    private sealed record EnergyAtlas(Corridor[] Lines, Terminal[] Terminals, Exchange[] Exchanges,
+        Dictionary<string, double> NetImports, Dictionary<string, double> Refineries,
+        Dictionary<int, HashSet<string>> Partners, HashSet<string> Islands)
+    {
+        public static EnergyAtlas Load()
+        {
+            using var file = typeof(PowerMarket).Assembly.GetManifestResourceStream("energy-network-2000.json");
+            var data = JsonSerializer.Deserialize<EnergyAtlas>(file!, JsonSerializerOptions.Web)!;
+            if (data.Lines.Any(l => l.A == l.B || l.Annual <= 0 || l.Carrier is not (0 or 1 or 4)) ||
+                data.Exchanges.Any(e => e.Month is < 1 or > 12 || e.Volume < 0))
+                throw new InvalidDataException("Invalid energy network.");
+            return data;
+        }
+    }
+
+    private sealed record Route(string Supplier, string[] Via, int[] Legs, string Mode, string? Gateway = null);
+    private sealed class Link(EnergyLine line)
+    {
+        public EnergyLine Line = line;
+        public double Remaining => Math.Max(0, Line.Capacity - Line.Used);
+    }
+
+    // Cache the shortest path per commissioning year and first leg,
+    // keeping distinct direct and indirect alternatives for congested trunk lines.
+    private void BuildPaths()
+    {
+        foreach (var k in new[] { 0, 1, 4 })
+        {
+            var graph = Atlas.Lines.Index().Where(x => x.Item.Carrier == k)
+                .SelectMany(x => new[] { (x.Item.A, x.Item.B, x.Index), (x.Item.B, x.Item.A, x.Index) })
+                .ToLookup(x => x.Item1);
+            foreach (var buyer in _borders.Keys)
+            {
+                var paths = new List<Route>();
+                var reached = new HashSet<(string, int, int)>();
+                var queue = new Queue<(string At, string[] Nodes, int[] Legs)>();
+                void Visit(string at, string[] nodes, int[] legs)
+                {
+                    if (legs.Length >= (k == 4 ? 3 : 6)) return;
+                    foreach (var (_, next, index) in graph[at])
+                    {
+                        if (next == buyer || nodes.Contains(next)) continue;
+                        if (k == 4 && legs.Length > 0 && at is "AND" or "LIE" or "LUX" or "MCO" or "SMR" or "VAT") continue;
+                        var path = legs.Append(index).ToArray();
+                        var year = path.Max(i => Atlas.Lines[i].Year);
+                        if (!reached.Add((next, year, path[0]))) continue;
+                        paths.Add(new(next, [.. nodes.Reverse()], path, k == 4 ? "grid" : "pipeline"));
+                        queue.Enqueue((next, [.. nodes, next], path));
+                    }
+                }
+                queue.Enqueue((buyer, [], []));
+                while (queue.TryDequeue(out var state)) Visit(state.At, state.Nodes, state.Legs);
+                _paths.Add((k, buyer), [.. paths]);
+            }
+        }
+    }
+
+    private static Link?[] OpenNetwork(Dictionary<string, Book> books, DateOnly month)
+    {
+        var network = new Link?[Atlas.Lines.Length];
+        foreach (var (index, l) in Atlas.Lines.Index())
+        {
+            if (!books.TryGetValue(l.A, out var a) || !books.TryGetValue(l.B, out var b)) continue;
+            var lead = l.Carrier == 4 ? 24 : 36;
+            var untilOpening = (l.Year - month.Year) * 12 - month.Month + 1;
+            if (untilOpening > lead) continue;
+            var old = a.Old?.Lines?.FirstOrDefault(x => x.Carrier == l.Carrier && x.A == l.A && x.B == l.B);
+            var baseline = l.Annual / 12;
+            var extra = old?.Added ?? 0;
+            var newBuild = untilOpening > 0 || old is { Capacity: 0 };
+            var work = old?.ConstructionMonths ?? Math.Max(0, untilOpening);
+            var congestion = old?.CongestedMonths ?? 0;
+            if (!newBuild && work == 0 && congestion >= 6 && Math.Min(a.Finance, b.Finance) > .55 && extra < 2 * baseline)
+            {
+                work = lead;
+                congestion = 0;
+            }
+            // The final construction month is still offline. A financial
+            // interruption delays operation past the earliest opening date.
+            if (newBuild && work == 0 && untilOpening <= 0) newBuild = false;
+            if (work > 0)
+            {
+                var cost = baseline * (l.Carrier == 4 ? 1.8 : .6) * (newBuild ? 2 : 1);
+                if (Math.Min(a.Gdp, b.Gdp) * .006 >= cost && Math.Min(a.Finance, b.Finance) > .35)
+                {
+                    a.Investment += cost;
+                    b.Investment += cost;
+                    if (--work == 0 && !newBuild) extra += .2 * baseline;
+                }
+            }
+            network[index] = new(new(l.Carrier, l.A, l.B, newBuild ? 0 : baseline + extra, 0, extra, work, congestion));
+        }
+        return network;
+    }
+
+    private static void SaveNetwork(Dictionary<string, Book> books, Link?[] network)
+    {
+        foreach (var link in network)
+        {
+            if (link == null) continue;
+            var l = link.Line;
+            var report = l with
+            {
+                CongestedMonths = l.Capacity > 0 && l.Used >= .85 * l.Capacity ? l.CongestedMonths + 1 : Math.Max(0, l.CongestedMonths - 1)
+            };
+            books[l.A].Lines.Add(report);
+            books[l.B].Lines.Add(report);
+        }
+    }
+}

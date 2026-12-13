@@ -104,6 +104,8 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
 }));
 
 var world = api.MapGroup("/worlds/{id}");
+app.Services.GetRequiredService<SqliteAccountStore>();
+world.MapInterventions();
 world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMetrics, Worlds worlds) =>
 {
     var runner = worlds.Find(id);

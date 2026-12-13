@@ -228,6 +228,9 @@ public sealed class FoodMarketTests : IDisposable
     public void CultivationRespondsToLastYearsReservesAndSurvivesLegacySaves()
     {
         CloseEnough(1.015, FoodMarket.NextCultivation(1, 0));
+        CloseEnough(1.085, FoodMarket.NextCultivation(1, 0, .8));
+        CloseEnough(1, FoodMarket.NextCultivation(1, 2.75, .8));
+        CloseEnough(1.5, FoodMarket.NextCultivation(1.49, 0, .8));
         CloseEnough(1, FoodMarket.NextCultivation(1, 2.75));
         CloseEnough(.95, FoodMarket.NextCultivation(1, 18));
         CloseEnough(.1, FoodMarket.NextCultivation(.1, 18));
@@ -235,8 +238,34 @@ public sealed class FoodMarketTests : IDisposable
         var options = ScenarioLoader.JsonOptions;
         var legacy = JsonSerializer.Deserialize<FoodAccounts>("""{"demand":1,"closingStock":2}""", options)!;
         CloseEnough(1, legacy.Cultivation);
-        var actual = legacy with { Cultivation = 1.1 };
+        CloseEnough(0, legacy.ImportedStock);
+        CloseEnough(0, legacy.FarmIncome);
+        CloseEnough(0, legacy.LastHarvestLoss);
+        var actual = legacy with { Cultivation = 1.1, ImportedStock = 1, LastHarvestLoss = .2, FarmIncome = .05 };
         Assert.Equal(actual, JsonSerializer.Deserialize<FoodAccounts>(JsonSerializer.Serialize(actual, options), options));
+    }
+
+    [Fact]
+    public void ImportedStocksDoNotGenerateLocalFarmIncomeInALaterMonth()
+    {
+        var scenario = Scenario();
+        var engine = new WorldEngine(scenario with
+        {
+            Countries = [.. scenario.Countries.Select(c => c with { OpeningDemand = new(.6, .2, .02, .2) })]
+        });
+        var first = Advance(engine, scenario.Start.AddMonths(1));
+        var target = Region(first, "LYD-02");
+        var supplied = target with
+        {
+            Accounts = target.Accounts! with { Food = Food(first, target.Id) with { ImportedStock = target.FoodStock } }
+        };
+        var world = first with { Regions = first.Regions.Replace(target, supplied) };
+        while (world.Date < first.Date.AddMonths(1)) world = engine.Advance(world, true);
+        var sales = Food(world, target.Id);
+        Assert.True(sales.Consumed > 0);
+        CloseEnough(sales.ClosingStock, sales.ImportedStock);
+        CloseEnough(0, sales.FarmIncome);
+        Assert.True(Food(world, "ARV-02").FarmIncome > 0);
     }
 
     [Fact]
@@ -248,11 +277,18 @@ public sealed class FoodMarketTests : IDisposable
         var next = SettlementDate.AddYears(1);
         while (world.Date < next)
         {
-            if (world.Date.Day == 1) CloseEnough(1, FoodOrOpening(world));
+            if (world.Date.Day == 1)
+            {
+                CloseEnough(1, FoodOrOpening(world));
+                if (world.Date >= SettlementDate) CloseEnough(.9, Food(world, "ARV-02").LastHarvestLoss);
+            }
             world = engine.Advance(world, true);
         }
         var crop = Food(world, "ARV-02");
-        CloseEnough(1.015, crop.Cultivation);
+        // The previous 90% crop loss exhausted stocks. The ordinary 1.5%
+        // response is supplemented by the capped 12% planting response.
+        CloseEnough(1.135, crop.Cultivation);
+        CloseEnough(0, crop.LastHarvestLoss);
         CloseEnough(14 * 1.0125 * crop.Cultivation, crop.Harvest);
         var following = next.AddMonths(1);
         while (world.Date < following) world = engine.Advance(world, true);

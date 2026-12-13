@@ -95,11 +95,11 @@ if (args is ["institution-coverage", var scenarioPath])
 }
 
 var seed = 0;
-var seededAudit = args.Length == 4 && args[0] == "audit" && int.TryParse(args[3], CultureInfo.InvariantCulture, out seed);
-if (args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "audit")
+var seededAudit = args.Length == 4 && args[0] is ("audit" or "audit-all") && int.TryParse(args[3], CultureInfo.InvariantCulture, out seed);
+if (args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "audit" or "audit-all")
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
-    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|audit] <scenario.json> <days> [audit-seed]");
+    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|audit|audit-all] <scenario.json> <days> [audit-seed]");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
     Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html|--refresh-comparisons]");
     return 2;
@@ -114,7 +114,7 @@ if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
 }
 
 var engine = new WorldEngine(scenario);
-if (args[0] == "audit") return SimulationAudit.Run(scenario, engine, days, Console.Out) ? 0 : 1;
+if (args[0] is "audit" or "audit-all") return SimulationAudit.Run(scenario, engine, days, Console.Out, args[0] == "audit-all") ? 0 : 1;
 if (args[0] == "run")
 {
     Run(days, printEvents: true);

@@ -1,3 +1,7 @@
+[Výsledky po opravách a nové srovnání všech zemí](calibration/opravy-auditu.md) navazují na níže uvedený původní stav.
+
+[Aktuální průřezový audit World 2000 z 13. prosince 2026](AUDIT-2026-12-13.md) zahrnuje i srovnání jednotlivých zemí.
+
 # Audit hry k 11. prosinci 2026
 
 ## Kalibrace výchozího roku ve World 2000

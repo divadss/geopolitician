@@ -53,6 +53,18 @@ public sealed class SocietyTests
     }
 
     [Fact]
+    public void AgreementTermsUseTheAcceptanceDateAndVaryByPairAndTopic()
+    {
+        var date = new DateOnly(2002, 1, 1);
+        var terms = Enumerable.Range(1, 40).Select(i =>
+            WorldEngine.AgreementMonths(2000, date, $"pair-{i}", "Food security")).ToArray();
+        Assert.All(terms, months => Assert.InRange(months, 9, 26));
+        Assert.True(terms.Distinct().Count() > 5);
+        Assert.Equal(terms[0], WorldEngine.AgreementMonths(2000, date, "pair-1", "Food security"));
+        Assert.InRange(WorldEngine.AgreementMonths(2000, date, "pair-1", "Energy security"), 24, 41);
+    }
+
+    [Fact]
     public void NegotiationsAreLinkedAndPriorConfidenceAffectsTheFollowingClose()
     {
         var scenario = Load();
@@ -63,6 +75,9 @@ public sealed class SocietyTests
         Assert.Contains(second.Countries, c => c.Society?.Talks?.Stage == "In force");
         var proposals = first.Events.Where(e => e.Type == "negotiation").ToDictionary(e => e.Id);
         Assert.NotEmpty(proposals);
+        Assert.True(proposals.Count < first.Countries.Count(c => c.Development?.Interest != null));
+        Assert.Contains(second.Countries, c => c.Society?.Talks is { Stage: "In force" } agreement &&
+            agreement.Opened == first.Date && agreement.Updated == second.Date);
         Assert.Contains(second.Events, e => e.Type == "negotiation" && e.CauseId != null &&
             proposals.TryGetValue(e.CauseId, out var cause) && cause.CountryId == e.CountryId);
         Assert.All(second.Countries, c =>

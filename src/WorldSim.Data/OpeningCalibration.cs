@@ -39,6 +39,7 @@ internal sealed record OpeningCalibration(
                 !OptionalRange(country.InvestmentShare, 0.01, 2) ||
                 !OptionalRange(country.GrossSavingShare, 0, 1) ||
                 !OptionalRange(country.PreOpeningGrowth, -0.75, 2) ||
+                !OptionalRange(country.OpeningGrowth, -0.75, 2) ||
                 !OptionalRange(country.PrivateCreditShare, 0.001, 4) ||
                 !OptionalRange(country.CerealTonnes, 0, 1_000_000_000) ||
                 !OptionalRange(country.DefenseSpendingShare, 0, 1) ||
@@ -107,7 +108,7 @@ internal sealed record CountryCalibration(double? Productivity = null, double? M
     int? SchoolAdmissionMonth = null, FoodCalibration? Food = null,
     IReadOnlyList<double>? TourismNights = null, IReadOnlyList<double>? ElectricityUse = null,
     double? ConsumptionShare = null, double? InvestmentShare = null, double? PrivateCreditShare = null,
-    double? CerealTonnes = null, double? DefenseSpendingShare = null, double? PreOpeningGrowth = null, double? GrossSavingShare = null,
+    double? CerealTonnes = null, double? DefenseSpendingShare = null, double? PreOpeningGrowth = null, double? OpeningGrowth = null, double? GrossSavingShare = null,
     IReadOnlyList<HistoricalYearCalibration>? Historical = null, OpeningDefenseCalibration? Defense = null);
 
 internal sealed record RegionCalibration(double? Unemployment = null, int? IncomePerResident = null);

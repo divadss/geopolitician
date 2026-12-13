@@ -12,9 +12,18 @@ public sealed record EnergyOrigin(string Source, bool EstimatedFuels, double[] G
 
 public sealed record PowerSystem(DateOnly Month, Dictionary<string, PowerAccount> Countries, double[] Prices);
 public sealed record FuelBook(double Opening, double Production, double Imports, double Exports, double Demand,
-    double Used, double Closing, double ReserveDays, double Deposit, double Discovery, double Capacity);
+    double Used, double Closing, double ReserveDays, double Deposit, double Discovery, double Capacity,
+    double TargetStock = 0, double Released = 0);
 public sealed record PowerFlow(string Supplier, int Carrier, string Mode, double Volume, double Capacity,
-    double Price, double Fee, string? Transit, int ContractMonths);
+    double Price, double Fee, string? Transit, int ContractMonths, string[]? Via = null,
+    double InvoiceUsd = 0, double TransitUsd = 0, double Minimum = 0);
+public sealed record EnergyLine(int Carrier, string A, string B, double Capacity, double Used,
+    double Added = 0, int ConstructionMonths = 0, int CongestedMonths = 0);
+public sealed record EnergyContract(int Carrier, string Supplier, string Mode, int Months, double Minimum, double Price);
+public sealed record EnergyTradeBalance(double PurchasesUsd, double SalesUsd, double TransitUsd)
+{
+    public double NetUsd => SalesUsd + TransitUsd - PurchasesUsd;
+}
 public sealed record GeneratorFleet(string Region, double Capacity, double Output, double Age, double Offline,
     double Retired, double Building, int Progress, double Cost, double Jobs);
 public sealed record PowerGrid(string Region, double Generation, double Demand, double NetIn, double Lost,
@@ -27,4 +36,6 @@ public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, Pow
     double Used, double Lost, double Spill, double Unserved, double Price, double Efficiency, double Poverty,
     double ReliefShare, double InvestmentUsd, double Jobs, double Independence, double Concentration,
     double LngCapacity, double LngSent, double AtSea, double TransitRevenue, double Quota, double Compliance,
-    double TemperatureAnomaly, double Runoff, string? Accident, PowerPoint[] History);
+    double TemperatureAnomaly, double Runoff, string? Accident, PowerPoint[] History, EnergyTradeBalance? Trade = null, EnergyLine[]? Lines = null,
+    EnergyContract[]? Contracts = null, double GasPrice = 1, double WholesalePrice = 1,
+    double LngImportCapacity = 0, double LngExportCapacity = 0);

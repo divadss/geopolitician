@@ -5,6 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed class StationCalendar(Scenario scenario)
 {
+    private readonly NavalGeography _sea = new(scenario.Security?.FormationNetwork);
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly ILookup<string, string> _terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(t => t.RegionId, t => t.Mode);
@@ -34,12 +35,17 @@ internal sealed class StationCalendar(Scenario scenario)
                 var total = group.Sum(g => g.Personnel);
                 var existing = group.Select(g => g.RegionId).ToArray();
                 var target = Math.Max(existing.Length, (int)Math.Ceiling(Math.Sqrt(total / (branch == MilitaryBranch.Land ? 1100d : 2400))));
-                var hosts = regions.Where(r => existing.Contains(r.Id) || branch == MilitaryBranch.Land ||
+                var hasPort = branch == MilitaryBranch.Navy && regions.Any(r => _sea.Connected(r.Id));
+                var hosts = regions.Where(r => hasPort ? _sea.Connected(r.Id) &&
+                    (existing.Contains(r.Id) || _terminals[r.Id].Contains("port")) : existing.Contains(r.Id) || branch == MilitaryBranch.Land ||
                     branch == MilitaryBranch.Air && _terminals[r.Id].Contains("airport") ||
                     branch == MilitaryBranch.Navy && _terminals[r.Id].Contains("port"))
                     .OrderByDescending(r => existing.Contains(r.Id)).ThenByDescending(r => r.Population)
                     .ThenBy(r => r.Id, StringComparer.Ordinal).Take(target).ToArray();
-                if (hosts.Length == existing.Length || hosts.Length > total) { formation.AddRange(group); continue; }
+                if (hasPort && hosts.Length == 0)
+                    hosts = [regions.Where(r => _sea.Connected(r.Id)).OrderByDescending(r => r.Population)
+                        .ThenBy(r => r.Id, StringComparer.Ordinal).First()];
+                if ((hosts.Length == existing.Length && hosts.All(r => existing.Contains(r.Id))) || hosts.Length > total) { formation.AddRange(group); continue; }
                 var weights = hosts.Select(r => Math.Sqrt(Math.Max(1L, r.Population))).ToArray();
                 var sum = weights.Sum();
                 var remaining = total;
@@ -162,7 +168,9 @@ internal sealed class StationCalendar(Scenario scenario)
                 var id = f.CountryId + "/" + g.Id;
                 if (last.GetValueOrDefault(id)?.Region != g.RegionId) postings.Add(new(id, g.RegionId, date, g.Personnel));
             }
-            var rooms = groups.Where(g => _owners.ContainsKey(g.RegionId)).GroupBy(g => (g.RegionId, g.Branch));
+            // A sea voyage does not close the home station or create a station at sea.
+            var rooms = groups.Select(g => g.Branch == MilitaryBranch.Navy && _sea.IsWater(g.RegionId)
+                ? g with { RegionId = g.Home } : g).Where(g => _owners.ContainsKey(g.RegionId)).GroupBy(g => (g.RegionId, g.Branch));
             foreach (var room in rooms)
             {
                 var (region, branch) = room.Key;

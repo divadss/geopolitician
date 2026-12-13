@@ -402,6 +402,30 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void LimitedAdmissionsAreSharedAcrossOriginsBeforeChoosingRoutes()
+    {
+        var scenario = StrategicFixture();
+        var policy = scenario.Migration!;
+        var engine = new WorldEngine(scenario with
+        {
+            Countries = [.. scenario.Countries.Select(country => country with
+            {
+                Historical = [new(scenario.Start.Year, NetMigration: country.Id == "VES" ? 2400 : -1200)]
+            })],
+            Migration = policy with
+            {
+                Regions = [.. policy.Regions, new("LYD-01", 10_000_000, .001)],
+                Routes = [],
+                EntryRules = [new("VES", scenario.Start, null, 80)]
+            }
+        });
+        var flows = Advance(engine, scenario.Start.AddMonths(1)).Migration!.Flows;
+        Assert.Equal(40, flows.Single(f => f.FromCountryId == "ARV").Moved);
+        Assert.Equal(40, flows.Single(f => f.FromCountryId == "LYD").Moved);
+        Assert.Equal(80, flows.Sum(f => f.Moved));
+    }
+
+    [Fact]
     public void PooledMigrationRespectsRemainingDepartureCapacityAndContinuesAfterObservedYears()
     {
         var scenario = StrategicFixture();

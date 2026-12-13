@@ -40,6 +40,11 @@ public static class Economy
         var balance = revenue - publicConsumption - transfers - publicInvestment - interest;
         var cashBeforeFinancing = openingCash + balance;
         var borrowing = Math.Min(Math.Max(0, -cashBeforeFinancing), Math.Max(0, credit.Limit - earmarkedBorrowing));
+        // Outstanding invoices can be refinanced only from unused market access.
+        // Leave conditional programme funds and earmarked issues untouched.
+        var unused = Math.Max(0, credit.Limit - credit.FundLimit - earmarkedBorrowing - borrowing);
+        var unpaid = Math.Max(0, credit.OpeningArrears - Math.Max(0, cashBeforeFinancing));
+        borrowing += Math.Min(unpaid, .5 * unused);
         var interestPaid = Math.Min(Math.Max(0, interest), Math.Max(0, openingCash + revenue + borrowing));
         var cashAfterBorrowing = cashBeforeFinancing + borrowing;
         var repaidArrears = Math.Min(credit.OpeningArrears, Math.Max(0, cashAfterBorrowing));

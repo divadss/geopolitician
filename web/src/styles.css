@@ -701,7 +701,8 @@ td:first-child, th:first-child { text-align: left; }
 .national-summary { min-height: 21px; padding-inline: 5px; background: #192632f2; border-color: #b7ad88; box-shadow: 0 2px 6px #10192452; }
 .military-marker svg, .military-site svg { width: 12px; height: 9px; flex: none; }
 .naval-summary { border-color: #82cfec; color: #d3f0fc; }
-.submarine-badge { border-left: 1px solid currentColor; padding-left: 4px; font-size: 0.62rem; }
+.carrier-badge { color: #ffe199; font-weight: 700; }
+.submarine-badge, .carrier-badge { border-left: 1px solid currentColor; padding-left: 4px; font-size: 0.62rem; }
 .formation-orders { display: grid; gap: .55rem; margin-block: .8rem; }
 .formation-orders label { display: grid; gap: .2rem; }
 .formation-orders button { justify-self: start; }

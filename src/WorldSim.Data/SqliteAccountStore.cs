@@ -14,6 +14,7 @@ public sealed class SqliteAccountStore
     private const string AccountFields = """
         a.id, a.provider, a.subject, a.display_name, a.created_utc, a.last_sign_in_utc,
         COALESCE((SELECT SUM(g.amount) FROM credit_daily_grants g WHERE g.account_id = a.id), 0)
+        - COALESCE((SELECT SUM(s.cost) FROM credit_spend s WHERE s.account_id = a.id), 0)
         """;
 
     public SqliteAccountStore(SqliteRunStore database)
@@ -28,6 +29,19 @@ public sealed class SqliteAccountStore
                 UNIQUE (provider, subject)
             );
             CREATE INDEX IF NOT EXISTS account_users_by_creation ON account_users (created_utc DESC, id);
+            CREATE TABLE IF NOT EXISTS credit_spend (
+                account_id TEXT NOT NULL REFERENCES account_users(id), request TEXT NOT NULL,
+                cost INTEGER NOT NULL CHECK(cost > 0), receipt TEXT NOT NULL,
+                applied_utc TEXT NOT NULL, PRIMARY KEY (account_id, request)
+            );
+            CREATE TABLE IF NOT EXISTS credit_rules (
+                scenario TEXT PRIMARY KEY NOT NULL, version INTEGER NOT NULL, policy TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS credit_public (
+                branch TEXT NOT NULL, event TEXT NOT NULL, country TEXT NOT NULL, day INTEGER NOT NULL,
+                payload TEXT NOT NULL, PRIMARY KEY(branch,event)
+            );
+            CREATE INDEX IF NOT EXISTS credit_public_country ON credit_public(branch,country,day);
             CREATE TABLE IF NOT EXISTS credit_daily_grants (
                 account_id TEXT NOT NULL REFERENCES account_users(id),
                 credit_date INTEGER NOT NULL,

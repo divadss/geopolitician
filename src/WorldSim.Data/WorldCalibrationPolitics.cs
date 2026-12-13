@@ -9,8 +9,20 @@ internal sealed partial class WorldCalibration
         var institution = nation.Country.Institutions ?? InstitutionProfiles.Opening(nation.Country);
         var courts = Math.Clamp(institution.Practice.Axes.Economic.Contracts / 100, 0, 1);
         var resources = nation.Prosperity;
-        return new(1_650 + 900 * resources, 620 - 360 * courts, 110 + 270 * resources, 140 - 100 * courts,
-            0.30 + 0.33 * courts, 0.70 + 0.24 * courts, 55 + 95 * resources, 105 + 185 * courts);
+        var property = 1_650 + 900 * resources;
+        var violence = 620 - 360 * courts;
+        var fraud = 110 + 270 * resources;
+        var corruption = 140 - 100 * courts;
+        var reporting = .30 + .33 * courts;
+        var recording = .70 + .24 * courts;
+        // Size estimated courts against the same case pipeline as PublicSafetyModel.
+        // Leave authored pilot capacities unchanged. A normal budget staffs 87.5%
+        // of nominal slots and non-police cases consume another 10% of slots.
+        var clearance = .25 + .005 * (nation.Country.Opening?.GovernmentSupport ?? 50);
+        var recorded = (property + violence + fraud + corruption) * reporting * recording;
+        var referrals = recorded * clearance * .55;
+        var capacity = referrals * (.98 + .24 * courts + .10 * resources) / (.875 - .10);
+        return new(property, violence, fraud, corruption, reporting, recording, 55 + 95 * resources, capacity);
     }
 
     private CountryDefinition Politics(CountryDefinition country)

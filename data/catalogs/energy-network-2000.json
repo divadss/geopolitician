@@ -1,0 +1,3114 @@
+{
+  "lines": [
+    {
+      "a": "CAN",
+      "b": "USA",
+      "carrier": 4,
+      "annual": 110.0,
+      "year": 2000
+    },
+    {
+      "a": "USA",
+      "b": "MEX",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2000
+    },
+    {
+      "a": "GTM",
+      "b": "SLV",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "SLV",
+      "b": "HND",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "HND",
+      "b": "NIC",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "NIC",
+      "b": "CRI",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "CRI",
+      "b": "PAN",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "PRY",
+      "b": "BRA",
+      "carrier": 4,
+      "annual": 65.0,
+      "year": 2000
+    },
+    {
+      "a": "PRY",
+      "b": "ARG",
+      "carrier": 4,
+      "annual": 18.0,
+      "year": 2000
+    },
+    {
+      "a": "ARG",
+      "b": "BRA",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "ARG",
+      "b": "URY",
+      "carrier": 4,
+      "annual": 12.0,
+      "year": 2000
+    },
+    {
+      "a": "BRA",
+      "b": "URY",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "ARG",
+      "b": "CHL",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "COL",
+      "b": "VEN",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "COL",
+      "b": "ECU",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2003
+    },
+    {
+      "a": "MEX",
+      "b": "GTM",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2010
+    },
+    {
+      "a": "ECU",
+      "b": "PER",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2005
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "carrier": 4,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "carrier": 4,
+      "annual": 12.0,
+      "year": 2000
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "carrier": 4,
+      "annual": 20.0,
+      "year": 2000
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "carrier": 4,
+      "annual": 18.0,
+      "year": 2000
+    },
+    {
+      "a": "FIN",
+      "b": "RUS",
+      "carrier": 4,
+      "annual": 13.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "RUS",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "DNK",
+      "b": "DEU",
+      "carrier": 4,
+      "annual": 18.0,
+      "year": 2000
+    },
+    {
+      "a": "SWE",
+      "b": "DEU",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "SWE",
+      "b": "POL",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2001
+    },
+    {
+      "a": "EST",
+      "b": "LVA",
+      "carrier": 4,
+      "annual": 9.0,
+      "year": 2000
+    },
+    {
+      "a": "EST",
+      "b": "RUS",
+      "carrier": 4,
+      "annual": 9.0,
+      "year": 2000
+    },
+    {
+      "a": "LVA",
+      "b": "LTU",
+      "carrier": 4,
+      "annual": 9.0,
+      "year": 2000
+    },
+    {
+      "a": "LTU",
+      "b": "BLR",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2000
+    },
+    {
+      "a": "LVA",
+      "b": "RUS",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "FIN",
+      "b": "EST",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2006
+    },
+    {
+      "a": "GBR",
+      "b": "FRA",
+      "carrier": 4,
+      "annual": 17.5,
+      "year": 2000
+    },
+    {
+      "a": "GBR",
+      "b": "IRL",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2002
+    },
+    {
+      "a": "FRA",
+      "b": "BEL",
+      "carrier": 4,
+      "annual": 25.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "DEU",
+      "carrier": 4,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "CHE",
+      "carrier": 4,
+      "annual": 38.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "ITA",
+      "carrier": 4,
+      "annual": 33.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "ESP",
+      "carrier": 4,
+      "annual": 13.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "AND",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "MCO",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "ESP",
+      "b": "AND",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "ESP",
+      "b": "PRT",
+      "carrier": 4,
+      "annual": 15.0,
+      "year": 2000
+    },
+    {
+      "a": "ESP",
+      "b": "MAR",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "carrier": 4,
+      "annual": 16.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "CZE",
+      "carrier": 4,
+      "annual": 24.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "AUT",
+      "carrier": 4,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "CHE",
+      "carrier": 4,
+      "annual": 25.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "NLD",
+      "carrier": 4,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "LUX",
+      "carrier": 4,
+      "annual": 9.0,
+      "year": 2000
+    },
+    {
+      "a": "BEL",
+      "b": "NLD",
+      "carrier": 4,
+      "annual": 20.0,
+      "year": 2000
+    },
+    {
+      "a": "BEL",
+      "b": "LUX",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "CHE",
+      "b": "ITA",
+      "carrier": 4,
+      "annual": 32.0,
+      "year": 2000
+    },
+    {
+      "a": "CHE",
+      "b": "AUT",
+      "carrier": 4,
+      "annual": 15.0,
+      "year": 2000
+    },
+    {
+      "a": "CHE",
+      "b": "LIE",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "LIE",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "ITA",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "ITA",
+      "b": "SVN",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2000
+    },
+    {
+      "a": "ITA",
+      "b": "SMR",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "ITA",
+      "b": "VAT",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "ITA",
+      "b": "GRC",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2002
+    },
+    {
+      "a": "CZE",
+      "b": "POL",
+      "carrier": 4,
+      "annual": 17.0,
+      "year": 2000
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "carrier": 4,
+      "annual": 22.0,
+      "year": 2000
+    },
+    {
+      "a": "CZE",
+      "b": "AUT",
+      "carrier": 4,
+      "annual": 14.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "POL",
+      "carrier": 4,
+      "annual": 12.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "HUN",
+      "carrier": 4,
+      "annual": 14.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "UKR",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "HUN",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "SVN",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2000
+    },
+    {
+      "a": "HUN",
+      "b": "UKR",
+      "carrier": 4,
+      "annual": 7.0,
+      "year": 2000
+    },
+    {
+      "a": "HUN",
+      "b": "HRV",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2000
+    },
+    {
+      "a": "HUN",
+      "b": "SRB",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "HRV",
+      "b": "SVN",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "HRV",
+      "b": "SRB",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "HRV",
+      "b": "BIH",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "SRB",
+      "b": "BIH",
+      "carrier": 4,
+      "annual": 7.0,
+      "year": 2000
+    },
+    {
+      "a": "SRB",
+      "b": "KOS",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "SRB",
+      "b": "MKD",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "SRB",
+      "b": "BGR",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "SRB",
+      "b": "ROU",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "ROU",
+      "b": "BGR",
+      "carrier": 4,
+      "annual": 9.0,
+      "year": 2000
+    },
+    {
+      "a": "BGR",
+      "b": "GRC",
+      "carrier": 4,
+      "annual": 7.0,
+      "year": 2000
+    },
+    {
+      "a": "BGR",
+      "b": "MKD",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "GRC",
+      "b": "MKD",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "GRC",
+      "b": "ALB",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "KOS",
+      "b": "ALB",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "KOS",
+      "b": "MKD",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "BLR",
+      "carrier": 4,
+      "annual": 25.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "UKR",
+      "carrier": 4,
+      "annual": 30.0,
+      "year": 2000
+    },
+    {
+      "a": "UKR",
+      "b": "MDA",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "UKR",
+      "b": "BLR",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "GEO",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "ARM",
+      "b": "GEO",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "ARM",
+      "b": "IRN",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "GEO",
+      "b": "AZE",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "TUR",
+      "b": "GEO",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "IRN",
+      "b": "TUR",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "KAZ",
+      "carrier": 4,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "KAZ",
+      "b": "KGZ",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "KAZ",
+      "b": "UZB",
+      "carrier": 4,
+      "annual": 12.0,
+      "year": 2000
+    },
+    {
+      "a": "KGZ",
+      "b": "UZB",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "TJK",
+      "b": "UZB",
+      "carrier": 4,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "TKM",
+      "b": "UZB",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "CHN",
+      "b": "MNG",
+      "carrier": 4,
+      "annual": 1.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "MNG",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "CHN",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "BTN",
+      "b": "IND",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "NPL",
+      "b": "IND",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "LAO",
+      "b": "THA",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2000
+    },
+    {
+      "a": "MYS",
+      "b": "SGP",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "MYS",
+      "b": "THA",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "DZA",
+      "b": "MAR",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "DZA",
+      "b": "TUN",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "EGY",
+      "b": "LBY",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "EGY",
+      "b": "JOR",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "SYR",
+      "b": "LBN",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "ISR",
+      "b": "PSX",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "ZAF",
+      "b": "MOZ",
+      "carrier": 4,
+      "annual": 22.0,
+      "year": 2000
+    },
+    {
+      "a": "ZAF",
+      "b": "NAM",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "ZAF",
+      "b": "BWA",
+      "carrier": 4,
+      "annual": 5.0,
+      "year": 2000
+    },
+    {
+      "a": "ZAF",
+      "b": "SWZ",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "ZAF",
+      "b": "LSO",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "ZAF",
+      "b": "ZWE",
+      "carrier": 4,
+      "annual": 7.0,
+      "year": 2000
+    },
+    {
+      "a": "ZMB",
+      "b": "ZWE",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2000
+    },
+    {
+      "a": "ZMB",
+      "b": "COD",
+      "carrier": 4,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "ZMB",
+      "b": "NAM",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2010
+    },
+    {
+      "a": "KEN",
+      "b": "UGA",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "GHA",
+      "b": "CIV",
+      "carrier": 4,
+      "annual": 3.0,
+      "year": 2000
+    },
+    {
+      "a": "GHA",
+      "b": "TGO",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "BEN",
+      "b": "TGO",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "NGA",
+      "b": "NER",
+      "carrier": 4,
+      "annual": 2.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "NLD",
+      "carrier": 4,
+      "annual": 6.0,
+      "year": 2008
+    },
+    {
+      "a": "GBR",
+      "b": "NLD",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2011
+    },
+    {
+      "a": "GBR",
+      "b": "BEL",
+      "carrier": 4,
+      "annual": 8.0,
+      "year": 2019
+    },
+    {
+      "a": "GBR",
+      "b": "NOR",
+      "carrier": 4,
+      "annual": 12.0,
+      "year": 2021
+    },
+    {
+      "a": "DEU",
+      "b": "NOR",
+      "carrier": 4,
+      "annual": 12.0,
+      "year": 2021
+    },
+    {
+      "a": "CAN",
+      "b": "USA",
+      "carrier": 1,
+      "annual": 1250.0,
+      "year": 2000
+    },
+    {
+      "a": "USA",
+      "b": "MEX",
+      "carrier": 1,
+      "annual": 200.0,
+      "year": 2000
+    },
+    {
+      "a": "BOL",
+      "b": "BRA",
+      "carrier": 1,
+      "annual": 120.0,
+      "year": 2000
+    },
+    {
+      "a": "BOL",
+      "b": "ARG",
+      "carrier": 1,
+      "annual": 65.0,
+      "year": 2000
+    },
+    {
+      "a": "ARG",
+      "b": "CHL",
+      "carrier": 1,
+      "annual": 160.0,
+      "year": 2000
+    },
+    {
+      "a": "ARG",
+      "b": "URY",
+      "carrier": 1,
+      "annual": 15.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "UKR",
+      "carrier": 1,
+      "annual": 1450.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "BLR",
+      "carrier": 1,
+      "annual": 520.0,
+      "year": 2000
+    },
+    {
+      "a": "BLR",
+      "b": "POL",
+      "carrier": 1,
+      "annual": 335.0,
+      "year": 2000
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "carrier": 1,
+      "annual": 335.0,
+      "year": 2000
+    },
+    {
+      "a": "UKR",
+      "b": "SVK",
+      "carrier": 1,
+      "annual": 910.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "carrier": 1,
+      "annual": 520.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "AUT",
+      "carrier": 1,
+      "annual": 430.0,
+      "year": 2000
+    },
+    {
+      "a": "CZE",
+      "b": "DEU",
+      "carrier": 1,
+      "annual": 450.0,
+      "year": 2000
+    },
+    {
+      "a": "CZE",
+      "b": "AUT",
+      "carrier": 1,
+      "annual": 40.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "ITA",
+      "carrier": 1,
+      "annual": 315.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "HUN",
+      "carrier": 1,
+      "annual": 55.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "SVN",
+      "carrier": 1,
+      "annual": 45.0,
+      "year": 2000
+    },
+    {
+      "a": "SVN",
+      "b": "HRV",
+      "carrier": 1,
+      "annual": 18.0,
+      "year": 2000
+    },
+    {
+      "a": "UKR",
+      "b": "HUN",
+      "carrier": 1,
+      "annual": 130.0,
+      "year": 2000
+    },
+    {
+      "a": "UKR",
+      "b": "MDA",
+      "carrier": 1,
+      "annual": 260.0,
+      "year": 2000
+    },
+    {
+      "a": "MDA",
+      "b": "ROU",
+      "carrier": 1,
+      "annual": 240.0,
+      "year": 2000
+    },
+    {
+      "a": "ROU",
+      "b": "BGR",
+      "carrier": 1,
+      "annual": 210.0,
+      "year": 2000
+    },
+    {
+      "a": "BGR",
+      "b": "TUR",
+      "carrier": 1,
+      "annual": 160.0,
+      "year": 2000
+    },
+    {
+      "a": "BGR",
+      "b": "GRC",
+      "carrier": 1,
+      "annual": 45.0,
+      "year": 2000
+    },
+    {
+      "a": "BGR",
+      "b": "MKD",
+      "carrier": 1,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "HUN",
+      "b": "SRB",
+      "carrier": 1,
+      "annual": 60.0,
+      "year": 2000
+    },
+    {
+      "a": "SRB",
+      "b": "BIH",
+      "carrier": 1,
+      "annual": 10.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "FIN",
+      "carrier": 1,
+      "annual": 65.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "EST",
+      "carrier": 1,
+      "annual": 24.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "LVA",
+      "carrier": 1,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "LVA",
+      "b": "EST",
+      "carrier": 1,
+      "annual": 25.0,
+      "year": 2000
+    },
+    {
+      "a": "LVA",
+      "b": "LTU",
+      "carrier": 1,
+      "annual": 25.0,
+      "year": 2000
+    },
+    {
+      "a": "BLR",
+      "b": "LTU",
+      "carrier": 1,
+      "annual": 55.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "KAZ",
+      "carrier": 1,
+      "annual": 620.0,
+      "year": 2000
+    },
+    {
+      "a": "KAZ",
+      "b": "UZB",
+      "carrier": 1,
+      "annual": 500.0,
+      "year": 2000
+    },
+    {
+      "a": "TKM",
+      "b": "UZB",
+      "carrier": 1,
+      "annual": 510.0,
+      "year": 2000
+    },
+    {
+      "a": "TKM",
+      "b": "IRN",
+      "carrier": 1,
+      "annual": 80.0,
+      "year": 2000
+    },
+    {
+      "a": "UZB",
+      "b": "KGZ",
+      "carrier": 1,
+      "annual": 40.0,
+      "year": 2000
+    },
+    {
+      "a": "UZB",
+      "b": "TJK",
+      "carrier": 1,
+      "annual": 35.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "GEO",
+      "carrier": 1,
+      "annual": 60.0,
+      "year": 2000
+    },
+    {
+      "a": "GEO",
+      "b": "ARM",
+      "carrier": 1,
+      "annual": 30.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "AZE",
+      "carrier": 1,
+      "annual": 60.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "DEU",
+      "carrier": 1,
+      "annual": 580.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "BEL",
+      "carrier": 1,
+      "annual": 165.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "FRA",
+      "carrier": 1,
+      "annual": 160.0,
+      "year": 2000
+    },
+    {
+      "a": "NOR",
+      "b": "GBR",
+      "carrier": 1,
+      "annual": 130.0,
+      "year": 2000
+    },
+    {
+      "a": "GBR",
+      "b": "BEL",
+      "carrier": 1,
+      "annual": 205.0,
+      "year": 2000
+    },
+    {
+      "a": "GBR",
+      "b": "IRL",
+      "carrier": 1,
+      "annual": 95.0,
+      "year": 2000
+    },
+    {
+      "a": "NLD",
+      "b": "DEU",
+      "carrier": 1,
+      "annual": 400.0,
+      "year": 2000
+    },
+    {
+      "a": "NLD",
+      "b": "BEL",
+      "carrier": 1,
+      "annual": 240.0,
+      "year": 2000
+    },
+    {
+      "a": "BEL",
+      "b": "FRA",
+      "carrier": 1,
+      "annual": 230.0,
+      "year": 2000
+    },
+    {
+      "a": "BEL",
+      "b": "LUX",
+      "carrier": 1,
+      "annual": 15.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "LUX",
+      "carrier": 1,
+      "annual": 12.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "FRA",
+      "carrier": 1,
+      "annual": 210.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "CHE",
+      "carrier": 1,
+      "annual": 180.0,
+      "year": 2000
+    },
+    {
+      "a": "CHE",
+      "b": "ITA",
+      "carrier": 1,
+      "annual": 175.0,
+      "year": 2000
+    },
+    {
+      "a": "CHE",
+      "b": "FRA",
+      "carrier": 1,
+      "annual": 60.0,
+      "year": 2000
+    },
+    {
+      "a": "CHE",
+      "b": "LIE",
+      "carrier": 1,
+      "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "AUT",
+      "carrier": 1,
+      "annual": 160.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "DNK",
+      "carrier": 1,
+      "annual": 85.0,
+      "year": 2000
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "carrier": 1,
+      "annual": 24.0,
+      "year": 2000
+    },
+    {
+      "a": "DZA",
+      "b": "TUN",
+      "carrier": 1,
+      "annual": 310.0,
+      "year": 2000
+    },
+    {
+      "a": "TUN",
+      "b": "ITA",
+      "carrier": 1,
+      "annual": 300.0,
+      "year": 2000
+    },
+    {
+      "a": "DZA",
+      "b": "MAR",
+      "carrier": 1,
+      "annual": 135.0,
+      "year": 2000
+    },
+    {
+      "a": "MAR",
+      "b": "ESP",
+      "carrier": 1,
+      "annual": 130.0,
+      "year": 2000
+    },
+    {
+      "a": "ESP",
+      "b": "PRT",
+      "carrier": 1,
+      "annual": 45.0,
+      "year": 2000
+    },
+    {
+      "a": "ESP",
+      "b": "FRA",
+      "carrier": 1,
+      "annual": 32.0,
+      "year": 2000
+    },
+    {
+      "a": "MYS",
+      "b": "SGP",
+      "carrier": 1,
+      "annual": 42.0,
+      "year": 2000
+    },
+    {
+      "a": "MMR",
+      "b": "THA",
+      "carrier": 1,
+      "annual": 120.0,
+      "year": 2000
+    },
+    {
+      "a": "IDN",
+      "b": "SGP",
+      "carrier": 1,
+      "annual": 35.0,
+      "year": 2001
+    },
+    {
+      "a": "IDN",
+      "b": "MYS",
+      "carrier": 1,
+      "annual": 25.0,
+      "year": 2002
+    },
+    {
+      "a": "IRN",
+      "b": "TUR",
+      "carrier": 1,
+      "annual": 100.0,
+      "year": 2001
+    },
+    {
+      "a": "RUS",
+      "b": "TUR",
+      "carrier": 1,
+      "annual": 165.0,
+      "year": 2003
+    },
+    {
+      "a": "LBY",
+      "b": "ITA",
+      "carrier": 1,
+      "annual": 85.0,
+      "year": 2004
+    },
+    {
+      "a": "MOZ",
+      "b": "ZAF",
+      "carrier": 1,
+      "annual": 52.0,
+      "year": 2004
+    },
+    {
+      "a": "QAT",
+      "b": "ARE",
+      "carrier": 1,
+      "annual": 210.0,
+      "year": 2007
+    },
+    {
+      "a": "ARE",
+      "b": "OMN",
+      "carrier": 1,
+      "annual": 25.0,
+      "year": 2008
+    },
+    {
+      "a": "DZA",
+      "b": "ESP",
+      "carrier": 1,
+      "annual": 86.0,
+      "year": 2011
+    },
+    {
+      "a": "AZE",
+      "b": "GEO",
+      "carrier": 1,
+      "annual": 90.0,
+      "year": 2007
+    },
+    {
+      "a": "GEO",
+      "b": "TUR",
+      "carrier": 1,
+      "annual": 90.0,
+      "year": 2007
+    },
+    {
+      "a": "KAZ",
+      "b": "CHN",
+      "carrier": 1,
+      "annual": 300.0,
+      "year": 2010
+    },
+    {
+      "a": "MMR",
+      "b": "CHN",
+      "carrier": 1,
+      "annual": 120.0,
+      "year": 2013
+    },
+    {
+      "a": "RUS",
+      "b": "CHN",
+      "carrier": 1,
+      "annual": 370.0,
+      "year": 2019
+    },
+    {
+      "a": "RUS",
+      "b": "DEU",
+      "carrier": 1,
+      "annual": 550.0,
+      "year": 2012
+    },
+    {
+      "a": "POL",
+      "b": "CZE",
+      "carrier": 1,
+      "annual": 6.0,
+      "year": 2011
+    },
+    {
+      "a": "CAN",
+      "b": "USA",
+      "carrier": 0,
+      "annual": 1300.0,
+      "year": 2000
+    },
+    {
+      "a": "RUS",
+      "b": "BLR",
+      "carrier": 0,
+      "annual": 1020.0,
+      "year": 2000
+    },
+    {
+      "a": "BLR",
+      "b": "POL",
+      "carrier": 0,
+      "annual": 620.0,
+      "year": 2000
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "carrier": 0,
+      "annual": 460.0,
+      "year": 2000
+    },
+    {
+      "a": "BLR",
+      "b": "UKR",
+      "carrier": 0,
+      "annual": 340.0,
+      "year": 2000
+    },
+    {
+      "a": "UKR",
+      "b": "SVK",
+      "carrier": 0,
+      "annual": 315.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "carrier": 0,
+      "annual": 190.0,
+      "year": 2000
+    },
+    {
+      "a": "SVK",
+      "b": "HUN",
+      "carrier": 0,
+      "annual": 170.0,
+      "year": 2000
+    },
+    {
+      "a": "HUN",
+      "b": "HRV",
+      "carrier": 0,
+      "annual": 150.0,
+      "year": 2000
+    },
+    {
+      "a": "HRV",
+      "b": "SRB",
+      "carrier": 0,
+      "annual": 120.0,
+      "year": 2000
+    },
+    {
+      "a": "HRV",
+      "b": "BIH",
+      "carrier": 0,
+      "annual": 65.0,
+      "year": 2000
+    },
+    {
+      "a": "ITA",
+      "b": "AUT",
+      "carrier": 0,
+      "annual": 610.0,
+      "year": 2000
+    },
+    {
+      "a": "AUT",
+      "b": "DEU",
+      "carrier": 0,
+      "annual": 590.0,
+      "year": 2000
+    },
+    {
+      "a": "DEU",
+      "b": "CZE",
+      "carrier": 0,
+      "annual": 110.0,
+      "year": 2000
+    },
+    {
+      "a": "ITA",
+      "b": "CHE",
+      "carrier": 0,
+      "annual": 85.0,
+      "year": 2000
+    },
+    {
+      "a": "NLD",
+      "b": "DEU",
+      "carrier": 0,
+      "annual": 510.0,
+      "year": 2000
+    },
+    {
+      "a": "NLD",
+      "b": "BEL",
+      "carrier": 0,
+      "annual": 375.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "DEU",
+      "carrier": 0,
+      "annual": 310.0,
+      "year": 2000
+    },
+    {
+      "a": "FRA",
+      "b": "CHE",
+      "carrier": 0,
+      "annual": 115.0,
+      "year": 2000
+    },
+    {
+      "a": "IRQ",
+      "b": "TUR",
+      "carrier": 0,
+      "annual": 720.0,
+      "year": 2000
+    },
+    {
+      "a": "KAZ",
+      "b": "RUS",
+      "carrier": 0,
+      "annual": 410.0,
+      "year": 2000
+    },
+    {
+      "a": "AZE",
+      "b": "GEO",
+      "carrier": 0,
+      "annual": 95.0,
+      "year": 2000
+    },
+    {
+      "a": "AZE",
+      "b": "RUS",
+      "carrier": 0,
+      "annual": 52.0,
+      "year": 2000
+    },
+    {
+      "a": "TZA",
+      "b": "ZMB",
+      "carrier": 0,
+      "annual": 14.0,
+      "year": 2000
+    },
+    {
+      "a": "KAZ",
+      "b": "CHN",
+      "carrier": 0,
+      "annual": 220.0,
+      "year": 2006
+    },
+    {
+      "a": "GEO",
+      "b": "TUR",
+      "carrier": 0,
+      "annual": 610.0,
+      "year": 2006
+    }
+  ],
+  "terminals": [
+    {
+      "country": "DZA",
+      "export": true,
+      "annual": 320.0,
+      "year": 2000
+    },
+    {
+      "country": "IDN",
+      "export": true,
+      "annual": 430.0,
+      "year": 2000
+    },
+    {
+      "country": "MYS",
+      "export": true,
+      "annual": 260.0,
+      "year": 2000
+    },
+    {
+      "country": "AUS",
+      "export": true,
+      "annual": 115.0,
+      "year": 2000
+    },
+    {
+      "country": "QAT",
+      "export": true,
+      "annual": 150.0,
+      "year": 2000
+    },
+    {
+      "country": "NGA",
+      "export": true,
+      "annual": 60.0,
+      "year": 2000
+    },
+    {
+      "country": "BRN",
+      "export": true,
+      "annual": 92.0,
+      "year": 2000
+    },
+    {
+      "country": "ARE",
+      "export": true,
+      "annual": 77.0,
+      "year": 2000
+    },
+    {
+      "country": "TTO",
+      "export": true,
+      "annual": 45.0,
+      "year": 2000
+    },
+    {
+      "country": "USA",
+      "export": true,
+      "annual": 19.0,
+      "year": 2000
+    },
+    {
+      "country": "OMN",
+      "export": true,
+      "annual": 88.0,
+      "year": 2000
+    },
+    {
+      "country": "EGY",
+      "export": true,
+      "annual": 95.0,
+      "year": 2005
+    },
+    {
+      "country": "NOR",
+      "export": true,
+      "annual": 60.0,
+      "year": 2007
+    },
+    {
+      "country": "RUS",
+      "export": true,
+      "annual": 140.0,
+      "year": 2009
+    },
+    {
+      "country": "YEM",
+      "export": true,
+      "annual": 90.0,
+      "year": 2009
+    },
+    {
+      "country": "PNG",
+      "export": true,
+      "annual": 100.0,
+      "year": 2014
+    },
+    {
+      "country": "JPN",
+      "export": false,
+      "annual": 1250.0,
+      "year": 2000
+    },
+    {
+      "country": "KOR",
+      "export": false,
+      "annual": 330.0,
+      "year": 2000
+    },
+    {
+      "country": "TWN",
+      "export": false,
+      "annual": 115.0,
+      "year": 2000
+    },
+    {
+      "country": "USA",
+      "export": false,
+      "annual": 170.0,
+      "year": 2000
+    },
+    {
+      "country": "ESP",
+      "export": false,
+      "annual": 250.0,
+      "year": 2000
+    },
+    {
+      "country": "FRA",
+      "export": false,
+      "annual": 150.0,
+      "year": 2000
+    },
+    {
+      "country": "BEL",
+      "export": false,
+      "annual": 60.0,
+      "year": 2000
+    },
+    {
+      "country": "ITA",
+      "export": false,
+      "annual": 55.0,
+      "year": 2000
+    },
+    {
+      "country": "TUR",
+      "export": false,
+      "annual": 65.0,
+      "year": 2000
+    },
+    {
+      "country": "GRC",
+      "export": false,
+      "annual": 32.0,
+      "year": 2000
+    },
+    {
+      "country": "PRT",
+      "export": false,
+      "annual": 60.0,
+      "year": 2004
+    },
+    {
+      "country": "GBR",
+      "export": false,
+      "annual": 120.0,
+      "year": 2005
+    },
+    {
+      "country": "IND",
+      "export": false,
+      "annual": 95.0,
+      "year": 2004
+    },
+    {
+      "country": "CHN",
+      "export": false,
+      "annual": 65.0,
+      "year": 2006
+    },
+    {
+      "country": "MEX",
+      "export": false,
+      "annual": 88.0,
+      "year": 2006
+    },
+    {
+      "country": "BRA",
+      "export": false,
+      "annual": 70.0,
+      "year": 2009
+    },
+    {
+      "country": "CHL",
+      "export": false,
+      "annual": 34.0,
+      "year": 2009
+    },
+    {
+      "country": "NLD",
+      "export": false,
+      "annual": 120.0,
+      "year": 2011
+    },
+    {
+      "country": "POL",
+      "export": false,
+      "annual": 54.0,
+      "year": 2016
+    }
+  ],
+  "exchanges": [
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 1,
+      "volume": 0.014
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 2,
+      "volume": 0.033
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 3,
+      "volume": 0.032
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 4,
+      "volume": 0.026
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 5,
+      "volume": 0.003
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 6,
+      "volume": 0.0
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 7,
+      "volume": 0.0
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 8,
+      "volume": 0.0
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 9,
+      "volume": 0.0
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 10,
+      "volume": 0.001
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 11,
+      "volume": 0.03
+    },
+    {
+      "a": "FIN",
+      "b": "NOR",
+      "month": 12,
+      "volume": 0.034
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 1,
+      "volume": 0.002
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 2,
+      "volume": 0.0
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 3,
+      "volume": 0.0
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 4,
+      "volume": 0.0
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 5,
+      "volume": 0.0
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 6,
+      "volume": 0.029
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 7,
+      "volume": 0.027
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 8,
+      "volume": 0.033
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 9,
+      "volume": 0.022
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 10,
+      "volume": 0.018
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 11,
+      "volume": 0.0
+    },
+    {
+      "a": "NOR",
+      "b": "FIN",
+      "month": 12,
+      "volume": 0.0
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 1,
+      "volume": 0.166
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 2,
+      "volume": 0.175
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 3,
+      "volume": 0.027
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 4,
+      "volume": 0.019
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 5,
+      "volume": 0.015
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 6,
+      "volume": 0.002
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 7,
+      "volume": 0.017
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 8,
+      "volume": 0.008
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 9,
+      "volume": 0.01
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 10,
+      "volume": 0.061
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 11,
+      "volume": 0.212
+    },
+    {
+      "a": "SWE",
+      "b": "NOR",
+      "month": 12,
+      "volume": 0.204
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 1,
+      "volume": 0.595
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 2,
+      "volume": 0.588
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 3,
+      "volume": 1.343
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 4,
+      "volume": 1.004
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 5,
+      "volume": 1.734
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 6,
+      "volume": 1.792
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 7,
+      "volume": 1.517
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 8,
+      "volume": 1.773
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 9,
+      "volume": 1.91
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 10,
+      "volume": 1.504
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 11,
+      "volume": 0.954
+    },
+    {
+      "a": "NOR",
+      "b": "SWE",
+      "month": 12,
+      "volume": 1.01
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 1,
+      "volume": 0.084
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 2,
+      "volume": 0.046
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 3,
+      "volume": 0.049
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 4,
+      "volume": 0.142
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 5,
+      "volume": 0.055
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 6,
+      "volume": 0.07
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 7,
+      "volume": 0.029
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 8,
+      "volume": 0.018
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 9,
+      "volume": 0.019
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 10,
+      "volume": 0.034
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 11,
+      "volume": 0.107
+    },
+    {
+      "a": "FIN",
+      "b": "SWE",
+      "month": 12,
+      "volume": 0.16
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 1,
+      "volume": 0.295
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 2,
+      "volume": 0.536
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 3,
+      "volume": 0.611
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 4,
+      "volume": 0.434
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 5,
+      "volume": 0.714
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 6,
+      "volume": 0.636
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 7,
+      "volume": 1.075
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 8,
+      "volume": 1.169
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 9,
+      "volume": 1.09
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 10,
+      "volume": 0.792
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 11,
+      "volume": 0.46
+    },
+    {
+      "a": "SWE",
+      "b": "FIN",
+      "month": 12,
+      "volume": 0.404
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 1,
+      "volume": 0.249
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 2,
+      "volume": 0.252
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 3,
+      "volume": 0.335
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 4,
+      "volume": 0.276
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 5,
+      "volume": 0.495
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 6,
+      "volume": 0.522
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 7,
+      "volume": 0.55
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 8,
+      "volume": 0.563
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 9,
+      "volume": 0.41
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 10,
+      "volume": 0.422
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 11,
+      "volume": 0.305
+    },
+    {
+      "a": "NOR",
+      "b": "DNK",
+      "month": 12,
+      "volume": 0.255
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 1,
+      "volume": 0.096
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 2,
+      "volume": 0.017
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 3,
+      "volume": 0.01
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 4,
+      "volume": 0.001
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 5,
+      "volume": 0.0
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 6,
+      "volume": 0.0
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 7,
+      "volume": 0.0
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 8,
+      "volume": 0.0
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 9,
+      "volume": 0.003
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 10,
+      "volume": 0.01
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 11,
+      "volume": 0.004
+    },
+    {
+      "a": "DNK",
+      "b": "NOR",
+      "month": 12,
+      "volume": 0.005
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 1,
+      "volume": 0.105
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 2,
+      "volume": 0.18
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 3,
+      "volume": 0.264
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 4,
+      "volume": 0.229
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 5,
+      "volume": 0.216
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 6,
+      "volume": 0.217
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 7,
+      "volume": 0.503
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 8,
+      "volume": 0.515
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 9,
+      "volume": 0.298
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 10,
+      "volume": 0.296
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 11,
+      "volume": 0.305
+    },
+    {
+      "a": "SWE",
+      "b": "DNK",
+      "month": 12,
+      "volume": 0.262
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 1,
+      "volume": 0.443
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 2,
+      "volume": 0.299
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 3,
+      "volume": 0.183
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 4,
+      "volume": 0.078
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 5,
+      "volume": 0.069
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 6,
+      "volume": 0.092
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 7,
+      "volume": 0.012
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 8,
+      "volume": 0.011
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 9,
+      "volume": 0.047
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 10,
+      "volume": 0.113
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 11,
+      "volume": 0.084
+    },
+    {
+      "a": "DNK",
+      "b": "SWE",
+      "month": 12,
+      "volume": 0.182
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 1,
+      "volume": 0.527
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 2,
+      "volume": 0.369
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 3,
+      "volume": 0.33
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 4,
+      "volume": 0.235
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 5,
+      "volume": 0.316
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 6,
+      "volume": 0.333
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 7,
+      "volume": 0.53
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 8,
+      "volume": 0.449
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 9,
+      "volume": 0.369
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 10,
+      "volume": 0.214
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 11,
+      "volume": 0.254
+    },
+    {
+      "a": "CZE",
+      "b": "SVK",
+      "month": 12,
+      "volume": 0.34
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 1,
+      "volume": 0.112
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 2,
+      "volume": 0.087
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 3,
+      "volume": 0.083
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 4,
+      "volume": 0.086
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 5,
+      "volume": 0.109
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 6,
+      "volume": 0.093
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 7,
+      "volume": 0.086
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 8,
+      "volume": 0.102
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 9,
+      "volume": 0.06
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 10,
+      "volume": 0.119
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 11,
+      "volume": 0.183
+    },
+    {
+      "a": "SVK",
+      "b": "CZE",
+      "month": 12,
+      "volume": 0.152
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 1,
+      "volume": 0.248
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 2,
+      "volume": 0.16
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 3,
+      "volume": 0.138
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 4,
+      "volume": 0.119
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 5,
+      "volume": 0.155
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 6,
+      "volume": 0.236
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 7,
+      "volume": 0.241
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 8,
+      "volume": 0.224
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 9,
+      "volume": 0.19
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 10,
+      "volume": 0.093
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 11,
+      "volume": 0.088
+    },
+    {
+      "a": "DEU",
+      "b": "POL",
+      "month": 12,
+      "volume": 0.112
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 1,
+      "volume": 0.012
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 2,
+      "volume": 0.034
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 3,
+      "volume": 0.057
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 4,
+      "volume": 0.06
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 5,
+      "volume": 0.04
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 6,
+      "volume": 0.015
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 7,
+      "volume": 0.015
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 8,
+      "volume": 0.035
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 9,
+      "volume": 0.064
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 10,
+      "volume": 0.127
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 11,
+      "volume": 0.123
+    },
+    {
+      "a": "POL",
+      "b": "DEU",
+      "month": 12,
+      "volume": 0.107
+    }
+  ],
+  "netImports": {
+    "DEU": 3.154,
+    "CZE": -10.018,
+    "POL": -6.374,
+    "SVK": -2.673
+  },
+  "refineries": {
+    "USA": 10238.25,
+    "CAN": 1178.95,
+    "MEX": 943.16,
+    "BRA": 1123.105,
+    "VEN": 794.24,
+    "ARG": 390.915,
+    "GBR": 1110.695,
+    "DEU": 1396.125,
+    "FRA": 1209.975,
+    "ITA": 1427.15,
+    "ESP": 794.24,
+    "NLD": 750.805,
+    "BEL": 496.4,
+    "NOR": 192.355,
+    "SWE": 254.405,
+    "FIN": 155.125,
+    "POL": 229.585,
+    "CZE": 117.895,
+    "SVK": 71.358,
+    "AUT": 120.997,
+    "HUN": 102.382,
+    "CHE": 77.562,
+    "PRT": 189.252,
+    "ROU": 288.532,
+    "RUS": 3412.75,
+    "UKR": 632.91,
+    "BLR": 254.405,
+    "CHN": 3133.525,
+    "JPN": 3102.5,
+    "KOR": 1520.225,
+    "IND": 1396.125,
+    "SGP": 775.625,
+    "TWN": 477.785,
+    "IDN": 620.5,
+    "MYS": 322.66,
+    "THA": 515.015,
+    "AUS": 480.887,
+    "NZL": 65.153,
+    "SAU": 1116.9,
+    "IRN": 899.725,
+    "KWT": 549.142,
+    "ARE": 384.71,
+    "IRQ": 366.095,
+    "DZA": 279.225,
+    "NGA": 276.123,
+    "EGY": 428.145,
+    "ZAF": 291.635,
+    "TUR": 381.607,
+    "ISR": 155.125
+  },
+  "partners": {
+    "0": [
+      "USA-CAN",
+      "USA-SAU",
+      "USA-MEX",
+      "USA-VEN",
+      "CHN-OMN",
+      "CHN-SAU",
+      "CHN-AGO",
+      "JPN-ARE",
+      "JPN-SAU",
+      "KOR-SAU",
+      "KOR-KWT",
+      "DEU-RUS",
+      "DEU-NOR",
+      "CZE-RUS",
+      "SVK-RUS",
+      "POL-RUS",
+      "FRA-NOR",
+      "IND-SAU",
+      "ITA-LBY"
+    ],
+    "1": [
+      "USA-CAN",
+      "DEU-RUS",
+      "DEU-NOR",
+      "DEU-NLD",
+      "AUT-RUS",
+      "CZE-RUS",
+      "CZE-NOR",
+      "SVK-RUS",
+      "FRA-DZA",
+      "FRA-NOR",
+      "FRA-RUS",
+      "ITA-DZA",
+      "ITA-RUS",
+      "ESP-DZA",
+      "JPN-IDN",
+      "JPN-MYS",
+      "JPN-AUS",
+      "JPN-BRN",
+      "KOR-IDN",
+      "KOR-QAT",
+      "TWN-IDN"
+    ],
+    "2": [],
+    "3": [],
+    "4": [
+      "USA-CAN",
+      "BRA-PRY",
+      "ITA-FRA",
+      "ITA-CHE",
+      "GBR-FRA",
+      "AUT-CZE",
+      "DEU-CZE",
+      "NLD-DEU",
+      "ESP-FRA",
+      "FIN-RUS"
+    ]
+  },
+  "islands": [
+    "US-HI",
+    "US-AK",
+    "ASM",
+    "GUM",
+    "MNP",
+    "PRI",
+    "UMI",
+    "VIR",
+    "FR-GF",
+    "FR-GP",
+    "FR-MQ",
+    "FR-RE",
+    "FR-YT",
+    "FR-2A",
+    "FR-2B",
+    "PT-20",
+    "PT-30",
+    "ES-PM",
+    "ES-TF",
+    "ES-GC",
+    "ES-CE",
+    "ES-ML",
+    "GRL",
+    "FRO",
+    "AU-TAS",
+    "NZ-CIT"
+  ]
+}

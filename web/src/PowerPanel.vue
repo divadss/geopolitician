@@ -23,7 +23,7 @@ const labels = ['Production and fuel','Weather','Currency','Grid and scarcity','
 const series = ['price','generation','demand'] as const
 const deals = computed(() => [...(p.value?.purchases ?? []).map(f=>({f,id:f.supplier,sign:'←'})),
   ...(props.energy.sales ?? []).map(s=>({f:s.flow,id:s.buyer,sign:'→'}))]
-  .filter(x=>props.carrier===-1 || x.f.carrier===props.carrier).sort((a,b)=>b.f.volume-a.f.volume))
+  .filter(x=>props.carrier<0 || x.f.carrier===props.carrier).sort((a,b)=>b.f.volume-a.f.volume))
 const num = (x:number) => x.toLocaleString(prefs.language==='cs'?'cs':'en',{maximumFractionDigits:Math.abs(x)<.1?5:3})
 const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
 </script>
@@ -77,6 +77,7 @@ const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
           <p>Used · {{ num(f.used) }} / {{ num(f.demand) }} TWh</p>
           <p>Imports · {{ num(f.imports) }} TWh · Exports · {{ num(f.exports) }} TWh</p>
           <p>Stock · {{ num(f.opening) }} → {{ num(f.closing) }} TWh</p>
+          <p v-if="f.targetStock != null">{{ t('Stock target') }} · {{ num(f.targetStock) }} TWh · {{ t('Released from reserves') }} · {{ num(f.released ?? 0) }} TWh</p>
           <p v-if="f.deposit">Underground · {{ num(f.deposit) }} TWh · Discoveries · {{ num(f.discovery) }} TWh</p>
           <p v-if="i===0 && p.quota">Oil quota · {{ num(p.quota) }} TWh · Compliance · {{ pct(p.compliance) }}</p>
           <small v-if="energy.prices">World price index · {{ num(energy.prices[i]!) }}</small>
@@ -84,19 +85,40 @@ const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
       </details>
       <details>
         <summary>Energy trade and routes</summary>
+        <div v-if="p.trade" class="figures">
+          <div><small>Energy purchases</small><b>{{ num(p.trade.purchasesUsd) }} M USD</b></div>
+          <div><small>Energy sales</small><b>{{ num(p.trade.salesUsd) }} M USD</b></div>
+          <div><small>Transit revenue</small><b>{{ num(p.trade.transitUsd) }} M USD</b></div>
+          <div><small>Net energy trade</small><b :class="{alert:p.trade.netUsd<0}">{{ num(p.trade.netUsd) }} M USD</b></div>
+        </div>
+        <p v-if="p.trade">{{ t('Wholesale electricity') }} · {{ num(p.wholesalePrice ?? 1) }} × · {{ t('Local gas price') }} · {{ num(p.gasPrice ?? 1) }} ×</p>
         <select aria-label="Map energy flows" :value="carrier" @change="$emit('routes', Number(($event.target as HTMLSelectElement).value))">
           <option :value="-1">All contracts</option>
+          <option v-if="p.lines" :value="-2">{{ t('Network utilisation') }}</option>
           <option v-for="(name,i) in carriers" :key="name" :value="i">{{ t(name) }}</option>
         </select>
         <p>Supplier concentration · {{ pct(p.concentration) }}</p>
         <p>LNG · {{ num(p.atSea) }} TWh {{ t('in transit') }} · {{ num(p.lngSent) }} TWh {{ t('sent') }}</p>
-        <p>Terminal capacity · {{ num(p.lngCapacity) }} TWh · Transit fees · {{ num(p.transitRevenue) }} M USD</p>
-        <p v-if="!deals.length" class="note">No settled routes</p>
-        <article v-for="({f,id,sign},i) in deals" :key="i">
-          <div class="line"><strong>{{ sign }} {{ location(id) }}</strong><span>{{ t(carriers[f.carrier]!) }}</span></div>
-          <p>{{ t(f.mode) }} {{ f.transit ? ' · '+location(f.transit) : '' }} · {{ num(f.volume) }} / {{ num(f.capacity) }} TWh</p>
-          <small>{{ f.contractMonths ? t('Contract') : t('Spot') }} · {{ num(f.price) }} × · {{ t('Fee index') }} +{{ num(f.fee) }}</small>
-        </article>
+        <p>{{ t('LNG capacity in / out') }} · {{ num(p.lngImportCapacity ?? p.lngCapacity) }} / {{ num(p.lngExportCapacity ?? p.lngCapacity) }} TWh</p>
+        <template v-if="carrier===-2">
+          <p class="note">Estimated corridors · red above 90% utilisation</p>
+          <p v-if="!p.lines?.length">No fixed connections</p>
+          <article v-for="l in p.lines" :key="[l.carrier,l.a,l.b].join('/')">
+            <div class="line"><strong>{{ location(l.a) }} ↔ {{ location(l.b) }}</strong><b>{{ l.capacity ? pct(l.used/l.capacity) : t('Under construction') }}</b></div>
+            <meter v-if="l.capacity" min="0" max="1" :value="l.used/l.capacity" :aria-label="t(carriers[l.carrier]!)" />
+            <p>{{ t(carriers[l.carrier]!) }} · {{ num(l.used) }} / {{ num(l.capacity) }} TWh</p>
+            <small v-if="l.capacity && l.constructionMonths">Expansion in progress</small>
+          </article>
+        </template>
+        <template v-else>
+          <p v-if="!deals.length" class="note">No settled routes</p>
+          <article v-for="({f,id,sign},i) in deals" :key="i">
+            <div class="line"><strong>{{ sign }} {{ location(id) }}</strong><span>{{ t(carriers[f.carrier]!) }}</span></div>
+            <p>{{ t(f.mode) }} {{ (f.via ?? (f.transit ? [f.transit] : [])).map(location).join(' → ') }} · {{ num(f.volume) }} / {{ num(f.capacity) }} TWh</p>
+            <p v-if="f.invoiceUsd != null">{{ t('Invoice') }} · {{ num(f.invoiceUsd) }} M USD <span v-if="f.minimum"> · {{ t('Contract minimum') }} {{ num(f.minimum) }} TWh</span></p>
+            <small>{{ f.contractMonths ? t('Contract') : t('Spot') }} · {{ num(f.price) }} × · {{ t('Fee index') }} +{{ num(f.fee) }}</small>
+          </article>
+        </template>
       </details>
       <details>
         <summary>Power plants and investment</summary>
@@ -149,6 +171,7 @@ const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
 .power details,.power article{border-top:1px solid var(--line);padding:7px 0}
 .power summary{cursor:pointer;font-weight:600;padding:5px 0}
 .power p{font-size:.85rem;margin:7px 0}
+.power meter{width:100%;accent-color:var(--mint)}
 .power select{width:100%;margin:8px 0}
 .power .alert{color:var(--gold)}
 .power .spark{display:block;color:var(--mint);width:100%;height:50px;margin:6px 0}

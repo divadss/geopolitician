@@ -2295,6 +2295,29 @@ test('loads equal-area sea regions and rejects manual transfers', async ({ page,
   const network = JSON.parse(await readFile(new URL('../../data/catalogs/formation-network-2000.json', import.meta.url), 'utf8'))
   const marine = new Set(network.seaRegions.map(region => region.id))
   const snapshot = await (await request.get(world)).json()
+  const sectorCenters = new Set(network.seaRegions.map(r => [r.longitude, r.latitude].join(',')))
+  for (const id of network.ports) {
+    const cell = network.coastalCells[id]
+    expect(sectorCenters.has([cell.longitude, cell.latitude].join(','))).toBe(false)
+  }
+  const opening = await (await request.get(world + '?date=2000-01-01')).json()
+  const summaries = opening.militaryMarkers.filter(item => item.national && item.service === 'Navy')
+  expect(summaries.length).toBeGreaterThan(0)
+  for (const item of summaries) {
+    expect(item.personnel).toBeGreaterThan(0)
+    const cell = network.coastalCells[item.territory.id]
+    expect(cell).toBeDefined()
+    expect(item.territory).toMatchObject(cell)
+  }
+  const carriers = summaries.filter(item => item.aircraftCarriers > 0)
+  expect(carriers.length).toBeGreaterThan(0)
+  const owner = carriers[0].countryId
+  const profile = await (await request.get(world + '/security?territory=' + owner + '&date=2000-01-01')).json()
+  const local = summaries.filter(item => item.countryId === owner)
+  expect(local.reduce((sum, item) => sum + item.aircraftCarriers, 0)).toEqual(
+    profile.equipment.filter(item => item.category === 'AircraftCarriers').reduce((sum, item) => sum + item.count, 0))
+  expect(profile.navalPositions.reduce((sum, row) => sum + row.personnel, 0)).toEqual(
+    local.reduce((sum, item) => sum + item.personnel, 0))
   const australian = snapshot.militaryMarkers.filter(item => item.countryId === 'AUS' && !item.national && item.personnel > 0)
   let harbor, fleet, destination
   for (const marker of australian) {
@@ -2501,6 +2524,10 @@ test('shows settled energy balances, fuel routes and electricity trends', async 
   await panel.getByText('Prices and history').click()
   await expect(panel.getByRole('img')).toHaveCount(3)
   await panel.getByText('Energy trade and routes').click()
+  await expect(panel.getByText('Net energy trade',{exact:true})).toBeVisible()
+  await panel.getByLabel('Map energy flows').selectOption('-2')
+  await expect(panel.locator('meter').first()).toBeVisible()
+  await expect(page.locator('.trade-marker[title*="%"]').first()).toBeAttached()
   await panel.getByLabel('Map energy flows').selectOption('1')
   await expect(panel.getByLabel('Map energy flows')).toHaveValue('1')
   await expect(page.locator('.trade-marker[title*="TWh"]').first()).toBeAttached()

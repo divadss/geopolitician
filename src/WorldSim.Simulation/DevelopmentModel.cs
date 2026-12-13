@@ -12,6 +12,8 @@ internal static class DevelopmentModel
         ("Advanced energy storage", 3.8), ("AI-assisted services", 4.5)
     ];
 
+    internal static double NextMilestoneCost(int count) => count < Milestones.Length ? Milestones[count].Cost : 0;
+
     public static (double Coverage, double Reserve) Supply(double reserve, double ordered, double delivered)
     {
         if (ordered <= 0) return (1, reserve);

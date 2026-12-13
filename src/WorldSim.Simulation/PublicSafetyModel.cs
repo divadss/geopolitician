@@ -81,7 +81,10 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         var policeOpen = olderOpen + cohorts.Sum(cohort => cohort.Open);
         var pendingReferrals = Whole(cleared * 0.55);
         var otherCourtIntake = Whole(population * monthShare * _calibration.CourtCasesPer100k * 0.1 / 100_000);
-        var courtCapacity = Whole(population * monthShare * _calibration.CourtCasesPer100k * availability / 100_000);
+        var slots = population * monthShare * _calibration.CourtCasesPer100k / 100_000;
+        // Reassign spare court time to pending cases without exceeding funded capacity.
+        var surge = Math.Min(.125 * fundingRatio, state.OpenCourtCases / Math.Max(1, slots) * .06);
+        var courtCapacity = Whole(slots * Math.Min(1, availability + surge));
         var courtIntake = state.OpenCourtCases + state.PendingReferrals + otherCourtIntake;
         var courtClosed = Math.Min(courtIntake, courtCapacity);
         var courtOpen = courtIntake - courtClosed;

@@ -38,7 +38,9 @@ internal static class FundingCycle
         var fragility = Math.Clamp(bankRisk + .45 * (debt - .45) +
             (country.Budget?.PaymentArrears > 0 ? .12 : 0), 0, 1);
         var reversal = localDraw < .012 * fragility * (.3 + vulnerability);
-        var impulse = squeeze ? .28 + .36 * leverage + .36 * openness : 0;
+        // A common shock reaches borrowers through foreign exposure and leverage.
+        // Countries with strong balance sheets need not share the full reversal.
+        var impulse = squeeze ? (.15 + .35 * leverage + .35 * openness) * (.65 + .35 * fragility) : 0;
         if (reversal) impulse = Math.Max(impulse, .55 + .35 * fragility);
         // Existing stress decays. A trading partner can transmit only a fraction of its loss.
         var next = Math.Max(impulse, .895 * stress + .055 * openness * external);
@@ -50,6 +52,9 @@ internal static class FundingCycle
         if (country.Budget is { } budget && country.Institutions?.HasState != false)
         {
             var target = TargetBalance(openingDebtRatio, debt, stress);
+            // Do not assume that every treasury borrows to the ceiling.
+            if (debt < .60 && budget.PaymentArrears == 0)
+                target = Math.Max(target, -.02 * debt * (1 - stress));
             var gap = budget.Balance / output - target;
             if (budget.PaymentArrears > 0 || country.EconomyReport?.Treasury.Rating == "D")
                 gap = Math.Min(gap, -.02);
@@ -63,7 +68,7 @@ internal static class FundingCycle
 
     internal static double TargetBalance(double openingDebtRatio, double debtRatio, double stress)
     {
-        var anchor = Math.Clamp(.15 + .75 * openingDebtRatio, .20, .95);
+        var anchor = Math.Clamp(openingDebtRatio, .12, .80);
         const double nominalGrowth = .045;
         var sustainableDeficit = anchor * nominalGrowth / (1 + nominalGrowth);
         return Math.Clamp(.065 * (debtRatio - anchor) - sustainableDeficit * (1 - stress), -.035, .025);

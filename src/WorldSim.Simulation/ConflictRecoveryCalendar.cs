@@ -228,6 +228,11 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                 birthRate *= development.FertilityFactor;
                 deathRate *= development.MortalityFactor;
             }
+            if (state.PlayerEffects?.GetValueOrDefault(rate.RegionId) is { } effect)
+            {
+                birthRate *= effect.Births;
+                deathRate *= effect.Deaths;
+            }
             if (state.NuclearAffairs?.Emergencies is { Length: > 0 } emergencies &&
                 emergencies.FirstOrDefault(item => item.RegionId == rate.RegionId) is { } crisis)
             {

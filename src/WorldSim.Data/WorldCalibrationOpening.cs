@@ -42,13 +42,48 @@ internal sealed partial class WorldCalibration
         // Investment supports catch-up. Fast population growth also expands domestic demand.
         trend += convergence * (.013 + Math.Max(0, .018 - trend)) +
             Math.Clamp((naturalIncrease - .014) * 1.6, 0, .028);
+        // The last measured expansion or recession can differ sharply from the 1996–99 median.
+        // Keep this temporary demand impulse out of the long-run investment dividend.
+        var cycle = 0d;
+        double oilExpansion = 0, openingOil = 0;
+        if (national?.OpeningGrowth is { } recent && national.PreOpeningGrowth is { } prior)
+        {
+            var population = country.Regions.Sum(r => r.Population);
+            var debt = country.OpeningDebtMillions / (12 * country.Regions.Sum(r => r.MonthlyOutputMillions));
+            var confidence = Math.Clamp(population / 750_000d, .15, 1) * Math.Clamp(2 - debt, 0, 1);
+            // Persistent exceptional expansion in a net crude exporter can
+            // signal new capacity. Require both pre-opening and current growth.
+            if (prior > .08 && recent > .08 && _opening.EnergyOrigins.TryGetValue(country.Id, out var energy) &&
+                energy.Extraction[0] > energy.Use[0])
+            {
+                openingOil = energy.Extraction[0] / 12;
+                oilExpansion = Math.Clamp((Math.Min(prior, recent) - .08) / .12, 0, 1) *
+                    (1 - energy.Use[0] / energy.Extraction[0]) * Math.Clamp((investment - .10) / .12, 0, 1);
+            }
+            var baseline = Math.Clamp(prior, 0, .05);
+            // Exceptional growth before opening is a weak guide to the next cycle.
+            var persistence = Math.Clamp(1 - Math.Max(0, prior - .09) * 10, 0, 1);
+            var momentum = Math.Clamp(recent, -.06, .12);
+            var rebound = Math.Clamp((.03 - prior) / .04, 0, 1);
+            var recovery = Math.Max(0, momentum - baseline) * (.55 + .55 * rebound);
+            var slowdown = Math.Min(0, momentum - baseline) * .35;
+            // Do not count high investment twice. Persistent expansions can still
+            // raise demand in exporters with a small domestic consumption basket.
+            var expansion = Math.Max(0, Math.Min(momentum, prior) - .05) * (1 - convergence);
+            var surplus = Math.Clamp((.50 - (national.ConsumptionShare ?? .60)) / .15, 0, 1);
+            var catchUp = Math.Clamp((national.Inflation ?? 0) - .04, 0, .12) *
+                Math.Clamp(momentum / .025, 0, 1);
+            var acceleration = recovery + expansion + .035 * surplus + .48 * catchUp;
+            cycle = Math.Clamp(confidence * (persistence * acceleration + slowdown) *
+                (1 - .85 * convergence), -.08, .12);
+        }
         return _workServices.CalibrateLabor(country with
         {
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
             Historical = national?.Historical ?? country.Historical,
             OpeningDemand = new(Math.Clamp(national?.ConsumptionShare ?? 0.60, 0.38, 0.72),
                 Math.Clamp(national?.InvestmentShare ?? 0.24, 0.09, 0.40),
-                trend, national?.GrossSavingShare ?? 0.20),
+                trend, saving, cycle, oilExpansion, openingOil),
             Regions = [.. country.Regions.Select(region =>
             {
                 var local = _opening.Regions.GetValueOrDefault(region.Id);

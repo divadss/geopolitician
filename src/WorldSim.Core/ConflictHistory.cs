@@ -21,7 +21,8 @@ public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastConta
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,
     ImmutableArray<PoliticalFaction> Factions, ImmutableArray<ConflictMonth> Timeline,
     long ServiceDeaths = 0, long CivilDeaths = 0, long Injured = 0, long Displaced = 0, double CostUsd = 0,
-    Settlement? Agreement = null, int Pauses = 0, int Resumptions = 0, int QuietDays = 0, double CapitalLossUsd = 0);
+    Settlement? Agreement = null, int Pauses = 0, int Resumptions = 0, int QuietDays = 0, double CapitalLossUsd = 0,
+    int SeaContactDays = 0, DateOnly? LastSeaContact = null);
 public sealed record SocialBurden(double Trauma, double Protests, double Informality, double Recovery,
     int Missing, int Captive, int Disabled, long IndirectDeaths, double AidUsd, double ReparationsUsd,
     double HostFeesUsd, double EmergencyDebtUsd);

@@ -457,7 +457,7 @@ function drawJourneys() {
     if (!current) continue
     const next = item.path[item.legIndex + 1] ?? current
     const selected = props.activeJourney === item.id
-    const color = { Deployment: '#a53b1c', Return: '#126551', Transfer: '#32579c' }[item.purpose]
+    const color = { Deployment: '#a53b1c', Return: '#126551', Transfer: '#32579c', Cruise: '#19728c' }[item.purpose]
     const [lon, latitude] = routePosition(current, next, item.legProgress)
     const here = { longitude: ((lon + 540) % 360) - 180, latitude }
     function segment(from: Position, to: Position, completed: boolean) {
@@ -492,7 +492,7 @@ function drawJourneys() {
     stacks.set(key, stack + 1)
     marker.setOffset([30 * Math.ceil(stack / 2) * (stack % 2 === 0 ? 1 : -1), -23])
     const button = marker.getElement()
-    button.title = [item.country, item.branch, item.purpose, current.name + ' → ' + item.destination.name,
+    button.title = [item.country, item.branch, t(item.purpose), current.name + ' → ' + item.destination.name,
       item.waiting ?? item.mode].filter(Boolean).join(' · ')
     button.setAttribute('aria-label', 'Inspect journey · ' + button.title)
     button.classList.toggle('selected', selected)
@@ -566,24 +566,32 @@ function drawTrade() {
   const lines: FeatureCollection<LineString | MultiLineString> = {
     type: 'FeatureCollection',
     features: routes.map(route => ({
-      type: 'Feature', properties: { delivered: route.delivered, contracted: route.contracted },
+      type: 'Feature', properties: { delivered: route.delivered, contracted: route.contracted,
+        usage: route.infrastructure ? route.delivered / Math.max(1e-10, route.contracted) : -1 },
       geometry: routeLine(route.from, route.to),
     })),
   }
   map.getSource<GeoJSONSource>('trade')?.setData(lines)
-  for (const route of routes.filter(item => item.delivered > 0)) {
+  for (const route of routes.filter(item => item.delivered > 0 || item.infrastructure)) {
     const label = document.createElement('button')
     label.type = 'button'
     label.className = 'trade-marker'
     label.textContent = route.mode === 'grid' ? '⚡' : route.mode === 'pipeline' ? '⇢' : '⛴'
     label.title = route.from.name + ' → ' + route.to.name + ': ' + (route.mode ? route.delivered.toPrecision(3) + ' TWh · ' + route.mode : route.delivered + ' / ' + route.contracted + ' energy units')
+    if (route.infrastructure) {
+      const usage = route.contracted ? Math.round(100 * route.delivered / route.contracted) + '%' : t('Under construction')
+      label.textContent = route.contracted ? usage : '…'
+      label.title = route.from.name + ' ↔ ' + route.to.name + ' · ' + t(route.mode!) + ' · ' + usage +
+        ' · ' + route.delivered.toPrecision(3) + ' / ' + route.contracted.toPrecision(3) + ' TWh'
+    }
     label.addEventListener('click', event => {
       event.stopPropagation()
       choose(route.to.id, route.to.name)
     })
     const marker = new Marker({ element: label }).setLngLat([route.from.longitude, route.from.latitude]).addTo(map)
     marker.getElement().setAttribute('aria-label', label.title)
-    tradeMarkers.push({ marker, from: route.from, to: route.to, moves: true })
+    if (route.infrastructure) marker.setLngLat(routePosition(route.from,route.to,.5))
+    tradeMarkers.push({ marker, from: route.from, to: route.to, moves: !route.infrastructure })
   }
   restartMotion()
 }
@@ -836,12 +844,14 @@ function drawMilitary() {
   }
   const fleets = props.showMilitary ? props.militaryMarkers.filter(item =>
     item.national && item.service === 'Navy' && (!overview || item.countryId === selectedCountry)) : []
-  const fleetOffsets = [[32, 18], [-32, 18], [0, 34]] as const
+  fleets.sort((a, b) => Number(b.countryId === selectedCountry) - Number(a.countryId === selectedCountry) ||
+    (b.aircraftCarriers ?? 0) - (a.aircraftCarriers ?? 0) || b.personnel - a.personnel)
+  const fleetOffsets = [[42, 18], [-42, 18], [0, 40], [45, -36], [-45, -36], [0, 62]] as const
   for (const fleet of fleets) {
     const { x, y } = project(fleet.territory)
     if (x < 0 || x > width || y < 0 || y > height) continue
     const blocks = (point: { x: number; y: number }, dx: number, dy: number) =>
-      Math.abs(point.x - x - dx) < 38 && Math.abs(point.y - y - dy + 9) < 17
+      Math.abs(point.x - x - dx) < 78 && Math.abs(point.y - y - dy + 9) < 20
     const offset = fleetOffsets.find(([dx, dy]) =>
       !occupied.some(point => blocks(point, dx, dy)) && !reserved.some(point => blocks(point, dx, dy)))
     if (!offset) continue
@@ -850,11 +860,20 @@ function drawMilitary() {
     button.type = 'button'
     button.className = 'military-marker naval-summary'
     button.dataset.navalCountry = fleet.countryId
-    button.title = fleet.country + ' · Navy' +
-      (fleet.submarines != null ? ' · Submarines ' + militaryCount.format(fleet.submarines) : '')
-    button.setAttribute('aria-label', button.title)
+    const label = fleet.country + ' · ' + t('Navy') +
+      (fleet.submarines != null ? ' · ' + t('Submarines') + ' ' + militaryCount.format(fleet.submarines) : '')
+    button.title = label + ' · ' + fleet.territory.name +
+      (fleet.offshoreEstimate ? ' · ' + t('Approximate coastal position') : '') +
+      (fleet.aircraftCarriers != null ? ' · ' + t('Aircraft carriers') + ' ' + militaryCount.format(fleet.aircraftCarriers) : '')
+    button.setAttribute('aria-label', props.scenario.map === 'earth' ? button.title : label)
     if (fleet.flag) button.append(flagIcon(fleet.flag))
     button.append('⚓')
+    if (fleet.aircraftCarriers) {
+      const carriers = document.createElement('span')
+      carriers.className = 'carrier-badge'
+      carriers.textContent = 'CV ×' + militaryCount.format(fleet.aircraftCarriers)
+      button.append(carriers)
+    }
     if (fleet.submarines != null && fleet.submarines > 0) {
       const submarines = document.createElement('span')
       submarines.className = 'submarine-badge'
@@ -1161,7 +1180,8 @@ onMounted(() => {
           { id: 'administration-outline', type: 'line', source: 'regions', filter: ['==', ['get', 'id'], ''],
             paint: { 'line-color': '#f2d189', 'line-width': 2, 'line-dasharray': [2, 1] } },
           { id: 'trade-links', type: 'line', source: 'trade',
-            paint: { 'line-color': '#e9c078', 'line-width': 2, 'line-dasharray': [2, 2] } },
+            paint: { 'line-color': ['step',['get','usage'],'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
+              'line-width': 2.5, 'line-dasharray': [2, 2] } },
           { id: 'passenger-links', type: 'line', source: 'passengers', paint: {
             'line-color': ['match', ['get', 'mode'], 'air', '#94d5ff', 'sea', '#70bcdb', '#b9a7f2'],
             'line-width': 3, 'line-opacity': 0.85,
@@ -1315,7 +1335,7 @@ watch([
     .map(item => metrics[props.metric].value(item)).join(','),
 ], styleMap)
 watch([() => props.trade, () => props.selected, () => props.atlasCountries,
-  () => props.routes.map(route => [route.from.id, route.to.id, route.delivered, route.mode].join('/')).join(',')], drawTrade)
+  () => props.routes.map(route => [route.from.id, route.to.id, route.delivered, route.contracted, route.mode, route.infrastructure].join('/')).join(',')], drawTrade)
 watch([() => props.showPassengers, () => props.passengerRoutes.map(route =>
   [route.from.id, route.to.id, route.flow.overnightTrips, route.flow.dayTrips, route.flow.passengerCapacity].join('/')).join(',')], drawPassengers)
 watch([() => props.showTerminals, () => props.civilTransport?.terminals.map(item =>

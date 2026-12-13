@@ -27,7 +27,8 @@ public sealed record CountryDefinition(
 public sealed record HistoricalYearCalibration(int Year, double? BirthRate = null, double? DeathRate = null,
     double? Inflation = null, int? NetMigration = null);
 
-public sealed record OpeningDemandCalibration(double ConsumptionShare, double InvestmentShare, double PotentialGrowth, double GrossSavingShare);
+public sealed record OpeningDemandCalibration(double ConsumptionShare, double InvestmentShare, double PotentialGrowth, double GrossSavingShare,
+    double OpeningCycle = 0, double OilExpansion = 0, double OpeningOilTwh = 0);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -89,7 +90,8 @@ public sealed record RegionState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Community? Community = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DistrictProfile? District = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DistrictProfile? District = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EnergyShortageId = null);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,

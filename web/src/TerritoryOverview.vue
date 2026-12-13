@@ -9,6 +9,7 @@ import TerritoryGovernmentSummary from './TerritoryGovernmentSummary.vue'
 import type { TerritoryTab } from './territory-tabs'
 
 const props = defineProps<{
+  editable?: boolean
   country: Country
   rows: RankedCountry[]
   world?: World
@@ -19,7 +20,7 @@ const props = defineProps<{
   constitution?: World['constitution']
   control?: { type: 'Military occupation' | 'Civil administration' | 'Territorial transfer'; authority: string }
 }>()
-const emit = defineEmits<{ select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
+const emit = defineEmits<{ intervene: [metric: string]; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const population = new Intl.NumberFormat('en')
@@ -35,6 +36,9 @@ const initiatives = computed(() => props.constitution?.processes.filter(p =>
 const federation = computed(() => props.constitution?.federations.find(f => f.members.includes(props.country.id)))
 const migration = computed(() => territory.value.migration)
 const accounts = computed(() => props.region ? null : props.country.accounting)
+const editableStats: Record<string,string> = {
+  'Population': 'population', 'GDP per capita': 'perCapita', 'Employment': 'employment', 'Satisfaction': 'satisfaction',
+}
 const indicators = computed(() => [
   { name: 'Population', value: population.format(currentPopulation.value) },
   ...(props.country.usesMoney
@@ -63,7 +67,12 @@ const indicators = computed(() => [
       <h3 id="territory-indicators" class="overview-heading">Key indicators</h3>
       <dl class="overview-indicators">
         <div v-for="item in indicators" :key="item.name">
-          <dt>{{ item.name }}</dt>
+          <dt>{{ item.name }}
+            <button
+              v-if="editable && editableStats[item.name]" type="button" class="text-button" style="color:var(--gold)"
+              :aria-label="'Změnit za kredity · ' + item.name" @click="emit('intervene', editableStats[item.name]!)"
+            >±</button>
+          </dt>
           <dd>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small></dd>
         </div>
       </dl>
@@ -108,6 +117,7 @@ const indicators = computed(() => [
         <h3 id="territory-population-change">Population change</h3>
       </div>
       <dl v-if="currentPopulation !== territory.population" class="overview-facts">
+        <div v-if="populationBalance?.playerPopulation"><dt>Změna počtu obyvatel zásahy hráčů</dt><dd>{{ population.format(populationBalance.playerPopulation) }}</dd></div>
         <div><dt>Opening population</dt><dd>{{ population.format(territory.population) }}</dd></div>
       </dl>
       <section v-if="populationBalance?.calibratedRegions" class="overview-subsection" aria-label="Population balance">

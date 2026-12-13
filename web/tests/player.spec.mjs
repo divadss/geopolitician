@@ -1,0 +1,56 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+import { fixtureSignIn } from './identity-fixture.mjs'
+
+test('player spends credits with preview, private receipt and public history', async ({ browser, baseURL, request }) => {
+  test.setTimeout(120000)
+  const base = '/api/v1/worlds/world-2000'
+  const api = base + '/interventions'
+  const admin = await (await request.get('/api/v1/session')).json()
+  const run = kind => request.post(base + '/commands', {
+    headers: { 'X-WorldSim-CSRF': admin.csrfToken }, data: { id: randomUUID(), kind },
+  })
+  const visitor = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+  try {
+    expect((await visitor.request.get(api + '/mine')).status()).toBe(401)
+    await fixtureSignIn(visitor.request, 'reader')
+    const session = await (await visitor.request.get('/api/v1/session')).json()
+    const headers = { 'X-WorldSim-CSRF': session.csrfToken }
+    const policy = (await (await visitor.request.get(api + '?country=CZE')).json()).policy
+    expect((await visitor.request.post(api + '/policy', { headers, data: policy })).status()).toBe(403)
+    const page = await visitor.newPage()
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Preferences' })).toBeVisible()
+    await page.keyboard.press('Control+k')
+    const search = page.locator('dialog.desk[open]')
+    await search.getByRole('searchbox').fill('Cesko')
+    await search.getByText('Czechia', { exact: true }).click()
+    expect((await run('play')).ok()).toBeTruthy()
+    await page.getByRole('button', { name: 'Změnit za kredity · GDP per capita' }).click()
+    const panel = page.locator('dialog.influence[open]')
+    await expect(panel.getByText('Okamžitý dopad')).toBeVisible({ timeout: 20000 })
+    await expect(panel.locator('.change').filter({ hasText: 'Počet obyvatel' })).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect.poll(() => panel.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+    await panel.getByLabel('Ukazatel').selectOption('opinion')
+    await panel.getByRole('combobox').last().selectOption('FJI')
+    await panel.getByRole('button', { name: 'Potvrdit za 100 kr.' }).click()
+    await expect(panel.getByText(/Provedeno/)).toBeVisible({ timeout: 20000 })
+    await expect(panel.locator('strong')).toHaveText('0 kr.')
+    await panel.getByRole('button', { name: 'Moje útraty' }).click()
+    await expect(panel.locator('article')).toContainText('CZE FJI')
+    const [receipt] = await (await visitor.request.get(api + '/mine')).json()
+    expect(receipt.changes[0].after - receipt.changes[0].before).toBeCloseTo(1)
+    expect((await visitor.request.post(api, { data: receipt.order })).status()).toBe(400)
+    expect((await (await visitor.request.post(api, { data: receipt.order, headers })).json()).eventId).toBe(receipt.eventId)
+    await panel.getByRole('button', { name: 'Historie země' }).click()
+    await expect(panel.locator('article').first()).toContainText('FJI')
+    const [news] = await (await request.get(api + '/history?country=CZE')).json()
+    expect(news.id).toBe(receipt.eventId)
+    expect(JSON.stringify(news)).not.toContain(session.account.id)
+    expect(news).not.toHaveProperty('order')
+  } finally {
+    await run('pause')
+    await visitor.close()
+  }
+})

@@ -7,7 +7,7 @@ namespace WorldSim.Cli;
 
 internal static class SimulationAudit
 {
-    public static bool Run(Scenario scenario, WorldEngine engine, int days, TextWriter output)
+    public static bool Run(Scenario scenario, WorldEngine engine, int days, TextWriter output, bool allCountries = false)
     {
         var regions = scenario.Countries.SelectMany(country => country.Regions).ToArray();
         var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
@@ -20,6 +20,7 @@ internal static class SimulationAudit
         var regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
         var openingPopulation = regions.Sum(region => region.Population);
         var regionIds = regions.Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
+        var sea = scenario.Id == "world-2000" ? new NavalGeography(scenario.Security?.FormationNetwork) : null;
         var world = engine.Create();
         var opening = world.Date;
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -39,10 +40,11 @@ internal static class SimulationAudit
         var domestic = 0;
         var crises = 0;
         var expansions = 0;
-        var focus = scenario.Countries.Where(c => c.Id is "ETH" or "FJI" or "CHN" or "USA" or "CZE")
+        var focus = scenario.Countries.Where(c => allCountries || c.Id is "ETH" or "FJI" or "CHN" or "USA" or "CZE")
             .ToDictionary(c => c.Id, c => (Population: c.Regions.Sum(r => r.Population),
                 Real: c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId],
-                Regions: c.Regions.Select(r => r.Id).ToHashSet(), Series: new Queue<CountryObservation>()));
+                Regions: c.Regions.Select(r => r.Id).ToHashSet(), Series: new Queue<CountryObservation>(),
+                Food: new Queue<(double Affordability, double Supply, double Harvest, double Imports, double Stock)>()));
         var cutoff = opening.AddDays(days);
         while (world.Date < cutoff)
         {
@@ -87,6 +89,38 @@ internal static class SimulationAudit
             }
             if (world.Date.Day != 1) continue;
             months++;
+            if (world.Power is { } system)
+            {
+                var books = system.Countries;
+                var invoices = books.SelectMany(b => b.Value.Purchases.Select(f => (Buyer: b.Key, Flow: f))).ToArray();
+                var credits = invoices.ToLookup(x => x.Flow.Supplier);
+                var transit = invoices.SelectMany(x => (x.Flow.Via ?? []).Select(id =>
+                    (Country: id, Fee: x.Flow.TransitUsd / x.Flow.Via!.Length))).ToLookup(x => x.Country);
+                Check(Balanced(books.Values.Sum(b => b.Trade?.NetUsd ?? 0), 0), "world", "energy payments");
+                for (int k = 0; k < 5; k++)
+                {
+                    var sent = invoices.Where(x => x.Flow.Carrier == k).Sum(x => x.Flow.Volume);
+                    var received = books.Values.Sum(b => k == 4 ? b.Imports : b.Fuels[k].Imports);
+                    var exports = books.Values.Sum(b => k == 4 ? b.Exports : b.Fuels[k].Exports);
+                    if (k == 1) received += books.Values.Sum(b => b.AtSea) -
+                        (previous.Power?.Countries.Values.Sum(b => b.AtSea) ?? 0);
+                    Check(Balanced(sent, received) && Balanced(sent, exports), "world", $"physical trade {k}");
+                }
+                foreach (var (id, book) in books)
+                {
+                    Check(book.Trade is { } trade &&
+                        Balanced(trade.PurchasesUsd, book.Purchases.Sum(f => f.InvoiceUsd)) &&
+                        Balanced(trade.SalesUsd, credits[id].Sum(x => x.Flow.InvoiceUsd - x.Flow.TransitUsd)) &&
+                        Balanced(trade.TransitUsd, transit[id].Sum(x => x.Fee)), id, "energy invoices");
+                    Check(book.AtSea <= book.LngImportCapacity + 1e-8 && book.LngSent <= book.LngExportCapacity + 1e-8 &&
+                        (book.Lines ?? []).All(l => l.Used >= 0 && l.Used <= l.Capacity + 1e-8) &&
+                        book.Purchases.All(f => f.Volume > 0 && f.Volume <= f.Capacity + 1e-8 && f.InvoiceUsd > 0 &&
+                            f.Supplier != id && f.TransitUsd >= 0 && f.TransitUsd < f.InvoiceUsd), id, "energy capacity");
+                    Check(book.Fuels.All(f => f.Closing >= 0 && Balanced(f.Opening + f.Production + f.Imports,
+                        f.Used + f.Exports + f.Closing)) && Balanced(book.Generation + book.Imports + book.Storage.Sum(s => s.Discharge),
+                        book.Used + book.Lost + book.Spill + book.Exports + book.Storage.Sum(s => s.Charge)), id, "energy stocks");
+                }
+            }
             var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
             var population = openingPopulation + presence.Values.Sum();
             var births = (world.Security?.VitalBalances ?? []).Sum(item => item.TotalBirths);
@@ -113,6 +147,14 @@ internal static class SimulationAudit
                 {
                     Check(force.Readiness is >= 0 and <= 100 && force.ActivePersonnel is not < 0 && force.Reserves is not < 0 &&
                         force.MobilizedPersonnel == (force.ReserveCohorts ?? []).Sum(c => c.Personnel), force.CountryId, "defense accounts");
+                    if (sea != null && force.Navy != null && force.Composition is { } units)
+                    {
+                        var naval = ArmyFormations.For(units).Where(g => g.Branch == MilitaryBranch.Navy).ToArray();
+                        Check(naval.All(g => sea.Connected(g.Home) && sea.Connected(g.RegionId) &&
+                            (g.Movement?.Purpose != MarchPurpose.Cruise ||
+                                sea.Exits(g.Home).Any(s => s.Id == g.Movement.DestinationRegionId))),
+                            force.CountryId, "naval geography");
+                    }
                     if (force.Service is not { } service || force.Composition is not { } composition) continue;
                     Check(service.Weariness is >= 0 and <= 100 && service.RecoveryBurden is >= 0 and <= 100 &&
                         service.Regulars >= 0 && composition.Services.Sum(row => row.Plan.Personnel) == force.ActivePersonnel &&
@@ -157,6 +199,8 @@ internal static class SimulationAudit
                     stock += food.ClosingStock;
                     foodIn += food.Imports;
                     foodOut += food.Exports;
+                    Check(food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
+                        food.FarmIncome >= 0 && double.IsFinite(food.FarmIncome), id, "farm accounts");
                     Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
                             food.Exports + food.AidSent + food.Consumed + region.FoodStock), id, "food");
@@ -178,6 +222,10 @@ internal static class SimulationAudit
                     staples.Flows.All(f => f.Delivered >= -1e-8 && f.Delivered <= f.Capacity + 1e-8),
                     "world", "food shipments");
             }
+            var assignments = (previous.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
+            var foodByOwner = scenario.Countries.SelectMany(c => c.Regions.Select(r => assignments.GetValueOrDefault(r.Id, c.Id)))
+                .Zip(world.Regions, (owner, region) => (owner, region.Accounts?.Food))
+                .ToLookup(item => item.owner, item => item.Food);
             var newDefaults = 0;
             foreach (var terminal in world.CivilTransport?.Terminals ?? [])
                 Check(terminal.Handled.Food <= terminal.Available.Food + 1e-8 &&
@@ -193,6 +241,23 @@ internal static class SimulationAudit
                     {
                         if (record.Series.Count == 12) record.Series.Dequeue();
                         record.Series.Enqueue(d.Observation);
+                        // Weight each month's gaps by regional demand, exactly as
+                        // in the national observation. Track net imports and stocks separately.
+                        double demand = 0, missing = 0, priceGap = 0, harvest = 0, imports = 0, closing = 0;
+                        foreach (var entry in foodByOwner[country.Id])
+                        {
+                            if (entry is not { } food) continue;
+                            demand += food.Demand;
+                            missing += food.UnmetDemand;
+                            priceGap += Math.Min(food.UnmetDemand, Math.Max(0, food.ClosingStock));
+                            harvest += food.Harvest;
+                            imports += food.Imports - food.Exports;
+                            closing += food.ClosingStock;
+                        }
+                        Check(Balanced(d.Observation.Shortfall, demand == 0 ? 0 : missing / demand), country.Id, "food gap");
+                        if (record.Food.Count == 12) record.Food.Dequeue();
+                        record.Food.Enqueue(demand == 0 ? default : (priceGap / demand, (missing - priceGap) / demand,
+                            harvest / demand, imports / demand, closing / demand));
                     }
                     Check(d.Ages.Children + d.Ages.WorkingAge + d.Ages.Seniors == d.Observation.Population
                         && d.Observation.Published == world.Date && d.InputCoverage is >= 0 and <= 1
@@ -328,6 +393,14 @@ internal static class SimulationAudit
                 {
                     world.Date,
                     population,
+                    energyTrade = world.Power?.Countries.Values is { } powerBooks ? new
+                    {
+                        millionUsd = powerBooks.Sum(b => b.Trade?.PurchasesUsd ?? 0),
+                        transitUsd = powerBooks.Sum(b => b.TransitRevenue),
+                        exportsTwh = Enumerable.Range(0, 5).Select(k => powerBooks.Sum(b => k == 4 ? b.Exports : b.Fuels[k].Exports)),
+                        unservedTwh = powerBooks.Sum(b => b.Unserved),
+                        gasShortfallTwh = powerBooks.Sum(b => b.Fuels[1].Demand - b.Fuels[1].Used)
+                    } : null,
                     realOutputRatio = openingOutput > 0 ? realOutput / openingOutput : (double?)null,
                     annualRealOutputRatio = outputWindow.Count >= 12 && openingOutput > 0
                         ? outputWindow.TakeLast(12).Average() / openingOutput : (double?)null,
@@ -341,6 +414,7 @@ internal static class SimulationAudit
                         waterStress = world.Countries.Average(c => c.Society?.WaterStress),
                         urban = world.Countries.Sum(c => (c.Society?.Urban ?? 0) * (c.Development?.Observation.Population ?? 0)) / Math.Max(1, population),
                         independent = world.Constitution?.States.Select(s => s.Id),
+                        successors = world.Constitution?.States.Select(s => new { s.Id, s.Parent, s.Since }),
                         federations = world.Constitution?.Federations.Select(f => f.Id),
                         constitutionalProcesses = world.Constitution?.Processes.Select(p => new
                         {
@@ -383,6 +457,11 @@ internal static class SimulationAudit
                             realRatio = year.Average(r => r.RealOutputUsd) / Math.Max(1e-8, openingCountry.Real),
                             employment = year.Average(r => r.Employment),
                             foodGap = year.Average(r => r.Shortfall),
+                            foodUnaffordable = openingCountry.Food.Average(f => f.Affordability),
+                            foodUnavailable = openingCountry.Food.Average(f => f.Supply),
+                            foodHarvestShare = openingCountry.Food.Average(f => f.Harvest),
+                            foodNetImportShare = openingCountry.Food.Average(f => f.Imports),
+                            foodStockMonths = openingCountry.Food.Last().Stock,
                             c.EconomyReport?.Treasury.DebtRatio,
                             c.EconomyReport?.Inflation,
                             c.Budget?.PaymentArrears,

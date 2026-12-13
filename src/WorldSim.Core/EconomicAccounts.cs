@@ -12,17 +12,20 @@ public sealed record SectorAccounts(
 public sealed record ProductionAccounts(
     SectorAccounts Industry, SectorAccounts Services,
     double Agriculture, double Energy, double PublicServices, double ProductTaxes, double Defense = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double FoodDistribution = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double FoodDistribution = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PlayerOutput = 0)
 {
-    public double Gdp => Industry.ValueAdded + Services.ValueAdded + Agriculture + Energy + PublicServices + ProductTaxes + Defense + FoodDistribution;
+    public double Gdp => Industry.ValueAdded + Services.ValueAdded + Agriculture + Energy + PublicServices + ProductTaxes + Defense + FoodDistribution + PlayerOutput;
 }
 
 public sealed record ExpenditureAccounts(
     double HouseholdConsumption, double GovernmentConsumption, double FixedInvestment,
     double InventoryChange, double Exports, double Imports, double PublicInvestment = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PrivateInvestmentServices = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PrivateInvestmentServices = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double EnergyValuation = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PlayerOutput = 0)
 {
-    public double Gdp => HouseholdConsumption + GovernmentConsumption + FixedInvestment + InventoryChange + Exports - Imports;
+    public double Gdp => HouseholdConsumption + GovernmentConsumption + FixedInvestment + InventoryChange + Exports - Imports + EnergyValuation + PlayerOutput;
     public double PrivateInvestment => FixedInvestment - PublicInvestment;
 }
 

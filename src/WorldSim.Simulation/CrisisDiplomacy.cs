@@ -11,14 +11,28 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
         {
             if (dispute.PeaceOn is not null || dispute.Escalation is not { IsEmpty: false } reviews) continue;
             var latest = reviews[^1];
-            Update(dispute.SideA, latest.ViewedByA.Risk);
-            Update(dispute.SideB, latest.ViewedByB.Risk);
+            if (dispute is { WarSince: not null, DomesticOpposition: null, Battles.IsEmpty: true } &&
+                dispute.Chronicle?.FirstContact == null)
+            {
+                // Both economies share uncertainty about the declaration. No physical
+                // losses are implied. Scale down the shock over the quiet review period.
+                var quiet = dispute.Chronicle?.QuietDays ?? 0;
+                var remaining = Math.Clamp(1 - quiet / (double)ConflictEvolution.QuietPeriod, 0, 1);
+                var stress = Math.Max(Exposure(latest.ViewedByA.Risk), Exposure(latest.ViewedByB.Risk));
+                var common = Math.Min(.05, stress) * remaining;
+                Update(dispute.SideA, common);
+                Update(dispute.SideB, common);
+                continue;
+            }
+            Update(dispute.SideA, Exposure(latest.ViewedByA.Risk));
+            Update(dispute.SideB, Exposure(latest.ViewedByB.Risk));
         }
         return risk;
 
-        void Update(string country, double assessment)
+        static double Exposure(double assessment) => Math.Clamp((assessment - 60) / 40, 0, 1) * 0.2;
+
+        void Update(string country, double target)
         {
-            var target = Math.Clamp((assessment - 60) / 40, 0, 1) * 0.2;
             if (target > risk.GetValueOrDefault(country)) risk[country] = target;
         }
     }

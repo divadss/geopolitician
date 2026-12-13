@@ -10,6 +10,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
 {
     public FormationDeployments(Scenario scenario, FormationNetwork network) : this(scenario, new FormationRoutes(scenario, network)) { }
 
+    private readonly NavalGeography? _sea = scenario.Id == "world-2000" ? new(scenario.Security?.FormationNetwork) : null;
     private readonly FormationTravel _travel = new(scenario, routes);
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
 
@@ -18,7 +19,17 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
     {
         if (force.Composition is not { } composition) return force;
         var fronts = hasGovernment ? requests.Where(item => item.Commitment > 0).DistinctBy(item => item.BattleId).ToArray() : [];
-        if (fronts.Length == 0 && composition.Formations?.Any(item => item.Mission is not null ||
+        // Stagger routine voyages by country. Derive the rotation from the game
+        // calendar so a saved game does not need a separate schedule.
+        var elapsed = date.DayNumber - scenario.Start.DayNumber;
+        const int cycleDays = 75;
+        var voyage = _sea != null && fronts.Length == 0 && hasGovernment && force.ApprovedMonthlyBudget > 0 &&
+            elapsed > 0 && force.Navy != null &&
+            elapsed % cycleDays == force.CountryId.Aggregate(17u, (n, ch) => unchecked(31 * n + ch)) % cycleDays;
+        var needsPort = _sea != null && force.Navy != null && composition.Presence.Any(p =>
+            p.Personnel > 0 && p.Branch == MilitaryBranch.Navy && !_sea.Connected(p.RegionId)) &&
+            scenario.Countries.First(c => c.Id == force.CountryId).Regions.Any(r => _sea.Connected(r.Id));
+        if (!voyage && !needsPort && fronts.Length == 0 && composition.Formations?.Any(item => item.Mission is not null ||
             item.Movement is not null || item.Fatigue > 0 || item.RestUntil is not null || item.RegionId != item.Home || item.DetachmentOf is not null) != true) return force;
 
         var controllers = ArmyFormations.Controllers(security);
@@ -47,6 +58,22 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
             .Select(region => (Region: region, Route: routes.Find(group, region, accessible, date: date, transit: Access(true).Allowed)))
             .FirstOrDefault(item => item.Route is not null);
         var changed = false;
+        if (needsPort)
+        {
+            // Older snapshots can contain idle crews assigned to an inland region.
+            var port = scenario.Countries.First(c => c.Id == force.CountryId).Regions
+                .Where(r => accessible.Contains(r.Id) && _sea!.Connected(r.Id))
+                .OrderByDescending(r => r.Population).ThenBy(r => r.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (port != null)
+                for (int i = 0; i < groups.Count; i++)
+                {
+                    var g = groups[i];
+                    if (g.Branch != MilitaryBranch.Navy || _sea!.Connected(g.Home) || g.RegionId != g.Home ||
+                        g.Movement != null || g.Mission != null || g.DetachmentOf != null || g.EquipmentPurchaseId != null) continue;
+                    groups[i] = g with { RegionId = port.Id, HomeRegionId = port.Id };
+                    changed = true;
+                }
+        }
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
@@ -122,6 +149,27 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
 
         if (hasGovernment)
         {
+            if (voyage && moving == 0 && budget > 0)
+            {
+                var ready = groups.Where(g => g.Branch == MilitaryBranch.Navy && g.RegionId == g.Home &&
+                    g.Movement == null && g.Mission == null && g.DetachmentOf == null && g.EquipmentPurchaseId == null &&
+                    g.RestUntil == null && g.Fatigue == 0 && accessible.Contains(g.Home) && _sea!.Exits(g.Home).Count > 0 &&
+                    g.Personnel * unitCost <= budget).OrderBy(g => g.Id, StringComparer.Ordinal).ToArray();
+                if (ready.Length > 0)
+                {
+                    var rotation = (elapsed - 1) / cycleDays;
+                    var group = ready[rotation % ready.Length];
+                    var exits = _sea!.Exits(group.Home);
+                    var destination = exits[rotation / ready.Length % exits.Count].Id;
+                    var route = routes.Find(group, destination, accessible, date: date, transit: Access(false).Allowed);
+                    if (route is { Days: > 0 })
+                    {
+                        groups[groups.IndexOf(group)] = Schedule(group with { HomeRegionId = group.Home },
+                            destination, route, MarchPurpose.Cruise);
+                        changed = true;
+                    }
+                }
+            }
             // Reserve capacity for current assignments before considering any additional travel.
             var sustainable = scenario.GlobalCalibration && policy is not null
                 ? Math.Floor(DeploymentLogistics.FundedCapacity(force, policy, date) / policy.MinimumCoverage)
@@ -225,8 +273,13 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
         {
             if (route.Days == 0 || route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) return group;
             var id = FormattableString.Invariant($"army-{purpose}-{force.CountryId}-{group.Id}-{date:yyyy-MM-dd}");
-            events.Add(new(id, purpose == MarchPurpose.Return ? "army_return_ordered" : "army_deployment_ordered",
-                date, force.CountryId, group.RegionId, purpose == MarchPurpose.Return ? "Formation returning to base" : "Formation deployed",
+            var (kind, title) = purpose switch
+            {
+                MarchPurpose.Cruise => ("naval_cruise", "Routine sea voyage"),
+                MarchPurpose.Return => ("army_return_ordered", "Formation returning to base"),
+                _ => ("army_deployment_ordered", "Formation deployed")
+            };
+            events.Add(new(id, kind, date, force.CountryId, group.RegionId, title,
                 "The formation roster records the selected itinerary.", null));
             return group with
             {

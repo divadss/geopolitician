@@ -97,7 +97,8 @@
           "inflation": 0.229535139,
           "netMigration": 87050
         }
-      ]
+      ],
+      "openingGrowth": 0.030546242
     },
     "ALB": {
       "consumptionShare": 0.787766217,
@@ -150,7 +151,8 @@
           "inflation": 0.0236658196,
           "netMigration": -48893
         }
-      ]
+      ],
+      "openingGrowth": 0.074628587
     },
     "AND": {
       "preOpeningGrowth": 0.043744088,
@@ -191,7 +193,8 @@
           "deathRate": 0.006076,
           "netMigration": 1317
         }
-      ]
+      ],
+      "openingGrowth": 0.035283624
     },
     "ARE": {
       "cerealTonnes": 4037.21,
@@ -234,7 +237,8 @@
           "deathRate": 0.001471,
           "netMigration": 174926
         }
-      ]
+      ],
+      "openingGrowth": 0.10852838
     },
     "ARG": {
       "productivity": 0.72036046,
@@ -284,7 +288,8 @@
           "netMigration": -22068
         }
       ],
-      "schoolAdmissionMonth": 3
+      "schoolAdmissionMonth": 3,
+      "openingGrowth": -0.0078899894
     },
     "ARM": {
       "productivity": 0.26743066,
@@ -337,7 +342,8 @@
           "inflation": 0.00638928002,
           "netMigration": -29921
         }
-      ]
+      ],
+      "openingGrowth": 0.059
     },
     "ATG": {
       "privateCreditShare": 0.537713496,
@@ -387,7 +393,8 @@
           "inflation": 0.0209875197,
           "netMigration": 196
         }
-      ]
+      ],
+      "openingGrowth": 0.062035521
     },
     "AUS": {
       "productivity": 0.84906822,
@@ -444,7 +451,8 @@
           "netMigration": 131371
         }
       ],
-      "schoolAdmissionMonth": 2
+      "schoolAdmissionMonth": 2,
+      "openingGrowth": 0.039160575
     },
     "AUT": {
       "productivity": 0.94379932,
@@ -513,7 +521,8 @@
           "inflation": 0.0229913786,
           "netMigration": 50676
         }
-      ]
+      ],
+      "openingGrowth": 0.031895229
     },
     "AZE": {
       "consumptionShare": 0.644115216,
@@ -566,7 +575,8 @@
           "inflation": 0.0967950732,
           "netMigration": 16431
         }
-      ]
+      ],
+      "openingGrowth": 0.11099999
     },
     "BDI": {
       "productivity": 0.16276048,
@@ -620,7 +630,8 @@
           "inflation": 0.132520699,
           "netMigration": 17905
         }
-      ]
+      ],
+      "openingGrowth": -0.0085686406
     },
     "BEL": {
       "productivity": 1.14548707,
@@ -675,7 +686,8 @@
           "inflation": 0.0278143212,
           "netMigration": 50576
         }
-      ]
+      ],
+      "openingGrowth": 0.037167051
     },
     "BEN": {
       "productivity": 0.3205322,
@@ -730,7 +742,8 @@
           "inflation": 0.0536452086,
           "netMigration": 30495
         }
-      ]
+      ],
+      "openingGrowth": 0.058577142
     },
     "BFA": {
       "productivity": 0.43482161,
@@ -784,7 +797,8 @@
           "inflation": 0.0641504018,
           "netMigration": 9795
         }
-      ]
+      ],
+      "openingGrowth": 0.018884739
     },
     "BGD": {
       "monthlyHours": 213.40226357,
@@ -839,7 +853,8 @@
           "inflation": 0.0704661816,
           "netMigration": -1036635
         }
-      ]
+      ],
+      "openingGrowth": 0.052932947
     },
     "BGR": {
       "productivity": 0.88581818,
@@ -895,7 +910,8 @@
           "inflation": 0.0503883807,
           "netMigration": -14435
         }
-      ]
+      ],
+      "openingGrowth": 0.045872255
     },
     "BHR": {
       "productivity": 1.09190261,
@@ -949,7 +965,8 @@
           "inflation": 0.025862069,
           "netMigration": 45682
         }
-      ]
+      ],
+      "openingGrowth": 0.053000694
     },
     "BHS": {
       "consumptionShare": 0.572911185,
@@ -1002,7 +1019,8 @@
           "inflation": 0.0159160618,
           "netMigration": 804
         }
-      ]
+      ],
+      "openingGrowth": 0.041484193
     },
     "BIH": {
       "consumptionShare": 1.00969113,
@@ -1047,7 +1065,8 @@
           "deathRate": 0.008212,
           "netMigration": -37086
         }
-      ]
+      ],
+      "openingGrowth": 0.05414316
     },
     "BLR": {
       "consumptionShare": 0.569105958,
@@ -1098,7 +1117,8 @@
           "inflation": 0.103388794,
           "netMigration": -15451
         }
-      ]
+      ],
+      "openingGrowth": 0.058000033
     },
     "BLZ": {
       "consumptionShare": 0.63455129,
@@ -1151,7 +1171,8 @@
           "inflation": -0.0110431044,
           "netMigration": 2073
         }
-      ]
+      ],
+      "openingGrowth": 0.12240612
     },
     "BOL": {
       "productivity": 0.35936239,
@@ -1206,7 +1227,8 @@
           "inflation": 0.0539323107,
           "netMigration": -15594
         }
-      ]
+      ],
+      "openingGrowth": 0.025078108
     },
     "BRA": {
       "productivity": 0.66824609,
@@ -1263,7 +1285,8 @@
           "netMigration": -88868
         }
       ],
-      "schoolAdmissionMonth": 2
+      "schoolAdmissionMonth": 2,
+      "openingGrowth": 0.043879494
     },
     "BRB": {
       "productivity": 1.22075069,
@@ -1314,7 +1337,8 @@
           "inflation": 0.060821873,
           "netMigration": 330
         }
-      ]
+      ],
+      "openingGrowth": 0.044471895
     },
     "BRN": {
       "consumptionShare": 0.159545285,
@@ -1366,7 +1390,8 @@
           "inflation": 0.0124443712,
           "netMigration": 1163
         }
-      ]
+      ],
+      "openingGrowth": 0.034746763
     },
     "BTN": {
       "consumptionShare": 0.400413418,
@@ -1418,7 +1443,8 @@
           "inflation": 0.0531263105,
           "netMigration": 848
         }
-      ]
+      ],
+      "openingGrowth": 0.033550684
     },
     "BWA": {
       "productivity": 0.78190118,
@@ -1473,7 +1499,8 @@
           "inflation": 0.0861022529,
           "netMigration": 4283
         }
-      ]
+      ],
+      "openingGrowth": 0.019876958
     },
     "CAF": {
       "productivity": 0.37853396,
@@ -1526,7 +1553,8 @@
           "inflation": 0.0288352073,
           "netMigration": -13604
         }
-      ]
+      ],
+      "openingGrowth": -0.024894324
     },
     "CAN": {
       "productivity": 0.97174919,
@@ -1582,7 +1610,8 @@
           "inflation": 0.0221355203,
           "netMigration": 204526
         }
-      ]
+      ],
+      "openingGrowth": 0.051385392
     },
     "CHE": {
       "productivity": 0.94288129,
@@ -1638,7 +1667,8 @@
           "inflation": 0.011719542,
           "netMigration": 33203
         }
-      ]
+      ],
+      "openingGrowth": 0.036332167
     },
     "CHL": {
       "productivity": 0.64202696,
@@ -1694,7 +1724,8 @@
           "netMigration": 14289
         }
       ],
-      "schoolAdmissionMonth": 3
+      "schoolAdmissionMonth": 3,
+      "openingGrowth": 0.049716215
     },
     "CHN": {
       "productivity": 0.34589577,
@@ -1750,7 +1781,8 @@
           "inflation": 0.0177641408,
           "netMigration": -103701
         }
-      ]
+      ],
+      "openingGrowth": 0.085735733
     },
     "CIV": {
       "productivity": 0.63715166,
@@ -1802,7 +1834,8 @@
           "inflation": 0.038858304,
           "netMigration": -117342
         }
-      ]
+      ],
+      "openingGrowth": -0.0026578946
     },
     "CMR": {
       "productivity": 0.44914955,
@@ -1857,7 +1890,8 @@
           "inflation": 0.020135395,
           "netMigration": -27775
         }
-      ]
+      ],
+      "openingGrowth": 0.038324178
     },
     "COD": {
       "consumptionShare": 0.876240931,
@@ -1907,7 +1941,8 @@
           "inflation": 0.213168167,
           "netMigration": 20384
         }
-      ]
+      ],
+      "openingGrowth": -0.069109273
     },
     "COG": {
       "consumptionShare": 0.23504514,
@@ -1960,7 +1995,8 @@
           "inflation": 0.0309449011,
           "netMigration": 38337
         }
-      ]
+      ],
+      "openingGrowth": 0.075759804
     },
     "COL": {
       "productivity": 0.55692959,
@@ -2016,7 +2052,8 @@
           "inflation": 0.0505101963,
           "netMigration": -41465
         }
-      ]
+      ],
+      "openingGrowth": 0.029248615
     },
     "COM": {
       "consumptionShare": 0.889972465,
@@ -2066,7 +2103,8 @@
           "inflation": 0.0301332395,
           "netMigration": -2760
         }
-      ]
+      ],
+      "openingGrowth": -0.010070189
     },
     "CPV": {
       "privateCreditShare": 0.401315189,
@@ -2117,7 +2155,8 @@
           "inflation": 0.00418891613,
           "netMigration": -2768
         }
-      ]
+      ],
+      "openingGrowth": 0.14284869
     },
     "CRI": {
       "productivity": 0.66800988,
@@ -2176,7 +2215,8 @@
       "defense": {
         "noStandingForce": true,
         "source": "https://www.oas.org/dil/esp/constitucion_costa_rica.pdf"
-      }
+      },
+      "openingGrowth": 0.038020721
     },
     "CUB": {
       "consumptionShare": 0.607160384,
@@ -2220,7 +2260,8 @@
           "deathRate": 0.007364,
           "netMigration": -16561
         }
-      ]
+      ],
+      "openingGrowth": 0.059147602
     },
     "CYP": {
       "productivity": 0.86973989,
@@ -2275,7 +2316,8 @@
           "inflation": 0.0256016132,
           "netMigration": 12616
         }
-      ]
+      ],
+      "openingGrowth": 0.059653045
     },
     "CZE": {
       "productivity": 0.51631683,
@@ -2359,7 +2401,8 @@
       "defense": {
         "reserveCallups": 300,
         "source": "https://www.sagit.cz/info/sb99218"
-      }
+      },
+      "openingGrowth": 0.040106696
     },
     "DEU": {
       "productivity": 1.01123428,
@@ -2447,7 +2490,8 @@
           "inflation": 0.0154691115,
           "netMigration": 81351
         }
-      ]
+      ],
+      "openingGrowth": 0.028765231
     },
     "DJI": {
       "privateCreditShare": 0.320654354,
@@ -2545,7 +2589,8 @@
           "inflation": 0.016819008,
           "netMigration": -259
         }
-      ]
+      ],
+      "openingGrowth": 0.023402194
     },
     "DNK": {
       "productivity": 1.01598811,
@@ -2601,7 +2646,8 @@
           "inflation": 0.0180909191,
           "netMigration": 6887
         }
-      ]
+      ],
+      "openingGrowth": 0.03724009
     },
     "DOM": {
       "productivity": 0.65415961,
@@ -2656,7 +2702,8 @@
           "inflation": 0.041902026,
           "netMigration": -37063
         }
-      ]
+      ],
+      "openingGrowth": 0.046517255
     },
     "DZA": {
       "consumptionShare": 0.415710484,
@@ -2709,7 +2756,8 @@
           "inflation": 0.0138244657,
           "netMigration": -51345
         }
-      ]
+      ],
+      "openingGrowth": 0.038
     },
     "ECU": {
       "productivity": 0.41778389,
@@ -2764,7 +2812,8 @@
           "inflation": 0.0216827701,
           "netMigration": -16855
         }
-      ]
+      ],
+      "openingGrowth": 0.010918016
     },
     "EGY": {
       "productivity": 1.03166246,
@@ -2819,7 +2868,8 @@
           "inflation": 0.0486939697,
           "netMigration": -37129
         }
-      ]
+      ],
+      "openingGrowth": 0.063700038
     },
     "ERI": {
       "consumptionShare": 0.717465979,
@@ -2866,7 +2916,8 @@
           "deathRate": 0.008964,
           "netMigration": -12835
         }
-      ]
+      ],
+      "openingGrowth": -0.031419859
     },
     "ESP": {
       "productivity": 1.03191316,
@@ -2922,7 +2973,8 @@
           "inflation": 0.0336831426,
           "netMigration": 629803
         }
-      ]
+      ],
+      "openingGrowth": 0.052006413
     },
     "EST": {
       "productivity": 0.5301674,
@@ -2977,7 +3029,8 @@
           "inflation": 0.0408947,
           "netMigration": -5208
         }
-      ]
+      ],
+      "openingGrowth": 0.10087639
     },
     "ETH": {
       "privateCreditShare": 0.17623864,
@@ -3028,7 +3081,8 @@
           "inflation": 0.0996997124,
           "netMigration": -44421
         }
-      ]
+      ],
+      "openingGrowth": 0.060732175
     },
     "FIN": {
       "productivity": 0.93329376,
@@ -3088,7 +3142,8 @@
       "defense": {
         "reserveCallups": 240,
         "source": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1991/1723"
-      }
+      },
+      "openingGrowth": 0.057537377
     },
     "FJI": {
       "productivity": 0.67786598,
@@ -3142,7 +3197,8 @@
           "inflation": 0.0236576454,
           "netMigration": -6523
         }
-      ]
+      ],
+      "openingGrowth": -0.016999978
     },
     "FRA": {
       "productivity": 1.17324996,
@@ -3198,7 +3254,8 @@
           "inflation": 0.0174156648,
           "netMigration": 191417
         }
-      ]
+      ],
+      "openingGrowth": 0.04141
     },
     "FSM": {
       "privateCreditShare": 0.311802098,
@@ -3248,7 +3305,8 @@
           "inflation": 0.0425769978,
           "netMigration": -2968
         }
-      ]
+      ],
+      "openingGrowth": 0.046245455
     },
     "GAB": {
       "productivity": 0.59907293,
@@ -3302,7 +3360,8 @@
           "inflation": 0.0370833333,
           "netMigration": 8555
         }
-      ]
+      ],
+      "openingGrowth": -0.018829664
     },
     "GBR": {
       "productivity": 0.93179631,
@@ -3359,7 +3418,8 @@
           "inflation": 0.0208913649,
           "netMigration": 308279
         }
-      ]
+      ],
+      "openingGrowth": 0.045243807
     },
     "GEO": {
       "consumptionShare": 0.905129156,
@@ -3412,7 +3472,8 @@
           "inflation": 0.0824709043,
           "netMigration": -31216
         }
-      ]
+      ],
+      "openingGrowth": 0.018403812
     },
     "GHA": {
       "consumptionShare": 0.842736986,
@@ -3466,7 +3527,8 @@
           "inflation": 0.15438992,
           "netMigration": 21272
         }
-      ]
+      ],
+      "openingGrowth": 0.037000001
     },
     "GIN": {
       "consumptionShare": 0.527250263,
@@ -3514,7 +3576,8 @@
           "inflation": 0.313733026,
           "netMigration": -71015
         }
-      ]
+      ],
+      "openingGrowth": 0.025030606
     },
     "GMB": {
       "consumptionShare": 0.898762876,
@@ -3567,7 +3630,8 @@
           "inflation": 0.0483862178,
           "netMigration": -3209
         }
-      ]
+      ],
+      "openingGrowth": 0.055000002
     },
     "GNB": {
       "consumptionShare": 0.895330935,
@@ -3619,7 +3683,8 @@
           "inflation": 0.0332919923,
           "netMigration": -4662
         }
-      ]
+      ],
+      "openingGrowth": 0.011002782
     },
     "GNQ": {
       "privateCreditShare": 0.0363341617,
@@ -3668,7 +3733,8 @@
           "inflation": 0.0563163351,
           "netMigration": 15548
         }
-      ]
+      ],
+      "openingGrowth": 0.1821378
     },
     "GRC": {
       "productivity": 0.71865875,
@@ -3724,7 +3790,8 @@
           "inflation": 0.0354507273,
           "netMigration": 33297
         }
-      ]
+      ],
+      "openingGrowth": 0.04137827
     },
     "GRD": {
       "privateCreditShare": 0.625581236,
@@ -3774,7 +3841,8 @@
           "inflation": 0.0347580694,
           "netMigration": -672
         }
-      ]
+      ],
+      "openingGrowth": 0.048879521
     },
     "GTM": {
       "productivity": 0.72565448,
@@ -3828,7 +3896,8 @@
           "inflation": 0.0910864986,
           "netMigration": -49636
         }
-      ]
+      ],
+      "openingGrowth": 0.036088687
     },
     "GUY": {
       "consumptionShare": 0.661605612,
@@ -3881,7 +3950,8 @@
           "inflation": 0.0692554304,
           "netMigration": -12290
         }
-      ]
+      ],
+      "openingGrowth": -0.013638039
     },
     "HND": {
       "productivity": 0.47172812,
@@ -3934,7 +4004,8 @@
           "inflation": 0.0880906075,
           "netMigration": -6190
         }
-      ]
+      ],
+      "openingGrowth": 0.096122188
     },
     "HRV": {
       "productivity": 0.65156096,
@@ -3989,7 +4060,8 @@
           "inflation": 0.0331717824,
           "netMigration": 10629
         }
-      ]
+      ],
+      "openingGrowth": 0.029476591
     },
     "HTI": {
       "consumptionShare": 0.971339332,
@@ -4042,7 +4114,8 @@
           "inflation": 0.139730083,
           "netMigration": -26276
         }
-      ]
+      ],
+      "openingGrowth": 0.0087005926
     },
     "HUN": {
       "productivity": 0.71885949,
@@ -4098,7 +4171,8 @@
           "inflation": 0.0356118768,
           "netMigration": 16925
         }
-      ]
+      ],
+      "openingGrowth": 0.04409375
     },
     "IDN": {
       "productivity": 0.44153205,
@@ -4153,7 +4227,8 @@
           "inflation": 0.104532002,
           "netMigration": -76784
         }
-      ]
+      ],
+      "openingGrowth": 0.049200677
     },
     "IND": {
       "productivity": 0.32761234,
@@ -4209,7 +4284,8 @@
           "inflation": 0.0424634362,
           "netMigration": -929454
         }
-      ]
+      ],
+      "openingGrowth": 0.038409912
     },
     "IRL": {
       "productivity": 1.27144873,
@@ -4264,7 +4340,8 @@
           "inflation": 0.0245654693,
           "netMigration": 63983
         }
-      ]
+      ],
+      "openingGrowth": 0.094035248
     },
     "IRN": {
       "productivity": 0.6921761,
@@ -4319,7 +4396,8 @@
           "inflation": 0.13433118,
           "netMigration": 765873
         }
-      ]
+      ],
+      "openingGrowth": 0.058455275
     },
     "IRQ": {
       "productivity": 0.93552262,
@@ -4371,7 +4449,8 @@
           "inflation": 0.369594809,
           "netMigration": 51019
         }
-      ]
+      ],
+      "openingGrowth": 0.16796134
     },
     "ISL": {
       "productivity": 0.89887166,
@@ -4430,7 +4509,8 @@
       "defense": {
         "noStandingForce": true,
         "source": "https://www.government.is/topics/foreign-affairs/national-security/"
-      }
+      },
+      "openingGrowth": 0.049051821
     },
     "ISR": {
       "productivity": 0.86789191,
@@ -4486,7 +4566,8 @@
           "inflation": 0.0134070328,
           "netMigration": 10975
         }
-      ]
+      ],
+      "openingGrowth": 0.08591522
     },
     "ITA": {
       "productivity": 0.98817092,
@@ -4542,7 +4623,8 @@
           "inflation": 0.0198529516,
           "netMigration": 258702
         }
-      ]
+      ],
+      "openingGrowth": 0.038820989
     },
     "JAM": {
       "productivity": 0.48196638,
@@ -4595,7 +4677,8 @@
           "inflation": 0.150528659,
           "netMigration": -17071
         }
-      ]
+      ],
+      "openingGrowth": 0.0087870355
     },
     "JOR": {
       "productivity": 0.46411926,
@@ -4650,7 +4733,8 @@
           "inflation": 0.0349368535,
           "netMigration": 3500
         }
-      ]
+      ],
+      "openingGrowth": 0.042457119
     },
     "JPN": {
       "productivity": 0.74347186,
@@ -4709,7 +4793,8 @@
           "inflation": -0.00282946069,
           "netMigration": 113017
         }
-      ]
+      ],
+      "openingGrowth": 0.029783269
     },
     "KAZ": {
       "productivity": 0.27148569,
@@ -4763,7 +4848,8 @@
           "inflation": 0.0757999929,
           "netMigration": -20171
         }
-      ]
+      ],
+      "openingGrowth": 0.098
     },
     "KEN": {
       "productivity": 0.34336281,
@@ -4818,7 +4904,8 @@
           "inflation": 0.103127784,
           "netMigration": 5501
         }
-      ]
+      ],
+      "openingGrowth": 0.0059969539
     },
     "KGZ": {
       "productivity": 0.24155526,
@@ -4873,7 +4960,8 @@
           "inflation": 0.0433867392,
           "netMigration": -36288
         }
-      ]
+      ],
+      "openingGrowth": 0.054433366
     },
     "KHM": {
       "monthlyHours": 191.407567,
@@ -4928,7 +5016,8 @@
           "inflation": 0.0661525912,
           "netMigration": -60473
         }
-      ]
+      ],
+      "openingGrowth": 0.099935803
     },
     "KIR": {
       "preOpeningGrowth": 0.0056254316,
@@ -4969,7 +5058,8 @@
           "deathRate": 0.00686,
           "netMigration": -226
         }
-      ]
+      ],
+      "openingGrowth": 0.067426653
     },
     "KNA": {
       "privateCreditShare": 0.598304086,
@@ -5018,7 +5108,8 @@
           "inflation": 0.0337781904,
           "netMigration": -234
         }
-      ]
+      ],
+      "openingGrowth": 0.10042808
     },
     "KOR": {
       "productivity": 0.67115372,
@@ -5077,7 +5168,8 @@
           "netMigration": -47821
         }
       ],
-      "schoolAdmissionMonth": 3
+      "schoolAdmissionMonth": 3,
+      "openingGrowth": 0.092018584
     },
     "KWT": {
       "productivity": 0.91997629,
@@ -5131,7 +5223,8 @@
           "inflation": 0.0414297584,
           "netMigration": 67638
         }
-      ]
+      ],
+      "openingGrowth": 0.046945819
     },
     "LAO": {
       "productivity": 0.33109188,
@@ -5186,7 +5279,8 @@
           "inflation": 0.071654176,
           "netMigration": -24138
         }
-      ]
+      ],
+      "openingGrowth": 0.057987823
     },
     "LBN": {
       "consumptionShare": 0.840814758,
@@ -5232,7 +5326,8 @@
           "deathRate": 0.004158,
           "netMigration": 1224
         }
-      ]
+      ],
+      "openingGrowth": 0.013418716
     },
     "LBR": {
       "privateCreditShare": 0.0199183553,
@@ -5279,7 +5374,8 @@
           "inflation": 0.108343588,
           "netMigration": 101019
         }
-      ]
+      ],
+      "openingGrowth": 0.28615934
     },
     "LBY": {
       "consumptionShare": 0.406183043,
@@ -5333,7 +5429,8 @@
           "inflation": 0.0265020576,
           "netMigration": 11024
         }
-      ]
+      ],
+      "openingGrowth": 0.036792704
     },
     "LCA": {
       "privateCreditShare": 0.588438046,
@@ -5382,7 +5479,8 @@
           "inflation": 0.0389827371,
           "netMigration": -358
         }
-      ]
+      ],
+      "openingGrowth": 0.00048748554
     },
     "LIE": {
       "preOpeningGrowth": 0.074931988,
@@ -5423,7 +5521,8 @@
           "deathRate": 0.0062,
           "netMigration": 117
         }
-      ]
+      ],
+      "openingGrowth": 0.032201931
     },
     "LKA": {
       "productivity": 0.65060377,
@@ -5479,7 +5578,8 @@
           "inflation": 0.116396861,
           "netMigration": -118594
         }
-      ]
+      ],
+      "openingGrowth": 0.060000332
     },
     "LSO": {
       "productivity": 0.33096623,
@@ -5531,7 +5631,8 @@
           "inflation": 0.0343788423,
           "netMigration": -35679
         }
-      ]
+      ],
+      "openingGrowth": 0.038755468
     },
     "LTU": {
       "productivity": 0.64697307,
@@ -5586,7 +5687,8 @@
           "inflation": 0.026584381,
           "netMigration": -51357
         }
-      ]
+      ],
+      "openingGrowth": 0.034186221
     },
     "LUX": {
       "productivity": 1.33316672,
@@ -5642,7 +5744,8 @@
           "inflation": 0.0248769665,
           "netMigration": 6310
         }
-      ]
+      ],
+      "openingGrowth": 0.06938095
     },
     "LVA": {
       "productivity": 0.53307664,
@@ -5697,7 +5800,8 @@
           "inflation": 0.0674845028,
           "netMigration": -11134
         }
-      ]
+      ],
+      "openingGrowth": 0.058410264
     },
     "MAR": {
       "productivity": 0.56298971,
@@ -5751,7 +5855,8 @@
           "inflation": 0.0098264166,
           "netMigration": -59024
         }
-      ]
+      ],
+      "openingGrowth": 0.025821809
     },
     "MCO": {
       "preOpeningGrowth": 0.027688941,
@@ -5792,7 +5897,8 @@
           "deathRate": 0.009921,
           "netMigration": -147
         }
-      ]
+      ],
+      "openingGrowth": 0.039102299
     },
     "MDA": {
       "productivity": 0.22124761,
@@ -5846,7 +5952,8 @@
           "inflation": 0.119591837,
           "netMigration": -68681
         }
-      ]
+      ],
+      "openingGrowth": 0.021077161
     },
     "MDG": {
       "consumptionShare": 0.753266052,
@@ -5900,7 +6007,8 @@
           "inflation": 0.183638246,
           "netMigration": -4869
         }
-      ]
+      ],
+      "openingGrowth": 0.044568589
     },
     "MDV": {
       "cerealTonnes": 99.46,
@@ -5949,7 +6057,8 @@
           "inflation": 0.0130027501,
           "netMigration": 578
         }
-      ]
+      ],
+      "openingGrowth": 0.038458104
     },
     "MEX": {
       "productivity": 0.75702798,
@@ -6005,7 +6114,8 @@
           "inflation": 0.0398805715,
           "netMigration": -310278
         }
-      ]
+      ],
+      "openingGrowth": 0.05029284
     },
     "MHL": {
       "preOpeningGrowth": -0.038901986,
@@ -6046,7 +6156,8 @@
           "deathRate": 0.006637,
           "netMigration": -1482
         }
-      ]
+      ],
+      "openingGrowth": 0.024544301
     },
     "MKD": {
       "consumptionShare": 0.754562712,
@@ -6099,7 +6210,8 @@
           "inflation": 0.00525515951,
           "netMigration": -2244
         }
-      ]
+      ],
+      "openingGrowth": 0.045491358
     },
     "MLI": {
       "consumptionShare": 0.760885946,
@@ -6153,7 +6265,8 @@
           "inflation": 0.0639788294,
           "netMigration": -17413
         }
-      ]
+      ],
+      "openingGrowth": -0.0073601999
     },
     "MLT": {
       "productivity": 0.92711484,
@@ -6208,7 +6321,8 @@
           "inflation": 0.0300796652,
           "netMigration": 1626
         }
-      ]
+      ],
+      "openingGrowth": 0.19681269
     },
     "MMR": {
       "monthlyHours": 203.73124387,
@@ -6260,7 +6374,8 @@
           "inflation": 0.0936861814,
           "netMigration": -185009
         }
-      ]
+      ],
+      "openingGrowth": 0.13745931
     },
     "MNE": {
       "consumptionShare": 0.69972009,
@@ -6357,7 +6472,8 @@
           "inflation": 0.127165674,
           "netMigration": -8924
         }
-      ]
+      ],
+      "openingGrowth": 0.011460621
     },
     "MOZ": {
       "productivity": 0.43046257,
@@ -6404,7 +6520,8 @@
           "inflation": 0.0642755278,
           "netMigration": -95770
         }
-      ]
+      ],
+      "openingGrowth": 0.0076623496
     },
     "MRT": {
       "productivity": 0.43841287,
@@ -6457,7 +6574,8 @@
           "inflation": 0.121256487,
           "netMigration": -18693
         }
-      ]
+      ],
+      "openingGrowth": -0.039180259
     },
     "MUS": {
       "productivity": 1.21152508,
@@ -6512,7 +6630,8 @@
           "inflation": 0.0493717005,
           "netMigration": -2840
         }
-      ]
+      ],
+      "openingGrowth": 0.082027917
     },
     "MWI": {
       "privateCreditShare": 0.0385060512,
@@ -6563,7 +6682,8 @@
           "inflation": 0.154103447,
           "netMigration": -31462
         }
-      ]
+      ],
+      "openingGrowth": 0.015760776
     },
     "MYS": {
       "productivity": 0.5451169,
@@ -6619,7 +6739,8 @@
           "inflation": 0.0297507093,
           "netMigration": 225864
         }
-      ]
+      ],
+      "openingGrowth": 0.088588682
     },
     "NAM": {
       "productivity": 0.79453969,
@@ -6669,7 +6790,8 @@
           "inflation": 0.0228194607,
           "netMigration": -8195
         }
-      ]
+      ],
+      "openingGrowth": 0.034921834
     },
     "NER": {
       "productivity": 0.23983379,
@@ -6724,7 +6846,8 @@
           "inflation": 0.0779749782,
           "netMigration": -9700
         }
-      ]
+      ],
+      "openingGrowth": -0.012084777
     },
     "NGA": {
       "productivity": 0.176815,
@@ -6776,7 +6899,8 @@
           "inflation": 0.178634934,
           "netMigration": -17146
         }
-      ]
+      ],
+      "openingGrowth": 0.050159348
     },
     "NIC": {
       "productivity": 0.50338137,
@@ -6829,7 +6953,8 @@
           "inflation": 0.0959909986,
           "netMigration": -33280
         }
-      ]
+      ],
+      "openingGrowth": 0.041015903
     },
     "NLD": {
       "productivity": 1.2167505,
@@ -6885,7 +7010,8 @@
           "inflation": 0.0168813136,
           "netMigration": -22496
         }
-      ]
+      ],
+      "openingGrowth": 0.042197003
     },
     "NOR": {
       "productivity": 1.25649548,
@@ -6942,7 +7068,8 @@
           "inflation": 0.0151515152,
           "netMigration": 18588
         }
-      ]
+      ],
+      "openingGrowth": 0.034434161
     },
     "NPL": {
       "consumptionShare": 0.758777616,
@@ -6996,7 +7123,8 @@
           "inflation": 0.0683633266,
           "netMigration": -211024
         }
-      ]
+      ],
+      "openingGrowth": 0.062
     },
     "NRU": {
       "preOpeningGrowth": -0.10370789,
@@ -7037,7 +7165,8 @@
           "deathRate": 0.008098,
           "netMigration": -217
         }
-      ]
+      ],
+      "openingGrowth": -0.068561611
     },
     "NZL": {
       "productivity": 0.87985229,
@@ -7093,7 +7222,8 @@
           "netMigration": 19212
         }
       ],
-      "schoolAdmissionMonth": 2
+      "schoolAdmissionMonth": 2,
+      "openingGrowth": 0.028687909
     },
     "OMN": {
       "consumptionShare": 0.342419498,
@@ -7145,7 +7275,8 @@
           "inflation": 0.0190983554,
           "netMigration": 10231
         }
-      ]
+      ],
+      "openingGrowth": 0.061924106
     },
     "PAK": {
       "monthlyHours": 182.20306416,
@@ -7200,7 +7331,8 @@
           "inflation": 0.0906332737,
           "netMigration": -189899
         }
-      ]
+      ],
+      "openingGrowth": 0.04260088
     },
     "PAN": {
       "productivity": 0.88167179,
@@ -7258,7 +7390,8 @@
       "defense": {
         "noStandingForce": true,
         "source": "https://www.constituteproject.org/constitution/Panama_2004?lang=es"
-      }
+      },
+      "openingGrowth": 0.042090055
     },
     "PER": {
       "productivity": 0.38535485,
@@ -7314,7 +7447,8 @@
           "inflation": 0.0161630194,
           "netMigration": -221652
         }
-      ]
+      ],
+      "openingGrowth": 0.026943714
     },
     "PHL": {
       "productivity": 0.44946021,
@@ -7370,7 +7504,8 @@
           "inflation": 0.0651685393,
           "netMigration": -326063
         }
-      ]
+      ],
+      "openingGrowth": 0.04382505
     },
     "PLW": {
       "preOpeningGrowth": 0.021499921,
@@ -7415,7 +7550,8 @@
           "inflation": 0.0395146235,
           "netMigration": -250
         }
-      ]
+      ],
+      "openingGrowth": -0.026039252
     },
     "PNG": {
       "consumptionShare": 0.446052333,
@@ -7468,7 +7604,8 @@
           "inflation": 0.017808044,
           "netMigration": 46014
         }
-      ]
+      ],
+      "openingGrowth": -0.02494842
     },
     "POL": {
       "productivity": 0.73853463,
@@ -7526,7 +7663,8 @@
           "inflation": 0.0218379872,
           "netMigration": -41942
         }
-      ]
+      ],
+      "openingGrowth": 0.046563325
     },
     "PRK": {
       "cerealTonnes": 2942000,
@@ -7623,7 +7761,8 @@
           "inflation": 0.0227716395,
           "netMigration": 15537
         }
-      ]
+      ],
+      "openingGrowth": 0.038161771
     },
     "PRY": {
       "productivity": 0.46341741,
@@ -7678,7 +7817,8 @@
           "inflation": 0.0680738203,
           "netMigration": -42173
         }
-      ]
+      ],
+      "openingGrowth": -0.023141406
     },
     "QAT": {
       "productivity": 1.26405787,
@@ -7730,7 +7870,8 @@
           "inflation": 0.0881439532,
           "netMigration": 68993
         }
-      ]
+      ],
+      "openingGrowth": 0.080281255
     },
     "ROU": {
       "productivity": 0.47337624,
@@ -7786,7 +7927,8 @@
           "inflation": 0.0901491283,
           "netMigration": -131176
         }
-      ]
+      ],
+      "openingGrowth": 0.024612635
     },
     "RUS": {
       "productivity": 0.3015683,
@@ -7841,7 +7983,8 @@
           "inflation": 0.12685304,
           "netMigration": 263541
         }
-      ]
+      ],
+      "openingGrowth": 0.10000067
     },
     "RWA": {
       "productivity": 0.25980353,
@@ -7895,7 +8038,8 @@
           "inflation": 0.0901408918,
           "netMigration": -33830
         }
-      ]
+      ],
+      "openingGrowth": 0.083708959
     },
     "SAU": {
       "productivity": 0.72923362,
@@ -7950,7 +8094,8 @@
           "inflation": 0.00479231474,
           "netMigration": 518565
         }
-      ]
+      ],
+      "openingGrowth": 0.047181342
     },
     "SDN": {
       "productivity": 0.61853659,
@@ -8005,7 +8150,8 @@
           "inflation": 0.0850585076,
           "netMigration": -199378
         }
-      ]
+      ],
+      "openingGrowth": 0.063458674
     },
     "SEN": {
       "productivity": 0.51814181,
@@ -8060,7 +8206,8 @@
           "inflation": 0.0171133326,
           "netMigration": -61781
         }
-      ]
+      ],
+      "openingGrowth": 0.03887211
     },
     "SGP": {
       "productivity": 0.91244328,
@@ -8115,7 +8262,8 @@
           "inflation": 0.00425106277,
           "netMigration": 92023
         }
-      ]
+      ],
+      "openingGrowth": 0.090383163
     },
     "SLB": {
       "investmentShare": 0.0762912029,
@@ -8166,7 +8314,8 @@
           "inflation": 0.0733066342,
           "netMigration": -5082
         }
-      ]
+      ],
+      "openingGrowth": -0.14277
     },
     "SLE": {
       "productivity": 0.24513422,
@@ -8213,7 +8362,8 @@
           "deathRate": 0.017026,
           "netMigration": -1805
         }
-      ]
+      ],
+      "openingGrowth": 0.066527303
     },
     "SLV": {
       "consumptionShare": 0.843007454,
@@ -8266,7 +8416,8 @@
           "inflation": 0.0469094871,
           "netMigration": -86501
         }
-      ]
+      ],
+      "openingGrowth": 0.01127907
     },
     "SMR": {
       "historical": [
@@ -8350,7 +8501,8 @@
           "deathRate": 0.015501,
           "netMigration": -5955
         }
-      ]
+      ],
+      "openingGrowth": 0.071103143
     },
     "SRB": {
       "productivity": 0.40792865,
@@ -8403,7 +8555,8 @@
           "inflation": 0.161199806,
           "netMigration": 7945
         }
-      ]
+      ],
+      "openingGrowth": 0.060550897
     },
     "STP": {
       "privateCreditShare": 0.0437640303,
@@ -8453,7 +8606,8 @@
           "inflation": 0.171522049,
           "netMigration": -941
         }
-      ]
+      ],
+      "openingGrowth": 0.0044836826
     },
     "SUR": {
       "privateCreditShare": 0.0791197862,
@@ -8503,7 +8657,8 @@
           "inflation": 0.098980049,
           "netMigration": -1534
         }
-      ]
+      ],
+      "openingGrowth": 0.020999989
     },
     "SVK": {
       "productivity": 0.66050798,
@@ -8572,7 +8727,8 @@
       "defense": {
         "reserveCallups": 240,
         "source": "https://static.slov-lex.sk/pdf/SK/ZZ/1995/207/ZZ_1995_207.pdf"
-      }
+      },
+      "openingGrowth": 0.0078922448
     },
     "SVN": {
       "productivity": 0.71574116,
@@ -8627,7 +8783,8 @@
           "inflation": 0.0244816489,
           "netMigration": 6317
         }
-      ]
+      ],
+      "openingGrowth": 0.034979194
     },
     "SWE": {
       "productivity": 0.90127987,
@@ -8683,7 +8840,8 @@
           "inflation": 0.00452275417,
           "netMigration": 27030
         }
-      ]
+      ],
+      "openingGrowth": 0.046311214
     },
     "SWZ": {
       "productivity": 1.01251411,
@@ -8735,7 +8893,8 @@
           "inflation": 0.0477400405,
           "netMigration": -10330
         }
-      ]
+      ],
+      "openingGrowth": 0.017601733
     },
     "SYC": {
       "consumptionShare": 0.350945502,
@@ -8788,7 +8947,8 @@
           "inflation": 0.00907187718,
           "netMigration": 214
         }
-      ]
+      ],
+      "openingGrowth": 0.042531983
     },
     "SYR": {
       "consumptionShare": 0.633900126,
@@ -8842,7 +9002,8 @@
           "inflation": 0.0724034939,
           "netMigration": 13382
         }
-      ]
+      ],
+      "openingGrowth": 0.0067564259
     },
     "TCD": {
       "consumptionShare": 0.867988137,
@@ -8895,7 +9056,8 @@
           "inflation": 0.0789036567,
           "netMigration": 19281
         }
-      ]
+      ],
+      "openingGrowth": -0.0087968102
     },
     "TGO": {
       "productivity": 0.22604415,
@@ -8949,7 +9111,8 @@
           "inflation": 0.0678292893,
           "netMigration": -4415
         }
-      ]
+      ],
+      "openingGrowth": -0.0078347961
     },
     "THA": {
       "productivity": 0.33979297,
@@ -9004,7 +9167,8 @@
           "inflation": 0.045403692,
           "netMigration": 100542
         }
-      ]
+      ],
+      "openingGrowth": 0.04455247
     },
     "TJK": {
       "productivity": 0.19997826,
@@ -9055,7 +9219,8 @@
           "inflation": 0.0709193244,
           "netMigration": -27954
         }
-      ]
+      ],
+      "openingGrowth": 0.083243245
     },
     "TKM": {
       "consumptionShare": 0.364806682,
@@ -9100,7 +9265,8 @@
           "deathRate": 0.006644,
           "netMigration": 10263
         }
-      ]
+      ],
+      "openingGrowth": 0.054690643
     },
     "TLS": {
       "consumptionShare": 0.875600499,
@@ -9147,7 +9313,8 @@
           "inflation": 0.01111674,
           "netMigration": 1759
         }
-      ]
+      ],
+      "openingGrowth": 0.58078096
     },
     "TON": {
       "consumptionShare": 0.873745938,
@@ -9198,7 +9365,8 @@
           "inflation": 0.0866569221,
           "netMigration": -1906
         }
-      ]
+      ],
+      "openingGrowth": 0.037540975
     },
     "TTO": {
       "productivity": 0.90351748,
@@ -9251,7 +9419,8 @@
           "inflation": 0.068745346,
           "netMigration": -3595
         }
-      ]
+      ],
+      "openingGrowth": 0.069013596
     },
     "TUN": {
       "productivity": 0.7216146,
@@ -9306,7 +9475,8 @@
           "inflation": 0.0201778641,
           "netMigration": -26361
         }
-      ]
+      ],
+      "openingGrowth": 0.047099729
     },
     "TUR": {
       "productivity": 0.96027476,
@@ -9361,7 +9531,8 @@
           "inflation": 0.0818323988,
           "netMigration": -174177
         }
-      ]
+      ],
+      "openingGrowth": 0.06985287
     },
     "TUV": {
       "preOpeningGrowth": 0.04219716,
@@ -9402,7 +9573,8 @@
           "deathRate": 0.009628,
           "netMigration": -8
         }
-      ]
+      ],
+      "openingGrowth": -0.0092498279
     },
     "TWN": {
       "productivity": 1.18606246,
@@ -9461,7 +9633,8 @@
           "inflation": 0.0503457009,
           "netMigration": -128251
         }
-      ]
+      ],
+      "openingGrowth": 0.045207846
     },
     "UGA": {
       "consumptionShare": 0.774580686,
@@ -9514,7 +9687,8 @@
           "inflation": 0.0844872642,
           "netMigration": -151386
         }
-      ]
+      ],
+      "openingGrowth": 0.031419073
     },
     "UKR": {
       "productivity": 0.2587156,
@@ -9568,7 +9742,8 @@
           "inflation": 0.135695765,
           "netMigration": -111493
         }
-      ]
+      ],
+      "openingGrowth": 0.059
     },
     "URY": {
       "productivity": 0.68955559,
@@ -9624,7 +9799,8 @@
           "inflation": 0.0469927739,
           "netMigration": -16086
         }
-      ]
+      ],
+      "openingGrowth": -0.019299306
     },
     "USA": {
       "productivity": 1,
@@ -9682,7 +9858,8 @@
           "inflation": 0.0339274685,
           "netMigration": 1369224
         }
-      ]
+      ],
+      "openingGrowth": 0.040775858
     },
     "UZB": {
       "consumptionShare": 0.564286153,
@@ -9727,7 +9904,8 @@
           "deathRate": 0.006614,
           "netMigration": -33386
         }
-      ]
+      ],
+      "openingGrowth": 0.03835
     },
     "VCT": {
       "privateCreditShare": 0.512428748,
@@ -9777,7 +9955,8 @@
           "inflation": 0.0373342916,
           "netMigration": -1365
         }
-      ]
+      ],
+      "openingGrowth": 0.016390319
     },
     "VEN": {
       "productivity": 0.49851689,
@@ -9824,7 +10003,8 @@
           "deathRate": 0.005078,
           "netMigration": -18407
         }
-      ]
+      ],
+      "openingGrowth": 0.035353535
     },
     "VNM": {
       "monthlyHours": 199.47139255,
@@ -9878,7 +10058,8 @@
           "inflation": 0.0828457243,
           "netMigration": -208337
         }
-      ]
+      ],
+      "openingGrowth": 0.067873164
     },
     "VUT": {
       "consumptionShare": 0.713068561,
@@ -9931,7 +10112,8 @@
           "inflation": 0.0119920053,
           "netMigration": -364
         }
-      ]
+      ],
+      "openingGrowth": 0.059248091
     },
     "WSM": {
       "inflation": 0.0096678235,
@@ -9979,7 +10161,8 @@
           "inflation": 0.0185676393,
           "netMigration": -3805
         }
-      ]
+      ],
+      "openingGrowth": 0.050930447
     },
     "YEM": {
       "consumptionShare": 0.603037789,
@@ -10032,7 +10215,8 @@
           "inflation": 0.118112639,
           "netMigration": 15283
         }
-      ]
+      ],
+      "openingGrowth": 0.061819156
     },
     "ZAF": {
       "productivity": 0.73602337,
@@ -10088,7 +10272,8 @@
           "netMigration": 31286
         }
       ],
-      "schoolAdmissionMonth": 1
+      "schoolAdmissionMonth": 1,
+      "openingGrowth": 0.042
     },
     "ZMB": {
       "productivity": 0.20662376,
@@ -10139,7 +10324,8 @@
           "inflation": 0.183244397,
           "netMigration": 35316
         }
-      ]
+      ],
+      "openingGrowth": 0.038973229
     },
     "ZWE": {
       "productivity": 0.45682281,
@@ -10186,7 +10372,8 @@
           "deathRate": 0.015893,
           "netMigration": -134212
         }
-      ]
+      ],
+      "openingGrowth": -0.030591178
     }
   },
   "regions": {
@@ -10315,6 +10502,13 @@
       "url": "https://data.worldbank.org/indicator/NY.GNS.ICTR.ZS",
       "sourceUpdated": "2026-11-11",
       "sha256": "c065e93032793c55de9adc57694538ebf6f4be58bf9f1c9cac9b1b3290b9bade"
+    },
+    "openingGrowth": {
+      "year": 2000,
+      "indicator": "NY.GDP.MKTP.KD.ZG",
+      "sourceUpdated": "2026-11-11",
+      "sha256": "49f6159f18b9ab8bd0f791ef89601ef70596764516396783e43d1b2e22114954",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?date=2000:2004&format=json&per_page=2000"
     }
   },
   "historicalSources": {

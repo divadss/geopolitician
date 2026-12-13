@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { MilitaryService, NavyLedger } from './api'
+import type { MilitaryService, NavyLedger, NavalPosition } from './api'
 import { formatMoney } from './money'
 import { prefs } from './observer/preferences'
-const props = defineProps<{ service: MilitaryService; ledger: NavyLedger; currency: string; rate: number }>()
+const props = defineProps<{ service: MilitaryService; ledger: NavyLedger; positions?: NavalPosition[]; currency: string; rate: number }>()
 const cost = (v: number | null) => v == null ? '—' : formatMoney(v, props.currency, props.rate)
 const n = (v: number) => v.toLocaleString(prefs.language, { maximumFractionDigits: 1 })
 </script>
@@ -18,6 +18,21 @@ const n = (v: number) => v.toLocaleString(prefs.language, { maximumFractionDigit
       <div><dt>Investment</dt><dd>{{ cost(service.investment) }}</dd></div>
       <div><dt>Of which domestic yard orders</dt><dd>{{ cost(ledger.localOrders) }}</dd></div>
     </dl>
+    <template v-if="positions?.length">
+      <h4>Naval personnel by location</h4>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Home base</th><th>Current location</th><th>Personnel</th></tr></thead>
+          <tbody>
+            <tr v-for="(row, index) in positions" :key="index">
+              <th>{{ row.home }}</th>
+              <td>{{ row.location }}<small v-if="row.shoreOnly"> · Shore service</small></td>
+              <td>{{ n(row.personnel) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
     <h4>Fleet register · {{ ledger.fleets.length }}</h4>
     <p class="comparison-note">Modelled divisions and mean age. Personnel and expenditure are already in national totals.</p>
     <details v-for="(f,i) in ledger.fleets" :key="f.id">

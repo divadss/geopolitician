@@ -16,6 +16,8 @@ The local world is available to observe immediately. To sign in and enable admin
 
 The archive retains every annual checkpoint by default. Set `Archive__RetainedCheckpoints` to a positive integer before starting the server to retain just that many annual checkpoints per branch.
 
+Signed-in players can spend accumulated daily credits on live country and regional statistics in World 2000. See the [Czech guide to prices, effects and administration](docs/INTERVENTIONS.md).
+
 ## Explore the atlas
 
 Press **Ctrl+K** or **⌘K** to find a place, indicator or report. The left toolbar contains map presets, the world dashboard, favorites, news, history and preferences. [Observer guide in Czech](docs/OBSERVER.md)

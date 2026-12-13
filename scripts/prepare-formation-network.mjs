@@ -49,7 +49,7 @@ const passages = new Map()
 // The coarse grid can miss narrow connections between navigable seas.
 for (const [[west, south], [east, north]] of [
   [[-6.5, 35.5], [-4.5, 36.5]], [[25.5, 39.5], [30.5, 42.5]], [[10.5, 57.5], [14.5, 55.5]],
-  [[32.5, 31.5], [33.5, 27.5]], [[-79.5, 10.5], [-79.5, 7.5]],
+  [[32.5, 31.5], [34.5, 27.5]], [[42.5, 13.5], [43.5, 12.5]], [[-79.5, 10.5], [-79.5, 7.5]],
 ]) {
   const from = cell(Math.floor(west + 180), row(south))
   const to = cell(Math.floor(east + 180), row(north))
@@ -106,6 +106,43 @@ const slot = index => {
   const band = Math.floor((1 + Math.sin(latitude / toDegrees)) * bands / 2)
   return band * columns + Math.floor((longitude + 180) * columns / 360)
 }
+// Some coastal states have no matched civil site in the opening atlas.
+// Use one representative coastal region and the nearest ocean sample to its
+// shoreline. This is a regional estimate only, with no facility coordinates.
+const coastalProxies = [
+  'AG-04', 'BB-01', 'CD-BC', 'EC-G', 'GY-DE', 'SO-BN',
+  // Regional cargo gateways for fuel imports and exports in the energy model.
+  'BH-17', 'BZ-BZ', 'BN-BE', 'COK', 'KM-G', 'DM-09', 'FM-PNI', 'GE-AJ', 'GN-DU', 'GM-B', 'GW-BS',
+  'JO-AQ', 'KIR+00?', 'KN-12', 'MDG-5866', 'MV-01', 'MH-L', 'NIU', 'NR-11', 'PW-227', 'SB-GU',
+  'SV-LI', 'ST-S', 'SC-21', 'TL-VI', 'TO-04', 'TT-CTT', 'TUV+00?', 'VC-01', 'VU-SEE', 'WS-TU',
+]
+for (const id of coastalProxies) {
+  const country = countries.find(c => c.regions.some(r => r.id === id))
+  if (country.regions.some(r => ports.has(r.id))) continue
+  const { geometry } = features.find(f => f.properties.id === id)
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
+  let best = Infinity
+  let sample
+  for (const [outer] of polygons) {
+    for (const [lon, lat] of outer) {
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const index = cell(Math.floor(lon + 180) + dx, row(lat) + dy)
+          if (!ocean.has(index)) continue
+          const [x, y] = point(index)
+          const distance = ((lon - x) * Math.cos(lat / toDegrees)) ** 2 + (lat - y) ** 2
+          if (distance < best) {
+            best = distance
+            sample = index
+          }
+        }
+      }
+    }
+  }
+  if (sample === undefined || best > 1) throw new Error('No adjacent ocean cell for ' + id)
+  ports.set(id, sample)
+}
+
 const candidates = Array.from({ length: columns * bands }, () => [])
 const seen = new Set()
 for (const start of ocean) {
@@ -177,7 +214,25 @@ for (const [from, sample] of ports) {
   links.push({ from, to, seaCrossing: true, fleetOnly: true, seaDistanceKm: 160 + (coastalSteps.get(sample) ?? 0) * 110 })
 }
 
+// Keep coastal markers on water, separate from the sector centre used at sea.
+// If a centre coincides, use a small open offset towards the region.
+const sectorAnchors = new Set(seaRegions.map(s => cell(s.longitude + 179.5, s.latitude + 89.5)))
+const regionCenters = new Map(countries.flatMap(c => c.regions.map(r => [r.id, r])))
+const coastalCells = Object.fromEntries([...ports.keys()].sort().map(id => {
+  const sample = ports.get(id)
+  const [longitude, latitude] = point(sample)
+  if (!sectorAnchors.has(sample)) return [id, { longitude, latitude }]
+  const region = regionCenters.get(id)
+  const distance = p => (p.longitude - region.longitude) ** 2 + (p.latitude - region.latitude) ** 2
+  const offsets = [0.25, 0.125, 0.0625].flatMap(d => [[d, 0], [-d, 0], [0, d], [0, -d]])
+  const nearby = offsets.map(([x, y]) => ({ longitude: longitude + x, latitude: latitude + y }))
+    .filter(p => !landAt(p.longitude, p.latitude)).sort((a, b) => distance(a) - distance(b))
+  if (!nearby.length) throw new Error('No distinct coastal marker for ' + id)
+  return [id, nearby[0]]
+}))
+
 await writeFile(file('data/catalogs/formation-network-2000.json'),
   '{\n  "ports": ' + JSON.stringify([...ports.keys()].sort()) +
+  ',\n  "coastalCells": ' + JSON.stringify(coastalCells) +
   ',\n  "seaRegions": [\n    ' + seaRegions.map(region => JSON.stringify(region)).join(',\n    ') + '\n  ]' +
   ',\n  "links": [\n    ' + links.map(link => JSON.stringify(link)).join(',\n    ') + '\n  ]\n}\n')

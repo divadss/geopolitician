@@ -155,7 +155,7 @@ internal static class JournalViews
         "cabinet_formed" or "cooperation_forum" or "fund_program" or "funding_squeeze" => 3,
         "constitutional_change" or "territorial_cession_effective" => 5,
         "tariff_dispute" => 4,
-        "business_cycle" => 2,
+        "business_cycle" or "player_intervention" => 2,
         "national_priority" or "negotiation" => 1,
         _ when e.Type.Contains("reform", StringComparison.Ordinal) => 2,
         _ when e.Type.Contains("election", StringComparison.Ordinal) || e.Type.Contains("peace", StringComparison.Ordinal) ||

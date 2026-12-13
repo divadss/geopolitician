@@ -36,6 +36,16 @@ internal static class EconomicFinance
         };
     }
 
+    internal static double AnnualNominal(System.Collections.Immutable.ImmutableArray<EconomicPoint> history,
+        double openingMonth, double? currentMonth = null)
+    {
+        var months = currentMonth.HasValue ? 11 : 12;
+        var count = Math.Min(months, history.Length);
+        var total = (currentMonth ?? 0) + (months - count) * openingMonth;
+        for (var i = 1; i <= count; i++) total += history[^i].Nominal;
+        return total;
+    }
+
     public static TreasuryReport Treasury(CountryState country, TaxReceipts receipts, double output, double openingOutput,
         double education, double health, double research, double defense, double? annualNominal = null)
     {
@@ -58,7 +68,8 @@ internal static class EconomicFinance
         var foreignShare = previousDebt > 0 ? (prior!.ForeignHeld - prior.FundBalance) / previousDebt : 0;
         var exposed = shortDue * stress * (1 - access) * Math.Clamp(.12 + foreignShare, 0, 1);
         var liquid = (b?.Cash ?? 0) + Math.Max(0, (b?.BorrowingLimit ?? 0) - (b?.NewBorrowing ?? 0));
-        var forced = Math.Max(0, exposed - liquid - (b?.PrincipalRepaid ?? 0));
+        // The retired principal is already excluded from shortDue.
+        var forced = Math.Max(0, exposed - liquid);
         // An unpaid supplier invoice alone is not a sovereign default.
         var distressed = b is { PaymentArrears: > 0, Interest: > 0, InterestPaid: { } paid } &&
             paid < b.Interest * .95;

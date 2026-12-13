@@ -104,4 +104,6 @@ test('administrator can opt into pausing only on a new report at the selected pr
   expect(commands).toEqual([])
   day = 3
   await expect.poll(()=>commands).toEqual(['pause'])
+  // The pause command triggers a final snapshot fetch before the page closes.
+  await page.unrouteAll({ behavior: 'wait' })
 })

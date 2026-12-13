@@ -5,6 +5,10 @@ namespace WorldSim.Simulation;
 
 internal sealed class ConflictEvolution(Scenario scenario)
 {
+    internal const int QuietPeriod = 90;
+
+    private readonly HashSet<string> _sea = (scenario.Security?.FormationNetwork?.SeaRegions ?? [])
+        .Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _currencies = scenario.Countries.ToDictionary(c => c.Id, c => c.CurrencyId);
     private readonly Dictionary<string, double> _quotes = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
     private readonly Dictionary<string, DisputeDefinition> _inputs = scenario.Security!.Disputes.ToDictionary(d => d.Id);
@@ -57,10 +61,26 @@ internal sealed class ConflictEvolution(Scenario scenario)
         };
     }
 
+    // Sector overlap establishes a maritime encounter only. It confers no
+    // territorial control and is not evidence of fighting or casualties.
+    private bool MeetAtSea(DisputeState d, Dictionary<string, DefenseState> forces)
+    {
+        if (d.PeaceOn != null || !d.Battles.IsEmpty || d.DomesticOpposition != null || _sea.Count == 0 ||
+            forces.GetValueOrDefault(d.SideA)?.Composition is not { } a ||
+            forces.GetValueOrDefault(d.SideB)?.Composition is not { } b) return false;
+
+        var sectors = a.Presence.Where(p => p.Branch == MilitaryBranch.Navy && p.Personnel > 0 && _sea.Contains(p.RegionId))
+            .Select(p => p.RegionId).ToHashSet(StringComparer.Ordinal);
+        return sectors.Count > 0 && b.Presence.Any(p =>
+            p.Branch == MilitaryBranch.Navy && p.Personnel > 0 && sectors.Contains(p.RegionId));
+    }
+
     public SecurityState Record(SecurityState before, SecurityState after, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
-        if (after.BattleUpdates.IsDefaultOrEmpty && !after.Disputes.Any(d => d.PeaceOn == date)) return after;
-        var updates = after.BattleUpdates.ToDictionary(x => x.BattleId);
+        // A quiet day counts even when no other conflict in the world generated an update.
+        if (after.BattleUpdates.IsDefaultOrEmpty &&
+            !after.Disputes.Any(d => d.WarSince != null && (d.PeaceOn == null || d.PeaceOn == date))) return after;
+        var updates = after.BattleUpdates.IsDefault ? [] : after.BattleUpdates.ToDictionary(x => x.BattleId);
         var forces = after.Defense.ToDictionary(f => f.CountryId);
         var losses = (after.ServiceLosses ?? []).Where(x => x.LastRecordedOn == date).ToLookup(l => l.CountryId);
         var used = new HashSet<string>();
@@ -77,7 +97,13 @@ internal sealed class ConflictEvolution(Scenario scenario)
             var ceased = d.Battles.Any(b => b.CeasefireUntil != null);
             var totalDays = old.Days + (active ? 1 : 0);
             var intensity = active ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : 0;
+            var atSea = MeetAtSea(d, forces);
+            if (atSea && old.LastSeaContact != date.AddDays(-1))
+                events.Add(new($"{date:yyyyMMdd}/sea-contact-{d.Id}", "maritime_encounter", date, d.SideA, null,
+                    "Maritime encounter", "Both countries have a presence in the same sea sector.", null, PartnerCountryId: d.SideB));
             var phase = d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
+                atSea ? "Maritime encounter" :
+                d.Battles.IsEmpty && old.FirstContact == null ? (old.Rounds > 0 ? "Peace talks" : "Diplomatic standoff") :
                 quiet >= 180 && old.FirstContact != null ? "Frozen" :
                 ceased ? "Ceasefire" : !active ? (old.FirstContact == null ? "Mobilization" : "Interrupted") :
                 totalDays <= 7 ? "Incident" : days.All(day => day.Status == "Stalemate") ? "Stalemate" :
@@ -115,12 +141,12 @@ internal sealed class ConflictEvolution(Scenario scenario)
             {
                 var autonomy = d.DomesticOpposition != null && totalDays > 0 && old.ConsentB > 50;
                 var observer = totalDays > 0 && (d.MediationOfferedOn != null || old.Grievance > 40);
-                var score = d.Battles.Average(b => b.Score);
+                var score = d.Battles.Select(b => b.Score).DefaultIfEmpty().Average();
                 var payer = d.DomesticOpposition == null && Math.Abs(score) > 25 ? (score > 0 ? d.SideB : d.SideA) : null;
                 agreement = new(totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" : "Mutual recognition",
                     autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, payer == null ? 0 : old.CostUsd * .12);
             }
-            if (first && _inputs[d.Id].Modeled && d.EarlierWars is not { Length: > 0 })
+            if (first && d.ActiveWarId?.StartsWith("opinion-", StringComparison.Ordinal) != true && _inputs[d.Id].Modeled && d.EarlierWars is not { Length: > 0 })
                 events.Add(new($"{date:yyyyMMdd}/contact-{d.Id}", "war_opened", date, d.SideA, days[0].RegionId,
                     "First armed contact", d.Name, null));
             var report = old with
@@ -139,6 +165,8 @@ internal sealed class ConflictEvolution(Scenario scenario)
                 CostUsd = old.CostUsd + cost,
                 Agreement = agreement,
                 QuietDays = quiet,
+                SeaContactDays = old.SeaContactDays + (atSea ? 1 : 0),
+                LastSeaContact = atSea ? date : old.LastSeaContact,
                 Pauses = old.Pauses + (phase == "Ceasefire" && old.Phase != phase ? 1 : 0),
                 Resumptions = old.Resumptions + (active && !first && old.QuietDays > 0 ? 1 : 0)
             };

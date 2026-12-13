@@ -147,7 +147,7 @@ internal sealed record BattleMarkerEntry(string Id, string War, string Status);
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
 internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
     string Service, int Personnel, bool National, bool ApproximateSite, string? Administrator,
-    string? SharedTerminalId = null, string? SiteName = null, int? Submarines = null);
+    string? SharedTerminalId = null, string? SiteName = null, int? Submarines = null, int? AircraftCarriers = null, bool OffshoreEstimate = false);
 internal sealed record JourneyView(string Id, string CountryId, string Country, string FormationId, MilitaryBranch Branch,
     int Personnel, MarchPurpose Purpose, IReadOnlyList<RouteEndpoint> Path, RouteEndpoint Destination, int LegIndex,
     double LegProgress, double DistanceKm, string? Mode, string? Waiting, int WaitingDays, int ElapsedDays, int Reroutes,

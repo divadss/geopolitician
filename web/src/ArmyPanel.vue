@@ -24,7 +24,7 @@ const branches: Record<string, string> = {
   Land: 'Ground forces', Navy: 'Naval forces', Air: 'Air forces', Joint: 'Joint services',
   Strategic: 'Strategic personnel', Unallocated: 'Service unclassified',
 }
-const movements = { Transfer: 'Moving to', Deployment: 'Deploying to', Return: 'Returning to' }
+const movements = { Transfer: 'Moving to', Deployment: 'Deploying to', Return: 'Returning to', Cruise: 'Sailing to' }
 const unitTypes: Record<string, string> = {
   Land: 'Infantry, engineers and ground support',
   Navy: 'Crews and shore support',

@@ -211,6 +211,9 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
             changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalBirths - item.TotalOrdinaryDeaths;
         foreach (var item in migration?.Regions ?? [])
             changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalArrivals - item.TotalDepartures;
+        if (security?.PlayerEffects is { } effects)
+            foreach (var (region, effect) in effects)
+                changes[region] = changes.GetValueOrDefault(region) + effect.Population;
         return changes;
     }
 }
@@ -267,7 +270,11 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BilateralBaselinesApplied = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<string, BilateralScore>? DiplomaticRelations = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RegionalControlDispute>? ContestedControl = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NuclearAffairs? NuclearAffairs = null, StationRegister? Stations = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NuclearAffairs? NuclearAffairs = null, StationRegister? Stations = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableDictionary<string, RegionalEffect>? PlayerEffects = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<DisputeDefinition>? AdditionalDisputes = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,

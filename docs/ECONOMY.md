@@ -2,6 +2,8 @@
 
 Simulace obchoduje, rozhoduje o financování a upravuje sazby samostatně. Na kartě **Economy** lze po první uzávěrce sledovat výsledky země a po výběru regionu také místní bydlení. Údaje za leden jsou dostupné od 1. února. Archiv čte tehdejší zprávu. U starších uložených her se historie začne plnit po první nové uzávěrce.
 
+Postup kalibrace všech 198 zemí včetně historických dat a výsledků popisuje [globální kontrola](calibration/global.md).
+
 ## Jak číst výsledky
 
 - Toky odpovídají jednomu měsíci, stavy poslednímu dni období. Národní účty vedou částky v milionech místní měny. Zahraniční účty používají miliony USD. Reálný produkt se agreguje v počátečních kurzech. Odhad parity kupní síly vychází z výchozí kupní síly země.
@@ -56,9 +58,9 @@ Tyto běhy ověřují fungování mechanismu. Četnost konfliktů zatím nemá n
 
 ### Zásoby a dostupnost jídla
 
-První rok zachovává výchozí objemy sklizně a vliv počasí. V dalších letech používá World 2000 při sklizni poslední známou zásobu v měsících místní spotřeby. Pěstitelé mění rozsah pěstování o 0,8 % za každý měsíc rozdílu proti rezervě 2,75 měsíce. Za rok jej mohou snížit nejvýše o 5 % nebo zvýšit o 1,5 %. Celkem se pohybuje mezi 10 a 150 % výchozího rozsahu. Při načtení starší hry bez tohoto údaje začíná na 100 %. Výnos roste od výchozího roku o 1,25 % ročně po 30 let, v dalším třicetiletí o 0,6 % ročně a poté zůstává stejný. Tyto parametry jsou odhady.
+První rok zachovává výchozí objemy sklizně a vliv počasí. V dalších letech používá World 2000 při sklizni poslední známou zásobu v měsících místní spotřeby. Pěstitelé mění rozsah pěstování o 0,8 % za každý měsíc rozdílu proti rezervě 2,75 měsíce. Běžná roční úprava je mezi −5 % a +1,5 %. Při zásobě pod jeden měsíc a nedostatečné místní sklizni lze přidat až dalších 7 % předchozího rozsahu. Celkem se pohybuje mezi 10 a 150 % výchozího rozsahu. Při načtení starší hry bez tohoto údaje začíná na 100 %. Výnos roste od výchozího roku o 1,25 % ročně po 30 let, v dalším třicetiletí o 0,6 % ročně a poté zůstává stejný. Tyto parametry jsou odhady.
 
-Přednost mají aktuální objednávky na spotřebu. Region s pokrytou spotřebou může potom nakoupit až polovinu měsíční potřeby do rezervy na nejvýše dva měsíce, nejdéle do příští sklizně. Dodavatel musí zachovat vlastní zásoby do sklizně a nemůže přeprodávat právě dovezené jídlo. Pro tyto nákupy slouží pouze zbývající kapacita přímých tras mimo již vypořádané terminály. Stále platí dopravní omezení. Nevyřízená žádost o doplnění zásob nezvyšuje měřený nedostatek jídla.
+Přednost mají aktuální objednávky na spotřebu. Při jejich vývozu dodavatel po odečtení současné domácí spotřeby chrání ještě 72 % předpokládané potřeby do další sklizně. Region s pokrytou spotřebou může potom nakoupit až polovinu měsíční potřeby do rezervy na nejvýše dva měsíce, nejdéle do příští sklizně. Dodavatel musí zachovat vlastní zásoby do sklizně a nemůže přeprodávat právě dovezené jídlo. Pro tyto nákupy slouží pouze zbývající kapacita přímých tras mimo již vypořádané terminály. Stále platí dopravní omezení. Nevyřízená žádost o doplnění zásob nezvyšuje měřený nedostatek jídla.
 
 ## Domácnosti, práce a bydlení
 
@@ -66,11 +68,13 @@ Pět stejně velkých příjmových skupin rozděluje příjem, daň, spotřebu,
 
 Model práce vyhodnocuje volná místa, rekvalifikace, migraci, nedostatek kvalifikace, dlouhodobou nezaměstnanost a možnosti dojíždění mezi regiony. Odhad věku odchodu do penze se při zadlužení pohybuje mezi 65 a 68 lety. Mění účast na trhu práce a základ pro výplatu penzí.
 
-Ve World 2000 se počet obydlí odvozuje z bytové kapacity a [regionální velikosti domácností](DEVELOPMENT.md). Výstavba reaguje na investice, ceny a úvěry. Volná kapacita omezuje přistěhování. Vysoká nájemní zátěž tlumí porodnost. Národní ceny a nájmy jsou vážené počtem bytů.
+Ve World 2000 se počet obydlí odvozuje z bytové kapacity a [regionální velikosti domácností](DEVELOPMENT.md). Výstavba reaguje na investice, ceny a úvěry. Při nízké neobsazenosti a kladném migračním saldu počítáme do roku 2005 s možností přednostní bytové výstavby z dostupných investic. Volná kapacita omezuje přistěhování. Vysoká nájemní zátěž tlumí porodnost. Národní ceny a nájmy jsou vážené počtem bytů.
 
 ## Veřejné finance a banky
 
 Podnikové a majetkové daně, odvody z těžby, cla a státní dividendy se vybírají z dostupného přebytku po dluhové službě od druhé uzávěrky. S výjimkou cel snižují zbytkovou část původně kalibrovaných odvodů ze mzdy. Skutečný výběr cla závisí na kapacitě správy, korupci a dostupných prostředcích. Nepodařený výběr se nezapočítává do příjmu státu. Spotřební daň je odhadovanou součástí daně z prodeje. Školství, zdravotnictví, správu a dotace vyčleňuje model ze stávající civilní spotřeby. Volbu priorit vlády popisuje [M5](M5.md).
+
+Pro plánování výdajů a úvěrový limit slouží průměr předchozích dvanácti měsíců. Při startu chybějící údaje nahrazuje výchozí objem produkce. Na úhradu starých závazků lze po použití hotovosti vyčerpat nejvýše polovinu zbytku tržního limitu po odečtení účelových úvěrů a financování současného schodku. Čerpaná část se přičte k dluhu.
 
 Při růstu reálného produktu se základ rozpočtu civilních služeb zvyšuje o 32 % relativního růstu proti výchozí úrovni, nejvýše o 128 %. Proměnná část transferů sleduje růst nominálního produktu. Dodatečná podpora reaguje na rozdíl mezi posledním saldem a cílem. Její strop se odvozuje ze 70 % příjmů rozpočtu a dosahuje nejvýše 17 % měsíčního produktu. Při prudkém výpadku příjmů se strop snižuje postupně. Nedoplatky nebo rating D vedou ke snižování podpory.
 

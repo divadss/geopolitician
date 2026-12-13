@@ -19,7 +19,7 @@ public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Br
 public enum GroundMobility { Infantry, Mechanized }
 
 [JsonConverter(typeof(JsonStringEnumConverter<MarchPurpose>))]
-public enum MarchPurpose { Transfer, Deployment, Return }
+public enum MarchPurpose { Transfer, Deployment, Return, Cruise }
 
 public sealed record FormationMission(string BattleId, string RegionId, bool Defending);
 
@@ -46,7 +46,10 @@ public sealed record FormationLink(string From, string To, bool SeaCrossing = fa
     int? SeaDistanceKm = null);
 
 public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, ImmutableArray<string>? Airfields = null,
-    ImmutableArray<string>? Ports = null, double DistanceScale = 1, ImmutableArray<SeaRegion>? SeaRegions = null);
+    ImmutableArray<string>? Ports = null, double DistanceScale = 1, ImmutableArray<SeaRegion>? SeaRegions = null,
+    ImmutableDictionary<string, CoastalCell>? CoastalCells = null);
+
+public sealed record CoastalCell(double Longitude, double Latitude);
 
 public sealed record SeaRegion(string Id, double Longitude, double Latitude, double West, double South, double East, double North)
 {

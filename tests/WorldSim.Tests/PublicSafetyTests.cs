@@ -8,6 +8,26 @@ namespace WorldSim.Tests;
 public sealed class PublicSafetyTests
 {
     [Fact]
+    public void BacklogUsesSpareCourtTimeOnlyWhenFunded()
+    {
+        var country = LoadScenario().Countries[0] with { Fiscal = null };
+        var model = new PublicSafetyModel(country, [], country.Regions.ToDictionary(r => r.Id, r => r.Population));
+        var state = model.Create();
+        var queue = state with { OpenCourtCases = 1_000_000 };
+        SafetyMonth Close(SafetyState before, double budget) =>
+            model.Settle(before, new(2000, 1, 1), 100, budget, null,
+                System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>(), 1_000_000).Months[0];
+        var normal = Close(state, 1);
+        var busy = Close(queue, 1);
+        var unfunded = Close(queue, 0);
+        Assert.True(busy.CourtCapacity > normal.CourtCapacity);
+        Assert.True(busy.CourtOpen < queue.OpenCourtCases);
+        Assert.Equal(busy.CourtCapacity, busy.CourtClosed);
+        Assert.Equal(0, unfunded.CourtClosed);
+        Assert.Equal(queue.OpenCourtCases + unfunded.CourtOtherIntake, unfunded.CourtOpen);
+    }
+
+    [Fact]
     public void MigrationChangesSafetyExposureAndWorkforceAtTheFollowingClose()
     {
         var scenario = LoadScenario();

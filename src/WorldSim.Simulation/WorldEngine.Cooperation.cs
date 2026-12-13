@@ -59,7 +59,11 @@ public sealed partial class WorldEngine
             .Where(i => i != null && !union.Members.Contains(i.Partner))
             .OrderByDescending(i => i!.Dependence).FirstOrDefault();
         var ongoing = old is { Stage: "In force" or "Proposal" or "Counteroffer" };
-        if (!ongoing && (goal == null || old != null && date.DayNumber - old.Updated.DayNumber < 180))
+        // Stagger the initial review and the cooling-off period. The draw stays
+        // fixed across monthly evaluations, including a save and reload.
+        var review = old?.Updated ?? _scenario.Start;
+        var wait = (int)(RandomEventCalendar.Sample(_scenario.EventSeed, review, "diplomatic-review", c.Id) * 6);
+        if (!ongoing && (goal == null || date < review.AddMonths((old == null ? 1 : 3) + wait)))
             return (old, memory);
         var partner = ongoing ? old!.Partner : Representative(goal!.Partner);
         if (partner == c.Id || union?.Members.Contains(partner) == true) return (null, memory);
@@ -67,8 +71,12 @@ public sealed partial class WorldEngine
         var key = BilateralDiplomacy.Key(c.Id, partner);
         var other = world.Countries[_countryIndex[partner]];
         var blocked = disputes.Contains(key) || other.Institutions?.HasState == false;
-        var elapsed = old == null ? 0 : date.DayNumber - old.Opened.DayNumber;
-        if (old?.Stage == "In force" && elapsed < 730 && !blocked) return (old, memory);
+        // Updated on an active agreement is its acceptance (or last renewal).
+        if (old?.Stage == "In force" && !blocked)
+        {
+            var term = AgreementMonths(_scenario.EventSeed, old.Updated, key, topic);
+            if (date < old.Updated.AddMonths(term)) return (old, memory);
+        }
         if (!ongoing && blocked) return (old, memory);
         var before = memory.FirstOrDefault(m => m.Partner == partner);
         var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(c.Id, out var rows) == true
@@ -83,13 +91,16 @@ public sealed partial class WorldEngine
         var willingness = .18 * (reputation - 50) + .07 * influence + .37 * trust + .26 * (other.Society?.Administration ?? 50) +
             .22 * (50 + score.FromSecond / 2) + .15 * (forum?.Cohesion ?? 25) -
             18 * (other.EconomyReport?.Funding?.Stress ?? 0);
-        var stage = blocked ? "Suspended" : old?.Stage == "In force" ? "Completed" :
+        var renew = old?.Stage == "In force" && !blocked && goal != null && goal.Goal == topic &&
+            Representative(goal.Partner) == partner && willingness >= offer * 100 && trust >= 50;
+        var stage = blocked ? "Suspended" : renew ? "In force" : old?.Stage == "In force" ? "Completed" :
             round == 1 ? "Proposal" : willingness >= offer * 100 ? "In force" : round >= 4 ? "Declined" : "Counteroffer";
         var reason = stage switch
         {
             "Suspended" => "Relations deteriorated during the agreement.",
             "Completed" => "Both governments honoured the cooperation period.",
             "Proposal" => $"A strategic interest in {topic.ToLowerInvariant()} led to talks with {partner}.",
+            "In force" when renew => "The partners renewed their agreement after reviewing its terms.",
             "In force" => "The revised terms are within the partner’s capacity. Cooperation supports investment.",
             "Counteroffer" => "The partner requested a smaller commitment.",
             _ => "The governments could not agree on the level of commitment."
@@ -98,7 +109,7 @@ public sealed partial class WorldEngine
         var delta = stage switch { "Completed" => 5, "In force" => 2, "Suspended" => -10, "Declined" => -1, _ => 0 };
         var breach = stage == "Suspended" && old?.Stage == "In force";
         var updated = new DiplomaticMemory(partner, Score(trust + delta), (before?.Honoured ?? 0) +
-            (stage == "Completed" ? 1 : 0), (before?.Breaches ?? 0) + (breach ? 1 : 0), date);
+            (stage == "Completed" || renew ? 1 : 0), (before?.Breaches ?? 0) + (breach ? 1 : 0), date);
         if (delta != 0 && !disputes.Contains(key))
         {
             var shifted = score.Shift(delta * .3);
@@ -111,5 +122,11 @@ public sealed partial class WorldEngine
         events.Add(new(id, "negotiation", date, c.Id, null, $"{topic} · {stage}", reason,
             ongoing ? old!.EventId : null, PartnerCountryId: partner));
         return (talks, [updated, .. memory.Where(m => m.Partner != partner).Take(15)]);
+    }
+
+    internal static int AgreementMonths(int seed, DateOnly accepted, string pair, string topic)
+    {
+        var minimum = topic switch { "Food security" => 9, "Energy security" => 24, _ => 15 };
+        return minimum + (int)(18 * RandomEventCalendar.Sample(seed, accepted, "agreement-term", pair + "/" + topic));
     }
 }

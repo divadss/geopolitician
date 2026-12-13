@@ -8,6 +8,7 @@ import { useAtlas, presets, themes, type Mode, type Lens } from './observer/atla
 import { accessible } from './map-metrics'
 import MapCanvas from './MapCanvas.vue'
 import AccountPanel from './AccountPanel.vue'
+import InterventionPanel from './InterventionPanel.vue'
 import DispatchPanel from './DispatchPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import EconomicPanel from './EconomicPanel.vue'
@@ -106,6 +107,13 @@ const map = ref<InstanceType<typeof MapCanvas>>()
 const error = ref('')
 const busy = ref(false)
 const canControl = ref(false)
+const balance = ref<number | null>(null)
+const accountPanel = ref<InstanceType<typeof AccountPanel>>()
+const interventions = ref<InstanceType<typeof InterventionPanel>>()
+function interventionApplied() {
+  void accountPanel.value?.refreshSession()
+  void refresh(true)
+}
 const loadedAt = ref(0)
 const now = ref(0)
 const cause = shallowRef<WorldEvent>()
@@ -328,14 +336,22 @@ watch([selected, tab], () => { powerCarrier.value = -1 })
 const powerRoutes = computed(() => {
   const target = country.value
   const p = target?.energy.physical
-  if (!target || !p || powerCarrier.value < 0 || tab.value !== 'energy') return world.value?.energyRoutes ?? []
+  if (!target || !p || tab.value !== 'energy') return world.value?.energyRoutes ?? []
+  const endpoints = new Map(atlasCountries.value.map(c => [c.id, c]))
+  if (powerCarrier.value === -2) return (p.lines ?? []).flatMap(line => {
+    const from = endpoints.get(line.a), to = endpoints.get(line.b)
+    if (!from || !to) return []
+    return [{from,to,delivered:line.used,contracted:line.capacity,infrastructure:true,
+      mode:line.carrier===4 ? 'grid' : line.carrier===1 ? 'gas pipeline' : 'oil pipeline'}]
+  })
   const sales = target.energy.sales ?? []
   return [...p.purchases.map(flow => ({ buyer:target.id,flow })), ...sales].flatMap(({buyer, flow}) => {
-    if (flow.carrier !== powerCarrier.value) return []
-    const from = atlasCountries.value.find(c => c.id === flow.supplier)
-    const to = atlasCountries.value.find(c => c.id === buyer)
-    if (!from || !to) return []
-    return [{from,to,delivered:flow.volume,contracted:flow.capacity,mode:flow.mode}]
+    if (powerCarrier.value >= 0 && flow.carrier !== powerCarrier.value) return []
+    const path = [flow.supplier,...(flow.via ?? (flow.transit ? [flow.transit] : [])),buyer]
+    return path.slice(1).flatMap((id,i) => {
+      const from = endpoints.get(path[i]!), to = endpoints.get(id)
+      return from && to ? [{from,to,delivered:flow.volume,contracted:flow.capacity,mode:flow.mode}] : []
+    })
   })
 })
 function showPowerRoutes(k:number) {
@@ -831,7 +847,7 @@ onUnmounted(() => {
           <span v-else>Revision {{ world.revision }}</span>
           <progress aria-label="Progress to next simulated day" :value="progress" max="1" />
         </div>
-        <AccountPanel @administrator="canControl = $event" />
+        <AccountPanel ref="accountPanel" @balance="balance = $event" @administrator="canControl = $event" />
       </section>
     </div>
 
@@ -1089,6 +1105,7 @@ onUnmounted(() => {
                     <h2>{{ atlasEntry && !atlasEntry.region ? displayCountry(atlasEntry.country) : territory?.name ?? atlasEntry?.region?.name ?? otherTerritory?.name ?? selectedName }}</h2>
                     <p class="inspector-meta">
                       <button v-if="country && scenario?.id==='world-2000'" class="follow" aria-label="Follow country" :aria-pressed="prefs.stars.includes(country.id)" @click="star(country.id)">{{ prefs.stars.includes(country.id)?'★':'☆' }}</button>
+                      <button v-if="country && scenario?.id === 'world-2000'" class="text-button intervention-open" style="color:var(--gold)" @click="interventions?.open()">{{ balance == null || date ? 'Zásahy hráčů' : 'Změnit za kredity' }}</button>
                       <button v-if="!compactInspector" class="text-button zoom-panel" @click="maximized=!maximized">{{ t(maximized?'Restore size':'Expand') }}</button>
                       <input v-if="!compactInspector && !maximized" v-model.number="prefs.panel" type="range" min="34" max="60" aria-label="Panel width" class="panel-width">
                       <span v-if="otherTerritory">Geographic area</span>
@@ -1113,6 +1130,12 @@ onUnmounted(() => {
                 </select>
               </label>
             </header>
+            <InterventionPanel
+              v-if="country && scenario?.id === 'world-2000' && world" ref="interventions"
+              :key="[country.id,region?.id,date].join('/')" :country="country.id" :name="country.name"
+              :region="region" :world="scenario.id" :paused="world.paused" :date="date"
+              :balance="balance" :admin="canControl" @applied="interventionApplied"
+            />
             <TerritoryNavigation
               v-if="territory && country" :key="selected" :active="tab" :available="territoryTabs" @select="tab = $event"
             />
@@ -1121,10 +1144,11 @@ onUnmounted(() => {
                 <h3 v-if="tab !== 'overview' && tab !== 'battle'" class="territory-topic-title">{{ territoryTabLabels[tab] }}</h3>
                 <TerritoryOverview
                   v-if="tab === 'overview'" :key="selected" :country="country" :region="region"
-                  :migration-routes="loadedTerritory === selected && world ? world.migrationRoutes : []"
+                  :editable="balance != null && !date && scenario?.id === 'world-2000'" :migration-routes="loadedTerritory === selected && world ? world.migrationRoutes : []"
                   :population-balance="loadedTerritory === selected ? world?.populationBalance : null"
                   :displacement-routes="loadedTerritory === selected ? world?.displacementRoutes ?? [] : []"
-                  :rows="rows" :world="world" :constitution="world?.constitution" :control="regionalControl" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
+                  :rows="rows"
+                  :world="world" :constitution="world?.constitution" :control="regionalControl" @intervene="interventions?.open($event)" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
                 />
                 <template v-else-if="tab === 'profile'">
                   <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" section="place" />
@@ -1132,10 +1156,11 @@ onUnmounted(() => {
                 </template>
                 <SecurityPanel
                   v-else-if="scenario?.hasSecurity && world && (tab === 'diplomacy' || tab === 'military' || tab === 'battle')"
-                  :journeys="world.journeys" :mode="tab" :location="dispatchLocation"
-                  :world-id="scenario.id" :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="country.name"
-                  :revision="world.revision"
-                  :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle" @follow="followJourney"
+                  :editable-opinion="balance != null && !date && scenario.id === 'world-2000'" :journeys="world.journeys"
+                  :mode="tab" :location="dispatchLocation" :world-id="scenario.id"
+                  :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="country.name" :revision="world.revision"
+                  :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle"
+                  @opinion="interventions?.open('opinion', $event)" @follow="followJourney"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="openBattle" @back="tab = 'diplomacy'" @economy="tab = 'economy'"
                   @country="openBattleParticipant" @military="openMilitary"
                   @army="openArmy"

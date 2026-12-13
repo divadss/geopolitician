@@ -3,7 +3,7 @@ using WorldSim.Simulation;
 
 namespace WorldSim.Application;
 
-public sealed class WorldRunner
+public sealed partial class WorldRunner
 {
     private readonly Lock _gate = new();
     private readonly IRunStore _store;

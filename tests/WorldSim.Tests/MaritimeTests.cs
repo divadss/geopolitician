@@ -60,6 +60,55 @@ public sealed class MaritimeTests
     }
 
     [Fact]
+    public void VoyagesUseSeaLinksAndResumeWithTheSameHomeAndPersonnel()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        var sea = new NavalGeography(scenario.Security!.FormationNetwork);
+        foreach (var force in world.Security!.Defense.Where(f => f.Navy != null))
+        {
+            var groups = ArmyFormations.For(force.Composition!).Where(g => g.Branch == MilitaryBranch.Navy).ToArray();
+            Assert.NotEmpty(groups);
+            Assert.All(groups, g => Assert.NotEmpty(sea.Exits(g.Home)));
+            var inventory = EquipmentRoster.DetailedAt(scenario.Security, force.CountryId, world.Date, force);
+            var expected = inventory.Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0);
+            var regional = groups.Select(g => g.RegionId).Distinct().Where(sea.Connected).Sum(id =>
+                EquipmentRoster.ForRegion(inventory, force.Composition!, id)
+                    .Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0));
+            Assert.Equal(expected, regional);
+        }
+
+        string? country = null;
+        ArmyFormation? departing = null;
+        var reachedSea = false;
+        for (int day = 0; day < 75; day++)
+        {
+            world = engine.Advance(world, true);
+            var forces = world.Security!.Defense;
+            if (departing == null)
+            {
+                var force = forces.FirstOrDefault(f => f.Composition?.Formations?.Any(g =>
+                    g.Movement?.Purpose == MarchPurpose.Cruise) == true);
+                if (force == null) continue;
+                country = force.CountryId;
+                departing = ArmyFormations.For(force.Composition!).Single(g => g.Movement?.Purpose == MarchPurpose.Cruise);
+                Assert.Contains(sea.Exits(departing.Home), s => s.Id == departing.Movement!.DestinationRegionId);
+                var restored = JsonSerializer.Deserialize<DefenseState>(JsonSerializer.Serialize(force))!;
+                world = world with { Security = world.Security with { Defense = forces.Replace(force, restored) } };
+                continue;
+            }
+            var current = forces.Single(f => f.CountryId == country);
+            var group = ArmyFormations.For(current.Composition!).Single(g => g.Id == departing.Id);
+            Assert.Equal(departing.Home, group.Home);
+            Assert.Equal(departing.Personnel, group.Personnel);
+            if (sea.IsWater(group.RegionId)) reachedSea = true;
+            if (reachedSea && group.RegionId == group.Home && group.Movement == null) return;
+        }
+        Assert.Fail("No automatic round trip completed after restoring the departing service.");
+    }
+
+    [Fact]
     public void WorldClosesSharedShippingAndNavyBooksAndPersistsIndependentHistories()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
@@ -81,7 +130,7 @@ public sealed class MaritimeTests
         var report = Assert.IsType<MaritimeMonth>(world.CivilTransport!.Maritime);
         Assert.Equal(Month.AddMonths(1), report.Month);
         Assert.Contains(report.Shipments, s => s.Traffic == "industry" && s.ValueUsd > 0);
-        Assert.Contains(report.Shipments, s => s.Traffic == "energy" && s.ValueUsd > 0);
+        Assert.Contains(report.Shipments, s => s.Traffic == "oil" && s.ValueUsd > 0);
         Assert.Contains(report.Ports, p => p.Yard?.Jobs > 0);
         Assert.Contains(report.Passages, p => p.Used > 0);
         Assert.Equal(report.Shipments.Sum(s => s.Slots) * 2, report.Ports.Sum(p => p.Handled), 6);

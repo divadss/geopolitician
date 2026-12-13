@@ -46,9 +46,13 @@ internal sealed class MaritimeTrade
         foreach (var group in sites.GroupBy(t => Owner(t.RegionId)))
         {
             var total = group.Sum(Weight);
+            // Fuel hubs need bulk handling capacity even in low-income exporters.
+            var energy = scenario.EnergyOrigins.GetValueOrDefault(group.Key);
+            var bulk = energy == null ? 0 : (energy.Extraction[0] + energy.Use[0]) * 17 / 120 +
+                (energy.Extraction[1] + energy.Use[1]) * 11 / 240 + energy.Use[2] * 6 / 240;
             foreach (var t in group)
             {
-                var cap = Math.Max(.25, income.GetValueOrDefault(group.Key) * .045 * Weight(t) / total);
+                var cap = Math.Max(.25, (income.GetValueOrDefault(group.Key) * .045 + bulk) * Weight(t) / total);
                 _ports.Add(t.Id, new(t, group.Key, cap * availability(t.Id), yards.GetValueOrDefault(t.RegionId)));
             }
         }
@@ -58,10 +62,26 @@ internal sealed class MaritimeTrade
         static double Weight(CivilTerminal t) => Math.Sqrt(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy);
     }
 
-    internal double LiquefiedGas(string exporter, string importer, double volume, double price)
+    internal bool HasPort(string id) => _byOwner.ContainsKey(id);
+
+    internal bool Connects(string exporter, string importer) =>
+        _byOwner.ContainsKey(exporter) && _byOwner.ContainsKey(importer);
+
+    internal double Fuel(string exporter, string importer, string traffic, double volume, double price)
     {
-        if (!_byOwner.TryGetValue(exporter, out var a) || !_byOwner.TryGetValue(importer, out var b)) return 0;
-        return Math.Min(volume, Ship(a[0], b[0], "lng", volume * price, false) / price);
+        if (!Connects(exporter, importer) || volume <= 0 || price <= 0) return 0;
+        var remaining = volume * price;
+        foreach (var a in _byOwner[exporter])
+        {
+            foreach (var b in _byOwner[importer])
+            {
+                if (a.Used >= a.Capacity || b.Used >= b.Capacity) continue;
+                remaining -= Ship(a, b, traffic, remaining, false, false);
+                if (remaining <= 1e-10) break;
+            }
+            if (remaining <= 1e-10) break;
+        }
+        return Math.Clamp(volume - remaining / price, 0, volume);
     }
 
     internal double Primary(string from, string to, string traffic, double quantity, double unitPrice)

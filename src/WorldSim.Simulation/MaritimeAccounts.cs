@@ -46,13 +46,13 @@ internal static class MaritimeAccounts
         {
             var people = Math.Min(remaining, group.Sum(g => g.Personnel));
             remaining -= people;
-            Add(group.Key, people, group.OrderByDescending(g => g.Personnel).First().RegionId);
+            Add(group.Key, people, string.Join(", ", group.Select(g => g.RegionId).Distinct().Order(StringComparer.Ordinal)));
         }
         if (remaining > 0) Add("unassigned", remaining, "unassigned");
 
         void Add(string home, int people, string location)
         {
-            // Stable accounting divisions even when the map has one national marker.
+            // Accounting divisions share the locations of their home group.
             var count = Math.Clamp((people + 9999) / 10000, 1, 6);
             for (var i = 0; i < count && i < people; i++)
             {

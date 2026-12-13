@@ -1,0 +1,194 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class InterventionMarket
+{
+    private void Diplomacy()
+    {
+        var a = _country.Id;
+        var b = _order.Partner!;
+        if (a == b || !_world.Countries.Any(c => c.Id == b && c.Institutions?.HasState != false) ||
+            _country.Institutions?.HasState == false ||
+            _world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true) throw Invalid();
+        if (_metric.Id == "trust")
+        {
+            var society = _country.Society ?? throw Invalid();
+            var old = society.Relations.FirstOrDefault(r => r.Partner == b) ?? new(b, 50, 0, 0, _world.Date);
+            var revised = old with { Trust = Change(old.Trust), LastContact = _world.Date };
+            _country = _country with { Society = society with
+                { Relations = [revised, .. society.Relations.Where(r => r.Partner != b)] } };
+            return;
+        }
+        var dispute = WorldEngine.Pair(_scenario, _security, a, b);
+        var opening = _scenario.Security!.OpeningRelationships?.TryGetValue(a, out var rows) == true
+            ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
+        var score = BilateralDiplomacy.Score(a, b, opening, dispute, _security.DiplomaticRelations);
+        // Simulation drift can leave a fraction of a credit to the endpoint.
+        // Accept only the cheapest whole-credit amount that reaches it.
+        var raw = score.FromFirst + _delta;
+        var edge = Math.CopySign(100, _delta);
+        var value = Math.Abs(raw) >= 100 - 1e-10 && Math.Abs(raw - edge) < Math.Abs(_delta / _order.Credits) - 1e-10
+            ? edge : Valid(raw, -100, 100);
+        Record("opinion", score.FromFirst, value, "b.");
+        _war = value <= -100 && score.FromFirst > -100 && dispute is not { WarSince: not null, PeaceOn: null };
+        var relations = _security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
+        var stored = string.CompareOrdinal(a, b) < 0 ? new BilateralScore(value, score.FromSecond) : new(score.FromSecond, value);
+        _security = _security with { DiplomaticRelations = relations.SetItem(BilateralDiplomacy.Key(a, b), stored) };
+        if (dispute != null)
+        {
+            var updated = dispute.SideA == a ? dispute with { AttitudeA = value } : dispute with { AttitudeB = value };
+            _security = _security with { Disputes = _security.Disputes.Replace(dispute, updated) };
+        }
+    }
+
+    private void Party()
+    {
+        var life = _country.Politics ?? throw Invalid();
+        var party = life.Parties.FirstOrDefault(p => p.Id == _order.Party) ?? throw Invalid();
+        if (life.Parties.Length < 2) throw Invalid();
+        var index = life.Parties.IndexOf(party);
+        var target = Change(party.Support);
+        double[] Distribute(double[] values, double desired)
+        {
+            var rest = values.Where((_, i) => i != index).Sum();
+            return [.. values.Select((v, i) => i == index ? desired :
+                (100 - desired) * (rest > 0 ? v / rest : 1d / (values.Length - 1)))];
+        }
+        var support = Distribute([.. life.Parties.Select(p => p.Support)], target);
+        var polls = Distribute([.. life.Parties.Select(p => p.Poll)], Math.Clamp(party.Poll + _delta, 0, 100));
+        var bases = Distribute([.. life.Parties.Select(p => p.Base)], Math.Clamp(party.Base + _delta, 0, 100));
+        foreach (var (i, p) in life.Parties.Index())
+            if (i != index) Record(p.Name, p.Support, support[i], "%");
+        if (_country.Development is { } d)
+            _country = _country with { Development = d with { Observation = d.Observation with
+                { Parties = [.. life.Parties.Select((p, i) => new PublishedParty(p.Id, p.Name, support[i]))] } } };
+        _country = _country with { Politics = life with
+        {
+            Parties = [.. life.Parties.Select((p, i) => p with { Support = support[i], Base = bases[i], Poll = polls[i] })],
+            Regions = [.. life.Regions.Select(r => r.Support.Length != support.Length ? r : r with
+                { Support = [.. Distribute([.. r.Support], Math.Clamp(r.Support[index] + _delta, 0, 100))] })]
+        } };
+    }
+
+    private void National()
+    {
+        var key = _metric.Id;
+        var c = _country;
+        var e = c.EconomyReport;
+        var p = c.Politics;
+        var s = c.Society;
+        var safe = c.Safety;
+        switch (key)
+        {
+            case "support":
+                _country = c with { GovernmentSupport = Change(c.GovernmentSupport) };
+                if (c.Development is { } d) _country = _country with { Development = d with
+                    { Observation = d.Observation with { Support = _country.GovernmentSupport } } };
+                break;
+            case "debt":
+                var value = Change(c.Debt, double.MaxValue, unit: "mil.");
+                _country = c with { Debt = value };
+                if (e != null)
+                {
+                    var t = e.Treasury;
+                    _country = _country with { EconomyReport = e with { Treasury = t with
+                    {
+                        ShortBonds = t.ShortBonds * _factor, MediumBonds = t.MediumBonds * _factor,
+                        LongBonds = t.LongBonds * _factor, ForeignHeld = t.ForeignHeld * _factor,
+                        ForeignCurrency = t.ForeignCurrency * _factor, FundBalance = t.FundBalance * _factor,
+                        DebtRatio = t.DebtRatio * _factor
+                    } } };
+                    Record("Dluh / HDP", t.DebtRatio, t.DebtRatio * _factor, "share");
+                }
+                if (c.Development is { } dev) _country = _country with { Development = dev with
+                    { Observation = dev.Observation with { DebtUsd = dev.Observation.DebtUsd * _factor } } };
+                break;
+            case "incomeTax": _country = c with { IncomeTaxRate = Change(c.IncomeTaxRate, 1) }; break;
+            case "interest":
+                var money = _scenario.Countries[_index].CurrencyId;
+                if (_scenario.Countries.Count(country => country.CurrencyId == money) != 1)
+                    throw new InvalidOperationException("Jeden člen nemůže změnit úrokovou sazbu společné měny.");
+                var currency = _currencies.Single(r => r.Id == money);
+                _currencies = _currencies.Replace(currency, currency with { PolicyRate = Change(currency.PolicyRate, 1) });
+                break;
+            case "reserves" when e != null:
+                _country = c with { EconomyReport = e with { External = e.External with
+                    { ReservesUsd = Change(e.External.ReservesUsd, double.MaxValue, unit: "mil. USD") } } };
+                break;
+            case "tariff" when e?.Customs is { } customs:
+                if (_world.Countries.Count(r => r.EconomyReport?.Customs?.Authority == customs.Authority) != 1)
+                    throw new InvalidOperationException("Jeden člen nemůže měnit sazbu celé celní unie.");
+                _country = c with { EconomyReport = e with { Customs = customs with
+                    { PolicyAdjustment = Change(customs.PolicyAdjustment, .5, -Math.Min(customs.Manufactures, customs.Primary)) } } };
+                break;
+            case "openness" when c.Institutions is { } inst:
+                var practice = inst.Practice;
+                _country = c with { Institutions = inst with { Practice = practice with { Axes = practice.Axes with
+                    { InternationalOpenness = Change(practice.Axes.InternationalOpenness) } } } };
+                break;
+            case "reputation" when c.Progress is { } progress:
+                _country = c with { Progress = progress with { Reputation = Change(progress.Reputation) } };
+                break;
+            case "safety" when safe != null: _country = c with { Safety = safe with { SenseOfSafety = Change(safe.SenseOfSafety) } }; break;
+            case "court" when safe != null: _country = c with { Safety = safe with { CourtTrust = Change(safe.CourtTrust) } }; break;
+            case "police" when safe != null: _country = c with { Safety = safe with { PoliceTrust = Change(safe.PoliceTrust) } }; break;
+            case "administration" when s != null: _country = c with { Society = s with { Administration = Change(s.Administration) } }; break;
+            case "livingStandard" when s != null: _country = c with { Society = s with { LivingStandard = Change(s.LivingStandard) } }; break;
+            case "businessConfidence" when s != null: _country = c with { Society = s with { BusinessConfidence = Change(s.BusinessConfidence) } }; break;
+            case "mobility" when s != null: _country = c with { Society = s with { Mobility = Change(s.Mobility, 1) } }; break;
+            case "consumer" when s != null:
+                _country = c with { Society = s with { HouseholdConfidence = Change(s.HouseholdConfidence) } };
+                break;
+            case "innovation" when c.Development is { } development:
+                var cost = DevelopmentModel.NextMilestoneCost(development.Milestones.Length);
+                if (cost == 0) throw new InvalidOperationException("Země už dosáhla posledního technologického milníku.");
+                _country = c with { Development = development with { Innovation = Change(development.Innovation / cost, 1) * cost } };
+                break;
+            case "skilled" when e != null:
+                _country = c with { EconomyReport = e with { Labour = e.Labour with
+                    { SkilledShare = Change(e.Labour.SkilledShare, 1) } } };
+                break;
+            case "vacancies" when e != null:
+                _country = c with { EconomyReport = e with { Labour = e.Labour with
+                    { Vacancies = Change(e.Labour.Vacancies, e.Labour.Workforce, unit: "míst") } } };
+                break;
+            default:
+                var power = p?.Power ?? throw Invalid();
+                power = key switch
+                {
+                    "stability" => power with { Stability = Change(power.Stability) },
+                    "loyalty" => power with { Loyalty = Change(power.Loyalty) },
+                    "legitimacy" => power with { Legitimacy = Change(power.Legitimacy) },
+                    "media" => power with { MediaControl = Change(power.MediaControl) },
+                    "competition" => power with { Competition = Change(power.Competition) },
+                    "reform" => power with { ReformPressure = Change(power.ReformPressure) },
+                    "corruption" => power with { Corruption = Change(power.Corruption) },
+                    _ => throw Invalid()
+                };
+                _country = c with { Politics = p with { Power = power } };
+                break;
+        }
+    }
+
+    private void Power()
+    {
+        var book = _power?.Countries.GetValueOrDefault(_country.Id) ?? throw Invalid();
+        if (_metric.Id == "efficiency")
+            book = book with { Efficiency = Change(book.Efficiency, 1.95, .1, "×") };
+        else if (_metric.Id == "generation")
+        {
+            Change(book.Plants.Sum(x => x.Capacity), double.MaxValue, unit: "TWh/měs.");
+            book = book with { Plants = [.. book.Plants.Select(p => p with { Capacity = p.Capacity * _factor })] };
+        }
+        else
+        {
+            var index = _metric.Id switch { "oilProduction" => 0, "gasProduction" => 1, _ => 2 };
+            var fuels = book.Fuels.ToArray();
+            fuels[index] = fuels[index] with { Capacity = Change(fuels[index].Capacity, fuels[index].Deposit, unit: "TWh/měs.") };
+            book = book with { Fuels = fuels };
+        }
+        _power = _power with { Countries = new(_power.Countries) { [_country.Id] = book } };
+    }
+}

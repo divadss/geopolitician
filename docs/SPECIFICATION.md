@@ -1778,7 +1778,12 @@ Testuj pomocí řízeného zdroje času, například `FakeTimeProvider`, bez če
 
 **Předání architektury** · Přilož provozní postup pro SQLite včetně nastavení WAL, testů souběhu a obnovy po chybě disku, schéma závislostí, popis životního cyklu příkazu, verze databázového schématu, postup zálohy a obnovy a měření rychlostí. V M0–M6 ověř funkčnost bez účtů. Společné sledování, přihlášení a zásahy připrav v navazujících etapách. Případné převzetí vlády či editor scénáře je samostatné budoucí rozšíření.
 
-## 10. Účty, denní kredity a budoucí zásahy do světa
+## 10. Účty, denní kredity a zásahy do světa
+
+**Aktuální pravidla M8** · [Změny statistik za kredity](INTERVENTIONS.md) nahrazují starší návrh zásahů níže. Přihlášený hráč může v běžícím World 2000 ihned utratit i malou částku. Zůstatek je součet denních přídělů po odečtení potvrzených plateb. Účinky se sčítají bez společného financování, denních limitů a čekacích dob. Zápis světa a platby probíhá v jediné transakci. Ovládání času zůstává vyhrazeno správci.
+
+<details>
+<summary>Původní návrh M7 a M8 před zavedením okamžitých změn statistik</summary>
 
 **Rozsah** · M7 poskytuje přihlášení, denní připisování kreditů, správu herního času a přehled účtů pro administrátora. M8 teprve přidá pravidla pro utrácení a zásahy ve světě.
 
@@ -1880,6 +1885,8 @@ Prohlížeč neposílá výši vlastního přídělu, cenu, částku rozpočtov�
 | Nezávislost hodin | Uběhnutí 365 herních dní během jednoho skutečného dne nezaloží nový příděl. Přechod skutečné půlnoci v pauze jej naopak založí při prvním použití účtu. |
 
 Pro M7 předej nasazení přihlášení, správu přístupů a testy izolace účtů. Pro M8 předej i verzovaný katalog zásahů, validátor proti katalogu událostí, migrace, testy souběhu proti skutečnému souboru SQLite v režimu WAL a postup kontroly a uvolnění nevyřízených rezervací. Znovu spusť lokální M0–M6 s vypnutými účty a ověř, že nepotřebuje připojení k hostované službě.
+
+</details>
 
 
 ---

@@ -190,10 +190,28 @@ internal sealed partial class WorldCalibration
                     (!reserved.Contains(target.Id) || harvestByRegion[target.Id] < 6 * demandByRegion[target.Id]))
                 .Select(target => new FoodLink(source.Id, target.Id, 0.52 * demandByRegion[target.Id])));
         });
+        // A capital may be short of food even when farming regions on the
+        // other side of a land border have spare stocks. Keep sea trade at ports.
+        var borders = (_world.Security?.FormationNetwork?.Links ?? [])
+            .Where(l => !l.SeaCrossing && !l.FleetOnly && _owners.ContainsKey(l.From) && _owners.ContainsKey(l.To))
+            .Select(l => (From: _owners[l.From].Id, To: _owners[l.To].Id))
+            .Where(l => l.From != l.To).ToArray();
+        var adjacent = TwoWay(borders).ToLookup(l => l.From, l => l.To);
+        var exporters = _nations.ToDictionary(n => n.Id, n => n.Country.Regions
+            .Where(r => !reserved.Contains(r.Id))
+            .OrderByDescending(r => harvestByRegion[r.Id]).Take(2).ToArray());
+        var borderTrade = _nations.SelectMany(n => n.Country.Regions
+            .Where(r => !reserved.Contains(r.Id) && harvestByRegion[r.Id] < 12.6 * demandByRegion[r.Id])
+            .SelectMany(target => adjacent[n.Id].SelectMany(id => exporters[id])
+                .Where(source => Distance(source, target) <= 1500)
+                .OrderBy(source => Distance(source, target)).Take(3)
+                .Select(source => new FoodLink(source.Id, target.Id,
+                    .38 * Math.Min(demandByRegion[target.Id], demandByRegion[source.Id])))));
         return original with
         {
             Regions = profiles,
-            Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), regionalSuppliers.Concat(links)),
+            Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId),
+                regionalSuppliers.Concat(links).Concat(borderTrade)),
             LocalPrices = true
         };
     }
@@ -357,7 +375,7 @@ internal sealed partial class WorldCalibration
         });
         var regions = Complete(original.Regions, item => item.RegionId, _regions.Select(region =>
             new MigrationRegion(region.Id, region.Population + Math.Max(1, region.Population / 40),
-                departureShares[_owners[region.Id].Id], 0.012)));
+                departureShares[_owners[region.Id].Id], 0.012, EstimatedCapacity: true)));
         var links = routes.Select(route =>
         {
             var scale = Math.Min(_regionById[route.From].Population, _regionById[route.To].Population);

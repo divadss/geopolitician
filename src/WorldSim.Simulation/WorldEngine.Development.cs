@@ -54,7 +54,7 @@ public sealed partial class WorldEngine
                 {
                     if (!_countryIndex.TryGetValue(deal.Supplier, out var seller)) continue;
                     var key = (_countryIndex[buyer], seller, "Energy security");
-                    deliveries[key] = deliveries.GetValueOrDefault(key) + deal.Volume;
+                    deliveries[key] = deliveries.GetValueOrDefault(key) + deal.InvoiceUsd;
                 }
         }
         else
@@ -170,6 +170,8 @@ public sealed partial class WorldEngine
                 {
                     var total = group.Sum(item => item.Value);
                     var stress = group.Key == "Food security" ? observation.Shortfall : 1 - energy;
+                    if (group.Key == "Energy security" && result.Power?.Countries.GetValueOrDefault(country.Id) is { } account)
+                        stress += (1 - account.Independence) * (1 + account.Concentration);
                     return group.Select(item => (Partner: result.Countries[item.Key.Seller].Id, Goal: group.Key,
                         Share: item.Value / total, Score: item.Value / total * (1 + stress) *
                             (.75 + (country.Society?.Relations.FirstOrDefault(m =>

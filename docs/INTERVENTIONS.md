@@ -1,0 +1,52 @@
+# Změny statistik za kredity ve World 2000
+
+V detailu země nebo regionu použij **Změnit za kredity**. Tlačítka ± u hlavních ukazatelů a v tabulce diplomatických vztahů otevřou přímo vybranou statistiku. U regionu lze přepnout na celou zemi. Zvol směr, částku a zkontroluj dopad. U celé země lze také zadat velikost změny a nechat ji přepočítat na celé kredity.
+
+- **100 kreditů** se připíše při první přihlášené návštěvě každého dne v pásmu Europe/Prague. Ušetřené kredity zůstávají na účtu.
+- Každá platba účinkuje ihned. Není potřeba vybrat cílovou částku. Počet zásahů ani denní útrata nemají vlastní strop. Rozhoduje zůstatek, rozsah ukazatele a dostupnost cíle.
+- Hráči upravují stejný svět. Mezi náhledem a potvrzením se může stav změnit. Server znovu vypočítá dopad na aktuální stav. Nová verze ceníku, jiná větev, neplatný rozsah nebo změna důsledku pro vyhlášení války vyžadují nový náhled.
+- Hru může pozastavit nebo spustit jen administrátor. V pauze nelze nakupovat. Archiv je pouze ke čtení.
+- **Historie země** uvádí veřejné dopady. **Moje útraty** obsahují soukromé účtenky přihlášeného hráče. V grafech jsou označeny měsíce spadající do posledních 50 zásahů v dané zemi. Publikované měsíční řady se zpětně nepřepisují.
+
+## Výchozí ceny
+
+| Cíl | Výsledek |
+|---|---|
+| Mínění státu A o B | 100 kreditů za jeden bod oběma směry. Mínění B o A zůstává stejné. |
+| HDP nebo populace | 100 kreditů přidá přibližně 0,00953 %. Za 100 000 kreditů hodnota vzroste o 10 %. |
+| HDP na obyvatele | Za 100 000 kreditů HDP vzroste asi o 4,88 % a populace klesne asi o 4,65 %. Výsledný podíl vzroste o 10 %. |
+| Podpora vlády | 100 kreditů přidá nebo odebere 0,1 bodu. |
+| Podpora strany | 100 kreditů změní podporu o 0,05 bodu. Podíly ostatních stran se přepočítají poměrně. |
+
+Pro procentní změny je násobek `1,1 ^ (směr × kredity / (10 × základní cena × podíl))`. Opačný směr hodnotu dělí stejným násobkem. Bez mezilehlého vývoje světa má jedenáct jednotlivých nákupů za 100 stejný účinek jako jeden za 1 100. U poměru HDP a populace se cena rozdělí napůl, celistvost populace se dorovná úpravou HDP. Zlomky osob zůstávají v samostatné evidenci a vstupují do další změny. Přírůstek z plateb je oddělený od porodů, úmrtí a migrace.
+
+U bodů a procentních bodů je změna `směr × kredity / (základní cena × podíl)`. Celá země má podíl 1. Region používá výchozí podíl obyvatelstva v aktuálním účetním území, u HDP a produktivity podíl výchozího výkonu. Aby malé regiony nešlo jediným přídělem několikanásobně zvětšit, cena za jeden bod nebo desetinu kroku +10 % neklesne pod 100 kreditů, případně pod nižší cenu zvolenou administrátorem pro celou zemi. Úprava údaje sama sobě nezmění cenu. U mínění s desetinným zbytkem lze poslední zlomek kroku zaplatit za nejbližší vyšší celý kredit. Vyšší přeplatek se odmítne.
+
+Při dosažení −100 vyhlásí stát A válku státu B, pokud už spolu neválčí. U placené změny je nutné potvrdit tento důsledek. Platí i pro státy bez společné hranice. Simulace jim nevytvoří smyšlenou pozemní hranici. Pohyb vojsk zůstává autonomní.
+
+U konfliktu bez fronty se každý den bez bojů započítá do doby klidu. Po 90 takových dnech mohou obě fungující vlády při týdenním vyhodnocení uzavřít mír i bez jediné bitvy. V diplomacii se zobrazuje fáze konfliktu, počet dní bez bojů a počet kol jednání. Přítomnost obou námořnictev ve stejném námořním sektoru se eviduje zvlášť. Sama o sobě nezpůsobí ztráty ani změnu území.
+
+Dokud mezi státy bez fronty nedošlo k boji, přispívá jejich konflikt k nejistotě investorů v obou zemích stejnou měrou. Cílové snížení plánovaných investic z tohoto důvodu je nejvýše 5 % a s každým klidným dnem klesá až k nule po 90 dnech. Simulace dopad vyhlazuje při měsíční uzávěrce. Jde o herní odhad. Další krize mohou každou zemi ovlivnit jinak.
+
+## Dostupné statistiky
+
+[Katalog simulace](../src/WorldSim.Simulation/InterventionMarket.cs) obsahuje 65 ukazatelů v ekonomice, demografii, politice, diplomacii, společnosti, obchodu, zdrojích, bydlení a dopravě. U 31 lze určit region. Dostupnost závisí na zemi a datu. Některé účty jsou k dispozici až po první měsíční uzávěrce. Procentní změna nulového základu, změna měnové sazby u sdílené měny a zásah do společného cla jedním členem se odmítnou bez platby.
+
+Změny stavů a souvisejících aktuálních ukazatelů jsou okamžité. Při změně HDP se upraví nominální i reálný výkon, při změně populace také věkové skupiny, pracovní síla a údaje na obyvatele. Změny sazeb a násobků se projeví v příslušném toku při jeho běžném výpočtu. Například změna porodnosti dnes neupraví již narozené děti. Aktuální hodnoty dál podléhají vývoji simulace.
+
+## Správa a vyúčtování
+
+Ve World 2000 jsou zásahy ve výchozím stavu zapnuté. V záložce **Správa** může administrátor zásahy vypnout nebo změnit základní cenu vybraného ukazatele. Každé uložení zvýší verzi pravidel. Ceny jsou herní nastavení. Nejde o historické odhady.
+
+Rozhraní používá adresu `/api/v1/worlds/world-2000/interventions`. Veřejné je pouze čtení historie země. Zápisy vyžadují přihlášení a CSRF token.
+
+| Metoda a cesta | Účel |
+|---|---|
+| GET `?country=CZE` | Větev, verze pravidel, katalog, strany a partneři |
+| POST `/preview` | Výpočet bez zápisu a bez rezervace |
+| POST na základní adresu | Potvrzení s identifikátorem požadavku, větví a verzí pravidel |
+| GET `/mine?offset=0` | Vlastní účtenky po 50 položkách |
+| GET `/history?country=CZE&offset=0` | Anonymní události vybrané větve, volitelně s datem archivu |
+| POST `/policy` | Změna nastavení administrátorem |
+
+Server určí účet z relace. Zámek světa řadí požadavky společně s během simulace. SQLite v jedné transakci ověří verzi a dostatek kreditů a zapíše útratu, veřejnou událost, stav světa i obnovovací kopii. Klíčem je dvojice účtu a identifikátoru požadavku. Po ztrátě odpovědi zopakuj přesně stejný požadavek. Stejný klíč s jiným obsahem server odmítne. Provoz nevyžaduje správu fronty ani uvolňování rezervací.

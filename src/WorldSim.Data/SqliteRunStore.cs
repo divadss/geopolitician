@@ -8,7 +8,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Data;
 
-public sealed class SqliteRunStore : IRunStore, IDisposable
+public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDisposable
 {
     private readonly string _connectionString;
     private readonly FileStream _lease;
@@ -299,6 +299,15 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
+        Save(connection, transaction, stateToCommit, checkpoints, events, command, discardedBranch, battleDays, observations);
+        transaction.Commit();
+    }
+
+    private void Save(SqliteConnection connection, SqliteTransaction transaction, RunState stateToCommit,
+        IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events, WorldCommand? command = null,
+        Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
+        IReadOnlyList<CountryObservation>? observations = null, bool paid = false)
+    {
         if (discardedBranch is { } branch)
         {
             using var discard = BranchQuery(connection, """
@@ -327,7 +336,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             ON CONFLICT(scenario) DO UPDATE SET payload=excluded.payload, digest=excluded.digest, newest_command=excluded.newest_command;
             """, transaction);
         recovery.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
-        recovery.Parameters.AddWithValue("$keepPrevious", discardedBranch is null);
+        recovery.Parameters.AddWithValue("$keepPrevious", !paid && discardedBranch is null);
         recovery.Parameters.AddWithValue("$payload", current);
         recovery.Parameters.AddWithValue("$digest", currentDigest);
         recovery.Parameters.AddWithValue("$command", command is null ? DBNull.Value : command.Id.ToString());
@@ -415,7 +424,6 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             insert.Parameters.AddWithValue("$result", Serialize(new CommandResult(command.Id, stateToCommit.World.Revision, stateToCommit.World.Date)));
             insert.ExecuteNonQuery();
         }
-        transaction.Commit();
     }
 
     internal SqliteConnection Open(bool enforceForeignKeys = false)

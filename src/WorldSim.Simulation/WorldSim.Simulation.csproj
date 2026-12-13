@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../data/catalogs/energy-network-2000.json" LogicalName="energy-network-2000.json" />
     <InternalsVisibleTo Include="WorldSim.Tests" />
     <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
   </ItemGroup>

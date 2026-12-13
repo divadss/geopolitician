@@ -2,7 +2,7 @@
 
 Hru lze sledovat anonymně. Přihlášený hráč vidí svůj zůstatek v tlačítku u herních hodin. První přihlášení nebo návštěva pod platnou relací připíše **100 kreditů za kalendářní den v pásmu Europe/Prague**. Zůstatek se sčítá napříč dny a světy. Dny bez přihlášené návštěvy se zpětně nepřipisují.
 
-Administrátor může měnit rychlost, pozastavit nebo obnovit běh, posunout datum ručně a používat stávající ruční příkazy simulace. V účtu má tlačítko **Manage accounts** s přehledem všech účtů a jejich zůstatků. Účty a příděly se ukládají do samostatných tabulek ve stejné databázi SQLite jako svět. Platební a zásahové operace patří do další etapy.
+Administrátor může měnit rychlost, pozastavit nebo obnovit běh, posunout datum ručně a používat stávající ruční příkazy simulace. V účtu má tlačítko **Manage accounts** s přehledem všech účtů a jejich zůstatků. Účty a příděly se ukládají do samostatných tabulek ve stejné databázi SQLite jako svět. Přihlášení hráči mohou ve World 2000 [měnit statistiky za kredity](INTERVENTIONS.md).
 
 ## Zapnutí přihlášení
 

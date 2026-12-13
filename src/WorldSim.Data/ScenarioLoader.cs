@@ -64,7 +64,10 @@ public static class ScenarioLoader
         {
             if (country.OpeningDemand is { } demand && (!InRange(demand.ConsumptionShare) ||
                 demand.ConsumptionShare <= 0 || !InRange(demand.InvestmentShare) || demand.InvestmentShare <= 0 ||
-                !double.IsFinite(demand.PotentialGrowth) || demand.PotentialGrowth is < 0 or > 0.15 || !InRange(demand.GrossSavingShare)))
+                !double.IsFinite(demand.PotentialGrowth) || demand.PotentialGrowth is < 0 or > 0.15 || !InRange(demand.GrossSavingShare) ||
+                !double.IsFinite(demand.OpeningCycle) || demand.OpeningCycle is < -.08 or > .12 ||
+                !InRange(demand.OilExpansion) || !double.IsFinite(demand.OpeningOilTwh) || demand.OpeningOilTwh < 0 ||
+                demand.OilExpansion > 0 && demand.OpeningOilTwh == 0))
                 throw new InvalidDataException($"Invalid opening demand for {country.Id}.");
             if (country.ResearchOutputShare is { } research && !InRange(research))
                 throw new InvalidDataException($"Invalid research share for {country.Id}.");

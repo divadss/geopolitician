@@ -19,9 +19,15 @@ public static class ConstitutionalMap
     // or of older snapshots, and no renumbering of existing country indexes.
     public static Scenario At(this Scenario opening, WorldState world)
     {
-        if (world.Constitution is not { States.Length: > 0 } changes) return opening;
         var scenario = opening;
-        foreach (var state in changes.States)
+        if (world.Security?.AdditionalDisputes is { Length: > 0 } extra && scenario.Security is { } rules)
+        {
+            var known = rules.Disputes.Select(x => x.Id).ToHashSet();
+            var missing = extra.Where(x => !known.Contains(x.Id)).ToArray();
+            if (missing.Length > 0)
+                scenario = scenario with { Security = rules with { Disputes = rules.Disputes.AddRange(missing) } };
+        }
+        foreach (var state in world.Constitution?.States ?? [])
             if (!scenario.Countries.Any(c => c.Id == state.Id)) scenario = Separate(scenario, state);
         return scenario;
     }
@@ -45,10 +51,13 @@ public static class ConstitutionalMap
             var count = (int)Math.Round(n * share);
             return row with { NetMigration = successor ? count : n - count };
         }).ToArray();
+        OpeningDemandCalibration? Demand(double fraction) => parent.OpeningDemand is { OpeningOilTwh: > 0 } demand
+            ? demand with { OpeningOilTwh = demand.OpeningOilTwh * fraction } : parent.OpeningDemand;
         var remaining = parent with
         {
             Regions = [.. parent.Regions.Where(r => !selected.Contains(r.Id))],
             Historical = Series(false),
+            OpeningDemand = Demand(1 - share),
             OpeningDebtMillions = parent.OpeningDebtMillions * (1 - share)
         };
         // Continuity of institutions and currency. No inheritance of named officeholders,
@@ -56,7 +65,7 @@ public static class ConstitutionalMap
         var child = new CountryDefinition(state.Id, state.Name, parent.CurrencyId, state.Flag, parent.Regime,
             parent.IncomeTaxRate, parent.SalesTaxRate, parent.OpeningDebtMillions * share, regions,
             Opening: parent.Opening, Institutions: parent.Institutions, ModeledPolitics: true, Fiscal: parent.Fiscal,
-            ResearchOutputShare: parent.ResearchOutputShare, OpeningDemand: parent.OpeningDemand, Historical: Series(true));
+            ResearchOutputShare: parent.ResearchOutputShare, OpeningDemand: Demand(share), Historical: Series(true));
         var pensions = scenario.Pensions;
         if (pensions?.FirstOrDefault(p => p.CountryId == parent.Id) is { } p)
         {

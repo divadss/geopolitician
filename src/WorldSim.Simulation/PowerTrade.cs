@@ -4,89 +4,263 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PowerMarket
 {
+    private sealed record Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score);
+
     private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
-        WorldState world, Dictionary<string, DisputeState> disputes, DateOnly month, double price)
+        WorldState world, Dictionary<string, DisputeState> disputes, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
     {
-        var sellers = books.Values.Where(s => s.Available(k) > 1e-10).Select(s => s.Id).ToHashSet();
-        if (sellers.Count == 0) return;
         var active = (world.Security?.Sanctions ?? []).Where(a => a.ImplementedOn <= month && a.EndedOn is null)
             .Select(a => a.Id).ToHashSet();
         var bans = (_scenario.Security?.Sanctions ?? []).Where(s => s.Instrument == SanctionInstrument.Energy && active.Contains(s.Id))
             .GroupBy(s => (s.Issuer, s.Target)).ToDictionary(g => g.Key, g => g.Max(s => s.RestrictedShare));
-        // Reserve established contracts first, then clear residual spot orders. Rotate priority monthly.
-        var orders = books.Values.Where(b => b.Need[k] + b.Target[k] > b.Balance(k))
-            .OrderBy(b => k == 4 && b.Origin.Generation.Sum() < .4 * b.Origin.Demand ? 0 : 1)
+        var partners = Atlas.Partners[k];
+        double Access(string a, string b)
+        {
+            if (disputes.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { WarSince: not null, PeaceOn: null }) return 0;
+            return 1 - Math.Max(bans.GetValueOrDefault((a, b)), bans.GetValueOrDefault((b, a)));
+        }
+        foreach (var b in books.Values)
+        {
+            var gap = Math.Clamp((b.Need[k] - b.Output[k]) / Math.Max(.001, b.Need[k]), -1, 1);
+            var rate = k switch
+            {
+                4 => .68 * price + .32 * b.Plants.Sum(p => p.Output * p.Cost) / (45 * Math.Max(.001, b.Output[4])),
+                1 => .82 * price + .18 * (b.Old?.GasPrice ?? price),
+                _ => price
+            };
+            b.Prices[k] = Math.Clamp(rate * (1 + (k is 1 or 4 ? .17 : .045) * gap), .35, 4);
+            if (k == 4) b.Wholesale = b.Prices[k];
+        }
+        var sellers = books.Values.Where(s => Available(s) > 1e-9).ToDictionary(s => s.Id);
+        double Available(Book s) => k == 4
+            ? Math.Max(0, (s.Output[k] - s.Need[k]) * (1 - s.IslandShare) + s.Imports[k] - s.Exports[k])
+            : s.Available(k);
+        double Need(Book b) => k == 4
+            ? (b.Need[k] - b.Output[k]) * (1 - b.IslandShare) + b.Exports[k] - b.Imports[k]
+            : b.Need[k] + b.Target[k] - b.Balance(k) - (k == 1 ? b.AtSea : 0);
+
+        var observed = new HashSet<(string, string)>();
+        Offer? Quote(Book b, Book s, Route route, EnergyContract? deal = null)
+        {
+            if (route.Legs.Any(i => network[i] == null || network[i]!.Remaining <= 1e-10)) return null;
+            // The measured opening profile is gross border traffic, including
+            // transit. Do not book a second through-flow on the same border.
+            if (route.Via.Length > 0 && route.Legs.Any(i =>
+                observed.Contains((Atlas.Lines[i].A, Atlas.Lines[i].B)))) return null;
+            var access = Access(s.Id, b.Id);
+            if (k == 0 && b.Id == "USA" && s.Id == "IRN") return null;
+            var prior = s.Id;
+            foreach (var id in route.Via)
+            {
+                if (!books.ContainsKey(id)) return null;
+                access = Math.Min(access, Math.Min(Access(prior, id), Math.Min(Access(id, s.Id), Access(id, b.Id))));
+                prior = id;
+            }
+            if (route.Mode != "pipeline" && route.Mode != "grid" && _links.TryGetValue((s.Id, b.Id), out var link))
+                access = Math.Min(access, Math.Clamp(flows[link] / Math.Max(.001, _scenario.EnergyLinks[link].MonthlyUnits), 0, 1));
+            if (access <= 0) return null;
+            var affinity = BilateralDiplomacy.Score(b.Id, s.Id, null,
+                disputes.GetValueOrDefault(BilateralDiplomacy.Key(b.Id, s.Id)), world.Security?.DiplomaticRelations).FromFirst;
+            if (affinity <= -85) return null;
+            var fee = route.Mode switch
+            {
+                "grid" => .025,
+                "pipeline" => .035,
+                "LNG" => .16,
+                "rail" => .06,
+                _ => .09
+            };
+            fee += .025 * route.Via.Length;
+            if (route.Mode is "LNG" or "freight")
+                fee += .0006 * Array.IndexOf(_suppliers[b.Id], s.Id);
+            if (route.Gateway != null) fee += .035;
+            var rate = deal == null ? s.Prices[k] : .94 * deal.Price + .06 * s.Prices[k];
+            var established = partners.Contains(b.Id + "-" + s.Id);
+            var exportBias = k == 4 && Atlas.NetImports.GetValueOrDefault(s.Id) < 0 && month.Year == _scenario.Start.Year
+                ? .16 : 0;
+            var duty = (rate + fee - .025 * route.Via.Length) * (customs?.Primary(b.Index, s.Index, true) ?? 0);
+            var score = rate + fee + duty - exportBias - (established ? .11 : 0) - Math.Clamp(affinity, -80, 80) * .00025;
+            return new(s, route, rate, fee, access, score);
+        }
+
+        double Limit(Book b, Offer offer)
+        {
+            var s = offer.Seller;
+            var used = b.Purchases.Where(p => p.Carrier == k && p.Supplier == s.Id && p.Mode == offer.Route.Mode)
+                .Sum(p => p.Volume);
+            var cap = offer.Route.Mode switch
+            {
+                "grid" or "pipeline" => double.PositiveInfinity,
+                "LNG" => Math.Min(b.Receive, s.Liquefy),
+                "rail" => b.Need[k] * (k == 0 ? .12 : .8),
+                _ => Math.Min(b.Need[k] * .8, s.Output[k] * .65)
+            };
+            cap = cap * offer.Access - used;
+            if (offer.Route.Mode == "LNG") cap = Math.Min(cap, Math.Min(b.Receive - b.AtSea, s.Liquefy - s.Sent));
+            foreach (var i in offer.Route.Legs)
+            {
+                var edge = network[i]!;
+                var allowed = offer.Access >= 1 ? edge.Remaining :
+                    Math.Min(edge.Remaining, edge.Line.Capacity * offer.Access - used);
+                cap = Math.Min(cap, allowed);
+            }
+            return Math.Max(0, cap);
+        }
+
+        double Deliver(Book b, Offer offer, double volume, EnergyContract? contract = null)
+        {
+            var cap = Limit(b, offer);
+            var q = Math.Min(volume, cap);
+            if (q <= 1e-9) return 0;
+            var s = offer.Seller;
+            var route = offer.Route;
+            if (route.Mode is "LNG" or "freight")
+            {
+                var traffic = k switch { 0 => "oil", 1 => "lng", 2 => "coal", _ => "products" };
+                q = shipping!.Fuel(s.Id, route.Gateway ?? b.Id, traffic, q, UnitPrice[k] * offer.Price);
+                if (q <= 1e-9) return 0;
+            }
+            foreach (var i in route.Legs)
+            {
+                var leg = network[i]!;
+                leg.Line = leg.Line with { Used = leg.Line.Used + q };
+            }
+            if (route.Mode == "LNG")
+            {
+                b.AtSea += q;
+                s.Sent += q;
+            }
+            else b.Imports[k] += q;
+            s.Exports[k] += q;
+            var transit = q * UnitPrice[k] * .025;
+            foreach (var id in route.Via) books[id].Fees += transit;
+            var invoice = q * UnitPrice[k] * (offer.Price + offer.Fee);
+            b.Paid += invoice;
+            s.Earned += invoice - transit * route.Via.Length;
+            if (contract == null && (route.Legs.Length > 0 || route.Mode == "LNG" || partners.Contains(b.Id + "-" + s.Id)) &&
+                !b.Contracts.Any(c => c.Carrier == k && c.Supplier == s.Id))
+            {
+                contract = new(k, s.Id, route.Mode, 24, k == 4 ? 0 : .65 * q, offer.Price);
+                b.Contracts.Add(contract);
+            }
+            b.Purchases.Add(new(s.Id, k, route.Mode, q, cap, offer.Price, offer.Fee, route.Via.FirstOrDefault(),
+                contract?.Months ?? 0, route.Via, invoice, transit * route.Via.Length, contract?.Minimum ?? 0));
+            return q;
+        }
+
+        // Observed gross exchange represents different hours in the month. Match
+        // counterflows first, then schedule the residual within available production.
+        if (k == 4)
+        {
+            var retention = Math.Max(0, 1 - .1 * (month.Year - _scenario.Start.Year));
+            var patterns = Atlas.Exchanges.Where(e => e.Month == month.Month && retention > 0)
+                .ToDictionary(e => (e.A, e.B), e => e with { Volume = e.Volume * retention });
+            foreach (var e in patterns.Values.Where(e => string.CompareOrdinal(e.A, e.B) < 0))
+            {
+                if (!books.TryGetValue(e.A, out var a) || !books.TryGetValue(e.B, out var b)) continue;
+                var ab = _paths[(4, b.Id)].FirstOrDefault(p => p.Supplier == a.Id && p.Legs.Length == 1);
+                var ba = _paths[(4, a.Id)].FirstOrDefault(p => p.Supplier == b.Id && p.Legs.Length == 1);
+                if (ab == null || ba == null || Quote(b, a, ab) is not { } x || Quote(a, b, ba) is not { } y) continue;
+                var reverse = patterns[(e.B, e.A)].Volume;
+                var paired = Math.Min(Math.Min(e.Volume, reverse), Math.Min(a.Output[4], b.Output[4]) * .5);
+                paired = Math.Min(paired, Math.Min(Limit(b, x), Limit(a, y)) * .5);
+                Deliver(b, x, paired);
+                Deliver(a, y, paired);
+                // A country with a net import can still export in some hours.
+                // Cap the historic profile by current production and available grid.
+                if (e.Volume > reverse) Deliver(b, x, Math.Min(e.Volume - reverse, Math.Max(0, a.Output[4] * (1 - a.IslandShare) - a.Exports[4])));
+                else Deliver(a, y, Math.Min(reverse - e.Volume, Math.Max(0, b.Output[4] * (1 - b.IslandShare) - b.Exports[4])));
+                if (retention == 1)
+                {
+                    observed.Add((a.Id, b.Id));
+                    observed.Add((b.Id, a.Id));
+                }
+            }
+        }
+
+        var orders = books.Values.OrderBy(b => k == 4 && b.Origin.Generation.Sum() < .4 * b.Origin.Demand ? 0 : 1)
             .ThenBy(b => RandomEventCalendar.Sample(_scenario.EventSeed, month, "power-trade", b.Id)).ToArray();
-        foreach (var b in orders)
-            foreach (var deal in b.Old?.Purchases ?? [])
-                if (deal.Carrier == k && deal.ContractMonths > 1 && sellers.Contains(deal.Supplier))
-                    Buy(b, books[deal.Supplier], deal);
+        IEnumerable<Route> Routes(Book b)
+        {
+            if (k is 0 or 1 or 4)
+                foreach (var route in _paths[(k, b.Id)])
+                    if (sellers.ContainsKey(route.Supplier)) yield return route;
+            if (k == 4) yield break;
+            foreach (var s in sellers.Values)
+            {
+                if (s == b || Available(s) <= 1e-9) continue;
+                if (k != 1 && _borders[b.Id].Contains(s.Id))
+                    yield return new(s.Id, [], [], "rail");
+                if (shipping == null || !shipping.HasPort(s.Id)) continue;
+                if (!shipping.HasPort(b.Id))
+                {
+                    if (k == 0)
+                    {
+                        foreach (var inland in _paths[(0, b.Id)].Where(r => r.Legs.Length <= 2 &&
+                            r.Supplier != s.Id && shipping.HasPort(r.Supplier)))
+                            yield return new(s.Id, [inland.Supplier, .. inland.Via], inland.Legs, "freight", inland.Supplier);
+                    }
+                    if (k is 2 or 3 || k == 0 && _paths[(0, b.Id)].Length == 0)
+                    {
+                        var hubs = _borders[b.Id].Where(shipping.HasPort).Order(StringComparer.Ordinal).Take(2).ToArray();
+                        foreach (var hub in hubs)
+                            if (hub != s.Id) yield return new(s.Id, [hub], [], "freight", hub);
+                        // Double-landlocked buyers need a second land leg after unloading.
+                        if (hubs.Length == 0)
+                            foreach (var via in _borders[b.Id].Order(StringComparer.Ordinal))
+                                foreach (var hub in _borders[via].Where(shipping.HasPort).Order(StringComparer.Ordinal).Take(2))
+                                    if (hub != s.Id) yield return new(s.Id, [hub, via], [], "freight", hub);
+                    }
+                    continue;
+                }
+                if (k == 1 && (b.Receive <= b.AtSea || s.Liquefy <= s.Sent)) continue;
+                yield return new(s.Id, [], [], k == 1 ? "LNG" : "freight");
+            }
+        }
+        // Contracts survive outages. Honour the minimum only when it can be
+        // transported and stored. No charge is booked for unavailable goods.
         foreach (var b in orders)
         {
-            foreach (var id in _suppliers[b.Id])
+            foreach (var old in b.Old?.Contracts ?? [])
             {
-                if (Order(b) <= 1e-10 || sellers.Count == 0) break;
-                if (!sellers.Contains(id) || b.Purchases.Any(f => f.Carrier == k && f.Supplier == id)) continue;
-                Buy(b, books[id], null);
+                if (old.Carrier != k || old.Months <= 1 || b.Contracts.Any(c => c.Carrier == k && c.Supplier == old.Supplier)) continue;
+                var deal = old with { Months = old.Months - 1 };
+                b.Contracts.Add(deal);
+                if (!sellers.TryGetValue(deal.Supplier, out var s) || Available(s) <= 1e-9) continue;
+                var request = k == 4 ? Need(b) : Math.Max(Math.Min(Need(b), deal.Minimum / .65),
+                    Math.Min(deal.Minimum, Need(b) + b.Need[k] * .35));
+                if (request <= 1e-9) continue;
+                var route = Routes(b).FirstOrDefault(r => r.Supplier == s.Id && r.Mode == deal.Mode &&
+                    r.Legs.All(i => network[i] is { Remaining: > 1e-9 }));
+                if (route != null && Quote(b, s, route, deal) is { } offer)
+                    Deliver(b, offer, Math.Min(Available(s), request), deal);
             }
-            var volume = b.Purchases.Where(f => f.Carrier == k).Sum(f => f.Volume);
-            if (volume > 0) b.Prices[k] = b.Purchases.Where(f => f.Carrier == k)
-                .Sum(f => (f.Price + f.Fee) * f.Volume) / volume;
         }
-
-        double Order(Book b) => b.Need[k] + b.Target[k] - b.Balance(k) - (k == 1 ? b.AtSea : 0);
-
-        void Buy(Book b, Book s, PowerFlow? deal)
-        {
-            var need = Order(b);
-            if (need <= 1e-10) return;
-            var near = _borders[b.Id].Contains(s.Id);
-            var linked = _links.TryGetValue((s.Id, b.Id), out var route);
-            var pipe = k is 0 or 1;
-            // The generic energy contracts also include seaborne trade. Only land
-            // neighbours and explicit underwater connections support fixed links.
-            var connection = BilateralDiplomacy.Key(b.Id, s.Id);
-            var fixedLink = near || (k == 4 && connection is "FRA+GBR" or "DNK+NOR" or "DNK+SWE" or "ESP+MAR") ||
-                (k == 1 && connection is "BEL+GBR" or "DEU+NOR" or "FRA+NOR" or "GBR+NOR" or "GBR+IRL");
-            var via = (pipe || k == 4) && !fixedLink ? _borders[b.Id].FirstOrDefault(id =>
-                _borders[s.Id].Contains(id) && books.ContainsKey(id) &&
-                !bans.ContainsKey((id, s.Id)) && !bans.ContainsKey((id, b.Id)) &&
-                disputes.GetValueOrDefault(BilateralDiplomacy.Key(id, s.Id)) is not { WarSince: not null, PeaceOn: null } &&
-                disputes.GetValueOrDefault(BilateralDiplomacy.Key(id, b.Id)) is not { WarSince: not null, PeaceOn: null }) : null;
-            var line = fixedLink || via is not null;
-            if (k == 4 && !line) return;
-            var lng = k == 1 && !line;
-            if (lng && (shipping is null || b.Lng <= b.AtSea || s.Lng <= s.Sent)) return;
-            var dispute = disputes.GetValueOrDefault(connection);
-            var affinity = BilateralDiplomacy.Score(b.Id, s.Id, null, dispute, world.Security?.DiplomaticRelations).FromFirst;
-            if (affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null }) return;
-            var access = 1 - Math.Max(bans.GetValueOrDefault((b.Id, s.Id)), bans.GetValueOrDefault((s.Id, b.Id)));
-            if (linked) access = Math.Min(access, Math.Clamp(flows[route] / Math.Max(.001, _scenario.EnergyLinks[route].MonthlyUnits), 0, 1));
-            if (access <= 0) return;
-            var mode = k == 4 ? "grid" : lng ? "LNG" : pipe && line ? "pipeline" : near ? "rail" : "freight";
-            var fee = mode switch { "grid" => via is null ? .025 : .05, "pipeline" => via is null ? .035 : .06, "LNG" => .16, "rail" => .04, _ => .09 };
-            var diversify = (b.Old?.Concentration ?? 0) > .53 && _suppliers[b.Id].Length > 1;
-            var reliance = Math.Max(0, 1 - b.Origin.Generation.Sum() / b.Origin.Demand);
-            var share = k == 4 ? Math.Clamp(.15 + reliance, .26, 1) : diversify ? .55 : .86;
-            var capacity = lng ? Math.Min(b.Lng - b.AtSea, s.Lng - s.Sent) :
-                Math.Min(b.Need[k] * share, s.Output[k] * (line ? .85 : .55));
-            var quantity = Math.Min(Math.Min(need, s.Available(k)), capacity * access);
-            if (deal is not null) quantity = Math.Min(quantity, deal.Volume * 1.04);
-            if (quantity <= 1e-10) return;
-            var rate = deal is null ? price : .94 * deal.Price + .06 * price;
-            if (lng)
+        // Let every importer cover current consumption before discretionary
+        // stock rebuilding. Reconsider diversification if only one source remains.
+        for (var pass = 0; pass < (k == 4 ? 1 : 2); pass++)
+            foreach (var b in orders)
             {
-                quantity = shipping!.LiquefiedGas(s.Id, b.Id, quantity, UnitPrice[k] * rate);
-                if (quantity <= 1e-10) return;
-                b.AtSea += quantity;
-                s.Sent += quantity;
+                double Order() => Need(b) - (pass == 0 ? b.Target[k] : 0);
+                if (Order() > 1e-9)
+                {
+                    var options = Routes(b).Where(r => !observed.Contains((r.Supplier, b.Id)) && Available(sellers[r.Supplier]) > 1e-9)
+                        .Select(r => Quote(b, sellers[r.Supplier], r)).OfType<Offer>()
+                        .OrderBy(o => o.Score).ThenBy(o => o.Seller.Id, StringComparer.Ordinal).ToArray();
+                    var diversify = pass == 0 && k != 4 && (b.Old?.Concentration ?? 0) > .53 && options.Any(o => o.Seller != options[0].Seller);
+                    foreach (var offer in options)
+                    {
+                        if (Order() <= 1e-9) break;
+                        var limit = diversify ? Math.Max(0, .6 * b.Need[k] -
+                            b.Purchases.Where(p => p.Supplier == offer.Seller.Id && p.Carrier == k).Sum(p => p.Volume)) : Need(b);
+                        Deliver(b, offer, Math.Min(limit, Math.Min(Order(), Available(offer.Seller))));
+                    }
+                }
+                if (pass == 0 && k != 4) continue;
+                var volume = b.Purchases.Where(f => f.Carrier == k).Sum(f => f.Volume);
+                if (volume > 0) b.Prices[k] = b.Purchases.Where(f => f.Carrier == k)
+                    .Sum(f => (f.InvoiceUsd + (f.InvoiceUsd - f.TransitUsd) *
+                        (customs?.Primary(b.Index, books[f.Supplier].Index, true) ?? 0)) / UnitPrice[k]) / volume;
             }
-            else b.Imports[k] += quantity;
-            s.Exports[k] += quantity;
-            if (s.Available(k) <= 1e-10) sellers.Remove(s.Id);
-            if (via is not null) books[via].Fees += quantity * UnitPrice[k] * .025;
-            var term = deal is null ? (line && affinity >= 0 ? 24 : 0) : deal.ContractMonths - 1;
-            b.Purchases.Add(new(s.Id, k, mode, quantity, capacity, rate, fee, via, term));
-        }
     }
 }

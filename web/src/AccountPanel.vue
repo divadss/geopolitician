@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { accountSession, listAccounts, signOut } from './api'
 import type { AccountSession, AccountsPage } from './api'
 
-const emit = defineEmits<{ administrator: [allowed: boolean] }>()
+const emit = defineEmits<{ administrator: [allowed: boolean]; balance: [value: number | null] }>()
 const session = shallowRef<AccountSession>()
 const page = shallowRef<AccountsPage>()
 const offset = ref(0)
@@ -29,6 +29,7 @@ async function refreshSession() {
     const current = await accountSession()
     if (stopped) return
     session.value = current
+    emit('balance', current.account?.credits ?? null)
     sessionError.value = ''
     emit('administrator', current.isAdministrator)
     if (!current.isAdministrator) {
@@ -78,11 +79,14 @@ function showDirectory() {
   void loadAccounts(0, 'first')
 }
 
+defineExpose({ refreshSession })
+
 async function logout() {
   signingOut.value = true
   sessionError.value = ''
   try {
     await signOut()
+    emit('balance', null)
     emit('administrator', false)
     location.assign('/')
   } catch {

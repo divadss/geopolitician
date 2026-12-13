@@ -232,7 +232,7 @@ internal sealed class Accounts
         string.Equals(user.FindFirstValue(ProviderClaim), _adminProvider, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(user.FindFirstValue(SubjectClaim), _adminSubject, StringComparison.Ordinal);
 
-    private static DateOnly DayAt(DateTimeOffset utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(utc, CreditZone).DateTime);
+    internal static DateOnly DayAt(DateTimeOffset utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(utc, CreditZone).DateTime);
 
     private static Task AcceptIdentity(TicketReceivedContext context)
     {

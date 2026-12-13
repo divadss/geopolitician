@@ -995,6 +995,7 @@ export interface TerminalMovement {
 }
 
 export interface Shipyard { regionId: string; jobs: number; capacityUsd: number; outputUsd: number }
+export interface NavalPosition { home: string; location: string; personnel: number; shoreOnly: boolean }
 export interface NavyLedger {
   ageCost: number | null
   localOrders: number | null
@@ -1017,14 +1018,18 @@ export interface CivilTransport {
 }
 
 export interface PowerFlow {
+  via?: string[]; invoiceUsd?: number; transitUsd?: number; minimum?: number
   supplier:string;carrier:number;mode:string;volume:number;capacity:number;price:number;fee:number;transit?:string;contractMonths:number
 }
 export interface EnergyOrigin {
   source:string;estimatedFuels:boolean;generation:number[];demand:number;extraction:number[];use:number[]
 }
 export interface PowerAccount {
+  trade?: { purchasesUsd:number; salesUsd:number; transitUsd:number; netUsd:number }
+  lines?: {carrier:number; a:string; b:string; capacity:number; used:number; added:number; constructionMonths:number}[]
+  wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
   plants:{region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
-  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;deposit:number;discovery:number;capacity:number}[]
+  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;deposit:number;discovery:number;capacity:number}[]
   purchases:PowerFlow[]
   sectors:number[]
   storage:{capacity:number;opening:number;charge:number;discharge:number;closing:number;efficiency:number}[]
@@ -1036,6 +1041,7 @@ export interface PowerAccount {
   temperatureAnomaly:number;runoff:number;accident?:string
 }
 export interface EnergyRoute {
+  infrastructure?:boolean
   mode?:string
   from: RouteEndpoint
   to: RouteEndpoint
@@ -1051,6 +1057,7 @@ export interface CivicMarker {
 }
 
 export interface PopulationBalance {
+  playerPopulation?: number
   regions: number; calibratedRegions: number; settledRegions: number; month: string | null
   births: number | null; baselineDeaths: number | null; militaryDeaths: number | null
   baselines: { evidence: { areaId: string; area: string; year: number; source: string; regional: boolean;
@@ -1117,7 +1124,7 @@ export interface MovementCosts {
 }
 export interface Journey {
   id: string; countryId: string; country: string; formationId: string; branch: string; personnel: number
-  purpose: 'Deployment' | 'Return' | 'Transfer'; path: RouteEndpoint[]; destination: RouteEndpoint
+  purpose: 'Deployment' | 'Return' | 'Cruise' | 'Transfer'; path: RouteEndpoint[]; destination: RouteEndpoint
   legIndex: number; legProgress: number; distanceKm: number; mode: string | null; waiting: string | null
   waitingDays: number; elapsedDays: number; reroutes: number; fatigue: number; costs: MovementCosts
   currencyId: string; unitsPerDollar: number; transit: { countryId: string; basis: string }[]
@@ -1125,7 +1132,7 @@ export interface Journey {
 export interface MilitaryMarker {
   countryId: string; country: string; flag: string; territory: RouteEndpoint; service: string
   personnel: number; national: boolean; approximateSite: boolean; administrator: string | null
-  sharedTerminalId: string | null; siteName: string | null; submarines: number | null
+  sharedTerminalId: string | null; siteName: string | null; submarines: number | null; aircraftCarriers?: number | null; offshoreEstimate?: boolean
 }
 export type EquipmentCategory = 'Tanks' | 'ArmoredVehicles' | 'Aircraft' | 'SurfaceShips' | 'AircraftCarriers' | 'Submarines' | 'Artillery'
 export type EquipmentType = 'MainBattleTanks' | 'LightTanks' | 'InfantryFightingVehicles' | 'ArmoredPersonnelCarriers'
@@ -1167,7 +1174,7 @@ export interface RegionalArmy {
   formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
     equipmentCrew: boolean; fatigue: number; resting: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
-    movement: { destinationRegionId: string; destination: string; orderId: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null }[]
+    movement: { destinationRegionId: string; destination: string; orderId: string; purpose: 'Transfer' | 'Deployment' | 'Return' | 'Cruise' } | null }[]
 }
 export interface MilitaryService {
   plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;
@@ -1256,6 +1263,7 @@ export interface ConflictEpisode {
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
   fronts:{id:string; regionId:string; status:string; activeDays:number; outcome?:string; pauseReason?:string}[]
   chronicle?:{
+    seaContactDays?: number; lastSeaContact?: string
     firstContact?:string; lastContact?:string; phase:string; days:number; frontDays:number; rounds:number; grievance:number
     pauses:number; resumptions:number; consentA:number; consentB:number; serviceDeaths:number; civilDeaths:number
     injured:number; displaced:number; costUsd:number; capitalLossUsd:number; quietDays:number
@@ -1277,6 +1285,7 @@ export interface SecurityProfile {
   peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
     readiness: number; spendingShare: number | null; weariness: number | null }[]
   equipment: ArmyEquipment[]
+  navalPositions?: NavalPosition[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string
@@ -1362,6 +1371,7 @@ export interface SecurityProfile {
       timeline: { on: string; decision: string }[]
       responses: { countryId: string; decision: string; basis: string; on: string }[] }
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
+    noFront?: boolean; phase?: string; quietDays?: number; rounds?: number; seaContactDays?: number
     lastConsultation: string | null; openingSource: string | null;
     escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]
     battles: { id: string; regionId: string; region: string; status: string; activeDays: number; pauseReason?: string; openedOn: string; warId: string }[] }[]
@@ -1421,6 +1431,10 @@ export interface AccountsPage {
 
 let csrfToken: string | null = null
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) { super(message) }
+}
+
 async function fetchApi(path: string, init?: RequestInit) {
   if (csrfToken && init?.method === 'POST') {
     const headers = new Headers(init.headers)
@@ -1430,7 +1444,7 @@ async function fetchApi(path: string, init?: RequestInit) {
   const response = await fetch('/api/v1' + path, init)
   if (!response.ok) {
     const problem = await response.json().catch(() => null) as { detail?: string } | null
-    throw new Error(problem?.detail ?? 'The server returned HTTP ' + response.status + '.')
+    throw new ApiError(problem?.detail ?? 'The server returned HTTP ' + response.status + '.', response.status)
   }
   return response
 }

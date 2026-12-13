@@ -44,9 +44,20 @@ public sealed partial class WorldEngine
             foreach (var deal in force.Industry?.Deals ?? [])
                 if (deal.Buyer == force.CountryId)
                     Record(_countryIndex[deal.Seller], _countryIndex[deal.Buyer], deal.Value);
-        for (var route = 0; route < _energyRoutes.Length; route++)
-            Record(owners[_energyRoutes[route].From], owners[_energyRoutes[route].To],
-                world.EnergyFlows[route] * RegionalEconomy.EnergyPriceUsd * energyFactor);
+        if (world.Power is { } power)
+        {
+            foreach (var (buyer, book) in power.Countries)
+                foreach (var f in book.Purchases)
+                {
+                    Record(_countryIndex[f.Supplier], _countryIndex[buyer], f.InvoiceUsd - f.TransitUsd);
+                    foreach (var via in f.Via ?? [])
+                        Record(_countryIndex[via], _countryIndex[buyer], f.TransitUsd / f.Via!.Length);
+                }
+        }
+        else
+            for (var route = 0; route < _energyRoutes.Length; route++)
+                Record(owners[_energyRoutes[route].From], owners[_energyRoutes[route].To],
+                    world.EnergyFlows[route] * RegionalEconomy.EnergyPriceUsd * energyFactor);
         if (world.FoodMarket is { } food)
             foreach (var f in food.Flows) Record(Owner(f.FromRegionId), Owner(f.ToRegionId), f.Delivered * food.UnitPriceUsd);
         foreach (var trip in world.Tourism?.Flows ?? [])
@@ -105,7 +116,7 @@ public sealed partial class WorldEngine
     }
 
     internal void SettlePrimaryDuties(WorldState opening, int[][]? moved, CustomsMonth customs,
-        IndustrialTradeSettlement[] rows, double[] energyFlows, double energyFactor, FoodMarketState? food)
+        IndustrialTradeSettlement[] rows, double[] energyFlows, double energyFactor, FoodMarketState? food, PowerSystem? power = null)
     {
         var owners = _regionCountries;
         if (moved != null)
@@ -126,8 +137,31 @@ public sealed partial class WorldEngine
             customs.Reports[buyer] = energy ? report with { EnergyDutyUsd = report.EnergyDutyUsd + duty }
                 : report with { FoodDutyUsd = report.FoodDutyUsd + duty };
         }
-        for (var i = 0; i < _energyRoutes.Length; i++)
-            Charge(_energyRoutes[i].From, _energyRoutes[i].To, energyFlows[i] * RegionalEconomy.EnergyPriceUsd * energyFactor, true);
+        if (power != null)
+        {
+            foreach (var (buyer, book) in power.Countries)
+            {
+                var country = _countryIndex[buyer];
+                var regions = moved?[country] ?? _countryRegions[country].RegionIndexes;
+                if (regions.Length == 0) continue;
+                foreach (var f in book.Purchases)
+                {
+                    var value = (f.InvoiceUsd - f.TransitUsd) * customs.Primary(country, _countryIndex[f.Supplier], true);
+                    var report = customs.Reports[country];
+                    customs.Reports[country] = report with { EnergyDutyUsd = report.EnergyDutyUsd + value };
+                    var total = regions.Sum(i => _regions[i].MonthlyOutputMillions);
+                    foreach (var i in regions)
+                    {
+                        var local = value * opening.Currencies[_regionCurrencies[i]].UnitsPerDollar *
+                            (total > 0 ? _regions[i].MonthlyOutputMillions / total : 1d / regions.Length);
+                        rows[i] = rows[i] with { EnergyDuty = rows[i].EnergyDuty + local };
+                    }
+                }
+            }
+        }
+        else
+            for (var i = 0; i < _energyRoutes.Length; i++)
+                Charge(_energyRoutes[i].From, _energyRoutes[i].To, energyFlows[i] * RegionalEconomy.EnergyPriceUsd * energyFactor, true);
         if (food != null)
             foreach (var f in food.Flows)
                 Charge(_regionIndex[f.FromRegionId], _regionIndex[f.ToRegionId], f.Delivered * food.UnitPriceUsd, false);
@@ -171,6 +205,11 @@ public sealed partial class WorldEngine
                 realEnergy = 0, shortages = 0, surplus = 0, priorOutput = 0, nominal = 0, defense = 0;
             var taxes = new TaxReceipts(0, 0, 0, 0, 0, 0);
             var homes = new List<HousingMarket>();
+            var current = _scenario.Countries[index].Historical?.FirstOrDefault(y => y.Year == month.Year);
+            var pressure = current?.NetMigration is > 0
+                ? (current.BirthRate ?? 0) - (current.DeathRate ?? 0) +
+                  current.NetMigration.Value / Math.Max(1d, observation.Population)
+                : 0;
             foreach (var i in ids)
             {
                 var before = opening.Regions[i];
@@ -188,7 +227,7 @@ public sealed partial class WorldEngine
                 if (before.District == null && previousHousing != null)
                     previousHousing = previousHousing with { Homes = previousHousing.Homes * 2.55 / size };
                 var housing = MarketDynamics.Housing(previousHousing, residents, dwellings?.GetValueOrDefault(region.Id) ?? residents,
-                    a.Expenditure.FixedInvestment, definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0);
+                    a.Expenditure.FixedInvestment, definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure);
                 regions[i] = region with { Housing = housing };
                 homes.Add(housing);
                 nominal += region.NominalOutput * factor;
@@ -231,8 +270,10 @@ public sealed partial class WorldEngine
                 homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
             var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
             // Annualize only missing months at opening. A single harvest month is not an annual GDP estimate.
-            var priorMonths = old?.History.TakeLast(11).ToArray() ?? [];
-            var annualNominal = nominal + priorMonths.Sum(m => m.Nominal) + (11 - priorMonths.Length) * _openingOutput[index];
+            var annualNominal = EconomicFinance.AnnualNominal(old?.History ?? [], _openingOutput[index], nominal);
+            // Recover the same market limit and conditional tranche used at issue.
+            if (old is { History.Length: > 0 })
+                priorOutput = EconomicFinance.AnnualNominal(old.History, _openingOutput[index]) / 12;
             var treasury = EconomicFinance.Treasury(country, taxes, nominal, priorOutput, d.Education, d.Health,
                 ResearchSpending(opening.Technology?.Countries[index], world.Technology?.Countries[index], month,
                     observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal);

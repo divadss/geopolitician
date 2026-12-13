@@ -103,7 +103,11 @@ internal sealed partial class PowerMarket
         var old = b.Old;
         var total = b.Need[4];
         var generation = b.Output[4];
-        var pool = b.Balance(4);
+        // Isolated territories receive their own share of generation. Only
+        // mainland load can use national storage and cross-border transfers.
+        var connected = Math.Clamp(1 - b.IslandShare, 0, 1);
+        var mainDemand = total * connected;
+        var pool = Math.Max(0, generation * connected + b.Imports[4] - b.Exports[4]);
         var storage = new StorageBook[2];
         for (var i = 0; i < storage.Length; i++)
         {
@@ -113,17 +117,18 @@ internal sealed partial class PowerMarket
                 total * Math.Clamp(.00012 * Math.Pow(b.Technology, 2) * Math.Exp(Math.Min(6, (month.Year - 2000) * .11)), 0, .04);
             var cap = last is null ? ceiling : last.Capacity + Math.Max(0, ceiling - last.Capacity) * .06 * b.Finance;
             var initial = last?.Closing ?? cap * .5;
-            var charge = Math.Min(Math.Max(0, pool - total), (cap - initial) / eta);
-            var discharge = Math.Min(Math.Max(0, total - pool), initial);
+            var charge = Math.Min(Math.Max(0, pool - mainDemand), (cap - initial) / eta);
+            var discharge = Math.Min(Math.Max(0, mainDemand - pool), initial);
             pool += discharge - charge;
             storage[i] = new(cap, initial, charge, discharge, Math.Clamp(initial + eta * charge - discharge, 0, cap), eta);
         }
-        var spill = Math.Max(0, pool - total);
-        pool = Math.Min(pool, total);
+        var spill = Math.Max(0, pool - mainDemand);
+        pool = Math.Min(pool, mainDemand);
+        var mainlandProduction = b.Country.Regions.Where(r => !Atlas.Islands.Contains(r.Id)).Sum(r => r.EnergyProduction);
+        var mainlandPlants = b.Plants.Where(p => !Atlas.Islands.Contains(p.Region)).Sum(p => p.Output);
         var regions = b.Country.Regions;
         var useWeight = regions.Sum(r => r.MonthlyOutputMillions);
         var population = regions.Sum(r => (double)r.Population);
-        var production = regions.Sum(r => r.EnergyProduction);
         var prior = old?.Regions.ToDictionary(r => r.Region);
         var grid = new PowerGrid[regions.Length];
         var surplus = 0d;
@@ -134,15 +139,26 @@ internal sealed partial class PowerMarket
         {
             var r = regions[i];
             var weight = .48 * r.Population / population + .52 * r.MonthlyOutputMillions / useWeight;
-            var share = production > 0 ? .75 * weight + .25 * r.EnergyProduction / production : weight;
-            if (generation > 0)
-                share = .95 * share + .05 * b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output) / generation;
+            var isolated = Atlas.Islands.Contains(r.Id);
+            var share = weight;
+            if (!isolated && mainlandProduction > 0)
+                share = .75 * weight + .25 * connected * r.EnergyProduction / mainlandProduction;
+            if (!isolated && mainlandPlants > 0)
+                share = .95 * share + .05 * connected * b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output) / mainlandPlants;
             var previous = prior?.GetValueOrDefault(r.Id);
             var cap = previous?.Capacity ?? total * (.36 * weight + .16 * share);
             var addition = b.Finance * (.0007 * cap + .028 * (previous?.Unserved ?? 0));
             b.Investment += addition * 65;
             cap += addition;
-            var difference = pool * share - total * weight;
+            if (isolated)
+            {
+                var available = Math.Min(generation, total) * weight;
+                spill += Math.Max(0, generation - total) * weight;
+                grid[i] = new(r.Id, generation * weight, net * weight, 0, available * lossRate,
+                    (total * weight - available) * (1 - lossRate), 0, 0);
+                continue;
+            }
+            var difference = pool * share / Math.Max(1e-12, connected) - total * weight;
             surplus += Math.Max(0, difference);
             deficit += Math.Min(cap, Math.Max(0, -difference));
             grid[i] = new(r.Id, generation * share, net * weight, difference, 0, 0, cap, 0);
@@ -154,6 +170,12 @@ internal sealed partial class PowerMarket
         for (var i = 0; i < grid.Length; i++)
         {
             var g = grid[i];
+            if (Atlas.Islands.Contains(g.Region))
+            {
+                lost += g.Lost;
+                unserved += g.Unserved;
+                continue;
+            }
             var difference = g.NetIn;
             var flow = difference > 0 ? -transferred * difference / surplus :
                 deficit > 0 ? transferred * Math.Min(g.Capacity, -difference) / deficit : 0;
@@ -189,6 +211,7 @@ internal sealed partial class PowerMarket
             Math.Max(0, net - unserved), lost, spill, unserved, price, b.Efficiency, poverty, relief, b.Investment,
             b.Plants.Sum(p => p.Jobs), Math.Clamp(1 - imports / Math.Max(1e-10, primary), 0, 1), concentration,
             b.Lng, b.Sent, b.AtSea, b.Fees, b.Quota, b.Compliance, b.Temperature, b.Runoff, b.Accident,
-            [.. (old?.History ?? []).TakeLast(59), point]);
+            [.. (old?.History ?? []).TakeLast(59), point], new(b.Paid, b.Earned, b.Fees), [.. b.Lines],
+            [.. b.Contracts], b.Prices[1], b.Wholesale, b.Receive, b.Liquefy);
     }
 }

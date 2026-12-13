@@ -83,12 +83,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double seasonalHarvestLoss = 0, double publicConstructionBudget = 0, double publicOperatingCost = 0,
         double pensionPayments = 0, double publicMaintenance = 0, double payrollContributionRate = 0, double flexibleTransfers = 1,
         IndustrialTradeSettlement industrialTrade = default, double trend = 1, double energyPriceFactor = 1,
-        CountryState? authority = null, double materialCost = 1, PowerAccount? power = null)
+        CountryState? authority = null, double materialCost = 1, PowerAccount? power = null, double wageFactor = 1)
     {
         var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
         var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
         var fuels = power?.Fuels;
-        var shortageShare = fuels is null ? 0 : 1 - fuels.Skip(1).Sum(f => f.Used) / Math.Max(1e-10, fuels.Skip(1).Sum(f => f.Demand));
+        var fuelDemand = fuels?.Skip(1).Sum(f => f.Demand) ?? 0;
+        var shortageShare = fuelDemand > 0 ? 1 - fuels!.Skip(1).Sum(f => f.Used) / fuelDemand : 0;
         productionLoss = 1 - (1 - productionLoss) * (1 - .24 * blackout - .08 * Math.Clamp(shortageShare, 0, 1));
         var energyPrice = EnergyPriceUsd * exchangeRate * energyPriceFactor;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
@@ -98,6 +99,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var shortage = 1 - coverage;
         var past = old.Accounts;
         var potential = Potential(month) * trend;
+        if (demandCalibration is { OilExpansion: > 0, OpeningOilTwh: > 0 } oil && fuels is { Length: > 0 })
+        {
+            // Only realized additional extraction lifts local demand and capacity.
+            var volume = fuels[0].Production / oil.OpeningOilTwh;
+            potential *= 1 + .55 * oil.OilExpansion * Math.Clamp(volume - 1.04, 0, 1.5);
+        }
         var prices = past?.NextPrices ?? new GoodsPrices(old.PriceIndex, old.PriceIndex, old.PriceIndex);
         var openingInventory = past?.IndustryInventory ?? _industry * InventoryTargetShare;
         var industrialExports = industrialTrade.ExportUnits * prices.Industry - industrialTrade.ExportDiscount;
@@ -116,7 +123,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
 
         var nominalBase = PriceLevel(month, false);
-        var wageScale = WageScale(old, nominalBase) * potential;
+        var wageScale = WageScale(old, nominalBase) * potential * wageFactor;
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
         var publicWages = usesMoney ? PublicPayroll(old, publicFinancing) : 0;
@@ -154,7 +161,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var travelSpending = (visitors?.Accounts.TravelSpending ?? 0) + (visitors?.Accounts.PassengerFaresPaid ?? 0);
         var openingSavings = past?.HouseholdSavings ?? resources * 0.5;
         var householdEnergyBill = energy.HouseholdUse * energyPrice;
-        var disposableIncome = payroll + dividends + transfers + (credit?.HouseholdDepositIncome ?? 0) - incomeTax - payrollContributions;
+        // Farm production is outside BusinessOperatingSurplus. Return the farm
+        // share of last month's local sales (including own consumption) to
+        // households. Exclude imports, donated goods and unsold harvests.
+        var farmIncome = past?.Food?.FarmIncome ?? 0;
+        var disposableIncome = payroll + dividends + farmIncome + transfers + (credit?.HouseholdDepositIncome ?? 0) - incomeTax - payrollContributions;
         var energyAssistance = hasState ? Math.Max(0, householdEnergyBill - openingSavings - disposableIncome) : 0;
         transfers += energyAssistance;
         disposableIncome += energyAssistance;
@@ -291,6 +302,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         var foodConsumed = foodPurchased + donatedConsumption;
         var foodStock = foodAvailable - foodConsumed;
+        // Settle local sales at this month's wholesale price. Carry forward
+        // unsold imports and aid so a later resale cannot become farm income.
+        var outsideFood = (past?.Food?.ImportedStock ?? 0) + foodImports + foodAid.Received;
+        var importedStock = Math.Clamp(outsideFood - foodConsumed - foodExports - foodAid.Sent, 0, Math.Max(0, foodStock));
+        var localSales = Math.Max(0, foodConsumed + foodExports - outsideFood);
+        var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice;
         var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
         var householdConsumption = localHouseholdConsumption + travelSpending;
         var aidReceipts = foodAid.ReceivedValueUsd * exchangeRate;
@@ -326,7 +343,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             Math.Sqrt(Math.Max(0.01, old.Technology / (old.TechnologyReference ?? 1)));
         var tariffCost = passThrough * (industrialTrade.TariffDue + industrialTrade.EnergyDuty) /
             Math.Max(.001, (manufactured + providedServices) * prices.Industry);
-        var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate) * benchmark;
+        // Currency depreciation already includes the inflation differential.
+        // Blend landed dollar prices and local costs instead of applying inflation twice.
+        var dollarPrices = Math.Pow(1.02, Math.Clamp((month.Year - start.Year) * 12 + month.Month - start.Month, 0, 360) / 12d);
+        var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate * dollarPrices * benchmark);
         var landedCost = Math.Min(.25, tariffCost) * benchmark;
         if (grid is not null) landedCost += .055 * (grid.Price - 1) * benchmark;
         var nextPrices = new GoodsPrices(
@@ -365,7 +385,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             usableCapital + capitalGoods + capitalServices - depreciation, depreciation, energy.HouseholdUse, industrialEnergy, nextPrices,
             staple.HasValue || foodAid != default || seasonalHarvestLoss != 0
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent,
-                    staple?.Cultivation ?? 1)
+                    staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0)
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
@@ -381,7 +401,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private double Workforce(long populationChange) => _workers * (1 + (double)populationChange / region.Population);
 
     private double Potential(DateOnly month) => demandCalibration is { } demand
-        ? Math.Pow(1 + demand.PotentialGrowth, Math.Clamp((month.Year - start.Year) * 12 + month.Month - start.Month, 0, 60) / 12d) : 1;
+        ? OpeningPotential(demand, (month.Year - start.Year) * 12 + month.Month - start.Month) : 1;
+
+    internal static double OpeningPotential(OpeningDemandCalibration demand, int elapsedMonths)
+    {
+        var years = Math.Clamp(elapsedMonths, 0, 60) / 12d;
+        // The impulse fades to zero by the end of the opening window, without a level jump.
+        return Math.Pow(1 + demand.PotentialGrowth, years) *
+            Math.Pow(1 + demand.OpeningCycle, years * (1 - years / 10));
+    }
 
     private Labor PlanServiceLabor(RegionState old, double shortage, double workers) =>
         Hire(workers * (1 - _industryJobs), old.Accounts?.Production.Services.Jobs, old.Employment,

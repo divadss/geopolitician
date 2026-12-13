@@ -1,0 +1,66 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.SignalR;
+using WorldSim.Application;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Server;
+
+internal static class InterventionEndpoints
+{
+    internal static void MapInterventions(this RouteGroupBuilder world)
+    {
+        var group = world.MapGroup("/interventions");
+        group.MapGet("/history", (string id, string country, DateOnly? date, int? offset, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+            return run == null ? Results.NotFound() : Results.Ok(db.PlayerEvents(run.BranchId, country, run.World.Date, offset ?? 0));
+        });
+        group.MapGet("", (string id, string country, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            var run = runner.Current;
+            if (run.World.Countries.FirstOrDefault(c => c.Id == country) is not { } nation) return Results.NotFound();
+            return Results.Ok(new
+            {
+                run.BranchId, run.Paused, Policy = db.Rules(id),
+                Metrics = InterventionMarket.Catalog.Values.OrderBy(m => m.Group).ThenBy(m => m.Label),
+                Parties = nation.Politics?.Parties.Select(p => new { p.Id, p.Name }) ?? [],
+                Partners = runner.Scenario.At(run.World).Countries.Where(c => c.Id != country)
+                    .Select(c => new { c.Id, c.Name }).OrderBy(c => c.Name)
+            });
+        }).RequireAuthorization();
+        group.MapGet("/mine", (ClaimsPrincipal user, SqliteRunStore db, int? offset) =>
+            Account(user, out var account) ? Results.Ok(db.Spending(account, offset ?? 0)) : Results.Unauthorized())
+            .RequireAuthorization();
+        group.MapPost("/policy", (string id, InterventionPolicy policy, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) == null) return Results.NotFound();
+            try { return Results.Ok(db.ChangeRules(id, policy)); }
+            catch (InvalidOperationException e) { return Conflict(e); }
+        }).RequireAuthorization(Accounts.AdminPolicy).AddEndpointFilter(Accounts.ValidateCsrf);
+        foreach (var preview in new[] { true, false })
+        {
+            group.MapPost(preview ? "/preview" : "", async (string id, InterventionOrder order, Worlds worlds,
+                ClaimsPrincipal user, SqliteAccountStore accounts, TimeProvider clock, IHubContext<WorldHub> hub) =>
+            {
+                if (worlds.Find(id) is not { } runner) return Results.NotFound();
+                if (!Account(user, out var account) || !preview && accounts.Visit(account, Accounts.DayAt(clock.GetUtcNow())) == null)
+                    return Results.Unauthorized();
+                try
+                {
+                    var receipt = runner.Intervene(account, order, preview);
+                    if (!preview) await hub.Clients.All.SendAsync("updated", id);
+                    return Results.Ok(receipt);
+                }
+                catch (InvalidOperationException e) { return Conflict(e); }
+            }).RequireAuthorization().AddEndpointFilter(Accounts.ValidateCsrf);
+        }
+    }
+
+    private static bool Account(ClaimsPrincipal user, out Guid account) =>
+        Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out account);
+    private static IResult Conflict(InvalidOperationException e) => Results.Problem(e.Message, statusCode: 409);
+}

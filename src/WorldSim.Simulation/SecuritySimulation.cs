@@ -613,15 +613,15 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         var wantsPeace = review && stateAuthority && (input.OpeningPeaceReviewOn is not { } earliest || date >= earliest ||
                 dispute.EarlierWars is { IsEmpty: false }) &&
             dispute.AllQuietSince is { } quiet && date.DayNumber - quiet.DayNumber >= (_calendar is not null && input.Modeled ? 90 : 30) &&
-            (seekA || WantsTalks(sideA, dispute.Battles.Max(front => Math.Max(front.PeakExhaustionA, front.ExhaustionA)), costA) || dispute.AttitudeA >= -20) &&
-            (seekB || WantsTalks(sideB, dispute.Battles.Max(front => Math.Max(front.PeakExhaustionB, front.ExhaustionB)), costB) || dispute.AttitudeB >= -20);
+            (seekA || WantsTalks(sideA, dispute.Battles.Select(front => Math.Max(front.PeakExhaustionA, front.ExhaustionA)).DefaultIfEmpty().Max(), costA) || dispute.AttitudeA >= -20) &&
+            (seekB || WantsTalks(sideB, dispute.Battles.Select(front => Math.Max(front.PeakExhaustionB, front.ExhaustionB)).DefaultIfEmpty().Max(), costB) || dispute.AttitudeB >= -20);
         var process = dispute.Chronicle;
         var dynamic = _evolution != null && process != null;
         if (dynamic)
         {
             var cleared = ConflictEvolution.Approved(process!);
             var historic = input.OpeningPeaceReviewOn is not { } gate || date >= gate || dispute.EarlierWars is { IsEmpty: false };
-            wantsPeace = review && stateAuthority && historic && process!.QuietDays >= (input.Modeled ? 90 : 30)
+            wantsPeace = review && stateAuthority && historic && process!.QuietDays >= (input.Modeled ? ConflictEvolution.QuietPeriod : 30)
                 && ((process.FirstContact == null && input.Modeled) || cleared && (wantsPeace || process.QuietDays >= 150));
         }
         var battles = ImmutableArray.CreateBuilder<BattlePlan>(dispute.Battles.Length);
@@ -710,7 +710,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         ImmutableArray<WorldEvent>.Builder events, ImmutableArray<BattleDay>.Builder updates)
     {
         var dispute = plan.State;
-        if (plan.Battles.IsEmpty) return dispute;
+        // The diplomatic decision belongs to the episode, even without a regional front.
+        if (plan.Battles.IsEmpty && !plan.Peace) return dispute;
         var resumed = false;
         var results = plan.Battles.Select(item =>
         {
@@ -946,6 +947,9 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         };
     }
 
+    internal ImmutableArray<BattleState> Declaration(string id, DateOnly date, string episode) =>
+        _disputes.TryGetValue(id, out var input) ? OpenFronts(input, date, episode) : [];
+
     private DisputeState OpenDispute(DisputeDefinition input, DateOnly opened)
     {
         var ongoing = input.WarSince is not null || input.OngoingAtOpening;
@@ -975,5 +979,6 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     private static void Publish(ImmutableArray<WorldEvent>.Builder events, DisputeState dispute, DateOnly date, string kind,
         string title, string decision, BattleState? battle = null) =>
         events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{kind}-{battle?.Id ?? dispute.Id}"), kind, date,
-            dispute.SideA, battle?.RegionId, title, $"{dispute.Name}: {decision}.", null));
+            dispute.SideA, battle?.RegionId, title, $"{dispute.Name}: {decision}.", null,
+            PartnerCountryId: kind == "peace_agreement" && dispute.DomesticOpposition == null ? dispute.SideB : null));
 }

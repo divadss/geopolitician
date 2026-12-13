@@ -19,10 +19,11 @@ import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 const props = defineProps<{
   location:(id:string)=>string
   journeys: Journey[]
+  editableOpinion?: boolean
   worldId: string; territoryId: string; archiveDate: string; currentDate: string; countryName: string
   mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean; canControl: boolean
 }>()
-const emit = defineEmits<{ follow: [item: Journey]; battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
+const emit = defineEmits<{ opinion: [partner: string]; follow: [item: Journey]; battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; military: [id: string, name: string];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
@@ -475,7 +476,7 @@ async function showDay(date: string) {
         <section v-if="navy || fleet" aria-label="Naval fleet">
           <h3>Navy</h3>
           <FleetAccounts
-            v-if="navy && profile.defense?.navy" :service="navy" :ledger="profile.defense.navy"
+            v-if="navy && profile.defense?.navy" :service="navy" :ledger="profile.defense.navy" :positions="profile.navalPositions"
             :currency="profile.currencyId" :rate="profile.unitsPerDollar"
           />
           <dl>
@@ -643,6 +644,12 @@ async function showDay(date: string) {
           <div><dt>Toward partner</dt><dd>{{ numbers.format(relation.towardPartner) }}</dd></div>
           <div><dt>From partner</dt><dd>{{ numbers.format(relation.fromPartner) }}</dd></div>
           <div><dt>Government decision</dt><dd>{{ relation.decision }}</dd></div>
+          <template v-if="relation.noFront">
+            <div><dt>Conflict phase</dt><dd>{{ relation.phase ?? (relation.peaceOn ? 'Diplomatic resolution' : 'Diplomatic standoff') }}</dd></div>
+            <div><dt>Days without fighting</dt><dd>{{ relation.quietDays }}</dd></div>
+            <div><dt>Negotiating rounds</dt><dd>{{ relation.rounds }}</dd></div>
+            <div v-if="relation.seaContactDays"><dt>Days in a shared sea sector</dt><dd>{{ relation.seaContactDays }}</dd></div>
+          </template>
           <div v-if="relation.lastConsultation"><dt>Latest consultation</dt><dd>{{ relation.lastConsultation }}</dd></div>
           <div><dt>Status</dt><dd>{{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Dispute' }}</dd></div>
           <div v-if="relation.warSince"><dt>War began</dt><dd>{{ relation.warStartKnown ? relation.warSince : 'Underway at scenario opening · exact start unrecorded' }}</dd></div>
@@ -687,7 +694,12 @@ async function showDay(date: string) {
             <tbody>
               <tr v-for="item in relationships.slice(0, relationshipLimit)" :key="item.countryId">
                 <th scope="row">{{ item.country }}</th>
-                <td>{{ score.format(item.towardPartner) }}</td>
+                <td>{{ score.format(item.towardPartner) }}
+                  <button
+                    v-if="editableOpinion" type="button" class="text-button" style="color:var(--gold)"
+                    :aria-label="'Změnit mínění o ' + item.country" @click="emit('opinion', item.countryId)"
+                  >±</button>
+                </td>
                 <td>{{ score.format(item.fromPartner) }}</td>
               </tr>
             </tbody>

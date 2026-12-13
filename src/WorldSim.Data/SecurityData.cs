@@ -82,6 +82,8 @@ internal static class SecurityData
                     !Between(sea.Longitude, sea.West, sea.East) || !Between(sea.Latitude, sea.South, sea.North)) ||
                 !double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
                 (network.Airfields ?? []).Concat(network.Ports ?? []).Any(item => !regions.ContainsKey(item)) ||
+                network.CoastalCells?.Any(item => !ports.Contains(item.Key) ||
+                    !Between(item.Value.Longitude, -180, 180) || !Between(item.Value.Latitude, -90, 90)) == true ||
                 network.Links.Any(item => item.From == item.To ||
                     (item.SeaCrossing ? !WaterEndpoint(item.From) || !WaterEndpoint(item.To) ||
                         (!item.FleetOnly && (seas.Contains(item.From) || seas.Contains(item.To)))

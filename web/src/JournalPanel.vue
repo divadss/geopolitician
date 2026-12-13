@@ -193,6 +193,24 @@ const chart = computed(() => {
 })
 watch(chart, () => { cursor.value = undefined })
 const point = computed(() => cursor.value ?? chart.value.dates.length - 1)
+const playerEvents = shallowRef<WorldEvent[]>([])
+watch([active, tab, primary, () => props.snapshot, revision], async (_, __, cleanup) => {
+  playerEvents.value = []
+  if (!active.value || tab.value !== 'compare' || !primary.value || props.worldId !== 'world-2000') return
+  const controller = new AbortController()
+  cleanup(() => controller.abort())
+  const params = new URLSearchParams({ country: primary.value })
+  if (props.snapshot) params.set('date', props.snapshot)
+  const data = await request<WorldEvent[]>('/' + props.worldId + '/interventions/history?' + params,
+    { signal: controller.signal }).catch(() => [])
+  if (!controller.signal.aborted) playerEvents.value = data
+})
+const markers = computed(() => {
+  const dates = chart.value.dates
+  const byMonth = new Map(dates.map((date, index) => [date.slice(0,7), index]))
+  const entries = playerEvents.value.filter(e => byMonth.has(e.date.slice(0,7)))
+  return entries.map(e => ({ ...e, x: 8 + 624 * byMonth.get(e.date.slice(0,7))! / Math.max(1, dates.length - 1) }))
+})
 function format(n?: number) {
   if (n === undefined) return '—'
   if (indexed.value) return number.format(n)
@@ -320,12 +338,15 @@ function format(n?: number) {
               </div>
               <small>{{ format(chart.high) }}</small>
               <svg viewBox="0 0 640 180" role="img" :aria-label="metrics[metric] + ' by publication date'">
-                <g v-for="e in edition.items.filter(e=>e.countryId===primary)" :key="e.id">
+                <g v-for="e in edition.items.filter(e=>e.countryId===primary && e.type !== 'player_intervention')" :key="e.id">
                   <circle
                     v-if="chart.dates.some(d=>d.slice(0,7)===e.date.slice(0,7))" r="4" fill="#ecbb74" cy="170"
                     :cx="8+624*chart.dates.findIndex(d=>d.slice(0,7)===e.date.slice(0,7))/Math.max(1,chart.dates.length-1)" @click="trace(e.id)"
                   ><title>{{ e.title }}</title></circle>
                 </g>
+                <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="#a8d7c6" @click="trace(e.id)">
+                  <title>{{ e.date }} · {{ e.title }}</title>
+                </circle>
                 <path d="M8 10H632M8 90H632M8 170H632" stroke="#394a54" />
                 <path
                   v-for="line in chart.lines" :key="line.name" :d="line.path" fill="none" stroke="currentColor"
@@ -343,6 +364,12 @@ function format(n?: number) {
               >
               <div class="legend">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
             </div>
+            <details v-if="markers.length">
+              <summary>● Zásahy hráčů ve zobrazených měsících (z posledních 50)</summary>
+              <p v-for="e in markers" :key="e.id">
+                <button class="text-button" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
+              </p>
+            </details>
             <p v-if="indexed">A positive starting value is required for each indexed series.</p>
             <details>
               <summary>Monthly data by publication date</summary>

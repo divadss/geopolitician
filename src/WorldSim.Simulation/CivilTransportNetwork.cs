@@ -8,6 +8,7 @@ internal enum TerminalTraffic { Passengers, Energy, Food }
 internal sealed class CivilTransportNetwork
 {
     private readonly CivilTransportDefinition _definition;
+    private readonly bool _physicalFuel;
     private readonly Binding[][] _bindings;
     private readonly string[] _countryIds;
     private readonly int _disruptedTerminal;
@@ -16,6 +17,7 @@ internal sealed class CivilTransportNetwork
     {
         var owners = scenario.Countries.SelectMany(country => country.Regions.Select(region => (Region: region.Id, country.Id)))
             .ToDictionary(item => item.Region, item => item.Id, StringComparer.Ordinal);
+        _physicalFuel = scenario.EnergyOrigins.Count > 0;
         _definition = definition with { Terminals = [.. definition.Terminals.Where(terminal => owners.ContainsKey(terminal.RegionId))] };
         var terminalIndex = _definition.Terminals.Select((terminal, index) => (terminal.Id, index)).ToDictionary();
         _countryIds = [.. _definition.Terminals.Select(terminal => owners[terminal.RegionId])];
@@ -141,7 +143,7 @@ internal sealed class CivilTransportNetwork
             }
 
             // Allocate may return the input array itself. Keep original orders intact.
-            if (Shipping != null && traffic != TerminalTraffic.Passengers && ReferenceEquals(delivered, requested))
+            if (Shipping != null && traffic != TerminalTraffic.Passengers && (traffic != TerminalTraffic.Energy || !_network._physicalFuel) && ReferenceEquals(delivered, requested))
                 delivered = (double[])requested.Clone();
             var normal = _strongestLoss.LostShare <= 0 ? null : Allocate(traffic, requested, bindings, restricted: false);
             var ordinal = (int)traffic;
@@ -173,7 +175,7 @@ internal sealed class CivilTransportNetwork
                         _importerCauses[key] = (cause, shortfall);
                 }
 
-                if (Shipping != null && traffic != TerminalTraffic.Passengers)
+                if (Shipping != null && traffic != TerminalTraffic.Passengers && (traffic != TerminalTraffic.Energy || !_network._physicalFuel))
                 {
                     amount = Shipping.Primary(binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
                         binding.Connection.Traffic, amount, binding.ReferencePriceMillionsUsd);
@@ -210,7 +212,7 @@ internal sealed class CivilTransportNetwork
                         Available(binding.To, TerminalTraffic.Energy, true) - _handled[binding.To, ordinal]);
                     recovered = Math.Max(0, Math.Min(prior.DeferredEnergy, Math.Min(portSpace, exporterSurplus[provider])));
                 }
-                if (recovered > CapacityAllocator.QuantityTolerance && Shipping != null)
+                if (recovered > CapacityAllocator.QuantityTolerance && Shipping != null && !_network._physicalFuel)
                     recovered = Shipping.Primary(connection.FromTerminalId, connection.ToTerminalId, "energy",
                         recovered, binding.ReferencePriceMillionsUsd);
                 if (recovered <= CapacityAllocator.QuantityTolerance) recovered = 0;

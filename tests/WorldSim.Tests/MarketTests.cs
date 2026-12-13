@@ -17,6 +17,70 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void OpeningCycleChangesDemandWithoutCompoundingBeyondTheOpeningWindow()
+    {
+        var baseline = new OpeningDemandCalibration(.6, .2, .03, .17);
+        var recovery = baseline with { OpeningCycle = .07 };
+        Assert.Equal(1, RegionalEconomy.OpeningPotential(recovery, 0));
+        Assert.Equal(Math.Pow(1.03, 5), RegionalEconomy.OpeningPotential(baseline, 60), 10);
+        Assert.True(RegionalEconomy.OpeningPotential(recovery, 12) > RegionalEconomy.OpeningPotential(baseline, 12));
+        Assert.True(RegionalEconomy.OpeningPotential(baseline with { OpeningCycle = -.05 }, 12)
+            < RegionalEconomy.OpeningPotential(baseline, 12));
+        Assert.Equal(RegionalEconomy.OpeningPotential(recovery, 60), RegionalEconomy.OpeningPotential(recovery, 120));
+    }
+
+    [Fact]
+    public void AShortBoomWithoutInvestmentDoesNotCreateNewOilCapacity()
+    {
+        var scenario = Load();
+        var expansion = scenario.Countries.Single(c => c.Id == "GNQ").OpeningDemand!;
+        Assert.True(expansion.OilExpansion > 0);
+        Close(scenario.EnergyOrigins["GNQ"].Extraction[0] / 12, expansion.OpeningOilTwh);
+        Close(0, scenario.Countries.Single(c => c.Id == "IRQ").OpeningDemand!.OilExpansion);
+        Assert.All(scenario.Countries.Where(c => c.OpeningDemand?.OilExpansion > 0), c =>
+            Assert.True(scenario.EnergyOrigins[c.Id].Extraction[0] > scenario.EnergyOrigins[c.Id].Use[0]));
+    }
+
+    [Fact]
+    public void HousingPressureRequiresBothInvestmentAndLowVacancies()
+    {
+        static double Built(long places, double investment, double pressure) =>
+            MarketDynamics.Housing(null, 1000, places, investment, 100, .04, .95, .6, annualPressure: pressure).Built;
+        Assert.True(Built(1010, 20, .06) > Built(1010, 20, 0));
+        Assert.Equal(Built(1010, 0, 0), Built(1010, 0, .06));
+        Assert.Equal(Built(1300, 20, 0), Built(1300, 20, .06));
+        Assert.Equal(Built(1010, 20, .10), Built(1010, 20, .50), 10);
+    }
+
+    [Fact]
+    public void BorrowingAndDebtReportsUseTwelveMonthsIncludingOnlyOneHarvest()
+    {
+        static EconomicPoint Point(double output) => new(default, 0, 0, 0, output, 0, 0, 0, 0, 0);
+        var months = Enumerable.Repeat(Point(10), 11).ToImmutableArray();
+        Assert.Equal(150, EconomicFinance.AnnualNominal([Point(40)], 10));
+        Assert.Equal(150, EconomicFinance.AnnualNominal([Point(700), .. months, Point(40)], 10));
+        Assert.Equal(150, EconomicFinance.AnnualNominal([Point(700), .. months], 10, 40));
+    }
+
+    [Fact]
+    public void ArrearsUseOnlyUncommittedMarketCreditAfterCurrentPayments()
+    {
+        var credit = new SovereignCredit(.03, .04, 10, 8, FundLimit: 2);
+        // Of the 8 market units, two finance current spending and two are earmarked.
+        var market = Economy.SettleBudget(10, 12, 0, 0, 50, 0, 0, credit, 2);
+        Assert.Equal(6, market.NewBorrowing);
+        Assert.Equal(6, market.PaymentArrears);
+        Assert.Equal(0, market.Cash);
+        var restricted = Economy.SettleBudget(10, 12, 0, 0, 50, 0, 0, credit with { Limit = 4 }, 0);
+        Assert.Equal(2, restricted.NewBorrowing);
+        Assert.Equal(8, restricted.PaymentArrears);
+        var cash = Economy.SettleBudget(10, 10, 0, 0, 50, 8, 0, credit, 0);
+        Assert.Equal(0, cash.NewBorrowing);
+        Assert.Equal(0, cash.PaymentArrears);
+        Assert.Equal(0, cash.Cash);
+    }
+
+    [Fact]
     public void MonthlyMarketsReconcileNationalAndCrossBorderAccountsAndPreserveSnapshots()
     {
         var scenario = Load();
@@ -333,6 +397,12 @@ public sealed class MarketTests
         TreasuryReport CloseTreasury(CountryState c) => EconomicFinance.Treasury(c, prior.Receipts, 100, 100, .5, .5, 0, 0);
         var excluded = CloseTreasury(full);
         Close(7.4, excluded.ForcedExtension);
+        var afterRepayment = CloseTreasury(full with
+        {
+            Debt = 540,
+            Budget = full.Budget! with { PrincipalRepaid = 60 }
+        });
+        Close(7.4 * .9, afterRepayment.ForcedExtension);
         Assert.Equal("D", excluded.Rating);
         Close(600, excluded.ShortBonds + excluded.MediumBonds + excluded.LongBonds);
         foreach (var funded in new[] { full.Budget! with { Cash = 8 }, full.Budget! with { BorrowingLimit = 8 } })
