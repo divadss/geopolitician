@@ -1,4 +1,4 @@
-import { computed, shallowRef, watch, type Ref } from 'vue'
+import { computed, type InjectionKey, shallowRef, watch, type Ref } from 'vue'
 import { request, type World, type SecurityProfile } from '../api'
 import { formatValue, type Indicator, type RankedCountry, indicators } from '../rankings'
 import type { Metric } from '../map-metrics'
@@ -13,8 +13,13 @@ export const modes = {
 export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
 export const themes: Partial<Record<Mode, Lens>> = { relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
 export type Theme = { label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string> }
+export interface RankingSnapshot { date: string; rows: RankedCountry[]; summary: AtlasSummary }
+export const rankingKey: InjectionKey<{
+  data: Ref<RankingSnapshot | undefined>; failed: Ref<boolean>; refresh: (staleOnly?: boolean) => void
+}> = Symbol('rankings')
+
 export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>, selected: Ref<string | undefined>, lens: Ref<Lens>) {
-  const snapshot = shallowRef<{ date: string; rows: RankedCountry[]; summary: AtlasSummary }>()
+  const snapshot = shallowRef<RankingSnapshot>()
   const ties = shallowRef<SecurityProfile['relationships']>()
   const failed = shallowRef(false)
   const retry = shallowRef(0)
@@ -34,7 +39,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     const controller = new AbortController()
     clean(() => controller.abort())
     try {
-      const data = await request<{ date: string; rows: RankedCountry[]; summary: AtlasSummary }>('/world-2000/rankings' + (date.value ? '?date=' + date.value : ''), { signal: controller.signal })
+      const data = await request<RankingSnapshot>('/world-2000/rankings' + (date.value ? '?date=' + date.value : ''), { signal: controller.signal })
       if (!controller.signal.aborted) snapshot.value = data
     } catch { if (!controller.signal.aborted) failed.value = true }
   }, { immediate: true })
@@ -54,6 +59,13 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     if (!world.value || !snapshot.value || snapshot.value.date > world.value.date || (date.value && world.value.date !== date.value) || !!date.value !== world.value.historical) return []
     return snapshot.value.rows
   })
+  const rankings = {
+    data: computed(() => rows.value.length ? snapshot.value : undefined),
+    failed,
+    refresh(staleOnly = false) {
+      if (!staleOnly || failed.value || (snapshot.value && snapshot.value.date !== world.value?.date)) retry.value++
+    },
+  }
   const theme = computed<Theme>(() => {
     const key = lens.value
     const values = new Map<string, number>()
@@ -93,5 +105,5 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     const legend = numbers.length ? [numbers[0]!, ...bounds].map(n => '≥ ' + formatValue({ [key]: n },key)) : []
     return { label:indicators[key][0], legend, bounds, values, display }
   })
-  return { rows, theme, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
+  return { rows, rankings, theme, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
 }

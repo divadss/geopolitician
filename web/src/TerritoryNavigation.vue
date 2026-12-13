@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { panels } from './panels'
+import { preload, cancelPreload } from './preload'
+import { computed, ref, onBeforeUnmount } from 'vue'
 import { territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 
@@ -26,7 +28,13 @@ function closeMenu(restoreFocus: boolean) {
   if (restoreFocus) menu.value.querySelector('summary')?.focus()
 }
 
+function warm(tab: TerritoryTab) {
+  if (tab !== 'tax') preload(panels[tab])
+}
+onBeforeUnmount(cancelPreload)
+
 function choose(tab: TerritoryTab) {
+  cancelPreload()
   closeMenu(!primary.includes(tab))
   emit('select', tab)
 }
@@ -46,7 +54,7 @@ function escape(event: KeyboardEvent) {
   <div class="territory-navigation" role="group" aria-label="Territory view" @keydown.esc="escape">
     <button
       v-for="tab in visiblePrimary" :key="tab" type="button" class="territory-tab"
-      :aria-pressed="activeView === tab" @click="choose(tab)"
+      :aria-pressed="activeView === tab" @pointerenter="warm(tab)" @focus="warm(tab)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="choose(tab)"
     >{{ territoryTabLabels[tab] }}</button>
     <details v-if="visibleGroups.length" ref="menu" class="territory-menu" @focusout="blurMenu">
       <summary aria-label="More sections" class="territory-tab" :class="{ 'has-active-view': moreActive }">
@@ -57,7 +65,7 @@ function escape(event: KeyboardEvent) {
           <h3>{{ group.name }}</h3>
           <button
             v-for="tab in group.tabs" :key="tab" type="button"
-            :aria-pressed="activeView === tab" @click="choose(tab)"
+            :aria-pressed="activeView === tab" @pointerenter="warm(tab)" @focus="warm(tab)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="choose(tab)"
           >{{ territoryTabLabels[tab] }}</button>
         </section>
       </div>

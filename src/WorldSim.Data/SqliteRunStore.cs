@@ -14,8 +14,11 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
     private readonly FileStream _lease;
     private readonly int? _retainedCheckpoints;
 
-    public SqliteRunStore(string path, int? retainedCheckpoints = null)
+    private readonly bool _packLargeTables;
+
+    public SqliteRunStore(string path, int? retainedCheckpoints = null, bool packLargeTables = true)
     {
+        _packLargeTables = packLargeTables;
         ArgumentOutOfRangeException.ThrowIfLessThan(retainedCheckpoints ?? 1, 1, nameof(retainedCheckpoints));
         _retainedCheckpoints = retainedCheckpoints;
         path = Path.GetFullPath(path);
@@ -27,14 +30,14 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is not (0 or 1 or 2 or 3 or 4 or 5 or 6))
+            if (schema is not (0 or 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8))
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 6) return;
+            if (schema == 8) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -57,6 +60,10 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 """ : schema == 1 ? "DELETE FROM checkpoints;" : "SELECT 1;", transaction);
             migration.ExecuteNonQuery();
             using var auxiliaryTables = Create(connection, """
+                CREATE INDEX IF NOT EXISTS events_country ON events
+                    (branch, json_extract(CAST(payload AS TEXT), '$.countryId'), day DESC, id DESC);
+                CREATE INDEX IF NOT EXISTS events_partner ON events
+                    (branch, json_extract(CAST(payload AS TEXT), '$.partnerCountryId'), day DESC, id DESC);
                 CREATE TABLE IF NOT EXISTS observations (
                     branch TEXT NOT NULL, country TEXT NOT NULL, day INTEGER NOT NULL, payload BLOB NOT NULL,
                     PRIMARY KEY (branch, country, day)) WITHOUT ROWID;
@@ -64,6 +71,13 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 CREATE TABLE IF NOT EXISTS battle_days (
                     branch TEXT NOT NULL, battle TEXT NOT NULL, day INTEGER NOT NULL, payload BLOB NOT NULL,
                     PRIMARY KEY (branch, battle, day)
+                );
+                CREATE TABLE IF NOT EXISTS run_blocks (
+                    scenario TEXT NOT NULL, hash TEXT NOT NULL, payload BLOB NOT NULL, backup BLOB NOT NULL,
+                    PRIMARY KEY(scenario, hash)
+                );
+                CREATE TABLE IF NOT EXISTS run_bases (
+                    scenario TEXT PRIMARY KEY, payload BLOB NOT NULL, backup BLOB NOT NULL, digest BLOB NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS run_recovery (
                     scenario TEXT PRIMARY KEY, payload BLOB NOT NULL, digest BLOB NOT NULL, newest_command TEXT
@@ -89,7 +103,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                     backfill.ExecuteNonQuery();
                 }
             }
-            using var upgraded = Create(connection, "PRAGMA user_version=6;", transaction);
+            using var upgraded = Create(connection, "PRAGMA user_version=8;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -103,6 +117,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
     public LoadedRun Load(string scenarioId, int saveGeneration)
     {
         using var connection = Open();
+        _bases.TryRemove(scenarioId, out _);
         using var query = Create(connection, "SELECT payload, digest FROM runs WHERE scenario = $scenario;");
         query.Parameters.AddWithValue("$scenario", scenarioId);
         try
@@ -115,7 +130,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         }
     }
 
-    private static LoadedRun ReadRun(SqliteCommand query, int saveGeneration)
+    private LoadedRun ReadRun(SqliteCommand query, int saveGeneration, bool recovery = false)
     {
         if (ReadPayload(query) is not { } payload) return default;
 
@@ -138,16 +153,21 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 throw new SnapshotIntegrityException("A world snapshot has an invalid branch identifier.");
             return new(null, id);
         }
-        var state = Deserialize<RunState>(payload);
+        var index = root.TryGetProperty("blocks", out _) ? Deserialize<Manifest>(payload) : null;
+        var state = index != null ? Assemble(query, index, recovery)
+            : root.TryGetProperty("baseHash", out _)
+            ? Expand(query, Deserialize<Daily>(payload), recovery)
+            : Deserialize<RunState>(payload);
         if (state.World is null || state.World.Countries.IsDefaultOrEmpty || state.BranchId == Guid.Empty || state.RunId == Guid.Empty)
             throw new SnapshotIntegrityException("A world snapshot is missing required state.");
+        if (!recovery && index != null) _bases[state.ScenarioId] = new(state, index);
         return new(state, null);
     }
 
     private static bool IsCorruptPayload(Exception failure) =>
         failure is SnapshotIntegrityException or JsonException;
 
-    private static LoadedRun Recover(SqliteConnection connection, string scenarioId, int generation, Exception failure)
+    private LoadedRun Recover(SqliteConnection connection, string scenarioId, int generation, Exception failure)
     {
         using var transaction = connection.BeginTransaction();
         using var backup = Create(connection, "SELECT payload, digest FROM run_recovery WHERE scenario = $scenario;", transaction);
@@ -155,7 +175,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         RunState? state;
         try
         {
-            var stored = ReadRun(backup, generation);
+            var stored = ReadRun(backup, generation, recovery: true);
             if (stored.DiscardedBranch is not null) return stored;
             state = stored.State;
         }
@@ -176,6 +196,8 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             DELETE FROM battle_days WHERE branch = $branch AND day > $day;
             DELETE FROM commands WHERE branch = $branch
                 AND id = (SELECT newest_command FROM run_recovery WHERE scenario = $scenario);
+            DELETE FROM run_blocks WHERE scenario = $scenario;
+            DELETE FROM run_bases WHERE scenario = $scenario;
             UPDATE runs SET payload = $payload, digest = $digest WHERE scenario = $scenario;
             UPDATE run_recovery SET payload = $payload, digest = $digest, newest_command = NULL WHERE scenario = $scenario;
             INSERT OR IGNORE INTO events VALUES ($branch, $eventId, $day, $eventPayload, $revision);
@@ -242,6 +264,31 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             events.Add(Deserialize<WorldEvent>(reader.GetFieldValue<byte[]>(0)));
         }
         return events;
+    }
+
+    public IReadOnlyList<WorldEvent> ReadCountryEvents(Guid branchId, DateOnly first, DateOnly through,
+        long revision, IReadOnlyCollection<string> members)
+    {
+        using var connection = Open();
+        using var query = BranchQuery(connection, """
+            WITH selected AS (SELECT value FROM json_each($members)), matches AS (
+                SELECT rowid AS n FROM events WHERE branch=$branch AND day BETWEEN $first AND $day
+                  AND json_extract(CAST(payload AS TEXT), '$.countryId') IN selected
+                UNION
+                SELECT rowid FROM events WHERE branch=$branch AND day BETWEEN $first AND $day
+                  AND json_extract(CAST(payload AS TEXT), '$.partnerCountryId') IN selected
+            )
+            SELECT payload FROM events WHERE rowid IN (SELECT n FROM matches) AND revision <= $revision
+            ORDER BY day DESC, id DESC;
+            """, branchId);
+        query.Parameters.AddWithValue("$first", first.DayNumber);
+        query.Parameters.AddWithValue("$day", through.DayNumber);
+        query.Parameters.AddWithValue("$revision", revision);
+        query.Parameters.AddWithValue("$members", JsonSerializer.Serialize(members));
+        using var reader = query.ExecuteReader();
+        var result = new List<WorldEvent>();
+        while (reader.Read()) result.Add(Deserialize<WorldEvent>(reader.GetFieldValue<byte[]>(0)));
+        return result;
     }
 
     public IReadOnlyList<CountryObservation> Observations(Guid branchId, string country, DateOnly through, bool fullHistory = false)
@@ -318,13 +365,16 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
         IReadOnlyList<CountryObservation>? observations = null, IReadOnlyList<long>? eventRevisions = null)
     {
+        var data = Prepare(stateToCommit);
+        using var sample = new RuntimeTiming("write");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Save(connection, transaction, stateToCommit, checkpoints, events, command, discardedBranch, battleDays, observations, eventRevisions);
+        Save(connection, transaction, data, stateToCommit, checkpoints, events, command, discardedBranch, battleDays, observations, eventRevisions);
         transaction.Commit();
+        Published(stateToCommit.ScenarioId, data);
     }
 
-    private void Save(SqliteConnection connection, SqliteTransaction transaction, RunState stateToCommit,
+    private void Save(SqliteConnection connection, SqliteTransaction transaction, Prepared data, RunState stateToCommit,
         IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events, WorldCommand? command = null,
         Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
         IReadOnlyList<CountryObservation>? observations = null, IReadOnlyList<long>? eventRevisions = null, bool paid = false)
@@ -346,8 +396,8 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             ON CONFLICT(scenario) DO UPDATE SET payload=excluded.payload, digest=excluded.digest;
             """, transaction);
         run.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
-        var current = SerializeState(stateToCommit);
-        var currentDigest = SHA256.HashData(current);
+        var current = data.Bytes;
+        var currentDigest = data.Hash;
         using var recovery = Create(connection, """
             INSERT INTO run_recovery (scenario, payload, digest, newest_command)
             VALUES ($scenario,
@@ -362,6 +412,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         recovery.Parameters.AddWithValue("$digest", currentDigest);
         recovery.Parameters.AddWithValue("$command", command is null ? DBNull.Value : command.Id.ToString());
         recovery.ExecuteNonQuery();
+        WriteBlocks(connection, transaction, stateToCommit.ScenarioId, data);
         run.Parameters.AddWithValue("$payload", current);
         run.Parameters.AddWithValue("$digest", currentDigest);
         run.ExecuteNonQuery();
@@ -375,7 +426,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         var checkpointDigest = checkpoint.Parameters.Add("$digest", SqliteType.Blob);
         foreach (var state in checkpoints)
         {
-            var payload = ReferenceEquals(state, stateToCommit) ? current : SerializeState(state);
+            var payload = data.Next == null && ReferenceEquals(state, stateToCommit) ? current : SerializeState(state);
             checkpointDay.Value = state.World.Date.DayNumber;
             checkpointPayload.Value = payload;
             checkpointDigest.Value = ReferenceEquals(payload, current) ? currentDigest : SHA256.HashData(payload);
@@ -501,6 +552,11 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
     {
         if (state.World.Regions.Length < 500) return Serialize(state);
 
+        return Compress(state);
+    }
+
+    private static byte[] Compress<T>(T state)
+    {
         using var buffer = new MemoryStream();
         using (var gzip = new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
         {

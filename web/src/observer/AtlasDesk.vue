@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onUnmounted } from 'vue'
+import { defineAsyncComponent, computed, ref, watch, nextTick, onUnmounted } from 'vue'
 import type { World, WorldEvent, AtlasCountry, Scenario, HistoricalTransportSite } from '../api'
 import { type RankedCountry, formatValue } from '../rankings'
 import type { Metric } from '../map-metrics'
@@ -7,8 +7,8 @@ import MigrationReports from './MigrationReports.vue'
 import { prefs, concerns, importance, priority, star, displayCountry } from './preferences'
 import { modes, type Mode, type AtlasSummary } from './atlas'
 import { t } from './locale'
-import Finder from './AtlasFinder.vue'
-import Dashboard from './AtlasDashboard.vue'
+const Finder = defineAsyncComponent(() => import('./AtlasFinder.vue'))
+const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
 import Spark from './AtlasSpark.vue'
 
@@ -45,7 +45,7 @@ const ticker = ref<HTMLButtonElement>()
 const headline = computed(()=>headlines.value[cursor.value] ?? headlines.value[0])
 watch(()=>headlines.value[0]?.id,()=>{ cursor.value=0 })
 const rotate = window.setInterval(()=>{
-  if (prefs.reduced || document.hidden || !ticker.value || ticker.value.matches(':hover,:focus') || shown.value || props.snapshot || !headlines.value.length) return
+  if (prefs.reduced || prefs.saver || document.hidden || !ticker.value || ticker.value.matches(':hover,:focus') || shown.value || props.snapshot || !headlines.value.length) return
   cursor.value=(cursor.value+1)%headlines.value.length
 },10000)
 onUnmounted(()=>window.clearInterval(rotate))
@@ -110,7 +110,7 @@ defineExpose({ open })
       </header>
       <div v-if="shown" class="desk-content">
         <Finder
-          v-if="page==='search'" :world="world" :atlas="atlas" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
+          v-if="page==='search'" :key="scenario.id" :world="world" :atlas="atlas" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
           @inspect="inspect" @story="story" @metric="close();emit('metric',$event)" @organization="close();emit('ranks',$event)"
           @place="(x,y)=>{close();emit('place',x,y)}" @site="(s,all)=>{close();emit('site',s,all)}"
         />
@@ -184,6 +184,7 @@ defineExpose({ open })
           <label>Text size · {{ prefs.scale }}%<input v-model.number="prefs.scale" type="range" min="95" max="125" step="5"></label>
           <label>Overview currency<select v-model="prefs.currency"><option v-for="code of ['USD','EUR','CZK','GBP','JPY']" :key="code" :disabled="code!=='USD' && !world.countries.some(c=>c.currency===code)">{{ code }}</option></select></label>
           <label>Accessible map palette<input v-model="prefs.contrast" type="checkbox"></label>
+          <label>Power saving mode<input v-model="prefs.saver" type="checkbox"></label>
           <label>Reduce motion<input v-model="prefs.reduced" type="checkbox"></label>
           <label>News ticker<input v-model="prefs.ticker" type="checkbox"></label>
           <label>Prioritize watched countries<input v-model="prefs.alerts" type="checkbox"></label>

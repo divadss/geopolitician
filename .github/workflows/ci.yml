@@ -12,6 +12,8 @@ jobs:
         with:
           node-version: '24'
       - run: pwsh -File scripts/dev.ps1 -Mode Check
+      - run: node verify-tiles.mjs
+        working-directory: web
       - run: npx playwright install --with-deps chromium
         working-directory: web
       - run: npm run test:ci

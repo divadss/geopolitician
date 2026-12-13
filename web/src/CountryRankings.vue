@@ -2,17 +2,16 @@
 import { chartMetric } from './observer/trend-metrics'
 import { continents, organizations } from './observer/geography'
 import { czechName, displayCountry, prefs } from './observer/preferences'
-import { computed, onDeactivated, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { request, type WorldRecord } from './api'
+import { computed, onDeactivated, onUnmounted, ref, toRef, watch } from 'vue'
+import type { RankingSnapshot } from './observer/atlas'
+import type { WorldRecord } from './api'
 import { flagAsset } from './map-assets'
 import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator } from './rankings'
 
-interface Snapshot { date: string; month: string; rows: RankedCountry[] }
-const props = defineProps<{ worldId: string; snapshot: string; selected?: string; revision: string; organization?:string; records?:WorldRecord[] | null }>()
+const props = defineProps<{ data?: RankingSnapshot; failed: boolean; selected?: string; organization?:string; records?:WorldRecord[] | null }>()
 const emit = defineEmits<{ compare: [first: string, second: string, indicator: Indicator]; inspect: [id: string]; refresh: []; map: [key:Indicator] }>()
-const data = shallowRef<Snapshot>()
-const failed = ref(false)
-const busy = ref(true)
+const data = toRef(props, 'data')
+const busy = computed(() => !props.failed && !data.value)
 const metric = ref<Indicator>('gdp')
 const ascending = ref(false)
 const search = ref('')
@@ -27,22 +26,6 @@ function recordValue(row: WorldRecord) {
 }
 const shortcuts: Indicator[] = ['gdp', 'population', 'perCapita', 'growth', 'stability']
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
-
-watch(() => [props.worldId, props.snapshot, props.revision], async (_, __, cleanup) => {
-  const controller = new AbortController()
-  cleanup(() => controller.abort())
-  failed.value = false
-  busy.value = true
-  const path = '/' + encodeURIComponent(props.worldId) + '/rankings'
-  try {
-    const response = await request<Snapshot>(path + (props.snapshot ? '?date=' + props.snapshot : ''), { signal: controller.signal })
-    if (!controller.signal.aborted) data.value = response
-  } catch {
-    if (!controller.signal.aborted) failed.value = true
-  } finally {
-    if (!controller.signal.aborted) busy.value = false
-  }
-}, { immediate: true })
 
 const all = computed(()=>data.value?.rows ?? [])
 const continent = ref('')
@@ -107,6 +90,23 @@ const visible = computed(() => ordered.value.filter(({ row }) =>
   inContinent(row) &&
   included(row.members ?? [row.id],organizations[org.value]) &&
   (!!replay.value || !regime.value || row.regime === regime.value) && fold(row.name + ' ' + row.id + ' ' + (czechName(row.id) ?? '')).includes(fold(search.value))))
+// Reserve the full scroll range and keep a few extra rows for keyboard navigation.
+const showAll = ref(false)
+const offset = ref(0)
+const height = ref(600)
+const rowHeight = 68
+watch(table, (grid, _, cleanup) => {
+  offset.value = grid?.scrollTop ?? 0
+  if (!grid) return
+  const observer = new ResizeObserver(() => { height.value = grid.clientHeight })
+  observer.observe(grid)
+  cleanup(() => observer.disconnect())
+})
+const start = computed(() => showAll.value ? 0 : Math.max(0,
+  Math.min(Math.floor(offset.value / rowHeight), visible.value.length - Math.ceil(height.value / rowHeight)) - 6))
+const windowRows = computed(() => showAll.value ? visible.value :
+  visible.value.slice(start.value, start.value + Math.ceil(height.value / rowHeight) + 13))
+const remaining = computed(() => visible.value.length - start.value - windowRows.value.length)
 const columns = computed(() => [...new Set<Indicator>([metric.value, 'population', 'gdp', 'perCapita', replay.value?'realGdp':'growth'])].slice(0, 4))
 const pinned = computed(() => pins.value.flatMap(id => countries.value.filter(c => c.id === id)))
 const hasSeries = computed(() => !!chartMetric(metric.value, pinned.value.some(c => !!c.members)))
@@ -163,6 +163,7 @@ function spark(row: RankedCountry) {
     <template v-else>
       <div class="topline">
         <div><h3>{{ indicators[metric][0] }}</h3><span>{{ indicators[metric][1] }} · {{ replay || data.date }}</span></div>
+        <label><input v-model="showAll" type="checkbox"> Show all rows</label>
         <button :disabled="!visible.length" @click="download">Export CSV</button>
       </div>
       <details v-if="!replay && visibleRecords.length" class="records">
@@ -236,8 +237,8 @@ function spark(row: RankedCountry) {
           </tbody>
         </table>
       </div>
-      <div v-else-if="visible.length" ref="table" class="grid" tabindex="0">
-        <table class="ranking-table" aria-label="Country rankings">
+      <div v-else-if="visible.length" ref="table" class="grid" tabindex="0" @scroll="offset = table?.scrollTop ?? 0">
+        <table class="ranking-table" aria-label="Country rankings" :aria-rowcount="visible.length + 1">
           <thead><tr>
             <th scope="col">Rank</th><th scope="col">Country</th>
             <th v-for="key in columns" :key="key" scope="col" :aria-sort="sortState(key)">
@@ -245,7 +246,13 @@ function spark(row: RankedCountry) {
             </th>
           </tr></thead>
           <tbody>
-            <tr v-for="{ row, rank } in visible" :key="row.id" :class="{ pinnedRow: pins.includes(row.id), focusRow: selected === row.id }">
+            <tr v-if="start" aria-hidden="true"><td class="gap" :colspan="columns.length + 2" :style="{ height: start * rowHeight + 'px' }" /></tr>
+            <tr
+              v-for="({ row, rank }, index) in windowRows" :key="row.id" v-memo="[row, rank, start + index, columns, lastYear, maximum, selected === row.id, pins.includes(row.id), pins.length >= 5, prefs.language, prefs.currency]"
+              :aria-rowindex="start + index + 2"
+              :style="{ height: rowHeight + 'px' }"
+              :class="{ pinnedRow: pins.includes(row.id), focusRow: selected === row.id }"
+            >
               <td>{{ rank == null ? '—' : rank }}<small v-if="rank && lastYear.get(row.id)" title="Change in rank over one year">{{ lastYear.get(row.id)! > rank ? '↑' : lastYear.get(row.id)! < rank ? '↓' : '–' }}{{ Math.abs(lastYear.get(row.id)!-rank) || '' }}</small></td>
               <th scope="row">
                 <div class="country">
@@ -270,6 +277,7 @@ function spark(row: RankedCountry) {
                 </svg>
               </td>
             </tr>
+            <tr v-if="remaining" aria-hidden="true"><td class="gap" :colspan="columns.length + 2" :style="{ height: remaining * rowHeight + 'px' }" /></tr>
           </tbody>
         </table>
       </div>
@@ -302,7 +310,9 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; }
 th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
 thead th { position: sticky; top: 0; z-index: 1; background: #243543; }
 thead button, .country button { min-height: 30px; border: none; background: transparent; padding: 3px; font-weight: 600; }
-.country button { text-align: left; }
+.ranking-table td.gap { padding: 0; border: 0; }
+.grid { overflow-anchor: none; }
+.country button { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .country input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--mint); }
 .country svg { width: 23px; flex: none; }
 tbody th, thead th:nth-child(2) { text-align: left; }

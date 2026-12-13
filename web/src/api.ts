@@ -1122,6 +1122,7 @@ export interface Constitution {
 }
 
 export interface World {
+  regionValues?: Record<string, number | null>
   branchId: string
   records?: WorldRecord[] | null
   constitution?: Constitution | null
@@ -1583,6 +1584,17 @@ export async function accountSession(): Promise<AccountSession> {
   const session = await (await fetchApi('/session')).json() as AccountSession
   csrfToken = session.csrfToken
   return session
+}
+
+export interface BackendPerformance {
+  residentBytes: number; managedBytes: number; uptimeSeconds: number; collections: number
+  connected: number; failures: number; full: number; patches: number; unchanged: number
+  timings: { name: string; count: number; median: number; p95: number }[]
+  worlds: { scenarioId: string; date: string; paused: boolean; speed: number; daysPerSecond: number }[]
+}
+
+export async function backendPerformance(signal: AbortSignal): Promise<BackendPerformance> {
+  return (await fetchApi('/admin/performance', { signal, cache: 'no-store' })).json()
 }
 
 export async function listAccounts(offset: number, search = '', signal?: AbortSignal): Promise<AccountsPage> {

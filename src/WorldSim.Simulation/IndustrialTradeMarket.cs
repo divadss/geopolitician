@@ -83,13 +83,15 @@ internal sealed class IndustrialTradeMarket(
         var renegotiate = customs != null && world.Countries.Any(c => c.EconomyReport != null);
         if (renegotiate)
         {
+            var spare = new double[terms.Count];
+            for (var i = 0; i < spare.Length; i++) spare[i] = requested[i] * .35;
             foreach (var group in Enumerable.Range(0, terms.Count).GroupBy(i => openRoutes[i].To))
             {
                 var ordered = group.OrderBy(i => terms[i].Tariff + terms[i].Freight).ToArray();
                 // Suppliers can expand a normal order by 35%, subject to actual available inventory.
-                var spare = ordered.ToDictionary(i => i, i => requested[i] * .35);
-                foreach (var i in ordered.Reverse())
+                for (var k = ordered.Length - 1; k >= 0; k--)
                 {
+                    var i = ordered[k];
                     if (terms[i].Quota < 1 || limits[i] <= 0) continue;
                     var original = requested[i] - diverted[i];
                     foreach (var j in ordered)

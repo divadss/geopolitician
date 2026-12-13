@@ -181,22 +181,23 @@ public sealed partial class WorldEngine
         var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
         var flows = SettleExternal(opening, world, moved, contracts, energyFactor);
         partnerships = _scenario.Id == "world-2000" ? Partnerships(world, flows) : null;
-        var countries = world.Countries.ToBuilder();
-        var regions = world.Regions.ToBuilder();
-        var events = world.Events.ToBuilder();
+        var links = partnerships;
+        var countries = world.Countries.ToArray();
+        var regions = world.Regions.ToArray();
+        var notices = new List<WorldEvent>?[countries.Length];
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
-        var dwellings = _scenario.Migration?.Regions.ToDictionary(r => r.RegionId, r => r.HousingCapacity);
+        var dwellings = _housingCapacity;
         var month = world.Date.AddMonths(-1);
         var squeeze = _randomEvents is not null && FundingCycle.Squeeze(opening,
             RandomEventCalendar.Sample(_scenario.EventSeed, month, "wholesale-funding", "world"));
-        var shared = _countryCurrencies.GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
-        for (var index = 0; index < countries.Count; index++)
+        var shared = _sharedCurrencies;
+        ForCountries(index =>
         {
             var country = countries[index];
             if (country.Development is not { } d || country.Institutions?.UsesMoney == false)
             {
                 countries[index] = country with { EconomyReport = null };
-                continue;
+                return;
             }
             var flow = flows[index];
             var ids = moved?[index] ?? _countryRegions[index].RegionIndexes;
@@ -212,7 +213,7 @@ public sealed partial class WorldEngine
                 capital = 0, inventory = 0, investment = 0, realIndustry = 0, realServices = 0, harvest = 0,
                 realEnergy = 0, shortages = 0, surplus = 0, priorOutput = 0, nominal = 0, defense = 0;
             var taxes = new TaxReceipts(0, 0, 0, 0, 0, 0);
-            var homes = new List<HousingMarket>();
+            var homes = new List<HousingMarket>(ids.Length);
             var current = _scenario.Countries[index].Historical?.FirstOrDefault(y => y.Year == month.Year);
             var pressure = current?.NetMigration is > 0
                 ? (current.BirthRate ?? 0) - (current.DeathRate ?? 0) +
@@ -302,7 +303,7 @@ public sealed partial class WorldEngine
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, partnerships?[index].NetBorrowingUsd ?? 0);
+                PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0);
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
             if (shared.Contains(currency) || _datedCurrencyConversions.Any(c => c.Currency == currency && c.On <= world.Date))
@@ -311,7 +312,7 @@ public sealed partial class WorldEngine
                 flow.Exposure / Math.Max(.001, flow.Imports + flow.Exports), squeeze,
                 _randomEvents is null ? 1 : RandomEventCalendar.Sample(_scenario.EventSeed, month, "credit-reversal", country.Id),
                 _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]), annualNominal);
-            if (partnerships?[index] is { } financeLinks)
+            if (links?[index] is { } financeLinks)
                 funding = funding with { Stress = Math.Min(1, funding.Stress + .08 * financeLinks.Contagion) };
             var exits = industries.Sum(i => i.Closed - i.Opened) / Math.Max(1d, industries.Sum(i => i.Small + i.Medium + i.Large));
             var demand = Math.Clamp(1 - .055 * funding.Stress - .045 * (living.ConsumptionPressure - .20) + .035 * (housingMarket.Price - 1) +
@@ -358,9 +359,11 @@ public sealed partial class WorldEngine
                     Publish("currency_float", "Exchange rate commitment ends", "The monetary authority exhausted its available reserves.");
             }
             void Publish(string kind, string title, string detail) =>
-                events.Add(new($"{world.Date:yyyyMMdd}-{kind}-{country.Id}", kind, world.Date, country.Id, null, title, detail, null));
-        }
-        return world with { Countries = countries.ToImmutable(), Regions = regions.ToImmutable(), Events = events.ToImmutable(), Commodities = exchange };
+                (notices[index] ??= []).Add(new($"{world.Date:yyyyMMdd}-{kind}-{country.Id}", kind, world.Date, country.Id, null, title, detail, null));
+        });
+        var events = world.Events.ToBuilder();
+        foreach (var group in notices) if (group != null) events.AddRange(group);
+        return world with { Countries = [.. countries], Regions = [.. regions], Events = events.ToImmutable(), Commodities = exchange };
     }
 
     private static double ResearchSpending(NationalTechnology? previous, NationalTechnology? current, DateOnly month,

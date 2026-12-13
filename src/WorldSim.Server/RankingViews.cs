@@ -1,15 +1,27 @@
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using WorldSim.Application;
 using WorldSim.Core;
 
 namespace WorldSim.Server;
 
 internal static class RankingViews
 {
+    private static readonly ConditionalWeakTable<WorldState, Lazy<byte[]>> Revisions = new();
+
     // One world revision and a single, bounded read. No historical observations are synthesized.
     internal static IResult Read(string id, Worlds worlds, DateOnly? date)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
         var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
         if (run is null) return Results.NotFound();
+        var result = Revisions.GetValue(run.World, _ => new(() => Build(runner, run)));
+        return Results.Bytes(result.Value, "application/json");
+    }
+
+    private static byte[] Build(WorldRunner runner, RunState run)
+    {
+        using var sample = BackendMetrics.Time("rankings");
         var world = run.World;
         var scenario = runner.Scenario.At(world);
         var month = new DateOnly(world.Date.Year, world.Date.Month, 1);
@@ -275,7 +287,7 @@ internal static class RankingViews
                     .Concat(c.Politics.Ministers.Select(m => m.Name)).Append(c.Politics.Power.Leader.Name).Distinct()
             })
         };
-        return Results.Ok(new { world.Date, world.Revision, run.BranchId, Month = month, Rows = rows, Summary = summary });
+        return JsonSerializer.SerializeToUtf8Bytes(new { world.Date, world.Revision, run.BranchId, Month = month, Rows = rows, Summary = summary }, JsonSerializerOptions.Web);
     }
 
     internal static DateOnly ComparableSince(WorldState world, IReadOnlyCollection<string> members, DateOnly formed)

@@ -43,7 +43,7 @@ export default async function startServer(config) {
   }
 
   try {
-    const deadline = Date.now() + 20000
+    const deadline = Date.now() + 60000
     while (Date.now() < deadline) {
       if (launchError || child.exitCode !== null) {
         throw new Error('The local test server exited before startup. ' + (launchError ?? output))

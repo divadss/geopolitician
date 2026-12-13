@@ -20,8 +20,7 @@ internal static class JournalViews
         if (!Known(country) || partner != null && !Known(partner)) return Results.NotFound();
         var members = unions.FirstOrDefault(f => f.Id == country)?.Members ?? [country];
         var start = DateOnly.FromDayNumber(Math.Max(runner.Scenario.Start.DayNumber, end.DayNumber - (days ?? 7) + 1));
-        var news = runner.Edition(start, end, world.Revision).Where(e => local != true || members.Contains(e.CountryId) ||
-            e.PartnerCountryId != null && members.Contains(e.PartnerCountryId))
+        var news = runner.Edition(start, end, world.Revision, local == true ? members : null)
             .OrderByDescending(Significance).ThenByDescending(e => e.Date).ThenBy(e => e.Id, StringComparer.Ordinal).ToArray();
         var digest = Group(news);
         const int pageSize = 25;
@@ -191,8 +190,8 @@ internal static class JournalViews
         if (country != null && !snapshot.World.Countries.Any(c => c.Id == country)) return Results.NotFound();
         var from = new DateOnly(year, 1, 1);
         var end = year == ceiling.Year ? ceiling : new DateOnly(year, 12, 31);
-        var events = runner.Edition(from, end, snapshot.World.Revision).Where(e => (country == null || country == e.CountryId ||
-            country == e.PartnerCountryId) && Significance(e) > 0).ToArray();
+        var events = runner.Edition(from, end, snapshot.World.Revision, country == null ? null : [country])
+            .Where(e => Significance(e) > 0).ToArray();
         var filtered = events.Where(e => section == null || Section(e) == section).ToArray();
         var leads = filtered.GroupBy(e => e.Date.Month).OrderBy(g => g.Key)
             .Select(g => g.OrderByDescending(Significance).ThenBy(e => e.Id, StringComparer.Ordinal).First());

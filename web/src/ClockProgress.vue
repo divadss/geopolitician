@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import type { World } from './api'
+import { prefs } from './observer/preferences'
+
+const props = defineProps<{ world: World; loadedAt: number }>()
+const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
+const container = ref<HTMLElement>()
+const onScreen = ref(false)
+const visibilityObserver = new IntersectionObserver(entries => {
+  onScreen.value = entries.at(-1)?.isIntersecting ?? false
+})
+const visible = ref(!document.hidden)
+const now = ref(performance.now())
+function visibility() { visible.value = !document.hidden }
+onMounted(() => {
+  if (container.value) visibilityObserver.observe(container.value)
+  document.addEventListener('visibilitychange', visibility)
+})
+onUnmounted(() => {
+  visibilityObserver.disconnect()
+  document.removeEventListener('visibilitychange', visibility)
+})
+watchEffect(cleanup => {
+  if (!onScreen.value || !visible.value || props.world.paused || props.world.historical) return
+  now.value = performance.now()
+  const timer = setInterval(() => { now.value = performance.now() }, prefs.saver ? 500 : 100)
+  cleanup(() => clearInterval(timer))
+})
+const progress = computed(() => {
+  const state = props.world
+  if (state.paused || state.historical) return state.dayProgress
+  return Math.min(1, state.dayProgress + Math.max(0, now.value - props.loadedAt) * state.speed / 60000)
+})
+</script>
+<template>
+  <div ref="container" class="clock-secondary">
+    <span v-if="!world.paused && !world.historical && world.speed <= 60">
+      {{ Math.max(1, Math.ceil((1 - progress) * 60 / world.speed)) }} s to next day
+    </span>
+    <span v-else-if="!world.paused && !world.historical">{{ numbers.format(world.achievedSpeed / 60) }} days / s achieved</span>
+    <span v-else>Revision {{ world.revision }}</span>
+    <progress aria-label="Progress to next simulated day" :value="progress" max="1" />
+  </div>
+</template>

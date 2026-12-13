@@ -76,7 +76,8 @@ const indicators = computed(() => [
       <h3 id="territory-indicators" class="overview-heading">Key indicators</h3>
       <dl class="overview-indicators">
         <div v-for="item in indicators" :key="item.name">
-          <dt>{{ item.name }}
+          <dt>
+            <span>{{ item.name }}</span>
             <button
               v-if="editable && editableStats[item.name]" type="button" class="text-button" style="color:var(--gold)"
               :aria-label="'Změnit za kredity · ' + item.name" @click="emit('intervene', editableStats[item.name]!)"

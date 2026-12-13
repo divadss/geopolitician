@@ -103,7 +103,7 @@ internal static class ParliamentaryCalendar
         return state with { ParliamentaryOffices = BeginHeadOfStateTerm(offices, definition, date) };
     }
 
-    private static DateOnly NextHeadOfStateTerm(ParliamentaryOffices offices, ParliamentaryProfile? profile) =>
+    internal static DateOnly NextHeadOfStateTerm(ParliamentaryOffices offices, ParliamentaryProfile? profile) =>
         profile?.HeadOfStateTermYears is { } years
             ? ElectionCalendar.AddYears(offices.HeadOfState.InOfficeSince, years)
             : DateOnly.MaxValue;

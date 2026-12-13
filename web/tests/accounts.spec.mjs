@@ -5,6 +5,7 @@ import { fixtureSignIn } from './identity-fixture.mjs'
 test('signs in, grants credits once per day and restricts world controls and account listings', async ({ browser, baseURL, page, request }) => {
   test.setTimeout(90000)
   const world = '/api/v1/worlds/world-2000'
+  const performance = '/api/v1/admin/performance'
   const adminDirectory = '/api/v1/admin/accounts'
   const sessionUrl = '/api/v1/session'
   const commands = world + '/commands'
@@ -15,6 +16,7 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await visitor.request.get(world)).ok()).toBe(true)
     expect((await visitor.request.post(commands, { data: cmd('pause') })).status()).toBe(401)
     expect((await visitor.request.get(adminDirectory)).status()).toBe(401)
+    expect((await visitor.request.get(performance)).status()).toBe(401)
     const missing = adminDirectory + '/' + randomUUID() + '/spending'
     expect((await visitor.request.get(missing)).status()).toBe(401)
     await guestPage.goto('/')
@@ -43,6 +45,7 @@ test('signs in, grants credits once per day and restricts world controls and acc
       expect((await visitor.request.post(commands, { data: cmd(kind), headers })).status()).toBe(403)
     }
     expect((await visitor.request.get(adminDirectory)).status()).toBe(403)
+    expect((await visitor.request.get(performance)).status()).toBe(403)
     const historyUrl = adminDirectory + '/' + first.account.id + '/spending'
     expect((await visitor.request.get(historyUrl)).status()).toBe(403)
     expect((await visitor.request.get(missing)).status()).toBe(403)
@@ -65,6 +68,7 @@ test('signs in, grants credits once per day and restricts world controls and acc
     await guestPage.getByRole('button', { name: 'Account and credits' }).click()
     await expect(guestPage.getByRole('dialog', { name: 'Account' }).getByText('100', { exact: true })).toBeVisible()
     await expect(guestPage.getByRole('button', { name: 'Manage accounts' })).toHaveCount(0)
+    await expect(guestPage.getByRole('button', { name: 'Server performance' })).toHaveCount(0)
 
     await guestPage.close()
     const admin = await (await request.get(sessionUrl)).json()
@@ -80,6 +84,15 @@ test('signs in, grants credits once per day and restricts world controls and acc
     await page.goto('/')
     await expect(page.getByRole('combobox', { name: 'Simulation speed' })).toBeVisible()
     await page.getByRole('button', { name: 'Account and credits' }).click()
+    await page.getByRole('button', { name: 'Server performance' }).click()
+    await expect(page.getByText('Live connections', { exact: true })).toBeVisible()
+    const stats = await request.get(performance)
+    expect(stats.headers()['cache-control']).toContain('no-store')
+    const report = await stats.json()
+    expect(report.worlds.map(w => w.scenarioId)).toContain('world-2000')
+    expect(report.residentBytes).toBeGreaterThan(0)
+    expect(report.timings.some(t => t.name === 'projection' && t.count > 0 && t.p95 >= t.median)).toBe(true)
+    await page.getByRole('button', { name: /My account/ }).click()
     await page.getByRole('button', { name: 'Manage accounts' }).click()
     const directory = page.getByRole('region', { name: 'Accounts and credits' })
     await expect(directory.getByRole('row', { name: /Test Player.*100/ })).toBeVisible()

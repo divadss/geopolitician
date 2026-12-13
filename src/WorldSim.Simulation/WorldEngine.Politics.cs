@@ -8,23 +8,26 @@ public sealed partial class WorldEngine
     private WorldState ClosePolitics(WorldState world, int[][]? moved)
     {
         if (_scenario.Id != "world-2000") return world;
-        var countries = world.Countries.ToBuilder();
-        var events = world.Events.ToBuilder();
+        var countries = world.Countries.ToArray();
+        var reports = new ImmutableArray<WorldEvent>.Builder?[countries.Length];
         var changes = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
-        for (var index = 0; index < countries.Count; index++)
+        ForCountries(index =>
         {
             var country = countries[index];
             if (country is not { Institutions.HasState: true, Development: not null, EconomyReport: not null })
             {
                 countries[index] = country with { Politics = null };
-                continue;
+                return;
             }
+            var events = reports[index] = ImmutableArray.CreateBuilder<WorldEvent>();
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events);
             var regions = moved?[index] ?? _countryRegions[index].RegionIndexes;
             countries[index] = month.Close(regions.Select(i => (_regions[i], world.Regions[i],
                 Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(_regions[i].Id)))));
-        }
-        return world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() };
+        });
+        var published = world.Events.ToBuilder();
+        foreach (var events in reports) if (events != null) published.AddRange(events);
+        return world with { Countries = [.. countries], Events = published.ToImmutable() };
     }
 }
 

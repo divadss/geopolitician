@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
     <ProjectReference Include="../WorldSim.Application/WorldSim.Application.csproj" />
+    <PackageReference Include="MessagePack" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
   </ItemGroup>
 </Project>

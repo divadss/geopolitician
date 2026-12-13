@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
 using WorldSim.Application;
@@ -13,7 +14,31 @@ internal sealed class Worlds(IEnumerable<WorldRunner> runners)
     public WorldRunner? Find(string id) => _runners.GetValueOrDefault(id);
 }
 
-internal sealed class WorldHub : Hub;
+internal sealed class WorldHub(Worlds worlds) : Hub
+{
+    public override Task OnConnectedAsync()
+    {
+        Interlocked.Increment(ref BackendMetrics.Connected);
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        Interlocked.Decrement(ref BackendMetrics.Connected);
+        return base.OnDisconnectedAsync(exception);
+    }
+
+    public async Task Watch(string? id)
+    {
+        if (id != null && worlds.Find(id) == null) throw new HubException("Unknown scenario.");
+        Context.Items.TryGetValue("world", out var previous);
+        var prior = previous as string;
+        if (prior == id) return;
+        if (prior != null) await Groups.RemoveFromGroupAsync(Context.ConnectionId, prior);
+        if (id != null) await Groups.AddToGroupAsync(Context.ConnectionId, id);
+        Context.Items["world"] = id;
+    }
+}
 
 internal sealed class SimulationWorker(Worlds worlds, IHubContext<WorldHub> hub, ILogger<SimulationWorker> logger)
     : BackgroundService
@@ -21,39 +46,30 @@ internal sealed class SimulationWorker(Worlds worlds, IHubContext<WorldHub> hub,
     private static readonly Action<ILogger, string, Exception?> TickFailed =
         LoggerMessage.Define<string>(LogLevel.Error, new EventId(1, "TickFailed"), "Could not advance scenario {ScenarioId}");
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Task.WhenAll(worlds.All.Select(runner => Run(runner, stoppingToken)));
+
+    private async Task Run(WorldRunner runner, CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        var id = runner.Scenario.Id;
         try
         {
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
-                foreach (var runner in worlds.All)
+                if (runner.Current.Paused) continue;
+                try
                 {
-                    bool advanced;
-                    try
-                    {
-                        advanced = runner.Tick();
-                    }
-                    catch (Exception exception) when (exception is not OperationCanceledException)
-                    {
-                        TickFailed(logger, runner.Scenario.Id, exception);
-                        continue;
-                    }
-                    if (advanced)
-                    {
-                        await hub.Clients.All.SendAsync("updated", runner.Scenario.Id, stoppingToken);
-                    }
+                    if (runner.Tick()) await hub.Clients.Group(id).SendAsync("updated", id, stoppingToken);
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    Interlocked.Increment(ref BackendMetrics.FailedTicks);
+                    TickFailed(logger, id, exception);
                 }
             }
         }
-        finally
-        {
-            foreach (var runner in worlds.All)
-            {
-                runner.Flush();
-            }
-        }
+        finally { runner.Flush(); }
     }
 }
 
@@ -175,10 +191,41 @@ internal sealed record WorldView(
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
     IReadOnlyList<RegionalControlDispute> ContestedControl,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
-    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records);
+    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null);
 
 internal static class WorldViews
 {
+    // Scenario.At may create a new scenario after a territorial change. Never
+    // reuse indexes across those instances or keep retired scenarios alive.
+    private static readonly ConditionalWeakTable<Scenario, AtlasIndex> Indexes = new();
+    private sealed class AtlasIndex(Scenario scenario)
+    {
+        public readonly HashSet<string>? FoodRegions = scenario.FoodMarket?.Regions
+            .Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
+        public readonly Dictionary<string, CivilTerminal>? Terminals = scenario.CivilTransport?.Terminals
+            .ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
+        public readonly Dictionary<string, PublicProjectDefinition> Projects = (scenario.PublicInvestment?.Projects ?? [])
+            .ToDictionary(item => item.Id, StringComparer.Ordinal);
+        public readonly Dictionary<string, double> Rates = scenario.Currencies
+            .ToDictionary(currency => currency.Id, currency => currency.UnitsPerDollar, StringComparer.Ordinal);
+        public readonly Dictionary<string, RouteEndpoint> Territories = scenario.Countries.SelectMany(country => country.Regions)
+            .ToDictionary(region => region.Id, region => new RouteEndpoint(region.Id, region.Name, region.Longitude, region.Latitude),
+                StringComparer.Ordinal);
+
+        public Dictionary<(string, string, string), (CivilTerminal From, CivilTerminal To)>? Routes { get; private set; }
+
+        public static AtlasIndex Build(Scenario source)
+        {
+            var atlas = new AtlasIndex(source);
+            var terminals = atlas.Terminals;
+            atlas.Routes = source.CivilTransport?.Connections.ToDictionary(connection =>
+                    (connection.Traffic, terminals![connection.FromTerminalId].RegionId, terminals[connection.ToTerminalId].RegionId),
+                connection => (terminals![connection.FromTerminalId], terminals[connection.ToTerminalId]));
+            return atlas;
+        }
+    }
+
     private static AuthorityFacilityView? DescribeAuthorityFacility(CountryDefinition country, Scenario scenario, DateOnly date,
         CurrencyState currency, Dictionary<string, CurrencyState> currencies)
     {
@@ -322,14 +369,57 @@ internal static class WorldViews
             .Select(candidate => PoliticalViews.Candidate(definition, candidate)).Distinct().ToArray();
     }
 
+    // The global projections have the same lifetime as the immutable revision.
+    // Never share an inspected country's private detail or a filtered shipment.
+    private static readonly ConditionalWeakTable<WorldState, Lazy<Projection>> Projections = new();
+    private sealed class Projection(WorldRunner runner, RunState run)
+    {
+        public WorldView Regional { get; } = Build(runner, run, null, null);
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, double?>> _metrics = new();
+        public static Projection Create(WorldRunner runner, RunState run)
+        {
+            var result = new Projection(runner, run);
+            result.Summary = result.Regional with
+            {
+                Countries = result.Regional.Countries.Select(c => c with { Regions = [] }).ToArray()
+            };
+            return result;
+        }
+        public WorldView Summary { get; private set; } = null!;
+        public Dictionary<string, double?> Values(string metric) => _metrics.GetOrAdd(metric, key =>
+            Regional.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id, r => RegionalIndicators.Value(r, key), StringComparer.Ordinal));
+    }
+
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
-        string? territoryId, bool regionalMetrics)
+        string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null)
+    {
+        var projection = Projections.GetValue(run.World, _ => new(() => Projection.Create(runner, run))).Value;
+        var common = regionalMetrics ? projection.Regional : projection.Summary;
+        var view = territoryId == null ? common : Build(runner, run, territoryId, common, layers & Layers.Transport);
+        return view with
+        {
+            Historical = historical,
+            Paused = run.Paused,
+            Speed = run.Speed,
+            DayProgress = (double)run.ClockRemainder / SimulationClock.Day,
+            AchievedSpeed = achieved,
+            FoodMarket = layers.HasFlag(Layers.Food) ? common.FoodMarket : null,
+            PassengerRoutes = layers.HasFlag(Layers.Passengers) ? common.PassengerRoutes : [],
+            HealthcareRoutes = layers.HasFlag(Layers.Healthcare) ? common.HealthcareRoutes : [],
+            CivilTransport = layers.HasFlag(Layers.Transport) ? view.CivilTransport : null,
+            MilitaryMarkers = layers.HasFlag(Layers.Forces) ? common.MilitaryMarkers : [],
+            RegionValues = metric == null ? null : projection.Values(metric)
+        };
+    }
+
+    private static WorldView Build(WorldRunner runner, RunState run, string? territoryId, WorldView? common, Layers layers = Layers.All)
     {
         var world = run.World;
         var scenario = runner.Scenario.At(world);
-        var foodRegions = scenario.FoodMarket?.Regions.Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
-        var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
-        var projectDefinitions = (scenario.PublicInvestment?.Projects ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var atlas = Indexes.GetValue(scenario, AtlasIndex.Build);
+        var foodRegions = atlas.FoodRegions;
+        var terminals = atlas.Terminals;
+        var projectDefinitions = atlas.Projects;
         var projects = (world.PublicProjects ?? []).Where(item => projectDefinitions.ContainsKey(item.ProjectId)).Select(account =>
         {
             var definition = projectDefinitions[account.ProjectId];
@@ -344,7 +434,7 @@ internal static class WorldViews
             .GroupBy(flow => flow.ToRegionId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Sum(flow => flow.SpendingUsd), StringComparer.Ordinal);
         var currencies = world.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
-        var referenceRates = scenario.Currencies.ToDictionary(currency => currency.Id, currency => currency.UnitsPerDollar, StringComparer.Ordinal);
+        var referenceRates = atlas.Rates;
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var migration = world.Migration;
         var migrationByRegion = migration?.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
@@ -357,6 +447,12 @@ internal static class WorldViews
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
             var definition = scenario.Countries[index];
+            if (common != null && definition.Id != territoryId && !definition.Regions.Any(region => region.Id == territoryId))
+            {
+                countries.Add(common.Countries[index]);
+                stateIndex += definition.Regions.Length;
+                continue;
+            }
             var state = world.Countries[index];
             if (state.Politics is { } life) definition = life.WithParties(definition);
             var knowledge = world.Technology?.Countries[index];
@@ -492,7 +588,7 @@ internal static class WorldViews
                     selected ? world.Power?.Prices : null,
                     selected ? world.Power?.Countries.SelectMany(pair => pair.Value.Purchases
                         .Where(f => f.Supplier == definition.Id).Select(f => new PowerSale(pair.Key, f))).ToArray() : null),
-                regionalMetrics || selected ? regions : [], selected && isState ? state.Budget : null, nationalTourism,
+                regions, selected && isState ? state.Budget : null, nationalTourism,
                 nationalServices,
                 isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
                     ? new ElectionView(definition.Assembly?.Chamber ?? law.Chamber, cycle.TermYears,
@@ -549,27 +645,24 @@ internal static class WorldViews
                             }, account))).ToArray() : null));
         }
 
-        var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
-            region => new RouteEndpoint(region.Id, region.Name, region.Longitude, region.Latitude), StringComparer.Ordinal);
-        var terminalRoutes = scenario.CivilTransport?.Connections.ToDictionary(connection =>
-                (connection.Traffic, terminals![connection.FromTerminalId].RegionId, terminals[connection.ToTerminalId].RegionId),
-            connection => (From: terminals![connection.FromTerminalId], To: terminals[connection.ToTerminalId]));
-        var routes = scenario.EnergyLinks.Select((link, index) =>
+        var territories = atlas.Territories;
+        var terminalRoutes = atlas.Routes;
+        var routes = common?.EnergyRoutes ?? scenario.EnergyLinks.Select((link, index) =>
         {
             var (from, to) = Endpoints("energy", link.FromRegionId, link.ToRegionId);
             return new EnergyRouteView(from, to, link.MonthlyUnits, world.EnergyFlows[index]);
         }).ToArray();
-        var foodMarket = world.FoodMarket is { } market
+        var foodMarket = layers.HasFlag(Layers.Food) && world.FoodMarket is { } market
             ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
                 territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered)).ToArray())
             : null;
-        var passengerRoutes = world.Tourism?.Flows.Select(flow =>
+        var passengerRoutes = !layers.HasFlag(Layers.Passengers) ? [] : world.Tourism?.Flows.Select(flow =>
         {
             var (from, to) = Endpoints("passengers", flow.FromRegionId, flow.ToRegionId);
             return new PassengerRouteView(from, to, flow,
                 flow.OperatorRegionId is { } region ? territories[region] : null);
         }).ToArray() ?? [];
-        var healthcareRoutes = world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
+        var healthcareRoutes = !layers.HasFlag(Layers.Healthcare) ? [] : world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
             territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
             referral.TravelMinutes, referral.Treated)).ToArray() ?? [];
         var activity = world.CivilTransport?.Terminals.ToDictionary(terminal => terminal.TerminalId, StringComparer.Ordinal);
@@ -579,7 +672,7 @@ internal static class WorldViews
             .GroupBy(rule => rule.TerminalId, StringComparer.Ordinal).ToDictionary(group => group.Key,
                 group => group.Any(rule => rule.IssuerCountryId is not null) ? "blockade" : "conflict", StringComparer.Ordinal);
         CivilTransportView? civilTransport = null;
-        if (scenario.CivilTransport is { } definitions)
+        if (layers.HasFlag(Layers.Transport) && scenario.CivilTransport is { } definitions)
         {
             var openTerminals = definitions.Terminals.Select(terminal =>
             {
@@ -616,12 +709,12 @@ internal static class WorldViews
                 [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))],
                 maritime);
         }
-        var civicMarkers = world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
+        var civicMarkers = common?.CivicMarkers ?? world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
             .Where(issue => issue.Status != "Resolved" && !issue.Timeline.IsEmpty && territories.ContainsKey(issue.RegionId))
             .GroupBy(issue => issue.RegionId, StringComparer.Ordinal)
             .Select(group => group.OrderByDescending(issue => issue.Timeline[^1].Date).ThenBy(issue => issue.Id, StringComparer.Ordinal).First())
             .Select(issue => new CivicMarkerView(issue.Id, territories[issue.RegionId], issue.Timeline[^1].Kind, issue.Status)).ToArray();
-        var battleMarkers = world.Security?.Disputes.SelectMany(dispute => dispute.Battles.Select(battle => (dispute.Name, Battle: battle)))
+        var battleMarkers = common?.BattleMarkers ?? world.Security?.Disputes.SelectMany(dispute => dispute.Battles.Select(battle => (dispute.Name, Battle: battle)))
             .Where(item => item.Battle is { ClosedOn: null, CeasefireUntil: null, Suspended: false })
             .GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal)
             .Select(group =>
@@ -630,9 +723,14 @@ internal static class WorldViews
                     .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status)).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
-        var militaryMarkers = SecurityViews.Markers(scenario, world.Security, territories, world.Date);
+        var militaryMarkers = layers.HasFlag(Layers.Forces) ? SecurityViews.Markers(scenario, world.Security, territories, world.Date) : [];
         var administration = world.Security?.Administration ?? [];
-        if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
+        if (common != null)
+        {
+            for (var i = 0; i < countries.Count; i++)
+                if (countries[i].Id == inspectedCountry?.Id) countries[i] = countries[i] with { Accounting = common.Countries[i].Accounting };
+        }
+        else if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
         {
             var regionIndexes = world.Regions.Select((r, i) => (r.Id, i)).ToDictionary();
             var labourShares = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
@@ -674,10 +772,10 @@ internal static class WorldViews
             for (var index = 0; index < countries.Count; index++)
                 if (changed.Contains(countries[index].Id)) countries[index] = countries[index] with { Accounting = balances[countries[index].Id] };
         }
-        return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
-            (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
+        return new(run.RunId, run.BranchId, world.Date, world.Revision, false, run.Paused, run.Speed,
+            (double)run.ClockRemainder / SimulationClock.Day, 0, countries,
             JournalViews.Recent(runner, scenario, world), routes, foodMarket,
-            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, SecurityViews.Journeys(scenario, world, territories), administration,
+            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
             world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||

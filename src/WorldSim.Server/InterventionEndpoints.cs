@@ -64,7 +64,7 @@ internal static class InterventionEndpoints
                 try
                 {
                     var receipt = runner.Intervene(account, order, preview);
-                    if (!preview) await hub.Clients.All.SendAsync("updated", id);
+                    if (!preview) await hub.Clients.Group(id).SendAsync("updated", id);
                     return Results.Ok(receipt);
                 }
                 catch (InvalidOperationException e) { return Conflict(e); }

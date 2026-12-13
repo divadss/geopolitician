@@ -29,7 +29,7 @@ public sealed partial class WorldEngine
             var prior = c.Society;
             var axes = c.Institutions.Practice.Axes;
             var previous = c.Politics?.Power;
-            var baseline = InstitutionProfiles.Opening(_scenario.Countries[i]);
+            var baseline = _openingInstitutions[i];
             var capacity = Score(.4 * baseline.Capacity * 100 + .28 * axes.ExecutiveChecks + 22 * d.Education
                 + 10 * d.Health - .18 * (previous?.Corruption ?? 30) - 14 * (e.Funding?.Stress ?? 0));
             var administration = Ease(prior?.Administration, capacity, .035);

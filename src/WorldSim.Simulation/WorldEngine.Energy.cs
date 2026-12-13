@@ -40,7 +40,7 @@ public sealed partial class WorldEngine
     {
         if (_domesticEnergy is null) return null;
         var net = new double[_regions.Length];
-        for (var country = 0; country < _countryRegions.Length; country++)
+        ForCountries(country =>
         {
             var indexes = moved?[country] ?? _countryRegions[country].RegionIndexes;
             double available = 0, required = 0;
@@ -77,7 +77,7 @@ public sealed partial class WorldEngine
                     exports[index] -= net[index];
                 }
             }
-        }
+        });
         return net;
     }
 

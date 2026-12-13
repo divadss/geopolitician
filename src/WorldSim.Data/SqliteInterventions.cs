@@ -83,6 +83,7 @@ public sealed partial class SqliteRunStore
 
     void WorldSim.Application.IInterventionStore.Settle(Guid account, DateTimeOffset now, RunState updated, InterventionReceipt receipt)
     {
+        var data = Prepare(updated);
         using var db = Open(enforceForeignKeys: true);
         using var tx = db.BeginTransaction(deferred: false);
         var rules = ReadRules(db, tx, updated.ScenarioId);
@@ -108,7 +109,8 @@ public sealed partial class SqliteRunStore
         news.Parameters.AddWithValue("$day", root.Date.DayNumber);
         news.Parameters.AddWithValue("$payload", JsonSerializer.Serialize(root));
         news.ExecuteNonQuery();
-        Save(db, tx, updated, [], updated.World.Events, paid: true);
+        Save(db, tx, data, updated, [], updated.World.Events, paid: true);
         tx.Commit();
+        Published(updated.ScenarioId, data);
     }
 }

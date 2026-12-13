@@ -1,5 +1,92 @@
 # Performance baseline
 
+## World 2000 measurements
+
+This comparison uses commit `89398aa` as the baseline, the historical scenario (198 countries, 3,470 regions), Linux, .NET 11 Release, three .NET logical processors and a temporary SQLite database. It measures the same calendar dates on each build. Wall times are indicative on a shared machine. Byte counts are more repeatable.
+
+| Workload | Baseline | Optimized |
+| --- | ---: | ---: |
+| Scenario load | 3.75 s | 3.99 s cold, 0.48 s warm |
+| Daily commit, median of July 2–6 | 1,043 ms | 14.22 ms |
+| Current SQLite payload on July 6 | 16.62 MB | 11.52 MB |
+| World JSON on February 1, default layers | 9.07 MB | 1.74 MB |
+| World JSON with regional GDP per capita | 25.06 MB | 1.84 MB |
+| Complete world downloads in a paused tab over 12.5 seconds | 5 | 1 |
+| Total transferred to that tab, including map assets | 6.54 MB | 1.99 MB |
+
+The browser sample used a new Chromium context at 1,366 × 768 with the world paused on February 3. The web client requested the default layers. The first conditional request for an unchanged view returned HTTP 304 with no body. Advancing February 1 to 2 and February 2 to 3 produced updates of 284 kB and 107 kB respectively before transport compression. Costs vary with the number of changed rows.
+
+The engine run advances six months and five days with shocks enabled. The restored World 2000 state on July 6, 2000 (revision 187) matched the original simulation across all 198 countries, 3,470 regions and the remaining world fields. Storage timings cover preparing the snapshot and committing it to SQLite. They exclude advancing time, sending notifications and fetching a view.
+
+### Frontend follow-up
+
+These measurements start from the optimized server and vector map in the previous table. The comparison used the same local Chromium viewport (1,366 × 768), an empty browser cache and World 2000 after one monthly advance and one day. The network counts sum Resource Timing `transferSize` for resources, including headers. They measure traffic, not elapsed loading time.
+
+| Browser workload | Before | After |
+| --- | ---: | ---: |
+| First visit, resources transferred | 1,996,445 B | 888,985 B |
+| Resource requests on that visit | 23 | 31 |
+| Reload in the same context | 298,495 B | 237,779 B |
+| Next ordinary day | 14,601 B | 7,708 B |
+| Select Czechia, USA, Czechia, clear selection | 880,961 B | 163,553 B |
+| DOM elements with rankings open | 4,498 | 1,044 |
+| Attribute writes over three seconds of live countdown | 10,038 | 80 |
+
+A repeat recorded 888,983 B for the first visit and 163,556 B for the same country switches. Countdown totals varied from 80 to 306 attribute writes in the two runs because the moving markers also update their positions. The countdown stops when the layout hides it or the browser tab goes into the background.
+
+The national and regional flags and alternate emblems load as separate SVG files. Showing many at once makes more requests. The first opening of rankings in this run followed a change of date and fetched fresh figures, code and flags (189,066 B versus 121,552 B). Opening the same confirmed edition reuses the atlas response. The scroll window limits rendered rows, while filtering, comparison and CSV export still work on the complete edition. **Show all rows** exposes the whole table at once.
+
+A second run counted MapLibre calls to `setFilter`, `setPaintProperty`, `setLayoutProperty` and `queryRenderedFeatures` during changes to the national indicator. Turning on GDP went from 104 calls to 9. Switching from GDP to unemployment went from 104 to 1. During three seconds with no new world revision the country selector went from 5,940 option writes to zero. Reopening the ranking table for the same edition went from 121,535 B to zero.
+
+At world scale the client opts into `overview=true` to obtain totals for distant badges. The selected country keeps its detail. Zooming in, opening an individual detail or using sea regions restores the full layer. Regional metrics follow the regional map level. Power saving starts enabled on devices reporting at most two logical processors, at most 2 GB of memory, a 2G connection or data saver. The saved user choice takes precedence.
+
+### Comparing the storage formats
+
+Run `dotnet run -c Release --file scripts/benchmark-storage.cs` from the repository root. Add `-- --mixed-first` to reverse the starting order. The script advances one world and saves it to two disposable databases. It alternates which database goes first. Both writers use the same immutable input, page boundaries, gzip compression, checksums and SQLite recovery policy. The script checks the JSON fingerprint of both restored worlds.
+
+| Workload | Compressed JSON | MessagePack for country and region pages |
+| --- | ---: | ---: |
+| Monthly commit, median of 12 | 861.51 ms | 406.01 ms |
+| Daily commit, median of 10 | 14.13 ms | 14.22 ms |
+| Speed change, median of eight | 3.71 ms | 3.96 ms |
+| Current payload, July 6 | 17.13 MB | 11.52 MB |
+
+The table pools two runs with opposite starting orders. Monthly median times were 763 vs 516 ms and 1,012 vs 364 ms respectively. The pooled monthly median fell by 53% and the current payload shrank by 33%. Warm-up and local disk latency matter. The first monthly write in the first run was slower with mixed encoding (967 vs 740 ms). Daily saves and speed changes showed no consistent advantage from changing the format. The daily sample writes mostly smaller JSON sections in both cases. Current payload includes the manifest and referenced compressed pages. Total disk use also includes recovery data, journals, WAL, SQLite overhead and archives.
+
+An exploratory run changed every page to MessagePack. Its median daily commit fell from 10.29 to 7.89 ms and its monthly median from 492 to 274 ms. These are separate runs with different scheduling and warm-up. The production writer limits MessagePack to the two large monthly tables. The API, manifest, archive, journal, payments and smaller blocks use JSON. Set `Storage__PackLargeTables=false` to use JSON for all newly written pages. Existing pages remain readable in both modes.
+
+### Storage and diagnostics
+
+* Before upgrading, make a consistent backup of the entire SQLite database. Schema 8 reads earlier standalone and schema 7 daily snapshots. Earlier executables reject schema 8. The live manifest references checksummed blocks shared with the last recovery point. Unchanged rows reuse their pages. A clock change replaces only the manifest. Annual archives remain standalone. A paid change, its recovery point and the debit share one transaction.
+* The administrator can open **Account → Server performance** to see connections, memory, full and partial responses, failed ticks and phase durations. The dashboard polls `/api/v1/admin/performance` while open and visible. Counts cover process lifetime. Median and P95 use the latest 128 samples per operation. Step timings include persistence, so the timings overlap.
+* After building the server in Release and the web client, run `npm run bench:observers` in `web`. It starts a disposable test world on loopback and signs in a test administrator. Waves of 100, 500 and 1,000 SignalR clients subscribe to the same scenario. Each wave checks unchanged requests, receipt of a single update and compressed HTTP patches. Reported latencies cover the request burst after notification. This measures a shared view on one machine and excludes rendering, WAN latency and simulation time. In the 1,000-client sample all clients received exactly one notification. The 95th percentile was 280 ms for unchanged views and 1,197 ms for patches. The patch wave transferred 44.01 MB of compressed bodies in total.
+* The disposable `scenario-cache` beside the database is invalidated by input and assembly changes. The first launch rebuilds it. A missing, damaged or unwritable cache falls back to the scenario loader.
+* A listener on the `WorldSim.Simulation` meter can record the `worldsim.month.phase` histogram in milliseconds. Use the `phase` tag to separate opening work, services and food, tourism, trade and power, regional accounts, development, markets, society and politics.
+* Unparameterized world requests keep the original response. The client opts into a layer mask and one regional metric. `X-View` identifies the public response. A matching `since` gets HTTP 304. With `since`, changes are relative to a cached response in the same branch, archive date, territory, layers, metric and overview mode. A panel switch can use `fromView` instead to change the projection within the same branch and archive scope. The browser revalidates up to five recent lightweight views. An evicted or unrelated token gets a complete view. The clock uses `X-Clock` independently. The 96 MiB server cache keeps a valid baseline for the duration of a request and retries admission once under pressure. Account information and receipts stay outside the cache.
+
+### Reproducing the map checks
+
+From `web`, run `npm run build` then `node verify-tiles.mjs`. The check verifies the 356 individual flag files against their source symbols. CI compares 5,439 original and generated tile encodings, covering every tile at zoom 0–5 plus samples at zoom 6–13. Each comparison includes feature order, geometry, winding, labels in feature properties and buffered edges. The large-scale worker uses original coordinates. The build adds about 59 MiB of local tile assets. Development and fictional maps retain their GeoJSON sources.
+
+A separate comparison rendered all 356 symbols at 80 × 60 in Chromium with the original sprites and individual files. All three groups matched pixel for pixel.
+
+The visual check used the same Chromium software renderer, 1,056 × 672 viewport and fixed cameras. Wait for map idle including label placement and hide the controls and DOM markers. Compare decoded RGB pixels. All eight settled views matched exactly. This does not measure transient frames during navigation, hardware variability or frame rate.
+
+| View | Longitude | Latitude | Zoom |
+| --- | ---: | ---: | ---: |
+| World | 0 | 17 | 1 |
+| Baltic coast | 16.65 | 58.4 | 5 |
+| Prague | 14.43 | 50.08 | 7 |
+| Fiji | 179 | −17.5 | 6 |
+| Alps | 12 | 47 | 5 |
+| Japan | 138 | 36 | 5 |
+| Czech regional boundaries | 14.25 | 50 | 11 |
+| Equator | 0 | 0 | 3 |
+
+The Playwright performance tests compare all 13 regional metrics with the full regional API for all 3,470 regions and reconstruct a complete response from a daily update. They run against the test server's temporary database.
+
+## Earlier small-world reference
+
 The CLI warms the engine, times five runs in Release and reports thread-allocated bytes per simulated day. The command includes calendar transitions and monthly closing and excludes SQLite, transport and rendering.
 
 ```text

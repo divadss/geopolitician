@@ -2,9 +2,17 @@ import { regionCodes } from './region-codes'
 import { reactive, watch, watchEffect } from 'vue'
 import type { WorldEvent } from '../api'
 
+const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
+export function slowConnection() {
+  const net = device.connection
+  return !!net?.saveData || ['slow-2g', '2g'].includes(net?.effectiveType ?? '')
+}
+// Use device hints only as the initial setting. A saved manual choice always wins.
+const constrained = slowConnection() || (device.deviceMemory ?? Infinity) <= 2 ||
+  (device.hardwareConcurrency > 0 && device.hardwareConcurrency <= 2)
 export const defaults = {
   language: 'en', theme: 'dark', density: 'comfortable', scale: 100, currency: 'USD',
-  reduced: false, contrast: false, panel: 40, collapsed: window.matchMedia('(max-width: 760px), (max-height: 580px)').matches, ticker: true, alerts: true,
+  saver: constrained, reduced: false, contrast: false, panel: 40, collapsed: window.matchMedia('(max-width: 760px), (max-height: 580px)').matches, ticker: true, alerts: true,
   stars: [] as string[], tourDone: false,
 }
 export const prefs = reactive({ ...defaults })
@@ -22,7 +30,7 @@ watchEffect(() => {
   root.lang = prefs.language
   root.dataset.theme = prefs.theme
   root.dataset.density = prefs.density
-  root.classList.toggle('still', prefs.reduced)
+  root.classList.toggle('still', prefs.reduced || prefs.saver)
   root.style.setProperty('--reading-scale', String(prefs.scale / 100))
 })
 export function star(id: string) {

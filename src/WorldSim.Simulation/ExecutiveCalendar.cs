@@ -281,7 +281,7 @@ internal static class ExecutiveCalendar
             ? holder with { PartyId = id, Party = roster.OpeningParty }
             : holder;
 
-    private static DateOnly NextChange(ExecutiveCycle cycle) => cycle.PendingTransition?.Inauguration ?? cycle.NextElection;
+    internal static DateOnly NextChange(ExecutiveCycle cycle) => cycle.PendingTransition?.Inauguration ?? cycle.NextElection;
 
     private static DateOnly ProjectElection(ExecutiveElectionLaw law, DateOnly election, int years) =>
         law.ProjectByAnniversary ? ElectionCalendar.AddYears(election, years) :

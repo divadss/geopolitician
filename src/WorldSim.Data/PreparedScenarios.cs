@@ -1,0 +1,101 @@
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Data;
+
+// Disposable build cache, separate from the durable SQLite world. Only the
+// expensive historical scenario is cached. Development and CLI loads stay fresh.
+public static class PreparedScenarios
+{
+    private sealed record Catalog(Scenario Model, IReadOnlyList<EventDefinition>? Events,
+        IReadOnlyDictionary<string, RegionalOpeningEvidence>? Evidence, IReadOnlyDictionary<string, double>? Original,
+        int? RouteCount, IReadOnlyDictionary<string, OpeningTariffs> Tariffs,
+        IReadOnlyDictionary<string, EnergyOrigin> Energy, IReadOnlyList<IndustrialTradeLink> Trade,
+        HashSet<string>? Seismic, HashSet<string>? Volcanic,
+        IReadOnlyDictionary<string, EquipmentEstimate>? Estimates,
+        IReadOnlyDictionary<string, ImmutableArray<BilateralRelationship>>? Relationships)
+    {
+        public Scenario Restore() => Model with
+        {
+            RandomEvents = Events,
+            OpeningEvidence = Evidence,
+            OriginalRegionalOutput = Original,
+            OriginalEnergyRouteCount = RouteCount,
+            Tariffs = Tariffs,
+            EnergyOrigins = Energy,
+            IndustrialTrade = Trade,
+            SeismicRegions = Seismic,
+            VolcanicRegions = Volcanic,
+            Security = Model.Security! with { EquipmentEstimates = Estimates, OpeningRelationships = Relationships }
+        };
+    }
+
+    private static byte[] Fingerprint(string path)
+    {
+        var root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, ".."));
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var type in new[] { typeof(Scenario), typeof(WorldEngine), typeof(ScenarioLoader) })
+            hash.AppendData(type.Module.ModuleVersionId.ToByteArray());
+        var local = Path.GetFullPath(Path.Combine(root, "..", ".local", "land-cover-2000.json"));
+        var files = Directory.EnumerateFiles(Path.Combine(root, "catalogs"), "*", SearchOption.AllDirectories)
+            .Append(path).Append(local).Where(File.Exists).Order(StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            using var stream = File.OpenRead(file);
+            hash.AppendData(Encoding.UTF8.GetBytes(Path.GetRelativePath(root, file)));
+            hash.AppendData(SHA256.HashData(stream));
+        }
+        return hash.GetHashAndReset();
+    }
+
+    public static Scenario Load(string path, string directory)
+    {
+        if (Path.GetFileName(path) != "00-world.json") return ScenarioLoader.Load(path);
+        string file = Path.Combine(directory, "world-2000.bin");
+        byte[] key;
+        try { key = Fingerprint(path); }
+        catch (IOException) { return ScenarioLoader.Load(path); }
+        try
+        {
+            if (File.Exists(file))
+            {
+                var bytes = File.ReadAllBytes(file);
+                if (bytes.Length > 64 && bytes.AsSpan(0, 32).SequenceEqual(key) &&
+                    bytes.AsSpan(32, 32).SequenceEqual(SHA256.HashData(bytes.AsSpan(64))) &&
+                    JsonSerializer.Deserialize<Catalog>(bytes.AsSpan(64), ScenarioLoader.JsonOptions) is { Model.Security: not null } cached)
+                    return cached.Restore();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
+        {
+            // Cache damage or a read-only deployment must not prevent a clean load.
+        }
+        var s = ScenarioLoader.Load(path);
+        if (s.Security == null) return s;
+        var temp = file + "." + Guid.NewGuid().ToString("N");
+        try
+        {
+            Directory.CreateDirectory(directory);
+            var data = JsonSerializer.SerializeToUtf8Bytes(new Catalog(s, s.RandomEvents, s.OpeningEvidence,
+                s.OriginalRegionalOutput, s.OriginalEnergyRouteCount, s.Tariffs, s.EnergyOrigins, s.IndustrialTrade,
+                s.SeismicRegions?.ToHashSet(), s.VolcanicRegions?.ToHashSet(), s.Security.EquipmentEstimates,
+                s.Security.OpeningRelationships), ScenarioLoader.JsonOptions);
+            using (var stream = File.Open(temp, FileMode.CreateNew, FileAccess.Write))
+            {
+                stream.Write(key);
+                stream.Write(SHA256.HashData(data));
+                stream.Write(data);
+            }
+            File.Move(temp, file, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or InvalidOperationException)
+        {
+            try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+        return s;
+    }
+}

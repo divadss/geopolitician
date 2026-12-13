@@ -1,0 +1,243 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.Caching.Memory;
+using WorldSim.Application;
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+[Flags]
+internal enum Layers { Food = 1, Passengers = 2, Healthcare = 4, Transport = 8, Forces = 16, All = 31 }
+
+internal sealed class LiveViews(IResponseCompressionProvider compression) : IDisposable
+{
+    // Only public simulation state goes into this cache. Account, receipt, and
+    // session endpoints never use it. A missed baseline always yields a full view.
+    private const long Budget = 96 * 1024 * 1024;
+    private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = Budget });
+    private readonly ConcurrentDictionary<Key, Lazy<Frame>> _building = new();
+    private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview);
+    private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
+    private readonly ConcurrentDictionary<(Guid, Guid), Lazy<byte[]>> _patches = new();
+    private sealed record Frame(Guid Token, WorldView View)
+    {
+        public Lazy<byte[]> Body { get; } = new(() => JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web));
+        // Reserve headroom for the projection and a possible full response.
+        public long Weight => 2_000_000L + View.MilitaryMarkers.Count * 900L +
+            (View.CivilTransport != null ? 12_000_000L : 0) + (View.FoodMarket != null ? 6_000_000L : 0) +
+            (View.PassengerRoutes.Count + View.HealthcareRoutes.Count) * 1200L +
+            (View.RegionValues?.Count ?? 0) * 120L + View.Countries.Sum(c => c.Regions.Count * 18_000L);
+    }
+
+    // Share compressed responses only for the lifetime of the public JSON.
+    // Let ASP.NET negotiate the encoding and enforce its HTTPS policy.
+    private readonly ConditionalWeakTable<byte[], ConcurrentDictionary<string, Lazy<byte[]>>> _encoded = new();
+
+    private IResult Json(HttpResponse response, byte[] body)
+    {
+        const string mime = "application/json";
+        response.ContentType = mime;
+        var context = response.HttpContext;
+        if (body.Length >= 1024 && compression.CheckRequestAcceptsCompression(context) &&
+            compression.ShouldCompressResponse(context) && compression.GetCompressionProvider(context) is { } provider)
+        {
+            var variants = _encoded.GetOrCreateValue(body);
+            var compressed = variants.GetOrAdd(provider.EncodingName, _ => new Lazy<byte[]>(() =>
+            {
+                using var buffer = new MemoryStream();
+                using (var stream = provider.CreateStream(buffer)) stream.Write(body);
+                return buffer.ToArray();
+            }));
+            response.Headers.Append("Vary", "Accept-Encoding");
+            response.Headers.ContentEncoding = provider.EncodingName;
+            return Results.Bytes(compressed.Value, mime);
+        }
+        return Results.Bytes(body, mime);
+    }
+
+    private Frame Get(Key key, Func<WorldView> build)
+    {
+        if (_cache.TryGetValue(key, out Frame? known)) return known!;
+        var pending = _building.GetOrAdd(key, k => new Lazy<Frame>(() =>
+        {
+            if (_cache.TryGetValue(k, out Frame? recent)) return recent!;
+            using var sample = BackendMetrics.Time("projection");
+            var frame = new Frame(Guid.NewGuid(), build());
+            var life = TimeSpan.FromMinutes(2);
+            var weight = frame.Weight;
+            if (weight + 512 > Budget) return frame;
+            var options = new MemoryCacheEntryOptions().SetSize(weight).SetSlidingExpiration(life);
+            _cache.Set(k, frame, options);
+            // MemoryCache rejects the triggering entry before evicting old ones.
+            // Give the newest view one more chance, without growing the budget.
+            if (!_cache.TryGetValue(k, out _))
+            {
+                _cache.Compact(0.15);
+                _cache.Set(k, frame, options);
+                if (!_cache.TryGetValue(k, out _)) return frame;
+            }
+            _cache.Set(frame.Token, k, new MemoryCacheEntryOptions().SetSize(512).SetSlidingExpiration(life));
+            return frame;
+        }));
+        try { return pending.Value; }
+        finally { _building.TryRemove(new KeyValuePair<Key, Lazy<Frame>>(key, pending)); }
+    }
+
+    public IResult Read(HttpResponse response, WorldRunner runner, RunState run, DateOnly? archive, double achieved,
+        string? territory, int flags, string? metric, Guid? since, Guid? fromView, bool overview)
+    {
+        if (flags is < 0 or > (int)Layers.All || (metric != null && !RegionalIndicators.Supported(metric))) return Results.BadRequest();
+        if (since.HasValue && fromView.HasValue) return Results.BadRequest();
+        var layers = (Layers)flags;
+        var scope = new Scope(run.BranchId, archive, territory, layers, metric, overview);
+        var key = new Key(scope, run.World.Revision, run.Paused, run.Speed);
+        // Retain a valid baseline for this request even if inserting the new
+        // projection displaces it from the shared cache.
+        Frame? basis = null;
+        if ((since ?? fromView) is Guid token && _cache.TryGetValue(token, out Key? previousKey) &&
+            previousKey!.Scope.Branch == scope.Branch && previousKey.Scope.Archive == scope.Archive &&
+            (fromView.HasValue || previousKey.Scope == scope) &&
+            _cache.TryGetValue(previousKey, out Frame? previous) && previous!.Token == token)
+            basis = previous;
+        var current = Get(key, () =>
+        {
+            var view = WorldViews.Create(runner, run, archive != null, achieved, territory, false, layers, metric);
+            return overview && layers.HasFlag(Layers.Forces) ? Overview(view, territory) : view;
+        });
+        response.Headers.CacheControl = "no-store";
+        response.Headers["X-View"] = current.Token.ToString();
+        response.Headers["X-Clock"] = FormattableString.Invariant($"{(double)run.ClockRemainder / SimulationClock.Day},{achieved}");
+        if ((since ?? fromView) == current.Token)
+        {
+            Interlocked.Increment(ref BackendMetrics.Unchanged);
+            return Results.StatusCode(StatusCodes.Status304NotModified);
+        }
+        if (basis is { } old)
+        {
+            var pair = (old.Token, current.Token);
+            if (!_cache.TryGetValue(pair, out byte[]? diff))
+            {
+                var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
+                {
+                    var bytes = Diff(old, current);
+                    return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
+                        .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
+                }));
+                try { diff = pending.Value; }
+                finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid), Lazy<byte[]>>(pair, pending)); }
+            }
+            if (!current.Body.IsValueCreated || diff!.Length < current.Body.Value.Length)
+            {
+                Interlocked.Increment(ref BackendMetrics.Patches);
+                return Json(response, diff!);
+            }
+        }
+        Interlocked.Increment(ref BackendMetrics.Full);
+        return Json(response, current.Body.Value);
+    }
+
+    private static WorldView Overview(WorldView view, string? territory)
+    {
+        var selected = territory == null ? null : view.Countries.FirstOrDefault(c =>
+            c.Id == territory || c.Regions.Any(r => r.Id == territory))?.Id;
+        // Match the map's stable ordering and fallback anchor for each badge.
+        var totals = view.MilitaryMarkers.Where(m => m.CountryId != selected && !m.ApproximateSite && !m.National && m.Personnel > 0)
+            .OrderByDescending(m => m.Territory.Id == territory).ThenByDescending(m => m.Personnel)
+            .GroupBy(m => m.CountryId)
+            .Select(g => g.First() with { Service = "Summary", Personnel = g.Sum(m => m.Personnel) });
+        var detail = view.MilitaryMarkers.Where(m => m.CountryId == selected && !m.ApproximateSite);
+        return view with { MilitaryMarkers = [.. totals, .. detail] };
+    }
+
+    private sealed record Rows(int Length, int Tail, Dictionary<int, object> Items);
+    private static readonly JsonSerializerOptions Web = JsonSerializerOptions.Web;
+    private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] Fields =
+        [.. Web.GetTypeInfo<WorldView>().Properties.Where(p => p.Get != null && p.Name is not ("countries" or "militaryMarkers"))];
+
+    // Compare the public projection directly. Records with the same nested
+    // references take the fast path. Rebuilt collections compare by value.
+    private static bool Same(object? x, object? y, int depth = 0)
+    {
+        if (Equals(x, y)) return true;
+        if (x == null || y == null || x.GetType() != y.GetType() || x is string || depth >= 16) return false;
+        if (x is System.Collections.IEnumerable left && y is System.Collections.IEnumerable right)
+        {
+            var a = left.GetEnumerator();
+            var b = right.GetEnumerator();
+            try
+            {
+                while (a.MoveNext())
+                    if (!b.MoveNext() || !Same(a.Current, b.Current, depth + 1)) return false;
+                return !b.MoveNext();
+            }
+            finally
+            {
+                (a as IDisposable)?.Dispose();
+                (b as IDisposable)?.Dispose();
+            }
+        }
+        var type = Web.GetTypeInfo(x.GetType());
+        if (type.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object || type.Properties.Count == 0) return false;
+        foreach (var prop in type.Properties)
+            if (prop.Get is { } get && !Same(get(x), get(y), depth + 1)) return false;
+        return true;
+    }
+
+    private static Rows? ChangedRows<T>(IReadOnlyList<T> old, IReadOnlyList<T> rows) where T : class
+    {
+        if (ReferenceEquals(old, rows)) return null;
+        var tail = 0;
+        if (old.Count != rows.Count)
+            while (tail < Math.Min(old.Count, rows.Count) && Same(old[^(tail + 1)], rows[^(tail + 1)])) tail++;
+        var changes = new Dictionary<int, object>();
+        for (var i = 0; i < rows.Count - tail; i++)
+            if (i >= old.Count - tail || !Same(old[i], rows[i])) changes[i] = rows[i];
+        return changes.Count == 0 && rows.Count == old.Count ? null : new(rows.Count, tail, changes);
+    }
+
+    private static byte[] Diff(Frame previous, Frame current)
+    {
+        using var sample = BackendMetrics.Time("patch");
+        var before = previous.View;
+        var after = current.View;
+        var changes = new Dictionary<string, object?>();
+        var rows = new Dictionary<string, Rows>();
+        if (ChangedRows(before.Countries, after.Countries) is { } countries) rows.Add("countries", countries);
+        if (ChangedRows(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers) rows.Add("militaryMarkers", markers);
+        foreach (var field in Fields)
+        {
+            var value = field.Get!(after);
+            if (!Same(field.Get(before), value)) changes.Add(field.Name, value);
+        }
+        return JsonSerializer.SerializeToUtf8Bytes(new { patch = previous.Token, changes, rows }, Web);
+    }
+
+    public void Dispose() => _cache.Dispose();
+}
+
+internal static class RegionalIndicators
+{
+    public static bool Supported(string metric) => metric is "density" or "migration" or "gdp" or "unemployment"
+        or "damage" or "industryTechnology" or "servicesTechnology" or "educationCoverage" or "healthcareCoverage"
+        or "tourismNights" or "tourismOccupancy" or "tourismReceipts" or "tourismShare";
+
+    public static double? Value(RegionView r, string metric) => metric switch
+    {
+        "density" when r.AreaKm2 > 0 => r.PresentPopulation / r.AreaKm2,
+        "migration" => r.Migration?.NetPerThousand,
+        "gdp" => r.GdpPerCapita,
+        "unemployment" => 1 - r.Employment,
+        "damage" => r.DamageShare,
+        "industryTechnology" when r.TechnologyProgress is { Frontier.Industry: > 0 } t => t.InUse.Industry / t.Frontier.Industry,
+        "servicesTechnology" when r.TechnologyProgress is { Frontier.Services: > 0 } t => t.InUse.Services / t.Frontier.Services,
+        "educationCoverage" => r.Services?.EducationCoverage,
+        "healthcareCoverage" => r.Services?.HealthcareCoverage,
+        "tourismNights" when r.PresentPopulation > 0 => r.Tourism?.BedNights * 1000d / r.PresentPopulation,
+        "tourismOccupancy" when r.Tourism is { AvailableBedNights: > 0 } t => (double)t.BedNights / t.AvailableBedNights,
+        "tourismReceipts" when r.PresentPopulation > 0 => r.Tourism?.ForeignReceiptsUsd * 1_000_000 / r.PresentPopulation,
+        "tourismShare" when r.Tourism is { GrossValueAdded: > 0 } t => t.VisitorValueAdded / t.GrossValueAdded,
+        _ => null
+    };
+}

@@ -9,7 +9,7 @@ public sealed partial class WorldRunner
     private readonly IRunStore _store;
     private readonly WorldEngine _engine;
     private readonly TimeProvider _clock;
-    private RunState _current;
+    private volatile RunState _current;
     private long _origin;
     private long _lastElapsedTicks;
     private double _achievedSpeed;
@@ -79,27 +79,37 @@ public sealed partial class WorldRunner
 
     public Scenario Scenario { get; }
 
-    public RunState Current
+    // Writers remain serialized. Readers can use the last published immutable
+    // world while its successor is being computed, compressed or committed.
+    public RunState Current => _current;
+
+    public (RunState State, double AchievedSpeed) Observe() => (_current, Volatile.Read(ref _achievedSpeed));
+
+    private readonly Lock _archiveGate = new();
+    private readonly LinkedList<RunState> _archives = new();
+
+    public RunState? Checkpoint(DateOnly date)
     {
-        get
+        // At most two restored worlds per scenario. An archive is independent
+        // of subsequent live interventions on the same calendar day.
+        var branch = Current.BranchId;
+        lock (_archiveGate)
         {
-            lock (_gate)
+            for (var node = _archives.First; node != null; node = node.Next)
             {
-                return _current;
+                if (node.Value.BranchId != branch || node.Value.World.Date != date) continue;
+                _archives.Remove(node);
+                _archives.AddFirst(node);
+                return node.Value;
             }
+            using var timing = new RuntimeTiming("archive");
+            if (_store.Checkpoint(branch, date) is not { } stored) return null;
+            var restored = RestoreArchive(stored);
+            _archives.AddFirst(restored);
+            if (_archives.Count > 2) _archives.RemoveLast();
+            return restored;
         }
     }
-
-    public (RunState State, double AchievedSpeed) Observe()
-    {
-        lock (_gate)
-        {
-            return (_current, _achievedSpeed);
-        }
-    }
-
-    public RunState? Checkpoint(DateOnly date) =>
-        _store.Checkpoint(Current.BranchId, date) is { } stored ? RestoreArchive(stored) : null;
 
     private RunState RestoreArchive(RunState stored)
     {
@@ -121,8 +131,10 @@ public sealed partial class WorldRunner
     public IReadOnlyList<CountryObservation> PublishedBetween(DateOnly first, DateOnly through) =>
         _store.PublishedBetween(Current.BranchId, first, through);
 
-    public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through, long maxRevision = long.MaxValue) =>
-        _store.ReadEvents(Current.BranchId, through, int.MaxValue, from, maxRevision);
+    public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through, long maxRevision = long.MaxValue,
+        IReadOnlyCollection<string>? members = null) => members == null
+        ? _store.ReadEvents(Current.BranchId, through, int.MaxValue, from, maxRevision)
+        : _store.ReadCountryEvents(Current.BranchId, from, through, maxRevision, members);
     public IReadOnlyList<WorldEvent> Events(DateOnly through, long maxRevision = long.MaxValue) =>
         _store.ReadEvents(Current.BranchId, through, 50, maxRevision: maxRevision);
     public WorldEvent? Event(string id, long maxRevision = long.MaxValue) => _store.ReadEvent(Current.BranchId, id, maxRevision);
@@ -340,6 +352,7 @@ public sealed partial class WorldRunner
 
     private void Advance(RunState next, int days, WorldCommand? command = null)
     {
+        using var timing = new RuntimeTiming("advance");
         var observations = new List<CountryObservation>();
         var checkpoints = new List<RunState>();
         var events = new List<WorldEvent>();
@@ -373,6 +386,8 @@ public sealed partial class WorldRunner
             next = next with { Paused = true };
         }
         _store.Commit(next, checkpoints, events, command, battleDays: battleDays, observations: observations, eventRevisions: eventRevisions);
+        if (checkpoints.Count != 0)
+            lock (_archiveGate) _archives.Clear();
         _current = next;
     }
 

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { accountSession, signOut } from './api'
 import type { AccountSession } from './api'
-import AccountDirectory from './AccountDirectory.vue'
+const BackendPanel = defineAsyncComponent(() => import('./BackendPanel.vue'))
+const AccountDirectory = defineAsyncComponent(() => import('./AccountDirectory.vue'))
 import { creditUnit, t } from './observer/locale'
 
 const emit = defineEmits<{ administrator: [allowed: boolean]; balance: [value: number | null] }>()
 const session = shallowRef<AccountSession>()
 const dialog = ref<HTMLDialogElement>()
-const directoryOpen = ref(false)
+const panel = ref<'directory' | 'performance' | null>(null)
 const signingOut = ref(false)
 const sessionError = ref('')
 const loginFailed = new URLSearchParams(location.search).get('signIn') === 'failed'
@@ -28,14 +29,14 @@ async function refreshSession() {
     emit('balance', current.account?.credits ?? null)
     sessionError.value = ''
     emit('administrator', current.isAdministrator)
-    if (!current.isAdministrator) directoryOpen.value = false
+    if (!current.isAdministrator) panel.value = null
     if (current.account) {
       const delay = Math.max(1000, Date.parse(current.nextCreditAt) - Date.parse(current.observedAt) + 500)
       refreshTimer = setTimeout(() => { void refreshSession() }, delay)
     }
   } catch {
     if (stopped) return
-    directoryOpen.value = false
+    panel.value = null
     session.value = undefined
     emit('balance', null)
     sessionError.value = 'The account service could not be reached.'
@@ -52,7 +53,7 @@ function open() {
 }
 
 function accessLost() {
-  directoryOpen.value = false
+  panel.value = null
   session.value = undefined
   emit('administrator', false)
   emit('balance', null)
@@ -93,19 +94,20 @@ onUnmounted(() => {
     {{ session?.account ? numbers.format(session.account.credits) + ' ' + creditUnit(session.account.credits) : 'Sign in' }}
   </button>
   <dialog
-    ref="dialog" class="account-dialog" :class="{ 'directory-open': directoryOpen }" aria-labelledby="account-title"
-    @close="directoryOpen = false" @keydown.stop
+    ref="dialog" class="account-dialog" :class="{ 'directory-open': panel }" aria-labelledby="account-title"
+    @close="panel = null" @keydown.stop
   >
     <header>
-      <h2 id="account-title">{{ directoryOpen ? 'Manage accounts' : session?.account ? 'Account' : 'Sign in' }}</h2>
+      <h2 id="account-title">{{ panel === 'performance' ? 'Server performance' : panel === 'directory' ? 'Manage accounts' : session?.account ? 'Account' : 'Sign in' }}</h2>
       <form method="dialog"><button type="submit" aria-label="Close account panel">×</button></form>
     </header>
     <p v-if="sessionError || (loginFailed && !session?.account)" role="alert">
       {{ sessionError || 'Sign-in did not complete. Please try again.' }}
     </p>
+    <BackendPanel v-if="panel === 'performance' && session?.isAdministrator" @back="panel = null" @unauthorized="accessLost" />
     <AccountDirectory
-      v-if="directoryOpen && session?.isAdministrator" :key="session.account?.id"
-      @back="directoryOpen = false" @unauthorized="accessLost"
+      v-else-if="panel === 'directory' && session?.isAdministrator" :key="session.account?.id"
+      @back="panel = null" @unauthorized="accessLost"
     />
     <template v-else-if="session?.account">
       <div class="account-balance"><strong>{{ numbers.format(session.account.credits) }}</strong> {{ creditUnit(session.account.credits) }}</div>
@@ -116,7 +118,8 @@ onUnmounted(() => {
         <div><dt>Provider account ID</dt><dd><code>{{ session.account.providerSubject }}</code></dd></div>
       </dl>
       <div class="account-actions">
-        <button v-if="session.isAdministrator" type="button" @click="directoryOpen = true">Manage accounts</button>
+        <button v-if="session.isAdministrator" type="button" @click="panel = 'directory'">Manage accounts</button>
+        <button v-if="session.isAdministrator" type="button" @click="panel = 'performance'">Server performance</button>
         <button type="button" :disabled="signingOut" @click="logout">Sign out</button>
       </div>
     </template>

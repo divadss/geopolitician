@@ -24,12 +24,14 @@ if (!Directory.Exists(web))
 }
 
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<LiveViews>();
 builder.Services.AddResponseCompression(options =>
-    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Append("application/geo+json"));
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/geo+json", "image/svg+xml", "application/vnd.mapbox-vector-tile"]));
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(_ => new SqliteRunStore(database,
-    builder.Configuration.GetValue<int?>("Archive:RetainedCheckpoints")));
+    builder.Configuration.GetValue<int?>("Archive:RetainedCheckpoints"),
+    builder.Configuration.GetValue("Storage:PackLargeTables", true)));
 builder.Services.AddSingleton<IRunStore>(services => services.GetRequiredService<SqliteRunStore>());
 builder.Services.AddSingleton<SqliteAccountStore>();
 var accounts = Accounts.Configure(builder, database);
@@ -51,12 +53,13 @@ builder.Services.AddSingleton(services =>
     var clock = services.GetRequiredService<TimeProvider>();
     return new Worlds(Directory.EnumerateFiles(Path.Combine(data, "scenarios"), "*.json")
         .Order(StringComparer.Ordinal)
-        .Select(path => new WorldRunner(ScenarioLoader.Load(path), store, clock)));
+        .Select(path => new WorldRunner(PreparedScenarios.Load(path, Path.Combine(Path.GetDirectoryName(database)!, "scenario-cache")), store, clock)));
 });
 builder.Services.AddHostedService<SimulationWorker>();
 
 var infrastructure = HistoricalInfrastructure.Load(Path.Combine(data, "catalogs", "transport-2000.json"));
 var app = builder.Build();
+using var timingListener = BackendMetrics.Start();
 if (proxy is not null) app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseResponseCompression();
@@ -64,6 +67,7 @@ using var webFiles = new PhysicalFileProvider(web);
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = webFiles });
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".geojson"] = "application/geo+json";
+contentTypes.Mappings[".pbf"] = "application/vnd.mapbox-vector-tile";
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = webFiles,
@@ -74,6 +78,12 @@ app.UseStaticFiles(new StaticFileOptions
         {
             context.Context.Response.Headers.CacheControl = "no-cache";
         }
+        else if (context.Context.Request.Path.StartsWithSegments("/assets") ||
+            (context.Context.Request.Query.ContainsKey("v") &&
+            (context.Context.Request.Path.StartsWithSegments("/maps") || context.Context.Request.Path.StartsWithSegments("/flags"))))
+        {
+            context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+        }
     }
 });
 
@@ -83,6 +93,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 var api = app.MapGroup("/api/v1");
+api.MapGet("/admin/performance", BackendMetrics.Read).RequireAuthorization(Accounts.AdminPolicy);
 accounts.Map(api);
 api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
 {
@@ -106,7 +117,23 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
 var world = api.MapGroup("/worlds/{id}");
 app.Services.GetRequiredService<SqliteAccountStore>();
 world.MapInterventions();
-world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMetrics, Worlds worlds) =>
+world.MapGet("/clock", (string id, Worlds worlds, HttpResponse response) =>
+{
+    if (worlds.Find(id) is not { } runner) return Results.NotFound();
+    response.Headers.CacheControl = "no-store";
+    var (run, achievedSpeed) = runner.Observe();
+    return Results.Ok(new
+    {
+        run.BranchId,
+        run.World.Revision,
+        run.Speed,
+        run.Paused,
+        achievedSpeed,
+        DayProgress = (double)run.ClockRemainder / SimulationClock.Day
+    });
+});
+world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMetrics, Worlds worlds,
+    int? layers, string? metric, Guid? since, Guid? fromView, bool? overview, LiveViews views, HttpResponse response) =>
 {
     var runner = worlds.Find(id);
     if (runner is null)
@@ -119,6 +146,8 @@ world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMe
     if (territory is not null && runner.Scenario.History?.Territories.ContainsKey(territory) != true &&
         run?.World.Countries.Any(c => c.Id == territory) != true && run?.World.Regions.Any(r => r.Id == territory) != true)
         return Results.NotFound();
+    if (run != null && layers.HasValue)
+        return views.Read(response, runner, run, date, achieved, territory, layers.Value, metric, since, fromView, overview == true);
     return run is null ? Results.NotFound() : Results.Ok(WorldViews.Create(runner, run, date.HasValue, achieved, territory, regionalMetrics ?? false));
 });
 world.MapGet("/infrastructure", (string id) =>
@@ -193,7 +222,7 @@ world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds
     try
     {
         var result = runner.Execute(command);
-        await hub.Clients.All.SendAsync("updated", id, cancellationToken);
+        await hub.Clients.Group(id).SendAsync("updated", id, cancellationToken);
         return Results.Ok(result);
     }
     catch (InvalidOperationException exception)

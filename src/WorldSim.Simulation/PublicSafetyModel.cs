@@ -122,6 +122,8 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
             issues, state.ReportingReform);
     }
 
+    public IEnumerable<DateOnly> Dates => _inputs.Select(group => group.Key);
+
     public bool IsDue(SafetyState? state, DateOnly date)
     {
         if (state is null || date == DateOnly.MaxValue) return false;

@@ -3,13 +3,18 @@ import { chartMetric, federalMetric, metrics, type Metric } from './observer/tre
 import { displayCountry } from './observer/preferences'
 import MigrationReports from './observer/MigrationReports.vue'
 import Spark from './observer/AtlasSpark.vue'
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { rankingKey } from './observer/atlas'
+import { computed, inject, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue'
 import { request, type Country, type WorldRecord, type WorldEvent } from './api'
 
 import type { Indicator } from './rankings'
-import CountryRankings from './CountryRankings.vue'
-import WorldChronicle from './WorldChronicle.vue'
-import SocietyPanel, { type Society } from './SocietyPanel.vue'
+import type { Society } from './SocietyPanel.vue'
+import { preload, cancelPreload } from './preload'
+const loadRankings = () => import('./CountryRankings.vue')
+const CountryRankings = defineAsyncComponent(loadRankings)
+const WorldChronicle = defineAsyncComponent(() => import('./WorldChronicle.vue'))
+const SocietyPanel = defineAsyncComponent(() => import('./SocietyPanel.vue'))
+const { data: rankings, failed: rankingError, refresh } = inject(rankingKey)!
 
 const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string; period: string; records?: WorldRecord[] | null }>()
 const emit = defineEmits<{ open: [entry: WorldEvent]; inspect: [id: string]; map:[key:Indicator] }>()
@@ -35,6 +40,7 @@ interface Edition {
 }
 const dialog = ref<HTMLDialogElement>()
 const active = ref(false)
+watch(() => active.value && tab.value === 'ranks', open => { if (open) refresh(true) })
 type Tab = 'news' | 'compare' | 'ranks' | 'chronicle' | 'society'
 const primary = ref('')
 const partner = ref('')
@@ -205,12 +211,33 @@ watch([active, tab, primary, () => props.snapshot, revision], async (_, __, clea
     { signal: controller.signal }).catch(() => [])
   if (!controller.signal.aborted) playerEvents.value = data
 })
-const markers = computed(() => {
+const monthPositions = computed(() => {
   const dates = chart.value.dates
-  const byMonth = new Map(dates.map((date, index) => [date.slice(0,7), index]))
-  const entries = playerEvents.value.filter(e => byMonth.has(e.date.slice(0,7)))
-  return entries.map(e => ({ ...e, x: 8 + 624 * byMonth.get(e.date.slice(0,7))! / Math.max(1, dates.length - 1) }))
+  return new Map(dates.map((date, i) => [date.slice(0,7), 8 + 624 * i / Math.max(1, dates.length - 1)]))
 })
+function plot(events: WorldEvent[]) {
+  return events.flatMap(e => {
+    const x = monthPositions.value.get(e.date.slice(0,7))
+    return x === undefined ? [] : [{ ...e, x }]
+  })
+}
+const markers = computed(() => plot(playerEvents.value))
+const stories = computed(() => plot(edition.value?.items.filter(e =>
+  e.countryId === primary.value && e.type !== 'player_intervention') ?? []))
+
+const tableOpen = ref(false)
+const scrollTop = ref(0)
+const rowHeight = 36
+const monthly = computed(() => {
+  const dates = chart.value.dates
+  const start = dates.length <= 120 ? 0 : Math.min(dates.length - 24, Math.max(0, Math.floor(scrollTop.value / rowHeight) - 8))
+  const end = dates.length <= 120 ? dates.length : Math.min(dates.length, start + 24)
+  return { start, before: start * rowHeight, after: (dates.length - end) * rowHeight, dates: dates.slice(start, end) }
+})
+function toggleTable(event: Event) {
+  tableOpen.value = (event.target as HTMLDetailsElement).open
+  scrollTop.value = 0
+}
 function format(n?: number) {
   if (n === undefined) return '—'
   if (indexed.value) return number.format(n)
@@ -222,197 +249,203 @@ function format(n?: number) {
 
 <template>
   <button aria-haspopup="dialog" @click="show('news')">Journal</button>
-  <button aria-haspopup="dialog" @click="show('ranks')">Rankings</button>
+  <button aria-haspopup="dialog" @pointerenter="preload(loadRankings)" @focus="preload(loadRankings)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="show('ranks')">Rankings</button>
   <Teleport to="body">
     <dialog ref="dialog" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @close="active = !!dialog?.open">
-      <header>
-        <div><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small><h2 id="journal-title">World journal</h2></div>
-        <button aria-label="Close journal" @click="dialog?.close()">Close</button>
-      </header>
-      <div class="controls">
-        <button :aria-pressed="tab === 'news'" @click="tab = 'news'">Newspaper</button>
-        <button :aria-pressed="tab === 'compare'" @click="tab = 'compare'">Compare &amp; trends</button>
-        <button :aria-pressed="tab === 'ranks'" @click="tab = 'ranks'">Rankings</button>
-        <button :aria-pressed="tab === 'society'" @click="tab = 'society'">Society</button>
-        <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
-        <select v-if="tab !== 'ranks'" v-model="primary" aria-label="Main country">
-          <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-        </select>
-        <button v-if="!snapshot" @click="through = ''; revision++">Refresh</button>
-      </div>
-      <section v-if="traceId" aria-label="Chain of events">
-        <button @click="traceId = ''">← Back</button>
-        <p v-if="traceError" role="alert">This record is unavailable.</p>
-        <p v-else-if="!chain">Loading linked events…</p>
-        <template v-else>
-          <p v-if="!chain.complete">Earlier links are unavailable or outside this view.</p>
-          <p v-if="chain.links.length>1">Follow the arrows to earlier causes</p>
-          <article v-for="(link, i) of chain.links" :key="link.id" class="cause-step">
-            <small>{{ i + 1 }} / {{ chain.links.length }} · {{ link.date }} · {{ name(link.countryId) }}</small>
-            <h3><button @click="openEntry(link)">{{ link.title }}</button></h3>
-            <p>{{ link.explanation }}</p>
-          </article>
-        </template>
-      </section>
-      <KeepAlive v-if="active">
-        <CountryRankings
-          v-if="tab === 'ranks'" :world-id="worldId" :selected="selected" :snapshot="snapshot"
-          :records="records" :organization="organization" :revision="period + '/' + revision" @map="dialog?.close();emit('map',$event)" @refresh="revision++" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
-        />
-      </KeepAlive>
-      <template v-if="tab !== 'ranks'">
-        <div v-if="failed" role="alert">Could not load this edition. <button @click="through = ''; revision++">Retry</button></div>
-        <div v-else-if="!edition" role="status">Loading the journal…</div>
-        <WorldChronicle
-          v-else-if="tab === 'chronicle' && active" v-show="!traceId" :world-id="worldId" :selected="primary" :countries="countries"
-          :opening="edition.opening" :date="edition.date" :snapshot="snapshot" :revision="revision" @trace="trace" @open="openEntry"
-        />
-        <section v-else-if="tab === 'society'" v-show="!traceId">
-          <SocietyPanel v-if="edition.primary.report?.society" :report="edition.primary.report.society" :name="name" @trace="trace" />
-          <p v-else>No society report is available for this date.</p>
-        </section>
-        <section v-else-if="tab === 'news'" v-show="!traceId" :aria-busy="busy">
-          <div class="controls">
-            <select v-model="days" aria-label="Edition length">
-              <option :value="1">Daily</option><option :value="7">Weekly</option><option :value="31">31 days</option>
-            </select>
-            <label>Ending <input
-              type="date" :value="through || edition.date" :min="edition.opening" :max="edition.date"
-              @change="through = ($event.target as HTMLInputElement).value"
-            ></label>
-            <label><input v-model="local" type="checkbox"> Only {{ name(primary) }}</label>
-          </div>
-          <p>{{ edition.from }} – {{ edition.through }} · {{ edition.total }} stories · {{ edition.countries }} countries</p>
-          <p v-if="!edition.total">No reports in this edition. Try a longer interval or a different day.</p>
-          <div v-if="!page && edition.sections.length" class="headlines">
-            <button v-for="s of edition.sections" :key="s.name" @click="trace(s.lead.id)">
-              <small>{{ s.name }} · {{ s.count }} · {{ name(s.lead.countryId) }}</small>{{ s.lead.title }}
-            </button>
-          </div>
-          <article v-for="story in edition.items" :key="story.id">
-            <small>{{ name(story.countryId) }} · {{ story.date }}</small>
-            <MigrationReports v-if="story.reports" :reports="story.reports" @story="openEntry" @trace="trace" />
-            <template v-else>
-              <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
-              <p>{{ story.explanation }}</p>
-              <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
-            </template>
-          </article>
-          <div v-if="edition.total > edition.pageSize" class="controls">
-            <button :disabled="page === 0" @click="page--; dialog?.scrollTo(0, 0)">Previous</button>
-            {{ page + 1 }} / {{ Math.ceil(edition.total / edition.pageSize) }}
-            <button :disabled="(page + 1) * edition.pageSize >= edition.total" @click="page++; dialog?.scrollTo(0, 0)">Next</button>
-          </div>
-        </section>
-        <section v-else :aria-busy="busy">
-          <div class="controls">
-            <select v-model="partner" aria-label="Compare with">
-              <option value="">Compare with…</option>
-              <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
-            </select>
-            <select v-model="metric" aria-label="Chart metric">
-              <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
-            </select>
-            <select v-model="months" aria-label="Chart period">
-              <option :value="12">1 year</option><option :value="60">5 years</option><option :value="120">10 years</option><option :value="600">50 years</option><option :value="Infinity">All history</option>
-            </select>
-            <label><input v-model="indexed" type="checkbox"> First value = 100</label>
-          </div>
-          <details v-if="edition.items.some(e=>e.countryId===primary || e.partnerCountryId===primary)">
-            <summary>Events in this edition</summary>
-            <button v-for="e in edition.items.filter(e=>e.countryId===primary || e.partnerCountryId===primary)" :key="e.id" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
-          </details>
-          <details v-if="edition.primary.report">
-            <summary>Age structure and party support</summary>
-            <div class="pyramid">
-              <div v-for="k of (['seniors','workingAge','children'] as const)" :key="k">
-                <i :style="{width:100*edition.primary.report[k]/Math.max(1,edition.primary.report.seniors+edition.primary.report.workingAge+edition.primary.report.children)+'%'}" />
-                <span>{{ k==='seniors'?'65+':k==='workingAge'?'15–64':'0–14' }} · {{ number.format(edition.primary.report[k]) }}</span>
-              </div>
-            </div>
-            <div v-for="p in partyLines" :key="p.id" class="party-line">{{ p.name }}<Spark :values="p.values" :label="p.name" /><b>{{ p.support.toFixed(1) }}%</b></div>
-          </details>
-          <p v-if="!chart.dates.length">Monthly figures appear after the first month closes.</p>
-          <p v-else-if="!chart.available">No comparable values yet. Annual comparisons require a full year of history and indexing requires a positive starting value.</p>
+      <template v-if="active">
+        <header>
+          <div><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small><h2 id="journal-title">World journal</h2></div>
+          <button aria-label="Close journal" @click="dialog?.close()">Close</button>
+        </header>
+        <div class="controls">
+          <button :aria-pressed="tab === 'news'" @click="tab = 'news'">Newspaper</button>
+          <button :aria-pressed="tab === 'compare'" @click="tab = 'compare'">Compare &amp; trends</button>
+          <button :aria-pressed="tab === 'ranks'" @click="tab = 'ranks'">Rankings</button>
+          <button :aria-pressed="tab === 'society'" @click="tab = 'society'">Society</button>
+          <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
+          <select v-if="tab !== 'ranks'" v-model="primary" aria-label="Main country">
+            <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+          </select>
+          <button v-if="!snapshot" @click="through = ''; tab === 'ranks' ? refresh() : revision++">Refresh</button>
+        </div>
+        <section v-if="traceId" aria-label="Chain of events">
+          <button @click="traceId = ''">← Back</button>
+          <p v-if="traceError" role="alert">This record is unavailable.</p>
+          <p v-else-if="!chain">Loading linked events…</p>
           <template v-else>
-            <div class="chart">
-              <div class="legend">
-                <strong v-for="line in chart.lines" :key="line.name">{{ line.name }} · {{ format(line.values[point]) }}</strong>
-              </div>
-              <small>{{ format(chart.high) }}</small>
-              <svg viewBox="0 0 640 180" role="img" :aria-label="metrics[metric] + ' by publication date'">
-                <g v-for="e in edition.items.filter(e=>e.countryId===primary && e.type !== 'player_intervention')" :key="e.id">
-                  <circle
-                    v-if="chart.dates.some(d=>d.slice(0,7)===e.date.slice(0,7))" r="4" fill="#ecbb74" cy="170"
-                    :cx="8+624*chart.dates.findIndex(d=>d.slice(0,7)===e.date.slice(0,7))/Math.max(1,chart.dates.length-1)" @click="trace(e.id)"
-                  ><title>{{ e.title }}</title></circle>
-                </g>
-                <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="#a8d7c6" @click="trace(e.id)">
-                  <title>{{ e.date }} · {{ e.title }}</title>
-                </circle>
-                <path d="M8 10H632M8 90H632M8 170H632" stroke="#394a54" />
-                <path
-                  v-for="line in chart.lines" :key="line.name" :d="line.path" fill="none" stroke="currentColor"
-                  stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
-                />
-                <line
-                  v-if="chart.dates.length > 1" :x1="8 + point * 624 / (chart.dates.length - 1)" :x2="8 + point * 624 / (chart.dates.length - 1)"
-                  y1="8" y2="172" stroke="#92a7b3" stroke-dasharray="4 4"
-                />
-              </svg>
-              <small>{{ format(chart.low) }} · {{ chart.dates[point] }}</small>
-              <input
-                v-if="chart.dates.length > 1" type="range" min="0" :max="chart.dates.length - 1" :value="point"
-                aria-label="Chart date" :aria-valuetext="chart.dates[point]" @input="cursor = Number(($event.target as HTMLInputElement).value)"
-              >
-              <div class="legend">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
-            </div>
-            <details v-if="markers.length">
-              <summary>● Zásahy hráčů ve zobrazených měsících (z posledních 50)</summary>
-              <p v-for="e in markers" :key="e.id">
-                <button class="text-button" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
-              </p>
-            </details>
-            <p v-if="indexed">A positive starting value is required for each indexed series.</p>
-            <details>
-              <summary>Monthly data by publication date</summary>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Published</th><th v-for="line in chart.lines" :key="line.name">{{ line.name }}</th></tr></thead>
-                  <tbody><tr v-for="(day, i) in chart.dates" :key="day">
-                    <td>{{ day }}</td><td v-for="line in chart.lines" :key="line.name">{{ format(line.values[i]) }}</td>
-                  </tr></tbody>
-                </table>
-              </div>
-            </details>
+            <p v-if="!chain.complete">Earlier links are unavailable or outside this view.</p>
+            <p v-if="chain.links.length>1">Follow the arrows to earlier causes</p>
+            <article v-for="(link, i) of chain.links" :key="link.id" class="cause-step">
+              <small>{{ i + 1 }} / {{ chain.links.length }} · {{ link.date }} · {{ name(link.countryId) }}</small>
+              <h3><button @click="openEntry(link)">{{ link.title }}</button></h3>
+              <p>{{ link.explanation }}</p>
+            </article>
           </template>
-          <div class="profiles">
-            <article v-for="p in profiles" :key="p.id">
-              <h3>{{ name(p.id) }}</h3>
-              <template v-if="p.report">
-                <strong>{{ p.report.priority }}</strong> · since {{ p.report.since }}
-                <p>{{ p.report.reason }}</p>
-                <p v-if="p.report.pressure" class="pressure">{{ p.report.pressure.stage }} · {{ p.report.pressure.months }} months</p>
-                <p v-if="p.report.interest">{{ p.report.interest.goal }} · {{ name(p.report.interest.partner) }}
-                  <span v-if="p.report.interest.dependence"> · {{ percent.format(p.report.interest.dependence) }} of imports at review</span>
-                </p>
-                <dl>
-                  <dt>Under 15 · est.</dt><dd>{{ number.format(p.report.children) }}</dd>
-                  <dt>15–64 · est.</dt><dd>{{ number.format(p.report.workingAge) }}</dd>
-                  <dt>65+ · est.</dt><dd>{{ number.format(p.report.seniors) }}</dd>
-                  <dt>Education coverage</dt><dd>{{ percent.format(p.report.education) }}</dd>
-                  <dt>Health coverage</dt><dd>{{ percent.format(p.report.health) }}</dd>
-                  <dt>Investment / GDP</dt><dd>{{ percent.format(p.report.investmentShare) }}</dd>
-                  <dt>Industrial inputs covered</dt><dd>{{ percent.format(p.report.inputCoverage) }}</dd>
-                  <dt>Input buffer</dt><dd>{{ number.format(p.report.inputReserve) }} mo.</dd>
-                </dl>
-                <strong>Technology milestones</strong>
-                <p v-if="!p.report.milestones.length">None recorded yet.</p>
-                <p v-for="m in p.report.milestones" :key="m.name">{{ m.adopted }} · {{ m.name }}</p>
+        </section>
+        <KeepAlive>
+          <CountryRankings
+            v-if="tab === 'ranks'" :selected="selected" :data="rankings" :failed="rankingError"
+            :records="records" :organization="organization" @map="dialog?.close();emit('map',$event)" @refresh="refresh()" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
+          />
+        </KeepAlive>
+        <template v-if="tab !== 'ranks'">
+          <div v-if="failed" role="alert">Could not load this edition. <button @click="through = ''; revision++">Retry</button></div>
+          <div v-else-if="!edition" role="status">Loading the journal…</div>
+          <WorldChronicle
+            v-else-if="tab === 'chronicle' && active" v-show="!traceId" :world-id="worldId" :selected="primary" :countries="countries"
+            :opening="edition.opening" :date="edition.date" :snapshot="snapshot" :revision="revision" @trace="trace" @open="openEntry"
+          />
+          <section v-else-if="tab === 'society'" v-show="!traceId">
+            <SocietyPanel v-if="edition.primary.report?.society" :report="edition.primary.report.society" :name="name" @trace="trace" />
+            <p v-else>No society report is available for this date.</p>
+          </section>
+          <section v-else-if="tab === 'news'" v-show="!traceId" :aria-busy="busy">
+            <div class="controls">
+              <select v-model="days" aria-label="Edition length">
+                <option :value="1">Daily</option><option :value="7">Weekly</option><option :value="31">31 days</option>
+              </select>
+              <label>Ending <input
+                type="date" :value="through || edition.date" :min="edition.opening" :max="edition.date"
+                @change="through = ($event.target as HTMLInputElement).value"
+              ></label>
+              <label><input v-model="local" type="checkbox"> Only {{ name(primary) }}</label>
+            </div>
+            <p>{{ edition.from }} – {{ edition.through }} · {{ edition.total }} stories · {{ edition.countries }} countries</p>
+            <p v-if="!edition.total">No reports in this edition. Try a longer interval or a different day.</p>
+            <div v-if="!page && edition.sections.length" class="headlines">
+              <button v-for="s of edition.sections" :key="s.name" @click="trace(s.lead.id)">
+                <small>{{ s.name }} · {{ s.count }} · {{ name(s.lead.countryId) }}</small>{{ s.lead.title }}
+              </button>
+            </div>
+            <article v-for="story in edition.items" :key="story.id">
+              <small>{{ name(story.countryId) }} · {{ story.date }}</small>
+              <MigrationReports v-if="story.reports" :reports="story.reports" @story="openEntry" @trace="trace" />
+              <template v-else>
+                <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
+                <p>{{ story.explanation }}</p>
+                <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
               </template>
             </article>
-          </div>
-        </section>
+            <div v-if="edition.total > edition.pageSize" class="controls">
+              <button :disabled="page === 0" @click="page--; dialog?.scrollTo(0, 0)">Previous</button>
+              {{ page + 1 }} / {{ Math.ceil(edition.total / edition.pageSize) }}
+              <button :disabled="(page + 1) * edition.pageSize >= edition.total" @click="page++; dialog?.scrollTo(0, 0)">Next</button>
+            </div>
+          </section>
+          <section v-else :aria-busy="busy">
+            <div class="controls">
+              <select v-model="partner" aria-label="Compare with">
+                <option value="">Compare with…</option>
+                <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
+              </select>
+              <select v-model="metric" aria-label="Chart metric">
+                <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
+              </select>
+              <select v-model="months" aria-label="Chart period">
+                <option :value="12">1 year</option><option :value="60">5 years</option><option :value="120">10 years</option><option :value="600">50 years</option><option :value="Infinity">All history</option>
+              </select>
+              <label><input v-model="indexed" type="checkbox"> First value = 100</label>
+            </div>
+            <details v-if="edition.items.some(e=>e.countryId===primary || e.partnerCountryId===primary)">
+              <summary>Events in this edition</summary>
+              <button v-for="e in edition.items.filter(e=>e.countryId===primary || e.partnerCountryId===primary)" :key="e.id" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
+            </details>
+            <details v-if="edition.primary.report">
+              <summary>Age structure and party support</summary>
+              <div class="pyramid">
+                <div v-for="k of (['seniors','workingAge','children'] as const)" :key="k">
+                  <i :style="{width:100*edition.primary.report[k]/Math.max(1,edition.primary.report.seniors+edition.primary.report.workingAge+edition.primary.report.children)+'%'}" />
+                  <span>{{ k==='seniors'?'65+':k==='workingAge'?'15–64':'0–14' }} · {{ number.format(edition.primary.report[k]) }}</span>
+                </div>
+              </div>
+              <div v-for="p in partyLines" :key="p.id" class="party-line">{{ p.name }}<Spark :values="p.values" :label="p.name" /><b>{{ p.support.toFixed(1) }}%</b></div>
+            </details>
+            <p v-if="!chart.dates.length">Monthly figures appear after the first month closes.</p>
+            <p v-else-if="!chart.available">No comparable values yet. Annual comparisons require a full year of history and indexing requires a positive starting value.</p>
+            <template v-else>
+              <div class="chart">
+                <div class="legend">
+                  <strong v-for="line in chart.lines" :key="line.name">{{ line.name }} · {{ format(line.values[point]) }}</strong>
+                </div>
+                <small>{{ format(chart.high) }}</small>
+                <svg viewBox="0 0 640 180" role="img" :aria-label="metrics[metric] + ' by publication date'">
+                  <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="#ecbb74" cy="170" @click="trace(e.id)">
+                    <title>{{ e.title }}</title>
+                  </circle>
+                  <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="#a8d7c6" @click="trace(e.id)">
+                    <title>{{ e.date }} · {{ e.title }}</title>
+                  </circle>
+                  <path d="M8 10H632M8 90H632M8 170H632" stroke="#394a54" />
+                  <path
+                    v-for="line in chart.lines" :key="line.name" v-memo="[line.path]" :d="line.path" fill="none" stroke="currentColor"
+                    stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
+                  />
+                  <line
+                    v-if="chart.dates.length > 1" :x1="8 + point * 624 / (chart.dates.length - 1)" :x2="8 + point * 624 / (chart.dates.length - 1)"
+                    y1="8" y2="172" stroke="#92a7b3" stroke-dasharray="4 4"
+                  />
+                </svg>
+                <small>{{ format(chart.low) }} · {{ chart.dates[point] }}</small>
+                <input
+                  v-if="chart.dates.length > 1" type="range" min="0" :max="chart.dates.length - 1" :value="point"
+                  aria-label="Chart date" :aria-valuetext="chart.dates[point]" @input="cursor = Number(($event.target as HTMLInputElement).value)"
+                >
+                <div class="legend">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
+              </div>
+              <details v-if="markers.length">
+                <summary>● Zásahy hráčů ve zobrazených měsících (z posledních 50)</summary>
+                <p v-for="e in markers" :key="e.id">
+                  <button class="text-button" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
+                </p>
+              </details>
+              <p v-if="indexed">A positive starting value is required for each indexed series.</p>
+              <details @toggle="toggleTable">
+                <summary>Monthly data by publication date</summary>
+                <div
+                  v-if="tableOpen" class="table-wrap" tabindex="0"
+                  @scroll="scrollTop = ($event.target as HTMLElement).scrollTop"
+                >
+                  <table :aria-rowcount="chart.dates.length + 1" :style="{ '--row-height': rowHeight + 'px' }">
+                    <thead><tr><th>Published</th><th v-for="line in chart.lines" :key="line.name">{{ line.name }}</th></tr></thead>
+                    <tbody>
+                      <tr v-if="monthly.before" aria-hidden="true" :style="{ height: monthly.before + 'px' }" />
+                      <tr v-for="(day, i) in monthly.dates" :key="day" :aria-rowindex="monthly.start + i + 2">
+                        <td>{{ day }}</td><td v-for="line in chart.lines" :key="line.name">{{ format(line.values[monthly.start + i]) }}</td>
+                      </tr>
+                      <tr v-if="monthly.after" aria-hidden="true" :style="{ height: monthly.after + 'px' }" />
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </template>
+            <div class="profiles">
+              <article v-for="p in profiles" :key="p.id">
+                <h3>{{ name(p.id) }}</h3>
+                <template v-if="p.report">
+                  <strong>{{ p.report.priority }}</strong> · since {{ p.report.since }}
+                  <p>{{ p.report.reason }}</p>
+                  <p v-if="p.report.pressure" class="pressure">{{ p.report.pressure.stage }} · {{ p.report.pressure.months }} months</p>
+                  <p v-if="p.report.interest">{{ p.report.interest.goal }} · {{ name(p.report.interest.partner) }}
+                    <span v-if="p.report.interest.dependence"> · {{ percent.format(p.report.interest.dependence) }} of imports at review</span>
+                  </p>
+                  <dl>
+                    <dt>Under 15 · est.</dt><dd>{{ number.format(p.report.children) }}</dd>
+                    <dt>15–64 · est.</dt><dd>{{ number.format(p.report.workingAge) }}</dd>
+                    <dt>65+ · est.</dt><dd>{{ number.format(p.report.seniors) }}</dd>
+                    <dt>Education coverage</dt><dd>{{ percent.format(p.report.education) }}</dd>
+                    <dt>Health coverage</dt><dd>{{ percent.format(p.report.health) }}</dd>
+                    <dt>Investment / GDP</dt><dd>{{ percent.format(p.report.investmentShare) }}</dd>
+                    <dt>Industrial inputs covered</dt><dd>{{ percent.format(p.report.inputCoverage) }}</dd>
+                    <dt>Input buffer</dt><dd>{{ number.format(p.report.inputReserve) }} mo.</dd>
+                  </dl>
+                  <strong>Technology milestones</strong>
+                  <p v-if="!p.report.milestones.length">None recorded yet.</p>
+                  <p v-for="m in p.report.milestones" :key="m.name">{{ m.adopted }} · {{ m.name }}</p>
+                </template>
+              </article>
+            </div>
+          </section>
+        </template>
       </template>
     </dialog>
   </Teleport>
@@ -452,7 +485,9 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 5px; }
 dd { margin: 0; text-align: right; }
 summary { cursor: pointer; margin: 10px 0; }
 .table-wrap { max-height: 260px; overflow: auto; }
-table { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+article { content-visibility: auto; contain-intrinsic-block-size: auto 96px; }
+tbody tr { height: var(--row-height); white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
 th, td { padding: 5px; }
 @media (max-width: 540px) { dialog { padding: 0 12px 12px; font-size: 13px; } .controls select { flex: 1 1 140px; } }
 </style>

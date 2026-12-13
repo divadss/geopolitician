@@ -1,34 +1,22 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { HubConnectionBuilder } from '@microsoft/signalr'
+import { loadInfrastructure } from './observer/geography-data'
+import ClockProgress from './ClockProgress.vue'
+import { readView, type Frame } from './live-view'
+import { computed, defineAsyncComponent, provide, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
 import AtlasDesk from './observer/AtlasDesk.vue'
 import { prefs, star, displayCountry } from './observer/preferences'
 import { t } from './observer/locale'
-import { useAtlas, presets, themes, type Mode, type Lens } from './observer/atlas'
+import { useAtlas, rankingKey, presets, themes, type Mode, type Lens } from './observer/atlas'
 import { accessible } from './map-metrics'
 import MapCanvas from './MapCanvas.vue'
 import AccountPanel from './AccountPanel.vue'
-import InterventionPanel from './InterventionPanel.vue'
-import DispatchPanel from './DispatchPanel.vue'
+import { panels } from './panels'
+import { preload, cancelPreload } from './preload'
 import JournalPanel from './JournalPanel.vue'
-import EconomicPanel from './EconomicPanel.vue'
-import PowerPanel from './PowerPanel.vue'
-import MarketPanel from './MarketPanel.vue'
-import FoodPanel from './FoodPanel.vue'
-import TourismPanel from './TourismPanel.vue'
-import ServicesPanel from './ServicesPanel.vue'
-import TerminalPanel from './TerminalPanel.vue'
-import TransportPanel from './TransportPanel.vue'
-import DevelopmentPanel from './DevelopmentPanel.vue'
-import PublicSafetyPanel from './PublicSafetyPanel.vue'
-import PoliticsPanel from './PoliticsPanel.vue'
-import TerritoryProfilePanel from './TerritoryProfilePanel.vue'
-import SecurityPanel from './SecurityPanel.vue'
-import ArmyPanel from './ArmyPanel.vue'
 import JourneyList from './JourneyList.vue'
 import type { Journey } from './api'
 import TerritoryNavigation from './TerritoryNavigation.vue'
-import TerritoryOverview from './TerritoryOverview.vue'
 import { territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 import { infrastructureLabels, request } from './api'
@@ -39,6 +27,23 @@ import { formatMoney } from './money'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
+
+const DispatchPanel = defineAsyncComponent(() => import('./DispatchPanel.vue'))
+const EconomicPanel = defineAsyncComponent(panels.economy)
+const PowerPanel = defineAsyncComponent(panels.energy)
+const MarketPanel = defineAsyncComponent(() => import('./MarketPanel.vue'))
+const FoodPanel = defineAsyncComponent(panels.food)
+const TourismPanel = defineAsyncComponent(panels.tourism)
+const ServicesPanel = defineAsyncComponent(panels.services)
+const TerminalPanel = defineAsyncComponent(panels.terminals)
+const TransportPanel = defineAsyncComponent(panels.transport)
+const DevelopmentPanel = defineAsyncComponent(panels.development)
+const PublicSafetyPanel = defineAsyncComponent(panels.safety)
+const PoliticsPanel = defineAsyncComponent(panels.politics)
+const TerritoryProfilePanel = defineAsyncComponent(panels.profile)
+const SecurityPanel = defineAsyncComponent(panels.diplomacy)
+const ArmyPanel = defineAsyncComponent(() => import('./ArmyPanel.vue'))
+const TerritoryOverview = defineAsyncComponent(panels.overview)
 
 const scenarios = ref<Scenario[]>([])
 const scenario = ref<Scenario>()
@@ -98,7 +103,7 @@ watch(world, (current, previous) => {
   else target.journeyId = undefined
 })
 const armyCountries = computed(() => world.value?.militaryMarkers.filter(item =>
-  !item.national && !item.approximateSite && item.personnel > 0 && item.territory.id === armyTarget.value?.regionId) ?? [])
+  item.service !== 'Summary' && !item.national && !item.approximateSite && item.personnel > 0 && item.territory.id === armyTarget.value?.regionId) ?? [])
 let closingArmy = false
 const battleReturn = ref<{ id: string; region: string; name: string }>()
 const historicalProfile = shallowRef<TerritoryProfile>()
@@ -109,13 +114,22 @@ const busy = ref(false)
 const canControl = ref(false)
 const balance = ref<number | null>(null)
 const accountPanel = ref<InstanceType<typeof AccountPanel>>()
-const interventions = ref<InstanceType<typeof InterventionPanel>>()
+const loadInterventions = () => import('./InterventionPanel.vue')
+const InterventionPanel = shallowRef<Awaited<ReturnType<typeof loadInterventions>>['default']>()
+const interventions = ref<{ open(key?: string, counterpart?: string): void }>()
+async function intervene(key?: string, counterpart?: string) {
+  const target = selected.value
+  try {
+    InterventionPanel.value ??= (await loadInterventions()).default
+    await nextTick()
+    if (target === selected.value) interventions.value?.open(key, counterpart)
+  } catch (reason) { report(reason) }
+}
 function interventionApplied() {
   void accountPanel.value?.refreshSession()
   void refresh(true)
 }
 const loadedAt = ref(0)
-const now = ref(0)
 const cause = shallowRef<WorldEvent>()
 const causeCard = ref<HTMLElement>()
 const terminals = ref(localStorage.getItem('worldsim.showTerminals') === 'true')
@@ -140,6 +154,7 @@ const countryPicker = ref<HTMLSelectElement>()
 const panelClose = ref<HTMLButtonElement>()
 const inspectorBody = ref<HTMLDivElement>()
 const loadedTerritory = ref('')
+const loadedIndicator = ref('')
 let previousFocus: HTMLElement | undefined
 const historyOpen = ref(false)
 const controls = ref<HTMLElement>()
@@ -161,7 +176,6 @@ function closeLayers() {
 
 let refreshPending = false
 let refreshQueued = false
-let timer: ReturnType<typeof setInterval> | undefined
 let fallback: ReturnType<typeof setInterval> | undefined
 let stopped = false
 
@@ -226,7 +240,8 @@ const immersive = ref(false)
 const maximized = ref(false)
 const sheet = ref(2)
 const lens = ref<Lens>('growth')
-const { rows, theme, period: atlasPeriod, failed, retry, summary } = useAtlas(world, computed(()=>scenario.value?.id),date,computed(()=>country.value?.id),lens)
+const { rows, rankings, theme, period: atlasPeriod, failed, retry, summary } = useAtlas(world, computed(()=>scenario.value?.id),date,computed(()=>country.value?.id),lens)
+provide(rankingKey, rankings)
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
 const mapPalette = computed(()=>prefs.contrast ? accessible : palette)
 function setLens(key:Lens) {
@@ -277,7 +292,19 @@ function endSwipe(e:TouchEvent){
   }
 }
 watch(selected,id=>{ sheet.value=2; if(id) immersive.value=false })
-const regionalMetrics = computed(() => metric.value !== 'none' && !nationalMetric(metric.value))
+// Flags mirror Layers in LiveViews. Request details only for the open panel or visible overlays.
+const viewLayers = computed(() =>
+  (tab.value === 'food' ? 1 : 0) |
+  (passengers.value || tab.value === 'tourism' ? 2 : 0) |
+  (tab.value === 'services' ? 4 : 0) |
+  (terminals.value || tab.value === 'terminals' || !!selectedInfrastructureId.value ? 8 : 0) |
+  (showMilitary.value || showStations.value || showMilitaryPorts.value || showMilitaryAirfields.value ||
+    tab.value === 'military' || selectedSea.value ? 16 : 0))
+const mapZoom = ref(0)
+const overview = computed(() => scenario.value?.map === 'earth' && mapZoom.value < 3.5 &&
+  !armyTarget.value && !showSeaRegions.value && !selectedSea.value && !!(viewLayers.value & 16))
+const regional = computed(() => level.value === 'region' || (level.value === 'auto' && mapZoom.value >= 4.5))
+const regionMetric = computed(() => regional.value && metric.value !== 'none' && !nationalMetric(metric.value) ? metric.value : '')
 const infrastructureSites = computed(() => showInfrastructure.value && scenario.value?.hasHistoricalInfrastructure
   ? infrastructure.value?.sites ?? [] : [])
 const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
@@ -324,12 +351,6 @@ const regionalControl = computed(() => {
   if (administration) return { type: 'Civil administration' as const, authority: label(administration.administrator) }
   return undefined
 })
-const progress = computed(() => {
-  const state = world.value
-  if (!state) return 0
-  if (state.paused || state.historical) return state.dayProgress
-  return Math.min(1, state.dayProgress + Math.max(0, now.value - loadedAt.value) * state.speed / 60000)
-})
 const isLive = computed(() => !!world.value && !date.value)
 const powerCarrier = ref(-1)
 watch([selected, tab], () => { powerCarrier.value = -1 })
@@ -371,29 +392,95 @@ function dispatchLocation(id: string) {
 function path(id: string) { return '/' + encodeURIComponent(id) }
 function report(reason: unknown) { error.value = reason instanceof Error ? reason.message : String(reason) }
 
+let activeRequest: AbortController | undefined
+let frame: Frame | undefined
+// Revalidate even cached panels against the server. Keep only a few lightweight
+// projections of this revision, so revisiting a country often needs just a 304.
+const recent = new Map<string, Frame>()
+let trailing: ReturnType<typeof setTimeout> | undefined
+let lastProbe = 0
+let subscribed = false
+
+async function subscribe() {
+  subscribed = false
+  if (stopped || hub.state !== HubConnectionState.Connected) return
+  const id = scenario.value?.id ?? null
+  try {
+    await hub.invoke('Watch', id)
+    if (stopped || id !== scenario.value?.id) return
+    subscribed = true
+    // Close the gap between the initial request and joining the live group.
+    lastProbe = -Infinity
+    if (frame?.token) void probe()
+  } catch {
+    // The short polling interval remains active until the next successful join.
+  }
+}
+
+function schedule() {
+  if (stopped || date.value || document.hidden || trailing) return
+  const delay = Math.max(0, (prefs.saver ? 1800 : 650) - (performance.now()-loadedAt.value))
+  trailing = setTimeout(()=>{ trailing=undefined; if (!date.value) void refresh() },delay)
+}
+
+async function probe() {
+  const id = scenario.value?.id
+  if (document.hidden || stopped || !id || date.value || refreshPending) return
+  if (!frame?.token || error.value) return refresh()
+  if (subscribed && hub.state === HubConnectionState.Connected && performance.now()-lastProbe<30000) return
+  lastProbe = performance.now()
+  try {
+    const clock = await request<Pick<World,'branchId'|'revision'|'paused'|'speed'>>(path(id)+'/clock')
+    const w=world.value
+    if (id===scenario.value?.id && !date.value && (!w || w.branchId!==clock.branchId || w.revision!==clock.revision ||
+      w.paused!==clock.paused || w.speed!==clock.speed)) schedule()
+  } catch { schedule() }
+}
+function resume() {
+  if (!document.hidden && !date.value) void refresh(true)
+}
+
 async function refresh(force = false) {
   const id = scenario.value?.id
   const at = date.value
   const territoryId = selected.value
-  const includeRegionalMetrics = regionalMetrics.value
-  if (!id || stopped) return
+  const layers = viewLayers.value
+  const indicator = regionMetric.value
+  const compact = overview.value
+  if (!id || stopped || (document.hidden && !force)) return
   if (refreshPending) {
-    refreshQueued ||= force
+    refreshQueued = true
+    if (force) activeRequest?.abort()
     return
   }
   refreshPending = true
+  const controller = activeRequest = new AbortController()
   try {
     const parameters = new URLSearchParams()
     if (at) parameters.set('date', at)
     if (territoryId) parameters.set('territory', territoryId)
-    if (includeRegionalMetrics) parameters.set('regionalMetrics', 'true')
-    const next = await request<World>(path(id) + '?' + parameters.toString())
-    if (stopped || id !== scenario.value?.id || at !== date.value ||
-        territoryId !== selected.value || includeRegionalMetrics !== regionalMetrics.value) return
-    const refreshHistory = !world.value || world.value.date.slice(0, 4) !== next.date.slice(0, 4) || force
+    parameters.set('layers',String(layers))
+    if (indicator) parameters.set('metric',indicator)
+    if (compact) parameters.set('overview','true')
+    const url = path(id) + '?' + parameters
+    const result = await readView(url, recent.get(url) ?? frame, controller.signal)
+    const next = result.world
+    if (stopped || controller.signal.aborted || id !== scenario.value?.id || at !== date.value ||
+        territoryId !== selected.value || layers !== viewLayers.value || indicator !== regionMetric.value || compact !== overview.value) return
+    if (result === frame) { error.value = ''; return }
+    if (frame?.world.revision !== next.revision || frame.world.branchId !== next.branchId ||
+        frame.world.date !== next.date || frame.world.historical !== next.historical) recent.clear()
+    if (result.token && !(layers & 15) && !indicator && (compact || !layers)) {
+      recent.delete(url)
+      recent.set(url, result)
+      if (recent.size > 5) recent.delete(recent.keys().next().value!)
+    }
+    frame = result
+    const refreshHistory = !world.value || world.value.date.slice(0,4)!==next.date.slice(0,4) || world.value.branchId!==next.branchId
     loadedAt.value = performance.now()
     world.value = next
     loadedTerritory.value = territoryId
+    loadedIndicator.value = indicator
     if (refreshHistory) {
       const timeline = await request<string[]>(path(id) + '/history')
       if (id !== scenario.value?.id || at !== date.value) return
@@ -401,8 +488,9 @@ async function refresh(force = false) {
     }
     error.value = ''
   } catch (reason) {
-    if (id === scenario.value?.id && at === date.value) report(reason)
+    if (!controller.signal.aborted && id === scenario.value?.id && at === date.value) report(reason)
   } finally {
+    activeRequest = undefined
     refreshPending = false
     if (refreshQueued) {
       refreshQueued = false
@@ -414,11 +502,17 @@ async function refresh(force = false) {
 function switchScenario(id: string) {
   if(metric.value==='thematic') metric.value='none'
   const previousMap = scenario.value?.map
+  infrastructure.value = undefined
+  loadingInfrastructure.value = false
   scenario.value = scenarios.value.find(item => item.id === id)
+  void subscribe()
   if (scenario.value && scenario.value.map !== previousMap) {
+    mapZoom.value = 0
     atlas.value = undefined
     void loadAtlas(scenario.value.map)
   }
+  recent.clear()
+  frame = undefined
   world.value = undefined
   savedDates.value = []
   date.value = ''
@@ -482,14 +576,15 @@ watch([showInfrastructure, () => scenario.value?.id], async ([show, id]) => {
   if (!show || !id || !scenario.value?.hasHistoricalInfrastructure || infrastructure.value || loadingInfrastructure.value) return
   loadingInfrastructure.value = true
   try {
-    infrastructure.value = await request<HistoricalInfrastructure>(path(id) + '/infrastructure')
+    const data = await loadInfrastructure(id)
+    if (scenario.value?.id === id) infrastructure.value = data
   } catch (reason) {
     if (scenario.value?.id === id) {
       showInfrastructure.value = false
       report(reason)
     }
   } finally {
-    loadingInfrastructure.value = false
+    if (scenario.value?.id === id) loadingInfrastructure.value = false
   }
 }, { immediate: true })
 
@@ -531,7 +626,7 @@ function select(id: string, name: string, focus = false) {
 
 function selectSeaRegion(id: string, name: string, area: number) {
   selectedSea.value = { id, name, area }
-  const fleet = world.value?.militaryMarkers.find(item => !item.national && item.territory.id === id)
+  const fleet = world.value?.militaryMarkers.find(item => item.service !== 'Summary' && !item.national && item.territory.id === id)
   if (fleet) openArmy(fleet.countryId, id, name)
 }
 
@@ -728,7 +823,7 @@ watch(date, () => {
   cause.value = undefined
   void refresh(true)
 })
-watch([selected, regionalMetrics], () => { void refresh(true) })
+watch([selected, viewLayers, regionMetric, overview], () => { void refresh(true) })
 const needsHistoricalProfile = computed(() => tab.value === 'profile' || tab.value === 'economy' || tab.value === 'diplomacy' && !region.value)
 watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.date], async ([id, territoryId, at, active], previous, onCleanup) => {
   const [previousId, previousTerritory, previousDate] = previous ?? []
@@ -763,12 +858,12 @@ onMounted(async () => {
   if (lowerControls.value) controlsObserver.observe(lowerControls.value)
   compactViewport.addEventListener('change', updateInspectorLayout)
   document.addEventListener('keydown', keyboard)
-  timer = setInterval(() => { now.value = performance.now() }, 100)
-  fallback = setInterval(() => { if (!date.value) void refresh() }, 2500)
+  document.addEventListener('visibilitychange',resume)
+  fallback = setInterval(() => void probe(),2500)
   hub.on('updated', (id: string) => {
-    if (id === scenario.value?.id && !date.value && performance.now() - loadedAt.value >= 650) void refresh()
+    if (id === scenario.value?.id) schedule()
   })
-  hub.onreconnected(() => { if (!date.value) void refresh(true) })
+  hub.onreconnected(() => { void subscribe() })
   try {
     const available = await request<Scenario[]>('')
     if (stopped) return
@@ -776,6 +871,7 @@ onMounted(async () => {
     if (available[0]) switchScenario(available[0].id)
     await hub.start().catch(() => undefined)
     if (stopped) await hub.stop()
+    else await subscribe()
   } catch (reason) {
     report(reason)
   }
@@ -784,8 +880,10 @@ onMounted(async () => {
 onUnmounted(() => {
   stopped = true
   controlsObserver?.disconnect()
-  clearInterval(timer)
   clearInterval(fallback)
+  document.removeEventListener('visibilitychange',resume)
+  clearTimeout(trailing)
+  activeRequest?.abort()
   compactViewport.removeEventListener('change', updateInspectorLayout)
   document.removeEventListener('keydown', keyboard)
   void hub.stop()
@@ -838,14 +936,7 @@ onUnmounted(() => {
             <option v-for="[value, label] in speeds" :key="value" :value="value">{{ label }}</option>
           </select>
         </div>
-        <div v-if="world" class="clock-secondary">
-          <span v-if="!world.paused && !date && world.speed <= 60">
-            {{ Math.max(1, Math.ceil((1 - progress) * 60 / world.speed)) }} s to next day
-          </span>
-          <span v-else-if="!world.paused && !date">{{ numbers.format(world.achievedSpeed / 60) }} days / s achieved</span>
-          <span v-else>Revision {{ world.revision }}</span>
-          <progress aria-label="Progress to next simulated day" :value="progress" max="1" />
-        </div>
+        <ClockProgress v-if="world" :world="world" :loaded-at="loadedAt" />
         <AccountPanel ref="accountPanel" @balance="balance = $event" @administrator="canControl = $event" />
       </section>
     </div>
@@ -866,12 +957,12 @@ onUnmounted(() => {
           <MapCanvas
             v-if="scenario" :key="scenario.id"
             ref="map" :theme="metric==='thematic' ? theme : undefined" :rows="rows" :scenario="scenario"
-            :countries="world?.countries ?? []" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="level"
+            :countries="world?.countries ?? []" :region-values="loadedIndicator === regionMetric ? world?.regionValues : undefined" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="level"
             :selected="selected" :opacity="opacity" :routes="powerRoutes" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
             :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
             :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
             :rivers="rivers" :lakes="lakes" :landscape-names="landscapeNames" :show-places="showPlaces"
-            :political-borders="politicalBorders" :political-names="politicalNames" :show-flags="showFlags" :animate-traffic="!prefs.reduced && isLive && !!world && !world.paused"
+            :political-borders="politicalBorders" :political-names="politicalNames" :show-flags="showFlags" :animate-traffic="!prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="world?.civicMarkers ?? []" :show-civic="showCivic"
             :battle-markers="world?.battleMarkers ?? []" :show-battles="showBattles"
             :journeys="world?.journeys ?? []" :active-journey="armyTarget?.journeyId" :military-markers="world?.militaryMarkers ?? []"
@@ -883,7 +974,7 @@ onUnmounted(() => {
             :cessions="sovereignty" :constitution="world?.constitution"
             :nuclear-reserves="showMilitary ? world?.nuclearReserves ?? [] : []"
             @journey="followJourney"
-            @select="select" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
+            @zoom="mapZoom = $event" @select="select" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <div class="map-toolbar">
@@ -1104,7 +1195,7 @@ onUnmounted(() => {
                     <h2>{{ atlasEntry && !atlasEntry.region ? displayCountry(atlasEntry.country) : territory?.name ?? atlasEntry?.region?.name ?? otherTerritory?.name ?? selectedName }}</h2>
                     <p class="inspector-meta">
                       <button v-if="country && scenario?.id==='world-2000'" class="follow" aria-label="Follow country" :aria-pressed="prefs.stars.includes(country.id)" @click="star(country.id)">{{ prefs.stars.includes(country.id)?'★':'☆' }}</button>
-                      <button v-if="country && scenario?.id === 'world-2000'" class="text-button intervention-open" style="color:var(--gold)" @click="interventions?.open()">{{ balance == null || date ? 'Zásahy hráčů' : 'Změnit za kredity' }}</button>
+                      <button v-if="country && scenario?.id === 'world-2000'" class="text-button intervention-open" style="color:var(--gold)" @pointerenter="preload(loadInterventions)" @pointerleave="cancelPreload" @click="intervene()">{{ balance == null || date ? 'Zásahy hráčů' : 'Změnit za kredity' }}</button>
                       <button v-if="!compactInspector" class="text-button zoom-panel" @click="maximized=!maximized">{{ t(maximized?'Restore size':'Expand') }}</button>
                       <input v-if="!compactInspector && !maximized" v-model.number="prefs.panel" type="range" min="34" max="60" aria-label="Panel width" class="panel-width">
                       <span v-if="otherTerritory">Geographic area</span>
@@ -1129,8 +1220,9 @@ onUnmounted(() => {
                 </select>
               </label>
             </header>
-            <InterventionPanel
-              v-if="country && scenario?.id === 'world-2000' && world" ref="interventions"
+            <component
+              :is="InterventionPanel"
+              v-if="InterventionPanel && country && scenario?.id === 'world-2000' && world" ref="interventions"
               :key="[country.id,region?.id,date].join('/')" :country="country.id" :name="country.name"
               :region="region" :world="scenario.id" :paused="world.paused" :date="date"
               :balance="balance" :admin="canControl" @applied="interventionApplied"
@@ -1147,7 +1239,7 @@ onUnmounted(() => {
                   :population-balance="loadedTerritory === selected ? world?.populationBalance : null"
                   :displacement-routes="loadedTerritory === selected ? world?.displacementRoutes ?? [] : []"
                   :rows="rows"
-                  :world="world" :constitution="world?.constitution" :control="regionalControl" @intervene="interventions?.open($event)" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
+                  :world="world" :constitution="world?.constitution" :control="regionalControl" @intervene="intervene($event)" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
                 />
                 <template v-else-if="tab === 'profile'">
                   <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" section="place" />
@@ -1159,7 +1251,7 @@ onUnmounted(() => {
                   :mode="tab" :location="dispatchLocation" :world-id="scenario.id"
                   :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="country.name" :revision="world.revision"
                   :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle"
-                  @opinion="interventions?.open('opinion', $event)" @follow="followJourney"
+                  @opinion="intervene('opinion', $event)" @follow="followJourney"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="openBattle" @back="tab = 'diplomacy'" @economy="tab = 'economy'"
                   @country="openBattleParticipant" @military="openMilitary"
                   @army="openArmy"
@@ -1314,10 +1406,12 @@ onUnmounted(() => {
           </label>
           <button v-if="date" @click="date = ''">Back to live</button>
         </section>
-        <DispatchPanel
-          v-show="historyOpen" id="world-dispatches" :key="scenario?.id" :events="world?.events ?? []"
-          :location-name="dispatchLocation" :format-date="displayDate" @open="openNews" @close="closeDispatches"
-        />
+        <KeepAlive :key="scenario?.id">
+          <DispatchPanel
+            v-if="historyOpen" id="world-dispatches" :events="world?.events ?? []"
+            :location-name="dispatchLocation" :format-date="displayDate" @open="openNews" @close="closeDispatches"
+          />
+        </KeepAlive>
       </div>
     </main>
   </div>

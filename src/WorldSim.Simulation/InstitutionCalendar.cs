@@ -19,6 +19,8 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         return axes == saved.Practice.Axes ? saved : saved with { Practice = saved.Practice with { Axes = axes } };
     }
 
+    public IEnumerable<DateOnly> Dates => _votes.Keys;
+
     public bool IsDue(CountryState country, DateOnly date) =>
         country.Institutions?.Transition?.EffectiveOn == date || _votes.ContainsKey(date);
 

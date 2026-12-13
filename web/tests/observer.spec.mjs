@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 
+const tileResponse = name => response => response.ok() && new URL(response.url()).pathname.startsWith('/maps/tiles/' + name + '/')
 const mapResponse = name => response => response.ok() && new URL(response.url()).pathname === '/maps/' + name
 const commandTokens = new WeakMap()
 
@@ -49,9 +50,18 @@ test('finds both directions of opening diplomacy for every country', async ({ pa
   await expect(relations.getByRole('row', { name: /New Zealand/ })).toBeVisible()
 })
 
+// These fixtures replace parts of a complete view. Ask for the full body even
+// when the production client could reuse a projection or a cached response.
+function fullView(route) {
+  const url = new URL(route.request().url())
+  url.searchParams.delete('since')
+  url.searchParams.delete('fromView')
+  return route.fetch({ url: url.href })
+}
+
 test('opens regional aggregate food accounts in the main game', async ({ page }) => {
   await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=CZE/, async route => {
-    const response = await route.fetch()
+    const response = await fullView(route)
     const snapshot = await response.json()
     const region = snapshot.countries.find(item => item.id === 'CZE').regions.find(item => item.id === 'CZ-10')
     region.localFood = { demand: 10, consumed: 6, closingStock: 1, harvest: 7, unitPrice: 1, imports: 0,
@@ -59,7 +69,7 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
     await route.fulfill({ response, json: snapshot })
   })
   await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=SK-BL/, async route => {
-    const response = await route.fetch()
+    const response = await fullView(route)
     const snapshot = await response.json()
     const region = snapshot.countries.find(item => item.id === 'SVK').regions.find(item => item.id === 'SK-BL')
     region.accounts = { ...region.accounts, food: {
@@ -89,7 +99,7 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
 
 test('combines dispatch search, country, region and type across the available news', async ({ page }) => {
   await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
-    const response = await route.fetch()
+    const response = await fullView(route)
     const snapshot = await response.json()
     const entry = (id, type, countryId, regionId, title, explanation = '') => ({
       id, type, date: snapshot.date, countryId, regionId, title, explanation, causeId: null,
@@ -187,7 +197,7 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   await countries.selectOption('CAN')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CA-NU')
   await expect(page.getByRole('heading', { name: 'Nunavut', exact: true })).toBeVisible()
-  await expect(page.locator('.territory-title .flag use')).toHaveAttribute('href', /^\/flags\/territorial\.svg\?v=.*#flag-ca-nu$/)
+  await expect(page.locator('.territory-title .flag use')).toHaveAttribute('href', /^\/flags\/territorial\/ca-nu\.svg\?v=.*#flag-ca-nu$/)
   expect((await profile('CA-NU')).identity.flagStatus).toBe('Verified regional flag')
   expect((await profile('AUS-1932')).identity.flagStatus).toBe('No separate official flag')
   expect((await profile('NFK')).identity.flagStatus).toBe('Verified regional flag')
@@ -196,7 +206,7 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   expect((await profile('US-MS')).identity.flagStatus).toBe('Documented flag in use')
   await countries.selectOption('USA')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('US-MN')
-  await expect(page.locator('.territory-title .flag use')).toHaveAttribute('href', /^\/flags\/territorial\.svg\?v=.*#flag-us-mn$/)
+  await expect(page.locator('.territory-title .flag use')).toHaveAttribute('href', /^\/flags\/territorial\/us-mn\.svg\?v=.*#flag-us-mn$/)
   expect((await profile('GRL')).identity.flagStatus).toBe('Documented regional design')
   expect((await profile('MNG')).identity.flagStatus).toBe('Documented national design')
   expect((await profile('LCA')).identity.flagStatus).toBe('Dated variant')
@@ -975,10 +985,10 @@ test('places map names inside territories and keeps the text selectable', async 
   await useBasemapOnly(page)
   test.setTimeout(60_000)
   const namesLoaded = page.waitForResponse(mapResponse('country-labels.geojson'), { timeout: 20_000 })
-  const polygonsLoaded = page.waitForResponse(mapResponse('countries.geojson'), { timeout: 20_000 })
+  const polygonsLoaded = page.waitForResponse(tileResponse('countries'), { timeout: 20_000 })
   const directoryLoaded = page.waitForResponse(mapResponse('atlas.json'), { timeout: 20_000 })
   const subdivisionsLoaded = page.waitForResponse(mapResponse('region-labels.geojson'), { timeout: 40_000 })
-  const regionPolygonsLoaded = page.waitForResponse(mapResponse('regions.geojson'), { timeout: 40_000 })
+  const regionPolygonsLoaded = page.waitForResponse(tileResponse('regions'), { timeout: 40_000 })
   const document = await page.goto('/')
   expect(document?.headers()['cache-control']).toBe('no-cache')
   const [names, polygons, directory] = await Promise.all([namesLoaded, polygonsLoaded, directoryLoaded])
@@ -1109,9 +1119,10 @@ test('opens territorial governments and live accounts from the territory list', 
 })
 
 test('loads 500 rivers in descending length order and can hide the layer', async ({ page }) => {
-  const riversLoaded = page.waitForResponse(mapResponse('rivers.geojson'), { timeout: 20_000 })
+  const riversLoaded = page.waitForResponse(tileResponse('rivers'), { timeout: 20_000 })
   await page.goto('/')
-  const { features } = await (await riversLoaded).json()
+  await riversLoaded
+  const { features } = await (await page.request.get('/maps/rivers.geojson')).json()
   expect(features).toHaveLength(500)
   expect(features.map(feature => feature.properties.rank)).toEqual(Array.from({ length: 500 }, (_, index) => index + 1))
   const lengths = features.map(feature => feature.properties.lengthKm)
@@ -1162,7 +1173,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
     const settled = await postCommand(request, worldUrl, { id: randomUUID(), kind: 'month' })
     expect(settled.ok()).toBe(true)
   }
-  const subdivisions = page.waitForResponse(mapResponse('regions.geojson'), { timeout: 40_000 })
+  const subdivisions = page.waitForResponse(tileResponse('regions'), { timeout: 40_000 })
   await page.goto('/')
   const atlas = page.getByLabel('Interactive political map')
   await expect(atlas).toBeVisible()
@@ -1193,8 +1204,8 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByText('Income tax projection', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link')).toHaveCount(0)
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('region')
-  const regions = await subdivisions
-  const divisions = (await regions.json()).features
+  await subdivisions
+  const divisions = (await (await page.request.get('/maps/regions.geojson')).json()).features
   const tokyo = divisions.find(feature => feature.properties.id === 'JP-13')
   expect(tokyo.properties.countryId).toBe('JPN')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('JP-13')
@@ -2473,11 +2484,16 @@ test('compares countries and traces decisions only up to the selected date', asy
   await page.getByRole('button', { name: 'Rankings', exact: true }).click()
   const modal = page.getByRole('dialog', { name: 'World journal' })
   const table = modal.getByRole('table', { name: 'Country rankings' })
-  await expect(table.locator('tbody tr')).toHaveCount(198)
+  await expect(table).toHaveAttribute('aria-rowcount', '199')
+  expect(await table.locator('tbody tr').count()).toBeLessThan(45)
   await modal.getByLabel('Rank by').selectOption('population')
   await expect(table.locator('tbody tr').first()).toContainText('China')
   await modal.getByLabel('Sort ascending').click()
-  await expect(table.locator('tbody tr').last()).toContainText('China')
+  await table.evaluate(el => { el.parentElement.scrollTop = el.parentElement.scrollHeight })
+  await expect(table.locator('tr[aria-rowindex="199"]')).toContainText('China')
+  await modal.getByLabel('Show all rows').check()
+  await expect(table.locator('tbody tr')).toHaveCount(198)
+  await modal.getByLabel('Show all rows').uncheck()
   const search = modal.getByLabel('Find a ranked country')
   await search.fill('CZE')
   await modal.getByLabel('Compare Czechia').check()

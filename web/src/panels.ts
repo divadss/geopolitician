@@ -1,0 +1,17 @@
+export const panels = {
+  overview: () => import('./TerritoryOverview.vue'),
+  economy: () => import('./EconomicPanel.vue'),
+  energy: () => import('./PowerPanel.vue'),
+  politics: () => import('./PoliticsPanel.vue'),
+  diplomacy: () => import('./SecurityPanel.vue'),
+  military: () => import('./SecurityPanel.vue'),
+  battle: () => import('./SecurityPanel.vue'),
+  services: () => import('./ServicesPanel.vue'),
+  profile: () => import('./TerritoryProfilePanel.vue'),
+  development: () => import('./DevelopmentPanel.vue'),
+  safety: () => import('./PublicSafetyPanel.vue'),
+  food: () => import('./FoodPanel.vue'),
+  transport: () => import('./TransportPanel.vue'),
+  terminals: () => import('./TerminalPanel.vue'),
+  tourism: () => import('./TourismPanel.vue'),
+}

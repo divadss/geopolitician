@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { localize } from './localize.mjs'
 import vue from '@vitejs/plugin-vue'
+import { buildFlags } from './flags.mjs'
+import { buildTiles } from './tiles.mjs'
 
 const atlas = createHash('sha256')
 for (const directory of ['maps', 'flags']) {
@@ -15,7 +17,15 @@ for (const directory of ['maps', 'flags']) {
   for (const file of files) atlas.update(relative(fileURLToPath(root), file)).update(readFileSync(file))
 }
 
-export default defineConfig({
-  plugins: [localize, vue()],
-  define: { __ATLAS_REVISION__: JSON.stringify(atlas.digest('hex').slice(0, 16)) },
-})
+const countries = JSON.parse(readFileSync(new URL('./public/maps/countries.geojson',import.meta.url),'utf8'))
+const colors = Object.fromEntries(countries.features.map(({properties:p})=>[p.id,p.color]))
+export default defineConfig(({command})=>({
+  plugins: [localize, vue(), {name:'atlas-vector-tiles', apply:'build', writeBundle(options){
+    buildFlags(join(options.dir!, 'flags'))
+    buildTiles(join(options.dir!, 'maps'))
+  }}],
+  define: {
+    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v1').digest('hex').slice(0, 16)),
+    __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
+  },
+}))

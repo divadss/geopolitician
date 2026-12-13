@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
 using WorldSim.Application;
@@ -230,6 +231,64 @@ public sealed class WorldTests : IDisposable
         clock.Add(TimeSpan.FromMinutes(10));
         runner.Tick();
         Assert.Equal(90 + SimulationClock.MaximumBatch, runner.Current.World.Revision);
+    }
+
+    [Fact]
+    public void SchemaSevenDailySnapshotAndCountryJournalSurviveMigration()
+    {
+        var scenario = Scenario();
+        RunState start;
+        using (var store = Store())
+        {
+            start = new WorldRunner(scenario, store, new ManualClock()).Current;
+            var date = start.World.Date;
+            WorldEvent Event(string id, string country, string partner) =>
+                new(id, "test", date, country, null, id, id, null, PartnerCountryId: partner);
+            store.Commit(start, [], [Event("a", "CZ", "DE"), Event("b", "DE", "CZ"), Event("c", "FR", "DE")],
+                eventRevisions: [1, 2, 3]);
+        }
+        // Recreate a v7 daily envelope and its independent recovery basis.
+        using (var db = new SqliteConnection("Data Source=" + DatabasePath))
+        {
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = "SELECT digest FROM runs WHERE scenario=$id;";
+            command.Parameters.AddWithValue("$id", scenario.Id);
+            var delta = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                BaseHash = (byte[])command.ExecuteScalar()!,
+                start.BranchId,
+                start.SaveGeneration,
+                Date = start.World.Date.AddDays(1),
+                Revision = 2L,
+                Speed = 2,
+                Paused = true,
+                ClockRemainder = 123L,
+                start.World.Security,
+                start.World.Events,
+                Countries = new Dictionary<int, CountryState>()
+            }, ScenarioLoader.JsonOptions);
+            command.CommandText = """
+                INSERT INTO run_bases SELECT scenario,payload,payload,digest FROM runs;
+                UPDATE runs SET payload=$delta,digest=$hash WHERE scenario=$id;
+                DROP TABLE run_blocks;
+                DROP INDEX events_country;
+                DROP INDEX events_partner;
+                PRAGMA user_version=7;
+                """;
+            command.Parameters.AddWithValue("$delta", delta);
+            command.Parameters.AddWithValue("$hash", SHA256.HashData(delta));
+            command.ExecuteNonQuery();
+        }
+
+        using var migrated = Store();
+        var run = migrated.Load(scenario.Id, scenario.SaveGeneration).State!;
+        Assert.Equal(123, run.ClockRemainder);
+        Assert.Equal(2, run.Speed);
+        Assert.Equal(start.World.Date.AddDays(1), run.World.Date);
+        var local = migrated.ReadCountryEvents(run.BranchId, start.World.Date, run.World.Date, run.World.Revision, ["DE", "CZ"]);
+        Assert.Equal(["b", "a"], local.Select(e => e.Id));
+        Assert.Single(migrated.ReadCountryEvents(run.BranchId, start.World.Date, run.World.Date, 1, ["DE"]));
     }
 
     [Fact]

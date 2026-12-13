@@ -10,6 +10,10 @@ public interface IRunStore
     RunState? Checkpoint(Guid branchId, DateOnly checkpointDate);
     IReadOnlyList<DateOnly> CheckpointDates(Guid branchId);
     IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null, long maxRevision = long.MaxValue);
+    IReadOnlyList<WorldEvent> ReadCountryEvents(Guid branchId, DateOnly first, DateOnly through,
+        long revision, IReadOnlyCollection<string> members) =>
+        ReadEvents(branchId, through, int.MaxValue, first, revision).Where(e => members.Contains(e.CountryId) ||
+            e.PartnerCountryId != null && members.Contains(e.PartnerCountryId)).ToArray();
     IReadOnlyList<CountryObservation> Observations(Guid branchId, string country, DateOnly through, bool fullHistory = false);
     IReadOnlyList<CountryObservation> PublishedBetween(Guid branchId, DateOnly first, DateOnly through);
     WorldEvent? ReadEvent(Guid branchId, string eventId, long maxRevision = long.MaxValue);
