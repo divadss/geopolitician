@@ -32,6 +32,7 @@ public sealed class InterventionTests
             runner.Execute(new(Guid.NewGuid(), "play", null));
             var preview = runner.Intervene(a, order, true);
             Assert.Equal(100, accounts.Visit(a, day)!.Credits);
+            Assert.Empty(accounts.History(a)!.Payments);
             var receipt = runner.Intervene(a, order, false);
             Assert.Equal(preview.Changes, receipt.Changes);
             Assert.Equal(receipt.EventId, runner.Intervene(a, order, false).EventId);
@@ -44,6 +45,17 @@ public sealed class InterventionTests
             Assert.Equal(second.Changes[0].After, reload.Current.World.Countries.First(c => c.Id == "CZE").GovernmentSupport);
             Assert.Equal(2, db.PlayerEvents(order.Branch, "CZE", second.Date, 0).Count);
             Assert.Single(db.Spending(a, 0));
+            var history = accounts.History(a)!;
+            Assert.Equal(100, history.Account.TotalGranted);
+            Assert.Equal(100, history.Account.TotalSpent);
+            Assert.Equal(0, history.Account.Credits);
+            Assert.Equal(1, history.Account.PurchaseCount);
+            var paid = Assert.Single(history.Payments);
+            Assert.Equal(100, paid.Cost);
+            Assert.Equal(receipt.EventId, paid.Receipt.EventId);
+            Assert.Equal(receipt.Changes, paid.Receipt.Changes);
+            Assert.Equal(second.EventId, Assert.Single(accounts.History(b)!.Payments).Receipt.EventId);
+            Assert.Equal(history.Account, Assert.Single(accounts.List(0, 50, "alice")));
             db.ChangeRules(Source.Value.Id, Rules with { Enabled = false });
             Assert.Throws<InvalidOperationException>(() => runner.Intervene(b, order, true));
         }
@@ -137,6 +149,7 @@ public sealed class InterventionTests
                     if (metric == "party")
                     {
                         var life = world.Countries.First(c => c.Id == code).Politics!;
+                        Assert.Equal(country.Politics!.Parties.First(p => p.Id == order.Party).Name, result.Receipt.PartyName);
                         Assert.Equal(100, life.Parties.Sum(p => p.Support), 7);
                         Assert.Equal(100, life.Parties.Sum(p => p.Poll), 7);
                     }
@@ -161,6 +174,7 @@ public sealed class InterventionTests
         var region = Source.Value.Countries.First(c => c.Id == "CZE").Regions[0];
         var order = Order("gdp") with { Region = region.Id };
         var plan = engine.Intervene(state, order, Rules);
+        Assert.Equal(region.Name, plan.Receipt.RegionName);
         var regional = plan.Receipt.Changes.First(x => x.Metric == "gdp");
         var national = plan.Receipt.Changes.First(x => x.Metric == "HDP země");
         Assert.Equal(regional.After - regional.Before, national.After - national.Before, 6);

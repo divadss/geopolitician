@@ -1,20 +1,32 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
+using WorldSim.Core;
 
 namespace WorldSim.Data;
 
 public sealed record AccountProfile(Guid Id, string Provider, string ProviderSubject, string Name,
     DateTimeOffset CreatedAt, DateTimeOffset LastSignInAt, long Credits);
 
+public sealed record AccountSummary(Guid Id, string Provider, string Name, DateTimeOffset CreatedAt,
+    DateTimeOffset LastSignInAt, long TotalGranted, long TotalSpent, long PurchaseCount)
+{
+    public long Credits => TotalGranted - TotalSpent;
+}
+
+public sealed record AccountPayment(DateTimeOffset AppliedAt, long Cost, InterventionReceipt Receipt);
+public sealed record AccountHistory(AccountSummary Account, IReadOnlyList<AccountPayment> Payments, long? NextBefore);
+
 public sealed class SqliteAccountStore
 {
     public const int DailyCredits = 100;
     private readonly SqliteRunStore _database;
 
-    private const string AccountFields = """
-        a.id, a.provider, a.subject, a.display_name, a.created_utc, a.last_sign_in_utc,
-        COALESCE((SELECT SUM(g.amount) FROM credit_daily_grants g WHERE g.account_id = a.id), 0)
-        - COALESCE((SELECT SUM(s.cost) FROM credit_spend s WHERE s.account_id = a.id), 0)
+    private const string Granted = "COALESCE((SELECT SUM(g.amount) FROM credit_daily_grants g WHERE g.account_id = a.id), 0)";
+    private const string Spent = "COALESCE((SELECT SUM(s.cost) FROM credit_spend s WHERE s.account_id = a.id), 0)";
+    private const string SummaryFields = $"""
+        a.id, a.provider, a.display_name, a.created_utc, a.last_sign_in_utc, {Granted}, {Spent},
+        (SELECT COUNT(*) FROM credit_spend s WHERE s.account_id = a.id)
         """;
 
     public SqliteAccountStore(SqliteRunStore database)
@@ -34,6 +46,7 @@ public sealed class SqliteAccountStore
                 cost INTEGER NOT NULL CHECK(cost > 0), receipt TEXT NOT NULL,
                 applied_utc TEXT NOT NULL, PRIMARY KEY (account_id, request)
             );
+            CREATE INDEX IF NOT EXISTS credit_spend_by_account ON credit_spend (account_id);
             CREATE TABLE IF NOT EXISTS credit_rules (
                 scenario TEXT PRIMARY KEY NOT NULL, version INTEGER NOT NULL, policy TEXT NOT NULL
             );
@@ -91,19 +104,68 @@ public sealed class SqliteAccountStore
         return Read(connection, id, day).Account;
     }
 
-    public IReadOnlyList<AccountProfile> List(int offset, int limit)
+    public IReadOnlyList<AccountSummary> List(int offset, int limit, string? search = null)
     {
         using var connection = _database.Open();
+        // SQLite's built-in case conversion only handles ASCII.
+        connection.CreateFunction("account_matches", static (string text, string query) =>
+            text.Contains(query, StringComparison.OrdinalIgnoreCase), isDeterministic: true);
         using var command = new SqliteCommand($"""
-            SELECT {AccountFields}
-            FROM account_users a ORDER BY a.created_utc DESC, a.id LIMIT $limit OFFSET $offset;
+            SELECT {SummaryFields}
+            FROM account_users a
+            WHERE $q = '' OR account_matches(a.display_name, $q) OR account_matches(a.id, $q) OR account_matches(a.provider, $q)
+            ORDER BY a.created_utc DESC, a.id LIMIT $limit OFFSET $offset;
             """, connection);
+        command.Parameters.AddWithValue("$q", search?.Trim() ?? "");
         command.Parameters.AddWithValue("$limit", limit);
         command.Parameters.AddWithValue("$offset", offset);
         using var reader = command.ExecuteReader();
-        var page = new List<AccountProfile>();
-        while (reader.Read()) page.Add(Profile(reader));
+        var page = new List<AccountSummary>();
+        while (reader.Read()) page.Add(Summary(reader));
         return page;
+    }
+
+    private static AccountSummary Summary(SqliteDataReader reader) => new(Guid.Parse(reader.GetString(0)),
+        reader.GetString(1), reader.GetString(2), DateTimeOffset.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
+        DateTimeOffset.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+        reader.GetInt64(5), reader.GetInt64(6), reader.GetInt64(7));
+
+    // A read-only snapshot keeps totals and receipts consistent without visiting the
+    // player's account (which could grant a daily credit).
+    public AccountHistory? History(Guid accountId, long? before = null)
+    {
+        const int pageSize = 20;
+        using var connection = _database.Open();
+        using var tx = connection.BeginTransaction(deferred: true);
+        var id = accountId.ToString("D");
+        AccountSummary account;
+        using (var query = new SqliteCommand($"SELECT {SummaryFields} FROM account_users a WHERE a.id = $id", connection, tx))
+        {
+            query.Parameters.AddWithValue("$id", id);
+            using var reader = query.ExecuteReader();
+            if (!reader.Read()) return null;
+            account = Summary(reader);
+        }
+
+        // The spend ledger is append-only. A new purchase must not shift older pages.
+        using var command = new SqliteCommand("""
+            SELECT rowid, applied_utc, cost, receipt FROM credit_spend
+            WHERE account_id = $id AND rowid < $before ORDER BY rowid DESC LIMIT $limit;
+            """, connection, tx);
+        command.Parameters.AddWithValue("$id", id);
+        command.Parameters.AddWithValue("$before", before ?? long.MaxValue);
+        command.Parameters.AddWithValue("$limit", pageSize + 1);
+        using var rows = command.ExecuteReader();
+        var payments = new List<AccountPayment>();
+        long? cursor = null;
+        while (rows.Read())
+        {
+            if (payments.Count == pageSize) return new(account, payments, cursor);
+            cursor = rows.GetInt64(0);
+            payments.Add(new(DateTimeOffset.Parse(rows.GetString(1), CultureInfo.InvariantCulture),
+                rows.GetInt64(2), JsonSerializer.Deserialize<InterventionReceipt>(rows.GetString(3))!));
+        }
+        return new(account, payments, null);
     }
 
     private static void Grant(SqliteConnection connection, SqliteTransaction transaction, string id, DateOnly day)
@@ -122,7 +184,7 @@ public sealed class SqliteAccountStore
     private static (AccountProfile? Account, bool Credited) Read(SqliteConnection connection, string id, DateOnly day)
     {
         using var command = new SqliteCommand($"""
-            SELECT {AccountFields},
+            SELECT a.id, a.provider, a.subject, a.display_name, a.created_utc, a.last_sign_in_utc, {Granted} - {Spent},
                 EXISTS(SELECT 1 FROM credit_daily_grants WHERE account_id = a.id AND credit_date = $day)
             FROM account_users a WHERE a.id = $id;
             """, connection);

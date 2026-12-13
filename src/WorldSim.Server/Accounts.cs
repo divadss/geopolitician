@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authentication.OAuth.Claims;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using WorldSim.Data;
+using WorldSim.Simulation;
 
 namespace WorldSim.Server;
 
@@ -162,7 +163,9 @@ internal sealed class Accounts
             await http.SignOutAsync(SessionScheme);
             return Results.NoContent();
         }).RequireAuthorization().AddEndpointFilter(ValidateCsrf);
-        api.MapGet("/admin/accounts", ListAccounts).RequireAuthorization(AdminPolicy);
+        var directory = api.MapGroup("/admin/accounts").RequireAuthorization(AdminPolicy);
+        directory.MapGet("", ListAccounts);
+        directory.MapGet("/{accountId:guid}/spending", Spending);
     }
 
     private IResult SignIn(string provider, HttpContext http)
@@ -195,26 +198,63 @@ internal sealed class Accounts
         });
     }
 
-    private static IResult ListAccounts(HttpContext http, SqliteAccountStore store, int? offset)
+    private static IResult ListAccounts(HttpContext http, SqliteAccountStore store, int? offset, string? search)
     {
         const int pageSize = 50;
         var start = offset.GetValueOrDefault();
-        if (start < 0 || start > int.MaxValue - pageSize)
+        if (start < 0 || start > int.MaxValue - pageSize || search?.Length > 120)
             return Results.BadRequest();
         http.Response.Headers.CacheControl = "no-store";
-        var page = store.List(start, pageSize + 1);
+        var page = store.List(start, pageSize + 1, search);
         return Results.Ok(new
         {
-            Accounts = page.Take(pageSize).Select(account => new
-            {
-                account.Id,
-                account.Name,
-                account.Provider,
-                account.Credits,
-                account.CreatedAt,
-                account.LastSignInAt,
-            }),
+            Accounts = page.Take(pageSize),
             NextOffset = page.Count > pageSize ? (int?)(start + pageSize) : null
+        });
+    }
+
+    private static IResult Spending(Guid accountId, long? before, HttpResponse response, SqliteAccountStore store, Worlds worlds)
+    {
+        response.Headers.CacheControl = "no-store";
+        if (before is <= 0) return Results.BadRequest();
+        if (store.History(accountId, before) is not { } page) return Results.NotFound();
+
+        static string Label(string metric) => InterventionMarket.Catalog.GetValueOrDefault(metric)?.Label ?? metric;
+        return Results.Ok(new
+        {
+            page.Account,
+            page.NextBefore,
+            Payments = page.Payments.Select(payment =>
+            {
+                var receipt = payment.Receipt;
+                var order = receipt.Order;
+                // Earlier receipts stored only the region and party identifiers.
+                var scenario = worlds.Find(receipt.World)?.Scenario;
+                var regionName = receipt.RegionName;
+                var partyName = receipt.PartyName;
+                if (order.Region != null && regionName == null)
+                    regionName = scenario?.Countries.SelectMany(c => c.Regions).FirstOrDefault(r => r.Id == order.Region)?.Name;
+                if (order.Party != null && partyName == null)
+                    partyName = scenario?.Countries.FirstOrDefault(c => c.Id == order.Country)?.Assembly?.Parties.GetValueOrDefault(order.Party)?.Name;
+                return new
+                {
+                    payment.AppliedAt,
+                    payment.Cost,
+                    receipt.EventId,
+                    receipt.World,
+                    receipt.Date,
+                    order.Country,
+                    order.Region,
+                    RegionName = regionName,
+                    order.Partner,
+                    order.Party,
+                    PartyName = partyName,
+                    order.Direction,
+                    order.Metric,
+                    Label = Label(order.Metric),
+                    Changes = receipt.Changes.Select(c => new { Label = Label(c.Metric), c.Before, c.After, c.Unit })
+                };
+            })
         });
     }
 

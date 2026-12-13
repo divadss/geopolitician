@@ -1526,8 +1526,36 @@ export interface AccountSession {
   nextCreditAt: string
 }
 
+export interface AccountSummary extends PlayerAccount {
+  totalGranted: number
+  totalSpent: number
+  purchaseCount: number
+}
+
+export interface AccountHistory {
+  account: AccountSummary
+  payments: {
+    appliedAt: string
+    cost: number
+    eventId: string
+    world: string
+    date: string
+    country: string
+    region?: string | null
+    regionName?: string | null
+    partner?: string | null
+    party?: string | null
+    partyName?: string | null
+    direction: number
+    metric: string
+    label: string
+    changes: { label: string; before: number; after: number; unit: string }[]
+  }[]
+  nextBefore: number | null
+}
+
 export interface AccountsPage {
-  accounts: PlayerAccount[]
+  accounts: AccountSummary[]
   nextOffset: number | null
 }
 
@@ -1557,8 +1585,14 @@ export async function accountSession(): Promise<AccountSession> {
   return session
 }
 
-export async function listAccounts(offset: number): Promise<AccountsPage> {
-  return (await fetchApi('/admin/accounts?offset=' + offset)).json() as Promise<AccountsPage>
+export async function listAccounts(offset: number, search = '', signal?: AbortSignal): Promise<AccountsPage> {
+  const params = new URLSearchParams({ offset: String(offset), search })
+  return (await fetchApi('/admin/accounts?' + params, { signal })).json() as Promise<AccountsPage>
+}
+
+export async function accountHistory(id: string, before: number | null, signal?: AbortSignal): Promise<AccountHistory> {
+  const path = '/admin/accounts/' + encodeURIComponent(id) + '/spending'
+  return (await fetchApi(before == null ? path : path + '?before=' + before, { signal })).json() as Promise<AccountHistory>
 }
 
 export async function signOut(): Promise<void> {

@@ -6,7 +6,7 @@ V detailu země nebo regionu použij **Změnit za kredity**. Tlačítka ± u hla
 - Každá platba účinkuje ihned. Není potřeba vybrat cílovou částku. Počet zásahů ani denní útrata nemají vlastní strop. Rozhoduje zůstatek, rozsah ukazatele a dostupnost cíle.
 - Hráči upravují stejný svět. Mezi náhledem a potvrzením se může stav změnit. Server znovu vypočítá dopad na aktuální stav. Nová verze ceníku, jiná větev, neplatný rozsah nebo změna důsledku pro vyhlášení války vyžadují nový náhled.
 - Hru může pozastavit nebo spustit jen administrátor. V pauze nelze nakupovat. Archiv je pouze ke čtení.
-- **Historie země** uvádí veřejné dopady do revize vybraného snímku. Nákup na Nový rok po vzniku snímku proto uvidíš až v živém pohledu nebo v pozdějším archivu. **Moje útraty** obsahují soukromé účtenky přihlášeného hráče a zobrazují se jen v živém pohledu. V grafech jsou označeny měsíce spadající do posledních 50 zásahů v dané zemi. Publikované měsíční řady se zpětně nepřepisují.
+- **Historie země** uvádí veřejné dopady do revize vybraného snímku. Nákup na Nový rok po vzniku snímku proto uvidíš až v živém pohledu nebo v pozdějším archivu. **Moje útraty** obsahují vlastní účtenky přihlášeného hráče a zobrazují se jen v živém pohledu. Administrátor vidí útraty jednotlivých hráčů ve [správě účtů](ACCOUNTS.md#přehled-účtů-a-útrat). V grafech jsou označeny měsíce spadající do posledních 50 zásahů v dané zemi. Publikované měsíční řady se zpětně nepřepisují.
 
 ## Výchozí ceny
 

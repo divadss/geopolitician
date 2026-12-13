@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { fixtureSignIn } from './identity-fixture.mjs'
 
-test('player spends credits with preview, private receipt and public history', async ({ browser, baseURL, request }) => {
+test('player spends credits with preview, private receipt and public history', async ({ browser, baseURL, request, page: adminPage }) => {
   test.setTimeout(120000)
   const base = '/api/v1/worlds/world-2000'
   const api = base + '/interventions'
@@ -70,8 +70,43 @@ test('player spends credits with preview, private receipt and public history', a
     expect(news.id).toBe(receipt.eventId)
     expect(JSON.stringify(news)).not.toContain(session.account.id)
     expect(news).not.toHaveProperty('order')
+
+    const history = await (await request.get('/api/v1/admin/accounts/' + session.account.id + '/spending')).json()
+    expect(history.account).toMatchObject({ credits: 0, totalGranted: 100, totalSpent: 100, purchaseCount: 1 })
+    expect(history.payments).toHaveLength(1)
+    expect(history.payments[0]).toMatchObject({
+      cost: 100, world: 'world-2000', date: receipt.date, eventId: news.id, country: 'CZE', partner: 'FJI',
+      label: 'Mínění o jiné zemi', metric: 'opinion', direction: 1,
+    })
+    expect(history.payments[0].changes[0].after).toBe(receipt.changes[0].after)
+    expect(JSON.stringify(history)).not.toContain(receipt.order.id)
   } finally {
     await run('pause')
     await visitor.close()
   }
+
+  await adminPage.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await adminPage.goto('/')
+  await adminPage.getByRole('button', { name: 'Účet a kredity' }).click()
+  await adminPage.getByRole('button', { name: 'Správa účtů' }).click()
+  const modal = adminPage.getByRole('dialog', { name: 'Správa účtů' })
+  const player = modal.getByRole('row', { name: /Test Player/ })
+  await expect(player.getByRole('cell').nth(1)).toHaveText(/100/)
+  await adminPage.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await modal.getByRole('row', { name: /Test Player/ }).getByRole('button', { name: 'Historie útrat' }).click()
+  const payment = modal.locator('summary')
+  await expect(payment).toContainText('−100 kreditů')
+  await expect(modal.locator('dd')).toHaveText(['0', '100', '100', '1'])
+  expect(await modal.locator('dd').evaluateAll(nodes => nodes.every(node => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    return range.getClientRects().length === 1
+  }))).toBe(true)
+  await expect(payment).toContainText('Mínění o jiné zemi')
+  await expect(payment).toContainText('Česko (CZE) → Fidži (FJI)')
+  await payment.click()
+  await expect(modal.getByText(/Datum simulace/)).toContainText('world-2000')
+  await expect(modal.locator('.change').first()).toContainText('→')
+  await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
 })

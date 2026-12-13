@@ -10,5 +10,6 @@ public sealed record InterventionOrder(Guid Id, Guid Branch, string Country, str
 public sealed record InterventionPolicy(bool Enabled, int Version, Dictionary<string, int> Prices);
 public sealed record StatChange(string Metric, double Before, double After, string Unit);
 public sealed record InterventionReceipt(string EventId, DateOnly Date, long Revision, string World,
-    InterventionOrder Order, bool DeclaresWar, StatChange[] Changes);
+    InterventionOrder Order, bool DeclaresWar, StatChange[] Changes,
+    string? RegionName = null, string? PartyName = null);
 public sealed record InterventionPlan(WorldState World, InterventionReceipt Receipt);

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { fixtureSignIn } from './identity-fixture.mjs'
 
 test('signs in, grants credits once per day and restricts world controls and account listings', async ({ browser, baseURL, page, request }) => {
+  test.setTimeout(90000)
   const world = '/api/v1/worlds/world-2000'
   const adminDirectory = '/api/v1/admin/accounts'
   const sessionUrl = '/api/v1/session'
@@ -14,6 +15,8 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await visitor.request.get(world)).ok()).toBe(true)
     expect((await visitor.request.post(commands, { data: cmd('pause') })).status()).toBe(401)
     expect((await visitor.request.get(adminDirectory)).status()).toBe(401)
+    const missing = adminDirectory + '/' + randomUUID() + '/spending'
+    expect((await visitor.request.get(missing)).status()).toBe(401)
     await guestPage.goto('/')
     await guestPage.getByRole('button', { name: 'Sign in', exact: true }).click()
     await expect(guestPage.getByRole('link', { name: 'Continue with Test provider' })).toBeVisible()
@@ -40,6 +43,18 @@ test('signs in, grants credits once per day and restricts world controls and acc
       expect((await visitor.request.post(commands, { data: cmd(kind), headers })).status()).toBe(403)
     }
     expect((await visitor.request.get(adminDirectory)).status()).toBe(403)
+    const historyUrl = adminDirectory + '/' + first.account.id + '/spending'
+    expect((await visitor.request.get(historyUrl)).status()).toBe(403)
+    expect((await visitor.request.get(missing)).status()).toBe(403)
+    expect((await request.get(missing)).status()).toBe(404)
+    expect((await request.get(historyUrl + '?before=0')).status()).toBe(400)
+    expect((await request.get(adminDirectory + '?search=' + 'x'.repeat(121))).status()).toBe(400)
+    const empty = await request.get(historyUrl)
+    expect(empty.headers()['cache-control']).toContain('no-store')
+    const data = await empty.json()
+    expect(data.account).toMatchObject({ credits: 100, totalGranted: 100, totalSpent: 0, purchaseCount: 0 })
+    expect(data.account).not.toHaveProperty('providerSubject')
+    expect(data.payments).toEqual([])
     expect((await visitor.request.post(sessionUrl + '/sign-out')).status()).toBe(400)
     expect((await visitor.request.post(sessionUrl + '/sign-out', { headers })).status()).toBe(204)
     expect((await (await visitor.request.get(sessionUrl)).json()).account).toBeNull()
@@ -51,6 +66,7 @@ test('signs in, grants credits once per day and restricts world controls and acc
     await expect(guestPage.getByRole('dialog', { name: 'Account' }).getByText('100', { exact: true })).toBeVisible()
     await expect(guestPage.getByRole('button', { name: 'Manage accounts' })).toHaveCount(0)
 
+    await guestPage.close()
     const admin = await (await request.get(sessionUrl)).json()
     expect(admin.isAdministrator).toBe(true)
     expect((await request.post(commands, { data: cmd('speed') })).status()).toBe(400)
@@ -68,6 +84,20 @@ test('signs in, grants credits once per day and restricts world controls and acc
     const directory = page.getByRole('region', { name: 'Accounts and credits' })
     await expect(directory.getByRole('row', { name: /Test Player.*100/ })).toBeVisible()
     await expect(directory.getByRole('row', { name: /Test Administrator.*100/ })).toBeVisible()
+    const search = directory.getByRole('searchbox')
+    await search.fill('nobody')
+    await search.press('Enter')
+    await expect(directory.getByText('No accounts found.')).toBeVisible()
+    await search.fill('test player')
+    await search.press('Enter')
+    await expect(directory.getByRole('row', { name: /Test Player/ })).toBeVisible()
+    await expect(directory.getByText('Test Administrator')).toHaveCount(0)
+    await directory.getByRole('button', { name: 'Spending history' }).click()
+    await expect(page.getByText('No credits spent yet.')).toBeVisible()
+    await page.getByRole('button', { name: /All accounts/ }).click()
+    await expect(search).toHaveValue('test player')
+    await directory.getByRole('button', { name: 'Clear search' }).click()
+    await expect(directory.getByText('Test Administrator')).toBeVisible()
   } finally {
     await visitor.close()
   }

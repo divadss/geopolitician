@@ -98,11 +98,7 @@ body { overflow: hidden; }
 .account-profile { display: grid; gap: 10px 24px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-block: 18px; }
 .account-profile dd { margin: 3px 0 0; overflow-wrap: anywhere; }
 .account-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.account-directory { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 18px; }
-.account-table { overflow: auto; margin-block: 12px; }
-.account-table table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
-.account-table th, .account-table td { border-bottom: 1px solid var(--line); padding: 8px; }
-.account-table small { display: block; font-weight: normal; color: var(--muted); overflow-wrap: anywhere; }
+.account-dialog.directory-open { width: min(840px, calc(100vw - 24px)); }
 .sign-in-options { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .sign-in-options a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; color: var(--mint); }
 .sign-in-options a:hover { background: var(--raised); }

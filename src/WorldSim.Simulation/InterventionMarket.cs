@@ -235,6 +235,9 @@ public sealed partial class InterventionMarket
         };
         if (_war) next = WorldEngine.BeginCrisis(next, _country.Id, _order.Partner!, id);
         if (_metric.Id == "opinion") next = engine.ReviewCrises(next);
-        return new(next, new(id, next.Date, next.Revision, _scenario.Id, _order, _war, [.. _changes]));
+        // Keep the names as they were when the player paid, even after a transfer or a party merger.
+        var region = _order.Region == null ? null : _definitions[_targets[0]].Name;
+        var party = _order.Party == null ? null : _world.Countries[_index].Politics?.Parties.First(p => p.Id == _order.Party).Name;
+        return new(next, new(id, next.Date, next.Revision, _scenario.Id, _order, _war, [.. _changes], region, party));
     }
 }

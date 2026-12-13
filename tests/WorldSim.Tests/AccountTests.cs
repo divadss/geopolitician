@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
+using WorldSim.Core;
 using WorldSim.Data;
 
 namespace WorldSim.Tests;
@@ -53,6 +55,78 @@ public sealed class AccountTests : IDisposable
         var second = Assert.Single(store.List(1, 1));
         Assert.NotEqual(first.Id, second.Id);
         Assert.Empty(store.List(2, 1));
+    }
+
+    [Fact]
+    public void DirectorySearchAndHistoryDoNotGrantCreditsOrExposeAnotherAccount()
+    {
+        using var database = new SqliteRunStore(Database);
+        var store = new SqliteAccountStore(database);
+        var a = store.SignIn("Google", "private-1", "Šárka", FirstSignIn, FirstDay);
+        var b = store.SignIn("Microsoft", "private-2", "Šárka", FirstSignIn, FirstDay);
+        Assert.Equal(2, store.List(0, 50, "  šÁR ").Count);
+        Assert.Equal(a, Assert.Single(store.List(0, 50, "google")).Id);
+        Assert.Equal(b, Assert.Single(store.List(0, 50, b.ToString("D"))).Id);
+        Assert.Empty(store.List(0, 50, "private-1"));
+        Assert.Empty(store.List(0, 50, "%"));
+        Assert.Null(store.History(Guid.NewGuid()));
+        var empty = store.History(b)!;
+        Assert.Empty(empty.Payments);
+        Assert.Null(empty.NextBefore);
+        Assert.Equal(0, empty.Account.TotalSpent);
+        Assert.Equal(100, empty.Account.Credits);
+        Assert.Equal(200, store.Visit(b, FirstDay.AddDays(1))!.Credits);
+    }
+
+    [Fact]
+    public void OlderPaymentsStayInOrderAcrossWorldsWhenNewPurchasesArrive()
+    {
+        using var database = new SqliteRunStore(Database);
+        var store = new SqliteAccountStore(database);
+        var id = store.SignIn("Google", "test", "Player", FirstSignIn, FirstDay);
+        using var db = new SqliteConnection("Data Source=" + Database);
+        db.Open();
+        void Pay(int index)
+        {
+            var order = new InterventionOrder(Guid.NewGuid(), Guid.NewGuid(), "CZE", "opinion", 2, -1, 1, Partner: "FJI");
+            var receipt = new InterventionReceipt($"paid-{index}", new(2000, 1, 1), index,
+                index == 1 ? "old-world" : "world-2000", order, false, [new("opinion", 5, 4.98, "b.")]);
+            using var command = db.CreateCommand();
+            command.CommandText = "INSERT INTO credit_spend VALUES ($id, $request, 2, $receipt, $time)";
+            command.Parameters.AddWithValue("$id", id.ToString("D"));
+            command.Parameters.AddWithValue("$request", order.Id.ToString("D"));
+            // The oldest receipt predates the optional display names.
+            command.Parameters.AddWithValue("$receipt", index == 1
+                ? JsonSerializer.Serialize(new
+                {
+                    receipt.EventId,
+                    receipt.Date,
+                    receipt.Revision,
+                    receipt.World,
+                    receipt.Order,
+                    receipt.DeclaresWar,
+                    receipt.Changes
+                })
+                : JsonSerializer.Serialize(receipt));
+            command.Parameters.AddWithValue("$time", FirstSignIn);
+            command.ExecuteNonQuery();
+        }
+
+        for (int i = 1; i <= 21; i++) Pay(i);
+        var latest = store.History(id)!;
+        Assert.Equal(20, latest.Payments.Count);
+        Assert.Equal("paid-21", latest.Payments[0].Receipt.EventId);
+        Assert.Equal(58, latest.Account.Credits);
+        Assert.NotNull(latest.NextBefore);
+        Pay(22);
+        var older = store.History(id, latest.NextBefore)!;
+        Assert.Null(older.NextBefore);
+        var last = Assert.Single(older.Payments);
+        Assert.Equal(FirstSignIn, last.AppliedAt);
+        Assert.Equal("old-world", last.Receipt.World);
+        Assert.Equal("paid-1", last.Receipt.EventId);
+        Assert.Equal(44, older.Account.TotalSpent);
+        Assert.Equal(56, older.Account.Credits);
     }
 
     public void Dispose()

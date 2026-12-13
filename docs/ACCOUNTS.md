@@ -2,7 +2,13 @@
 
 Hru lze sledovat anonymně. Přihlášený hráč vidí svůj zůstatek v tlačítku u herních hodin. První přihlášení nebo návštěva pod platnou relací připíše **100 kreditů za kalendářní den v pásmu Europe/Prague**. Zůstatek se sčítá napříč dny a světy. Dny bez přihlášené návštěvy se zpětně nepřipisují.
 
-Administrátor může měnit rychlost, pozastavit nebo obnovit běh, posunout datum ručně a používat stávající ruční příkazy simulace. V účtu má tlačítko **Manage accounts** s přehledem všech účtů a jejich zůstatků. Účty a příděly se ukládají do samostatných tabulek ve stejné databázi SQLite jako svět. Přihlášení hráči mohou ve World 2000 [měnit statistiky za kredity](INTERVENTIONS.md).
+Administrátor může měnit rychlost, pozastavit nebo obnovit běh, posunout datum ručně a používat stávající ruční příkazy simulace. Účty a příděly se ukládají do samostatných tabulek ve stejné databázi SQLite jako svět. Přihlášení hráči mohou ve World 2000 [měnit statistiky za kredity](INTERVENTIONS.md).
+
+## Přehled účtů a útrat
+
+Administrátor otevře **Účet → Správa účtů**. Podle jména, poskytovatele přihlášení nebo interního ID může vyhledat uživatele a zkontrolovat zůstatek, celkovou útratu, počet plateb a poslední přihlášení. Seznam se stránkuje po 50 účtech.
+
+**Historie útrat** u vybraného účtu ukazuje celkem připsané kredity a potvrzené platby ze všech světů od nejnovějších po 20. U každé platby je uvedena cena, pražský čas a cíl zásahu. Po rozbalení se zobrazí svět, datum v simulaci a hodnoty ukazatelů před změnou a po ní. Náhledy ani zamítnuté platby se nezapočítají. Prohlížení historie nemění zůstatek sledovaného účtu.
 
 ## Zapnutí přihlášení
 
