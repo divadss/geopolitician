@@ -192,6 +192,16 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var passThrough = assessedDuty > 0 ? .60 * (taxes?.Customs ?? 0) / assessedDuty : 0;
         var foodPrice = FoodPrice(old, exchangeRate, staple)
             + passThrough * industrialTrade.FoodDuty / Math.Max(.001, Math.Max(foodDemand, foodImports));
+        var controls = authority?.Access;
+        // A subsidised ration and a market basket share the same physical supply.
+        // Price controls affect the retail margin, never the invoice paid to the supplier.
+        if (controls is { Rationing: > 0 } && staple is { } quote)
+        {
+            var floor = quote.TradePriceUsd * exchangeRate;
+            var missing = Math.Clamp(1 - foodAvailable / Math.Max(.001, foodDemand), 0, 1);
+            foodPrice = Math.Max(floor, foodPrice * (1 - .32 * controls.Rationing +
+                missing * controls.InformalShare * controls.ExchangePremium));
+        }
         var foodTradePrice = staple is { } market ? market.TradePriceUsd * exchangeRate : foodPrice;
         var donatedConsumption = Math.Clamp(foodAid.Received, 0, Math.Max(0, Math.Min(foodAvailable, foodDemand)));
         var foodPurchased = Math.Max(0, Math.Min(foodAvailable, foodDemand) - donatedConsumption);
@@ -261,6 +271,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var inventoryTarget = InventoryTargetShare * (calibratedMarket && past is not null
             ? Math.Max(.5 * _industry, past.Production.Industry.RealOutput) : _industry);
         var industryPlan = Math.Max(0, goodsOrders + investmentOrders + constructionOrders + inventoryTarget - openingInventory + industrialTrade.ExportUnits);
+        if (controls is { Planning: > 0 })
+        {
+            // The plan sets desired production only. Labour, energy and capital
+            // still bind. Unsold goods stay on the physical inventory ledger.
+            var target = Math.Max(0, _industry * potential + inventoryTarget - openingInventory);
+            industryPlan += .36 * controls.Planning * (target - industryPlan);
+        }
         var manufactured = Math.Min(Math.Min(industryPlan, industryCapacity), Math.Min(industryLaborCapacity, energyCapacity));
         var industrialEnergy = energyCapacity > 0 ? energy.IndustrialUse * (manufactured / energyCapacity) : 0;
         var closingEnergy = energy.ClosingStock + (energy.IndustrialUse - industrialEnergy);
@@ -368,6 +385,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 : NextPrice(prices.Services, serviceDemand, serviceCapacity, shortage * 0.01),
             staple.HasValue ? foodPrice / foodBasePrice : NextPrice(prices.Food, foodDemand, Math.Min(foodDemand, foodAvailable), 0));
 
+        if (controls is { Planning: > 0 })
+        {
+            var fixedShare = .78 * controls.Planning * (1 - controls.InformalShare);
+            nextPrices = nextPrices with
+            {
+                Industry = nextPrices.Industry + fixedShare * (prices.Industry - nextPrices.Industry),
+                Services = nextPrices.Services + fixedShare * (prices.Services - nextPrices.Services)
+            };
+        }
         var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
             + 0.15 * nextPrices.Food + 0.10 * exchangeRate / referenceExchangeRate;
         if (grid is not null)

@@ -51,6 +51,9 @@ for country in atlas:
         other = max(.15*demand, primary - sum(inputs) - sum(generation[3:])*2.4)
         weights = [max(primary*.2,output[0]), .02*primary + generation[1] + .1*output[1], .01*primary + generation[0] + .1*output[2]]
         use = [a + other*b/max(1e-10,sum(weights)) for a,b in zip(inputs, weights)]
+    # Scenario estimate for a coal-dependent economy. See data/research/ACCESS.md.
+    if code == 'PRK' and missing:
+        use = [10.5, 0.0, 153.0]
     catalog[code] = dict(source=source_name, estimatedFuels=missing, generation=generation, demand=demand,
                          extraction=output, use=[max(a,b) for a,b in zip(inputs,use)])
 (root/"data/catalogs/energy-2000.json").write_text(json.dumps(dict(sorted(catalog.items())),indent=2)+"\n")

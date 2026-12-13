@@ -57,7 +57,17 @@ internal sealed partial class PoliticalMonth
         }
         if (list.Count == 0)
             list.Add(CreateParty("civic-bloc", new(power.Pillar), 75));
-        if (list.Count == 1) list.Add(CreateParty("civic-forum", new("Civic forum", 40), 12));
+        var opposition = power.Competition >= 46 ? "Civic forum" : power.Regime switch
+        {
+            "Dynastic personalism" => "Private dissent",
+            "Single-party state" => "Unaffiliated reformers",
+            "Absolute monarchy" => "Constitutional reformers",
+            "Military government" => "Civilian opposition",
+            _ => "Non-government opinion"
+        };
+        if (list.Count == 1) list.Add(CreateParty("civic-forum", new(opposition, 40), 12));
+        for (var i = 0; i < list.Count; i++)
+            if (list[i].Id == "civic-forum" && !list[i].Admitted) list[i] = list[i] with { Name = opposition };
         if (list.Count > 2 && list.Any(p => p.Id == "civic-bloc"))
             list.RemoveAll(p => p.Id is "civic-forum" or "civic-bloc");
         // A plurality seat lead overstates the underlying popular vote. Apply

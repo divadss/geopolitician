@@ -25,18 +25,27 @@ public static class InstitutionProfiles
         var competitionLaw = country.ElectionLaw?.SharedSchedule?.TermIsEstimated == false ||
             country.ElectionLaw?.HasObservedFirstPoll == true ? Math.Max(competition, 60) : competition;
         var income = country.Opening?.PurchasingPower ?? OpeningStatistics.Default.PurchasingPower;
-        var market = Math.Clamp(62 + Math.Log(Math.Max(1, income) / 100) * 4, 38, 84);
+        var access = country.Access;
+        var market = access is not null ? 100d - access.Planning : Math.Clamp(62 + Math.Log(Math.Max(1, income) / 100) * 4, 38, 84);
         var social = Math.Clamp(45 + Math.Log(Math.Max(1, income) / 100) * 3, 25, 70);
-        var decentralization = country.Regions.Length > 1 ? 46 : 30;
-        var freedoms = new EconomicFreedoms(market, market + 2, market - 4, (market + checks) / 2, market - 1);
+        var decentralization = access is null ? country.Regions.Length > 1 ? 46 : 30 : 46 - .39 * access.Residence;
+        var openness = access is null ? market - 2 : 100 - access.Isolation;
+        var freedoms = new EconomicFreedoms(market, Score(market + 2), Score(openness - 2), (market + checks) / 2, Score(market - 1));
         var axes = new PoliticalAxes(competition, checks, liberties, social, decentralization, 25, 65, market,
-            Math.Min(90, 22 + tax * 1.6), (50 + checks) / 2, market - 2, freedoms);
+            Math.Min(90, 22 + tax * 1.6), (50 + checks) / 2, openness, freedoms);
         var privateIndustry = Math.Clamp(0.55 + (market - 50) / 100, 0.40, 0.83);
         var privateServices = privateIndustry - 0.10;
+        OwnershipShares Shares(int? percent, double baseline)
+        {
+            if (percent is null) return new(baseline, .90 - baseline, .07, .03);
+            var share = percent.Value / 100d;
+            var cooperative = (1 - share) * (access!.Planning >= 50 ? .13 : .04);
+            return new(share, 1 - share - cooperative, cooperative, 0);
+        }
         var practice = new InstitutionRules(InstitutionRules.State, axes,
-            new(new(privateIndustry, 0.90 - privateIndustry, 0.07, 0.03),
-                new(privateServices, 0.90 - privateServices, 0.07, 0.03)),
+            new(Shares(access?.PrivateIndustry, privateIndustry), Shares(access?.PrivateServices, privateServices)),
             new(publicFinance, 0.93 - publicFinance, 0.05, 0.02), market);
+        if (access?.Family != null) succession = "Dynastic succession";
         return new(form, succession, country.Assembly?.Chamber ?? country.ElectionLaw?.Chamber ?? "Legislative or advisory body",
             country.ExecutiveElectionLaw?.Office ?? country.ParliamentaryProfile?.HeadOfGovernment.Title ??
             country.Leadership?.Opening.Title ?? "Executive authority", (0.50 + checks / 200.0),

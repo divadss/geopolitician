@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { nationalStatistics } from './world-statistics.mjs'
+import { accounts } from './opening-estimates.mjs'
 import { flagSpriteDocument, sanitizeFlag } from './opening-flag-assets.mjs'
 import { distributePopulation } from './region-aggregation.mjs'
 
@@ -80,6 +81,7 @@ const territoryAliases = { PSX: 'PSE', SDS: 'SSD', KOS: 'XKX' }
 const regionalFlags = { ALD: 'AX', TWN: 'TW', KOS: 'XK', VAT: 'VA', FLK: 'FK', COK: 'CK', NIU: 'NU',
   BLM: 'BL', SHN: 'SH', SPM: 'PM', WLF: 'WF', MSR: 'MS', PCN: 'PN', WSB: 'GB', ESB: 'GB',
   ATF: 'TF', IOT: 'IO', HMD: 'HM', NFK: 'NF', SGS: 'GS', UMI: 'UM', AIA: 'AI', SAH: 'EH' }
+
 const supplements = {
   TWN: { population: 22_277_000, gdp: 330_725_000_000, currency: 'TWD', exchange: 31.23,
     unemployment: 2.99, laborForce: 9_784_000 },
@@ -181,7 +183,7 @@ for (const [id, members] of issuers) {
   const reportedRate = observations.exchange.get(code)
   const factor = denominationFactors[id]
   const openingRate = id === 'USD' ? 1 : id === 'EUR' ? observations.exchange.get('DEU') :
-    supplements[issuer.id]?.exchange ?? (factor ? reportedRate * factor :
+    accounts[issuer.id]?.exchange ?? supplements[issuer.id]?.exchange ?? (factor ? reportedRate * factor :
       current === id || reportedInOpeningUnits.has(id) ? reportedRate : undefined)
   if (openingRate > 0) currency.unitsPerDollar = round(openingRate)
   currency.referenceRate = id === 'EUR' ? euroPolicyRate : statistics.get(issuer.id).policyRate
@@ -197,7 +199,8 @@ function calibrate(country) {
   const openingArea = country.regions.reduce((sum, region) => sum + region.areaKm2, 0)
   const landArea = national.area > 0 ? national.area : openingArea
   const openingOutput = country.regions.reduce((sum, region) => sum + region.monthlyOutputMillions, 0)
-  const nationalOutput = national.income * people * currency.unitsPerDollar / 12_000_000
+  const estimate = accounts[country.id]
+  const nationalOutput = (estimate?.gdp ?? national.income * people) * currency.unitsPerDollar / 12_000_000
   const industry = country.regions.reduce((sum, region) => sum + region.industrialShare * region.monthlyOutputMillions, 0)
     / openingOutput
   const regions = country.regions.map((region, index) => {
@@ -215,7 +218,10 @@ function calibrate(country) {
   })
   return {
     ...country, regions, incomeTaxRate: round(national.incomeTaxRate), salesTaxRate: round(national.salesTaxRate),
-    openingDebtMillions: round(12 * nationalOutput * national.debtRatio), opening: national.opening,
+    openingDebtMillions: round(12 * nationalOutput * national.debtRatio), opening: estimate ? {
+      ...national.opening, purchasingPower: estimate.purchasingPower, satisfaction: estimate.satisfaction,
+      governmentSupport: round(12 + estimate.satisfaction * .7),
+    } : national.opening,
   }
 }
 

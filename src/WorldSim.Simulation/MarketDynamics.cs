@@ -111,7 +111,8 @@ internal static class MarketDynamics
 
     public static double Informality(CountryState country) =>
         Math.Clamp(.38 - .003 * (country.Institutions?.Practice.Axes.Economic.Contracts ?? 60)
-            + .12 * (1 - (country.Development?.Observation.Employment ?? .9)), .04, .5);
+            + .12 * (1 - (country.Development?.Observation.Employment ?? .9))
+            + .35 * (country.Access?.InformalShare ?? 0), .04, .5);
 
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs, CountryState government) =>
         Collect(earnings, capital, energy, customs, government, out _);

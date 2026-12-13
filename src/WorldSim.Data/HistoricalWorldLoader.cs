@@ -105,6 +105,24 @@ internal static class HistoricalWorldLoader
             Banking = banks is null ? scenario.Banking : [.. banks]
         };
         if (file != "world-2000-profile.json") return openingScenario;
+        var access = ReadCatalog<Dictionary<string, AccessProfile>>(catalog, "access-2000.json");
+        if (access != null)
+        {
+            foreach (var (id, p) in access)
+            {
+                var country = openingScenario.Countries.FirstOrDefault(c => c.Id == id);
+                if (country == null || new[] { p.Isolation, p.Exit, p.Entry, p.Residence, p.Censorship, p.Planning,
+                        p.PrivateIndustry, p.PrivateServices, p.Rationing }.Any(v => v is < 0 or > 100) ||
+                    new[] { p.Patron, p.Embargo }.Any(other => other != null &&
+                        (other == id || !openingScenario.Countries.Any(c => c.Id == other))) ||
+                    new[] { p.PriorityRegion, p.Zone }.Any(region => region != null && !country.Regions.Any(r => r.Id == region)))
+                    throw new InvalidDataException($"Invalid access profile for {id}.");
+            }
+            openingScenario = openingScenario with
+            {
+                Countries = [.. openingScenario.Countries.Select(c => c with { Access = access.GetValueOrDefault(c.Id) })]
+            };
+        }
         var output = ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json");
         if (output != null) openingScenario = HistoricalRegionalOutput.Apply(openingScenario, output);
         var evidence = ReadCatalog<OpeningAudit>(catalog, "opening-statistics-audit-2000.json");

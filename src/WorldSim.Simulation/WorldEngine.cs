@@ -161,7 +161,8 @@ public sealed partial class WorldEngine
         var countries = _scenario.Countries.Select((country, index) => ElectionCalendar.Initialize(new CountryState(country.Id,
             (country.Opening ?? OpeningStatistics.Default).GovernmentSupport, country.IncomeTaxRate,
             1, 0, 0, 0, country.OpeningDebtMillions, default, 1, Safety: _safety[index]?.Create(),
-            Institutions: _institutions[index].Open(_scenario.Start), Banking: _banking[index]?.Open()),
+            Institutions: _institutions[index].Open(_scenario.Start), Banking: _banking[index]?.Open(),
+            Access: AccessState.Open(country)),
             country, _scenario.Start, _scenario.Map != "earth")).ToImmutableArray();
         var regions = _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5))).ToImmutableArray();
         if (_transport != null) regions = [.. regions.Select((r, i) => r with { Transport = _transport[i].Network })];
@@ -226,6 +227,8 @@ public sealed partial class WorldEngine
             var institutions = restored.Progress != null && restored.Institutions != null
                 ? restored.Institutions
                 : _institutions[index].Restore(restored.Institutions, _scenario.Start);
+            if (restored.Access == null && institutions.HasState && _scenario.Countries[index].Access != null)
+                restored = restored with { Access = AccessState.Open(_scenario.Countries[index]) };
             if (!ReferenceEquals(institutions, restored.Institutions)) restored = restored with { Institutions = institutions };
             if (!ReferenceEquals(previous, restored))
             {
@@ -489,6 +492,7 @@ public sealed partial class WorldEngine
         }
         if (_harvestWeather is not null) seasonalLosses = _harvestWeather.Settle(month, date, seasonalLosses, events);
         if (randomEvents is not null) seasonalLosses = randomEvents.AdjustHarvest(seasonalLosses, _regions.Length);
+        aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
             harvestAdjustments: seasonalLosses, populationChanges: presence);
         timer.Next("services-food");
@@ -528,7 +532,7 @@ public sealed partial class WorldEngine
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, aid.Regions?[index] ?? default,
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding, Productivity(previousCountry.Development) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding, Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
@@ -625,7 +629,7 @@ public sealed partial class WorldEngine
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    Productivity(previous.Development) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
+                    Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     power?.Countries.GetValueOrDefault(definition.Id), state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;

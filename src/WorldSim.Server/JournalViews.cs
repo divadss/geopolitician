@@ -123,7 +123,7 @@ internal static class JournalViews
     // Keep originals available for map navigation, traces and raw exports.
     // Group before pagination so no country-month is split across pages.
     private static WorldEvent[][] Group(IEnumerable<WorldEvent> events) =>
-        events.GroupBy(e => e.Type == "residential_migration"
+        events.GroupBy(e => e.Type is "residential_migration" or "political_migration"
             ? (e.CountryId, e.Date.Year, e.Date.Month, "") : (e.CountryId, 0, 0, e.Id))
             .Select(g => g.ToArray()).ToArray();
 

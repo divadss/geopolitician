@@ -16,8 +16,17 @@ public sealed partial class WorldEngine
         return (Reweight(age.WorkingAge, age.InitialWorkingShare) - opening, Reweight(age.Seniors, age.InitialSeniorShare));
     }
 
-    private static double Productivity(Development? d) => d is null ? 1 :
-        d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
+    private double Productivity(CountryState country, string region)
+    {
+        var d = country.Development;
+        if (d == null) return 1;
+        var value = d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
+        if (country.Access is not { } access) return value;
+        var local = _scenario.Countries[_countryIndex[country.Id]].Access?.Zone == region
+            ? 1 + .08 * access.Isolation * Math.Min(1, access.FinancialAccess * 10) : 1;
+        return local * value * (1 - .14 * access.Malnutrition - .08 * access.PowerShortage) *
+            (1 - .04 * access.Planning * (1 - d.InputCoverage));
+    }
 
     private WorldState CloseDevelopment(WorldState result, int[][]? moved, HashSet<TradeContact> contacts,
         IndustrialTradeSettlement[]? supplies, ImmutableArray<CurrencyState> openingRates)
@@ -128,6 +137,11 @@ public sealed partial class WorldEngine
             energy = Math.Clamp(energy / basis, 0, 1);
             education = Math.Clamp(education / basis, 0, 1);
             health = Math.Clamp(health / basis, 0, 1);
+            if (result.Power?.Countries.GetValueOrDefault(country.Id) is { Demand: > 0 } grid)
+                energy = Math.Min(energy, Math.Clamp(grid.Used / grid.Demand, 0, 1));
+            var malnutrition = country.Access?.Malnutrition ?? 0;
+            health *= 1 - .14 * malnutrition;
+            education *= 1 - .10 * malnutrition;
             var share = nominal > 0 ? Math.Clamp(investment / nominal, 0, 1) : 0;
             var observation = new CountryObservation(date, country.Id, pop, output, weights > 0 ? prices / weights : 1,
                 jobs / Math.Max(1, workforce), country.GovernmentSupport, country.Debt / result.Currencies[_countryCurrencies[index]].UnitsPerDollar,
@@ -160,9 +174,11 @@ public sealed partial class WorldEngine
             var leader = partners[index].OrderByDescending(i => result.Countries[i].Development?.Milestones.Length ?? 0)
                 .ThenBy(i => result.Countries[i].Id, StringComparer.Ordinal).FirstOrDefault(-1);
             var lead = leader < 0 ? 0 : Math.Max(0, (result.Countries[leader].Development?.Milestones.Length ?? 0) - count);
+            if (country.Access is { } barriers)
+                lead = (int)Math.Round(lead * (1 - barriers.Isolation * barriers.Censorship));
             var research = result.Technology?.Countries[index].LastResearchShare ?? 0;
             // Disrupted schooling leaves a decaying gap in skills even after services reopen.
-            var learning = education * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
+            var learning = education * (1 - .26 * (country.Access?.Censorship ?? 0)) * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
             learning = Math.Clamp(learning + 4 * (country.Progress?.SkillBalance ?? 0) / basis, 0, 1);
             var (progress, achieved) = DevelopmentModel.Innovate(old, research, learning, energy, share, lead, date,
                 weights > 0 ? industry / weights : .2, adopted / basis,
@@ -271,9 +287,9 @@ public sealed partial class WorldEngine
             var highMortality = Math.Clamp((baseline?.DeathRate ?? .008) / .008 - 1, 0, 1);
             healthGains += highMortality * .30 * health * Math.Clamp(elapsed / 15, 0, 1);
             var fertility = Math.Clamp((1 - migrantEffect) * transition * ages.WorkingAge / (basis * ages.InitialWorkingShare) *
-                (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
+                (1 - 0.15 * observation.Shortfall - .18 * malnutrition - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
             var mortality = Math.Clamp(1 + .85 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
-                - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall, 0.75, 1.5);
+                - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall + .37 * malnutrition, 0.75, 1.5);
             countries[index] = country with
             {
                 GovernmentSupport = observation.Support,

@@ -38,6 +38,20 @@ public sealed class PoliticsTests
             Assert.All(life.Bills, b => Assert.Equal("Proposed", b.Status));
             Assert.Equal(0, life.Payroll);
         }
+        var north = first.Countries.Single(c => c.Id == "PRK");
+        var access = Assert.IsType<AccessState>(north.Access);
+        Assert.True(access.Isolation > first.Countries.Single(c => c.Id == "CHN").Access!.Isolation);
+        Assert.True(access.ExchangePremium > 1);
+        Assert.True(access.FinancialAccess < .05);
+        Assert.Equal(access, JsonSerializer.Deserialize<CountryState>(JsonSerializer.Serialize(north))!.Access);
+        var closed = scenario.Countries.Where(c => c.Regime == "Closed autocracy").Select(c => all[c.Id].Power).ToArray();
+        Assert.True(closed.Select(p => p.Lobby).Distinct().Count() >= 3);
+        Assert.NotEqual("Trade unions", all["PRK"].Power.Lobby);
+        Assert.All(closed, power => Assert.Contains(power.Blocs, bloc => bloc.Name == power.Lobby));
+        Assert.DoesNotContain(all["PRK"].Parties, p => p.Name == "Civic forum");
+        Assert.Equal("Non-competitive selection", all["PRK"].System.Method);
+        Assert.Contains(all["PRK"].Power.Blocs, b => b.Name == "Party officials");
+        Assert.Equal("Dynastic succession", scenario.Countries.Single(c => c.Id == "PRK").Institutions!.Succession);
         var czechia = all["CZE"];
         Assert.Equal(85, czechia.Parties.Single(p => p.Id == "CZ5").Program.Market);
         Assert.Equal(70, czechia.Parties.Single(p => p.Id == "CZ2").Program.Welfare);

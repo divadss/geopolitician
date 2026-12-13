@@ -652,6 +652,14 @@ export interface PoliticalRules {
 }
 
 export interface InstitutionProfile {
+  access?: {
+    isolation: number; exit: number; entry: number; residence: number; censorship: number
+    planning: number; rationing: number; fear: number; grievance: number; informalShare: number
+    exchangePremium: number; malnutrition: number; powerShortage: number; patronDependence: number
+    statisticalConfidence: number; financialAccess: number; politicalExits: number; zoneShare: number
+  } | null
+  tradePartner?: string | null
+  economicZone?: string | null
   form: string
   succession: string
   legislature: string

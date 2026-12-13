@@ -50,6 +50,10 @@ internal sealed partial class PoliticalMonth
             68 - .65 * axes.ExecutiveChecks + .22 * capture - 14 * (economy.Funding?.Stress ?? 0), .06);
         var control = Adjust(old?.MediaControl ?? 100 - axes.CivilLiberties,
             100 - .7 * axes.CivilLiberties - .3 * competition + stress * 8, .12);
+        var access = state.Access;
+        var cult = regime is "Dynastic personalism" or "Personalist rule" ?
+            (access?.Censorship ?? control / 100) * (1 - competition / 100) : 0;
+        if (access != null) control = Score(.65 * control + 35 * access.Censorship);
         var scandal = Draw("disclosure") < (.001 + (old?.Corruption ?? 20) / 4000) * (1 - control / 125);
         var corruption = Adjust(old?.Corruption ?? patronage, .64 * patronage + .36 * (100 - axes.ExecutiveChecks), .05);
         if (scandal)
@@ -57,14 +61,24 @@ internal sealed partial class PoliticalMonth
             corruption = Score(corruption + 12);
             Record("Public inquiry", "A procurement inquiry damaged cabinet credibility.", true);
         }
-        var approval = Score(.48 * memory + .32 * state.GovernmentSupport + .2 * (state.Society?.LivingStandard ?? memory) - (scandal ? 11 : 0));
+        var persuasion = access == null ? 0 : (6 + 5 * cult) * access.Censorship *
+            (1 - .55 * society.Education) * (1 - access.Grievance);
+        var approval = Score(.48 * memory + .32 * state.GovernmentSupport + .2 * (state.Society?.LivingStandard ?? memory)
+            + persuasion - 16 * (access?.Grievance ?? 0) - (scandal ? 11 : 0));
         var legitimacy = Adjust(old?.Legitimacy ?? memory, .6 * approval + .2 * axes.CivilLiberties +
             .2 * (100 - corruption) - stress * 20, .12);
-        var declared = approval + (100 - approval) * control * (100 - competition) / 11500;
-        var lobby = economy.Households.Poverty > .22 || economy.Labour.YouthRate > .18 ? "Trade unions" :
-            capture > 39 ? "Business groups" : "Regional administrations";
-        string[] names = [pillar, "Civil service", "Regional administrations", "Business groups",
-            "Trade unions", axes.Secularity < 45 ? "Faith communities" : "Civic associations"];
+        var declared = approval + (100 - approval) * Math.Min(.995,
+            control * (100 - competition) / 11500 + .13 * (access?.Fear ?? 0) + .09 * cult);
+        var controlled = competition < 30 && axes.CivilLiberties < 52;
+        var stateShare = state.Institutions!.Practice.Ownership.Industry.Public;
+        var labourStress = Math.Clamp(economy.Households.Poverty + economy.Labour.YouthRate, 0, 1);
+        string[] names = controlled
+            ? [pillar, "Security services", "Regional administrations",
+                stateShare > .45 ? "State enterprises" : "Business groups",
+                regime is "Dynastic personalism" or "Military government" ? "Senior officers" : "State unions",
+                regime is "Single-party state" or "Dynastic personalism" ? "Party officials" : "Civil service"]
+            : [pillar, "Civil service", "Regional administrations", "Business groups",
+                "Trade unions", axes.Secularity < 45 ? "Faith communities" : "Civic associations"];
         var concentration = regime switch
         {
             "Absolute monarchy" or "Dynastic personalism" => 1.55,
@@ -72,9 +86,15 @@ internal sealed partial class PoliticalMonth
             "Transitional government" => .7,
             _ => 1
         };
-        var weights = names.Select((name, i) => (i == 0 ? (105 - competition * .78) * concentration :
-            i == 2 ? 10 + axes.Decentralization * .4 : i == 3 ? 10 + patronage * .36 :
-            i >= 4 ? 5 + axes.CivilLiberties * .34 : 24) + (name == lobby ? 9 : 0)).ToArray();
+        double[] weights = [(105 - competition * .78) * concentration,
+            controlled ? 23 + .20 * control : 14 + .14 * axes.ExecutiveChecks,
+            11 + axes.Decentralization * .4,
+            9 + (stateShare > .45 && controlled ? 35 * stateShare : .36 * capture + .08 * patronage),
+            names[4] == "Senior officers" ? 52 - .26 * axes.CivilianControl :
+                controlled ? 6 + 12 * labourStress : 5 + axes.CivilLiberties * (.13 + .45 * labourStress),
+            names[5] == "Party officials" ? 28 + .25 * patronage : 7 + axes.CivilLiberties * .25];
+        var lobby = names[Enumerable.Range(1, names.Length - 1).MaxBy(i => weights[i] *
+            (.65 + (old?.Blocs.FirstOrDefault(b => b.Name == names[i])?.Cohesion ?? 65) / 180))];
         var sum = weights.Sum();
         var blocs = names.Select((name, i) =>
         {
@@ -103,7 +123,8 @@ internal sealed partial class PoliticalMonth
         }
         var support = blocs.Sum(b => b.Influence * b.Loyalty) / 100;
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
-        var stability = Score(.39 * legitimacy + .41 * support + .2 * authority - stress * 20);
+        var stability = Score(.39 * legitimacy + .41 * support + .2 * authority - stress * 20 +
+            6 * (access?.Fear ?? 0) - 24 * (access?.Grievance ?? 0));
         var crisis = stability < 34 || support < 30 || state.Assembly?.ConfidenceLostOn is not null
             ? (old?.CrisisMonths ?? 0) + 1 : 0;
         if (crisis == 1) Record("Leadership crisis", $"Support for {pillar} is under strain.", true);
@@ -112,21 +133,27 @@ internal sealed partial class PoliticalMonth
             state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
         var leader = old is null || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
-        var rival = blocs.Skip(1).MaxBy(b => b.Ambition * b.Cohesion * (100 - b.Loyalty))!;
+        var rival = blocs.Skip(1).MaxBy(b => b.Influence * b.Ambition * b.Cohesion * (100 - b.Loyalty))!;
         var internalOffice = country.Leadership?.SeparateOffice == true ||
             state.ExecutiveCycle is null && state.ParliamentaryOffices is null && country.ElectionLaw?.FormsGovernment != true;
         var retirement = regime == "Single-party state" ? 76 : 84;
+        // A succession contest needs a credible coalition, not just low popular approval.
+        // Health and retirement can still force a handover immediately after a crisis.
+        var incumbent = blocs[0];
+        var rest = state.NationalOffice is { } office && date.DayNumber - office.InOfficeSince.DayNumber < 730;
+        var challenge = rival.Influence * (rival.Ambition + rival.Cohesion - rival.Loyalty) >
+            incumbent.Influence * incumbent.Loyalty * .75;
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
-            crisis >= 6 && crisis % 6 == 0 && rival.Ambition > support);
+            !rest && crisis >= 6 && crisis % 6 == 0 && challenge && rival.Ambition > support);
         var contest = old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (internalOffice && competition < 55 && (succession || contest is { Winner: null }))
         {
             if (contest is not { Winner: null })
             {
-                contest = new(pillar, rival.Name, Score(.4 * rival.Ambition + .3 * rival.Cohesion +
-                    .3 * (100 - support)), date);
-                Record("Succession contest", $"{rival.Name} challenges {pillar} over the succession.", true);
+                contest = new(pillar, rival.Name, Score(.28 * rival.Ambition + .25 * rival.Cohesion +
+                    .25 * (100 - support) + .22 * (50 + rival.Influence - incumbent.Influence)), date);
+                Record("Succession contest", $"Leadership contest between {rival.Name} and {pillar}.", true);
             }
             var backing = blocs.FirstOrDefault(b => b.Name == contest.Challenger) ?? rival;
             var backingScore = Score(contest.ChallengerSupport + .10 * (backing.Ambition - support) +
@@ -142,7 +169,12 @@ internal sealed partial class PoliticalMonth
             if (contest != null) contest = contest with { Winner = winner };
             var nominee = wings.Where(w => w.Rank >= 2 && w.Candidate != leader.Name)
                 .MaxBy(w => w.Share + .25 * w.Loyalty + (w.Patron == winner ? 12 : 0));
-            var incoming = Person(winner, regime == "Single-party state" ? nominee?.Candidate : null, leader.Name);
+            var family = regime == "Dynastic personalism" && winner == pillar ? country.Access?.Family : null;
+            var heir = family == null ? null : country.Leadership?.FictionalNames
+                .Where(n => n.StartsWith(family + " ", StringComparison.Ordinal) && n != leader.Name)
+                .MaxBy(n => Draw("succession " + n));
+            var incoming = Person(winner, heir ?? (regime == "Single-party state" ? nominee?.Candidate : null), leader.Name);
+            stability = Score(stability - cult * (heir == null ? 16 : 7));
             Record("Succession", $"{winner} confirmed {incoming.Name} after {leader.Name}.", true);
             leader = incoming;
             if (winner != pillar)

@@ -4,6 +4,7 @@ import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
 
 const props = defineProps<{ life: PoliticalReport; assembly: Country['assembly']; regionId?: string }>()
+const closed = computed(() => ['Non-competitive selection', 'Internal appointment'].includes(props.life.system.method))
 const power = computed(() => props.life.power)
 const bySupport = computed(() => [...props.life.parties].sort((a, b) => b.support - a.support))
 const focus = ref('')
@@ -58,7 +59,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <div><dt>Declared approval</dt><dd>{{ pct(power.declared) }}</dd></div>
     </dl>
     <details class="assembly">
-      <summary>Parties, seats and polls</summary>
+      <summary>{{ closed ? 'Representation and opinion blocs' : 'Parties, seats and polls' }}</summary>
       <template v-if="assembly">
         <p>{{ assembly.chamber }} · {{ n(assembly.seats) }} seats</p>
         <svg class="chamber" viewBox="0 0 300 145" role="img" :aria-label="assembly.groups.map(g => g.name + ' ' + g.seats).join(', ')">
@@ -76,21 +77,22 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
           <span>{{ g.name }}<small v-if="g.governing"> · Cabinet</small></span><b>{{ n(g.seats) }}</b>
         </div>
       </template>
-      <p v-if="life.parties.some(p => p.admitted)">
+      <p v-if="closed || life.parties.some(p => p.admitted)">
         {{ life.system.method }}<template v-if="life.system.threshold"> · {{ pct(life.system.threshold) }} threshold</template>
         <template v-if="life.system.preferential"> · Preferential</template>
       </p>
-      <p v-if="life.turnout != null">Turnout on {{ life.pollDate }} · {{ pct(life.turnout) }}</p>
+      <p v-if="!closed && life.turnout != null">Turnout on {{ life.pollDate }} · {{ pct(life.turnout) }}</p>
       <table aria-label="Party support">
-        <thead><tr><th>Party or bloc</th><th>Support</th><th>Poll</th></tr></thead>
+        <thead><tr><th>Party or bloc</th><th>Support</th><th v-if="!closed">Poll</th></tr></thead>
         <tbody>
           <tr v-for="p in bySupport" :key="p.id">
             <th scope="row">{{ p.name }}<small v-if="!p.admitted">Outside ballot</small></th>
-            <td>{{ pct(p.support) }}</td><td>{{ pct(p.poll) }}</td>
+            <td>{{ pct(p.support) }}</td><td v-if="!closed">{{ pct(p.poll) }}</td>
           </tr>
         </tbody>
       </table>
-      <small>Support estimates private preferences. Polls include reporting bias and sampling noise.</small>
+      <small v-if="closed">Support reflects estimated private preferences, including views outside the legislature.</small>
+      <small v-else>Support estimates private preferences. Polls include reporting bias and sampling noise.</small>
       <label>Party profile
         <select :value="party.id" @change="focus = ($event.target as HTMLSelectElement).value">
           <option v-for="p in bySupport" :key="p.id" :value="p.id">{{ p.name }}</option>

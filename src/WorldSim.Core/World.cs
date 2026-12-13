@@ -22,7 +22,7 @@ public sealed record CountryDefinition(
     PoliticalAffiliations? Affiliations = null, SafetyCalibration? Safety = null, InstitutionalProfile? Institutions = null,
     InstitutionEvidence? InstitutionEvidence = null, bool ModeledPolitics = false, FiscalBaseline? Fiscal = null,
     double? ResearchOutputShare = null, OpeningDemandCalibration? OpeningDemand = null,
-    IReadOnlyList<HistoricalYearCalibration>? Historical = null, PoliticalBaseline? PoliticalBaseline = null);
+    IReadOnlyList<HistoricalYearCalibration>? Historical = null, PoliticalBaseline? PoliticalBaseline = null, AccessProfile? Access = null);
 
 public sealed record HistoricalYearCalibration(int Year, double? BirthRate = null, double? DeathRate = null,
     double? Inflation = null, int? NetMigration = null);
@@ -127,7 +127,8 @@ public sealed record CountryState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Society? Society = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? InheritedReservesUsd = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ForeignPrincipal? ForeignPrincipal = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ForeignPrincipal? ForeignPrincipal = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccessState? Access = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null);

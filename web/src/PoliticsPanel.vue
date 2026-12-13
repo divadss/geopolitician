@@ -22,6 +22,15 @@ const social = [
   ['familyChoices', 'Family arrangements'], ['genderRoles', 'Gender roles'],
   ['personalChoices', 'Personal choices'], ['socialChange', 'Acceptance of social change'],
 ] as const
+const controls = computed(() => props.profile.access)
+const restrictions = [
+  ['isolation', 'Economic isolation'], ['planning', 'Central planning'], ['financialAccess', 'Access to foreign capital'],
+  ['exit', 'Exit restrictions'], ['entry', 'Entry restrictions'], ['residence', 'Internal movement restrictions'],
+  ['censorship', 'Information controls'], ['fear', 'Fear of reprisals'], ['grievance', 'Latent discontent'],
+  ['statisticalConfidence', 'Confidence in official figures'], ['rationing', 'Food rationing'],
+  ['informalShare', 'Informal market activity'], ['malnutrition', 'Persistent food deprivation'],
+  ['powerShortage', 'Unserved electricity demand'],
+] as const
 const owners = [['private', 'Private'], ['public', 'Public'], ['cooperative', 'Cooperative'], ['common', 'Common']] as const
 const preferenceGroups = computed(() => {
   const { economicFreedom, socialProgress, disagreement } = preferences.value
@@ -44,6 +53,22 @@ const preferenceGroups = computed(() => {
       <div v-if="profile.arrangement"><dt>Economic arrangement</dt><dd>{{ profile.arrangement }}</dd></div>
       <div><dt>Rules since</dt><dd>{{ date(profile.since) }}</dd></div>
     </dl>
+    <details v-if="controls" class="access-profile">
+      <summary>Isolation and living conditions</summary>
+      <small>Estimated indices. Higher restrictions mean less freedom of movement.</small>
+      <dl>
+        <div v-for="[key, label] in restrictions" :key="key">
+          <dt>{{ label }}</dt><dd>{{ percentages.format(controls[key]) }}</dd>
+        </div>
+        <div><dt>Political departures this month</dt><dd>{{ numbers.format(controls.politicalExits) }}</dd></div>
+        <div v-if="country.usesMoney"><dt>Official rate</dt><dd>{{ numbers.format(country.unitsPerDollar) }} {{ country.currency }} / USD</dd></div>
+        <div v-if="country.usesMoney"><dt>Parallel market rate</dt><dd>{{ numbers.format(country.unitsPerDollar * controls.exchangePremium) }} {{ country.currency }} / USD</dd></div>
+        <div v-if="profile.tradePartner"><dt>Share of industrial imports</dt>
+          <dd>{{ profile.tradePartner }} · {{ percentages.format(controls.patronDependence) }}</dd>
+        </div>
+        <div v-if="profile.economicZone && controls.zoneShare > 0"><dt>Special economic zone</dt><dd>{{ profile.economicZone }}</dd></div>
+      </dl>
+    </details>
     <dl v-if="profile.effectiveOn">
       <div><dt>Reform effective date</dt><dd>{{ date(profile.effectiveOn) }}</dd></div>
       <div><dt>Implementation</dt><dd>{{ percentages.format(profile.transitionProgress ?? 0) }}</dd></div>

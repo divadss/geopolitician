@@ -10,6 +10,7 @@ internal sealed class CommercialNetwork
     private readonly record struct Pair(int From, int To, double Base, double Distance,
         BilateralRelationship? Opening, string Key);
     private readonly CustomsUnion? _customs;
+    private readonly AccessProfile?[] _access;
     private readonly Pair[][] _markets;
     private readonly int[] _owners;
     private readonly double[] _opening;
@@ -24,6 +25,7 @@ internal sealed class CommercialNetwork
     {
         _customs = customs ?? (scenario.Id == "world-2000" ? new CustomsUnion(scenario) : null);
         _owners = owners;
+        _access = [.. scenario.Countries.Select(c => c.Access)];
         _currencies = currencies;
         _rates = [.. scenario.Currencies.Select(c => c.UnitsPerDollar)];
         // Economies without recorded manufacturing still require inputs for services.
@@ -129,6 +131,12 @@ internal sealed class CommercialNetwork
             if (buyer.Institutions?.UsesMoney == false) continue;
             // The input basket covers machinery, steel and vehicles, not all merchandise.
             var financing = 1 - .22 * (buyer.EconomyReport?.Funding?.Stress ?? 0);
+            if (buyer.Access is { } access)
+            {
+                var external = buyer.EconomyReport?.External;
+                var cover = external is { ImportsUsd: > 0 } ? Math.Min(1, external.ReservesUsd / (3 * external.ImportsUsd)) : 1;
+                financing *= (1 - .6 * access.Isolation) * (1 - .8 * access.Isolation * (1 - cover));
+            }
             var target = Math.Max(0, volume[b] * (.035 + .020 * freedom / 100) * financing - committed[b]);
             var options = new List<(double Score, Offer Contract)>();
             foreach (var pair in _markets[b])
@@ -141,6 +149,13 @@ internal sealed class CommercialNetwork
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations).FromFirst;
                 var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
+                // Embargoes already in force at the opening apply only to the named pair.
+                // New restrictions are supplied by the diplomatic simulation above.
+                var partner = _access[b]?.Patron == seller.Id || _access[_owners[pair.From]]?.Patron == buyer.Id;
+                var embargo = _access[b]?.Embargo == seller.Id || _access[_owners[pair.From]]?.Embargo == buyer.Id;
+                if (embargo && affinity < 20) quota = 0;
+                var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
+                if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
                 var terms = customs?.Quote(b, _owners[pair.From]);
                 var tariff = terms?.Rates.Average ?? (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota)) * (affinity > 55 ? .5 : 1);
                 var originId = Hub(pair.From);
@@ -161,7 +176,10 @@ internal sealed class CommercialNetwork
                 var size = Math.Log(1 + Math.Max(0, Math.Min(target, spare)));
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
                     (Math.Clamp(price, .6, 2) * (1 + 6 * expectedFreight + 4 * tariff));
-                var amount = pair.Base > 0 ? Indexed(pair) : Math.Min(spare, target * .25);
+                var patron = partner && affinity > 0 && quota > 0;
+                score *= quota * (patron ? 1 + 3 * isolation : 1);
+                var share = patron ? .25 + .45 * isolation : .25;
+                var amount = pair.Base > 0 ? Indexed(pair) : Math.Min(spare, target * share);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.
                 if (pair.Base <= 0)

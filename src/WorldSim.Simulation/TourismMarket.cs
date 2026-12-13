@@ -9,6 +9,7 @@ internal sealed class TourismMarket
 {
     private const double PerMillion = 1_000_000;
     private readonly TourismDefinition _definition;
+    private readonly Scenario _scenario;
     private readonly (int Index, TourismDestination Settings)[] _destinations;
     private readonly Route[] _routes;
     private readonly TourismCalibration[] _regions;
@@ -16,6 +17,7 @@ internal sealed class TourismMarket
     public TourismMarket(Scenario scenario, TourismDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
     {
         _definition = definition;
+        _scenario = scenario;
         _modeled = scenario.GlobalCalibration;
         var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();
         _regions = [.. scenario.Countries.SelectMany(country =>
@@ -79,6 +81,7 @@ internal sealed class TourismMarket
             budgets[index] = Math.Min(availableFunding[index], income * 0.06) / Exchange(world, index);
         }
 
+        var controls = world.Countries.Where(c => c.Access != null).ToDictionary(c => c.Id, c => c.Access);
         var requests = new Booking[_routes.Length];
         for (var index = 0; index < requests.Length; index++)
         {
@@ -95,6 +98,11 @@ internal sealed class TourismMarket
             demandFactor *= randomEvents?.Get("tourism", route.To).Factor ?? 1;
             if (_regions[route.From].CountryId != _regions[route.To].CountryId)
                 demandFactor *= 1 - (world.Security?.NuclearAffairs?.MarketShock ?? 0);
+            var from = _regions[route.From].CountryId;
+            var to = _regions[route.To].CountryId;
+            if (from != to && (controls.ContainsKey(from) || controls.ContainsKey(to)))
+                demandFactor *= AccessModel.Permission(controls.GetValueOrDefault(from), controls.GetValueOrDefault(to),
+                    false, AccessModel.Affinity(_scenario, world, from, to));
             var overnight = link.AnnualOvernightDemand * demandFactor;
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;

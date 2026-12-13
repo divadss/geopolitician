@@ -69,6 +69,23 @@ internal sealed partial class PowerMarket
             var affinity = BilateralDiplomacy.Score(b.Id, s.Id, null,
                 disputes.GetValueOrDefault(BilateralDiplomacy.Key(b.Id, s.Id)), world.Security?.DiplomaticRelations).FromFirst;
             if (affinity <= -85) return null;
+            var buyer = world.Countries[b.Index];
+            var policy = _scenario.Countries[b.Index].Access;
+            var supplier = _scenario.Countries[s.Index].Access;
+            var preferred = policy?.Patron == s.Id && affinity >= 0;
+            if ((policy?.Embargo == s.Id || supplier?.Embargo == b.Id) && affinity < 20) return null;
+            if (buyer.Access is { } controls)
+            {
+                if (!preferred) access *= 1 - .55 * controls.Isolation * controls.Isolation;
+                // Exceptional credit from a friendly supplier softens a shortage
+                // of hard currency. Sanctions and route limits still apply.
+                if (buyer.EconomyReport?.External is { ImportsUsd: > 0 } external)
+                {
+                    var liquidity = (external.ExportsUsd + external.ReservesUsd / 3) / external.ImportsUsd;
+                    var shortage = Math.Clamp(1 - liquidity, 0, 1);
+                    access *= 1 - shortage * controls.Isolation * (preferred ? .35 : .9);
+                }
+            }
             var fee = route.Mode switch
             {
                 "grid" => .025,
@@ -86,7 +103,7 @@ internal sealed partial class PowerMarket
             var exportBias = k == 4 && Atlas.NetImports.GetValueOrDefault(s.Id) < 0 && month.Year == _scenario.Start.Year
                 ? .16 : 0;
             var duty = (rate + fee - .025 * route.Via.Length) * (customs?.Primary(b.Index, s.Index, true) ?? 0);
-            var score = rate + fee + duty - exportBias - (established ? .11 : 0) - Math.Clamp(affinity, -80, 80) * .00025;
+            var score = rate + fee + duty - (preferred ? .15 : 0) - exportBias - (established ? .11 : 0) - Math.Clamp(affinity, -80, 80) * .00025;
             return new(s, route, rate, fee, access, score);
         }
 

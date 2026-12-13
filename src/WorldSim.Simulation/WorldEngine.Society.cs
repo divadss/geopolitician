@@ -59,7 +59,9 @@ public sealed partial class WorldEngine
                 .15 * d.Health + .2 * access - .3 * living.Gini - .16 * e.Labour.YouthRate), .012);
             var standard = Score(22 * d.Health + 18 * d.Education + 20 * d.Observation.Employment + 12 * access +
                 14 * (1 - living.ConsumptionPressure) + 14 * (1 - Unit(e.Housing.RentBurden)) -
-                16 * pollution - 8 * stress - 20 * d.Observation.Shortfall);
+                16 * pollution - 8 * stress - 20 * d.Observation.Shortfall -
+                (c.Access is { } controls ? 14 * controls.Malnutrition + 10 * controls.PowerShortage +
+                    7 * controls.Exit + 8 * controls.Rationing : 0));
             var strata = Strata(c, e, standard, mobility);
             var consumer = Ease(prior?.HouseholdConfidence, Score(50 + 85 * (e.AnnualWageGrowth ?? 0)
                 - 65 * Math.Max(0, (e.Inflation ?? 0) - .03) - 20 * (living.ConsumptionPressure - .2)

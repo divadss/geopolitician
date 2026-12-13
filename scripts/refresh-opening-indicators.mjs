@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { indicatorFallbacks } from './opening-estimates.mjs'
 
 const [input, output = 'data/catalogs/opening-calibration-2000.json'] = process.argv.slice(2)
 if (!input) throw new Error('Provide the directory of World Bank JSON extracts.')
@@ -61,6 +62,10 @@ for (const [id, history] of histories) {
 opening.wdiOpeningSources.preOpeningGrowth = {
   window: '1996–1999', indicator: 'NY.GDP.MKTP.KD.ZG', url: 'https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG',
   sourceUpdated: trendPage.lastupdated, sha256: createHash('sha256').update(trendBytes).digest('hex'),
+}
+for (const [id, estimates] of Object.entries(indicatorFallbacks)) {
+  const country = opening.countries[id] ??= {}
+  for (const [field, value] of Object.entries(estimates)) country[field] ??= value
 }
 opening.countries = Object.fromEntries(Object.entries(opening.countries).sort(([first], [second]) => first.localeCompare(second)))
 writeFileSync(output, JSON.stringify(opening, null, 2) + '\n')

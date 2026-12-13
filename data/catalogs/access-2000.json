@@ -1,0 +1,21 @@
+{
+  "PRK": {"isolation":96,"exit":99,"entry":97,"residence":92,"censorship":99,"planning":96,"privateIndustry":2,"privateServices":5,"rationing":89,"patron":"CHN","priorityRegion":"KP-01","zone":"KP-13","family":"Kim","embargo":"USA"},
+  "CUB": {"isolation":78,"exit":87,"entry":34,"residence":48,"censorship":89,"planning":83,"privateIndustry":7,"privateServices":16,"rationing":65,"priorityRegion":"CU-03","embargo":"USA"},
+  "TKM": {"isolation":74,"exit":85,"entry":77,"residence":67,"censorship":95,"planning":81,"privateIndustry":14,"privateServices":30,"rationing":31},
+  "ERI": {"isolation":68,"exit":75,"entry":58,"residence":50,"censorship":81,"planning":68,"privateIndustry":26,"privateServices":42,"rationing":30},
+  "MMR": {"isolation":79,"exit":75,"entry":65,"residence":57,"censorship":92,"planning":68,"privateIndustry":24,"privateServices":46,"rationing":22,"patron":"CHN"},
+  "CHN": {"isolation":36,"exit":48,"entry":30,"residence":52,"censorship":78,"planning":52,"privateIndustry":33,"privateServices":45,"rationing":3,"zone":"CN-GD"},
+  "VNM": {"isolation":44,"exit":53,"entry":40,"residence":42,"censorship":76,"planning":58,"privateIndustry":29,"privateServices":44,"rationing":6},
+  "LAO": {"isolation":52,"exit":51,"entry":45,"residence":34,"censorship":75,"planning":54,"privateIndustry":33,"privateServices":54,"rationing":8,"patron":"VNM"},
+  "IRN": {"isolation":51,"exit":48,"entry":60,"residence":17,"censorship":65,"planning":56,"privateIndustry":28,"privateServices":54,"rationing":14,"embargo":"USA"},
+  "SAU": {"isolation":25,"exit":43,"entry":64,"residence":17,"censorship":74,"planning":36,"privateIndustry":22,"privateServices":61,"rationing":0},
+  "IRQ": {"isolation":94,"exit":83,"entry":86,"residence":61,"censorship":94,"planning":85,"privateIndustry":10,"privateServices":34,"rationing":81,"embargo":"USA"},
+  "LBY": {"isolation":60,"exit":52,"entry":56,"residence":27,"censorship":84,"planning":73,"privateIndustry":13,"privateServices":31,"rationing":18,"embargo":"USA"},
+  "SYR": {"isolation":57,"exit":53,"entry":48,"residence":36,"censorship":83,"planning":61,"privateIndustry":29,"privateServices":43,"rationing":22},
+  "BLR": {"isolation":47,"exit":27,"entry":43,"residence":29,"censorship":69,"planning":69,"privateIndustry":21,"privateServices":42,"rationing":9,"patron":"RUS"},
+  "UZB": {"isolation":58,"exit":65,"entry":51,"residence":52,"censorship":81,"planning":67,"privateIndustry":29,"privateServices":45,"rationing":14},
+  "AFG": {"isolation":85,"exit":67,"entry":85,"residence":46,"censorship":93,"planning":33,"privateIndustry":48,"privateServices":62,"rationing":13},
+  "QAT": {"isolation":19,"exit":29,"entry":36,"residence":11,"censorship":56,"planning":33,"privateIndustry":23,"privateServices":59,"rationing":0},
+  "ARE": {"isolation":12,"exit":21,"entry":29,"residence":12,"censorship":55,"planning":23,"privateIndustry":33,"privateServices":68,"rationing":0},
+  "OMN": {"isolation":23,"exit":28,"entry":39,"residence":13,"censorship":62,"planning":32,"privateIndustry":28,"privateServices":58,"rationing":0}
+}

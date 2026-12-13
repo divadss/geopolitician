@@ -175,12 +175,13 @@ internal sealed partial class PoliticalMonth
 
     private PartyWing[] BuildWings(PoliticalParty party, PowerBalance power, PartyOrganization a)
     {
-        string[] labels = ["Reformers", "Traditionalists", "Regional delegates"];
+        string[] labels = power.Competition < 30 ? ["Reformers", "Traditionalists", "Technocrats"]
+            : ["Reformers", "Traditionalists", "Regional delegates"];
         var result = new PartyWing[3];
         for (var i = 0; i < 3; i++)
         {
             var old = a.Wings.ElementAtOrDefault(i);
-            var patron = power.Blocs[i switch { 0 => 5, 1 => 0, _ => 2 }];
+            var patron = power.Blocs[i switch { 0 => 5, 1 => 0, _ => power.Competition < 30 ? 3 : 2 }];
             var candidate = old?.Candidate ?? Person(party.Id + labels[i], outgoing: party.Leader.Name).Name;
             var rank = old?.Rank ?? 0;
             if (date.Month == 1 && rank < 3 && Draw("promotion" + party.Id + i) < .35 + patron.Influence / 240) rank++;

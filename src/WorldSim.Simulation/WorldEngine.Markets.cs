@@ -92,6 +92,8 @@ public sealed partial class WorldEngine
                 var source = world.Countries[seller];
                 var target = world.Countries[buyer];
                 var openness = (target.Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100;
+                if (target.Access != null) openness = Math.Max(openness * target.Access.FinancialAccess, .75 * target.Access.ZoneShare);
+                openness *= source.Access?.FinancialAccess ?? 1;
                 var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
                 // Tag matched shares of existing non-loan assets and wholesale funding.
                 var assets = Math.Max(0, .1 * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);

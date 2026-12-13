@@ -16,14 +16,19 @@ public sealed partial class WorldEngine
             var country = countries[index];
             if (country is not { Institutions.HasState: true, Development: not null, EconomyReport: not null })
             {
-                countries[index] = country with { Politics = null };
+                countries[index] = country with { Politics = null, Access = country.Institutions?.HasState == false ? null : country.Access };
                 return;
             }
             var events = reports[index] = ImmutableArray.CreateBuilder<WorldEvent>();
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events);
             var regions = moved?[index] ?? _countryRegions[index].RegionIndexes;
-            countries[index] = month.Close(regions.Select(i => (_regions[i], world.Regions[i],
+            var definition = _scenario.Countries[index];
+            var zone = definition.Access?.Zone;
+            var zoneShare = zone is null ? 0 : regions.Where(i => _regions[i].Id == zone).Sum(i => world.Regions[i].RealOutput)
+                / Math.Max(1e-8, regions.Sum(i => world.Regions[i].RealOutput));
+            var settled = month.Close(regions.Select(i => (_regions[i], world.Regions[i],
                 Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(_regions[i].Id)))));
+            countries[index] = settled with { Access = AccessModel.Close(definition, settled, world, zoneShare) };
         });
         var published = world.Events.ToBuilder();
         foreach (var events in reports) if (events != null) published.AddRange(events);
@@ -39,10 +44,53 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private readonly EconomicReport economy = state.EconomyReport!;
     private readonly Development society = state.Development!;
     private readonly List<PoliticalRecord> records = [];
-    private readonly PoliticalSystem system = state.Politics?.System ?? PoliticalBallots.Rules(country);
+    private readonly PoliticalSystem system = PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition);
     private double Draw(string key) => RandomEventCalendar.Sample(seed, date, key, country.Id);
     private static double Score(double value) => Math.Clamp(value, 0, 100);
     private static double Adjust(double current, double target, double rate) => Score(current + (target - current) * rate);
+
+    private InstitutionState EconomicReform(InstitutionState institutions, PowerBalance power,
+        ImmutableArray<PoliticalParty> parties)
+    {
+        if (state.Access is not { } access || date.Month != 1 || institutions.Transition != null) return institutions;
+        var factions = parties.MaxBy(p => p.Base)?.Organization?.Wings;
+        if (factions is not { Count: >= 3 }) return institutions;
+        var reform = factions[0].Share + .35 * factions[2].Share - factions[1].Share - 11;
+        var pressure = access.InformalShare + access.Malnutrition - .4 * access.PatronDependence;
+        var change = Math.Clamp(.036 * reform + 2.5 * pressure + .020 * (power.ReformPressure - 45)
+            - 2 * (society.Pressure?.Severity ?? 0), -2, 2);
+        // Gradual changes in licences and joint ventures do not alter election rules.
+        // A lack of legal private ownership does not imply a further annual
+        // nationalisation. Reforms slow as they approach either extreme.
+        change *= Math.Clamp((change > 0 ? access.Planning : 1 - access.Planning) * 2, .08, 1);
+        if (Math.Abs(change) < .15) return institutions;
+        OwnershipShares Shift(OwnershipShares shares)
+        {
+            var transfer = Math.Clamp(change / 100, -shares.Private, shares.Public);
+            return shares with { Private = shares.Private + transfer, Public = shares.Public - transfer };
+        }
+        InstitutionRules Apply(InstitutionRules rules)
+        {
+            var a = rules.Axes;
+            var freedom = a.Economic;
+            return rules with
+            {
+                Axes = a with
+                {
+                    MarketCoordination = Score(a.MarketCoordination + change),
+                    InternationalOpenness = Score(a.InternationalOpenness + .85 * change),
+                    Economic = freedom with
+                    {
+                        BusinessEntry = Score(freedom.BusinessEntry + change),
+                        Trade = Score(freedom.Trade + .85 * change),
+                        Choice = Score(freedom.Choice + change)
+                    }
+                },
+                Ownership = new(Shift(rules.Ownership.Industry), Shift(rules.Ownership.Services))
+            };
+        }
+        return institutions with { Practice = Apply(institutions.Practice), Laws = Apply(institutions.Laws) };
+    }
 
     private void Record(string kind, string detail, bool publish = false)
     {
@@ -87,6 +135,18 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust);
         var assembly = Floor(ref polls);
+        // Where there is no competitive election calendar a closed legislature
+        // confirms its slate. No fictitious votes or opposition seats are added.
+        if (system.Method == "Non-competitive selection" && assembly is { } chamber &&
+            country.Access != null && country.Assembly?.Opening is { } opening && date.Month == opening.Date.Month &&
+            date.Year > opening.Date.Year && (date.Year - opening.Date.Year) % 5 == 0)
+        {
+            var backing = .6 * power.Loyalty + .4 * power.Stability;
+            var confirmed = backing >= 35;
+            Record(confirmed ? "Slate confirmed" : "Confirmation delayed",
+                confirmed ? $"{power.Pillar} retained the existing seat allocation." : "A split in the leadership delayed confirmation.", true);
+            power = power with { Stability = Score(power.Stability + (confirmed ? 2 : -7)) };
+        }
         if (callEarly)
             events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id), "early_election_called", date,
                 country.Id, null, "Early legislative election called",
@@ -110,7 +170,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var result = state with
         {
             Politics = life,
-            Institutions = laws.Institutions,
+            Institutions = EconomicReform(laws.Institutions, power, polls),
             Assembly = assembly,
             IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),
             ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,

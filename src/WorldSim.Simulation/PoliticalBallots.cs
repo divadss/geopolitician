@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Collections.Frozen;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -6,8 +7,11 @@ namespace WorldSim.Simulation;
 internal static class PoliticalBallots
 {
     // National approximations where district boundaries and constituency exceptions are unavailable.
-    internal static PoliticalSystem Rules(CountryDefinition country)
+    internal static PoliticalSystem Rules(CountryDefinition country, double? competition = null)
     {
+        if (country.Regime == "Closed autocracy" && country.ElectionLaw is null &&
+            (competition ?? InstitutionProfiles.Opening(country).Practice.Axes.Competition) < 46)
+            return new(country.Assembly == null ? "Internal appointment" : "Non-competitive selection", 0, 0, false);
         var rule = country.Assembly?.Constituencies;
         var method = country.Id switch
         {
@@ -80,6 +84,8 @@ internal static class PoliticalBallots
         CountryDefinition definition, AssemblyState chamber, PoliticalLife life, DateOnly poll, bool partial)
     {
         var system = life.System;
+        if (system.Method is "Internal appointment" or "Non-competitive selection")
+            return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         var result = chamber.Seats.Where(x => definition.Assembly!.Parties[x.Key].Unaffiliated).ToDictionary(StringComparer.Ordinal);
         var size = definition.Assembly!.Results.GetValueOrDefault(poll.Year)?.Size ?? chamber.Seats.Values.Sum();

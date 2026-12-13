@@ -5,7 +5,7 @@ namespace WorldSim.Server;
 internal sealed record InstitutionView(string Form, string Succession, string Legislature, string Executive,
     bool Estimated, double Capacity, InstitutionRules Laws, InstitutionRules Practice, DateOnly Since, string? Arrangement,
     PoliticalPreferences Preferences, PoliticalProgramView[] Programs, DateOnly? EffectiveOn, double? TransitionProgress,
-    string? CauseId, PartyPlatform? CoalitionProgramme, bool HasHistoricalEvidence);
+    string? CauseId, PartyPlatform? CoalitionProgramme, bool HasHistoricalEvidence, AccessState? Access, string? TradePartner, string? EconomicZone);
 
 internal sealed record PoliticalProgramView(string Affiliation, double EconomicFreedom, double SocialProgress);
 
@@ -65,7 +65,8 @@ internal static class InstitutionViews
             current?.Laws ?? opening.Laws, current?.Practice ?? opening.Practice,
             current?.Since ?? default, current?.Arrangement, opening.Preferences, parties,
             current?.Transition?.EffectiveOn, current?.Transition?.Progress, current?.LastChangeId, compromise,
-            country.InstitutionEvidence is not null);
+            country.InstitutionEvidence is not null, state.Access, country.Access?.Patron,
+            country.Regions.FirstOrDefault(r => r.Id == country.Access?.Zone)?.Name);
     }
 
     public static RegionalBallotView? Ballot(CountryDefinition country, RegionalBallot? ballot)

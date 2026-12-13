@@ -169,11 +169,16 @@ internal sealed partial class WorldCalibration
                 throw new InvalidDataException($"The food totals for {nation.Id} must cover its authored regional pilots.");
             var population = modeled.Sum(region => region.Population);
             var area = modeled.Sum(region => region.AreaKm2);
+            var priority = nation.Country.Access?.PriorityRegion;
+            // Allocate an extra buffer to priority districts without increasing
+            // the national stock. Less populated districts still retain reserves.
+            double Weight(RegionDefinition r) => r.Population * (r.Id == priority ? 1.4 : 1);
+            var totalWeight = modeled.Sum(Weight);
             foreach (var region in modeled)
             {
                 var share = (double)region.Population / population;
                 yield return new(region.Id, demandLeft * share, harvestLeft * region.AreaKm2 / area,
-                    reference.HarvestMonth, stockLeft * share);
+                    reference.HarvestMonth, stockLeft * (priority is null ? share : Weight(region) / totalWeight));
             }
         }
     }

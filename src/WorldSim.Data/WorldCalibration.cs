@@ -106,8 +106,11 @@ internal sealed partial class WorldCalibration
         if (observations is { ConsumptionShare: { } consumption, GrossSavingShare: { } savings })
             spending = Math.Clamp(1 - consumption - savings - defenseShare, 0.07, 0.10 + 0.13 * nation.Prosperity);
         var transfers = Math.Max(0.03, 0.009 + 0.045 * nation.Prosperity);
+        var coupon = FiscalBaseline.OpeningCoupon(nation.Currency.ReferenceRate);
+        if (AccessState.Open(country) is { } controls)
+            coupon = FiscalBaseline.ControlledCoupon(coupon, controls.Planning * (1 - controls.FinancialAccess));
         var interest = country.OpeningDebtMillions / nation.MonthlyOutput *
-            (Math.Pow(1 + FiscalBaseline.OpeningCoupon(nation.Currency.ReferenceRate), 1d / 12) - 1);
+            (Math.Pow(1 + coupon, 1d / 12) - 1);
         var revenue = Math.Min(0.17 + 0.15 * nation.Prosperity,
             spending + defenseShare + transfers + Math.Clamp(interest, 0, 0.025));
         // Use the same payroll and tax-inclusive retail bases as the regional settlement.

@@ -37,6 +37,14 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             0.11 * Math.Pow(1 - access, 2));
         var headroom = Math.Max(0, cutoff * 12 * output - government.Debt - arrears);
         var legacyCoupon = FiscalBaseline.OpeningCoupon(openingCoupon);
+        // Captive domestic funding is repriced administratively. Keep already
+        // issued coupons and the market component of the debt intact.
+        if (government.Access is { } controls)
+        {
+            var captive = controls.Planning * (1 - controls.FinancialAccess);
+            legacyCoupon = FiscalBaseline.ControlledCoupon(legacyCoupon, captive);
+            newRate = FiscalBaseline.ControlledCoupon(newRate, captive);
+        }
         var credit = new SovereignCredit(government.Budget?.DebtCoupon ?? legacyCoupon, newRate,
             Math.Min(headroom, output * SovereignCredit.NormalAccess * access), arrears);
         if (government.Budget is { BorrowingLimit: not null } previous && (access < 0.35 || arrears > 0))

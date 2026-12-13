@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "prk-national-accounts-2000",
+  "state": "ready",
+  "summary": "Odhady HDP KLDR v běžných cenách. Podíl obou řad dává převod národních účtů 2,15 KPW za USD. Tento přepočet nevypovídá o tržní směnitelnosti měny.",
+  "sources": [
+    {
+      "id": "unsd-ama-kpw",
+      "publisher": "United Nations Statistics Division",
+      "title": "National Accounts Main Aggregates, GDP and its breakdown at current prices in national currency",
+      "url": "https://unstats.un.org/unsd/amaapi/api/file/1",
+      "accessed_on": "2026-12-13",
+      "edition": "1970–2024"
+    },
+    {
+      "id": "unsd-ama-usd",
+      "publisher": "United Nations Statistics Division",
+      "title": "National Accounts Main Aggregates, GDP and its breakdown at current prices in US dollars",
+      "url": "https://unstats.un.org/unsd/amaapi/api/file/2",
+      "accessed_on": "2026-12-13",
+      "edition": "1970–2024"
+    }
+  ],
+  "records": [
+    {
+      "id": "prk-gdp-kpw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "D.P.R. of Korea",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22807000000,
+      "unit": "KPW",
+      "citations": [
+        {
+          "source_id": "unsd-ama-kpw",
+          "locator": "First sheet, CountryID 408, Gross Domestic Product (GDP), column 2000"
+        }
+      ]
+    },
+    {
+      "id": "prk-gdp-usd-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "D.P.R. of Korea",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10607906976.744186,
+      "unit": "USD",
+      "citations": [
+        {
+          "source_id": "unsd-ama-usd",
+          "locator": "First sheet, CountryID 408, Gross Domestic Product (GDP), column 2000"
+        }
+      ]
+    }
+  ],
+  "open_questions": []
+}

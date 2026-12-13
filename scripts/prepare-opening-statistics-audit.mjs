@@ -1,3 +1,4 @@
+import { accounts, accountSource } from './opening-estimates.mjs'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -82,6 +83,7 @@ function compare(opening, comparison, method) {
   }
 }
 
+sources.unsd = accountSource
 const countries = {}
 for (const id of Object.keys(history.nuclearPolicies).sort()) {
   const country = roster.get(id)
@@ -102,7 +104,7 @@ for (const id of Object.keys(history.nuclearPolicies).sort()) {
     roster: model.memberIds,
     population: compare(model.population, ref('population') ?? (id === 'TWN' ? ['taiwan', 22_277_000] : undefined), 'Sum of modeled regions'),
     areaKm2: compare(model.areaKm2, ref('area'), 'Sum of modeled land areas'),
-    annualOutputUsd: compare(model.annualOutputUsd, ref('gdp') ?? (id === 'TWN' ? ['taiwan', 330_725_000_000] : undefined), 'Annualized opening output at scenario exchange rates'),
+    annualOutputUsd: compare(model.annualOutputUsd, accounts[id] ? ['unsd', accounts[id].gdp] : ref('gdp') ?? (id === 'TWN' ? ['taiwan', 330_725_000_000] : undefined), 'Annualized opening output at scenario exchange rates'),
     employment: compare(model.employment, ref('unemployment', employment) ?? ref('nationalUnemployment', employment) ??
       (id === 'TWN' ? ['taiwan', employment(2.99)] : undefined), 'Total employed divided by the combined labor force'),
     laborForceShare: compare(model.laborForceShare, value('population') > 0 ?
@@ -123,7 +125,7 @@ for (const id of Object.keys(history.nuclearPolicies).sort()) {
 
 writeFileSync(output, JSON.stringify({
   opening: world.start,
-  method: 'Comparisons with published period references retrieved on 9 December 2026. Source revisions and territorial coverage affect comparisons.',
+  method: 'Comparisons with published period references retrieved on 9 and 13 December 2026. Source revisions and territorial coverage affect comparisons.',
   scenarioSha256: fingerprint(readFileSync(worldPath, 'utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n')),
   sources,
   countries,

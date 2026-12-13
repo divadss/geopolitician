@@ -7668,6 +7668,13 @@
     },
     "PRK": {
       "cerealTonnes": 2942000,
+      "food": {"annualDemand": 7099.773, "annualHarvest": 5443, "openingStock": 3500, "harvestMonth": 9},
+      "productivity": 0.19,
+      "consumptionShare": 0.72,
+      "investmentShare": 0.18,
+      "grossSavingShare": 0.11,
+      "preOpeningGrowth": 0.005,
+      "privateCreditShare": 0.015,
       "historical": [
         {
           "year": 2000,

@@ -85,5 +85,8 @@ public sealed record PensionAccounts(double Payments, long Beneficiaries);
 public sealed record FiscalBaseline(double PayrollContributionRate, double CivilPurchasesShare)
 {
     // Only the floating portion of legacy debt tracks exceptionally high short rates.
+    public static double ControlledCoupon(double rate, double captive) =>
+        rate - Math.Clamp(captive, 0, 1) * Math.Max(0, rate - .028);
+
     public static double OpeningCoupon(double shortRate) => shortRate - .85 * Math.Max(0, shortRate - .065);
 }
