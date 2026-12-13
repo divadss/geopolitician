@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
 import StationsPanel from './StationsPanel.vue'
+import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
 import type { Journey, BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
@@ -350,6 +351,7 @@ async function showDay(date: string) {
     </template>
     <p v-else-if="!profile" role="status">Loading security data…</p>
     <template v-else-if="mode === 'military'">
+      <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
       <StationsPanel v-if="profile.stations" :profile="profile" :location="location" @inspect="(id, region) => emit('battle', id, region)" />
       <template v-if="!national">
         <h3>Forces in this region</h3>
@@ -386,6 +388,19 @@ async function showDay(date: string) {
       </template>
       <template v-if="national">
         <JourneyList :items="journeys.filter(item => item.countryId === profile?.countryId)" @follow="emit('follow', $event)" />
+        <section v-if="profile.overseas?.length" aria-label="Overseas transport">
+          <h3>Overseas transport</h3>
+          <p>These detachments are included in active personnel and excluded from local garrisons.</p>
+          <section v-for="group in profile.overseas" :key="group.id" class="notice">
+            <strong>{{ group.mode === 'airport' ? 'Airlift' : 'Sea transport' }}</strong> ·
+            <span>{{ group.returning ? 'Returning home' : group.arrived ? 'Arrived' : 'In transit' }}</span>
+            <p v-if="group.campaign">{{ group.campaign.initiators.join(' + ') }} · {{ group.campaign.defender }}</p>
+            <dl>
+              <div><dt>Personnel</dt><dd>{{ count(group.personnel) }}</dd></div>
+              <div><dt>Equipment load units</dt><dd>{{ count(group.cargo) }}</dd></div>
+            </dl>
+          </section>
+        </section>
         <section v-if="profile.defense?.travel" aria-label="Travel costs">
           <h3>Travel costs</h3>
           <dl>
@@ -395,7 +410,7 @@ async function showDay(date: string) {
           <details>
             <summary>This month by expense</summary>
             <dl>
-              <div v-for="key in (['transport', 'allowances', 'lodging', 'civil', 'transit'] as const)" :key="key">
+              <div v-for="key in (['transport', 'repatriation', 'allowances', 'lodging', 'civil', 'transit'] as const)" :key="key">
                 <dt>{{ key.charAt(0).toUpperCase() + key.slice(1) }}</dt><dd>{{ amount(profile.defense.travel.accrued[key], profile) }}</dd>
               </div>
             </dl>
@@ -506,7 +521,7 @@ async function showDay(date: string) {
             <dl>
               <div><dt>Reserves</dt><dd>{{ count(service.plan.reserves) }}</dd></div>
               <div v-if="service.plan.branch === 'Land'"><dt>Of which infantry</dt><dd>{{ count(service.plan.infantry) }}</dd></div>
-              <div v-if="service.plan.branch === 'Air'"><dt>Aircraft</dt><dd>{{ count(service.plan.aircraft) }}</dd></div>
+              <div v-if="service.plan.branch === 'Air'"><dt>Aircraft</dt><dd>{{ count(profile.aircraftCount ?? service.plan.aircraft) }}</dd></div>
               <div v-if="service.plan.branch === 'Strategic' && service.plan.strategicStatus">
                 <dt>Public status</dt><dd>{{ service.plan.strategicStatus }}</dd>
               </div>
@@ -521,6 +536,9 @@ async function showDay(date: string) {
               </template>
             </dl>
           </details>
+          <p v-if="profile.defense.regionalStaff?.length">
+            <span>Regional staff outside formations</span> · {{ count(profile.defense.regionalStaff.reduce((n, r) => n + r.personnel, 0)) }}
+          </p>
           <p>Without regional assignment · {{ count(profile.defense.composition.unassignedPersonnel) }}</p>
           <p v-if="profile.defense.composition.lastPresenceChange">Presence last changed on {{ profile.defense.composition.lastPresenceChange }}</p>
           <p v-if="profile.defense.composition.lastStaffingChange">Service assignments changed in {{ profile.defense.composition.lastStaffingChange.slice(0, 7) }}</p>
@@ -534,6 +552,10 @@ async function showDay(date: string) {
                 {{ numbers.format(item.personnelUnavailable) }} removed from active duty · {{ item.lastRecordedOn }}
                 <template v-if="item.injuries != null">
                   <br>Deaths {{ count(item.deaths) }} · Injured {{ count(item.injuries) }} · In recovery {{ count(item.recovering) }}
+                  <template v-if="item.missing || item.captive || item.released || item.located">
+                    <br><span>Missing / captive</span> {{ count(item.missing) }} / {{ count(item.captive) }}
+                    <br><span>Located / released</span> {{ count(item.located) }} / {{ count(item.released) }}
+                  </template>
                   <br>Returned to service {{ count(item.returnedToService) }} · Returned to civilian life {{ count(item.returnedToCivilianLife) }}
                 </template>
               </dd>
@@ -558,6 +580,16 @@ async function showDay(date: string) {
             {{ item.owner }} · {{ item.region }} · {{ item.branch }} · {{ numbers.format(item.personnel) }}
             <span v-if="item.approximateSite"> · {{ item.siteName ?? (item.branch === 'Navy' ? 'Military port' : 'Military airfield') }}</span>
             <span v-if="item.sharedTerminalId"> · Shared civil use</span>
+          </li>
+        </ul>
+      </template>
+      <template v-if="profile.civilBulletins?.length">
+        <h3>Civil damage reports</h3>
+        <ul>
+          <li v-for="item in profile.civilBulletins" :key="item.eventId">
+            <time :datetime="item.on">{{ item.on }}</time> ·
+            <span>{{ item.source === 'air' ? 'Civil damage after an air raid' : 'Civil damage after naval bombardment' }}</span>
+            · <span>{{ item.region ?? 'National estimate' }}</span>
           </li>
         </ul>
       </template>
@@ -613,12 +645,48 @@ async function showDay(date: string) {
       </template>
     </template>
     <template v-else>
+      <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
+      <template v-if="national && profile.defensePacts?.length">
+        <h3>Defense pacts</h3>
+        <details
+          v-for="pact in profile.defensePacts" :key="pact.id" class="security-relation"
+          :open="pact.member && pact.sessions.length > 0"
+        >
+          <summary>
+            <span>{{ pact.name }}</span> · <span v-if="pact.dissolvedOn">Dissolved</span>
+            <span v-else-if="!pact.member">Former member</span>
+            <span v-else>{{ pact.members.length }} · <span>Credibility</span> {{ numbers.format(pact.credibility) }} / 100</span>
+          </summary>
+          <p><span>Founded</span> {{ pact.since }} <span v-if="pact.dissolvedOn">– {{ pact.dissolvedOn }}</span></p>
+          <p v-if="pact.members.length">{{ pact.members.join(' · ') }}</p>
+          <section v-for="session in pact.sessions" :key="session.id" class="notice">
+            <strong>{{ session.activated ? 'Collective defense invoked' : 'Emergency treaty consultations' }}</strong>
+            <p>{{ session.on }} · <span>War initiated by</span> · {{ session.initiator }}</p>
+            <p><span>Defending country</span> · {{ session.defender }}</p>
+            <dl>
+              <div v-for="vote in session.decisions" :key="vote.countryId">
+                <dt>{{ vote.countryId }}</dt><dd>{{ vote.decision }}</dd>
+              </div>
+            </dl>
+          </section>
+          <details v-if="pact.changes.length">
+            <summary>Membership history</summary>
+            <p v-for="change in pact.changes" :key="change.on + change.countryId">
+              {{ change.on }} · {{ change.countryId }} · <span>{{ change.joined ? 'Joined defense pact' : 'Left defense pact' }}</span>
+            </p>
+          </details>
+        </details>
+      </template>
       <h3 v-if="relations.length">Disputes and conflicts</h3>
       <p v-if="profile.crisisInvestmentRisk > 0">Crisis risk reduced planned industrial investment orders by {{ percent.format(profile.crisisInvestmentRisk) }} in the last settlement.</p>
-      <p v-if="!profile.relationships?.length && !relations.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.administration.length && !profile.occupations.length && !profile.territorialOffers.length && !profile.mediationChannels.length && !profile.coalitionInvolvement.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length && !profile.transportRestrictions.length">No active diplomatic records.</p>
+      <p v-if="!profile.defensePacts?.length && !profile.relationships?.length && !relations.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.administration.length && !profile.occupations.length && !profile.territorialOffers.length && !profile.mediationChannels.length && !profile.coalitionInvolvement.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length && !profile.transportRestrictions.length">No active diplomatic records.</p>
       <details v-for="relation in relations" :key="relation.id" class="security-relation" :open="!!relation.warSince || relation.battles.length > 0">
         <summary>{{ relation.partner }} · {{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Relations' }}</summary>
         <p>{{ relation.name }}</p>
+        <p v-if="relation.initiator"><span>War initiated by</span> · {{ relation.initiator }}</p>
+        <p v-for="council in relation.councils" :key="council.treaty">
+          {{ council.on }} · <span>{{ council.treaty }}</span> · <span>{{ council.activated ? 'Collective defense invoked' : 'Emergency treaty consultations' }}</span>
+        </p>
         <p v-if="relation.politics && relation.politics.cause !== relation.name">{{ relation.politics.cause }}</p>
         <dl>
           <div><dt>Current objective</dt><dd>{{ relation.objective }}</dd></div>
@@ -637,7 +705,7 @@ async function showDay(date: string) {
         <details v-if="relation.politics?.responses.length">
           <summary>International responses · {{ relation.politics.responses.length }}</summary>
           <p v-for="response in relation.politics.responses" :key="response.countryId">
-            {{ response.countryId }} · {{ response.decision }}<br><small>{{ response.basis }} · {{ response.on }}</small>
+            {{ response.countryId }} · <span>{{ response.decision }}</span><br><small>{{ response.basis }} · {{ response.on }}</small>
           </p>
         </details>
         <dl>
@@ -646,6 +714,14 @@ async function showDay(date: string) {
           <div><dt>Government decision</dt><dd>{{ relation.decision }}</dd></div>
           <template v-if="relation.noFront">
             <div><dt>Conflict phase</dt><dd>{{ relation.phase ?? (relation.peaceOn ? 'Diplomatic resolution' : 'Diplomatic standoff') }}</dd></div>
+            <template v-if="relation.campaign">
+              <div><dt>Initiating side</dt><dd>{{ relation.campaign.initiators.join(' + ') }}</dd></div>
+              <div v-if="relation.campaign.allies.length">
+                <dt>Defense coalition</dt><dd>{{ relation.campaign.allies.join(' · ') }}</dd>
+              </div>
+              <div><dt>Overseas engagement days</dt><dd>{{ relation.campaign.contactDays }}</dd></div>
+              <div><dt>Of which supported by sea transport</dt><dd>{{ relation.campaign.maritimeDays }}</dd></div>
+            </template>
             <div><dt>Days without fighting</dt><dd>{{ relation.quietDays }}</dd></div>
             <div><dt>Negotiating rounds</dt><dd>{{ relation.rounds }}</dd></div>
             <div v-if="relation.seaContactDays"><dt>Days in a shared sea sector</dt><dd>{{ relation.seaContactDays }}</dd></div>

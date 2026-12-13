@@ -5,8 +5,10 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    private string? Incumbent => state.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet[0] :
-        state.ExecutiveCycle?.Officeholder.PartyId ?? state.LegislativeWinner?.PartyId;
+    private string? Incumbent => IncumbentId(state);
+    private static string? IncumbentId(CountryState government) =>
+        government.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet[0] :
+            government.ExecutiveCycle?.Officeholder.PartyId ?? government.LegislativeWinner?.PartyId;
 
     private PoliticalParty CreateParty(string id, AssemblyParty party, double share)
     {
@@ -140,16 +142,27 @@ internal sealed partial class PoliticalMonth
             for (int i = 0; i < votes.Length; i++)
                 votes[i] += region.Support[i] * Math.Max(1, region.Eligible) * region.Turnout;
         Normalize(votes);
-        var official = new double[votes.Length];
-        var polls = new double[votes.Length];
-        var lead = parties.FindIndex(p => p.Id == Incumbent);
+        return BallotWeights(state, parties, votes, power, system, id => Draw("poll" + id));
+    }
+
+    // Both kinds of election can fall between a change in support and the next
+    // survey. Recompute the weights without drawing a second poll or rewriting ballots.
+    internal static ImmutableArray<PoliticalParty> BallotWeights(CountryState government,
+        List<PoliticalParty> parties, double[] votes, PowerBalance power, PoliticalSystem rules,
+        Func<string, double>? draw = null)
+    {
+        var incumbent = IncumbentId(government);
+        var lead = parties.FindIndex(p => p.Id == incumbent);
         if (lead < 0 || !parties[lead].Admitted)
             lead = Enumerable.Range(0, parties.Count).MaxBy(i => parties[i].Admitted ? votes[i] : -1);
+        var official = new double[votes.Length];
+        var polls = new double[votes.Length];
+        var bias = power.MediaControl * (100 - power.Competition) / 10000;
         for (int i = 0; i < votes.Length; i++)
         {
-            var bias = power.MediaControl * (100 - power.Competition) / 10000;
-            polls[i] = Math.Max(.001, votes[i] * (1 + (i == lead ? bias : -bias * .38)) +
-                (Draw("poll" + parties[i].Id) - .5) * Math.Sqrt(votes[i]) * .72);
+            polls[i] = draw == null ? parties[i].Poll :
+                Math.Max(.001, votes[i] * (1 + (i == lead ? bias : -bias * .38)) +
+                    (draw(parties[i].Id) - .5) * Math.Sqrt(votes[i]) * .72);
             official[i] = parties[i].Admitted ? votes[i] * (i == lead ? 1 + bias * 2 : 1 - bias * .5) : 0;
         }
         Normalize(polls);
@@ -157,7 +170,7 @@ internal sealed partial class PoliticalMonth
         return [.. parties.Select((p, i) => p with
         {
             Support = votes[i], Poll = polls[i], Official = official[i],
-            PreferenceVotes = system.Preferential ? votes[i] * p.Leader.Appeal / 100 : 0
+            PreferenceVotes = rules.Preferential ? votes[i] * p.Leader.Appeal / 100 : 0
         })];
     }
 

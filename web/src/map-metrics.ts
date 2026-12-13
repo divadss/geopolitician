@@ -2,7 +2,7 @@ import type { Territory } from './api'
 import { politicalAxes } from './political-axes'
 import type { PoliticalAxis } from './political-axes'
 
-export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'regime' | 'migration'
+export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'damage' | 'regime' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
   | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
@@ -42,6 +42,10 @@ export const metrics: Record<Metric, AxisMetric> = {
   unemployment: {
     label: 'Unemployment', legend: ['< 4%', '4–5.9%', '6–7.9%', '8–11.9%', '12%+'],
     bounds: [0.04, 0.06, 0.08, 0.12], value: item => 1 - item.employment,
+  },
+  damage: {
+    label: 'Unrepaired war damage (% of capital)', legend: ['0%', '< 0.05%', '0.05–0.19%', '0.2–0.99%', '1%+'],
+    bounds: [1e-9, 0.0005, 0.002, 0.01], value: item => item.damageShare ?? 0,
   },
   industryTechnology: {
     label: 'Industry technology / frontier', legend: ['< 70%', '70–79%', '80–89%', '90–99%', '100%'],

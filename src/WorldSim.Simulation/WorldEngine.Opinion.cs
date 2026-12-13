@@ -26,8 +26,8 @@ public sealed partial class WorldEngine
             var prior = i < old.Disputes.Length && old.Disputes[i].Id == d.Id ? old.Disputes[i] :
                 old.Disputes.FirstOrDefault(x => x.Id == d.Id);
             if (prior == null) continue;
-            if (prior.AttitudeA > -100 && d.AttitudeA <= -100) after = Declare(after, d.SideA, d.SideB, null);
-            else if (prior.AttitudeB > -100 && d.AttitudeB <= -100) after = Declare(after, d.SideB, d.SideA, null);
+            if (prior.AttitudeA > -100 && d.AttitudeA <= -100) after = BeginCrisis(after, d.SideA, d.SideB, null);
+            if (prior.AttitudeB > -100 && d.AttitudeB <= -100) after = BeginCrisis(after, d.SideB, d.SideA, null);
         }
         if (now.DiplomaticRelations != null && !ReferenceEquals(now.DiplomaticRelations, old.DiplomaticRelations))
             foreach (var (key, score) in now.DiplomaticRelations)
@@ -38,10 +38,58 @@ public sealed partial class WorldEngine
                 var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(pair[0], out var rows) == true
                     ? rows.FirstOrDefault(r => r.PartnerId == pair[1]) : null;
                 var prior = BilateralDiplomacy.Score(pair[0], pair[1], opening, null, old.DiplomaticRelations);
-                if (prior.FromFirst > -100 && score.FromFirst <= -100) after = Declare(after, pair[0], pair[1], null);
-                else if (prior.FromSecond > -100 && score.FromSecond <= -100) after = Declare(after, pair[1], pair[0], null);
+                if (prior.FromFirst > -100 && score.FromFirst <= -100) after = BeginCrisis(after, pair[0], pair[1], null);
+                if (prior.FromSecond > -100 && score.FromSecond <= -100) after = BeginCrisis(after, pair[1], pair[0], null);
             }
-        return after;
+        return ReviewCrises(after);
+    }
+
+    internal static WorldState BeginCrisis(WorldState world, string a, string b, string? cause)
+    {
+        var security = world.Security!;
+        var pending = security.OpinionCrises ?? [];
+        if (pending.Any(c => c.Country == a && c.Partner == b)) return world;
+        var id = FormattableString.Invariant($"opinion-crisis-{a}-{b}-{world.Date:yyyyMMdd}-{world.Revision}");
+        return world with
+        {
+            Security = security with { OpinionCrises = pending.Add(new(a, b, world.Date, id)) },
+            Events = world.Events.Add(new(id, "opinion_crisis", world.Date, a, null,
+                "Diplomatická krize", $"{a} → {b} · −100", cause, PartnerCountryId: b))
+        };
+    }
+
+    internal WorldState ReviewCrises(WorldState world)
+    {
+        if (world.Security?.OpinionCrises is not { Length: > 0 } pending) return world;
+        var remaining = ImmutableArray.CreateBuilder<OpinionCrisis>();
+        foreach (var crisis in pending.OrderBy(c => c.Since).ThenBy(c => c.EventId, StringComparer.Ordinal))
+        {
+            var (a, b, since, id) = crisis;
+            var state = world.Security!;
+            var dispute = Pair(_scenario, state, a, b);
+            if (dispute is { WarSince: not null, PeaceOn: null }) continue;
+            var attitude = BilateralDiplomacy.Score(a, b, null, dispute, state.DiplomaticRelations).FromFirst;
+            if (attitude > -100 || world.Countries.Count(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState != false) != 2 ||
+                world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true)
+            {
+                world = world with
+                {
+                    Events = world.Events.Add(new(id + "-closed", "opinion_crisis_closed", world.Date,
+                    a, null, "Diplomatická krize skončila", $"{a} → {b}", id, PartnerCountryId: b))
+                };
+                continue;
+            }
+            var days = world.Date.DayNumber - since.DayNumber;
+            // Keep only elapsed time in the save. Replaying a day uses the same cabinet decision.
+            if (days >= 5 || days >= 2 && RandomEventCalendar.Sample(_scenario.EventSeed, world.Date,
+                "opinion-crisis", a + "/" + b) < 1d / (6 - days))
+                world = Declare(world, a, b, id);
+            else remaining.Add(crisis);
+        }
+        // Both directions may be pending. A single declaration closes both.
+        var open = remaining.Where(c => Pair(_scenario, world.Security!, c.Country, c.Partner)
+            is not { WarSince: not null, PeaceOn: null }).ToImmutableArray();
+        return world with { Security = world.Security! with { OpinionCrises = open.IsEmpty ? null : open } };
     }
 
     internal WorldState Declare(WorldState world, string a, string b, string? cause)
@@ -70,19 +118,30 @@ public sealed partial class WorldEngine
         var previous = dispute.EarlierWars ?? [];
         if (dispute.WarSince is { } start && dispute.PeaceOn is { } end)
             previous = previous.Add(new(dispute.ActiveWarId ?? dispute.Id, start, dispute.WarStartKnown, end,
-                dispute.Decision, dispute.Battles, dispute.Chronicle));
+                dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
         var opened = _security!.Declaration(dispute.Id, world.Date, episode);
         var reason = $"{a} → {b} · −100";
         var war = dispute with
         {
-            EarlierWars = previous, ActiveWarId = episode, WarSince = world.Date, WarStartKnown = true,
-            PeaceOn = null, AllQuietSince = opened.IsEmpty ? world.Date : null, Chronicle = null,
-            Battles = opened, Decision = reason, Escalation = null
+            Initiator = a,
+            Councils = null,
+            Campaign = null,
+            Politics = dispute.Politics is { } politics ? politics with { Responses = [] } : null,
+            EarlierWars = previous,
+            ActiveWarId = episode,
+            WarSince = world.Date,
+            WarStartKnown = true,
+            PeaceOn = null,
+            AllQuietSince = opened.IsEmpty ? world.Date : null,
+            Chronicle = null,
+            Battles = opened,
+            Decision = reason,
+            Escalation = null
         };
         return world with
         {
-            Security = state with { Disputes = state.Disputes.Replace(dispute, war) },
+            Security = IntelligenceCalendar.OnDeclaration(state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date),
             Events = world.Events.Add(new(episode, "war_opened", world.Date, a, null,
                 "Vyhlášení války", reason, cause, PartnerCountryId: b))
         };

@@ -50,6 +50,14 @@ test('finds both directions of opening diplomacy for every country', async ({ pa
 })
 
 test('opens regional aggregate food accounts in the main game', async ({ page }) => {
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=CZE/, async route => {
+    const response = await route.fetch()
+    const snapshot = await response.json()
+    const region = snapshot.countries.find(item => item.id === 'CZE').regions.find(item => item.id === 'CZ-10')
+    region.localFood = { demand: 10, consumed: 6, closingStock: 1, harvest: 7, unitPrice: 1, imports: 0,
+      exports: 0, aidReceived: 0, aidSent: 0 }
+    await route.fulfill({ response, json: snapshot })
+  })
   await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=SK-BL/, async route => {
     const response = await route.fetch()
     const snapshot = await response.json()
@@ -63,7 +71,11 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
   await chooseAdditionalSection(page, 'Food')
-  await expect(page.getByRole('region', { name: 'Food market' }).getByText('Food stock', { exact: true })).toBeVisible()
+  const national = page.getByRole('region', { name: 'Food market' })
+  await expect(national.getByText('Food stock', { exact: true })).toBeVisible()
+  await expect(national.getByText('Regional food shortages')).toBeVisible()
+  await expect(national.locator('dl div').filter({ hasText: 'Unavailable locally' }).first()).toContainText('3 food units')
+  await expect(national.locator('dl div').filter({ hasText: 'Unaffordable food' }).first()).toContainText('1 food unit')
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('SVK')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('SK-BL')
   const navigation = page.getByRole('group', { name: 'Territory view' })

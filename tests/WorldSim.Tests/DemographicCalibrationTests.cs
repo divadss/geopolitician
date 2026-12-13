@@ -1,0 +1,65 @@
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class DemographicCalibrationTests
+{
+    [Fact]
+    public void HistoricalMigrationWaveDoesNotBecomeAPermanentQuota()
+    {
+        HistoricalYearCalibration[] records =
+        [
+            new(2000, NetMigration: 4000), new(2001, NetMigration: 6000), new(2002, NetMigration: 5000)
+        ];
+        Assert.Equal(5000, MigrationMarket.AnnualBalance(records, 2005, 100000, true));
+        Assert.Equal(4800, MigrationMarket.AnnualBalance(records, 2006, 100000, true));
+        Assert.Equal(5000, MigrationMarket.AnnualBalance(records, 2025, 100000, false));
+        Assert.InRange(MigrationMarket.AnnualBalance(records, 2025, 100000, true)!.Value, 2000, 2500);
+    }
+
+    [Theory]
+    [InlineData(-40000, -18800)]
+    [InlineData(-15000, -14100)]
+    [InlineData(25000, 23500)]
+    [InlineData(75000, 37600)]
+    public void MigrationPersistsWithinBoundsAndFadesFasterAfterFiveYears(int opening, int firstEstimate)
+    {
+        HistoricalYearCalibration[] records = [new(2000, NetMigration: opening)];
+        int Balance(int year) => MigrationMarket.AnnualBalance(records, year, 1_000_000, true)!.Value;
+        Assert.Equal(opening, Balance(2000));
+        Assert.Equal(firstEstimate, Balance(2001));
+        Assert.True(Math.Abs(Balance(2005)) < Math.Abs(firstEstimate));
+        Assert.InRange(Math.Abs(Balance(2006) / (double)Balance(2005)), .7999, .8001);
+        Assert.Equal(0, Balance(2100));
+        Assert.Null(MigrationMarket.AnnualBalance(records, 2001, 1_000_000, false));
+    }
+
+    [Fact]
+    public void MissingYearsDoNotReadFutureMigrationOrDelayTheExtrapolation()
+    {
+        HistoricalYearCalibration[] records =
+        [
+            new(2000, NetMigration: 5000), new(2001, Inflation: .08),
+            new(2002, NetMigration: -90000), new(2003, NetMigration: 10000)
+        ];
+        Assert.Null(MigrationMarket.AnnualBalance(records, 1999, 1_000_000, true));
+        Assert.Equal(4700, MigrationMarket.AnnualBalance(records, 2001, 1_000_000, true));
+        Assert.Equal(-90000, MigrationMarket.AnnualBalance(records, 2002, 1_000_000, true));
+        Assert.Equal(-25000, MigrationMarket.AnnualBalance(records, 2004, 1_000_000, true));
+    }
+
+    [Fact]
+    public void EarlyFertilityAdjustmentRequiresBothOpeningRatesAndRespectsMortality()
+    {
+        var opening = new HistoricalYearCalibration(2000, .030, .006);
+        double Adjustment(HistoricalYearCalibration? row) => PopulationDynamics.EarlyFertilityAdjustment(row, 1);
+        Assert.Equal(0, Adjustment(null));
+        Assert.Equal(0, Adjustment(opening with { DeathRate = null }));
+        Assert.Equal(0, Adjustment(opening with { BirthRate = .010 }));
+        Assert.Equal(0, Adjustment(opening with { DeathRate = .016 }));
+        Assert.Equal(.075, Adjustment(opening), 8);
+        Assert.InRange(Adjustment(opening with { DeathRate = .011 }), .0374, .0376);
+        Assert.True(PopulationDynamics.EarlyFertilityAdjustment(opening, .5) < Adjustment(opening));
+    }
+}

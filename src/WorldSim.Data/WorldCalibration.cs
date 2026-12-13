@@ -48,6 +48,7 @@ internal sealed partial class WorldCalibration
 
     private Scenario Apply()
     {
+        MapLand();
         var routes = Routes();
         var passengerHubs = _nations.SelectMany(nation => nation.Country.Regions.OrderByDescending(region => region.Population)
             .ThenBy(region => region.Id, StringComparer.Ordinal).Take(3)).Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
@@ -55,6 +56,7 @@ internal sealed partial class WorldCalibration
         var tourism = Tourism(passengerRoutes);
         var energyRoutes = EnergyRoutes();
         var transport = Transport(tourism, energyRoutes, out var portRoutes);
+        (var food, transport) = Crossings(Food(routes.Concat(portRoutes)), tourism, transport);
         var services = Services();
         var defense = _world.Security is { } security ? Security(security, transport) : null;
         var standing = defense?.Defense.ToDictionary(row => row.CountryId, row => (row.BudgetShare ?? 0) * 0.75);
@@ -67,16 +69,20 @@ internal sealed partial class WorldCalibration
             })],
             Pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension)),
             Banking = Banking(),
-            FoodMarket = Food(routes.Concat(portRoutes)),
+            FoodMarket = food,
             HarvestWeather = Weather(),
             Tourism = tourism,
             EnergyLinks = energyRoutes,
             OriginalEnergyRouteCount = _world.EnergyLinks.Length,
+            OpeningEvidence = _world.OpeningEvidence?.ToDictionary(k => k.Key, k =>
+                k.Value.Country == "CZE" && _opening.Regions.GetValueOrDefault(k.Key)?.IncomePerResident != null
+                    ? k.Value with { IncomeSource = OpeningAudit.CzechRegionalIncome } : k.Value),
             Migration = Migration(passengerRoutes),
             Tariffs = _opening.Tariffs,
             EnergyOrigins = _opening.EnergyOrigins,
             IndustrialTrade = IndustrialTrade(),
-            VolcanicRegions = VolcanicRegions(),
+            VolcanicRegions = ExposedRegions(_opening.Volcanoes),
+            SeismicRegions = ExposedRegions(_opening.Epicentres),
             PublicServices = services,
             CivilTransport = transport,
             PublicInvestment = Investment(services, transport),
@@ -254,11 +260,13 @@ internal sealed partial class WorldCalibration
                 var to = _regionById[route.To];
                 var distance = Distance(from, to);
                 var air = _owners[route.From].Id != _owners[route.To].Id;
+                var ferry = !air && Water(route.From, route.To);
                 var size = Math.Min(from.Population, to.Population);
                 var priceLevel = 0.76 + 0.48 * (_owners[route.From].Prosperity + _owners[route.To].Prosperity) / 2;
-                return new PassengerLink(route.From, route.To, air ? "air" : "road", Count(size * (air ? 0.012 : 0.035)),
+                return new PassengerLink(route.From, route.To, air ? "air" : ferry ? "sea" : "road",
+                    Count(size * (air ? 0.012 : ferry ? .018 : 0.035)),
                     size * (air ? 0.022 : 0.065), size * (air ? 0.009 : 0.14), air ? 4 : 2,
-                    (air ? 8 + 0.045 * distance : 0.6 + 0.018 * distance) * priceLevel);
+                    (air ? 8 + 0.045 * distance : ferry ? 4 + .032 * distance : 0.6 + 0.018 * distance) * priceLevel);
             });
         return original with { Destinations = capacity, Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), estimated) };
     }
@@ -438,7 +446,10 @@ internal sealed partial class WorldCalibration
         var connected = transport.Connections.Where(item => item.Traffic == "passengers")
             .SelectMany(item => new[] { item.FromTerminalId, item.ToTerminalId }).ToHashSet(StringComparer.Ordinal);
         var airports = transport.Terminals.Where(item => connected.Contains(item.Id)).ToLookup(item => _owners[item.RegionId].Id);
-        var freight = transport.Terminals.Where(item => item.Mode == "port").ToLookup(item => _owners[item.RegionId].Id);
+        var foodRoutes = transport.Connections.Where(item => item.Traffic == "food")
+            .SelectMany(item => new[] { item.FromTerminalId, item.ToTerminalId }).ToHashSet(StringComparer.Ordinal);
+        var freight = transport.Terminals.Where(item => item.Mode == "port" && foodRoutes.Contains(item.Id))
+            .ToLookup(item => _owners[item.RegionId].Id);
         var projects = _nations.SelectMany(nation =>
         {
             var hub = nation.Hub;

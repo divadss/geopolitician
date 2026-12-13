@@ -63,15 +63,17 @@ public sealed partial class SqliteRunStore
         return result;
     }
 
-    public List<WorldEvent> PlayerEvents(Guid branch, string country, DateOnly through, int offset)
+    public List<WorldEvent> PlayerEvents(Guid branch, string country, DateOnly through, int offset, long maxRevision = long.MaxValue)
     {
         using var db = Open();
         using var query = BranchQuery(db, """
-            SELECT payload FROM credit_public WHERE branch=$branch AND country=$country AND day<=$day
-            ORDER BY day DESC,rowid DESC LIMIT 50 OFFSET $offset
+            SELECT p.payload FROM credit_public p JOIN events e ON p.branch=e.branch AND p.event=e.id
+            WHERE p.branch=$branch AND p.country=$country AND p.day<=$day AND e.revision<=$revision
+            ORDER BY p.day DESC,p.rowid DESC LIMIT 50 OFFSET $offset
             """, branch);
         query.Parameters.AddWithValue("$country", country);
         query.Parameters.AddWithValue("$day", through.DayNumber);
+        query.Parameters.AddWithValue("$revision", maxRevision);
         query.Parameters.AddWithValue("$offset", Math.Max(0, offset));
         using var rows = query.ExecuteReader();
         var result = new List<WorldEvent>();

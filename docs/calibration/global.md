@@ -2,11 +2,13 @@
 
 # World 2000 – kontrola všech 198 zemí a území
 
+[Aktuální kalibrace a srovnání po zemích](celkova-kalibrace.md) zahrnují kontrolu na 5, 10 a 25 let.
+
 Pětiletý běh od 1. ledna 2000 do 1. ledna 2005 uzavře 60 měsíců. První rok slouží jako základ. Růst proto vyjadřuje změnu mezi roky 2000 a 2004. Z každého běhu vezmeme poměr průměrných ročních objemů reálné produkce a poměr středních stavů populace. Střední stav aproximujeme průměrem dvou sousedních lednových stavů.
 
 Každá země má stejnou váhu. Nejprve zprůměrujeme její výsledky z obou běhů. Od simulovaného růstu odečteme historický růst v procentních bodech. Průměrná absolutní chyba (MAE) je průměrem absolutních hodnot těchto rozdílů.
 
-## Výsledky 13. prosince 2026
+## Původní výsledky 13. prosince 2026
 
 Výchozí stav odpovídá revizi `d36e044`. Běhy 2024 a 2027 používají stejná semena jako původní audit. K samostatné kontrole slouží semeno 2031. Hodnoty ve sloupcích s počty zemí používají stejné meze před úpravou i po ní.
 
@@ -66,3 +68,26 @@ dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll audit-all data/scen
 python3 scripts/global-calibration.py 2024.json --year 2024 --csv countries-2024.csv --exclude CAN PNG
 python3 scripts/world-calibration.py --reports . --first 2024 --count 1
 ```
+
+## Oddělené běhy demografie a veřejných služeb
+
+Přepínač `--calibration` se týká ročních řad v `CountryDefinition.Historical`. Všechna nastavení zachovávají počáteční rok. Ostatní zdroje, pravidla a scénářové kalendáře se nemění. Pro stejné semeno lze porovnat čtyři varianty.
+
+```bash
+cli=src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll
+for mode in historical free no-migration no-vitals
+do
+  dotnet "$cli" audit-all data/scenarios/00-world.json 1827 2000 --calibration "$mode" > "audit-$mode.json"
+done
+```
+
+| Varianta | Roční pozorování po roce 2000 |
+| --- | --- |
+| `historical` (výchozí) | Použije všechny dostupné řádky. |
+| `free` | Vynechá všechny další řádky včetně inflace. |
+| `no-migration` | Vynechá jen migrační salda. Samotné stěhování pokračuje. |
+| `no-vitals` | Vynechá jen porodnost a běžnou úmrtnost. |
+
+Porodnost a úmrtnost přecházejí na modelové faktory postupně během tří let po posledním pozorování daného ukazatele. Při chybějícím údaji migrace používá model pouze starší pozorování. Jedno nebo dvě salda zprůměruje a omezí na rozmezí −2 až +4 % výchozí populace. V prvních pěti letech klesá odhad o 6 % ročně, potom o 20 % ročně. Při třech a více dostupných letech se po tři roky použije průměr posledních tří hodnot. V dalších letech se odhad snižuje o 4 % ročně. Jde o odhad zájmu o přestěhování. Země navrhují cíle současně podle vzdálenosti a velikosti diaspor. Při převisu zájmu se volná místa rozdělí poměrně. Odhadované trasy popisují herní pohyb mezi zeměmi. Historické saldo samo neurčuje dvojice zemí.
+
+Požadavky na zápis do škol vycházejí z velikosti přijímaného ročníku. Pro ročníky před začátkem hry se použije výchozí poptávka upravená o přesuny obyvatel. Od šestého roku se navíc projeví změny porodnosti příslušného ročníku. U škol i zdravotnictví činí modelový odhad fixního provozu 20 % reálného výchozího rozpočtu. Dostupná místa omezují také budovy a personál. Kapacitu policie a soudů ovlivňují reálné výdaje na obyvatele. Všechny uvedené koeficienty jsou herní odhady.

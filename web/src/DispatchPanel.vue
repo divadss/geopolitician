@@ -43,9 +43,11 @@ function options(ids: (string | null)[], selection: string, label: (id: string) 
     .map(id => ({ id, label: label(id) })).sort((a, b) => a.label.localeCompare(b.label, 'en'))
 }
 
-const countryEvents = computed(() => props.events.filter(entry =>
+// The dispatch search indexes the original region-level entries.
+const reports = computed(() => props.events.flatMap(e => e.reports ?? [e]))
+const countryEvents = computed(() => reports.value.filter(entry =>
   !country.value || entry.countryId === country.value || entry.partnerCountryId === country.value))
-const countries = computed(() => options(props.events.flatMap(entry =>
+const countries = computed(() => options(reports.value.flatMap(entry =>
   [entry.countryId, entry.partnerCountryId ?? null]), country.value, props.locationName))
 const regions = computed(() => options(countryEvents.value.map(entry => entry.regionId), region.value, props.locationName))
 const types = computed(() => options(props.events.map(entry => entry.type), type.value, typeName))
@@ -64,7 +66,7 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
   <section class="dispatches" aria-label="World dispatches">
     <div class="dispatch-heading">
       <span class="eyebrow">World dispatches</span>
-      <span role="status">{{ rows.length }} of {{ events.length }}</span>
+      <span role="status">{{ rows.length }} of {{ reports.length }}</span>
       <button class="dispatch-close" type="button" aria-label="Close dispatches" @click="emit('close')">×</button>
     </div>
     <div v-if="events.length || search || country || region || type" class="dispatch-filters">

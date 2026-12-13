@@ -62,7 +62,21 @@ internal sealed class MaritimeTrade
         static double Weight(CivilTerminal t) => Math.Sqrt(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy);
     }
 
+    // A counterfactual starts with exactly the same handling and passage space
+    // as the actual run. Its shipments never enter the published accounts.
+    internal MaritimeTrade(MaritimeTrade source)
+    {
+        _month = source._month;
+        _passages = new(source._passages);
+        foreach (var (id, p) in source._ports)
+            _ports.Add(id, new(p.Site, p.Owner, p.Capacity, null) { Used = p.Used });
+        _byOwner = source._byOwner.ToDictionary(x => x.Key, x => x.Value.Select(p => _ports[p.Site.Id]).ToArray());
+    }
+
     internal bool HasPort(string id) => _byOwner.ContainsKey(id);
+
+    internal bool HasSpace(string terminal) => _ports.TryGetValue(terminal, out var port) &&
+        port.Capacity - port.Used > CapacityAllocator.QuantityTolerance;
 
     internal bool Connects(string exporter, string importer) =>
         _byOwner.ContainsKey(exporter) && _byOwner.ContainsKey(importer);

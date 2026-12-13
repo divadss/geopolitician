@@ -129,7 +129,7 @@ const pct = (x:number) => num(Math.round(x*1000)/10)+'%'
             <div class="line"><strong>{{ t(sources[i]!) }}</strong>{{ location(g.region) }}</div>
             <p>{{ num(g.output) }} / {{ num(g.capacity) }} TWh · {{ num(g.age) }} {{ t('years') }} · {{ num(g.cost) }} USD/MWh</p>
             <small>Offline · {{ num(g.offline) }} TWh · Retired · {{ num(g.retired) }} TWh</small>
-            <p v-if="g.building">Under construction · {{ num(g.building) }} TWh · {{ g.progress }} {{ t('months') }}</p>
+            <p v-if="g.building">Under construction · {{ num(g.building) }} TWh · {{ num(g.progress) }} {{ t('months') }}</p>
           </article>
         </template>
       </details>

@@ -17,12 +17,14 @@ public sealed record ConflictMonth(DateOnly Date, int Days, int FrontDays, int I
 public sealed record PoliticalFaction(string Name, double Support, double Consent);
 public sealed record Settlement(string Terms, bool Autonomy, bool Observers, double Recognition,
     string? Payer, double ReparationsUsd, double PaidUsd = 0);
+public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray<string> Initiators,
+    ImmutableArray<string> Allies, ImmutableArray<string> Engaged, int MaritimeDays = 0);
 public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,
     ImmutableArray<PoliticalFaction> Factions, ImmutableArray<ConflictMonth> Timeline,
     long ServiceDeaths = 0, long CivilDeaths = 0, long Injured = 0, long Displaced = 0, double CostUsd = 0,
     Settlement? Agreement = null, int Pauses = 0, int Resumptions = 0, int QuietDays = 0, double CapitalLossUsd = 0,
-    int SeaContactDays = 0, DateOnly? LastSeaContact = null);
+    int SeaContactDays = 0, DateOnly? LastSeaContact = null, ImmutableArray<string>? Participants = null);
 public sealed record SocialBurden(double Trauma, double Protests, double Informality, double Recovery,
     int Missing, int Captive, int Disabled, long IndirectDeaths, double AidUsd, double ReparationsUsd,
     double HostFeesUsd, double EmergencyDebtUsd);

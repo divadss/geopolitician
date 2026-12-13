@@ -21,4 +21,4 @@ public sealed record MigrationFlow(string Id, string FromRegionId, string ToRegi
 
 public sealed record RefugeeGroup(string Origin, string Shelter, int Away, int Arrived, int Returned);
 public sealed record MigrationState(DateOnly Month, ImmutableArray<RegionalMigration> Regions, ImmutableArray<MigrationFlow> Flows,
-    ImmutableArray<RefugeeGroup>? Refugees = null);
+    ImmutableArray<RefugeeGroup>? Refugees = null, ImmutableDictionary<string, long>? AdmissionLimits = null);

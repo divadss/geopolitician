@@ -27,6 +27,20 @@ public static class ConstitutionalMap
             if (missing.Length > 0)
                 scenario = scenario with { Security = rules with { Disputes = rules.Disputes.AddRange(missing) } };
         }
+        if (world.Security?.Measures is { Length: > 0 } measures && scenario.Security is { } security)
+        {
+            var known = (security.Sanctions ?? []).Select(x => x.Id).ToHashSet();
+            var missing = measures.Where(x => !known.Contains(x.Restriction.Id)).ToArray();
+            if (missing.Length > 0)
+                scenario = scenario with
+                {
+                    Security = security with
+                    {
+                        Sanctions = (security.Sanctions ?? []).AddRange(missing.Select(x => x.Restriction)),
+                        TradeCases = (security.TradeCases ?? []).AddRange(missing.Select(x => x.Challenge).OfType<TradeCaseDefinition>())
+                    }
+                };
+        }
         foreach (var state in world.Constitution?.States ?? [])
             if (!scenario.Countries.Any(c => c.Id == state.Id)) scenario = Separate(scenario, state);
         return scenario;

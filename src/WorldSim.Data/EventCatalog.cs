@@ -60,7 +60,7 @@ public static class EventCatalog
             "relation" => (-100d, 100d),
             "population" or "courtBacklog" or "purchasingPower" => (0d, double.MaxValue),
             "month" or "localSeasonMonth" => (1d, 13d),
-            "coalition" or "government" or "state" or "conflict" or "civicIssue" or "coastal" or "volcanicExposure" or
+            "coalition" or "government" or "state" or "conflict" or "civicIssue" or "coastal" or "volcanicExposure" or "seismicExposure" or "prolongedDrought" or
                 "sharedBorder" or "bilateralDispute" or "recentFlood" or "minorityCabinet" => (0d, 1d),
             _ => (double.NaN, double.NaN),
         };

@@ -12,11 +12,14 @@ internal sealed class PublicServiceModel
     private readonly (int Index, RegionalServiceDefinition Settings)[] _profiles;
     private readonly CapacitatedLink[] _referralRoutes;
     private readonly string[] _countryIds;
+    private readonly double[] _referenceFunding;
     private readonly RegionDefinition[] _regions;
     private readonly int _restrictedRoute;
+    private readonly bool _modeled;
 
     public PublicServiceModel(Scenario scenario, PublicServicesDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
     {
+        _modeled = scenario.GlobalCalibration;
         _definition = definition with
         {
             HealthcareLinks = [.. definition.HealthcareLinks.Where(item => regionIndex.ContainsKey(item.ProviderRegionId) &&
@@ -25,6 +28,7 @@ internal sealed class PublicServiceModel
         _profiles = [.. definition.Regions.Where(item => regionIndex.ContainsKey(item.RegionId)).Select(item => (regionIndex[item.RegionId], item))];
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
         _countryIds = [.. scenario.Countries.SelectMany(country => country.Regions.Select(_ => country.Id))];
+        _referenceFunding = [.. scenario.Countries.SelectMany(c => c.Regions.Select(_ => ReferenceFunding(c)))];
         // Healthcare moves capacity from a provider to its patients' region of residence.
         _referralRoutes = [.. _definition.HealthcareLinks.Select(link =>
             new CapacitatedLink(regionIndex[link.ProviderRegionId], regionIndex[link.ResidenceRegionId], link.MonthlyCapacity))];
@@ -57,22 +61,38 @@ internal sealed class PublicServiceModel
         var available = new double[_regions.Length];
         var demand = new double[_regions.Length];
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
-        var preschool = (world.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId, balance => balance.ChildrenBelow(6));
+        var relief = world.Security?.NuclearAffairs?.Reports?.Where(r => r.CarePressure(date) > 0)
+            .SelectMany(r => new[] { r.CountryA, r.CountryB }.Select(id => (id, report: r)))
+            .GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.MaxBy(x => x.report.CarePressure(date)).report);
+        var vital = (world.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId);
 
         foreach (var (index, settings) in _profiles)
         {
             var previous = world.Regions[index];
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
-            var appropriation = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex) *
-                (fiscalFunding?[index] ?? 1);
+            var nominal = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
+            var appropriation = nominal * (fiscalFunding?[index] ?? _referenceFunding[index]);
+            var operation = 1d;
+            if (_modeled && fiscalFunding != null)
+            {
+                var opening = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, 1) * _referenceFunding[index];
+                var real = appropriation / Math.Max(1e-12, opening * previous.PriceIndex);
+                // Estimated fixed overhead takes a fifth of the reference budget.
+                // Buildings and staff still cap throughput even if more money is available.
+                operation = Math.Clamp((real - .2) / .8, 0, 1.25);
+            }
             schools[index] = previous.PublicServices?.Education;
             if (settings.Education is { } education && month.Month == (settings.AdmissionMonth ?? _definition.AdmissionMonth))
             {
                 var lostFte = staffing?.RegionId == settings.RegionId ? staffing.UnavailableFte : 0;
+                if (_modeled && staffingShockEnabled && lostFte == 0)
+                    lostFte = education.StaffFte * .35 * RegionalDisruption.Travel(previous);
                 var effect = randomEvents?.Get("school", index) ?? default;
-                var schoolPopulation = present - (double)preschool.GetValueOrDefault(settings.RegionId) / _regions[index].Population;
+                var schoolPopulation = IntakeScale(vital.GetValueOrDefault(settings.RegionId), month.Year,
+                    present, _regions[index].Population);
                 var places = AdjustCapacity(Prepare(education, appropriation, lostFte, schoolPopulation, settings.RegionId,
-                    PublicCapacityKind.Education, investment), effect.Factor * (1 + (previous.District?.Assistance ?? 0)));
+                    PublicCapacityKind.Education, investment, operation), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
+                    * (1 - InfrastructureLedger.Services(previous)));
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 var cause = effect.Cause;
                 if (lostFte > 0)
@@ -88,12 +108,13 @@ internal sealed class PublicServiceModel
             if (settings.Healthcare is { } healthcare)
             {
                 var care = AdjustCapacity(Prepare(healthcare, appropriation, 0, present, settings.RegionId,
-                    PublicCapacityKind.Healthcare, investment), randomEvents?.Get("care", index).Factor ?? 1);
+                    PublicCapacityKind.Healthcare, investment, operation), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 care = care with
                 {
-                    PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - pressure.TreatmentLoss)),
-                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand + Math.Round(care.Demand * (previous.District?.HealthBurden ?? 0)))
+                    PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - Math.Max(pressure.TreatmentLoss, InfrastructureLedger.Services(previous)))),
+                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand + Math.Round(care.Demand *
+                        ((previous.District?.HealthBurden ?? 0) + (relief?.GetValueOrDefault(_countryIds[index])?.CarePressure(date) ?? 0))))
                 };
                 capacity[index] = care;
                 local[index] = Math.Min(care.Demand, care.UsableUnits);
@@ -104,18 +125,31 @@ internal sealed class PublicServiceModel
 
         var routes = _referralRoutes;
         double[]? normal = null;
-        string? routeCause = null;
-        if (restriction is not null)
+        var causes = new Dictionary<int, string>();
+        if (connectionShockEnabled && (_modeled || restriction != null))
         {
-            normal = Allocate(_referralRoutes, (double[])available.Clone(), (double[])demand.Clone());
-            routes = (CapacitatedLink[])_referralRoutes.Clone();
-            var link = routes[_restrictedRoute];
-            routes[_restrictedRoute] = link with { Capacity = Math.Floor(link.Capacity * (1 - restriction.LostShare)) };
-            routeCause = EventId(date, "healthcare_connection_restricted", restriction.ResidenceRegionId);
-            events.Add(new(routeCause, "healthcare_connection_restricted", date, _countryIds[link.To], restriction.ResidenceRegionId,
-                "Connection to healthcare restricted",
-                FormattableString.Invariant($"The connection's monthly care referral capacity fell from {link.Capacity:N0} to {routes[_restrictedRoute].Capacity:N0}."),
-                null));
+            for (var i = 0; i < routes.Length; i++)
+            {
+                var route = routes[i];
+                var loss = restriction == null
+                    ? Math.Max(RegionalDisruption.Travel(world.Regions[route.From]), RegionalDisruption.Travel(world.Regions[route.To]))
+                    : i == _restrictedRoute ? restriction.LostShare : 0;
+                if (loss <= 0 || route.Capacity <= 0) continue;
+                if (normal == null)
+                {
+                    normal = Allocate(_referralRoutes, (double[])available.Clone(), (double[])demand.Clone());
+                    routes = (CapacitatedLink[])_referralRoutes.Clone();
+                }
+                routes[i] = route with { Capacity = Math.Floor(route.Capacity * (1 - loss)) };
+                var residence = _regions[route.To].Id;
+                if (causes.ContainsKey(route.To)) continue;
+                var cause = EventId(date, "healthcare_connection_restricted", residence);
+                causes.Add(route.To, cause);
+                events.Add(new(cause, "healthcare_connection_restricted", date, _countryIds[route.To], residence,
+                    "Connection to healthcare restricted",
+                    FormattableString.Invariant($"The connection's monthly care referral capacity fell from {route.Capacity:N0} to {routes[i].Capacity:N0}."),
+                    null));
+            }
         }
 
         var flows = Allocate(routes, available, demand);
@@ -144,8 +178,9 @@ internal sealed class PublicServiceModel
             HealthcareMonth? care = null;
             if (capacity[index] is { } health)
             {
-                var cause = randomEvents?.Get("care", index).Cause ?? conflict?.GetValueOrDefault(settings.RegionId).CauseId;
-                if (routeCause is not null && normalAway[index] > treatedAway[index])
+                var cause = randomEvents?.Get("care", index).Cause ?? conflict?.GetValueOrDefault(settings.RegionId).CauseId ??
+                    relief?.GetValueOrDefault(_countryIds[index])?.EventId;
+                if (causes.TryGetValue(index, out var routeCause) && normalAway[index] > treatedAway[index])
                 {
                     cause = EventId(date, "healthcare_referrals_lost", settings.RegionId);
                     events.Add(new(cause, "healthcare_referrals_lost", date, _countryIds[index], settings.RegionId,
@@ -173,14 +208,30 @@ internal sealed class PublicServiceModel
             StaffFte = capacity.StaffFte * factor,
         };
 
+    private static double ReferenceFunding(CountryDefinition country) =>
+        country.Fiscal is { CivilPurchasesShare: > 0 } fiscal ? fiscal.CivilPurchasesShare / .20 : 1;
+
+    // The opening demand already represents an admission cohort, including normal survival.
+    // Before the first simulated birth year reaches school, use the same opening cohort
+    // for each year. Moves, displacement and population interventions affect it immediately.
+    internal static double IntakeScale(RegionalVitalBalance? balance, int year, double present, long opening)
+    {
+        if (balance == null || opening <= 0) return present;
+        var entrants = balance.BirthCohorts?.FirstOrDefault(c => c.Year == year - 6);
+        var natural = balance.TotalBirths - balance.TotalOrdinaryDeaths;
+        var residents = present - (natural - (entrants?.NaturalBalanceAtBirth ?? 0)) / (double)opening;
+        return Math.Max(0, residents * (entrants?.RelativeBirthRate ?? 1));
+    }
+
     private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte, double presence,
-        string region, PublicCapacityKind kind, PublicInvestmentModel.Month? investment)
+        string region, PublicCapacityKind kind, PublicInvestmentModel.Month? investment, double operationShare)
     {
         var physical = investment?.AddedCapacity(region, kind) ?? 0;
         var operation = investment?.OperatingService(region, kind) ?? default;
         var condition = investment?.Condition(region, kind) ?? 1;
         var staff = (settings.StaffFte - lostFte) + Math.Ceiling(operation.Capacity * 1000 / settings.UnitsPerFte) / 1000;
-        return new((int)Math.Min(int.MaxValue, Math.Round(settings.Demand * presence)), (int)(settings.FundedUnits + operation.Capacity),
+        var funded = (int)Math.Min(int.MaxValue, Math.Round(settings.FundedUnits * operationShare) + operation.Capacity);
+        return new((int)Math.Min(int.MaxValue, Math.Round(settings.Demand * presence)), funded,
             (int)((settings.PhysicalUnits + physical) * condition), staff, settings.UnitsPerFte,
             appropriation * settings.PublicBudgetShare + operation.Funding);
     }

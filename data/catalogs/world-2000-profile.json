@@ -5819,6 +5819,30 @@
       "source": "natoTreaty"
     },
     {
+      "name": "Tashkent Collective Security Treaty · Article 4",
+      "kind": "Collective defense",
+      "since": "1994-04-20",
+      "providers": ["ARM", "BLR", "KAZ", "KGZ", "RUS", "TJK"],
+      "recipients": ["ARM", "BLR", "KAZ", "KGZ", "RUS", "TJK"],
+      "source": "tashkentTreaty"
+    },
+    {
+      "name": "ANZUS · Australia–United States",
+      "kind": "Bilateral defense treaty",
+      "since": "1952-04-29",
+      "providers": ["AUS", "USA"],
+      "recipients": ["AUS", "USA"],
+      "source": "anzusTreaty"
+    },
+    {
+      "name": "United States–Philippines Mutual Defense Treaty",
+      "kind": "Bilateral defense treaty",
+      "since": "1952-08-27",
+      "providers": ["PHL", "USA"],
+      "recipients": ["PHL", "USA"],
+      "source": "philippinesTreaty"
+    },
+    {
       "name": "Budapest Memoranda",
       "kind": "Security assurances",
       "since": "1994-12-05",
@@ -10093,6 +10117,24 @@
       "name": "NATO member countries",
       "url": "https://www.nato.int/en/about-us/organization/nato-member-countries",
       "version": "1949–1999 accessions",
+      "license": "Public factual records"
+    },
+    "tashkentTreaty": {
+      "name": "Collective Security Treaty and the 1999 extension",
+      "url": "https://en.odkb-csto.org/25years/",
+      "version": "Six continuing parties in 2000",
+      "license": "Public factual records"
+    },
+    "anzusTreaty": {
+      "name": "The Australia, New Zealand and United States Security Treaty",
+      "url": "https://history.state.gov/milestones/1945-1952/anzus",
+      "version": "1951 treaty, US–Australia commitment only",
+      "license": "Public factual records"
+    },
+    "philippinesTreaty": {
+      "name": "Mutual Defense Treaty between the United States and the Republic of the Philippines",
+      "url": "https://avalon.law.yale.edu/20th_century/phil001.asp",
+      "version": "1951 treaty",
       "license": "Public factual records"
     },
     "natoTreaty": {

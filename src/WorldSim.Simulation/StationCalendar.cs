@@ -73,8 +73,79 @@ internal sealed class StationCalendar(Scenario scenario)
         return Update(state with { Defense = units.ToImmutable(), Stations = new([], agreements.ToImmutable(), []) }, countries, scenario.Start, true);
     }
 
-    public SecurityState Update(SecurityState state, Dictionary<string, CountryState> countries, DateOnly date, bool opening = false)
+    internal SecurityState Reconcile(SecurityState state, DateOnly date)
     {
+        if (state.Stations is not { } register) return state;
+        var forces = state.Defense.ToBuilder();
+        var changes = new Dictionary<(string Country, string Region, MilitaryBranch Branch), (int Total, int Home)>();
+        var refreshed = new HashSet<string>();
+        for (var index = 0; index < forces.Count; index++)
+        {
+            var f = forces[index];
+            if (f.Composition is not { } c) continue;
+            var count = c.UnassignedPersonnel ?? 0;
+            if ((f.RegionalStaff ?? []).Sum(p => p.Personnel) != count)
+            {
+                // Spread people outside formations over their home population.
+                // Cumulative integer rounding conserves even very small cohorts.
+                var regions = _countries[f.CountryId].Regions;
+                var total = regions.Sum(r => r.Population);
+                var staff = ImmutableArray.CreateBuilder<MilitaryPresence>();
+                long population = 0;
+                var assigned = 0;
+                foreach (var r in regions)
+                {
+                    population += r.Population;
+                    var through = (int)Math.Round(count * (double)population / Math.Max(1L, total));
+                    if (through > assigned) staff.Add(new(r.Id, MilitaryBranch.Unallocated, through - assigned));
+                    assigned = through;
+                }
+                forces[index] = f with { RegionalStaff = staff.Count > 0 ? staff.ToImmutable() : null };
+            }
+            if (c.LastPresenceChange != date) continue;
+            refreshed.Add(f.CountryId);
+            foreach (var group in ArmyFormations.For(c))
+            {
+                if (group.Mission?.Lift != null) continue;
+                var region = group.Branch == MilitaryBranch.Navy && _sea.IsWater(group.RegionId) ? group.Home : group.RegionId;
+                if (!_owners.ContainsKey(region)) continue;
+                var id = (f.CountryId, region, group.Branch);
+                var old = changes.GetValueOrDefault(id);
+                changes[id] = (old.Total + group.Personnel, old.Home +
+                    (group.Home == region && group.Movement == null ? group.Personnel : 0));
+            }
+        }
+        // Only occupancy changes daily. Financial accounts and site openings
+        // are settled monthly. A new temporary host is registered at arrival.
+        var sites = register.Sites.ToBuilder();
+        for (var i = 0; i < sites.Count; i++)
+        {
+            var site = sites[i];
+            if (!refreshed.Contains(site.Country)) continue;
+            changes.Remove((site.Country, site.Region, site.Branch), out var current);
+            var permanent = Math.Min(site.Capacity, current.Home);
+            if (permanent == site.Permanent && current.Total == site.Permanent + site.Temporary) continue;
+            sites[i] = site with
+            {
+                Permanent = permanent,
+                Temporary = current.Total - permanent,
+                Status = current.Total == 0 ? site.Status : permanent > 0 ? "Active" : "Temporary"
+            };
+        }
+        foreach (var (id, current) in changes)
+        {
+            if (current.Total <= 0) continue;
+            sites.Add(new($"{id.Country}/{id.Region}/{id.Branch}", id.Country, id.Region, _owners[id.Region], id.Branch, Math.Max(1, current.Home),
+                current.Home, current.Total - current.Home, .85, "Temporary", false, 0, 0, 0, 0,
+                [new(date, "Temporary", current.Total)]));
+        }
+        return state with { Defense = forces.ToImmutable(), Stations = register with { Sites = sites.ToImmutable() } };
+    }
+
+    public SecurityState Update(SecurityState state, Dictionary<string, CountryState> countries, DateOnly date, bool opening = false,
+        IReadOnlyDictionary<string, double>? rates = null)
+    {
+        rates ??= _quotes;
         var previous = state.Stations ?? new StationRegister([], [], []);
         var controlling = ArmyFormations.Controllers(state);
         var units = state.Defense.ToBuilder();
@@ -118,7 +189,7 @@ internal sealed class StationCalendar(Scenario scenario)
                     };
             }
             var fee = opening || reason != null ? 0 : Math.Min(foreign.Sum(x => x.Personnel) * .0004,
-                (force.LastMonthlySpending ?? 0) / _quotes[_countries[p.Guest].CurrencyId] * .001);
+                (force.LastMonthlySpending ?? 0) / rates[_countries[p.Guest].CurrencyId] * .001);
             accords[i] = p with
             {
                 Government = power,
@@ -138,7 +209,7 @@ internal sealed class StationCalendar(Scenario scenario)
             var f = units[index];
             if (f.Composition is not { } comp) continue;
             var groups = ArmyFormations.For(comp);
-            var budget = (f.LastMonthlySpending ?? 0) / _quotes[_countries[f.CountryId].CurrencyId];
+            var budget = (f.LastMonthlySpending ?? 0) / rates[_countries[f.CountryId].CurrencyId];
             var funding = Math.Clamp((f.LastMonthlySpending ?? 0) / Math.Max(.0001, f.ApprovedMonthlyBudget ?? 0), 0, 1);
             // Annual consolidation or relocation. Normal travel still takes time.
             if (!opening && date.Month == 1 && date.Year > scenario.Start.Year + 1 &&
@@ -163,6 +234,7 @@ internal sealed class StationCalendar(Scenario scenario)
                     }
                 }
             }
+            groups = groups.RemoveAll(g => g.Mission?.Lift != null);
             foreach (var g in groups)
             {
                 var id = f.CountryId + "/" + g.Id;

@@ -167,8 +167,8 @@ world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds wo
         ? Results.Ok(profile) : Results.NotFound();
 });
 world.MapGet("/event", (string id, string eventId, DateOnly? date, Worlds worlds) =>
-    worlds.Find(id) is { } runner && runner.Event(eventId) is { } item &&
-    (date is null || item.Date <= date.Value && runner.Checkpoints().Contains(date.Value))
+    worlds.Find(id) is { } runner && (date.HasValue ? runner.Checkpoint(date.Value) : runner.Current) is { } snapshot &&
+    runner.Event(eventId, snapshot.World.Revision) is { } item && item.Date <= snapshot.World.Date
         ? Results.Ok(WorldViews.DescribeEvent(runner.Scenario, item)) : Results.NotFound());
 world.MapGet("/public-safety", (string id, string territory, DateOnly? date, Worlds worlds) =>
     worlds.Find(id) is { } runner && SafetyViews.Find(runner, territory, date) is { } detail

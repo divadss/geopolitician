@@ -21,12 +21,15 @@ internal static class RankingViews
         long Residents(RegionDefinition r) => Math.Max(0, r.Population + presence.GetValueOrDefault(r.Id));
         var regions = world.Regions.ToDictionary(r => r.Id);
         var authority = (world.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
+        var openingOwners = runner.Scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Owner: c.Id)))
+            .ToDictionary(r => r.Id, r => r.Owner);
         var territories = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
             (Owner: authority.GetValueOrDefault(r.Id, c.Id), Region: r, c.CurrencyId))).ToLookup(t => t.Owner);
         var unions = world.Constitution?.Federations ?? [];
         var membership = unions.SelectMany(f => f.Members.Select(m => (m, f))).ToDictionary(t => t.m, t => t.f);
-        var changes = world.Constitution?.States ?? [];
         var byId = world.Countries.ToDictionary(c => c.Id);
+        var domesticRates = scenario.Countries.ToDictionary(c => c.Id, c => currencies[c.CurrencyId].UnitsPerDollar);
+        var military = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
         var rows = new List<object>(world.Countries.Length);
         for (var index = 0; index < world.Countries.Length; index++)
         {
@@ -35,17 +38,25 @@ internal static class RankingViews
             var federation = membership.GetValueOrDefault(c.Id);
             if (federation != null && federation.Chair != c.Id) continue;
             var members = federation?.Members ?? [c.Id];
-            var split = changes.Where(s => members.Contains(s.Parent) || members.Contains(s.Id))
-                .Select(s => s.Since).DefaultIfEmpty().Max();
-            var border = (world.Security?.Administration ?? []).Where(a => a.AccountingAuthority != a.RecognizedTerritory &&
-                (members.Contains(a.RecognizedTerritory) || members.Contains(a.AccountingAuthority)))
-                .Select(a => a.EffectiveOn).DefaultIfEmpty().Max();
-            var since = new[] { split, border, federation?.Since ?? default }.Max();
+            var air = members.Select(member =>
+            {
+                var force = military.GetValueOrDefault(member);
+                var branch = force?.Composition?.Services.FirstOrDefault(b => b.Plan.Branch == MilitaryBranch.Air);
+                return (Aircraft: SecurityViews.AircraftCount(scenario.Security, force, world.Date),
+                    Personnel: branch?.Plan.Personnel,
+                    Spending: branch?.Spent / currencies[scenario.Countries.First(x => x.Id == member).CurrencyId].UnitsPerDollar);
+            }).ToArray();
+            int? aircraft = air.All(a => a.Aircraft.HasValue) ? air.Sum(a => a.Aircraft) : null;
+            int? airPersonnel = air.All(a => a.Personnel.HasValue) ? air.Sum(a => a.Personnel) : null;
+            double? airSpending = air.All(a => a.Spending.HasValue) ? air.Sum(a => a.Spending) : null;
+            var since = ComparableSince(world, members, federation?.Since ?? default);
             var d = c.Development;
             var observed = d?.Observation;
             var economy = c.EconomyReport;
             var rate = currencies[def.CurrencyId].UnitsPerDollar;
             var territory = members.SelectMany(m => territories[m]).ToArray();
+            var openingTerritories = territory.Select(t => openingOwners.GetValueOrDefault(t.Region.Id, t.Owner))
+                .Distinct(StringComparer.Ordinal).ToArray();
             var area = territory.Sum(t => t.Region.AreaKm2);
             var people = territory.Sum(t => Residents(t.Region));
             var monetary = c.Institutions?.UsesMoney != false;
@@ -64,8 +75,8 @@ internal static class RankingViews
                 }).ToArray();
             var prior = series.FirstOrDefault(row => row.Published == first);
             var lastYear = series.Where(row => row.Published > first).ToArray();
-            var current = federation == null && border < month && observed != null ? observed.NominalOutputUsd : territory.Sum(t => regions[t.Region.Id].NominalOutput / currencies[t.CurrencyId].UnitsPerDollar);
-            var volume = federation == null && border < month && observed != null ? observed.RealOutputUsd : territory.Sum(t => regions[t.Region.Id].RealOutput / reference[t.CurrencyId].UnitsPerDollar);
+            var current = federation == null && since < month && observed != null ? observed.NominalOutputUsd : territory.Sum(t => regions[t.Region.Id].NominalOutput / currencies[t.CurrencyId].UnitsPerDollar);
+            var volume = federation == null && since < month && observed != null ? observed.RealOutputUsd : territory.Sum(t => regions[t.Region.Id].RealOutput / reference[t.CurrencyId].UnitsPerDollar);
             var annualized = current * 12;
             // Group public services and distribution with other services. Product taxes
             // are excluded from the composition of gross value added.
@@ -107,9 +118,16 @@ internal static class RankingViews
                 var joint = members.Select(m => byId[m]).ToArray();
                 double? Average(Func<CountryState, double?> selector) => joint.Any(m => selector(m) == null)
                     ? null : Ratio(joint.Sum(m => selector(m)!.Value * (m.Development?.Observation.Population ?? 0)), people);
-                debt = joint.Sum(m => m.Development?.Observation.DebtUsd ?? 0);
+                debt = joint.Sum(m => m.Debt / domesticRates[m.Id]);
+                var basis = joint.All(m => m.EconomyReport?.Treasury.AnnualNominal != null)
+                    ? joint.Sum(m => m.EconomyReport!.Treasury.AnnualNominal!.Value / domesticRates[m.Id])
+                    : annual ?? annualized;
                 rows.Add(new
                 {
+                    openingTerritories,
+                    aircraft,
+                    airPersonnel,
+                    airSpending,
                     federation.Id,
                     federation.Name,
                     federation.Flag,
@@ -127,7 +145,8 @@ internal static class RankingViews
                     Growth = Change(volume, prior?.RealOutputUsd),
                     Inflation = Average(m => m.EconomyReport?.Inflation),
                     Debt = debt,
-                    DebtRatio = Ratio(debt, annual ?? annualized),
+                    DebtRatio = Ratio(debt, basis),
+                    DebtRatioEstimated = joint.Any(m => m.EconomyReport?.Treasury.ObservedMonths is not 12),
                     // Member exports include internal transactions. A consolidated series is unavailable.
                     Exports = (double?)null,
                     Inequality = (double?)null,
@@ -172,6 +191,10 @@ internal static class RankingViews
                 metric(regions[t.Region.Id]) * Residents(t.Region)), people);
             rows.Add(new
             {
+                openingTerritories,
+                aircraft,
+                airPersonnel,
+                airSpending,
                 c.Id,
                 def.Name,
                 def.Flag,
@@ -187,7 +210,8 @@ internal static class RankingViews
                 Growth = monetary ? Change(volume, prior?.RealOutputUsd) : null,
                 Inflation = economy?.Inflation,
                 Debt = monetary && state ? (double?)debt : null,
-                DebtRatio = monetary && state ? Ratio(debt, annual ?? annualized) : null,
+                DebtRatio = monetary && state ? economy?.Treasury.DebtRatio ?? Ratio(debt, annual ?? annualized) : null,
+                DebtRatioEstimated = economy?.Treasury.ObservedMonths is not 12,
                 Exports = economy?.External.ExportsUsd,
                 Investment = d?.InvestmentShare,
                 Inequality = economy?.Households.Gini,
@@ -251,7 +275,18 @@ internal static class RankingViews
                     .Concat(c.Politics.Ministers.Select(m => m.Name)).Append(c.Politics.Power.Leader.Name).Distinct()
             })
         };
-        return Results.Ok(new { world.Date, Month = month, Rows = rows, Summary = summary });
+        return Results.Ok(new { world.Date, world.Revision, run.BranchId, Month = month, Rows = rows, Summary = summary });
+    }
+
+    internal static DateOnly ComparableSince(WorldState world, IReadOnlyCollection<string> members, DateOnly formed)
+    {
+        var changes = world.Constitution?.States ?? [];
+        var split = changes.Where(s => members.Contains(s.Parent) || members.Contains(s.Id))
+                .Select(s => s.Since).DefaultIfEmpty().Max();
+        var border = (world.Security?.Administration ?? []).Where(a => a.AccountingAuthority != a.RecognizedTerritory &&
+                (members.Contains(a.RecognizedTerritory) || members.Contains(a.AccountingAuthority)))
+                .Select(a => a.EffectiveOn).DefaultIfEmpty().Max();
+        return new[] { split, border, formed }.Max();
     }
 
     private static double? Ratio(double numerator, double denominator) => denominator > 0 ? numerator / denominator : null;

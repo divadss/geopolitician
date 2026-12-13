@@ -31,7 +31,7 @@ const results = computed(() => {
     if (!q || fold([n,aliases].join(' ')).includes(q)) list.push({ name,hint,go,match:n===q ? 0 : n.startsWith(q) ? 1 : 2 })
   }
   for (const c of props.atlas) {
-    const alt = czechName(c.flag,c.id)
+    const alt = czechName(c.id)
     add(displayCountry(c), [c.id,displayCountry(c)===c.name ? alt : c.name].filter(Boolean).join(' · '), () => emit('inspect',c.id),[c.id,c.name, alt,...(c.aliases ?? [])].join(' '))
   }
   for (const [k,v] of Object.entries(metrics))

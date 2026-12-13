@@ -56,19 +56,30 @@ public sealed partial class WorldEngine
         foreach (var proposal in Initiatives())
         {
             var plan = proposal;
-            if (plan.Id == "USE" && world.Blocs?.FirstOrDefault(b => b.Id == "EU") is { } eu)
+            var prior = processes.GetValueOrDefault(plan.Id);
+            if (prior?.Stage is "Reunified" or "Independent" || prior?.Updated >= date || prior?.Stage == "Rejected" && year - prior.Updated.Year < 5) continue;
+            var active = federations.FirstOrDefault(f => f.Id == plan.Id);
+            // Trade membership defines the initial electorate only. Ratification
+            // binds a specific set of governments, with its own rotation order.
+            if (active != null) plan = plan with { Members = [.. active.Members] };
+            else if (plan.Union && prior?.Stage == "Ratified") plan = plan with { Members = [.. prior.Members] };
+            else if (plan.Id == "USE" && world.Blocs?.FirstOrDefault(b => b.Id == "EU") is { } eu)
             {
-                if (eu.Dissolved != null || eu.Members.Length < 2) continue;
+                if (eu.Dissolved != null || eu.Members.Length < 2)
+                {
+                    processes.Remove(plan.Id);
+                    continue;
+                }
                 plan = plan with { Members = [.. eu.Members] };
+                // A revised proposal needs fresh majorities from its participants.
+                if (prior != null && !eu.Members.ToHashSet().SetEquals(prior.Members))
+                    prior = prior with { Stage = "Monitoring", Mandates = [], Years = 0 };
             }
             if (plan.Members.Any(m => !countries.ContainsKey(m)) || countries.ContainsKey(plan.Id) ||
                 plan.Regions.Any(r => !_regionIndex.TryGetValue(r, out var i) ||
                     _regionCountries[i] != _countryIndex[plan.Members[0]])) continue;
             var years = 0;
-            var prior = processes.GetValueOrDefault(plan.Id);
-            if (prior?.Stage is "Reunified" or "Independent" || prior?.Updated >= date || prior?.Stage == "Rejected" && year - prior.Updated.Year < 5) continue;
             var members = plan.Members.Select(m => countries[m]).ToArray();
-            var active = federations.FirstOrDefault(f => f.Id == plan.Id);
             bool Unsettled(string id) => (world.Security?.Disputes ?? []).Any(d =>
                 d.WarSince != null && d.PeaceOn == null && (d.SideA == id || d.SideB == id));
             var conflict = members.Any(c => Unsettled(c.Id)) ||
@@ -203,7 +214,10 @@ public sealed partial class WorldEngine
                     Cohesion = cohesion,
                     IncomeTaxTarget = members.Average(c => c.IncomeTaxRate)
                 };
-                processes[plan.Id] = prior! with { Updated = date, Mandates = mandates };
+                processes[plan.Id] = prior != null
+                    ? prior with { Updated = date, Members = active.Members, Mandates = mandates }
+                    : new(plan.Id, plan.Name, plan.Kind, active.Members, [], "Federation", 0, date, mandates,
+                        "Annual review of the federation.", "");
                 continue;
             }
             if (prior?.Stage == "Negotiations")

@@ -16,7 +16,7 @@ Model jednou za rok 2. února vyhodnotí právě uzavřené údaje. Víceletá n
 | Návrh | Rozsah podle mapy roku 2000 | Roční možnost otevřít jednání při splnění podmínek |
 | --- | --- | ---: |
 | Československo | Česko a Slovensko | 0,02 % |
-| Spojené státy evropské | Všech 15 členů tehdejší EU včetně Spojeného království | 0,2 % |
+| Spojené státy evropské | Při zahájení simulace všech 15 členů tehdejší EU včetně Spojeného království | 0,2 % |
 | Tibet | CN-XZ | 1,2 % |
 | Korsika | FR-2A, FR-2B | 2,5 % |
 | Vlámsko | Pět vlámských provincií bez Bruselu | 3,5 % |
@@ -38,9 +38,9 @@ Po úpravě prošly obě simulace se semeny 2000 a 2001 ekonomickými a demograf
 
 ## Důsledky
 
-**Nezávislost.** Vznikne nová země s vlastním rozpočtem, politikou a obchodem. Regiony, obyvatelé, sklady a výrobní kapacita přejdou beze změny místa. Podíl obyvatel určuje vypořádání dluhu, hotovosti, rezerv a bankovních rozvah. Zůstává měna předchůdce. Nová země nepřebírá jeho držitele funkcí ani smlouvy. První samostatná měsíční zpráva vznikne při další uzávěrce. Původní snímky uchovávají tehdejší hranice.
+**Nezávislost.** Vznikne nová země s vlastním rozpočtem, politikou a obchodem. Regiony, obyvatelé, sklady a výrobní kapacita přejdou beze změny místa. Podíl obyvatel určuje vypořádání dluhu, hotovosti, rezerv a bankovních rozvah. Zůstává měna předchůdce. Nová země nepřebírá jeho držitele funkcí ani smlouvy. Její profil vychází ze zúčastněných regionů a ze společné měnové oblasti. Neznámé údaje o náboženství či mezinárodním postavení se neuvádějí. První samostatná měsíční zpráva vznikne při další uzávěrce. Původní snímky uchovávají tehdejší hranice.
 
-**Federace.** Státy si ponechají vlastní měny, parlamenty, místní rozpočty a regiony. Federální celek koordinuje sazby daně z příjmů a spravuje společné celní území. Uvnitř federace cla zanikají. Vnější sazba vychází z průměru sazeb jednotlivých členů. Zachovají se jen zvýhodnění společná všem členům. Předsednictví se střídá po čtyřech letech a vyjednává nové hospodářské dohody. Žebříčky sloučí obyvatelstvo, území, HDP a dluh v USD. U vývozu a nerovnosti není konsolidovaný údaj dostupný. Historické ukazatele se začnou plnit po vzniku federace. Detail jednotlivého člena zobrazuje jeho vlastní účty. Bezpečnostní a starší mezinárodní závazky zůstávají na členské úrovni.
+**Federace.** U evropské federace se členství v ekonomické EU používá jen do ratifikace. Změna účastníků během jednání vyžaduje nová posouzení podpory. Po ratifikaci už odchod z ekonomického bloku nemění složení federace ani pořadí jejího předsednictví. Státy si ponechají vlastní měny, parlamenty, místní rozpočty a regiony. Federální celek koordinuje sazby daně z příjmů a spravuje společné celní území. Uvnitř federace cla zanikají. Vnější sazba vychází z průměru sazeb jednotlivých členů. Zachovají se jen zvýhodnění společná všem členům. Předsednictví se střídá po čtyřech letech a vyjednává nové hospodářské dohody. Žebříčky sloučí obyvatelstvo, území, HDP a dluh v USD. U vývozu a nerovnosti není konsolidovaný údaj dostupný. Historické ukazatele se začnou plnit po vzniku federace. Detail jednotlivého člena zobrazuje jeho vlastní účty. Bezpečnostní a starší mezinárodní závazky zůstávají na členské úrovni.
 
 **Připojení regionu.** Samotné dobytí zakládá okupaci. Mír může vrátit region původní zemi, předat civilní správu nebo území trvale postoupit. Účinnost postoupení připadá na první den měsíce. Mapa, fiskální příslušnost, populace a průmyslový trh sledují změnu. Místní ceny a zásoby zůstávají ve své původní účetní jednotce. Časové řady v žebříčku začínají po změně hranic, aby změna území nezkreslovala meziroční růst.
 

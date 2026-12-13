@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import OpeningEvidence from './observer/OpeningEvidence.vue'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { WorldEvent } from './api'
 import { currency, prefs } from './observer/preferences'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Country, PopulationBalance, Region, World } from './api'
 import TerritoryGovernmentSummary from './TerritoryGovernmentSummary.vue'
 import type { TerritoryTab } from './territory-tabs'
@@ -22,6 +23,14 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ intervene: [metric: string]; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
+const evidence = ref<InstanceType<typeof OpeningEvidence>>()
+function showEvidence() {
+  const panel = evidence.value?.$el as HTMLDetailsElement | undefined
+  if (!panel) return
+  panel.open = true
+  panel.querySelector('summary')?.focus()
+  panel.scrollIntoView({ block: 'nearest' })
+}
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const population = new Intl.NumberFormat('en')
 const percentage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
@@ -73,9 +82,14 @@ const indicators = computed(() => [
               :aria-label="'Změnit za kredity · ' + item.name" @click="emit('intervene', editableStats[item.name]!)"
             >±</button>
           </dt>
-          <dd>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small></dd>
+          <dd>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
+            <button
+              v-if="item.name === 'GDP per capita' && region?.openingEvidence" type="button" class="overview-link" @click="showEvidence"
+            >{{ region.openingEvidence.outputSource ? 'Regional calibration' : 'Regional estimate' }}</button>
+          </dd>
         </div>
       </dl>
+      <OpeningEvidence v-if="region?.openingEvidence" :key="region.id" ref="evidence" :region="region" :evidence="region.openingEvidence" />
       <button v-if="region?.causeId" type="button" class="overview-link overview-explanation" @click="emit('cause', region.causeId)">
         Why did these indicators change? <span aria-hidden="true">&rarr;</span>
       </button>
@@ -154,6 +168,7 @@ const indicators = computed(() => [
         </div>
         <dl v-if="migration" class="overview-facts">
           <div><dt>Arrivals</dt><dd>{{ population.format(migration.arrivals) }}</dd></div>
+          <div v-if="migration.admissionLimit != null"><dt>Monthly admission limit</dt><dd>{{ population.format(migration.admissionLimit) }}</dd></div>
           <div><dt>Departures</dt><dd>{{ population.format(migration.departures) }}</dd></div>
           <div><dt>Net migration</dt><dd>{{ population.format(migration.arrivals - migration.departures) }}</dd></div>
         </dl>
@@ -210,7 +225,18 @@ const indicators = computed(() => [
         </button>
       </div>
       <dl class="overview-facts">
-        <div v-if="country.usesMoney"><dt>Purchasing power</dt><dd>{{ number.format(territory.purchasingPower) }}</dd></div>
+        <div v-if="country.usesMoney">
+          <dt>Purchasing power</dt>
+          <dd>{{ number.format(territory.purchasingPower) }}
+            <button v-if="region?.openingEvidence" class="text-button" @click="showEvidence">Model estimate</button>
+          </dd>
+        </div>
+        <div v-if="region?.openingEvidence">
+          <dt>Education coverage</dt>
+          <dd>{{ percentage.format(region.educationCoverage) }}
+            <button class="text-button" @click="showEvidence">Model estimate</button>
+          </dd>
+        </div>
         <div><dt>Industrial energy coverage</dt><dd>{{ percentage.format(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
         <div v-if="country.usesMoney && country.isState">
           <dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percentage.format(country.policyRate) }}</dd>

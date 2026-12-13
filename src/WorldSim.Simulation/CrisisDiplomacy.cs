@@ -11,6 +11,16 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
         {
             if (dispute.PeaceOn is not null || dispute.Escalation is not { IsEmpty: false } reviews) continue;
             var latest = reviews[^1];
+            if (dispute.Campaign is { } campaign)
+            {
+                var history = dispute.Chronicle;
+                var pressure = history?.FirstContact == null ? .025 :
+                    Math.Clamp(.06 + .001 * (history?.Days ?? 0) - .001 * (history?.QuietDays ?? 0), .025, .16);
+                Update(dispute.SideA, pressure);
+                Update(dispute.SideB, pressure);
+                foreach (var ally in campaign.Allies) Update(ally, pressure * .25);
+                continue;
+            }
             if (dispute is { WarSince: not null, DomesticOpposition: null, Battles.IsEmpty: true } &&
                 dispute.Chronicle?.FirstContact == null)
             {

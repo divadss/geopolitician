@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -19,14 +20,21 @@ public sealed record EconomicPoint(DateOnly Month, double Real, double Prices, d
 public sealed record GrowthContribution(string Name, double Points);
 public sealed record IndustryBranch(string Name, double ValueAdded, double Payroll, double Workers, double Capital,
     double Stock, double Demand, double Productivity, double Profit, double PublicShare, double Concentration,
-    long Small, long Medium, long Large, long Opened, long Closed, double Investment);
+    long Small, long Medium, long Large, long Opened, long Closed, double Investment,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double EntryRemainder = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ExitRemainder = 0)
+{
+    public double IndependentWorkers => Small + Medium + Large == 0 ? Workers : 0;
+    public double IndependentOutput => Small + Medium + Large == 0 ? ValueAdded : 0;
+}
 public sealed record IncomeGroup(int Fifth, double Income, double Expenses, double Savings, double Debt,
     double DirectTax, double EssentialShare, double ReserveMonths, double DebtService, double NetSavingsMoved = 0);
 public sealed record LivingStandards(ImmutableArray<IncomeGroup> Groups, double Gini, double Poverty, double MedianWage,
     double Vulnerable, double Mobility, double ConsumptionPressure);
 public sealed record LabourMarket(double Workforce, double Unemployed, double Vacancies, double SkilledShare,
     double SkillShortage, double Retrained, double LongTerm, double YouthRate, double Commuters,
-    double SkilledMigration, double Automated, double RetirementAge);
+    double SkilledMigration, double Automated, double RetirementAge,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double HiringAdjustment = 0);
 public sealed record HousingMarket(double Homes, double Built, double Vacancy, double Price, double Rent,
     double RentBurden, double MortgageBurden, string Phase);
 public sealed record TaxReceipts(double Corporation, double Property, double Resources, double Customs,
@@ -38,7 +46,20 @@ public sealed record TreasuryReport(TaxReceipts Receipts, double Excise, bool Pr
     double Schools, double Healthcare, double Administration, double Subsidies, double Research,
     double ForeignHeld, double ForeignCurrency, double ShortBonds, double MediumBonds, double LongBonds,
     double Refinanced, string Rating, int DistressMonths, double FundBalance, double FundDraw, int ProgramMonths,
-    double DebtRatio, double Restructured, double ForcedExtension = 0);
+    double DebtRatio, double Restructured, double ForcedExtension = 0,
+    double? AnnualNominal = null, int ObservedMonths = 0, ForeignPrincipal? ExternalPrincipal = null);
+
+// Principal and FundPrincipal are in millions of the original currency.
+// Revaluation is a non-cash adjustment in the issuer's local currency.
+public sealed record ForeignPrincipal(string Currency, double Principal, double FundPrincipal, double ExchangeRate, double Revaluation)
+{
+    public ForeignPrincipal Scale(double share) => this with
+    {
+        Principal = Principal * share,
+        FundPrincipal = FundPrincipal * share,
+        Revaluation = Revaluation * share
+    };
+}
 public sealed record FinancialSystem(double BusinessLoans, double ConsumerLoans, double Mortgages,
     double InsuredDeposits, double InterbankAssetsUsd, double InterbankFundingUsd, double ForeignRisk,
     double RunShare, double DefaultPremium, bool CreditBoom, string Condition);

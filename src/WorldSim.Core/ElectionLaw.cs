@@ -31,4 +31,4 @@ public sealed record ElectionLawAmendment(DateOnly EffectiveDate, int TermYears,
     int? PollingMonth = null, int? PollingWeek = null);
 
 public sealed record ElectionCycle(DateOnly LastElection, int TermYears, DateOnly? EarlyElectionCalledOn = null,
-    DateOnly? RerunOrderedOn = null);
+    DateOnly? RerunOrderedOn = null, DateOnly? ReviewOn = null, DateOnly? SuspendedOn = null);

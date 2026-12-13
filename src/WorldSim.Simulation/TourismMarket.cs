@@ -16,6 +16,7 @@ internal sealed class TourismMarket
     public TourismMarket(Scenario scenario, TourismDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
     {
         _definition = definition;
+        _modeled = scenario.GlobalCalibration;
         var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();
         _regions = [.. scenario.Countries.SelectMany(country =>
         {
@@ -37,11 +38,24 @@ internal sealed class TourismMarket
         })];
     }
 
+    internal PassengerRestriction[] Restrictions(WorldState world, DateOnly month)
+    {
+        if (_definition.Restriction?.Month == month) return [_definition.Restriction];
+        if (!_modeled) return [];
+        return [.. _routes.Where(r => r.Link.MonthlyCapacity > 0)
+            .Select(r => new PassengerRestriction(r.Link.FromRegionId, r.Link.ToRegionId, month,
+                RegionalDisruption.Travel(world.Regions[r.To])))
+            .Where(x => x.LostShare > 0).DistinctBy(x => (x.FromRegionId, x.ToRegionId))];
+    }
+
+    private readonly bool _modeled;
+
     public TourismSettlement Close(WorldState world, DateOnly month, ReadOnlySpan<double> serviceCapacity,
         ReadOnlySpan<double> availableFunding, bool restrictionEnabled, CivilTransportNetwork.TerminalMonth? terminals = null,
-        bool recordTerminals = true, RandomEventMonth? randomEvents = null)
+        bool recordTerminals = true, RandomEventMonth? randomEvents = null, PassengerRestriction[]? restrictions = null)
     {
-        var restriction = restrictionEnabled && _definition.Restriction?.Month == month ? _definition.Restriction : null;
+        var losses = restrictionEnabled ? (restrictions ?? Restrictions(world, month))
+            .ToDictionary(r => (r.FromRegionId, r.ToRegionId), r => r.LostShare) : null;
         var regionCount = _regions.Length;
         var budgets = new double[regionCount];
         var bedCapacity = new long[regionCount];
@@ -84,8 +98,8 @@ internal sealed class TourismMarket
             var overnight = link.AnnualOvernightDemand * demandFactor;
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;
-            var limit = restriction?.FromRegionId == link.FromRegionId && restriction.ToRegionId == link.ToRegionId
-                ? (int)Math.Floor(link.MonthlyCapacity * (1 - restriction.LostShare)) : link.MonthlyCapacity;
+            var loss = losses?.GetValueOrDefault((link.FromRegionId, link.ToRegionId)) ?? 0;
+            var limit = (int)Math.Floor(link.MonthlyCapacity * (1 - loss));
             var capacityRatio = Fit(limit, requested);
             requests[index] = new(overnight * capacityRatio, sameDay * capacityRatio, requested, limit, nightPriceUsd, dayPriceUsd);
             plannedBedNights[route.To] += requests[index].Overnight * link.NightsPerStay;

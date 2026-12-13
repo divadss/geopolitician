@@ -56,7 +56,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <div>GDP · 3 months<strong>{{ pct(report.quarterGrowth) }}</strong></div>
       <div>Inflation · year<strong>{{ pct(report.inflation) }}</strong></div>
       <div>Unemployment<strong>{{ pct(work.workforce > 0 ? work.unemployed / work.workforce : null) }}</strong></div>
-      <div v-if="isState">Debt / output<strong>{{ pct(tax.debtRatio) }}</strong></div>
+      <div v-if="isState">Debt / output<strong>{{ (tax.observedMonths ?? 0) < 12 ? '≈ ' : '' }}{{ pct(tax.debtRatio) }}</strong></div>
       <div v-if="isState">Credit rating<strong>{{ tax.rating }}</strong></div>
     </div>
     <p v-if="report.annualGrowth == null">Annual comparisons appear after 13 monthly reports.</p>
@@ -125,6 +125,10 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Investment</dt><dd>{{ money(branch.investment) }}</dd></div>
         <div><dt>Inventory</dt><dd>{{ money(branch.stock) }}</dd></div>
         <div><dt>Small / medium / large firms</dt><dd>{{ count(branch.small) }} / {{ count(branch.medium) }} / {{ count(branch.large) }}</dd></div>
+        <div v-if="branch.independentWorkers || branch.independentOutput">
+          <dt>Independent or informal producers</dt>
+          <dd>{{ fmt(branch.independentWorkers ?? 0) }} · {{ money(branch.independentOutput ?? 0) }}</dd>
+        </div>
         <div><dt>New / closed firms</dt><dd>{{ count(branch.opened) }} / {{ count(branch.closed) }}</dd></div>
         <div><dt>Public ownership</dt><dd>{{ pct(branch.publicShare) }}</dd></div>
         <div><dt>Concentration index</dt><dd>{{ fmt(branch.concentration) }}</dd></div>
@@ -234,6 +238,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details v-if="isState">
       <summary>Taxes, public spending and debt</summary>
+      <p v-if="tax.annualNominal != null">Debt uses twelve months of nominal GDP in local currency. Missing months use the opening estimate.</p>
       <p>{{ tax.progressive ? 'Progressive' : 'Flat' }} income tax distribution · {{ pct(tax.informalShare) }} informal activity</p>
       <dl>
         <div><dt>Corporate tax</dt><dd>{{ money(tax.receipts.corporation) }}</dd></div>
@@ -248,7 +253,14 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Funded research · opening prices</dt><dd>{{ money(tax.research, referenceUnitsPerDollar) }}</dd></div>
         <div><dt>Short / medium / long debt</dt><dd>{{ money(tax.shortBonds) }} / {{ money(tax.mediumBonds) }} / {{ money(tax.longBonds) }}</dd></div>
         <div><dt>Foreign-held debt</dt><dd>{{ money(tax.foreignHeld) }}</dd></div>
+        <div v-if="tax.annualNominal != null">
+          <dt>Annual GDP for debt ratio</dt><dd>{{ money(tax.annualNominal) }}</dd>
+        </div>
         <div><dt>Foreign currency debt</dt><dd>{{ money(tax.foreignCurrency) }}</dd></div>
+        <template v-if="tax.externalPrincipal && (tax.externalPrincipal.principal || tax.externalPrincipal.revaluation)">
+          <div><dt>Original principal in millions</dt><dd>{{ fmt(tax.externalPrincipal.principal) }} {{ tax.externalPrincipal.currency }}</dd></div>
+          <div><dt>Exchange rate revaluation</dt><dd>{{ money(tax.externalPrincipal.revaluation) }}</dd></div>
+        </template>
         <div><dt>Rolled over / restructured</dt><dd>{{ money(tax.refinanced) }} / {{ money(tax.restructured) }}</dd></div>
         <div v-if="tax.forcedExtension > 0"><dt>Maturities extended under pressure</dt><dd>{{ money(tax.forcedExtension) }}</dd></div>
         <div v-if="tax.programMonths"><dt>IMF program · months left</dt><dd>{{ tax.programMonths }}</dd></div>

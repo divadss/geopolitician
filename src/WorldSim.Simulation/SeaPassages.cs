@@ -43,6 +43,12 @@ internal sealed class SeaPassages
         }
     }
 
+    internal SeaPassages(SeaPassages source)
+    {
+        source._available.CopyTo(_available, 0);
+        source._used.CopyTo(_used, 0);
+    }
+
     private static Dictionary<(Basin, Basin), int[][]> BuildRoutes()
     {
         var routes = new Dictionary<(Basin, Basin), int[][]>();

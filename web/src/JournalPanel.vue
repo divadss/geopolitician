@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { chartMetric, federalMetric, metrics, type Metric } from './observer/trend-metrics'
+import { displayCountry } from './observer/preferences'
+import MigrationReports from './observer/MigrationReports.vue'
 import Spark from './observer/AtlasSpark.vue'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { request, type Country, type WorldRecord, type WorldEvent } from './api'
@@ -8,20 +11,12 @@ import CountryRankings from './CountryRankings.vue'
 import WorldChronicle from './WorldChronicle.vue'
 import SocietyPanel, { type Society } from './SocietyPanel.vue'
 
-const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string; records?: WorldRecord[] | null }>()
+const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string; period: string; records?: WorldRecord[] | null }>()
 const emit = defineEmits<{ open: [entry: WorldEvent]; inspect: [id: string]; map:[key:Indicator] }>()
-const metrics = {
-  population: 'Population', populationGrowth: 'Population growth · year over year', perCapita: 'GDP per capita · annualized USD',
-  annualGdp: 'GDP · last 12 months · million USD', growth: 'Real GDP growth · year over year',
-  inflation: 'Consumer prices · year over year', realOutputUsd: 'Monthly real GDP · million opening USD',
-  nominalOutputUsd: 'Monthly GDP · million current USD', priceIndex: 'Consumer prices · opening = 1', employment: 'Employment', support: 'Government support',
-  debtUsd: 'Public debt · million current USD', shortfall: 'Food shortfall', energyCoverage: 'Industrial energy coverage',
-  births: 'Births', deaths: 'Ordinary deaths', netMigration: 'Net migration',
-}
-type Metric = keyof typeof metrics
-type Observation = Record<Exclude<Metric, 'populationGrowth' | 'perCapita' | 'annualGdp' | 'growth' | 'inflation'>, number> & { published: string; parties?: {id:string; name:string; support:number}[] }
+type Observation = Record<Exclude<Metric, 'gdp' | 'realGdp' | 'populationGrowth' | 'perCapita' | 'annualGdp' | 'growth' | 'inflation'>, number> & { published: string; parties?: {id:string; name:string; support:number}[] }
 interface Profile {
   id: string
+  name?: string
   history: Observation[]
   report: null | {
     society?: Society
@@ -49,11 +44,9 @@ const chain = shallowRef<{ links: WorldEvent[]; complete: boolean }>()
 const traceError = ref(false)
 const cursor = ref<number>()
 function comparePair(first: string, second: string, indicator: Indicator) {
-  const aliases: Partial<Record<Indicator, Metric>> = {
-    gdp: 'nominalOutputUsd', realGdp: 'realOutputUsd', debt: 'debtUsd', migration: 'netMigration',
-    energy: 'energyCoverage', foodShortfall: 'shortfall',
-  }
-  metric.value = aliases[indicator] ?? (indicator in metrics ? indicator as Metric : 'population')
+  const selectedMetric = chartMetric(indicator)
+  if (!selectedMetric) return
+  metric.value = selectedMetric
   indexed.value = false
   primary.value = first
   partner.value = second
@@ -92,7 +85,12 @@ const metric = ref<Metric>('population')
 const indexed = ref(false)
 const months = ref(60)
 const sorted = computed(() => [...props.countries].sort((a, b) => a.name.localeCompare(b.name, 'en')))
-function name(id: string) { return props.countries.find(c => c.id === id)?.name ?? (id || 'World') }
+const federations = computed(() => [edition.value?.primary, edition.value?.comparison]
+  .flatMap(p => p?.name ? [{ id: p.id, name: p.name }] : []))
+function name(id: string) {
+  const country = props.countries.find(c => c.id === id) ?? federations.value.find(f => f.id === id)
+  return country ? displayCountry(country) : (id || 'World')
+}
 const organization = ref('')
 function ranks(org:string) { show('ranks'); organization.value=org }
 function trend(key: Indicator) { show('compare'); comparePair(primary.value,'',key) }
@@ -111,7 +109,7 @@ function show(start: Tab) {
 }
 watch(primary, () => { if (partner.value === primary.value) partner.value = '' })
 watch([primary, days, through, local], () => { page.value = 0 })
-watch([active, () => tab.value === 'ranks', () => months.value === Infinity, primary, partner, days, through, local, page, revision], async (_, __, cleanup) => {
+watch([active, () => props.period, () => tab.value === 'ranks', () => months.value === Infinity, primary, partner, days, through, local, page, revision], async (_, __, cleanup) => {
   if (!active.value || tab.value === 'ranks') return
   const controller = new AbortController()
   cleanup(() => controller.abort())
@@ -154,7 +152,9 @@ const chart = computed(() => {
       const change = (a: number, b?: number) => b && b > 0 ? a / b - 1 : undefined
       const key = metric.value
       let value: number | undefined
-      if (key === 'populationGrowth') value = change(row.population, prior?.population)
+      if (key === 'gdp') value = row.nominalOutputUsd * 12
+      else if (key === 'realGdp') value = row.realOutputUsd * 12
+      else if (key === 'populationGrowth') value = change(row.population, prior?.population)
       else if (key === 'growth') value = change(row.realOutputUsd, prior?.realOutputUsd)
       else if (key === 'inflation') value = change(row.priceIndex, prior?.priceIndex)
       else if (key === 'perCapita') value = row.population > 0 ? row.nominalOutputUsd * 12e6 / row.population : undefined
@@ -236,7 +236,7 @@ function format(n?: number) {
         <button :aria-pressed="tab === 'society'" @click="tab = 'society'">Society</button>
         <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
         <select v-if="tab !== 'ranks'" v-model="primary" aria-label="Main country">
-          <option v-for="c in sorted" :key="c.id" :value="c.id">{{ c.name }}</option>
+          <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
         </select>
         <button v-if="!snapshot" @click="through = ''; revision++">Refresh</button>
       </div>
@@ -257,7 +257,7 @@ function format(n?: number) {
       <KeepAlive v-if="active">
         <CountryRankings
           v-if="tab === 'ranks'" :world-id="worldId" :selected="selected" :snapshot="snapshot"
-          :records="records" :organization="organization" :revision="revision" @map="dialog?.close();emit('map',$event)" @refresh="revision++" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
+          :records="records" :organization="organization" :revision="period + '/' + revision" @map="dialog?.close();emit('map',$event)" @refresh="revision++" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
         />
       </KeepAlive>
       <template v-if="tab !== 'ranks'">
@@ -291,9 +291,12 @@ function format(n?: number) {
           </div>
           <article v-for="story in edition.items" :key="story.id">
             <small>{{ name(story.countryId) }} · {{ story.date }}</small>
-            <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
-            <p>{{ story.explanation }}</p>
-            <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
+            <MigrationReports v-if="story.reports" :reports="story.reports" @story="openEntry" @trace="trace" />
+            <template v-else>
+              <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
+              <p>{{ story.explanation }}</p>
+              <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
+            </template>
           </article>
           <div v-if="edition.total > edition.pageSize" class="controls">
             <button :disabled="page === 0" @click="page--; dialog?.scrollTo(0, 0)">Previous</button>
@@ -305,10 +308,10 @@ function format(n?: number) {
           <div class="controls">
             <select v-model="partner" aria-label="Compare with">
               <option value="">Compare with…</option>
-              <option v-for="c in sorted" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ c.name }}</option>
+              <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
             </select>
             <select v-model="metric" aria-label="Chart metric">
-              <option v-for="(label, key) in metrics" :key="key" :value="key">{{ label }}</option>
+              <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
             </select>
             <select v-model="months" aria-label="Chart period">
               <option :value="12">1 year</option><option :value="60">5 years</option><option :value="120">10 years</option><option :value="600">50 years</option><option :value="Infinity">All history</option>

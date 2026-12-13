@@ -77,6 +77,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
+            if (group.Mission?.Lift != null) continue;
             if (group.Mission is { } mission && (!fronts.Any(item => item.BattleId == mission.BattleId) ||
                 DeploymentLogistics.IsAway(group) && !DeploymentLogistics.CanDeploy(force, mission.RegionId, date)))
             {

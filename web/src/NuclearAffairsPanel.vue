@@ -14,6 +14,17 @@ const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionD
 <template>
   <section class="nuclear-affairs" aria-label="Nuclear diplomacy">
     <h3>Nuclear diplomacy</h3>
+    <div v-for="report in affairs.reports" :key="report.eventId" class="notice">
+      <template v-if="report.diplomaticAlert">
+        <strong>Intercontinental missile crisis</strong>
+        <p>Diplomatic consultations continue. No launch has been confirmed.</p>
+      </template>
+      <strong v-else>Nuclear bombing reported</strong>
+      <p><time :datetime="report.on">{{ report.on }}</time> · <span>Other party to the conflict</span> · {{ report.partner }}</p>
+      <p v-if="report.carePressure > 0">
+        <span>Additional medical demand</span> · {{ percent.format(report.carePressure) }}
+      </p>
+    </div>
     <p><strong>{{ position.posture }}</strong> · {{ position.lastDecision ?? 'Opening position' }}</p>
     <p v-if="position.demonstrations" class="alert">Public demonstrations for disarmament</p>
     <div v-for="crisis in affairs.crises" :key="crisis.eventId" class="notice">

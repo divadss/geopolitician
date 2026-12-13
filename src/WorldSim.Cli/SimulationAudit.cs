@@ -7,8 +7,11 @@ namespace WorldSim.Cli;
 
 internal static class SimulationAudit
 {
-    public static bool Run(Scenario scenario, WorldEngine engine, int days, TextWriter output, bool allCountries = false)
+    public static bool Run(Scenario scenario, WorldEngine engine, int days, TextWriter output, bool allCountries = false, TextWriter? foodReport = null,
+        string calibration = "historical")
     {
+        foodReport?.WriteLine("month,region,opening,harvest,imports,exports,aidIn,aidOut,consumed,storageLoss,closing,demand,unavailable,unaffordable,inboundCapacity,price");
+
         var regions = scenario.Countries.SelectMany(country => country.Regions).ToArray();
         var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var openingOutput = scenario.Countries.Sum(c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
@@ -172,6 +175,8 @@ internal static class SimulationAudit
                     "world", "migration");
             }
 
+            var capacities = foodReport == null ? null : world.FoodMarket?.Flows
+                .GroupBy(f => f.ToRegionId).ToDictionary(g => g.Key, g => g.Sum(f => f.Capacity));
             double foodDemand = 0, unmet = 0, unaffordable = 0, stock = 0, foodIn = 0, foodOut = 0;
             for (var index = 0; index < regions.Length; index++)
             {
@@ -195,15 +200,18 @@ internal static class SimulationAudit
                     foodDemand += food.Demand;
                     unmet += food.UnmetDemand;
                     // Closing inventory was physically present but left unpurchased.
-                    unaffordable += Math.Min(food.UnmetDemand, Math.Max(0, food.ClosingStock));
+                    var pricedOut = Math.Min(food.UnmetDemand, Math.Max(0, food.ClosingStock + food.StorageLoss));
+                    unaffordable += pricedOut;
+                    foodReport?.WriteLine(FormattableString.Invariant(
+                        $"{world.Date.AddMonths(-1):yyyy-MM},{id},{before.FoodStock:R},{food.Harvest:R},{food.Imports:R},{food.Exports:R},{food.AidReceived:R},{food.AidSent:R},{food.Consumed:R},{food.StorageLoss:R},{food.ClosingStock:R},{food.Demand:R},{food.UnmetDemand - pricedOut:R},{pricedOut:R},{capacities?.GetValueOrDefault(id) ?? 0:R},{food.UnitPrice:R}"));
                     stock += food.ClosingStock;
                     foodIn += food.Imports;
                     foodOut += food.Exports;
-                    Check(food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
+                    Check(food.StorageLoss >= 0 && food.StorageLoss <= before.FoodStock + 1e-8 && food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
                         food.FarmIncome >= 0 && double.IsFinite(food.FarmIncome), id, "farm accounts");
                     Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
-                            food.Exports + food.AidSent + food.Consumed + region.FoodStock), id, "food");
+                            food.Exports + food.AidSent + food.Consumed + food.StorageLoss + region.FoodStock), id, "food");
                 }
                 if (accounts.Tourism is { } tourism)
                     Check(tourism.BedNights >= 0 && tourism.BedNights <= tourism.AvailableBedNights, id, "bed capacity");
@@ -249,7 +257,7 @@ internal static class SimulationAudit
                             if (entry is not { } food) continue;
                             demand += food.Demand;
                             missing += food.UnmetDemand;
-                            priceGap += Math.Min(food.UnmetDemand, Math.Max(0, food.ClosingStock));
+                            priceGap += Math.Min(food.UnmetDemand, Math.Max(0, food.ClosingStock + food.StorageLoss));
                             harvest += food.Harvest;
                             imports += food.Imports - food.Exports;
                             closing += food.ClosingStock;
@@ -338,7 +346,8 @@ internal static class SimulationAudit
                     var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.NewBorrowing + budget.PaymentArrears;
                     var uses = budget.PublicConsumption + budget.PublicInvestment + budget.Transfers + budget.Interest +
                         budget.BankEquityPurchase + budget.PrincipalRepaid + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
-                    Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing, country.Debt + budget.PrincipalRepaid),
+                    Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing +
+                        (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt + budget.PrincipalRepaid),
                         country.Id, "treasury cash or debt");
                 }
             }
@@ -524,6 +533,7 @@ internal static class SimulationAudit
         output.WriteLine(JsonSerializer.Serialize(new
         {
             scenario.Id,
+            calibration,
             scenario.EventSeed,
             opening,
             openingPopulation,

@@ -105,7 +105,7 @@ internal static class ElectionCalendar
 
     public static bool IsDue(CountryState country, CountryDefinition definition, DateOnly date)
     {
-        if (country.NextElection == date && date < DateOnly.MaxValue ||
+        if (country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
             ParliamentaryCalendar.IsDue(country, definition, date) ||
             ExtraordinaryCalendar.NeedsModelReview(country, definition, date) ||
@@ -124,7 +124,8 @@ internal static class ElectionCalendar
         ImmutableArray<WorldEvent>.Builder? events = null, double? legislativeSupport = null)
     {
         if (state.Politics is { } politics) definition = politics.WithParties(definition);
-        var convened = AssemblyCalendar.Convene(state, definition, date, events);
+        state = CivicContinuity.Review(state, definition, date, events);
+        var convened = state.ElectionCycle?.SuspendedOn != null ? state : AssemblyCalendar.Convene(state, definition, date, events);
         var reviewed = ExtraordinaryCalendar.IsDue(definition.Assembly, date)
             ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;
         if (ExtraordinaryCalendar.NeedsModelReview(reviewed, definition, date))
@@ -184,7 +185,13 @@ internal static class ElectionCalendar
         if (cycle is not null)
         {
             var term = law?.Amendments?.LastOrDefault(change => change.EffectiveDate <= date);
-            cycle = new(date, term?.TermYears ?? cycle.TermYears);
+            var review = !restoring && cycle.RerunOrderedOn == null && cycle.SuspendedOn == null &&
+                CivicContinuity.ReviewPoll(state, definition, date);
+            if (cycle.SuspendedOn is { } suspension)
+                events?.Add(new(EventId(date, "legislature_replaced", definition.Id), "legislature_replaced", date,
+                    definition.Id, null, "Replacement legislature elected", "An election ended the suspension.",
+                    EventId(suspension, "legislature_suspended", definition.Id)));
+            cycle = new(date, term?.TermYears ?? cycle.TermYears, ReviewOn: review ? date.AddDays(7) : null);
         }
         state = state with
         {

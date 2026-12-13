@@ -61,6 +61,9 @@ public sealed record Scenario(
     public IReadOnlyList<EventDefinition>? RandomEvents { get; init; }
 
     [JsonIgnore]
+    public IReadOnlyDictionary<string, RegionalOpeningEvidence>? OpeningEvidence { get; init; }
+
+    [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
 
     [JsonIgnore]
@@ -76,8 +79,16 @@ public sealed record Scenario(
     public IReadOnlyList<IndustrialTradeLink> IndustrialTrade { get; init; } = [];
 
     [JsonIgnore]
+    public IReadOnlySet<string>? SeismicRegions { get; init; }
+
+    [JsonIgnore]
     public IReadOnlySet<string>? VolcanicRegions { get; init; }
 }
+
+public sealed record OpeningReference(string Name, string Url, bool Matches);
+public sealed record RegionalOpeningEvidence(int Year, string Country, string? OutputSource,
+    OpeningReference? NationalGdp, OpeningReference? Education, OpeningReference? Consumption,
+    string? IncomeSource = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
@@ -91,7 +102,16 @@ public sealed record RegionState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Community? Community = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DistrictProfile? District = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EnergyShortageId = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EnergyShortageId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InfrastructureRecovery? Infrastructure = null);
+
+// Real stocks and nominal spending are in millions of regional currency units.
+public sealed record DamageMonth(DateOnly Month, double Loss, double Restored, double Spending, double Grants,
+    double Outstanding, int AirReports, int SeaReports);
+
+public sealed record InfrastructureRecovery(double Power, double Transport, double Industry, double Services,
+    double CapitalShare, double TotalLoss, double TotalRestored, double TotalSpending, double TotalGrants,
+    ImmutableArray<DamageMonth> History, string? CauseId);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,
@@ -106,7 +126,8 @@ public sealed record CountryState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PoliticalLife? Politics = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Society? Society = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? InheritedReservesUsd = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ForeignPrincipal? ForeignPrincipal = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null);

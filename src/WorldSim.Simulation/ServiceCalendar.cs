@@ -19,7 +19,7 @@ internal static class ServiceCalendar
         var regular = force.ActivePersonnel.Value - force.MobilizedPersonnel;
         var days = force.ActiveDaysThisMonth;
         var war = security.Disputes.Any(d => d.WarSince.HasValue && d.PeaceOn is null &&
-            (d.SideA == id || d.SideB == id || d.Battles.Any(b => b.Coalition?.Any(c => c.CountryId == id && c.LeftOn is null) == true)));
+            (d.SideA == id || d.SideB == id || d.Campaign?.Allies.Contains(id) == true || d.Battles.Any(b => b.Coalition?.Any(c => c.CountryId == id && c.LeftOn is null) == true)));
         var deaths = (security.ServiceLosses ?? []).Where(r => r.CountryId == id).Sum(r => (long)(r.Deaths ?? 0)) +
             (security.CivilianCasualties ?? []).Where(r => country.Regions.Any(c => c.Id == r.RegionId)).Sum(r => r.Deaths);
         var displaced = (security.Displacement ?? []).Where(r => country.Regions.Any(c => c.Id == r.OriginRegionId)).Sum(r => (long)r.Away);

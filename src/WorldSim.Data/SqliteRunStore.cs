@@ -27,14 +27,14 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is not (0 or 1 or 2 or 3 or 4 or 5))
+            if (schema is not (0 or 1 or 2 or 3 or 4 or 5 or 6))
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 5) return;
+            if (schema == 6) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -71,7 +71,25 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 INSERT OR IGNORE INTO run_recovery (scenario, payload, digest) SELECT scenario, payload, digest FROM runs;
                 """, transaction);
             auxiliaryTables.ExecuteNonQuery();
-            using var upgraded = Create(connection, "PRAGMA user_version=5;", transaction);
+            using var hasRevision = Create(connection, "SELECT 1 FROM pragma_table_info('events') WHERE name='revision';", transaction);
+            if (hasRevision.ExecuteScalar() is null)
+            {
+                using var addRevision = Create(connection, "ALTER TABLE events ADD COLUMN revision INTEGER NOT NULL DEFAULT 0;", transaction);
+                addRevision.ExecuteNonQuery();
+                // Older event records have no revision. The payment ledger does record
+                // the exact revision of each purchase, including opening-day purchases.
+                using var hasReceipts = Create(connection, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='credit_spend';", transaction);
+                if (hasReceipts.ExecuteScalar() is not null)
+                {
+                    using var backfill = Create(connection, """
+                        UPDATE events SET revision = json_extract(receipt, '$.Revision')
+                        FROM credit_spend WHERE events.id = json_extract(receipt, '$.EventId')
+                          AND events.branch = json_extract(receipt, '$.Order.Branch');
+                        """, transaction);
+                    backfill.ExecuteNonQuery();
+                }
+            }
+            using var upgraded = Create(connection, "PRAGMA user_version=6;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -153,16 +171,17 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         var payload = SerializeState(restored);
         using var restore = BranchQuery(connection, """
             DELETE FROM checkpoints WHERE branch = $branch AND day > $day;
-            DELETE FROM events WHERE branch = $branch AND day > $day;
+            DELETE FROM events WHERE branch = $branch AND (day > $day OR revision > $revision);
             DELETE FROM observations WHERE branch = $branch AND day > $day;
             DELETE FROM battle_days WHERE branch = $branch AND day > $day;
             DELETE FROM commands WHERE branch = $branch
                 AND id = (SELECT newest_command FROM run_recovery WHERE scenario = $scenario);
             UPDATE runs SET payload = $payload, digest = $digest WHERE scenario = $scenario;
             UPDATE run_recovery SET payload = $payload, digest = $digest, newest_command = NULL WHERE scenario = $scenario;
-            INSERT OR IGNORE INTO events VALUES ($branch, $eventId, $day, $eventPayload);
+            INSERT OR IGNORE INTO events VALUES ($branch, $eventId, $day, $eventPayload, $revision);
             """, restored.BranchId, transaction);
         restore.Parameters.AddWithValue("$day", restored.World.Date.DayNumber);
+        restore.Parameters.AddWithValue("$revision", restored.World.Revision);
         restore.Parameters.AddWithValue("$scenario", scenarioId);
         restore.Parameters.AddWithValue("$payload", payload);
         restore.Parameters.AddWithValue("$digest", SHA256.HashData(payload));
@@ -205,16 +224,17 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         return dates;
     }
 
-    public IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null)
+    public IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null, long maxRevision = long.MaxValue)
     {
         using var connection = Open();
         using var query = BranchQuery(connection, """
-            SELECT payload FROM events WHERE branch = $branch AND day BETWEEN $since AND $day
+            SELECT payload FROM events WHERE branch = $branch AND day BETWEEN $since AND $day AND revision <= $revision
             ORDER BY day DESC, id DESC LIMIT $limit;
             """, branchId);
         query.Parameters.AddWithValue("$day", through.DayNumber);
         query.Parameters.AddWithValue("$limit", limit);
         query.Parameters.AddWithValue("$since", since?.DayNumber ?? 0);
+        query.Parameters.AddWithValue("$revision", maxRevision);
         using var reader = query.ExecuteReader();
         var events = new List<WorldEvent>();
         while (reader.Read())
@@ -256,11 +276,12 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         return rows;
     }
 
-    public WorldEvent? ReadEvent(Guid branchId, string eventId)
+    public WorldEvent? ReadEvent(Guid branchId, string eventId, long maxRevision = long.MaxValue)
     {
         using var connection = Open();
-        using var query = BranchQuery(connection, "SELECT payload FROM events WHERE branch = $branch AND id = $id;", branchId);
+        using var query = BranchQuery(connection, "SELECT payload FROM events WHERE branch = $branch AND id = $id AND revision <= $revision;", branchId);
         query.Parameters.AddWithValue("$id", eventId);
+        query.Parameters.AddWithValue("$revision", maxRevision);
         return query.ExecuteScalar() is byte[] payload ? Deserialize<WorldEvent>(payload) : null;
     }
 
@@ -295,18 +316,18 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
 
     public void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
         WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
-        IReadOnlyList<CountryObservation>? observations = null)
+        IReadOnlyList<CountryObservation>? observations = null, IReadOnlyList<long>? eventRevisions = null)
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Save(connection, transaction, stateToCommit, checkpoints, events, command, discardedBranch, battleDays, observations);
+        Save(connection, transaction, stateToCommit, checkpoints, events, command, discardedBranch, battleDays, observations, eventRevisions);
         transaction.Commit();
     }
 
     private void Save(SqliteConnection connection, SqliteTransaction transaction, RunState stateToCommit,
         IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events, WorldCommand? command = null,
         Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
-        IReadOnlyList<CountryObservation>? observations = null, bool paid = false)
+        IReadOnlyList<CountryObservation>? observations = null, IReadOnlyList<long>? eventRevisions = null, bool paid = false)
     {
         if (discardedBranch is { } branch)
         {
@@ -386,13 +407,15 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
                 insert.ExecuteNonQuery();
             }
         }
-        using var news = BranchQuery(connection, "INSERT INTO events VALUES ($branch, $id, $day, $payload);",
+        using var news = BranchQuery(connection, "INSERT INTO events VALUES ($branch, $id, $day, $payload, $revision);",
             stateToCommit.BranchId, transaction);
         var newsId = news.Parameters.Add("$id", SqliteType.Text);
         var newsDay = news.Parameters.Add("$day", SqliteType.Integer);
         var newsPayload = news.Parameters.Add("$payload", SqliteType.Blob);
-        foreach (var item in events)
+        var newsRevision = news.Parameters.Add("$revision", SqliteType.Integer);
+        foreach (var (index, item) in events.Index())
         {
+            newsRevision.Value = eventRevisions?[index] ?? stateToCommit.World.Revision;
             newsId.Value = item.Id;
             newsDay.Value = item.Date.DayNumber;
             newsPayload.Value = Serialize(item);

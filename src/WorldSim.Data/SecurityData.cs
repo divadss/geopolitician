@@ -269,7 +269,8 @@ internal static class SecurityData
         var impactIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in security.CivilianImpacts ?? [])
         {
-            if (!impactRegions.Contains(item.RegionId) || !impactIds.Add(item.RegionId) || string.IsNullOrWhiteSpace(item.Source) ||
+            if (!(scenario.GlobalCalibration ? regions.ContainsKey(item.RegionId) : impactRegions.Contains(item.RegionId)) ||
+                !impactIds.Add(item.RegionId) || string.IsNullOrWhiteSpace(item.Source) ||
                 !Between(item.ProductionCapacityLoss, 0, 1) || !Between(item.TreatmentCapacityLoss, 0, 1) ||
                 !Between(item.CapitalDamageSharePerMonth, 0, 1) || item.AdditionalCareDemand < 0 ||
                 item.Displacement is { } policy && (!regions.ContainsKey(policy.HostRegionId) || item.RegionId == policy.HostRegionId ||

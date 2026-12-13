@@ -7,7 +7,7 @@ public sealed record SocialStratum(string Name, double Share, double EssentialSh
     double Approval, double Opportunity);
 public sealed record Community(double Urban, string Specialization, double Cluster, double Warming, double Rainfall,
     double Water, double Stress, double Resources, double Pollution, double LocalBudget,
-    string Priority, double Delivery, double Attractiveness, double HarvestFactor, double Productivity);
+    string Priority, double Delivery, double Attractiveness, double HarvestFactor, double Productivity, int DryMonths = 0);
 public sealed record DiplomaticMemory(string Partner, double Trust, int Honoured, int Breaches, DateOnly LastContact);
 public sealed record Negotiation(string Forum, string Topic, string Partner, string Stage, int Round, double Offer,
     DateOnly Opened, DateOnly Updated, string Reason, string EventId);

@@ -17,8 +17,7 @@ public sealed partial class WorldEngine
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var forums = ReviewForums(world with { Forums = opening.Forums }, events);
         var security = world.Security;
-        var relations = security?.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
-        var disputes = (security?.Disputes ?? []).Select(x => BilateralDiplomacy.Key(x.SideA, x.SideB)).ToHashSet();
+        var disputes = new CooperationClimate(_scenario.Security, security, world.Date);
         for (int i = 0; i < countries.Count; i++)
         {
             var c = countries[i];
@@ -90,7 +89,7 @@ public sealed partial class WorldEngine
                 decision = FormattableString.Invariant($"{date:yyyyMMdd}/priority/{c.Id}");
                 events.Add(new(decision, "national_priority", date, c.Id, null, priority, reason, source?.Id ?? d.Pressure?.CauseId));
             }
-            var (talks, memory) = Negotiate(world, i, forums, disputes, ref relations, events);
+            var (talks, memory) = Negotiate(world, i, forums, disputes, events);
             var federation = world.Constitution?.Federations.FirstOrDefault(f => f.Members.Contains(c.Id));
             var agreement = federation != null && federation.Chair != c.Id
                 ? world.Countries[_countryIndex[federation.Chair]].Society?.Talks : talks;
@@ -100,7 +99,7 @@ public sealed partial class WorldEngine
                 decision, 1 + (enterprise - 50) * .0014 + cooperation, 1 + (consumer - 50) * .00055);
             countries[i] = c with { Society = society };
         }
-        if (security != null) security = security with { DiplomaticRelations = relations };
+        security = disputes.Apply(security);
         return world with
         {
             Countries = countries.MoveToImmutable(),
@@ -192,8 +191,10 @@ public sealed partial class WorldEngine
         }) + .009 * (cluster - .5) + .008 * (delivery - .58) - .005 * pollution -
             .013 * stress - .08 * (1 - resources) * extraction, .94, 1.02);
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
-            delivery, attraction, harvestFactor, productivity);
+            delivery, attraction, harvestFactor, productivity, NextDryMonths(old?.DryMonths ?? 0, rainfall));
     }
+
+    internal static int NextDryMonths(int previous, double rainfall) => rainfall < .9 ? Math.Min(12, previous + 1) : 0;
 
     private static double Unit(double value) => Math.Clamp(value, 0, 1);
     private static double Score(double value) => Math.Clamp(value, 0, 100);

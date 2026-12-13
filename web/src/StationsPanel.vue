@@ -20,7 +20,7 @@ function monthlyMaximum(date:string) {
 const burden=computed(()=>props.profile.burden)
 const rows=computed(()=>(props.profile.stations??[]).filter(s=>!filter.value||s.branch===filter.value))
 const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==='local'?
-  e.sideA===props.profile.countryId||e.sideB===props.profile.countryId:scope.value==='past'?!!e.end:
+  e.sideA===props.profile.countryId||e.sideB===props.profile.countryId||e.participants?.includes(props.profile.countryId):scope.value==='past'?!!e.end:
     scope.value==='frozen'?e.chronicle?.phase==='Frozen':!e.end)
   .sort((a,b)=>(b.end??b.start??'').localeCompare(a.end??a.start??'')))
 </script>
@@ -124,7 +124,7 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==
     </details>
     <details v-if="burden">
       <summary>Social costs and reconstruction</summary>
-      <p class="note">National estimates. Missing and captive personnel are included in unavailable personnel.</p>
+      <p class="note">Missing and captive personnel are counted separately from medical recovery.</p>
       <p>Missing / captive <b>{{ num(burden.missing) }} / {{ num(burden.captive) }}</b></p>
       <p>Long-term disability <b>{{ num(burden.disabled) }}</b></p>
       <p>Refugees abroad / hosted <b>{{ num(profile.fledAbroad??0) }} / {{ num(profile.sheltered??0) }}</b></p>

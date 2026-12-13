@@ -15,6 +15,22 @@ public sealed record DiplomaticCrisis(string DisputeId, string EventId, DateOnly
 public sealed record CivilEmergency(string RegionId, string CountryId, string CauseId, DateOnly On, double Burden,
     long LastMonthReliefTreatments = 0);
 
+// A published humanitarian report links both societies to one episode.
+// The order of the countries carries no attribution.
+public sealed record NuclearCrisisReport(string EventId, string DisputeId, DateOnly WarSince, DateOnly On,
+    string CountryA, string CountryB, bool DiplomaticAlert = false)
+{
+    public bool Concerns(string country) => country == CountryA || country == CountryB;
+    public double CarePressure(DateOnly date)
+    {
+        if (date < On) return 0;
+        var months = (date.Year - On.Year) * 12 + date.Month - On.Month;
+        return DiplomaticAlert ? (months == 0 ? .005 : 0) : .10 * Math.Max(0, 1 - months / 12d);
+    }
+}
+
 public sealed record NuclearAffairs(ImmutableDictionary<string, NuclearPosition> Countries,
     ImmutableArray<DiplomaticCrisis> Crises, ImmutableArray<CivilEmergency> Emergencies,
-    DateOnly? SettledMonth = null, double MarketShock = 0, string? MarketCause = null);
+    DateOnly? SettledMonth = null, double MarketShock = 0, string? MarketCause = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<NuclearCrisisReport>? Reports = null);

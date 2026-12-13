@@ -1,0 +1,97 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// Only existing commercial links are eligible. The scenario and prior saves
+// remain immutable. The next daily step applies the dated decision.
+internal sealed class TradePolicy
+{
+    private readonly VotingBody? _forum;
+    private readonly HashSet<(string, string)> _food;
+    private readonly HashSet<(string, string)> _energy;
+
+    internal TradePolicy(Scenario scenario)
+    {
+        var owner = ArmyFormations.RegionOwners(scenario);
+        _forum = scenario.Security?.VotingBodies?.FirstOrDefault(b => b.Id == ModeledTradeCase.Forum);
+        _food = (scenario.FoodMarket?.Links ?? []).Where(l => l.MonthlyCapacity > 0)
+            .Select(l => (owner[l.FromRegionId], owner[l.ToRegionId])).ToHashSet();
+        _energy = scenario.EnergyLinks.Where(l => l.MonthlyUnits > 0)
+            .Select(l => (owner[l.FromRegionId], owner[l.ToRegionId])).ToHashSet();
+    }
+
+    internal WorldState Review(WorldState world)
+    {
+        if (world.Security is not { } security) return world;
+        var measures = security.Measures ?? [];
+        var opening = measures.Length;
+        var date = world.Date;
+        var countries = world.Countries.ToDictionary(c => c.Id);
+        foreach (var dispute in security.Disputes.Where(d => d.PeaceOn == null && d.WarSince != null))
+        {
+            foreach (var response in dispute.Politics?.Responses ?? [])
+                if (response.Decision == "Economic sanctions") Consider(response.CountryId, response.Partner);
+            if (dispute.DomesticOpposition == null && dispute.Chronicle?.Days >= 30)
+            {
+                Consider(dispute.SideA, dispute.SideB);
+                Consider(dispute.SideB, dispute.SideA);
+            }
+
+            void Consider(string issuer, string target)
+            {
+                if (issuer == target || countries.GetValueOrDefault(issuer)?.Institutions?.HasState != true ||
+                    countries.GetValueOrDefault(target)?.Institutions?.HasState != true) return;
+                var pair = (issuer, target);
+                if (!_food.Contains(pair) && !_energy.Contains(pair)) return;
+                var id = FormattableString.Invariant($"measure-{issuer}-{target}-{dispute.Id}-{dispute.WarSince:yyyyMMdd}");
+                if (measures.Any(x => x.Restriction.Id == id || x.Restriction.Issuer == issuer &&
+                    x.Restriction.Target == target && x.Restriction.EndsOn > date)) return;
+                var instrument = _food.Contains(pair) ? SanctionInstrument.Staples : SanctionInstrument.Energy;
+                var restriction = new EnergySanction(id, issuer, target, date.AddDays(1), date.AddDays(8),
+                    date.AddMonths(3), date.AddMonths(18), .20, "Temporary commercial export restriction",
+                    EndIfDisputeSettled: dispute.Id, Instrument: instrument);
+                TradeCaseDefinition? challenge = null;
+                if (instrument == SanctionInstrument.Staples && _forum != null)
+                {
+                    var proposed = new TradeCaseDefinition("review-" + id, "Commercial food export restriction",
+                        _forum.Id, target, issuer, date.AddDays(15), Panel: new(30, 180, 60,
+                            "The panel requests withdrawal of the export restriction.", id, 60, .12,
+                            new(90, 30, "The review confirms the finding."), new(30, 45)));
+                    if (TradeCaseState.HaveStanding(_forum, security, proposed, date, world.Countries)) challenge = proposed;
+                }
+                measures = measures.Add(new(restriction, challenge));
+            }
+        }
+        return opening == measures.Length ? world : world with { Security = security with { Measures = measures } };
+    }
+
+    internal static TradeCaseState Respond(TradeCaseDefinition item, TradeCaseState row, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        var age = date.DayNumber - row.RequestedOn.DayNumber;
+        var panel = row.Panel;
+        if (age >= 7 && row.RepliedOn == null && row.PanelRequestedOn == null)
+            return Publish(row with { RepliedOn = date }, "trade-reply", "Government responds to consultation request");
+        if (age >= 21 && row.TalksOn == null && row.PanelRequestedOn == null)
+            return Publish(row with { TalksOn = date }, "trade-talk", "Trade consultations begin");
+        if (date >= row.PanelEligibleOn && row.PanelRequestedOn == null)
+            return Publish(row with { PanelRequestedOn = date }, "trade-panel", "Trade dispute panel requested", true);
+        if (panel is { ImplementationDueOn: { } due, ImplementationOrderedOn: null, ImplementedOn: null } &&
+            date >= due.AddDays(-7))
+            return Publish(row with { Panel = panel with { ImplementationOrderedOn = date } },
+                "trade-implement", "Government orders implementation of the trade finding");
+        if (panel?.ImplementedOn < date && panel.Reviews is not { Length: > 0 })
+            return Publish(row with { Panel = panel with { Reviews = [new(date, Id("trade-review"))] } },
+                "trade-review", "Compliance review requested", true);
+        return row;
+
+        string Id(string kind) => $"{kind}-{item.Id}";
+        TradeCaseState Publish(TradeCaseState revised, string kind, string title, bool complainant = false)
+        {
+            events.Add(new(Id(kind), kind, date, complainant ? item.Complainant : item.Respondent, null,
+                title, item.Title, "trade-case-" + item.Id, PartnerCountryId: complainant ? item.Respondent : item.Complainant));
+            return revised;
+        }
+    }
+}

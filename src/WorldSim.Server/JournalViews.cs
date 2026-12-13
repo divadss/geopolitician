@@ -1,3 +1,4 @@
+using WorldSim.Application;
 using WorldSim.Core;
 
 namespace WorldSim.Server;
@@ -14,12 +15,15 @@ internal static class JournalViews
         var end = through ?? world.Date;
         if (end > world.Date || end < runner.Scenario.Start || days is not (null or 1 or 7 or 31) || page is < 0 or > 10000)
             return Results.BadRequest();
-        var first = world.Countries.FirstOrDefault(c => c.Id == country);
-        var second = world.Countries.FirstOrDefault(c => c.Id == partner);
-        if (first is null || partner is not null && second is null) return Results.NotFound();
+        var unions = world.Constitution?.Federations ?? [];
+        bool Known(string key) => world.Countries.Any(c => c.Id == key) || unions.Any(f => f.Id == key);
+        if (!Known(country) || partner != null && !Known(partner)) return Results.NotFound();
+        var members = unions.FirstOrDefault(f => f.Id == country)?.Members ?? [country];
         var start = DateOnly.FromDayNumber(Math.Max(runner.Scenario.Start.DayNumber, end.DayNumber - (days ?? 7) + 1));
-        var news = runner.Edition(start, end).Where(e => local != true || e.CountryId == country || e.PartnerCountryId == country)
+        var news = runner.Edition(start, end, world.Revision).Where(e => local != true || members.Contains(e.CountryId) ||
+            e.PartnerCountryId != null && members.Contains(e.PartnerCountryId))
             .OrderByDescending(Significance).ThenByDescending(e => e.Date).ThenBy(e => e.Id, StringComparer.Ordinal).ToArray();
+        var digest = Group(news);
         const int pageSize = 25;
         return Results.Ok(new
         {
@@ -27,18 +31,46 @@ internal static class JournalViews
             Opening = runner.Scenario.Start,
             From = start,
             Through = end,
-            Total = news.Length,
+            Total = digest.Length,
+            Reports = news.Length,
             PageSize = pageSize,
             Countries = news.Select(e => e.CountryId).Distinct().Count(),
-            Sections = news.GroupBy(Section).OrderByDescending(g => g.Count())
-                .Select(g => new { Name = g.Key, Count = g.Count(), Lead = WorldViews.DescribeEvent(runner.Scenario, g.First()) }),
-            Items = news.Skip((page ?? 0) * pageSize).Take(pageSize).Select(e => WorldViews.DescribeEvent(runner.Scenario, e)),
-            Primary = Profile(first),
-            Comparison = second is null ? null : Profile(second)
+            Sections = digest.GroupBy(g => Section(g.First())).OrderByDescending(g => g.Count())
+                .Select(g => new { Name = g.Key, Count = g.Count(), Lead = WorldViews.DescribeEvent(runner.Scenario, g.First().First()) }),
+            Items = digest.Skip((page ?? 0) * pageSize).Take(pageSize).Select(g => Describe(runner.Scenario, g)),
+            Primary = Profile(country),
+            Comparison = partner == null ? null : Profile(partner)
         });
 
-        object Profile(CountryState state)
+        object Profile(string key)
         {
+            if (unions.FirstOrDefault(f => f.Id == key) is { } federation)
+            {
+                // Membership is fixed at ratification. Never project it into the pre-union series.
+                var since = RankingViews.ComparableSince(world, federation.Members, federation.Since);
+                var observations = federation.Members
+                    .SelectMany(m => runner.Observations(m, world.Date, fullHistory == true))
+                    .Where(o => o.Published > since)
+                    .GroupBy(o => o.Published).Where(g => g.Count() == federation.Members.Length)
+                    .OrderBy(g => g.Key);
+                return new
+                {
+                    federation.Id,
+                    federation.Name,
+                    History = observations.Select(g => new
+                    {
+                        Published = g.Key,
+                        Population = g.Sum(o => o.Population),
+                        RealOutputUsd = g.Sum(o => o.RealOutputUsd),
+                        NominalOutputUsd = g.Sum(o => o.NominalOutputUsd),
+                        DebtUsd = g.Sum(o => o.DebtUsd),
+                        Births = g.Sum(o => o.Births),
+                        Deaths = g.Sum(o => o.Deaths),
+                        NetMigration = g.Sum(o => o.NetMigration)
+                    })
+                };
+            }
+            var state = world.Countries.First(c => c.Id == key);
             // No internal scoring, growth multipliers or undisclosed decisions in the observer view.
             var d = state.Development;
             return new
@@ -89,15 +121,56 @@ internal static class JournalViews
         }
     }
 
+    // Keep originals available for map navigation, traces and raw exports.
+    // Group before pagination so no country-month is split across pages.
+    private static WorldEvent[][] Group(IEnumerable<WorldEvent> events) =>
+        events.GroupBy(e => e.Type == "residential_migration"
+            ? (e.CountryId, e.Date.Year, e.Date.Month, "") : (e.CountryId, 0, 0, e.Id))
+            .Select(g => g.ToArray()).ToArray();
+
+    private static EventView Describe(Scenario scenario, WorldEvent[] reports)
+    {
+        var lead = WorldViews.DescribeEvent(scenario, reports[0]);
+        if (reports.Length == 1) return lead;
+        return lead with
+        {
+            Reports = [.. reports.Select(r => WorldViews.DescribeEvent(scenario, r))],
+            Title = "Monthly migration reports",
+            Explanation = $"{reports.Length} · {lead.CountryId}",
+            RegionId = null,
+            CauseId = null
+        };
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WorldState, EventView[]> Feeds = new();
+
+    public static EventView[] Recent(WorldRunner runner, Scenario scenario, WorldState world) =>
+        Feeds.GetValue(world, _ =>
+        {
+            var items = runner.Events(world.Date, world.Revision);
+            if (scenario.Id != "world-2000") return [.. items.Select(e => WorldViews.DescribeEvent(scenario, e))];
+            // Complete the oldest day before choosing the headlines. Otherwise an
+            // alphabetical SQL limit can hide major news during a monthly settlement.
+            IEnumerable<WorldEvent> source = items;
+            if (items.Count == 50)
+            {
+                var cutoff = items[^1].Date;
+                source = items.Where(e => e.Date > cutoff).Concat(runner.Edition(cutoff, cutoff, world.Revision));
+            }
+            return [.. Group(source.OrderByDescending(e => e.Date).ThenByDescending(Significance)
+                .ThenByDescending(e => e.Id, StringComparer.Ordinal)).Take(50).Select(g => Describe(scenario, g))];
+        });
+
     public static IResult Causes(string id, Worlds worlds, string eventId, DateOnly? date)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
-        if (date.HasValue && !runner.Checkpoints().Contains(date.Value)) return Results.NotFound();
-        var limit = date ?? runner.Current.World.Date;
+        var snapshot = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (snapshot == null) return Results.NotFound();
+        var limit = snapshot.World.Date;
         var seen = new HashSet<string>(StringComparer.Ordinal);
         List<EventView> links = [];
         string? key = eventId;
-        while (key != null && links.Count < 32 && seen.Add(key) && runner.Event(key) is { } item && item.Date <= limit)
+        while (key != null && links.Count < 32 && seen.Add(key) && runner.Event(key, snapshot.World.Revision) is { } item && item.Date <= limit)
         {
             links.Add(WorldViews.DescribeEvent(runner.Scenario, item));
             key = item.CauseId;
@@ -111,13 +184,14 @@ internal static class JournalViews
     public static IResult Chronicle(string id, Worlds worlds, int year, DateOnly? date, string? country, string? section, int? page)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
-        if (date.HasValue && !runner.Checkpoints().Contains(date.Value)) return Results.NotFound();
-        var ceiling = date ?? runner.Current.World.Date;
+        var snapshot = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (snapshot == null) return Results.NotFound();
+        var ceiling = snapshot.World.Date;
         if (year < runner.Scenario.Start.Year || year > ceiling.Year || page is < 0 or > 10000) return Results.BadRequest();
-        if (country != null && !(date.HasValue ? runner.Checkpoint(date.Value)! : runner.Current).World.Countries.Any(c => c.Id == country)) return Results.NotFound();
+        if (country != null && !snapshot.World.Countries.Any(c => c.Id == country)) return Results.NotFound();
         var from = new DateOnly(year, 1, 1);
         var end = year == ceiling.Year ? ceiling : new DateOnly(year, 12, 31);
-        var events = runner.Edition(from, end).Where(e => (country == null || country == e.CountryId ||
+        var events = runner.Edition(from, end, snapshot.World.Revision).Where(e => (country == null || country == e.CountryId ||
             country == e.PartnerCountryId) && Significance(e) > 0).ToArray();
         var filtered = events.Where(e => section == null || Section(e) == section).ToArray();
         var leads = filtered.GroupBy(e => e.Date.Month).OrderBy(g => g.Key)
@@ -137,7 +211,14 @@ internal static class JournalViews
 
     private static string Section(WorldEvent e) => e.Type switch
     {
-        "territorial_cession_effective" or "cooperation_forum" or "negotiation" or "strategic_interest" or "tariff_dispute" => "Diplomacy",
+        "opinion_crisis" or "opinion_crisis_closed" or "territorial_cession_effective" or "cooperation_forum" or "negotiation" or "strategic_interest" or "tariff_dispute" => "Diplomacy",
+        "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
+            or "intercontinental_missile_intercepted" or "intercontinental_missile_impact"
+            or "fictional_nuclear_use" or "fictional_bombardment" or "nuclear_economic_shock"
+            or "nuclear_crisis_report" or "collective_defense" or "overseas_arrival" or "campaign_joined"
+            or "overseas_contact" or "offshore_contact" or "intelligence_warning" => "International",
+        "defense_council" or "foreign_response" or "allied_refusal" or "defense_founded" or "defense_membership"
+            or "defense_dissolved" => "Diplomacy",
         "technology_milestone" => "Technology",
         "constitutional_change" or "national_priority" or "cabinet_review" or "political_change" or "cabinet_formed" => "Government",
         "supply_chain" or "business_cycle" or "funding_squeeze" or "debt_distress" or "currency_float"
@@ -148,14 +229,29 @@ internal static class JournalViews
         _ => "Other"
     };
 
+    internal static int Priority(WorldEvent e) => Significance(e) switch
+    {
+        >= 5 => 4,
+        4 => 3,
+        3 or 2 => 2,
+        _ => e.RegionId != null ? 1 : 0
+    };
+
     private static int Significance(WorldEvent e) => e.Type switch
     {
+        "war_opened" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" or "state_collapse" => 6,
+        "nuclear_crisis_report" or "fictional_nuclear_use" or "strategic_crisis_report" => 6,
+        "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
+            or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,
+        "collective_defense" or "defense_founded" or "defense_dissolved" or "campaign_joined" or "overseas_contact" => 5,
+        "allied_refusal" or "defense_membership" or "defense_council" => 4,
         "debt_distress" or "financial_stress" or "currency_float" => 5,
         "living_costs_confidence_crisis" or "technology_milestone" or "political_change" => 4,
         "cabinet_formed" or "cooperation_forum" or "fund_program" or "funding_squeeze" => 3,
         "constitutional_change" or "territorial_cession_effective" => 5,
-        "tariff_dispute" => 4,
-        "business_cycle" or "player_intervention" => 2,
+        "tariff_dispute" or "opinion_crisis" => 4,
+        "opinion_crisis_closed" => 3,
+        "business_cycle" or "player_intervention" or "intelligence_warning" => 2,
         "national_priority" or "negotiation" => 1,
         _ when e.Type.Contains("reform", StringComparison.Ordinal) => 2,
         _ when e.Type.Contains("election", StringComparison.Ordinal) || e.Type.Contains("peace", StringComparison.Ordinal) ||

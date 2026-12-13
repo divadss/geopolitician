@@ -6,7 +6,7 @@ V detailu země nebo regionu použij **Změnit za kredity**. Tlačítka ± u hla
 - Každá platba účinkuje ihned. Není potřeba vybrat cílovou částku. Počet zásahů ani denní útrata nemají vlastní strop. Rozhoduje zůstatek, rozsah ukazatele a dostupnost cíle.
 - Hráči upravují stejný svět. Mezi náhledem a potvrzením se může stav změnit. Server znovu vypočítá dopad na aktuální stav. Nová verze ceníku, jiná větev, neplatný rozsah nebo změna důsledku pro vyhlášení války vyžadují nový náhled.
 - Hru může pozastavit nebo spustit jen administrátor. V pauze nelze nakupovat. Archiv je pouze ke čtení.
-- **Historie země** uvádí veřejné dopady. **Moje útraty** obsahují soukromé účtenky přihlášeného hráče. V grafech jsou označeny měsíce spadající do posledních 50 zásahů v dané zemi. Publikované měsíční řady se zpětně nepřepisují.
+- **Historie země** uvádí veřejné dopady do revize vybraného snímku. Nákup na Nový rok po vzniku snímku proto uvidíš až v živém pohledu nebo v pozdějším archivu. **Moje útraty** obsahují soukromé účtenky přihlášeného hráče a zobrazují se jen v živém pohledu. V grafech jsou označeny měsíce spadající do posledních 50 zásahů v dané zemi. Publikované měsíční řady se zpětně nepřepisují.
 
 ## Výchozí ceny
 
@@ -22,7 +22,7 @@ Pro procentní změny je násobek `1,1 ^ (směr × kredity / (10 × základní c
 
 U bodů a procentních bodů je změna `směr × kredity / (základní cena × podíl)`. Celá země má podíl 1. Region používá výchozí podíl obyvatelstva v aktuálním účetním území, u HDP a produktivity podíl výchozího výkonu. Aby malé regiony nešlo jediným přídělem několikanásobně zvětšit, cena za jeden bod nebo desetinu kroku +10 % neklesne pod 100 kreditů, případně pod nižší cenu zvolenou administrátorem pro celou zemi. Úprava údaje sama sobě nezmění cenu. U mínění s desetinným zbytkem lze poslední zlomek kroku zaplatit za nejbližší vyšší celý kredit. Vyšší přeplatek se odmítne.
 
-Při dosažení −100 vyhlásí stát A válku státu B, pokud už spolu neválčí. U placené změny je nutné potvrdit tento důsledek. Platí i pro státy bez společné hranice. Simulace jim nevytvoří smyšlenou pozemní hranici. Pohyb vojsk zůstává autonomní.
+Při dosažení −100 začne diplomatická krize mezi státy A a B, pokud už spolu neválčí. U placené změny je nutné potvrdit riziko války. Pokud mínění A vůči B zůstane na −100, A vyhlásí válku za 2 až 5 herních dnů. Zlepšení mínění před rozhodnutím krizi ukončí. Opačný směr se posuzuje zvlášť. Načtení uloženého světa lhůtu neobnovuje. Platí i pro státy bez společné hranice. Simulace jim nevytvoří smyšlenou pozemní hranici. Pohyb vojsk zůstává autonomní.
 
 U konfliktu bez fronty se každý den bez bojů započítá do doby klidu. Po 90 takových dnech mohou obě fungující vlády při týdenním vyhodnocení uzavřít mír i bez jediné bitvy. V diplomacii se zobrazuje fáze konfliktu, počet dní bez bojů a počet kol jednání. Přítomnost obou námořnictev ve stejném námořním sektoru se eviduje zvlášť. Sama o sobě nezpůsobí ztráty ani změnu území.
 
@@ -33,6 +33,8 @@ Dokud mezi státy bez fronty nedošlo k boji, přispívá jejich konflikt k neji
 [Katalog simulace](../src/WorldSim.Simulation/InterventionMarket.cs) obsahuje 65 ukazatelů v ekonomice, demografii, politice, diplomacii, společnosti, obchodu, zdrojích, bydlení a dopravě. U 31 lze určit region. Dostupnost závisí na zemi a datu. Některé účty jsou k dispozici až po první měsíční uzávěrce. Procentní změna nulového základu, změna měnové sazby u sdílené měny a zásah do společného cla jedním členem se odmítnou bez platby.
 
 Změny stavů a souvisejících aktuálních ukazatelů jsou okamžité. Při změně HDP se upraví nominální i reálný výkon, při změně populace také věkové skupiny, pracovní síla a údaje na obyvatele. Změny sazeb a násobků se projeví v příslušném toku při jeho běžném výpočtu. Například změna porodnosti dnes neupraví již narozené děti. Aktuální hodnoty dál podléhají vývoji simulace.
+
+Změna počtu volných míst se při měsíční uzávěrce promítne do cílové poptávky firem po práci v průmyslu a službách. Nábor omezují dostupní pracovníci a rychlost, s níž podniky upravují stavy. Zbývající vliv zásahu se každou uzávěrkou zmenší na polovinu. Jde o herní odhad. Při změně obyvatelstva regionu se pracovní síla a zaměstnanost celé země přepočtou podle aktuálních údajů jednotlivých regionů.
 
 ## Správa a vyúčtování
 
@@ -45,8 +47,9 @@ Rozhraní používá adresu `/api/v1/worlds/world-2000/interventions`. Veřejné
 | GET `?country=CZE` | Větev, verze pravidel, katalog, strany a partneři |
 | POST `/preview` | Výpočet bez zápisu a bez rezervace |
 | POST na základní adresu | Potvrzení s identifikátorem požadavku, větví a verzí pravidel |
+| GET `/receipt/{request}` | Ověření jedné vlastní žádosti bez účtování |
 | GET `/mine?offset=0` | Vlastní účtenky po 50 položkách |
 | GET `/history?country=CZE&offset=0` | Anonymní události vybrané větve, volitelně s datem archivu |
 | POST `/policy` | Změna nastavení administrátorem |
 
-Server určí účet z relace. Zámek světa řadí požadavky společně s během simulace. SQLite v jedné transakci ověří verzi a dostatek kreditů a zapíše útratu, veřejnou událost, stav světa i obnovovací kopii. Klíčem je dvojice účtu a identifikátoru požadavku. Po ztrátě odpovědi zopakuj přesně stejný požadavek. Stejný klíč s jiným obsahem server odmítne. Provoz nevyžaduje správu fronty ani uvolňování rezervací.
+Server určí účet z relace. Zámek světa řadí požadavky společně s během simulace. SQLite v jedné transakci ověří verzi a dostatek kreditů a zapíše útratu, veřejnou událost, stav světa i obnovovací kopii. Klíčem je dvojice účtu a identifikátoru požadavku. Před potvrzením uloží prohlížeč požadavek pod účtem a světem. Pokud se odpověď ztratí, při příštím otevření změn ve stejném prohlížeči se nejdřív ověří účtenka. Samotné ověření nespouští nový nákup. Pokud účtenka chybí, lze na výslovný pokyn zopakovat původní žádost. Stejný klíč s jiným obsahem server odmítne. Provoz nevyžaduje správu fronty ani uvolňování rezervací.

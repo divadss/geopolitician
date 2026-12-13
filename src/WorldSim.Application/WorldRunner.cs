@@ -32,7 +32,7 @@ public sealed partial class WorldRunner
                     _engine.RestoreOpeningBanking(_engine.RestoreSecurity(restored.World, openingDisputes: true))))
             };
             if (!ReferenceEquals(_current.World, restored.World))
-                _store.Commit(_current, IsAnnualCheckpoint(_current.World.Date) ? [_current] : [], []);
+                _store.Commit(_current, [], []);
         }
         else
         {
@@ -104,12 +104,15 @@ public sealed partial class WorldRunner
     private RunState RestoreArchive(RunState stored)
     {
         var archive = RestoreElections(stored);
-        return archive with { World = _engine.RestoreEnergyRoutes(_engine.RestoreOpeningBanking(_engine.RestoreSecurity(archive.World))) };
+        // Reconcile the archived state's own opening catalog. Replacing the
+        // checkpoint with today's state could expose later payments on that day.
+        var restored = _engine.RestoreSecurity(archive.World, openingDisputes: true);
+        return archive with { World = _engine.RestoreStapleStocks(_engine.RestoreEnergyRoutes(_engine.RestoreOpeningBanking(restored))) };
     }
 
     private RunState RestoreElections(RunState run) => run with
     {
-        World = _engine.RestoreElections(run.World, eventId => _store.ReadEvent(run.BranchId, eventId)),
+        World = _engine.RestoreElections(run.World, eventId => _store.ReadEvent(run.BranchId, eventId, run.World.Revision)),
     };
 
     public IReadOnlyList<DateOnly> Checkpoints() => _store.CheckpointDates(Current.BranchId);
@@ -118,10 +121,11 @@ public sealed partial class WorldRunner
     public IReadOnlyList<CountryObservation> PublishedBetween(DateOnly first, DateOnly through) =>
         _store.PublishedBetween(Current.BranchId, first, through);
 
-    public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through) =>
-        _store.ReadEvents(Current.BranchId, through, int.MaxValue, from);
-    public IReadOnlyList<WorldEvent> Events(DateOnly through) => _store.ReadEvents(Current.BranchId, through, 50);
-    public WorldEvent? Event(string id) => _store.ReadEvent(Current.BranchId, id);
+    public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through, long maxRevision = long.MaxValue) =>
+        _store.ReadEvents(Current.BranchId, through, int.MaxValue, from, maxRevision);
+    public IReadOnlyList<WorldEvent> Events(DateOnly through, long maxRevision = long.MaxValue) =>
+        _store.ReadEvents(Current.BranchId, through, 50, maxRevision: maxRevision);
+    public WorldEvent? Event(string id, long maxRevision = long.MaxValue) => _store.ReadEvent(Current.BranchId, id, maxRevision);
 
     public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty &&
         (command.Equipment is not null) == (command.Kind == "equipment-buy") && command.Kind switch
@@ -339,11 +343,16 @@ public sealed partial class WorldRunner
         var observations = new List<CountryObservation>();
         var checkpoints = new List<RunState>();
         var events = new List<WorldEvent>();
+        var eventRevisions = new List<long>();
         List<BattleDay>? battleDays = null;
         for (var index = 0; index < days && next.World.Date < DateOnly.MaxValue; index++)
         {
             next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
-            events.AddRange(next.World.Events);
+            foreach (var item in next.World.Events)
+            {
+                events.Add(item);
+                eventRevisions.Add(next.World.Revision);
+            }
             if (next.World.Date.Day == 1)
                 foreach (var country in next.World.Countries)
                     if (country.Development?.Observation is { } data && data.Published == next.World.Date)
@@ -363,7 +372,7 @@ public sealed partial class WorldRunner
         {
             next = next with { Paused = true };
         }
-        _store.Commit(next, checkpoints, events, command, battleDays: battleDays, observations: observations);
+        _store.Commit(next, checkpoints, events, command, battleDays: battleDays, observations: observations, eventRevisions: eventRevisions);
         _current = next;
     }
 

@@ -104,10 +104,12 @@ internal static class HistoricalWorldLoader
             History = history,
             Banking = banks is null ? scenario.Banking : [.. banks]
         };
-        return file == "world-2000-profile.json" &&
-            ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json") is { } output
-            ? HistoricalRegionalOutput.Apply(openingScenario, output)
-            : openingScenario;
+        if (file != "world-2000-profile.json") return openingScenario;
+        var output = ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json");
+        if (output != null) openingScenario = HistoricalRegionalOutput.Apply(openingScenario, output);
+        var evidence = ReadCatalog<OpeningAudit>(catalog, "opening-statistics-audit-2000.json");
+        if (evidence == null || evidence.Opening != scenario.Start) return openingScenario;
+        return openingScenario with { OpeningEvidence = evidence.ByRegion(openingScenario, output) };
     }
 
     private static T? ReadCatalog<T>(string directory, string name) where T : class

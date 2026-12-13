@@ -8,7 +8,8 @@ internal sealed record OpeningCalibration(
     IReadOnlyDictionary<string, CountryCalibration> Countries,
     IReadOnlyDictionary<string, RegionCalibration> Regions,
     IReadOnlyList<MigrationCalibration> Migration,
-    IReadOnlyList<IndustrialTradeCalibration>? IndustrialTrade = null, IReadOnlyList<VolcanoLocation>? Volcanoes = null)
+    IReadOnlyList<IndustrialTradeCalibration>? IndustrialTrade = null, IReadOnlyList<HazardLocation>? Volcanoes = null,
+    IReadOnlyList<HazardLocation>? Epicentres = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyDictionary<string, double> UrbanShares { get; init; } = new Dictionary<string, double>();
@@ -56,6 +57,7 @@ internal sealed record OpeningCalibration(
             result.IndustrialTrade is { } trade && (trade.Any(link => link.FromCountryId == link.ToCountryId ||
                 !Positive(link.MonthlyValueUsdMillions)) ||
                 trade.Count != trade.DistinctBy(link => (link.FromCountryId, link.ToCountryId)).Count()) ||
+            result.Epicentres?.Any(point => point.Latitude is < -90 or > 90 || point.Longitude is < -180 or > 180) == true ||
             result.Volcanoes?.Any(point => point.Latitude is < -90 or > 90 || point.Longitude is < -180 or > 180) == true ||
             result.Regions.Values.Any(region => !OptionalRange(region.Unemployment, 0, 0.99) || region.IncomePerResident is <= 0) ||
             result.Migration.Any(route => string.IsNullOrWhiteSpace(route.FromRegionId) ||
@@ -116,6 +118,6 @@ internal sealed record FoodCalibration(double AnnualDemand, double AnnualHarvest
 internal sealed record MigrationCalibration(string FromRegionId, string ToRegionId, int AnnualRegisteredMoves);
 
 internal sealed record IndustrialTradeCalibration(string FromCountryId, string ToCountryId, double MonthlyValueUsdMillions);
-internal sealed record VolcanoLocation(double Latitude, double Longitude);
+internal sealed record HazardLocation(double Latitude, double Longitude);
 
 internal sealed record OpeningDefenseCalibration(string Source, bool NoStandingForce = false, int? ReserveCallups = null);

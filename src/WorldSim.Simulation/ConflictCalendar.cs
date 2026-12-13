@@ -173,26 +173,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         SecurityState security, DateOnly date)
     {
         var responded = new HashSet<string>(StringComparer.Ordinal) { dispute.SideA, dispute.SideB };
-        foreach (var treaty in scenario.History?.Assurances ?? [])
-        {
-            if (treaty.Since > date || treaty.Kind is not ("Collective defense" or "Bilateral defense treaty") ||
-                dispute.DomesticOpposition is not null) continue;
-            foreach (var partner in treaty.Recipients.Where(p => p == dispute.SideA || p == dispute.SideB))
-                foreach (var id in treaty.Providers)
-                {
-                    if (!countries.TryGetValue(id, out var member) || !responded.Add(id)) continue;
-                    var abstain = member.Institutions?.HasState == false || member.GovernmentSupport < 45;
-                    var shared = treaty.Recipients.Contains(dispute.SideA) && treaty.Recipients.Contains(dispute.SideB);
-                    if (!abstain && !shared && dispute.Chronicle is { Days: >= 60, Grievance: >= 40 } &&
-                        Draw(dispute.Id + id, dispute.WarSince!.Value, "trade restriction") < .24)
-                    {
-                        yield return new(id, partner == dispute.SideA ? dispute.SideB : dispute.SideA, "Economic sanctions", treaty.Name, date, 0);
-                        continue;
-                    }
-                    yield return new(id, partner, abstain ? "Declined consultations" : shared ? "Offered mediation" :
-                        "Backed diplomatic consultations", treaty.Name, date, abstain ? 0 : shared ? 5 : 2);
-                }
-        }
+        foreach (var decision in (dispute.Councils ?? []).SelectMany(c => c.Decisions))
+            responded.Add(decision.CountryId);
         foreach (var aid in _aid[dispute.Id])
         {
             var id = _owners[aid.FromRegion];

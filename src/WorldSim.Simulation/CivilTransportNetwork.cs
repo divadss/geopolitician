@@ -10,6 +10,7 @@ internal sealed class CivilTransportNetwork
     private readonly CivilTransportDefinition _definition;
     private readonly bool _physicalFuel;
     private readonly Binding[][] _bindings;
+    private readonly List<int> _unreachableFood = [];
     private readonly string[] _countryIds;
     private readonly int _disruptedTerminal;
 
@@ -46,6 +47,25 @@ internal sealed class CivilTransportNetwork
             var contractedEnergy = traffic == TerminalTraffic.Energy ? scenario.EnergyLinks[route].MonthlyUnits : 0;
             groups[(int)traffic].Add(new(route, from, to, connection, price, contractedEnergy));
         }
+        // The food contract may start inland. Its sea leg uses two actual
+        // terminals and shares their limits with all other food contracts.
+        if (scenario.FoodMarket is { } food)
+        {
+            var group = groups[(int)TerminalTraffic.Food];
+            var bound = group.Select(b => b.Route).ToHashSet();
+            foreach (var (index, link) in food.Links.Index())
+            {
+                if (link.Shipping is not { } crossing || bound.Contains(index)) continue;
+                if (crossing.FromPort is not { } origin || crossing.ToPort is not { } destination ||
+                    !terminalIndex.TryGetValue(origin, out var from) || !terminalIndex.TryGetValue(destination, out var to))
+                {
+                    _unreachableFood.Add(index);
+                    continue;
+                }
+                group.Add(new(index, from, to, new("food", origin, destination), food.ReferencePriceUsd, 0,
+                    link.ToRegionId));
+            }
+        }
         _bindings = [.. groups.Select(group => group.ToArray())];
     }
 
@@ -68,7 +88,7 @@ internal sealed class CivilTransportNetwork
     }
 
     private readonly record struct Binding(int Route, int From, int To, TerminalConnection Connection,
-        double ReferencePriceMillionsUsd, double ContractedEnergy);
+        double ReferencePriceMillionsUsd, double ContractedEnergy, string? InlandBuyer = null);
     private readonly record struct CapacityLoss(double LostShare, double EquivalentDelayDays, string? CauseId, bool Conflict = false);
 
     internal sealed class TerminalMonth
@@ -114,6 +134,9 @@ internal sealed class CivilTransportNetwork
         }
 
         public MaritimeTrade? Shipping { get; private set; }
+        private MaritimeTrade? _beforeFood;
+        private MaritimeTrade? _comparisonFood;
+        private int _foodStart;
 
         public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards)
         {
@@ -122,33 +145,81 @@ internal sealed class CivilTransportNetwork
             Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id));
         }
 
-        public void ExcludeTerminalRoutes(TerminalTraffic traffic, CapacitatedLink[] routes)
+        private double[] FoodHandling(double[] delivered)
         {
-            foreach (var binding in _network._bindings[(int)traffic])
-                routes[binding.Route] = routes[binding.Route] with { Capacity = 0 };
+            var used = new double[_network._definition.Terminals.Length];
+            foreach (var binding in _network._bindings[(int)TerminalTraffic.Food])
+            {
+                used[binding.From] += delivered[binding.Route];
+                used[binding.To] += delivered[binding.Route];
+            }
+            return used;
         }
 
-        public double[] Settle(TerminalTraffic traffic, double[] requested, bool record = true)
+        public CapacitatedLink[]? SeparateSeaRoutes(CapacitatedLink[] inland, double[] delivered, bool record)
+        {
+            foreach (var i in _network._unreachableFood) inland[i] = inland[i] with { Capacity = 0 };
+            var bindings = _network._bindings[(int)TerminalTraffic.Food];
+            if (bindings.Length == 0) return null;
+            var used = FoodHandling(delivered);
+            var shipping = record ? Shipping : _comparisonFood;
+            double Free(int i) => shipping?.HasSpace(_network._definition.Terminals[i].Id) == false ? 0 :
+                Math.Max(0, Available(i, TerminalTraffic.Food, true) - used[i]);
+            var sea = new CapacitatedLink[inland.Length];
+            foreach (var binding in bindings)
+            {
+                var route = inland[binding.Route];
+                // A partially available terminal still receives the full order.
+                // Its actual throughput and any loss are settled together below.
+                if (Math.Min(Free(binding.From), Free(binding.To)) > CapacityAllocator.QuantityTolerance)
+                    sea[binding.Route] = route;
+                inland[binding.Route] = route with { Capacity = 0 };
+            }
+            return sea;
+        }
+
+        public double[] Settle(TerminalTraffic traffic, double[] requested, bool record = true,
+            double[]? priorFood = null)
         {
             var bindings = _network._bindings[(int)traffic];
+            if (traffic == TerminalTraffic.Food && _network._unreachableFood.Count > 0)
+            {
+                requested = (double[])requested.Clone();
+                foreach (var i in _network._unreachableFood) requested[i] = 0;
+            }
             if (bindings.Length == 0)
             {
                 return requested;
             }
 
-            var delivered = Allocate(traffic, requested, bindings, restricted: true);
-            if (!record)
+            // Seasonal orders use only the space left by this run's actual
+            // consumption deliveries, including in the comparison without tariffs.
+            var delivered = Allocate(traffic, requested, bindings, restricted: true, priorFood);
+            if (record && traffic == TerminalTraffic.Food && priorFood == null) _foodStart = _movements.Count;
+            if (traffic == TerminalTraffic.Food && Shipping != null)
             {
-                return delivered;
+                if (record && priorFood == null) _beforeFood = new(Shipping);
+                if (!record)
+                {
+                    if (priorFood == null) _comparisonFood = new(_beforeFood ?? Shipping);
+                    var comparison = _comparisonFood!;
+                    if (ReferenceEquals(delivered, requested)) delivered = (double[])requested.Clone();
+                    foreach (var binding in bindings)
+                        delivered[binding.Route] = comparison.Primary(binding.Connection.FromTerminalId,
+                            binding.Connection.ToTerminalId, binding.Connection.Traffic, delivered[binding.Route],
+                            binding.ReferencePriceMillionsUsd);
+                }
             }
+            if (!record) return delivered;
 
             // Allocate may return the input array itself. Keep original orders intact.
             if (Shipping != null && traffic != TerminalTraffic.Passengers && (traffic != TerminalTraffic.Energy || !_network._physicalFuel) && ReferenceEquals(delivered, requested))
                 delivered = (double[])requested.Clone();
-            var normal = _strongestLoss.LostShare <= 0 ? null : Allocate(traffic, requested, bindings, restricted: false);
+            var normal = _strongestLoss.LostShare <= 0 ? null : Allocate(traffic, requested, bindings, restricted: false, priorFood);
             var ordinal = (int)traffic;
-            foreach (var binding in bindings)
+            foreach (var (index, binding) in bindings.Index())
             {
+                if (priorFood != null && requested[binding.Route] <= 0) continue;
                 var amount = delivered[binding.Route];
                 string? cause = null;
                 double? usual = null;
@@ -164,11 +235,13 @@ internal sealed class CivilTransportNetwork
                     delay = constraint.EquivalentDelayDays;
                     foregoneReceipts = (usual.Value - amount) * binding.ReferencePriceMillionsUsd;
                     cause = FormattableString.Invariant($"{_date:yyyy-MM-dd}/terminal_route_shortfall/{connection.Traffic}/{connection.FromTerminalId}/{connection.ToTerminalId}");
+                    if (binding.InlandBuyer != null) cause += "/" + binding.Route;
+                    if (priorFood != null) cause += "/reserve";
                     _events.Add(new(cause, "terminal_route_shortfall", _date, _network._countryIds[binding.To],
                         terminal.RegionId, "Terminal restriction cuts route throughput",
                         FormattableString.Invariant($"The connection handled {amount:N2} instead of {normal[binding.Route]:N2} {Unit(traffic)} under its usual terminal limits."),
                         constraint.CauseId));
-                    var key = (traffic, terminal.RegionId);
+                    var key = (traffic, binding.InlandBuyer ?? terminal.RegionId);
                     var shortfall = usual.Value - amount;
                     if (traffic == TerminalTraffic.Energy && constraint.Conflict) deferred = shortfall;
                     if (shortfall > _importerCauses.GetValueOrDefault(key).Shortfall)
@@ -183,6 +256,21 @@ internal sealed class CivilTransportNetwork
                 }
                 _handled[binding.From, ordinal] += amount;
                 _handled[binding.To, ordinal] += amount;
+                if (priorFood != null)
+                {
+                    var first = _movements[_foodStart + index];
+                    _movements[_foodStart + index] = first with
+                    {
+                        Requested = first.Requested + requested[binding.Route],
+                        Delivered = first.Delivered + amount,
+                        CauseId = cause ?? first.CauseId,
+                        WithoutRestriction = first.WithoutRestriction == null && usual == null ? null :
+                            (first.WithoutRestriction ?? first.Delivered) + (usual ?? amount),
+                        EquivalentDelayDays = Math.Max(first.EquivalentDelayDays, delay),
+                        ForegoneReceiptsMillionsUsd = first.ForegoneReceiptsMillionsUsd + foregoneReceipts
+                    };
+                    continue;
+                }
                 if (traffic == TerminalTraffic.Energy) _energyMovements.Add(binding.Route, _movements.Count);
                 _movements.Add(new(binding.Connection.Traffic, binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
                     requested[binding.Route], amount, cause, usual, delay, foregoneReceipts, deferred,
@@ -251,10 +339,13 @@ internal sealed class CivilTransportNetwork
         public string? ImporterCause(TerminalTraffic traffic, string region) =>
             _importerCauses.TryGetValue((traffic, region), out var cause) ? cause.Id : null;
 
-        private double[] Allocate(TerminalTraffic traffic, double[] requested, Binding[] bindings, bool restricted)
+        private double[] Allocate(TerminalTraffic traffic, double[] requested, Binding[] bindings, bool restricted,
+            double[]? prior = null)
         {
             var terminalCount = _network._definition.Terminals.Length;
             var demand = new double[terminalCount];
+            var used = prior == null ? null : FoodHandling(prior);
+            double Free(int index) => Math.Max(0, Available(index, traffic, restricted) - (used?[index] ?? 0));
             foreach (var binding in bindings)
             {
                 demand[binding.From] += requested[binding.Route];
@@ -264,7 +355,7 @@ internal sealed class CivilTransportNetwork
             var limited = false;
             for (var index = 0; index < terminalCount; index++)
             {
-                if (demand[index] > Available(index, traffic, restricted))
+                if (demand[index] > Free(index))
                 {
                     limited = true;
                     break;
@@ -279,7 +370,7 @@ internal sealed class CivilTransportNetwork
             var remaining = new double[terminalCount];
             for (var index = 0; index < terminalCount; index++)
             {
-                remaining[index] = Available(index, traffic, restricted);
+                remaining[index] = Free(index);
             }
             foreach (var binding in bindings)
             {

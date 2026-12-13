@@ -9,13 +9,13 @@ public interface IRunStore
     LoadedRun Load(string scenarioId, int saveGeneration);
     RunState? Checkpoint(Guid branchId, DateOnly checkpointDate);
     IReadOnlyList<DateOnly> CheckpointDates(Guid branchId);
-    IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null);
+    IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null, long maxRevision = long.MaxValue);
     IReadOnlyList<CountryObservation> Observations(Guid branchId, string country, DateOnly through, bool fullHistory = false);
     IReadOnlyList<CountryObservation> PublishedBetween(Guid branchId, DateOnly first, DateOnly through);
-    WorldEvent? ReadEvent(Guid branchId, string eventId);
+    WorldEvent? ReadEvent(Guid branchId, string eventId, long maxRevision = long.MaxValue);
     IReadOnlyList<BattleDay> ReadBattleHistory(Guid branchId, string battleId, DateOnly through, int limit);
     (WorldCommand Command, CommandResult Result)? ReadCommand(Guid branchId, Guid commandId);
     void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
         WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
-        IReadOnlyList<CountryObservation>? observations = null);
+        IReadOnlyList<CountryObservation>? observations = null, IReadOnlyList<long>? eventRevisions = null);
 }

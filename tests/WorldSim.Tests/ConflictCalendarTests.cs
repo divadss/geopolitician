@@ -148,7 +148,8 @@ public sealed class ConflictCalendarTests
         var world = new WorldEngine(scenario).Create();
         var rules = scenario.Security!;
         var security = world.Security!;
-        var dispute = security.Disputes.Single(d => d.Id == "relations-CZE-SVK") with { WarSince = scenario.Start };
+        var dispute = security.Disputes.Single(d => d.Id == "relations-CZE-SVK") with
+        { WarSince = scenario.Start, Initiator = "SVK" };
         var calendar = new ConflictCalendar(scenario, rules);
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var countries = world.Countries.ToDictionary(c => c.Id);
@@ -157,11 +158,17 @@ public sealed class ConflictCalendarTests
         {
             countries["USA"] = countries["USA"] with { GovernmentSupport = support };
             var date = scenario.Start.AddMonths(1);
-            return calendar.Review(dispute, security, countries, forces, new(rules, security, date), date, events).Politics!;
+            var reviewed = new CollectiveDefense(scenario).Review(security with { Disputes = [dispute] },
+                countries, forces, date, events);
+            return calendar.Review(reviewed.Disputes[0], reviewed, countries, forces,
+                new(rules, security, date), date, events).Politics!;
         }
         var consultations = Review(60);
-        var refusal = Review(30);
-        Assert.True(consultations.Responses.Single(r => r.CountryId == "USA").Mediation > 0);
+        var refusal = Review(15);
+        var decision = consultations.Responses.Single(r => r.CountryId == "USA");
+        Assert.NotEqual(CollectiveDefense.Declined, decision.Decision);
+        Assert.Equal(decision.Decision == "Economic sanctions" ? "SVK" : "CZE", decision.Partner);
+        Assert.Equal(CollectiveDefense.Declined, refusal.Responses.Single(r => r.CountryId == "USA").Decision);
         Assert.Equal(0, refusal.Responses.Single(r => r.CountryId == "USA").Mediation);
         Assert.DoesNotContain(consultations.Responses, r => r.CountryId == "CZE" || r.CountryId == "SVK");
     }

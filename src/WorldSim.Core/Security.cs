@@ -148,7 +148,10 @@ public sealed record ConflictRenewal(string Id, DateOnly ReviewOn, string Reason
     double RelationshipShock, double MinimumGovernmentSupport = 50);
 
 public sealed record PreviousConflictEpisode(string Id, DateOnly BeganOn, bool StartKnown, DateOnly EndedOn,
-    string Decision, ImmutableArray<BattleState> Battles, ConflictHistory? Chronicle = null);
+    string Decision, ImmutableArray<BattleState> Battles, ConflictHistory? Chronicle = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Initiator = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<DefenseCouncil>? Councils = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null);
 
 public sealed record FrontDefinition(string RegionId, double ParticipationA, double ParticipationB,
     double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,
@@ -219,7 +222,11 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
 }
 
 public sealed record ConflictImpactState(string RegionId, double WeightedDays, ImmutableArray<string> BattleIds,
-    double LastExposure = 0, DateOnly? LastSettledMonth = null, string? LastCauseId = null, string? IncidentCauseId = null);
+    double LastExposure = 0, DateOnly? LastSettledMonth = null, string? LastCauseId = null, string? IncidentCauseId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CivilDamageReport>? Reports = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ProtectedCareDays = 0);
+
+public sealed record CivilDamageReport(DateOnly On, string DisputeId, string Source, string EventId);
 
 [JsonConverter(typeof(JsonStringEnumConverter<StrategicIncidentKind>))]
 public enum StrategicIncidentKind { Bombardment, NuclearUse }
@@ -274,7 +281,25 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     ImmutableDictionary<string, RegionalEffect>? PlayerEffects = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    ImmutableArray<DisputeDefinition>? AdditionalDisputes = null);
+    ImmutableArray<DisputeDefinition>? AdditionalDisputes = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<TradeMeasure>? Measures = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<ReconstructionGrant>? RepairAwards = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<DefensePact>? DefensePacts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<CivilBulletin>? CivilBulletins = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<IntelligenceService>? Intelligence = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<OpinionCrisis>? OpinionCrises = null);
+
+public sealed record OpinionCrisis(string Country, string Partner, DateOnly Since, string EventId);
+
+public sealed record CivilBulletin(CivilDamageReport Report, string CountryId, string? RegionId);
+
+public sealed record TradeMeasure(EnergySanction Restriction, TradeCaseDefinition? Challenge);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
@@ -289,7 +314,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ServiceMonth? Service = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MovementAccount? Travel = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NavyLedger? Navy = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefenseIndustryMonth? Industry = null, SocialBurden? Burden = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefenseIndustryMonth? Industry = null, SocialBurden? Burden = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<MilitaryPresence>? RegionalStaff = null);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 
@@ -299,7 +325,10 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
     DateOnly? LastConsultation = null, DateOnly? MediationOfferedOn = null, bool WarStartKnown = true,
     string? ActiveWarId = null, ImmutableArray<PreviousConflictEpisode>? EarlierWars = null,
     DomesticConflictParty? DomesticOpposition = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConflictPolitics? Politics = null, ConflictHistory? Chronicle = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConflictPolitics? Politics = null, ConflictHistory? Chronicle = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Initiator = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<DefenseCouncil>? Councils = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null);
 
 public sealed record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
     double Score, int ActiveDays, double ExhaustionA, double ExhaustionB, ImmutableArray<double> RecentScores,

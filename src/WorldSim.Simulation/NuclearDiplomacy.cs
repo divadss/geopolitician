@@ -120,6 +120,36 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
         return new(countries.ToImmutable(), [], []);
     }
 
+    // One world-wide news draw, regardless of the number of simultaneous wars.
+    // The frequency is a game assumption, not a forecast.
+    internal const double MonthlyReportChance = .0001;
+
+    private NuclearCrisisReport? Report(SecurityState state, NuclearAffairs old, DateOnly date,
+        IReadOnlyDictionary<string, CountryState> governments)
+    {
+        if (scenario.Id != "world-2000" || !scenario.GlobalCalibration) return null;
+
+        // Use the last settled domestic indicators of the same participant.
+        bool InCrisis(string id) => _participants.Contains(id) &&
+            governments.TryGetValue(id, out var country) && country.Institutions?.HasState == true &&
+            country.Politics?.Power is { CrisisMonths: >= 3, Stability: < 25 } &&
+            (country.EconomyReport?.AnnualGrowth <= -.10 ||
+             country.Budget is { PaymentArrears: > 0, BorrowingLimit: 0 } ||
+             country.Safety?.SenseOfSafety < 25 && country.GovernmentSupport < 25);
+
+        var eligible = state.Disputes.Where(d => d.DomesticOpposition == null && d.SideA != d.SideB &&
+            d.WarSince < date && d.PeaceOn == null && (InCrisis(d.SideA) || InCrisis(d.SideB)) &&
+            old.Reports?.Any(r => !r.DiplomaticAlert && r.DisputeId == d.Id && r.WarSince == d.WarSince) != true)
+            .OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
+        if (eligible.Length == 0) return null;
+        var key = string.Join("|", eligible.Select(d => FormattableString.Invariant($"{d.Id}/{d.WarSince:yyyyMMdd}")));
+        var draw = RandomEventCalendar.Sample(scenario.EventSeed, date, "humanitarian-news", key);
+        if (draw >= MonthlyReportChance) return null;
+        var episode = eligible[(int)(draw / MonthlyReportChance * eligible.Length)];
+        return new(FormattableString.Invariant($"{date:yyyyMMdd}/nuclear_crisis_report/{episode.Id}"),
+            episode.Id, episode.WarSince!.Value, date, episode.SideA, episode.SideB);
+    }
+
     public NuclearAffairs Close(SecurityState state, IReadOnlyDictionary<string, CountryState> governments,
         DateOnly month, ImmutableArray<WorldEvent>.Builder events)
     {
@@ -128,19 +158,81 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
         var date = month.AddMonths(1);
         var emergencies = old.Emergencies.Select(item => item.On >= month ? item : item with { Burden = item.Burden * .96, LastMonthReliefTreatments = 0 })
             .Where(item => item.Burden >= .01).ToImmutableArray();
-        var fresh = emergencies.FirstOrDefault(item => item.On >= month && item.On < date);
+        CivilEmergency? current = null;
+        if (scenario.GlobalCalibration && old.Crises.Any(c => c.ResolvedOn == null))
+        {
+            // An emergency requires documented civilian hardship during an open diplomatic crisis.
+            // Diplomacy alone never creates casualties or an incident.
+            var unresolved = old.Crises.Where(c => c.ResolvedOn == null).Select(c => c.DisputeId).ToHashSet();
+            var affected = state.Disputes.Where(d => unresolved.Contains(d.Id) && d.PeaceOn == null)
+                .SelectMany(d => d.Battles).Select(b => b.RegionId).ToHashSet();
+            foreach (var ledger in state.CivilianCasualties ?? [])
+            {
+                if (!affected.Contains(ledger.RegionId) || ledger.AwaitingCare < 100 ||
+                    emergencies.Any(e => e.RegionId == ledger.RegionId)) continue;
+                var region = ledger.RegionId;
+                var owner = scenario.Countries.FirstOrDefault(c => c.Regions.Any(r => r.Id == region));
+                if (owner == null) continue;
+                var population = owner.Regions.First(r => r.Id == region).Population;
+                var burden = Math.Min(1, ledger.AwaitingCare * 1000d / Math.Max(1L, population));
+                if (burden < .1) continue;
+                var cause = $"{date:yyyyMMdd}/civil_emergency/{region}";
+                events.Add(new(cause, "civil_emergency", date, owner.Id, region, "Civilian health emergency",
+                    FormattableString.Invariant($"{ledger.AwaitingCare:N0} people are awaiting treatment during the crisis."),
+                    old.Crises.First(c => c.ResolvedOn == null &&
+                        state.Disputes.Any(d => d.Id == c.DisputeId && d.Battles.Any(b => b.RegionId == region))).EventId));
+                var emergency = new CivilEmergency(region, owner.Id, cause, date, burden);
+                emergencies = emergencies.Add(emergency);
+                if (current == null || current.Burden < burden) current = emergency;
+            }
+        }
+        var fresh = current ?? emergencies.FirstOrDefault(item => item.On >= month && item.On < date &&
+            !item.CauseId.Contains("/civil_emergency/", StringComparison.Ordinal));
         var crises = old.Crises.ToDictionary(item => item.DisputeId);
+        var report = Report(state, old, date, governments);
+        var reports = old.Reports;
+        if (report != null)
+        {
+            reports = (reports ?? []).Add(report);
+            var prior = crises.GetValueOrDefault(report.DisputeId);
+            events.Add(new(report.EventId, "nuclear_crisis_report", date, report.CountryA, null,
+                "Nuclear bombing reported", "Emergency consultations begin. Medical services face extra demand in both countries.",
+                prior is { ResolvedOn: null } ? prior.EventId : null, PartnerCountryId: report.CountryB));
+            crises[report.DisputeId] = new(report.DisputeId, report.EventId, date, "Emergency international session");
+        }
+        // An international bulletin concerns diplomacy and civilian anxiety only.
+        // It never asserts a launch, invents a physical incident or creates casualties.
+        NuclearCrisisReport? alert = null;
+        if (scenario.GlobalCalibration && report == null)
+        {
+            foreach (var episode in state.Disputes.OrderBy(d => d.Id, StringComparer.Ordinal))
+            {
+                if (episode.WarSince is not { } since || since >= date || episode.PeaceOn != null ||
+                    episode.DomesticOpposition != null ||
+                    crises.GetValueOrDefault(episode.Id) is not { ResolvedOn: null } crisis ||
+                    reports?.Any(r => r.DisputeId == episode.Id && r.WarSince == since) == true ||
+                    RandomEventCalendar.Sample(scenario.EventSeed, date, "diplomatic-bulletin", episode.Id) >= .01) continue;
+                var id = $"{date:yyyyMMdd}/strategic_crisis_report/{episode.Id}";
+                alert = new(id, episode.Id, since, date, episode.SideA, episode.SideB, true);
+                reports = (reports ?? []).Add(alert);
+                events.Add(new(id, "strategic_crisis_report", date, episode.SideA, null,
+                    "Intercontinental missile crisis", "Diplomatic consultations continue. No launch has been confirmed.",
+                    crisis.EventId, PartnerCountryId: episode.SideB));
+                break;
+            }
+        }
         var pressures = new Dictionary<string, double>();
         var providers = new Dictionary<string, double>();
         foreach (var guarantee in rules.Guarantees ?? [])
             if (guarantee.Since <= date && !(guarantee.Until <= date))
                 Backing(guarantee.Provider, guarantee.Recipient, guarantee.Credibility);
-        foreach (var agreement in scenario.History?.Assurances ?? [])
+        foreach (var agreement in DefensePact.Current(scenario.History, state))
         {
             if (agreement.Since > date) continue;
             foreach (var provider in agreement.Providers.Where(_participants.Contains))
                 foreach (var recipient in agreement.Recipients)
-                    Backing(provider, recipient, agreement.Kind is "Collective defense" or "Bilateral defense treaty" ? .75 : .45);
+                    Backing(provider, recipient, DefensePact.Covers(agreement)
+                        ? (state.DefensePacts?.FirstOrDefault(p => p.Id == agreement.Source)?.Credibility ?? 75) / 100 : .45);
         }
         foreach (var dispute in state.Disputes)
         {
@@ -158,8 +250,8 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             if (prior is { ResolvedOn: null } ongoing)
             {
                 var age = date.DayNumber - ongoing.OpenedOn.DayNumber;
-                if (dispute.PeaceOn is not null || age >= 180 || age >= 60 && (tension < 40 ||
-                    old.Countries[a].Posture == "Seek agreements" && old.Countries[b].Posture == "Seek agreements"))
+                if (alert?.DisputeId != dispute.Id && (dispute.PeaceOn is not null || age >= 180 || age >= 60 && (tension < 40 ||
+                    old.Countries[a].Posture == "Seek agreements" && old.Countries[b].Posture == "Seek agreements")))
                 {
                     crises[dispute.Id] = ongoing with { ResolvedOn = date };
                     Publish("crisis_closed", dispute.Id, a, "Emergency consultations conclude", dispute.Name, ongoing.EventId);
@@ -179,12 +271,14 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
         }
 
         var active = crises.Values.FirstOrDefault(item => item.ResolvedOn is null);
-        var shock = Math.Max(old.MarketShock * .72, fresh is not null ? .18 : active is not null ? .018 : 0);
+        var emergencyPressure = report != null ? .18 : current != null ? .018 + .012 * current.Burden : fresh != null ? .18 : 0;
+        var shock = Math.Max(old.MarketShock * .72, Math.Max(emergencyPressure, alert != null ? .03 : active is not null ? .018 : 0));
         if (shock < .001) shock = 0;
-        var marketCause = fresh?.CauseId ?? (shock > .018 ? old.MarketCause : active?.EventId ?? old.MarketCause);
-        if (fresh is not null)
-            Publish("economic_shock", fresh.RegionId, fresh.CountryId, "International trade and credit contract",
-                "The humanitarian emergency disrupted cross-border deliveries, credit and travel.", fresh.CauseId);
+        var marketCause = report?.EventId ?? fresh?.CauseId ?? alert?.EventId ?? (shock > .018 ? old.MarketCause : active?.EventId ?? old.MarketCause);
+        if (report != null || fresh != null)
+            Publish("economic_shock", report?.DisputeId ?? fresh!.RegionId, report?.CountryA ?? fresh!.CountryId,
+                "International trade and credit contract",
+                "The humanitarian emergency disrupted cross-border deliveries, credit and travel.", report?.EventId ?? fresh!.CauseId);
 
         var positions = old.Countries.ToBuilder();
         foreach (var (id, definition) in _countries)
@@ -208,6 +302,7 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             var openness = axes?.InternationalOpenness ?? 50;
             var platform = PartyPlatform.ForGovernment(definition, government, date)?.SocialProgress ?? axes?.SocialProgress ?? 50;
             var burden = emergencies.Where(item => item.CountryId == id).Sum(item => item.Burden);
+            if (report?.Concerns(id) == true) burden += 1;
             var concern = Blend(previous.Concern, 10 + pressures.GetValueOrDefault(id) + 60 * burden + shock * 200, .38);
             var support = Blend(previous.DisarmamentSupport, 23 + openness * .22 + liberty * .18 + concern * .5 + platform * .17, .2);
             var elected = old.SettledMonth is not null && previous.GovernmentTerm != government.GovernmentTerm;
@@ -241,7 +336,7 @@ internal sealed class NuclearDiplomacy(Scenario scenario, SecurityDefinition rul
             };
         }
         if (month.Month % 6 == 0) ReviewAccords(positions, governments, state, date, events);
-        return new(positions.ToImmutable(), [.. crises.Values], emergencies, month, shock, shock > 0 ? marketCause : null);
+        return new(positions.ToImmutable(), [.. crises.Values], emergencies, month, shock, shock > 0 ? marketCause : null, reports);
 
         void Backing(string provider, string recipient, double weight)
         {

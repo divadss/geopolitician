@@ -41,8 +41,7 @@ public sealed partial class WorldEngine
     }
 
     private (Negotiation?, ImmutableArray<DiplomaticMemory>) Negotiate(WorldState world, int index,
-        ImmutableArray<CooperationForum> forums, HashSet<string> disputes,
-        ref ImmutableDictionary<string, BilateralScore> relations, ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<CooperationForum> forums, CooperationClimate disputes, ImmutableArray<WorldEvent>.Builder events)
     {
         var c = world.Countries[index];
         var date = world.Date;
@@ -81,7 +80,7 @@ public sealed partial class WorldEngine
         var before = memory.FirstOrDefault(m => m.Partner == partner);
         var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(c.Id, out var rows) == true
             ? rows.FirstOrDefault(p => p.PartnerId == partner) : null;
-        var score = BilateralDiplomacy.Score(c.Id, partner, opening, null, relations);
+        var score = disputes.Score(c.Id, partner, opening);
         var trust = before?.Trust ?? Score(50 + .28 * score.FromFirst);
         var forum = forums.FirstOrDefault(f => f.Focus == topic && f.Members.Contains(c.Id) && f.Members.Contains(partner));
         var round = ongoing ? old!.Round + 1 : 1;
@@ -113,8 +112,7 @@ public sealed partial class WorldEngine
         if (delta != 0 && !disputes.Contains(key))
         {
             var shifted = score.Shift(delta * .3);
-            relations = relations.SetItem(key, string.CompareOrdinal(c.Id, partner) < 0 ?
-                shifted : new(shifted.FromSecond, shifted.FromFirst));
+            disputes.Update(c.Id, partner, shifted);
         }
         var id = FormattableString.Invariant($"{date:yyyyMMdd}/negotiation/{c.Id}");
         var talks = new Negotiation(forum?.Name ?? "Bilateral talks", topic, partner, stage, round, offer,

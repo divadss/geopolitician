@@ -16,21 +16,33 @@ internal static class InterventionEndpoints
         {
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
-            return run == null ? Results.NotFound() : Results.Ok(db.PlayerEvents(run.BranchId, country, run.World.Date, offset ?? 0));
+            return run == null ? Results.NotFound() : Results.Ok(db.PlayerEvents(run.BranchId, country, run.World.Date, offset ?? 0, run.World.Revision));
         });
-        group.MapGet("", (string id, string country, Worlds worlds, SqliteRunStore db) =>
+        group.MapGet("", (string id, string country, Worlds worlds, SqliteRunStore db, ClaimsPrincipal user) =>
         {
+            if (!Account(user, out var account)) return Results.Unauthorized();
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             var run = runner.Current;
             if (run.World.Countries.FirstOrDefault(c => c.Id == country) is not { } nation) return Results.NotFound();
             return Results.Ok(new
             {
-                run.BranchId, run.Paused, Policy = db.Rules(id),
+                run.BranchId,
+                run.Paused,
+                AccountId = account,
+                Policy = db.Rules(id),
                 Metrics = InterventionMarket.Catalog.Values.OrderBy(m => m.Group).ThenBy(m => m.Label),
                 Parties = nation.Politics?.Parties.Select(p => new { p.Id, p.Name }) ?? [],
                 Partners = runner.Scenario.At(run.World).Countries.Where(c => c.Id != country)
                     .Select(c => new { c.Id, c.Name }).OrderBy(c => c.Name)
             });
+        }).RequireAuthorization();
+        group.MapGet("/receipt/{request:guid}", (string id, Guid request, ClaimsPrincipal user,
+            SqliteRunStore db, HttpResponse response) =>
+        {
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            response.Headers.CacheControl = "no-store";
+            var receipt = db.Receipt(account, request);
+            return Results.Ok(new { Receipt = receipt?.World == id ? receipt : null });
         }).RequireAuthorization();
         group.MapGet("/mine", (ClaimsPrincipal user, SqliteRunStore db, int? offset) =>
             Account(user, out var account) ? Results.Ok(db.Spending(account, offset ?? 0)) : Results.Unauthorized())

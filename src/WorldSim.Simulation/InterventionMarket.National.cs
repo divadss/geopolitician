@@ -17,8 +17,11 @@ public sealed partial class InterventionMarket
             var society = _country.Society ?? throw Invalid();
             var old = society.Relations.FirstOrDefault(r => r.Partner == b) ?? new(b, 50, 0, 0, _world.Date);
             var revised = old with { Trust = Change(old.Trust), LastContact = _world.Date };
-            _country = _country with { Society = society with
-                { Relations = [revised, .. society.Relations.Where(r => r.Partner != b)] } };
+            _country = _country with
+            {
+                Society = society with
+                { Relations = [revised, .. society.Relations.Where(r => r.Partner != b)] }
+            };
             return;
         }
         var dispute = WorldEngine.Pair(_scenario, _security, a, b);
@@ -62,14 +65,34 @@ public sealed partial class InterventionMarket
         foreach (var (i, p) in life.Parties.Index())
             if (i != index) Record(p.Name, p.Support, support[i], "%");
         if (_country.Development is { } d)
-            _country = _country with { Development = d with { Observation = d.Observation with
-                { Parties = [.. life.Parties.Select((p, i) => new PublishedParty(p.Id, p.Name, support[i]))] } } };
-        _country = _country with { Politics = life with
+            _country = _country with
+            {
+                Development = d with
+                {
+                    Observation = d.Observation with
+                    { Parties = [.. life.Parties.Select((p, i) => new PublishedParty(p.Id, p.Name, support[i]))] }
+                }
+            };
+        // Move the same fraction of available votes in every region. An additive
+        // shift clipped at the endpoints would no longer match national support.
+        var gain = target >= party.Support;
+        var fraction = Math.Abs(target - party.Support) / Math.Max(1e-10, gain ? 100 - party.Support : party.Support);
+        ImmutableArray<double> Shift(Constituency region)
         {
-            Parties = [.. life.Parties.Select((p, i) => p with { Support = support[i], Base = bases[i], Poll = polls[i] })],
-            Regions = [.. life.Regions.Select(r => r.Support.Length != support.Length ? r : r with
-                { Support = [.. Distribute([.. r.Support], Math.Clamp(r.Support[index] + _delta, 0, 100))] })]
-        } };
+            var moved = (gain ? 100 - region.Support[index] : region.Support[index]) * fraction;
+            return [.. region.Support.Select((v, i) => i == index ? Math.Clamp(v + (gain ? moved : -moved), 0, 100) :
+                gain ? v * (1 - fraction) : v + moved * support[i] / (100 - target))];
+        }
+        var parties = life.Parties.Select((p, i) => p with { Base = bases[i], Poll = polls[i] }).ToList();
+        _country = _country with
+        {
+            Politics = life with
+            {
+                Parties = PoliticalMonth.BallotWeights(_country, parties, support, life.Power, life.System),
+                Regions = [.. life.Regions.Select(r => r.Support.Length != support.Length ? r : r with
+                { Support = Shift(r) })]
+            }
+        };
     }
 
     private void National()
@@ -84,26 +107,42 @@ public sealed partial class InterventionMarket
         {
             case "support":
                 _country = c with { GovernmentSupport = Change(c.GovernmentSupport) };
-                if (c.Development is { } d) _country = _country with { Development = d with
-                    { Observation = d.Observation with { Support = _country.GovernmentSupport } } };
+                if (c.Development is { } d) _country = _country with
+                {
+                    Development = d with
+                    { Observation = d.Observation with { Support = _country.GovernmentSupport } }
+                };
                 break;
             case "debt":
                 var value = Change(c.Debt, double.MaxValue, unit: "mil.");
-                _country = c with { Debt = value };
+                _country = c with { Debt = value, ForeignPrincipal = c.ForeignPrincipal?.Scale(_factor) };
                 if (e != null)
                 {
                     var t = e.Treasury;
-                    _country = _country with { EconomyReport = e with { Treasury = t with
+                    _country = _country with
                     {
-                        ShortBonds = t.ShortBonds * _factor, MediumBonds = t.MediumBonds * _factor,
-                        LongBonds = t.LongBonds * _factor, ForeignHeld = t.ForeignHeld * _factor,
-                        ForeignCurrency = t.ForeignCurrency * _factor, FundBalance = t.FundBalance * _factor,
-                        DebtRatio = t.DebtRatio * _factor
-                    } } };
+                        EconomyReport = e with
+                        {
+                            Treasury = t with
+                            {
+                                ShortBonds = t.ShortBonds * _factor,
+                                MediumBonds = t.MediumBonds * _factor,
+                                LongBonds = t.LongBonds * _factor,
+                                ForeignHeld = t.ForeignHeld * _factor,
+                                ForeignCurrency = t.ForeignCurrency * _factor,
+                                FundBalance = t.FundBalance * _factor,
+                                DebtRatio = t.DebtRatio * _factor,
+                                ExternalPrincipal = _country.ForeignPrincipal
+                            }
+                        }
+                    };
                     Record("Dluh / HDP", t.DebtRatio, t.DebtRatio * _factor, "share");
                 }
-                if (c.Development is { } dev) _country = _country with { Development = dev with
-                    { Observation = dev.Observation with { DebtUsd = dev.Observation.DebtUsd * _factor } } };
+                if (c.Development is { } dev) _country = _country with
+                {
+                    Development = dev with
+                    { Observation = dev.Observation with { DebtUsd = dev.Observation.DebtUsd * _factor } }
+                };
                 break;
             case "incomeTax": _country = c with { IncomeTaxRate = Change(c.IncomeTaxRate, 1) }; break;
             case "interest":
@@ -114,19 +153,40 @@ public sealed partial class InterventionMarket
                 _currencies = _currencies.Replace(currency, currency with { PolicyRate = Change(currency.PolicyRate, 1) });
                 break;
             case "reserves" when e != null:
-                _country = c with { EconomyReport = e with { External = e.External with
-                    { ReservesUsd = Change(e.External.ReservesUsd, double.MaxValue, unit: "mil. USD") } } };
+                _country = c with
+                {
+                    EconomyReport = e with
+                    {
+                        External = e.External with
+                        { ReservesUsd = Change(e.External.ReservesUsd, double.MaxValue, unit: "mil. USD") }
+                    }
+                };
                 break;
             case "tariff" when e?.Customs is { } customs:
                 if (_world.Countries.Count(r => r.EconomyReport?.Customs?.Authority == customs.Authority) != 1)
                     throw new InvalidOperationException("Jeden člen nemůže měnit sazbu celé celní unie.");
-                _country = c with { EconomyReport = e with { Customs = customs with
-                    { PolicyAdjustment = Change(customs.PolicyAdjustment, .5, -Math.Min(customs.Manufactures, customs.Primary)) } } };
+                _country = c with
+                {
+                    EconomyReport = e with
+                    {
+                        Customs = customs with
+                        { PolicyAdjustment = Change(customs.PolicyAdjustment, .5, -Math.Min(customs.Manufactures, customs.Primary)) }
+                    }
+                };
                 break;
             case "openness" when c.Institutions is { } inst:
                 var practice = inst.Practice;
-                _country = c with { Institutions = inst with { Practice = practice with { Axes = practice.Axes with
-                    { InternationalOpenness = Change(practice.Axes.InternationalOpenness) } } } };
+                _country = c with
+                {
+                    Institutions = inst with
+                    {
+                        Practice = practice with
+                        {
+                            Axes = practice.Axes with
+                            { InternationalOpenness = Change(practice.Axes.InternationalOpenness) }
+                        }
+                    }
+                };
                 break;
             case "reputation" when c.Progress is { } progress:
                 _country = c with { Progress = progress with { Reputation = Change(progress.Reputation) } };
@@ -147,12 +207,26 @@ public sealed partial class InterventionMarket
                 _country = c with { Development = development with { Innovation = Change(development.Innovation / cost, 1) * cost } };
                 break;
             case "skilled" when e != null:
-                _country = c with { EconomyReport = e with { Labour = e.Labour with
-                    { SkilledShare = Change(e.Labour.SkilledShare, 1) } } };
+                _country = c with
+                {
+                    EconomyReport = e with
+                    {
+                        Labour = e.Labour with
+                        { SkilledShare = Change(e.Labour.SkilledShare, 1) }
+                    }
+                };
                 break;
             case "vacancies" when e != null:
-                _country = c with { EconomyReport = e with { Labour = e.Labour with
-                    { Vacancies = Change(e.Labour.Vacancies, e.Labour.Workforce, unit: "míst") } } };
+                var jobs = Change(e.Labour.Vacancies, e.Labour.Workforce, unit: "míst");
+                var shift = (jobs - e.Labour.Vacancies) / e.Labour.Workforce;
+                _country = c with
+                {
+                    EconomyReport = e with
+                    {
+                        Labour = e.Labour with
+                        { Vacancies = jobs, HiringAdjustment = e.Labour.HiringAdjustment + shift }
+                    }
+                };
                 break;
             default:
                 var power = p?.Power ?? throw Invalid();

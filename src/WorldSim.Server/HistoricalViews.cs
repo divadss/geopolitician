@@ -6,31 +6,48 @@ internal static class HistoricalViews
 {
     public static object? Find(Scenario scenario, WorldState world, string territoryId)
     {
-        if (scenario.History is not { } history || !history.Territories.TryGetValue(territoryId, out var identity))
-            return null;
+        if (scenario.History is not { } history) return null;
 
         var country = scenario.Countries.FirstOrDefault(candidate => candidate.Id == territoryId ||
             candidate.Regions.Any(region => region.Id == territoryId));
-        var terrain = history.Terrain.GetValueOrDefault(territoryId);
+        var successor = world.Constitution?.States.FirstOrDefault(s => s.Id == country?.Id);
+        var newNation = successor != null && successor.Id == territoryId;
+        // A successor's code may also name an unrelated geographic feature in
+        // the opening atlas (e.g. BRT). Retain historical data for its regions only.
+        var identity = newNation
+            ? new TerritoryIdentity("Independent state", null, null, successor!.Flag, "Simulated national flag", "simulation")
+            : history.Territories.GetValueOrDefault(territoryId);
+        if (identity == null) return null;
+        var terrain = newNation ? null : history.Terrain.GetValueOrDefault(territoryId);
         var physical = history.PhysicalAtlas?.Regions.GetValueOrDefault(territoryId);
-        object identityView = new { identity.Status, identity.Administration, identity.FlagStatus };
-        var openingAdministration = Administration(history.OpeningAdministration, territoryId);
+        object identityView = new
+        {
+            identity.Status,
+            Administration = newNation ? null : successor?.Name ?? identity.Administration,
+            identity.FlagStatus
+        };
+        var openingAdministration = newNation ? null : Administration(history.OpeningAdministration, territoryId);
         if (country is null) return new { identity = identityView, OpeningAdministration = openingAdministration };
 
         var governmentId = country.Id;
-        var openingCurrency = history.Currencies[governmentId];
-        var monetaryChanges = (history.MonetaryCalendar?.Countries.GetValueOrDefault(governmentId) ?? [])
+        // A split keeps the monetary area, without inheriting the predecessor's
+        // international commitments or national demographic profile.
+        string MonetarySource(CountryDefinition member) =>
+            world.Constitution?.States.FirstOrDefault(s => s.Id == member.Id)?.Parent ?? member.Id;
+        var source = MonetarySource(country);
+        var openingCurrency = history.Currencies[source];
+        var monetaryChanges = (history.MonetaryCalendar?.Countries.GetValueOrDefault(source) ?? [])
             .Where(change => change.On <= world.Date).ToArray();
         var datedConversion = monetaryChanges.LastOrDefault(change => change.Peg is not null)?.Peg;
         var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
         var monetaryArea = datedConversion?.Anchor ?? country.CurrencyId;
         var memberCountries = scenario.Countries.Where(candidate => candidate.CurrencyId == monetaryArea ||
-            history.MonetaryCalendar?.Countries.GetValueOrDefault(candidate.Id)?.Any(change =>
+            history.MonetaryCalendar?.Countries.GetValueOrDefault(MonetarySource(candidate))?.Any(change =>
                 change.On <= world.Date && change.Peg?.Anchor == monetaryArea) == true);
         var authority = datedConversion is null ? openingCurrency.Authority :
-            history.Currencies[memberCountries.First(member => member.CurrencyId == monetaryArea).Id].Authority;
+            history.Currencies[MonetarySource(memberCountries.First(member => member.CurrencyId == monetaryArea))].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
-        var policy = history.NuclearPolicies[governmentId];
+        var policy = history.NuclearPolicies.GetValueOrDefault(governmentId);
         var commitments = world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(governmentId)?.Treaties;
         string? Status(string id) => commitments?.FirstOrDefault(item => item.Id == id)?.Status;
         var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
@@ -75,7 +92,7 @@ internal static class HistoricalViews
                 Members = memberCountries.Select(candidate => candidate.Name).Order(StringComparer.Ordinal)
             },
             Religion = religion?.Shares,
-            NuclearPolicy = new
+            NuclearPolicy = policy == null ? null : new
             {
                 policy.PublicStatus,
                 NptStatus = Status("npt") ?? policy.NptStatus,
@@ -87,7 +104,7 @@ internal static class HistoricalViews
                     .Select(zone => new { zone.Id, zone.Name, Status = Status(zone.Id) ?? zone.Parties[governmentId].Status })
             },
             Organizations = history.Organizations.SelectMany(Organization),
-            Assurances = history.Assurances.Where(assurance => assurance.Providers.Contains(governmentId) ||
+            Assurances = DefensePact.Current(history, world.Security).Where(assurance => assurance.Providers.Contains(governmentId) ||
                     assurance.Recipients.Contains(governmentId))
                 .Select(assurance => new
                 {
@@ -103,7 +120,9 @@ internal static class HistoricalViews
         {
             var seats = datedRosters.GetValueOrDefault(organization.Id)?.Seats
                 .Where(seat => seat.IsHeld(world.Date)).ToDictionary(seat => seat.CountryId);
-            var baseline = seats is null ? organization.Members.AsEnumerable() : seats.Keys;
+            var alliance = organization.Id == "NATO"
+                ? world.Security?.DefensePacts?.FirstOrDefault(p => p.Id == "natoTreaty") : null;
+            var baseline = alliance?.Members.AsEnumerable() ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
             var updates = memberships.GetValueOrDefault(organization.Id);
             var membership = updates?.GetValueOrDefault(governmentId);
             var restriction = organization.Restrictions?.GetValueOrDefault(governmentId);
@@ -118,7 +137,7 @@ internal static class HistoricalViews
                 organization.Name,
                 organization.Governance,
                 MemberCount = count,
-                MemberSince = membership?.AdmittedOn ??
+                MemberSince = alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.Joined)?.On ?? membership?.AdmittedOn ??
                     (organization.MemberSince?.TryGetValue(governmentId, out var since) == true ? since :
                         !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
                 ParticipationStatus = membership?.Status.ToString() ?? restriction?.Status,

@@ -126,22 +126,29 @@ internal static class PoliticalBallots
         Dictionary<string, int> result = new();
         if (method == "Transferable vote" && seats > 0)
         {
-            // Aggregate transfers to the closest remaining platform, using a Droop quota.
+            // Ballots represent parties, so assume a further candidate on the same list
+            // can use the surplus. Transfer only the residual of an eliminated list.
             var quota = weights.Values.Sum() / (seats + 1) + 1e-8;
             while (seats > 0)
             {
                 var highest = weights.MaxBy(x => x.Value);
-                var elected = highest.Value >= quota || weights.Count == 1;
-                var source = elected ? highest : weights.MinBy(x => x.Value);
-                if (elected)
+                if (weights.Count == 1)
                 {
-                    result[source.Key] = result.GetValueOrDefault(source.Key) + 1;
-                    seats--;
+                    result[highest.Key] = result.GetValueOrDefault(highest.Key) + seats;
+                    return result;
                 }
-                if (weights.Count == 1) continue;
-                weights.Remove(source.Key);
-                Transfer(parties, weights, source.Key, Math.Max(0, source.Value - (elected ? quota : 0)));
+                if (highest.Value >= quota)
+                {
+                    result[highest.Key] = result.GetValueOrDefault(highest.Key) + 1;
+                    weights[highest.Key] -= quota;
+                    seats--;
+                    continue;
+                }
+                var lowest = weights.MinBy(x => x.Value);
+                weights.Remove(lowest.Key);
+                Transfer(parties, weights, lowest.Key, lowest.Value);
             }
+            return result;
         }
         for (var district = 0; district < seats; district++)
         {

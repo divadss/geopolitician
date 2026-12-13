@@ -9,6 +9,15 @@ namespace WorldSim.Tests;
 
 public sealed class FoodMarketTests : IDisposable
 {
+    [Fact]
+    public void StorageConsumesOnlyOldSurplusAfterDistribution()
+    {
+        Assert.Equal(0, FoodMarket.StorageLoss(13, 1, 1));
+        Assert.Equal(.04, FoodMarket.StorageLoss(23, 1, 1), 9);
+        Assert.Equal(0, FoodMarket.StorageLoss(0, 1, 4));
+        Assert.Equal(0, FoodMarket.StorageLoss(16, 0, 0));
+    }
+
     private static readonly DateOnly SettlementDate = new(2000, 9, 1);
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("worldsim-food-");
 

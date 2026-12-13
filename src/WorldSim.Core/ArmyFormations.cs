@@ -21,7 +21,16 @@ public enum GroundMobility { Infantry, Mechanized }
 [JsonConverter(typeof(JsonStringEnumConverter<MarchPurpose>))]
 public enum MarchPurpose { Transfer, Deployment, Return, Cruise }
 
-public sealed record FormationMission(string BattleId, string RegionId, bool Defending);
+public sealed record FormationMission(string BattleId, string RegionId, bool Defending,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasLift? Lift = null);
+
+// An off-map assignment retains its administrative home. Load measures shared
+// passenger and cargo space, not additional personnel or newly acquired equipment.
+public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int Loaded, int Remaining,
+    bool Returning = false)
+{
+    [JsonIgnore] public bool Arrived => !Returning && Remaining == 0;
+}
 
 public sealed record FormationMovement(string DestinationRegionId, DateOnly ArrivesOn, string OrderId,
     MarchPurpose Purpose = MarchPurpose.Transfer, ImmutableArray<string>? Route = null, DateOnly? StartedOn = null,
@@ -32,12 +41,12 @@ public sealed record FormationMovement(string DestinationRegionId, DateOnly Arri
 public sealed record TransitPermit(string CountryId, string Basis, DateOnly? Until = null);
 
 public sealed record MovementCosts(double Transport = 0, double Allowances = 0, double Lodging = 0,
-    double Civil = 0, double Transit = 0)
+    double Civil = 0, double Transit = 0, double Repatriation = 0)
 {
-    public double Total => Transport + Allowances + Lodging + Civil + Transit;
-    public MovementCosts Scale(double ratio) => new(Transport * ratio, Allowances * ratio, Lodging * ratio, Civil * ratio, Transit * ratio);
+    public double Total => Transport + Allowances + Lodging + Civil + Transit + Repatriation;
+    public MovementCosts Scale(double ratio) => new(Transport * ratio, Allowances * ratio, Lodging * ratio, Civil * ratio, Transit * ratio, Repatriation * ratio);
     public MovementCosts Add(MovementCosts other) => new(Transport + other.Transport, Allowances + other.Allowances,
-        Lodging + other.Lodging, Civil + other.Civil, Transit + other.Transit);
+        Lodging + other.Lodging, Civil + other.Civil, Transit + other.Transit, Repatriation + other.Repatriation);
 }
 
 public sealed record MovementAccount(MovementCosts Accrued, MovementCosts LastMonth);
@@ -66,6 +75,22 @@ public static class ArmyFormations
         composition.Formations ?? [.. composition.Presence.Where(item => item.Personnel > 0)
             .Select(item => new ArmyFormation($"{item.Branch}-{item.RegionId}", item.RegionId, item.Branch, item.Personnel,
                 Mobility: item.Mobility))];
+
+    // The payroll roster keeps an administrative home even when a group is off map.
+    public static ImmutableArray<MilitaryPresence> LocalPresence(MilitaryCompositionState composition)
+    {
+        if (composition.Formations is not { } roster || !roster.Any(g => g.Mission?.Lift != null))
+            return composition.Presence;
+        var away = roster.Where(g => g.Mission?.Lift != null).GroupBy(g => (g.RegionId, g.Branch))
+            .ToDictionary(g => g.Key, g => g.Sum(f => f.Personnel));
+        return [.. composition.Presence.Select(p => p with
+            { Personnel = Math.Max(0, p.Personnel - away.GetValueOrDefault((p.RegionId, p.Branch))) })];
+    }
+
+    // Administrative postings are part of the unformed payroll pool. They are
+    // counted in regional reports but do not create a second field formation.
+    public static ImmutableArray<MilitaryPresence> RegionalPersonnel(DefenseState force) =>
+        force.Composition is not { } c ? [] : LocalPresence(c).AddRange(force.RegionalStaff ?? []);
 
     public static MilitaryCompositionState Apply(MilitaryCompositionState composition, IEnumerable<ArmyFormation> groups, DateOnly date)
     {

@@ -35,6 +35,10 @@ public sealed class MarketTests
         var scenario = Load();
         var expansion = scenario.Countries.Single(c => c.Id == "GNQ").OpeningDemand!;
         Assert.True(expansion.OilExpansion > 0);
+        Assert.Equal(1, RegionalEconomy.ExtractionMultiplier(expansion, expansion.OpeningOilTwh));
+        Assert.True(RegionalEconomy.ExtractionMultiplier(expansion, expansion.OpeningOilTwh * 2) > 1);
+        Assert.Equal(1, RegionalEconomy.ExtractionMultiplier(expansion with { OilExpansion = 0 }, 10000));
+        Assert.Equal(1, RegionalEconomy.ExtractionMultiplier(expansion with { OpeningOilTwh = 0 }, 10000));
         Close(scenario.EnergyOrigins["GNQ"].Extraction[0] / 12, expansion.OpeningOilTwh);
         Close(0, scenario.Countries.Single(c => c.Id == "IRQ").OpeningDemand!.OilExpansion);
         Assert.All(scenario.Countries.Where(c => c.OpeningDemand?.OilExpansion > 0), c =>

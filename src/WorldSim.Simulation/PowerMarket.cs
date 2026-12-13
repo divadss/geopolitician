@@ -113,12 +113,13 @@ internal sealed partial class PowerMarket
         };
     }
 
-    private sealed class Book(CountryDefinition country, EnergyOrigin origin, PowerAccount? old, int index)
+    private sealed class Book(CountryDefinition country, EnergyOrigin origin, PowerAccount? old, int index, PowerConstruction construction)
     {
         internal readonly CountryDefinition Country = country;
         internal readonly EnergyOrigin Origin = origin;
         internal readonly PowerAccount? Old = old;
         internal int Index => index;
+        internal PowerConstruction Construction => construction;
         internal string Id => Country.Id;
         internal readonly double[] Opening = new double[5], Output = new double[5], Need = new double[5],
             Imports = new double[5], Exports = new double[5], Target = new double[5], Deposit = new double[4],
@@ -137,14 +138,16 @@ internal sealed partial class PowerMarket
     }
 
     internal PowerSystem Close(WorldState world, DateOnly month, double[] flows, MaritimeTrade? shipping,
-        ImmutableArray<WorldEvent>.Builder events, TransportFuel[]? transport = null, CustomsMonth? customs = null)
+        ImmutableArray<WorldEvent>.Builder events, TransportFuel[]? transport = null, CustomsMonth? customs = null,
+        PowerConstruction? pending = null)
     {
+        var construction = pending ?? new PowerConstruction();
         var before = world.Power?.Prices ?? [1, 1, 1, 1, 1];
         var books = new Dictionary<string, Book>(StringComparer.Ordinal);
         foreach (var (index, country) in _scenario.Countries.Index())
         {
             if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
-            var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index);
+            var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction);
             Prepare(b, world, world.Countries[index], month, before, events, transport?[index] ?? default);
             books.Add(b.Id, b);
         }
@@ -175,7 +178,10 @@ internal sealed partial class PowerMarket
             }
         }
         SaveNetwork(books, network);
-        return new(month, books.ToDictionary(x => x.Key, x => Settle(x.Value, month, events)), prices);
+        var result = new PowerSystem(month, books.ToDictionary(x => x.Key, x => Settle(x.Value, month, events)), prices);
+        // Isolated energy scenarios have no macroeconomic payment stage.
+        if (pending == null) construction.Settle(result);
+        return result;
     }
 
     internal static double OpeningProducts(EnergyOrigin origin) =>
@@ -211,8 +217,10 @@ internal sealed partial class PowerMarket
         b.Green = (cabinet.Length > 0 ? cabinet.Average(p => p.Program.Environment) : party?.Environment ?? 45) / 100;
         b.Welfare = state.Institutions?.HasState == false ? 0 :
             (cabinet.Length > 0 ? cabinet.Average(p => p.Program.Welfare) : party?.Welfare ?? 50) / 100;
+        var annual = state.EconomyReport is { History.Length: > 0 } report
+            ? EconomicFinance.AnnualNominal(report.History, output) : 12 * output;
         b.Finance = Math.Clamp((1 - (state.EconomyReport?.Funding?.Stress ?? 0) * .55) /
-            (1 + Math.Max(0, state.Debt / (12 * output) - .6) * .5), .18, 1);
+            (1 + Math.Max(0, state.Debt / Math.Max(.001, annual) - .6) * .5), .18, 1);
         var price = old?.Price ?? 1;
         b.Efficiency = Math.Min(1.95, (old?.Efficiency ?? 1) * (1 + .00075 * b.Finance *
             (.3 + b.Green + .4 * Math.Max(0, price - 1)) * Math.Sqrt(b.Technology)));
@@ -245,7 +253,7 @@ internal sealed partial class PowerMarket
             events.Add(new($"power-fault-{b.Id}-{month:yyyyMM}", "EnergyAccident", month.AddMonths(1), b.Id, b.Accident,
                 "Industrial energy accident", "Emergency shutdowns reduced available capacity and required repairs.", null));
         }
-        Invest(b, month, prices, winter, Draw("wind"));
+        Invest(b, month, prices, winter, Draw("wind"), world);
         // Split primary demand into power station fuel and direct end uses, then refine crude once.
         var fuel = new[] { 2, 1, 0 };
         for (var k = 0; k < 3; k++)
@@ -310,7 +318,8 @@ internal sealed partial class PowerMarket
             reserves += b.Discovery[k];
             var months = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
             var expansion = k == 0 && reserves > baseline * 60 && baseline > 0
-                ? .018 * (d.OpeningDemand?.OilExpansion ?? 0) * Math.Min(1, effort) * Math.Clamp(2 - months / 36d, 0, 1)
+                ? .025 * (d.OpeningDemand?.OilExpansion ?? 0) * Math.Min(1, effort)
+                    * Math.Clamp(months / 12d, 0, 1) * Math.Clamp(2 - months / 36d, 0, 1)
                 : 0;
             b.Capacity[k] = Math.Min(reserves, (old?.Fuels[k].Capacity ?? baseline * 1.12) *
                 (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * 60 ? .01 : 0), .985, 1.004) + expansion));

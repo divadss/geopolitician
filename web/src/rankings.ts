@@ -6,9 +6,12 @@ export const indicators = {
   growth: ['Real GDP growth', 'same month a year earlier', 'change'],
   inflation: ['Inflation', 'consumer prices · year over year', 'change'],
   debt: ['Public debt', 'millions of USD', 'money'],
-  debtRatio: ['Debt / GDP', '12-month GDP or annualized monthly rate', 'share'],
+  debtRatio: ['Debt / GDP', '12 months in local currency · ≈ includes opening estimates', 'share'],
   investment: ['Investment / GDP', 'fixed investment share', 'share'],
   exports: ['Exports', 'millions of USD · monthly', 'money'],
+  aircraft: ['Aircraft in service', 'recorded aircraft', 'count'],
+  airPersonnel: ['Air force personnel', 'people in service', 'count'],
+  airSpending: ['Air force spending', 'millions of USD · last settled month', 'money'],
   population: ['Population', 'current residents', 'count'],
   populationGrowth: ['Population growth', 'same month a year earlier', 'change'],
   area: ['Land area', 'km² · scenario boundaries', 'number'],
@@ -51,6 +54,8 @@ export type Indicator = keyof typeof indicators
 export type RankedCountry = Record<Indicator, number | null> & {
   chair?: string
   members?: string[]
+  openingTerritories?: string[]
+  debtRatioEstimated?: boolean
   id: string
   name: string
   flag: string
@@ -68,6 +73,7 @@ const cash = new Intl.NumberFormat('en', { maximumFractionDigits: 2, style: 'cur
 export function formatValue(row: Partial<RankedCountry>, key: Indicator) {
   const value = row[key]
   if (value == null) return '—'
+  if (key === 'debtRatio' && row.debtRatioEstimated) return '≈ ' + percent.format(value)
   switch (indicators[key][2]) {
     case 'money': return '$' + numeric.format(value) + 'M'
     case 'usd': return cash.format(value)

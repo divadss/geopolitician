@@ -123,7 +123,8 @@ public sealed class InterventionTests
                 {
                     var order = Order(metric) with
                     {
-                        Country = code, Direction = direction,
+                        Country = code,
+                        Direction = direction,
                         Party = metric == "party" ? country.Politics?.Parties.FirstOrDefault()?.Id : null,
                         Partner = metric is "trust" or "opinion" ? "JPN" : null
                     };
@@ -191,48 +192,113 @@ public sealed class InterventionTests
         }
     }
 
+    private static WorldState AwaitDeclaration(WorldEngine engine, WorldState world, out string id)
+    {
+        var crisis = Assert.Single(world.Security!.OpinionCrises!.Value);
+        for (var elapsed = 0; elapsed < 5; elapsed++)
+        {
+            world = engine.Advance(world, true);
+            if (world.Events.SingleOrDefault(e => e.Type == "war_opened" && e.CauseId == crisis.EventId) is not { } entry)
+                continue;
+            Assert.InRange(world.Date.DayNumber - crisis.Since.DayNumber, 2, 5);
+            id = entry.Id;
+            return world;
+        }
+        throw new InvalidOperationException("The sustained diplomatic crisis did not resolve within five days.");
+    }
+
     [Theory]
     [InlineData("USA", "RUS", 11200)]
     [InlineData("RUS", "USA", 10400)]
-    public void DistantDeclarationIsSettledOnceWithoutInventingTerritorialContact(string from, string to, int cost)
+    public void DistantDeclarationUsesTransportAndConsensualPeaceWithoutTerritorialContact(string from, string to, int cost)
     {
         var scenario = Source.Value;
         var engine = new WorldEngine(scenario);
         var order = Order("opinion", cost) with { Country = from, Partner = to, Direction = -1, ConfirmWar = true };
         var world = engine.Intervene(engine.Create(), order, Rules).World;
-        var id = Assert.Single(world.Events, e => e.Type == "war_opened").Id;
+        world = AwaitDeclaration(engine, world, out var id);
         DisputeState Episode() => world.Security!.Disputes.Single(d => d.ActiveWarId == id);
         Assert.Empty(Episode().Battles);
-        var peace = new List<WorldEvent>();
-        double risk = 0;
         for (var day = 1; day <= 100; day++)
         {
             world = engine.Advance(world, true);
-            peace.AddRange(world.Events.Where(e => e.Type == "peace_agreement" &&
-                e.CountryId == from && e.PartnerCountryId == to));
-            if (day <= 90) Assert.Null(Episode().PeaceOn);
-            if (day == 31)
+            Assert.Null(Episode().PeaceOn);
+            if (day == 1)
             {
-                var history = Episode().Chronicle!;
-                Assert.Equal(31, history.QuietDays);
-                Assert.Equal("Peace talks", history.Phase);
-                risk = world.Countries.First(c => c.Id == from).CrisisInvestmentRisk;
-                Assert.InRange(risk, .001, .02);
-                Assert.Equal(risk, world.Countries.First(c => c.Id == to).CrisisInvestmentRisk, 8);
+                Assert.Equal(0, Episode().Chronicle!.Days);
+                var force = world.Security!.Defense.Single(f => f.CountryId == from);
+                var roster = ArmyFormations.For(force.Composition!);
+                var lifted = roster.Where(g => g.Mission?.Lift != null).ToArray();
+                Assert.Contains(lifted, g => g.Mission!.Lift!.Mode == "airport");
+                Assert.Contains(lifted, g => g.Mission!.Lift!.Mode == "port");
+                Assert.All(lifted, g => Assert.True(g.Mission!.Lift is { Cargo: > 0, Arrived: false }));
+                Assert.Equal(roster.Sum(g => g.Personnel), lifted.Sum(g => g.Personnel) +
+                    ArmyFormations.LocalPresence(force.Composition!).Sum(p => p.Personnel));
                 engine = new WorldEngine(scenario);
                 Assert.True(engine.CanRestore(world));
             }
         }
-        var settled = Episode();
-        Assert.Equal(scenario.Start.AddDays(91), Assert.Single(peace).Date);
-        Assert.Equal(peace[0].Date, settled.PeaceOn);
-        Assert.Equal("De-escalation", settled.Chronicle!.Agreement!.Terms);
-        Assert.Equal(0, settled.Chronicle.Days);
-        Assert.Equal(0, settled.Chronicle.CostUsd);
-        Assert.Null(settled.Chronicle.FirstContact);
-        Assert.True(world.Countries.First(c => c.Id == from).CrisisInvestmentRisk < risk);
-        Assert.DoesNotContain(BilateralDiplomacy.Key(from, to), world.Security!.Disputes
-            .Where(d => d.PeaceOn == null && d.WarSince != null).Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)));
+        var episode = Episode();
+        Assert.Empty(episode.Battles);
+        Assert.True(episode.Chronicle!.Days > 0 && episode.Chronicle.CostUsd > 0);
+        Assert.Equal(0, episode.Chronicle.FrontDays);
+        Assert.Equal(0, episode.Chronicle.CivilDeaths);
+        Assert.True(episode.Campaign!.MaritimeDays > 0);
+        Assert.True(episode.Chronicle.ServiceDeaths > 0);
+        Assert.True(world.Countries.First(c => c.Id == from).CrisisInvestmentRisk > 0);
+        foreach (var unit in world.Security!.Defense.Where(f => f.Composition?.Formations?.Any(g => g.Mission?.Lift != null) == true))
+        {
+            Assert.Equal(unit.ActivePersonnel, ArmyFormations.RegionalPersonnel(unit).Sum(p => p.Personnel) +
+                unit.Composition!.Formations!.Value.Where(g => g.Mission?.Lift != null).Sum(g => g.Personnel));
+            Assert.Equal(ArmyFormations.LocalPresence(unit.Composition).Sum(p => p.Personnel),
+                world.Security.Stations!.Sites.Where(site => site.Country == unit.CountryId).Sum(site => site.Permanent + site.Temporary));
+        }
+        // Both delegations now accept. An agreement is recorded once and the detachments return.
+        var security = world.Security!;
+        world = world with
+        {
+            Security = security with
+            {
+                Disputes = security.Disputes.Replace(episode,
+            episode with { Chronicle = episode.Chronicle with { Rounds = 10, ConsentA = 100, ConsentB = 100 } })
+            }
+        };
+        var peace = new List<WorldEvent>();
+        var returnCost = 0d;
+        for (var day = 0; day < 40; day++)
+        {
+            world = engine.Advance(world, true);
+            returnCost = Math.Max(returnCost, world.Security!.Defense.Sum(f => f.Travel?.Accrued.Repatriation ?? 0));
+            peace.AddRange(world.Events.Where(e => e.Type == "peace_agreement" && e.CountryId == from && e.PartnerCountryId == to));
+        }
+        Assert.True(returnCost > 0);
+        Assert.Equal(Assert.Single(peace).Date, Episode().PeaceOn);
+        Assert.DoesNotContain(world.Security!.Defense.SelectMany(f => f.Composition?.Formations ?? []),
+            g => g.Mission?.BattleId == episode.Campaign.Id);
+    }
+
+    [Fact]
+    public void SimultaneousDeclarationsShareTheDefendingRosterButNotTheSameCostOrContactDay()
+    {
+        var scenario = Source.Value;
+        var engine = new WorldEngine(scenario);
+        var world = engine.Declare(engine.Create(), "RUS", "USA", null);
+        for (var i = 0; i < 20; i++) world = engine.Advance(world, true);
+        world = engine.Declare(world, "CHN", "USA", null);
+        var joined = 0;
+        for (var i = 0; i < 45; i++)
+        {
+            world = engine.Advance(world, true);
+            joined += world.Events.Count(e => e.Type == "campaign_joined");
+            var wars = world.Security!.Disputes.Where(d => d.Campaign?.Defender == "USA").ToArray();
+            Assert.Equal(2, wars.Length);
+            var group = Assert.Single(wars.Select(d => d.Campaign!.Id).Distinct());
+            Assert.All(wars, d => Assert.Equal(2, d.Campaign!.Initiators.Length));
+            Assert.True(wars.Count(d => d.Campaign!.Engaged.Length > 0) <= 1);
+            var roster = world.Security.Defense.Single(f => f.CountryId == "USA").Composition!.Formations!.Value;
+            Assert.Equal(2, roster.Count(g => g.Mission?.BattleId == group));
+        }
+        Assert.Equal(1, joined);
     }
 
     [Fact]
@@ -241,15 +307,16 @@ public sealed class InterventionTests
         var scenario = Source.Value;
         var engine = new WorldEngine(scenario);
         var order = Order("opinion", 11200) with { Country = "USA", Partner = "RUS", Direction = -1 };
-        var world = engine.Intervene(engine.Create(), order, Rules).World;
+        var world = AwaitDeclaration(engine, engine.Intervene(engine.Create(), order, Rules).World, out var id);
         var evolution = new ConflictEvolution(scenario.At(world));
         var state = world.Security!;
-        var dispute = state.Disputes.Single(d => d.ActiveWarId == world.Events.Last().Id);
+        var dispute = state.Disputes.Single(d => d.ActiveWarId == id);
         var cell = scenario.Security!.FormationNetwork!.SeaRegions!.Value[0].Id;
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         state = state with
         {
-            Disputes = [dispute], BattleUpdates = [],
+            Disputes = [dispute],
+            BattleUpdates = [],
             Defense = [.. state.Defense.Where(f => f.CountryId is "USA" or "RUS")
                 .Select(f => f with { Composition = f.Composition! with
                     { Presence = [new(cell, MilitaryBranch.Navy, 1)] } })]
@@ -283,10 +350,38 @@ public sealed class InterventionTests
         var plan = engine.Intervene(state, order, Rules);
         Assert.True(plan.Receipt.DeclaresWar);
         Assert.Equal(new BilateralScore(-100, 15), plan.World.Security!.DiplomaticRelations![key]);
-        Assert.Single(plan.World.Events, e => e.Type == "war_opened");
+        Assert.DoesNotContain(plan.World.Events, e => e.Type == "war_opened");
+        var crisis = Assert.Single(plan.World.Events, e => e.Type == "opinion_crisis");
+        Assert.Equal(plan.Receipt.EventId, crisis.CauseId);
         Assert.True(engine.CanRestore(plan.World));
-        state = plan.World;
-        for (var i = 0; i < 33; i++) state = engine.Advance(state, true);
+
+        var improved = engine.Intervene(plan.World, order with { Id = Guid.NewGuid(), Direction = 1 }, Rules).World;
+        Assert.Null(improved.Security!.OpinionCrises);
+        Assert.Contains(improved.Events, e => e.Type == "opinion_crisis_closed" && e.CauseId == crisis.Id);
+        for (var day = 0; day < 6; day++) improved = engine.Advance(improved, true);
+        Assert.Null(WorldEngine.Pair(Source.Value, improved.Security!, "CZE", "FJI")?.WarSince);
+
+        state = engine.Advance(plan.World, true);
+        Assert.Single(state.Security!.OpinionCrises!.Value);
+        Assert.Null(WorldEngine.Pair(Source.Value, state.Security!, "CZE", "FJI")?.WarSince);
+        Assert.Equal(state.Date, state.Security.Intelligence!.Value.Single(s => s.CountryId == "FJI").ReviewedOn);
+        var restoredEngine = new WorldEngine(Source.Value);
+        var restored = restoredEngine.RestoreSecurity(state);
+        var declarations = new List<WorldEvent>();
+        for (var i = 1; i < 33; i++)
+        {
+            state = engine.Advance(state, true);
+            if (i <= 5)
+            {
+                restored = restoredEngine.Advance(restored, true);
+                Assert.Equal(WorldEngine.Pair(Source.Value, state.Security!, "CZE", "FJI")?.WarSince,
+                    WorldEngine.Pair(Source.Value, restored.Security!, "CZE", "FJI")?.WarSince);
+            }
+            declarations.AddRange(state.Events.Where(e => e.Type == "war_opened" && e.CauseId == crisis.Id));
+        }
+        var declaration = Assert.Single(declarations);
+        Assert.InRange(declaration.Date.DayNumber - crisis.Date.DayNumber, 2, 5);
+        Assert.Null(state.Security!.OpinionCrises);
         Assert.True(engine.CanRestore(state));
     }
 }

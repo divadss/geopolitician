@@ -36,9 +36,11 @@ public sealed class WorldDynamicsTests
             Assert.Equal(state.FoodMarket.Flows.Where(flow => flow.FromRegionId == bohemia.Id).Sum(flow => flow.Delivered),
                 supply.Exports, 8);
             Assert.Equal(Region(before, prague.Id).FoodStock + food.Harvest + food.Imports + food.AidReceived
-                - food.Exports - food.AidSent - food.Consumed, food.ClosingStock, 8);
+                - food.Exports - food.AidSent - food.Consumed - food.StorageLoss, food.ClosingStock, 8);
             Assert.Equal(Region(before, bohemia.Id).FoodStock + supply.Harvest + supply.Imports + supply.AidReceived
-                - supply.Exports - supply.AidSent - supply.Consumed, supply.ClosingStock, 8);
+                - supply.Exports - supply.AidSent - supply.Consumed - supply.StorageLoss, supply.ClosingStock, 8);
+            Assert.InRange(supply.StorageLoss, 0, .004 * Math.Max(0, Region(before, bohemia.Id).FoodStock - 12 * supply.Demand));
+            if (month == 1) Assert.True(supply.StorageLoss > 0);
             delivered += shipment.Delivered;
 
             var referral = state.PublicServices!.Referrals.Single(item =>
@@ -162,7 +164,8 @@ public sealed class WorldDynamicsTests
 
         var serialized = JsonSerializer.Serialize(worn.PublicMaintenance, ScenarioLoader.JsonOptions);
         var restored = JsonSerializer.Deserialize<PublicMaintenanceAccount[]>(serialized, ScenarioLoader.JsonOptions)!;
-        var repaired = Advance(engine, WithRevenue(worn with { PublicMaintenance = [.. restored] }, 1_000_000), new(2000, 11, 1));
+        var october = Advance(engine, WithRevenue(worn with { PublicMaintenance = [.. restored] }, 1_000_000), new(2000, 10, 31));
+        var repaired = engine.Advance(october, true);
         var repair = Maintenance(repaired, "CZ-10", PublicCapacityKind.Education);
         Assert.Equal(1, repair.Condition);
         Assert.True(repair.SpentMillionsUsd > repair.RequiredMillionsUsd);
@@ -171,7 +174,14 @@ public sealed class WorldDynamicsTests
         Assert.Equal(domesticRegions.Sum(id => Region(repaired, id).Accounts!.PublicMaintenance),
             Country(repaired, "CZE").Budget!.PublicMaintenance, 8);
         Assert.Equal(0, costs.StatisticalDiscrepancy, 8);
-        Assert.Equal(TerminalCapacity(normal), TerminalCapacity(repaired), 8);
+        // Maintenance restores the physical asset. A separately recorded loss
+        // of operating days can still reduce that month's available throughput.
+        const string terminal = "kushiro-energy-terminal";
+        Assert.Equal(1, Maintenance(repaired, terminal, PublicCapacityKind.Energy).Condition);
+        var daysLost = october.Security?.Transport?.Exposure.FirstOrDefault(e => e.TerminalId == terminal)?.LostCapacityDays ?? 0;
+        var localLoss = InfrastructureLedger.Transport(Region(october, "JP-01"));
+        var reduction = Math.Max(localLoss, Math.Clamp(daysLost / 31, 0, 1));
+        Assert.Equal(TerminalCapacity(normal) * (1 - reduction), TerminalCapacity(repaired), 8);
     }
 
     private static double TerminalCapacity(WorldState state) => state.CivilTransport!.Terminals

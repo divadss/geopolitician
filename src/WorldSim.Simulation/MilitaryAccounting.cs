@@ -184,6 +184,21 @@ internal static class MilitaryAccounting
         };
     }
 
+    internal static BranchAssignment? StaffReview(MilitaryCompositionState composition, DateOnly month)
+    {
+        var departments = composition.Services.Where(s => s.Plan.Branch != MilitaryBranch.Unallocated &&
+            s.Plan.Personnel > 0 && s.Plan.BudgetShare > 0).ToArray();
+        if (departments.Length < 2) return null;
+        var budget = departments.Sum(s => s.Plan.BudgetShare * s.Plan.PayrollShare);
+        var headcount = departments.Sum(s => (double)s.Plan.Personnel!.Value);
+        if (budget <= 0) return null;
+        double Gap(ServiceAccounts s) => s.Plan.Personnel!.Value - headcount * s.Plan.BudgetShare * s.Plan.PayrollShare / budget;
+        var donor = departments.MaxBy(Gap)!;
+        var recipient = departments.MinBy(Gap)!;
+        var count = (int)Math.Min(.005 * donor.Plan.Personnel!.Value, Math.Min(Gap(donor), -Gap(recipient)));
+        return count <= 0 ? null : new(month, donor.Plan.Branch, recipient.Plan.Branch, count);
+    }
+
     private static MilitaryCompositionState AssignStaff(MilitaryCompositionState composition, DefenseDefinition definition, DateOnly month)
     {
         var due = (definition.BranchAssignments ?? []).Where(item => item.Month == month).ToArray();

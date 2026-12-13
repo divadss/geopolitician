@@ -9,15 +9,22 @@ internal sealed partial class PowerMarket
     private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
         WorldState world, Dictionary<string, DisputeState> disputes, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
     {
-        var active = (world.Security?.Sanctions ?? []).Where(a => a.ImplementedOn <= month && a.EndedOn is null)
-            .Select(a => a.Id).ToHashSet();
-        var bans = (_scenario.Security?.Sanctions ?? []).Where(s => s.Instrument == SanctionInstrument.Energy && active.Contains(s.Id))
-            .GroupBy(s => (s.Issuer, s.Target)).ToDictionary(g => g.Key, g => g.Max(s => s.RestrictedShare));
+        var end = month.AddMonths(1);
+        var active = (world.Security?.Sanctions ?? []).Where(a => a.ImplementedOn < end && !(a.EndedOn <= month))
+            .ToDictionary(a => a.Id);
+        var bans = (_scenario.Security?.Sanctions ?? []).Where(s => s.Instrument == SanctionInstrument.Energy && active.ContainsKey(s.Id))
+            .GroupBy(s => (s.Issuer, s.Target)).ToDictionary(g => g.Key, g => g.Max(s =>
+            {
+                var record = active[s.Id];
+                var first = Math.Max(month.DayNumber, record.ImplementedOn!.Value.DayNumber);
+                var until = Math.Min(end.DayNumber, (record.EndedOn ?? end).DayNumber);
+                return s.RestrictedShare * Math.Max(0, until - first) / (end.DayNumber - month.DayNumber);
+            }));
         var partners = Atlas.Partners[k];
         double Access(string a, string b)
         {
             if (disputes.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { WarSince: not null, PeaceOn: null }) return 0;
-            return 1 - Math.Max(bans.GetValueOrDefault((a, b)), bans.GetValueOrDefault((b, a)));
+            return 1 - bans.GetValueOrDefault((a, b));
         }
         foreach (var b in books.Values)
         {
@@ -148,6 +155,13 @@ internal sealed partial class PowerMarket
             return q;
         }
 
+        // A measured flow can fulfil a contract without resetting its term or fixed price.
+        foreach (var b in books.Values)
+            foreach (var c in b.Old?.Contracts ?? [])
+                if (c.Carrier == k && c.Months > 1)
+                    b.Contracts.Add(c with { Months = c.Months - 1 });
+        var matched = new HashSet<(string Seller, string Buyer)>();
+
         // Observed gross exchange represents different hours in the month. Match
         // counterflows first, then schedule the residual within available production.
         if (k == 4)
@@ -160,16 +174,25 @@ internal sealed partial class PowerMarket
                 if (!books.TryGetValue(e.A, out var a) || !books.TryGetValue(e.B, out var b)) continue;
                 var ab = _paths[(4, b.Id)].FirstOrDefault(p => p.Supplier == a.Id && p.Legs.Length == 1);
                 var ba = _paths[(4, a.Id)].FirstOrDefault(p => p.Supplier == b.Id && p.Legs.Length == 1);
-                if (ab == null || ba == null || Quote(b, a, ab) is not { } x || Quote(a, b, ba) is not { } y) continue;
+                var dealAB = b.Contracts.FirstOrDefault(c => c.Carrier == k && c.Supplier == a.Id);
+                var dealBA = a.Contracts.FirstOrDefault(c => c.Carrier == k && c.Supplier == b.Id);
+                if (ab == null || ba == null || Quote(b, a, ab, dealAB) is not { } x ||
+                    Quote(a, b, ba, dealBA) is not { } y) continue;
                 var reverse = patterns[(e.B, e.A)].Volume;
                 var paired = Math.Min(Math.Min(e.Volume, reverse), Math.Min(a.Output[4], b.Output[4]) * .5);
                 paired = Math.Min(paired, Math.Min(Limit(b, x), Limit(a, y)) * .5);
-                Deliver(b, x, paired);
-                Deliver(a, y, paired);
+                void Profile(Book buyer, Offer offer, double volume, EnergyContract? contract)
+                {
+                    if (volume <= 1e-9) return;
+                    contract ??= buyer.Contracts.FirstOrDefault(c => c.Carrier == k && c.Supplier == offer.Seller.Id);
+                    if (Deliver(buyer, offer, volume, contract) > 0) matched.Add((offer.Seller.Id, buyer.Id));
+                }
+                Profile(b, x, paired, dealAB);
+                Profile(a, y, paired, dealBA);
                 // A country with a net import can still export in some hours.
                 // Cap the historic profile by current production and available grid.
-                if (e.Volume > reverse) Deliver(b, x, Math.Min(e.Volume - reverse, Math.Max(0, a.Output[4] * (1 - a.IslandShare) - a.Exports[4])));
-                else Deliver(a, y, Math.Min(reverse - e.Volume, Math.Max(0, b.Output[4] * (1 - b.IslandShare) - b.Exports[4])));
+                if (e.Volume > reverse) Profile(b, x, Math.Min(e.Volume - reverse, Math.Max(0, a.Output[4] * (1 - a.IslandShare) - a.Exports[4])), dealAB);
+                else Profile(a, y, Math.Min(reverse - e.Volume, Math.Max(0, b.Output[4] * (1 - b.IslandShare) - b.Exports[4])), dealBA);
                 if (retention == 1)
                 {
                     observed.Add((a.Id, b.Id));
@@ -221,11 +244,9 @@ internal sealed partial class PowerMarket
         // transported and stored. No charge is booked for unavailable goods.
         foreach (var b in orders)
         {
-            foreach (var old in b.Old?.Contracts ?? [])
+            foreach (var deal in b.Contracts)
             {
-                if (old.Carrier != k || old.Months <= 1 || b.Contracts.Any(c => c.Carrier == k && c.Supplier == old.Supplier)) continue;
-                var deal = old with { Months = old.Months - 1 };
-                b.Contracts.Add(deal);
+                if (deal.Carrier != k || matched.Contains((deal.Supplier, b.Id))) continue;
                 if (!sellers.TryGetValue(deal.Supplier, out var s) || Available(s) <= 1e-9) continue;
                 var request = k == 4 ? Need(b) : Math.Max(Math.Min(Need(b), deal.Minimum / .65),
                     Math.Min(deal.Minimum, Need(b) + b.Need[k] * .35));

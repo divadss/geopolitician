@@ -36,6 +36,8 @@ internal sealed class FoodMarket
     {
         var routes = stapleCapacities is null ? _routes :
             _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
+        if (terminals == null && _definition.Links.Any(l => l.Shipping != null))
+            routes = [.. routes.Select((r, i) => _definition.Links[i].Shipping == null ? r : r with { Capacity = 0 })];
         var count = world.Regions.Length;
         var harvests = new double[count];
         var cultivation = new double[count];
@@ -130,11 +132,10 @@ internal sealed class FoodMarket
         if (_openingPopulation is not null)
         {
             // Reserve purchases use only spare capacity after actual consumption orders.
-            // Terminal movements have already been settled and cannot be booked twice.
+            // Both the route and its terminals must still have space.
             var spare = new CapacitatedLink[routes.Length];
             for (var i = 0; i < routes.Length; i++)
                 spare[i] = routes[i] with { Capacity = Math.Max(0, routes[i].Capacity - flows[i]) };
-            terminals?.ExcludeTerminalRoutes(TerminalTraffic.Food, spare);
             var restock = new double[count];
             foreach (var (index, profile) in _profiles)
             {
@@ -154,8 +155,13 @@ internal sealed class FoodMarket
                             seasonalGap / Math.Max(1, untilHarvest))));
                 }
             }
-            var buffers = CapacityAllocator.Allocate(spare, offers, restock, imports, exports);
-            for (var i = 0; i < flows.Length; i++) flows[i] += buffers[i];
+            // Keep existing inland orders first. The second allocation sees
+            // only unsold surplus and the part of the seasonal gap still open.
+            var sea = terminals?.SeparateSeaRoutes(spare, flows, recordTerminals);
+            var inland = CapacityAllocator.Allocate(spare, offers, restock, imports, exports);
+            var overseas = sea == null ? null :
+                Allocate(sea, offers, restock, imports, exports, terminals, recordTerminals, flows);
+            for (var i = 0; i < flows.Length; i++) flows[i] += inland[i] + (overseas?[i] ?? 0);
         }
         var scarcity = needs.Sum() / totalDemand;
         var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity) * (1 + .4 * (world.Security?.NuclearAffairs?.MarketShock ?? 0));
@@ -189,6 +195,13 @@ internal sealed class FoodMarket
         }
     }
 
+    internal static double StorageLoss(double opening, double demand, double circulated)
+    {
+        // Old stock goes first. Only the carry-over above a year's demand
+        // incurs this estimated loss in kind, never the incoming harvest.
+        return demand > 0 ? .004 * Math.Max(0, opening - circulated - 12 * demand) : 0;
+    }
+
     // One adjustment per harvest. Last season's sparse reserves encourage planting,
     // while repeated unsold surpluses reduce cultivation. Weather affects yield separately.
     internal static double NextCultivation(double previous, double monthsInStock, double harvestCoverage = 1)
@@ -200,7 +213,7 @@ internal sealed class FoodMarket
     }
 
     private static double[] Allocate(CapacitatedLink[] routes, double[] offers, double[] needs, double[] imports, double[] exports,
-        CivilTransportNetwork.TerminalMonth? terminals, bool record)
+        CivilTransportNetwork.TerminalMonth? terminals, bool record, double[]? priorDeliveries = null)
     {
         var intended = CapacityAllocator.Allocate(routes, offers, needs, imports, exports);
         if (terminals is null)
@@ -208,7 +221,7 @@ internal sealed class FoodMarket
             return intended;
         }
 
-        var delivered = terminals.Settle(TerminalTraffic.Food, intended, record);
+        var delivered = terminals.Settle(TerminalTraffic.Food, intended, record, priorDeliveries);
         for (var index = 0; index < routes.Length; index++)
         {
             var undelivered = intended[index] - delivered[index];

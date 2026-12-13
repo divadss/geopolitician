@@ -100,8 +100,9 @@ export interface TechnologyProgress {
 }
 
 export interface Territory {
+  damageShare?: number
   presentPopulation?: number
-  migration?: { month: string; arrivals: number; departures: number; netPerThousand: number } | null
+  migration?: { month: string; arrivals: number; departures: number; netPerThousand: number; admissionLimit?: number | null } | null
   technologyProgress?: TechnologyProgress | null
   id: string
   name: string
@@ -219,6 +220,7 @@ export interface FoodAccounts {
   causeId: string | null
   aidReceived: number
   aidSent: number
+  storageLoss?: number
 }
 
 export interface FoodMarket {
@@ -396,6 +398,8 @@ export interface IndustryBranch {
   productivity: number
   profit: number
   publicShare: number
+  independentWorkers?: number
+  independentOutput?: number
   concentration: number
   small: number
   medium: number
@@ -485,6 +489,9 @@ export interface TreasuryReport {
   fundDraw: number
   programMonths: number
   debtRatio: number
+  annualNominal?: number | null
+  observedMonths?: number
+  externalPrincipal?: { currency: string; principal: number; exchangeRate: number; revaluation: number } | null
   restructured: number
   forcedExtension: number
 }
@@ -583,7 +590,20 @@ export interface RegionalTransport {
   } | null
 }
 
+export interface InfrastructureRecovery {
+  power: number; transport: number; industry: number; services: number; capitalShare: number
+  totalLoss: number; totalRestored: number; totalSpending: number; totalGrants: number
+  history: { month: string; loss: number; restored: number; spending: number; grants: number
+    outstanding: number; airReports: number; seaReports: number }[]
+}
+
+export interface OpeningReference { name: string; url: string; matches: boolean }
 export interface Region extends Territory {
+  openingEvidence?: {
+    country: string; year: number; outputSource?: string | null; incomeSource?: string | null
+    nationalGdp?: OpeningReference | null; education?: OpeningReference | null; consumption?: OpeningReference | null
+  }
+  infrastructure?: InfrastructureRecovery
   transport?: RegionalTransport
   district?: { householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
     identity: number; divergence: number; skills: number; assistance: number }
@@ -610,6 +630,7 @@ export interface Region extends Territory {
   ballot: { eligible: number; turnout: number; allocation: string; groups: { affiliation: string; votes: number; seats: number | null }[] } | null
   stapleCoverage: number | null
   inFoodMarket?: boolean
+  localFood?: FoodAccounts
 }
 
 export interface PoliticalPreferences {
@@ -903,6 +924,8 @@ export interface PublicSafety {
 }
 
 export interface WorldEvent {
+  priority?: number
+  reports?: WorldEvent[]
   id: string
   type: string
   date: string
@@ -1076,6 +1099,7 @@ export interface Constitution {
 }
 
 export interface World {
+  branchId: string
   records?: WorldRecord[] | null
   constitution?: Constitution | null
   populationBalance?: PopulationBalance | null
@@ -1120,7 +1144,7 @@ export interface BattleMarker {
   battles: { id: string; war: string; status: string }[]
 }
 export interface MovementCosts {
-  transport: number; allowances: number; lodging: number; civil: number; transit: number; total: number
+  repatriation: number; transport: number; allowances: number; lodging: number; civil: number; transit: number; total: number
 }
 export interface Journey {
   id: string; countryId: string; country: string; formationId: string; branch: string; personnel: number
@@ -1230,6 +1254,7 @@ export interface ServiceMonth {
 }
 
 export interface NuclearAffairs {
+  reports?: { eventId: string; diplomaticAlert?: boolean; on: string; partner: string | null; carePressure: number }[]
   settledMonth: string | null
   marketShock: number
   position: {
@@ -1260,6 +1285,7 @@ export interface Site {
   civilJobs:number; publicSupport:number; history:{date:string; personnel:number; status:string}[]
 }
 export interface ConflictEpisode {
+  participants?: string[]
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
   fronts:{id:string; regionId:string; status:string; activeDays:number; outcome?:string; pauseReason?:string}[]
   chronicle?:{
@@ -1272,7 +1298,53 @@ export interface ConflictEpisode {
     agreement?:{terms:string; autonomy:boolean; observers:boolean; recognition:number; reparationsUsd:number; paidUsd:number; payer?:string}
   }
 }
+export interface DefenseCouncil {
+  treaty: string
+  on: string
+  defender: string
+  activated: boolean
+  decisions: { countryId: string; decision: string }[]
+}
+
+export interface DefensePact {
+  id: string
+  name: string
+  since: string
+  credibility: number
+  member: boolean
+  dissolvedOn: string | null
+  members: string[]
+  changes: { on: string; countryId: string; joined: boolean }[]
+  sessions: (DefenseCouncil & { id: string; initiator: string })[]
+}
+
+export interface IntelligenceService {
+  crises: { since: string; country: string; partner: string }[]
+  quality: number
+  reviewedOn: string
+  reports: {
+    subject: string
+    subjectName: string
+    concerned: string
+    concernedName: string
+    kind: 'warning' | 'activity'
+    firstOn: string
+    on: string
+    confidence: number
+    source: string
+    sourceName: string
+    treaty?: string | null
+    preparedOn?: string | null
+    confirmedOn?: string | null
+    activityMonth?: string | null
+  }[]
+}
+
 export interface SecurityProfile {
+  intelligence?: IntelligenceService | null
+  defensePacts?: DefensePact[]
+  overseas?: { id: string; personnel: number; mode: 'airport' | 'port'; cargo: number; arrived: boolean
+    returning: boolean; defending: boolean; campaign: { defender: string; initiators: string[] } | null }[]
   stations?:Site[]
   stationAgreements?:{host:string; guest:string; region:string; from:string; until:string; basis:string; support:number; feeUsd:number; ended?:string; reason?:string}[]
   postings?:{formation:string; region:string; since:string; personnel:number}[]
@@ -1309,6 +1381,7 @@ export interface SecurityProfile {
       since: string; approver: 'Executive' | 'Legislature'; officeholder: string | null; canAuthorize: boolean;
       canContinue: boolean; reason: string; commander: string; commanderSince: string;
       pendingAppointment: { effectiveOn: string; commander: string } | null } | null;
+    regionalStaff?: {regionId:string; personnel:number}[]
     composition: { services: MilitaryService[]; unassignedPersonnel: number | null; source: string; evidence: string;
       lastPresenceChange: string | null; lastStaffingChange: string | null } | null } | null
   spendingShare: number | null
@@ -1344,6 +1417,8 @@ export interface SecurityProfile {
     settledOn: string | null; canRespond: boolean }; region: string; proposer: string; recipient: string; status: string }[]
   nuclearReserves: { regionId: string; region: string; available: number }[]
   airDefenses: (RegionalAirDefense & { region: string })[]
+  aircraftCount?: number | null
+  civilBulletins?: { eventId: string; on: string; source: string; region: string | null }[]
   strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
     airRaid: InterceptionOutcome | null; missileFlight: InterceptionOutcome | null }[]
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
@@ -1352,7 +1427,8 @@ export interface SecurityProfile {
     lastMonthDisplaced: number; lastMonthReturned: number }[]
   civilianCasualties: { regionId: string; deaths: number; injuries: number; awaitingCare: number;
     lastMonthTreated: number }[]
-  serviceLosses: { branch: string; personnelUnavailable: number; lastRecordedOn: string; deaths: number | null;
+  serviceLosses: { missing: number; captive: number; disabled: number; released: number; located: number
+    branch: string; personnelUnavailable: number; lastRecordedOn: string; deaths: number | null;
     injuries: number | null; recovering: number | null; returnedToService: number | null; returnedToCivilianLife: number | null }[]
   trade: TradeDocket | null
   ceasefires: CeasefireCase[]
@@ -1367,10 +1443,13 @@ export interface SecurityProfile {
   relationships?: { countryId: string; country: string; towardPartner: number; fromPartner: number }[]
   relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number; modeled?: boolean;
     objective: string; counterpartObjective: string
+    initiator?: string | null
+    councils?: DefenseCouncil[] | null
     politics?: { cause: string; pressure: number; months: number; regionalStrain: number
       timeline: { on: string; decision: string }[]
       responses: { countryId: string; decision: string; basis: string; on: string }[] }
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
+    campaign?: { id: string; initiators: string[]; allies: string[]; maritimeDays: number; contactDays: number } | null
     noFront?: boolean; phase?: string; quietDays?: number; rounds?: number; seaContactDays?: number
     lastConsultation: string | null; openingSource: string | null;
     escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]

@@ -82,6 +82,8 @@ public sealed class WorldCalibrationTests
             Assert.True(state.Regions.Single(region => region.Id == route.FromRegionId).Accounts!.IndustrialExports > 0);
             Assert.True(state.Regions.Single(region => region.Id == route.ToRegionId).Accounts!.IndustrialImports > 0);
         }
+        Assert.Contains("JP-13", scenario.SeismicRegions!);
+        Assert.DoesNotContain("CZ-10", scenario.SeismicRegions!);
         Assert.Contains("JP-13", scenario.VolcanicRegions!);
         Assert.DoesNotContain("CZ-10", scenario.VolcanicRegions!);
         var australianRegions = scenario.Countries.Single(country => country.Id == "AUS").Regions.Select(region => region.Id).ToHashSet();

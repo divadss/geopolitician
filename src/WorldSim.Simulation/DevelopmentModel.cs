@@ -5,14 +5,54 @@ namespace WorldSim.Simulation;
 
 internal static class DevelopmentModel
 {
-    private static readonly (string Name, double Cost)[] Milestones =
+    // Research costs increase with the number of national rollouts. This keeps
+    // old saves and purchased progress on the same scale across all branches.
+    private static readonly double[] RolloutCosts = [1.1, 1.6, 1.8, 2.4, 2.8, 3.2, 3.8, 4.5];
+    internal static double NextMilestoneCost(int count) => count < RolloutCosts.Length ? RolloutCosts[count] : 0;
+
+    private enum Branch { Digital, Industry, Energy }
+    private static readonly (string Name, Branch Sector, string? First, string? Second)[] Milestones =
     [
-        ("Broadband networks", 1.1), ("Mobile internet", 1.6), ("Digital public services", 1.8),
-        ("Industrial automation", 2.4), ("Smart electricity grids", 2.8), ("Machine learning", 3.2),
-        ("Advanced energy storage", 3.8), ("AI-assisted services", 4.5)
+        ("Broadband networks", Branch.Digital, null, null),
+        ("Industrial automation", Branch.Industry, null, null),
+        ("Smart electricity grids", Branch.Energy, null, null),
+        ("Mobile internet", Branch.Digital, "Broadband networks", null),
+        ("Advanced energy storage", Branch.Energy, "Smart electricity grids", null),
+        ("Digital public services", Branch.Digital, "Mobile internet", null),
+        ("Machine learning", Branch.Industry, "Broadband networks", "Industrial automation"),
+        ("AI-assisted services", Branch.Digital, "Digital public services", "Machine learning")
     ];
 
-    internal static double NextMilestoneCost(int count) => count < Milestones.Length ? Milestones[count].Cost : 0;
+    internal static double InvestmentCatchUp(OpeningDemandCalibration demand, double technology,
+        double investment, double naturalGrowth)
+    {
+        // Only investment left after replacement and equipping a growing population
+        // can deepen capital per resident. Approximate the capital/output ratio by 3.
+        var surplus = investment - .12 - 3 * Math.Max(0, naturalGrowth);
+        if (surplus <= 0 || technology >= 1) return 0;
+        // Opening technology is the square root of relative productivity. Faster
+        // initial expansion already includes most of the convergence dividend.
+        var gap = Math.Clamp((1 - technology * technology) / .55, 0, 1);
+        var room = Math.Clamp((.06 - demand.PotentialGrowth) / .025, 0, 1);
+        var momentum = Math.Clamp((demand.PotentialGrowth + .5 * demand.OpeningCycle) / .02, 0, 1);
+        return .022 * gap * room * momentum * Math.Clamp(surplus / .09, 0, 1);
+    }
+
+    internal static double CapacityRecovery(ImmutableArray<EconomicPoint> history, double current, double opening,
+        double employment, double energy, double coverage, double investment)
+    {
+        if (opening <= 0 || history.Length < 12 || history[^12].Real <= 0) return 0;
+        var total = current;
+        for (var k = 1; k <= 11; k++) total += history[^k].Real;
+        var output = total / 12;
+        if (output <= 0) return 0;
+        // A structurally smaller basket does not imply unused capacity.
+        // Match the same calendar month and retire the impulse as output recovers.
+        var contraction = Math.Max(0, 1 - current / history[^12].Real);
+        var slack = Math.Clamp(Math.Min(.94 - output / opening, contraction), 0, .2);
+        return .25 * slack * Math.Clamp(employment * energy * coverage, 0, 1) *
+            Math.Clamp(investment / .10, 0, 1);
+    }
 
     public static (double Coverage, double Reserve) Supply(double reserve, double ordered, double delivered)
     {
@@ -45,7 +85,7 @@ internal static class DevelopmentModel
     }
 
     public static CabinetPolicy Review(CountryDefinition country, CountryState government, CountryObservation data,
-        double investment, double education, bool stressed)
+        double investment, double education, bool stressed, double? annualDebtRatio = null)
     {
         var date = data.Published;
         var previous = government.Development?.Policy;
@@ -59,7 +99,7 @@ internal static class DevelopmentModel
         var market = (PartyPlatform.ForGovernment(country, government, date)?.EconomicFreedom ??
             government.Institutions?.Practice.Axes.MarketCoordination ?? 50) / 100;
         var redistribution = (government.Institutions?.Practice.Axes.Redistribution ?? 50) / 100;
-        var debt = data.DebtUsd / Math.Max(0.001, data.NominalOutputUsd * 12);
+        var debt = annualDebtRatio ?? data.DebtUsd / Math.Max(0.001, data.NominalOutputUsd * 12);
         var options = new (double Score, CabinetPolicy Plan)[]
         {
             (overdue ? 5 : debt + market * 0.3, Plan("Debt stabilization", "Debt service and unpaid bills constrain spending.", 0.96, 0.94)),
@@ -73,14 +113,35 @@ internal static class DevelopmentModel
     }
 
     public static (double Progress, ImmutableArray<TechnologyMilestone> Achieved) Innovate(Development? old,
-        double research, double education, double energy, double investment, double peerLead, DateOnly date)
+        double research, double education, double energy, double investment, double peerLead, DateOnly date,
+        double industryShare = .2, double regionalUptake = 1, double importDependence = 0,
+        ImmutableArray<TechnologyMilestone> peer = default)
     {
         var achieved = old?.Milestones ?? [];
-        if (achieved.Length >= Milestones.Length) return (0, achieved);
+        var cost = NextMilestoneCost(achieved.Length);
+        if (cost == 0) return (0, achieved);
         var progress = (old?.Innovation ?? 0) + Math.Sqrt(Math.Clamp(research, 0, 0.10) / 0.02) *
             education * energy * Math.Clamp(investment / 0.2, 0, 1.25) * (1 + Math.Min(0.5, peerLead * 0.1)) / 12;
-        var next = Milestones[achieved.Length];
-        return progress < next.Cost ? (progress, achieved) : (progress - next.Cost, achieved.Add(new(next.Name, date)));
+        // A majority of residents must have local access to current technology.
+        if (progress < cost || regionalUptake < .5 || research <= 0)
+            return (Math.Min(cost, progress), achieved);
+        bool Has(string? name) => name == null || achieved.Any(m => m.Name == name);
+        var best = double.NegativeInfinity;
+        string? selected = null;
+        foreach (var (name, sector, first, second) in Milestones)
+        {
+            if (Has(name) || !Has(first) || !Has(second)) continue;
+            var score = sector switch
+            {
+                Branch.Digital => .55 - industryShare + .2 * education,
+                Branch.Industry => industryShare + .45 * investment,
+                _ => .12 + .45 * importDependence + .35 * (1 - energy)
+            };
+            if (!peer.IsDefaultOrEmpty && peer.Any(m => m.Name == name)) score += .08;
+            if (score <= best) continue;
+            (best, selected) = (score, name);
+        }
+        return selected is null ? (progress, achieved) : (progress - cost, achieved.Add(new(selected, date)));
     }
 
     public static SocialPressure? Escalate(CountryState country, CountryObservation data, string? trigger,

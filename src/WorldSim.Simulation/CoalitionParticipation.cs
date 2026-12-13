@@ -12,7 +12,8 @@ internal static class ParticipationCalendar
         DateOnly date, ImmutableArray<WorldEvent>.Builder? events, IReadOnlyDictionary<string, DefenseState>? defense = null,
         bool existingAtOpening = false)
     {
-        if (front.Coalition is not { IsEmpty: false } definitions) return battle;
+        var definitions = front.Coalition ?? [];
+        if (definitions.IsEmpty && battle.Coalition is not { Length: > 0 }) return battle;
         var eligible = definitions.Where(item => item.From <= date && (item.Until is null || item.Until > date) &&
             countries[item.CountryId].Institutions?.HasState != false &&
             defense?.GetValueOrDefault(item.CountryId)?.Governance?.CanContinue != false)

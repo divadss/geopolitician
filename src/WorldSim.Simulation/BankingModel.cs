@@ -27,6 +27,13 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var requested = Math.Min(old.Deposits, (state.Flows?.UnpaidWithdrawals ?? 0) +
             old.Deposits * ((shock?.DepositWithdrawalShare ?? 0) + (exposure?.RunShare ?? 0)) + (shock?.DepositWithdrawalAmount ?? 0));
         var sale = (definition.AssetSales ?? []).FirstOrDefault(item => item.Month == month);
+        // Sell only enough unencumbered assets to meet an actual cash shortfall.
+        if (calibrated && sale == null && requested > old.LiquidAssets && old.OtherAssets > 0)
+        {
+            var discount = Math.Clamp(.04 + .4 * requested / Math.Max(1, old.Deposits), .04, .25);
+            var needed = (requested - old.LiquidAssets) / (1 - discount);
+            sale = new(month, Math.Min(.25, needed / old.OtherAssets), discount);
+        }
         var assetsSold = Math.Min(old.OtherAssets * (sale?.ShareOfOtherAssets ?? 0),
             BankInterventions.SaleCapacity(old, definition.LiquidityFacility));
         var saleLoss = assetsSold * (sale?.Discount ?? 0);
@@ -69,7 +76,15 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var capitalRoom = settled.Equity / lendingTarget - settled.Assets;
         var liquidityRoom = settled.LiquidAssets / definition.MinimumLiquidityRatio - settled.Deposits;
         var credit = Math.Max(0, Math.Min(capitalRoom, liquidityRoom)) * Math.Min(1, creditFactor);
-        var newRate = Math.Clamp(definition.ReferenceLoanRate + policyRate - referencePolicyRate +
+        // A bank funds only part of its loan book at the policy rate.
+        // The remainder reprices with deposits, whose pass-through is one half.
+        var fundingChange = policyRate - referencePolicyRate;
+        if (calibrated && settled.LiabilitiesAndEquity > 0)
+        {
+            var depositsShare = Math.Clamp(settled.Deposits / settled.LiabilitiesAndEquity, 0, 1);
+            fundingChange += depositsShare * (depositRate - definition.ReferenceDepositRate - fundingChange);
+        }
+        var newRate = Math.Clamp(definition.ReferenceLoanRate + fundingChange +
             0.10 * (settled.NonperformingShare - definition.Opening.NonperformingShare) +
             0.5 * Math.Max(0, definition.MinimumCapitalRatio - settled.CapitalRatio) +
             0.08 * Math.Max(0, definition.MinimumLiquidityRatio - (settled.LiquidityRatio ?? 0)), 0, 1);

@@ -827,12 +827,8 @@
         "amount": -0.1,
         "conditions": [
           {
-            "metric": "latitude",
-            "below": 38.0
-          },
-          {
-            "metric": "food",
-            "below": 94.0
+            "metric": "prolongedDrought",
+            "atLeast": 1.0
           }
         ],
         "probability": 0.0072
@@ -914,8 +910,8 @@
         "amount": -0.15,
         "conditions": [
           {
-            "metric": "ruggedness",
-            "atLeast": 45.0
+            "metric": "seismicExposure",
+            "atLeast": 1.0
           }
         ],
         "probability": 0.00027

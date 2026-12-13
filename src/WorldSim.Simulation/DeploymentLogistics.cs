@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 internal static class DeploymentLogistics
 {
-    public static bool IsAway(ArmyFormation formation) => formation.Mission is { } mission && formation.Home != mission.RegionId;
+    public static bool IsAway(ArmyFormation formation) => formation.Mission is { } mission && (mission.Lift != null || formation.Home != mission.RegionId);
 
     public static bool CanDeploy(DefenseState force, string region, DateOnly date) =>
         force.DeploymentSupply?.Regions.Any(item => item.RegionId == region && item.WithdrawUntil > date) != true;

@@ -1,0 +1,67 @@
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class PowerPlanningTests
+{
+    [Fact]
+    public void ExportReinforcementNeedsCongestionSpilledPowerAndUnservedCustomers()
+    {
+        var exporter = new PowerGrid("region", 10, 4, -2, 1, 0, 2, 1);
+        Assert.Equal(3, PowerMarket.ExportBottleneck(exporter, 5, 6));
+        Assert.Equal(1, PowerMarket.ExportBottleneck(exporter, 1, 6));
+        Assert.Equal(0, PowerMarket.ExportBottleneck(exporter, 0, 6));
+        Assert.Equal(0, PowerMarket.ExportBottleneck(exporter, 4, 0));
+        Assert.Equal(0, PowerMarket.ExportBottleneck(exporter with { NetIn = -1 }, 4, 6));
+        Assert.Equal(0, PowerMarket.ExportBottleneck(exporter with { NetIn = 2 }, 4, 6));
+    }
+
+    [Theory]
+    [InlineData(false, 10, 10)]
+    [InlineData(true, 5, 7)]
+    [InlineData(true, 10, 4)]
+    public void DispatchKeepsEnoughBackupWhenGasIsUnavailable(bool access, double gas, double backup)
+    {
+        static FuelBook Fuel(double supplied) => new(0, supplied, 0, 0, 10, supplied, 0, 0, 0, 0, 10);
+        static GeneratorFleet Plant(double volume, double cost) =>
+            new("site", volume, volume, 0, 0, 0, 0, 0, cost, 0);
+        GeneratorFleet[] plants = [Plant(0, 34), Plant(6, 39), Plant(10, 61)];
+        PowerMarket.PlanDispatch(plants, [Fuel(10), Fuel(gas), Fuel(10), Fuel(10)], access, 10);
+        Assert.Equal(backup, plants[2].Output, 9);
+        Assert.Equal(6, plants[1].Output);
+    }
+
+    [Fact]
+    public void ProjectSelectionRequiresGasAccessAndUsesTheDeliveredFuel()
+    {
+        static FuelBook Fuel(double supplied) => new(0, supplied, 0, 0, 10, supplied, 0, 0, 0, 0, 10);
+        FuelBook[] fuels = [Fuel(10), Fuel(6), Fuel(2), Fuel(4)];
+        Assert.Equal(0, PowerMarket.FuelCoverage(1, null, false));
+        Assert.Equal(0, PowerMarket.FuelCoverage(1, fuels, false));
+        Assert.Equal(.6, PowerMarket.FuelCoverage(1, fuels, true));
+        Assert.Equal(.2, PowerMarket.FuelCoverage(0, fuels, true));
+        Assert.Equal(.4, PowerMarket.FuelCoverage(2, fuels, false));
+        Assert.Equal(1, PowerMarket.FuelCoverage(5, fuels, false));
+    }
+
+    [Fact]
+    public void PlanDiscountsMaintenanceAndMissingFuelAndIncludesPendingCapacityOnce()
+    {
+        var fleet = new GeneratorFleet("site", 10, 0, 32, 0, 0, 2, 5, 39, 0);
+        Assert.Equal((10 * .947 + 2 * .982) * .6, PowerMarket.DependableOutput(1, fleet, .6), 9);
+        Assert.Equal(0, PowerMarket.DependableOutput(1, fleet, 0));
+    }
+
+    [Fact]
+    public void ForecastUsesSeasonallyMatchedYearsAndBoundsGrowth()
+    {
+        static PowerPoint[] History(double growth) => Enumerable.Range(0, 24).Select(m =>
+            new PowerPoint(new DateOnly(2000, 1, 1).AddMonths(m), 1, (m % 12 + 1) * (m < 12 ? 1 : growth),
+                0, 0, 0, 0, 0, 0)).ToArray();
+        Assert.Equal(1, PowerMarket.DemandForecast(History(1.05)[..23], 30));
+        Assert.Equal(1, PowerMarket.DemandForecast(History(1), 30));
+        Assert.Equal(Math.Pow(1.05, 2.5), PowerMarket.DemandForecast(History(1.05), 30), 9);
+        Assert.Equal(Math.Pow(1.06, 3), PowerMarket.DemandForecast(History(2), 84), 9);
+    }
+}

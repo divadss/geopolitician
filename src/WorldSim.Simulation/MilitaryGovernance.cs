@@ -5,6 +5,15 @@ namespace WorldSim.Simulation;
 
 internal static class MilitaryGovernance
 {
+    internal static bool ReviewDue(string country, DateOnly start, DateOnly appointed, DateOnly date)
+    {
+        // Initial terms are already in progress. Keep each country's review month stable after a reload.
+        var offset = (int)(RandomEventCalendar.Sample(0, start, "office-cycle", country) * 48);
+        var elapsed = (date.Year - start.Year) * 12 + date.Month - start.Month;
+        return elapsed >= 12 + offset && (elapsed - offset) % 12 == 0 &&
+            (appointed == start || date >= appointed.AddMonths(46));
+    }
+
     public static DefenseState Advance(DefenseState force, DefenseDefinition definition, CountryState government, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null, bool processAppointments = true)
     {

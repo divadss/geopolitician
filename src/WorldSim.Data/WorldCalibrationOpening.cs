@@ -37,11 +37,13 @@ internal sealed partial class WorldCalibration
         var saving = national?.GrossSavingShare ?? .20;
         var funded = Math.Min(investment, saving + .04);
         var convergence = Math.Clamp((funded - .245) / .08, 0, 1) * (1 - maturity);
-        var initialRate = national?.Historical is { Count: > 0 } series ? series[0] : null;
+        var initialRate = national?.Historical?.FirstOrDefault(y => y.Year == _opening.Opening.Year);
         var naturalIncrease = (initialRate?.BirthRate ?? 0) - (initialRate?.DeathRate ?? 0);
-        // Investment supports catch-up. Fast population growth also expands domestic demand.
+        // Pre-opening GDP growth already includes the growing domestic market.
+        // Reduce the extra demand impulse when that expansion was well established.
+        var overlap = Math.Clamp((trend - .02) / .025, 0, 1);
         trend += convergence * (.013 + Math.Max(0, .018 - trend)) +
-            Math.Clamp((naturalIncrease - .014) * 1.6, 0, .028);
+            Math.Clamp((naturalIncrease - .014) * 1.6, 0, .028) * (1 - .5 * overlap);
         // The last measured expansion or recession can differ sharply from the 1996–99 median.
         // Keep this temporary demand impulse out of the long-run investment dividend.
         var cycle = 0d;
@@ -71,9 +73,15 @@ internal sealed partial class WorldCalibration
             // raise demand in exporters with a small domestic consumption basket.
             var expansion = Math.Max(0, Math.Min(momentum, prior) - .05) * (1 - convergence);
             var surplus = Math.Clamp((.50 - (national.ConsumptionShare ?? .60)) / .15, 0, 1);
-            var catchUp = Math.Clamp((national.Inflation ?? 0) - .04, 0, .12) *
-                Math.Clamp(momentum / .025, 0, 1);
-            var acceleration = recovery + expansion + .035 * surplus + .48 * catchUp;
+            // Price inflation alone is not real catch-up. A return to growth
+            // after a contraction can release idle productive capacity.
+            var slack = Math.Clamp(-prior, 0, .055) * Math.Clamp(momentum / .02, 0, 1);
+            // The price-level series is clipped and the domestic basket adjusts
+            // gradually. Allow partial recovery of purchasing power only when
+            // observed real activity was growing as well.
+            var catchUp = Math.Clamp((national.Inflation ?? 0) - .04, 0, .15) *
+                Math.Clamp(momentum / .025, 0, 1) * (.7 + .3 * rebound);
+            var acceleration = recovery + expansion + .035 * surplus + .48 * catchUp + slack;
             cycle = Math.Clamp(confidence * (persistence * acceleration + slowdown) *
                 (1 - .85 * convergence), -.08, .12);
         }
@@ -121,10 +129,10 @@ internal sealed partial class WorldCalibration
         })];
     }
 
-    private HashSet<string>? VolcanicRegions()
+    private HashSet<string>? ExposedRegions(IReadOnlyList<HazardLocation>? locations)
     {
-        if (_opening.Volcanoes is not { Count: > 0 } volcanoes) return null;
-        return _regions.Where(region => volcanoes.Any(point =>
+        if (locations is not { Count: > 0 }) return null;
+        return _regions.Where(region => locations.Any(point =>
                 Math.Abs(point.Latitude - region.Latitude) < 3 &&
                 Distance(region.Latitude, region.Longitude, point.Latitude, point.Longitude) <= 300))
             .Select(region => region.Id).ToHashSet(StringComparer.Ordinal);

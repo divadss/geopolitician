@@ -18,8 +18,15 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
   const ties = shallowRef<SecurityProfile['relationships']>()
   const failed = shallowRef(false)
   const retry = shallowRef(0)
-  const period = computed(() => world.value?.date.slice(0,7) + '/' + (world.value?.constitution?.states.length || 0) +
-    '/' + (world.value?.constitution?.federations.length || 0) + '/' + (world.value?.administration?.length || 0))
+  // Each simulated day consumes one revision. Extra revisions invalidate both
+  // projections, including purchases from other sessions and missed push messages.
+  const period = computed(() => {
+    const w = world.value
+    if (!w) return ''
+    const extra = w.revision - Date.parse(w.date) / 86400000
+    return [w.branchId, w.date.slice(0, 7), extra, w.constitution?.states.length,
+      w.constitution?.federations.length, w.administration?.length].join('/')
+  })
   watch([scenario, date, period, retry], async (_,__,clean) => {
     snapshot.value = undefined
     failed.value = false
@@ -31,7 +38,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       if (!controller.signal.aborted) snapshot.value = data
     } catch { if (!controller.signal.aborted) failed.value = true }
   }, { immediate: true })
-  watch([scenario, date, period, selected, lens], async (_,__,clean) => {
+  watch([scenario, date, period, selected, lens, retry], async (_,__,clean) => {
     ties.value = undefined
     if (lens.value !== 'relations' || !selected.value || scenario.value !== 'world-2000') return
     const controller = new AbortController()
@@ -86,5 +93,5 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     const legend = numbers.length ? [numbers[0]!, ...bounds].map(n => '≥ ' + formatValue({ [key]: n },key)) : []
     return { label:indicators[key][0], legend, bounds, values, display }
   })
-  return { rows, theme, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
+  return { rows, theme, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
 }

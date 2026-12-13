@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
+import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, InfrastructureRecovery, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
 import { formatMoney } from './money'
 
 const props = defineProps<{
   currency: string
   unitsPerDollar: number
   referenceUnitsPerDollar: number
+  damageShare?: number
+  infrastructure?: InfrastructureRecovery
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
   banking: BankingState | null
@@ -20,6 +22,7 @@ const props = defineProps<{
 }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
+const damagePercent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 4 })
 const months = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long', timeZone: 'UTC' })
 const projectUnits: Record<PublicProject['kind'], string> = {
   Education: 'school places', Healthcare: 'treatments per month', Passengers: 'passenger trips per month',
@@ -28,6 +31,10 @@ const projectUnits: Record<PublicProject['kind'], string> = {
 function money(value: number, rate = props.unitsPerDollar) {
   return formatMoney(value, props.currency, rate)
 }
+const damagedSectors = computed((): Record<string, number> => {
+  const d = props.infrastructure
+  return d ? { Electricity: d.power, Transport: d.transport, Industry: d.industry, 'Public services': d.services } : {}
+})
 const sectors = computed(() => {
   const production = props.accounts?.production
   return production ? [
@@ -64,7 +71,39 @@ const fiscal = computed(() => {
 <template>
   <dl v-if="!regional" aria-label="National economic output">
     <div><dt>Monthly GDP</dt><dd>{{ money(nationalOutput) }}</dd></div>
+    <div v-if="damageShare">
+      <dt>Unrepaired war damage (% of capital)</dt><dd>{{ damagePercent.format(damageShare) }}</dd>
+    </div>
   </dl>
+  <section v-if="regional && infrastructure" class="recovery">
+    <h3>Infrastructure recovery</h3>
+    <dl>
+      <div><dt>Unrepaired war damage (% of capital)</dt><dd>{{ damagePercent.format(infrastructure.capitalShare) }}</dd></div>
+      <div v-for="(value, label) in damagedSectors" :key="label">
+        <dt>{{ label }}</dt><dd>{{ money(value, referenceUnitsPerDollar) }}</dd>
+      </div>
+      <div><dt>Total capital lost</dt><dd>{{ money(infrastructure.totalLoss, referenceUnitsPerDollar) }}</dd></div>
+      <div><dt>Total capital restored</dt><dd>{{ money(infrastructure.totalRestored, referenceUnitsPerDollar) }}</dd></div>
+      <div><dt>Total repair spending</dt><dd>{{ money(infrastructure.totalSpending) }}</dd></div>
+      <div><dt>Of which grants</dt><dd>{{ money(infrastructure.totalGrants) }}</dd></div>
+    </dl>
+    <details class="overview-disclosure">
+      <summary>Monthly damage and repairs</summary>
+      <div class="repair-history">
+        <details v-for="entry in [...infrastructure.history].reverse()" :key="entry.month">
+          <summary>{{ entry.month.slice(0, 7) }} · {{ money(entry.outstanding, referenceUnitsPerDollar) }}</summary>
+          <dl>
+            <div><dt>Air raid reports</dt><dd>{{ entry.airReports }}</dd></div>
+            <div><dt>Naval bombardment reports</dt><dd>{{ entry.seaReports }}</dd></div>
+            <div><dt>Capital lost to conflict</dt><dd>{{ money(entry.loss, referenceUnitsPerDollar) }}</dd></div>
+            <div><dt>Capital restored this month</dt><dd>{{ money(entry.restored, referenceUnitsPerDollar) }}</dd></div>
+            <div><dt>Repair spending</dt><dd>{{ money(entry.spending) }}</dd></div>
+            <div><dt>Of which grants</dt><dd>{{ money(entry.grants) }}</dd></div>
+          </dl>
+        </details>
+      </div>
+    </details>
+  </section>
   <slot name="markets" />
   <section v-if="accounts && regional" aria-label="Regional economic accounts">
     <h3>{{ months.format(new Date(accounts.month + 'T00:00:00Z')) }} economic accounts</h3>
@@ -264,3 +303,8 @@ const fiscal = computed(() => {
     </dl>
   </section>
 </template>
+
+<style scoped>
+.repair-history { max-height: 22rem; overflow: auto; }
+.repair-history summary { cursor: pointer; padding: .5rem; font-variant-numeric: tabular-nums; }
+</style>

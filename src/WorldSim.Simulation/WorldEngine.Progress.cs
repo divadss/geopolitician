@@ -34,6 +34,7 @@ public sealed partial class WorldEngine
             .ToLookup(e => e.RegionId!);
         var autonomy = Initiatives().Where(p => !p.Union).SelectMany(p => p.Regions.Select(id => (id, p.Base)))
             .GroupBy(p => p.id).ToDictionary(g => g.Key, g => g.Max(p => p.Base));
+        var repairs = new RepairFunding(world.Security, events, world.Date);
         var programs = links.SelectMany(x => x.Programs).ToLookup(p => p.Recipient);
         var blocs = ReviewBlocs(opening, world, events);
         var records = (opening.Records ?? []).ToDictionary(r => r.Metric);
@@ -51,8 +52,16 @@ public sealed partial class WorldEngine
             var people = Math.Max(1L, o.Population);
             var chains = MaterialMarket.Chains(c, minerals[i], partners);
             var help = programs[c.Id];
-            var health = help.Where(p => p.Purpose == "Healthcare").Sum(p => p.GrantUsd);
-            var school = links[i].AidUsd - health;
+            // These are transfers already settled in the external accounts. Use the
+            // humanitarian share first, then the earmarked part of development aid.
+            var grants = links[i].AidUsd;
+            var humanitarian = Math.Max(0, personnel.GetValueOrDefault(c.Id)?.AidUsd ?? 0);
+            var reimbursed = repairs.Pay(c.Id, ids, regions, Math.Max(0, grants) + humanitarian,
+                j => world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
+            var earmarked = Math.Max(0, reimbursed - .25 * humanitarian);
+            var health = help.Where(p => p.Purpose == "Healthcare").Sum(p => p.GrantUsd)
+                * (grants > 0 ? 1 - earmarked / grants : 0);
+            var school = Math.Max(0, grants - earmarked - health);
             var income = Math.Max(.001, o.NominalOutputUsd);
             var finance = Math.Clamp(help.Sum(p => p.DisbursedUsd) / income, 0, .05);
             var foreign = Math.Clamp(links[i].CapitalUsd / (12 * income), 0, 1);
@@ -82,7 +91,7 @@ public sealed partial class WorldEngine
                     d.Ages.InitialChildShare) + .3 * (rent - .23) - .3 * (urban - (def.OpeningUrban ?? urban));
                 size = Math.Clamp(size + .006 * (target - size), 1.6, 7);
                 var shock = shocks[r.Id].MaxBy(x => Damage(x.Type));
-                var loss = Damage(shock?.Type);
+                var loss = Damage(shock?.Type) * (1.2 - .4 * (r.Community?.Delivery ?? .5));
                 var priorDamage = before?.Damage ?? 0;
                 var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare + .0007 * d.Health +
                     .025 * finance) * Math.Clamp(r.EnergyCoverage, .2, 1));
@@ -174,6 +183,7 @@ public sealed partial class WorldEngine
             Countries = countries.ToImmutable(),
             Regions = regions.ToImmutable(),
             Events = events.ToImmutable(),
+            Security = repairs.Settle(),
             Blocs = blocs,
             Records = [.. records.Values.OrderBy(r => r.Metric, StringComparer.Ordinal)]
         };

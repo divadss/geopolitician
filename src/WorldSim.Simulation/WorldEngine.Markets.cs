@@ -167,6 +167,14 @@ public sealed partial class WorldEngine
                 Charge(_regionIndex[f.FromRegionId], _regionIndex[f.ToRegionId], f.Delivered * food.UnitPriceUsd, false);
     }
 
+    private static ImmutableArray<EconomicPoint> ComparableHistory(WorldState world, CountryState country, DateOnly month)
+    {
+        if (world.Constitution?.States.Any(s => s.Parent == country.Id && s.Since >= month) == true ||
+            (world.Security?.Administration ?? []).Any(a => a.EffectiveOn >= month && a.RecognizedTerritory != a.AccountingAuthority &&
+                (a.RecognizedTerritory == country.Id || a.AccountingAuthority == country.Id))) return [];
+        return country.EconomyReport?.History ?? [];
+    }
+
     private WorldState CloseMarkets(WorldState opening, WorldState world, int[][]? moved,
         List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs, out ForeignFlows[]? partnerships)
     {
@@ -270,13 +278,16 @@ public sealed partial class WorldEngine
                 homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
             var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
             // Annualize only missing months at opening. A single harvest month is not an annual GDP estimate.
-            var annualNominal = EconomicFinance.AnnualNominal(old?.History ?? [], _openingOutput[index], nominal);
+            var comparable = ComparableHistory(world, country, month);
+            var annualNominal = EconomicFinance.AnnualNominal(comparable, _openingOutput[index], nominal);
             // Recover the same market limit and conditional tranche used at issue.
             if (old is { History.Length: > 0 })
                 priorOutput = EconomicFinance.AnnualNominal(old.History, _openingOutput[index]) / 12;
             var treasury = EconomicFinance.Treasury(country, taxes, nominal, priorOutput, d.Education, d.Health,
                 ResearchSpending(opening.Technology?.Countries[index], world.Technology?.Countries[index], month,
-                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal);
+                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal)
+                with
+            { ObservedMonths = Math.Min(12, comparable.Length + 1) };
             var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
             var living = EnterpriseEconomy.Households(country, finance, housingMarket, labour, available, spending, savings, payroll, essential, treasury.Progressive);
             var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,
@@ -284,17 +295,14 @@ public sealed partial class WorldEngine
             var real = observation.RealOutputUsd;
             var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
                 nominal, realIndustry, realServices, harvest, realEnergy, -imports);
-            var changedBorder = world.Constitution?.States.Any(s => s.Parent == country.Id && s.Since >= month) == true ||
-                (world.Security?.Administration ?? []).Any(a => a.EffectiveOn >= month && a.RecognizedTerritory != a.AccountingAuthority &&
-                    (a.RecognizedTerritory == country.Id || a.AccountingAuthority == country.Id));
-            var history = (changedBorder ? ImmutableArray<EconomicPoint>.Empty : old?.History ?? []).Add(point);
+            var history = comparable.Add(point);
             if (history.Length > 13) history = history.RemoveAt(0);
             var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
             var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _currencyAnchors[currency] >= 0, observation.EnergyCoverage, partnerships?[index].NetBorrowingUsd ?? 0);
+                PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, partnerships?[index].NetBorrowingUsd ?? 0);
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
             if (shared.Contains(currency) || _datedCurrencyConversions.Any(c => c.Currency == currency && c.On <= world.Date))
@@ -302,7 +310,7 @@ public sealed partial class WorldEngine
             var funding = FundingCycle.Close(country, nominal,
                 flow.Exposure / Math.Max(.001, flow.Imports + flow.Exports), squeeze,
                 _randomEvents is null ? 1 : RandomEventCalendar.Sample(_scenario.EventSeed, month, "credit-reversal", country.Id),
-                _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]));
+                _scenario.Countries[index].OpeningDebtMillions / Math.Max(.001, 12 * _openingOutput[index]), annualNominal);
             if (partnerships?[index] is { } financeLinks)
                 funding = funding with { Stress = Math.Min(1, funding.Stress + .08 * financeLinks.Contagion) };
             var exits = industries.Sum(i => i.Closed - i.Opened) / Math.Max(1d, industries.Sum(i => i.Small + i.Medium + i.Large));

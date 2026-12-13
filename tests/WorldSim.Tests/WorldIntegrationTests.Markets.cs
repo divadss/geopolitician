@@ -1,0 +1,160 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void GridBothDirectionsAndHistoricalContractsFollowTheSamePhysicalClose()
+    {
+        var world = February.Value;
+        var market = new PowerMarket(Scenario);
+        var flows = Scenario.EnergyLinks.Select(l => l.MonthlyUnits).ToArray();
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var power = world.Power!;
+        var price = power.Countries["CZE"].Contracts!.Single(c => c.Carrier == 4 && c.Supplier == "SVK").Price;
+        for (var month = 0; month < 3; month++)
+        {
+            if (month > 0)
+            {
+                var on = Scenario.Start.AddMonths(month);
+                var ships = new MaritimeTrade(Scenario, world, on, new Dictionary<string, Shipyard>(), _ => 1);
+                power = market.Close(world, on, flows, ships, events);
+                world = world with { Power = power };
+            }
+            var account = power.Countries["CZE"];
+            var contract = account.Contracts!.Single(c => c.Carrier == 4 && c.Supplier == "SVK");
+            Assert.Equal(24 - month, contract.Months);
+            Assert.Equal(price, contract.Price);
+            Assert.Contains(account.Purchases, p => p.Carrier == 4 && p.Supplier == "SVK" && p.ContractMonths == contract.Months);
+            foreach (var b in power.Countries.Values)
+            {
+                Assert.All(b.Regions, g => Assert.InRange(Math.Abs(g.NetIn), 0, g.Capacity + 1e-8));
+                Assert.Equal(0, b.Regions.Sum(g => g.NetIn), 7);
+                Assert.Equal(b.Generation + b.Imports + b.Storage.Sum(s => s.Discharge),
+                    b.Used + b.Lost + b.Spill + b.Exports + b.Storage.Sum(s => s.Charge), 7);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(.5)]
+    [InlineData(1)]
+    public void PowerProjectsRequireRealizedInvestmentAndLinePartnersMatch(double share)
+    {
+        var account = February.Value.Power!.Countries["CZE"];
+        var plant = account.Plants[0] with { Building = 2, Progress = 29 };
+        var grid = account.Regions[0] with { Demand = 1 };
+        var line = new EnergyLine(4, "A", "B", 2, 0, ConstructionMonths: 1);
+        PowerAccount Book(string id) => account with
+        {
+            Plants = [plant],
+            Regions = [grid with { Region = id }],
+            Lines = [line],
+            Demand = 1,
+            InvestmentUsd = 35
+        };
+        var power = new PowerSystem(Scenario.Start, new() { ["A"] = Book("A"), ["B"] = Book("B") }, []);
+        var work = new PowerConstruction();
+        work.Plants.Add(("A", 0, 30));
+        work.Grids.Add(("A", 0, 1));
+        work.Lines.Add(("A", "B", 4, 10, .4));
+        work.Settle(power, g => g.Region == "A" ? 100 * share : 100);
+        var a = power.Countries["A"];
+        var b = power.Countries["B"];
+        Assert.Equal(35 * share, a.InvestmentUsd, 7);
+        Assert.Equal(25 + 10 * share, b.InvestmentUsd, 7);
+        Assert.Equal(share == 1 ? 0 : 29 + share, a.Plants[0].Progress, 7);
+        Assert.Equal(plant.Capacity + (share == 1 ? 2 : 0), a.Plants[0].Capacity, 7);
+        Assert.Equal(grid.Capacity + share, a.Regions[0].Capacity, 7);
+        Assert.Equal(1 - share, a.Lines![0].ConstructionMonths, 7);
+        Assert.Equal(share == 1 ? 2.4 : 2, a.Lines[0].Capacity, 7);
+        Assert.Equal(a.Lines[0], b.Lines![0]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(.5)]
+    [InlineData(1)]
+    public void OverseasFoodUsesGatewayHandlingLimits(double fraction)
+    {
+        var routes = Scenario.FoodMarket!.Links;
+        var i = routes.Index().Single(t => t.Item.FromRegionId == "KR-41" && t.Item.ToRegionId == "JP-13").Index;
+        var crossing = Assert.IsType<FoodCrossing>(routes[i].Shipping);
+        var civil = Scenario.CivilTransport!;
+        var def = civil with
+        {
+            Terminals = [.. civil.Terminals.Select(t =>
+            t.Id == crossing.FromPort || t.Id == crossing.ToPort
+                ? t with { MonthlyCapacity = t.MonthlyCapacity with { Food = 10 * fraction } } : t)]
+        };
+        var terminals = new CivilTransportNetwork(Scenario, def).Open(Scenario.Start, false);
+        var requests = new double[routes.Length];
+        requests[i] = 10;
+        var domestic = routes.Index().Single(t => t.Item.FromRegionId == "CZ-20" && t.Item.ToRegionId == "CZ-10").Index;
+        requests[domestic] = 1;
+        var actual = terminals.Settle(TerminalTraffic.Food, requests);
+        Assert.Equal(10 * fraction, actual[i], 7);
+        Assert.Equal(1, actual[domestic]);
+        Assert.Equal(10 * fraction, terminals.Finish().Terminals.Single(t => t.TerminalId == crossing.ToPort).Handled.Food, 7);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void CounterfactualReusesOpeningMaritimeSpaceWithoutRecordingTwice(bool closed, bool restricted)
+    {
+        var routes = Scenario.FoodMarket!.Links;
+        var i = routes.Index().Single(t => t.Item.FromRegionId == "KR-41" && t.Item.ToRegionId == "JP-13").Index;
+        var crossing = routes[i].Shipping!;
+        var terminals = new CivilTransportNetwork(Scenario, Scenario.CivilTransport!).Open(Scenario.Start, false);
+        terminals.StartShipping(Scenario, February.Value, Scenario.Start, new Dictionary<string, Shipyard>());
+        if (closed) terminals.Shipping!.Primary(crossing.FromPort!, crossing.ToPort!, "food", 1e9, 10);
+        var requests = new double[routes.Length];
+        requests[i] = restricted ? .01 : .02;
+        var actual = terminals.Settle(TerminalTraffic.Food, requests);
+        var recorded = terminals.Finish();
+        var alternative = new double[routes.Length];
+        alternative[i] = .02;
+        var baseline = terminals.Settle(TerminalTraffic.Food, alternative, record: false);
+        Assert.Equal(closed ? 0 : .02, baseline[i], 7);
+        Assert.Equal(!closed && restricted ? .01 : 0, baseline[i] - actual[i], 7);
+        Assert.Equal(recorded.Maritime!.Shipments.Length, terminals.Finish().Maritime!.Shipments.Length);
+    }
+
+    [Theory]
+    [InlineData("FJ-N", "FJ-W")]
+    [InlineData("NZ-CAN", "NZ-AUK")]
+    [InlineData("KM-A", "KM-G")]
+    public void DomesticCrossingsDependOnFerrySeatsAndBookFares(string from, string to)
+    {
+        var world = February.Value;
+        var tourism = Scenario.Tourism!;
+        var link = tourism.Links.Single(l => l.FromRegionId == from && l.ToRegionId == to);
+        Assert.Equal("sea", link.Mode);
+        var regions = world.Regions.Index().ToDictionary(x => x.Item.Id, x => x.Index);
+        var market = new TourismMarket(Scenario, tourism, regions);
+        var resources = Enumerable.Repeat(1e9, regions.Count).ToArray();
+        foreach (var open in new[] { true, false })
+        {
+            var civil = Scenario.CivilTransport!;
+            if (!open) civil = civil with
+            {
+                Terminals = [.. civil.Terminals.Select(t =>
+                t.Mode == "port" && t.RegionId == from ? t with { MonthlyCapacity = t.MonthlyCapacity with { Passengers = 0 } } : t)]
+            };
+            var terminals = new CivilTransportNetwork(Scenario, civil).Open(world.Date, false);
+            var settled = market.Close(world, world.Date, resources, resources, false, terminals);
+            var flow = settled.State.Flows.Single(t => t.FromRegionId == from && t.ToRegionId == to);
+            Assert.Equal(open, flow.FareRevenueUsd > 0);
+            Assert.Equal(open, flow.SpendingUsd > 0);
+            Assert.Equal(open, terminals.Finish().Terminals.Single(t => t.TerminalId == "estimated-ferry-" + from)
+                .Handled.Passengers > 0);
+        }
+    }
+}

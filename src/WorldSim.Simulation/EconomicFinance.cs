@@ -46,6 +46,31 @@ internal static class EconomicFinance
         return total;
     }
 
+    // External sovereign claims use a single USD account. The same principal is
+    // owed to foreign holders regardless of changes in the domestic quote.
+    internal static CountryState Revalue(CountryState opening, CountryState settled,
+        CurrencyState before, CurrencyState after, double fundDraw)
+    {
+        if (settled.Budget is not { } budget || opening.Institutions?.HasState == false) return settled;
+        var prior = opening.EconomyReport?.Treasury;
+        var old = opening.ForeignPrincipal;
+        var openness = opening.Institutions?.Practice.Axes.InternationalOpenness ?? 55;
+        var share = before.Id == "USD" ? 0 : (.08 + .003 * openness) * (.8 - .005 * openness);
+        var rate = before.UnitsPerDollar;
+        var openingForeign = old?.Principal * rate ?? (before.Id == "USD" ? 0 : prior?.ForeignCurrency ?? opening.Debt * share);
+        var fund = old?.FundPrincipal * rate ?? (before.Id == "USD" ? 0 : prior?.FundBalance ?? 0);
+        // Official loans are repaid first. Remaining redemptions are pro rata.
+        var redemption = Math.Max(0, budget.PrincipalRepaid - fund);
+        var retained = 1 - Math.Clamp(redemption / Math.Max(1e-8, opening.Debt - fund), 0, 1);
+        var newFund = before.Id == "USD" ? 0 : Math.Max(0, fund - budget.PrincipalRepaid) + fundDraw;
+        var balance = Math.Max(0, openingForeign - fund) * retained + newFund +
+            Math.Max(0, budget.NewBorrowing - fundDraw) * share;
+        var principal = Math.Clamp(balance, 0, Math.Max(0, settled.Debt)) / rate;
+        var delta = principal * (after.UnitsPerDollar - rate);
+        var account = new ForeignPrincipal("USD", principal, Math.Min(principal, newFund / rate), after.UnitsPerDollar, delta);
+        return settled with { Debt = Math.Max(0, settled.Debt + delta), ForeignPrincipal = account };
+    }
+
     public static TreasuryReport Treasury(CountryState country, TaxReceipts receipts, double output, double openingOutput,
         double education, double health, double research, double defense, double? annualNominal = null)
     {
@@ -61,7 +86,8 @@ internal static class EconomicFinance
         var access = Math.Clamp(marketLimit / Math.Max(.001, openingOutput * SovereignCredit.NormalAccess), 0, 1);
         var previousDebt = prior is null ? 0 : prior.ShortBonds + prior.MediumBonds + prior.LongBonds;
         var retired = Math.Min(previousDebt, b?.PrincipalRepaid ?? 0);
-        var retained = previousDebt > 0 ? (previousDebt - retired) / previousDebt : 0;
+        var retained = previousDebt > 0 ? Math.Max(0, previousDebt - retired +
+            (country.ForeignPrincipal?.Revaluation ?? 0)) / previousDebt : 0;
         var shortDue = (prior?.ShortBonds ?? 0) * retained / 12;
         // Foreign holders and a small share of domestic creditors may refuse renewal.
         // Official stabilization loans are outside this market.
@@ -87,7 +113,9 @@ internal static class EconomicFinance
         };
         var newDebt = b?.NewBorrowing ?? 0;
         var draw = new SovereignCredit(0, 0, b?.BorrowingLimit ?? 0, 0, line).Draw(newDebt);
-        var fund = Math.Min(debt, Math.Max(0, (prior?.FundBalance ?? 0) - (b?.PrincipalRepaid ?? 0)) + draw);
+        var position = country.ForeignPrincipal;
+        var fund = position is { FundPrincipal: > 0 } ? Math.Min(debt, position.FundPrincipal * position.ExchangeRate)
+            : Math.Min(debt, Math.Max(0, (prior?.FundBalance ?? 0) - (b?.PrincipalRepaid ?? 0)) + draw);
         var eligible = country.Assembly?.Caretaker != true && country.Institutions?.HasState != false;
         var program = eligible && months == 3 && prior?.ProgramMonths is not > 0 ? 12 : Math.Max(0, (prior?.ProgramMonths ?? 0) - 1);
         var shortTerm = (prior?.ShortBonds ?? 0) * retained;
@@ -102,7 +130,9 @@ internal static class EconomicFinance
         medium = Math.Clamp(medium, 0, debt - shortTerm);
         var openness = country.Institutions?.Practice.Axes.InternationalOpenness ?? 55;
         var held = fund + (debt - fund) * (.08 + .003 * openness);
-        var foreign = fund + (held - fund) * (.8 - .005 * openness);
+        var foreign = position == null ? fund + (held - fund) * (.8 - .005 * openness)
+            : Math.Min(debt, position.Principal * position.ExchangeRate);
+        held = Math.Max(held, foreign);
         var civilian = Math.Max(0, (b?.PublicConsumption ?? 0) - (b?.PublicMaintenance ?? 0) - defense);
         var schools = civilian * (.15 + education * .1);
         var hospitals = civilian * (.18 + health * .12);
@@ -110,7 +140,7 @@ internal static class EconomicFinance
         return new(receipts, country.SalesTaxCollected * .15, (country.Institutions?.Practice.Axes.Redistribution ?? 50) >= 50,
             MarketDynamics.Informality(country), schools, hospitals, civilian - schools - hospitals - subsidies,
             subsidies, research, held, foreign, shortTerm, medium, debt - shortTerm - medium, refinancing,
-            rating, months, fund, draw, program, ratio, extended, forced);
+            rating, months, fund, draw, program, ratio, extended, forced, annualNominal, ExternalPrincipal: position);
     }
 
     public static FinancialSystem Finance(CountryState country, HousingMarket housing, double foreignAssets,

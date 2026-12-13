@@ -22,7 +22,7 @@ public sealed partial class WorldEngine
         var service = new double[n];
         var borrowing = new double[n];
         var programs = countries.Select(_ => new List<DevelopmentProgram>()).ToArray();
-        var blocked = (world.Security?.Disputes ?? []).Select(x => BilateralDiplomacy.Key(x.SideA, x.SideB)).ToHashSet();
+        var blocked = new CooperationClimate(_scenario.Security, world.Security, world.Date);
         double Output(int i) => countries[i].Development?.Observation.NominalOutputUsd ?? 0;
         double Income(int i) => Output(i) * 12e6 / Math.Max(1L, countries[i].Development?.Observation.Population ?? 0);
         bool Eligible(int i) => countries[i].Institutions is { HasState: true, UsesMoney: true } && Output(i) > 0;
@@ -64,7 +64,9 @@ public sealed partial class WorldEngine
             if (recipient < 0 || recipient == i) continue;
             var target = countries[recipient];
             var active = Eligible(recipient) && !blocked.Contains(BilateralDiplomacy.Key(c.Id, target.Id));
-            var months = (prior?.Months ?? 0) + 1;
+            // Preserve principal while the relationship is suspended. Resume the
+            // schedule after reopening rather than forcing an immediate balloon payment.
+            var months = (prior?.Months ?? 0) + (active ? 1 : 0);
             var principal = prior?.OutstandingUsd ?? 0;
             var stressed = !active || target.Budget?.PaymentArrears > 0 || target.EconomyReport?.Treasury.Rating == "D";
             var annual = Math.Min(.001 * Output(i), Math.Max(0, .01 * Output(recipient) - aid[recipient]));

@@ -7,6 +7,17 @@ internal static class PopulationDynamics
 {
     private static readonly double[] Retirement = [.34, .27, .20, .12, .07];
 
+    // Where mortality is already low relative to fertility, allow family size
+    // to adjust before the long-term transition. The calendar phases the change
+    // in only once measured rates run out.
+    internal static double EarlyFertilityAdjustment(HistoricalYearCalibration? opening, double education)
+    {
+        if (opening is not { BirthRate: { } births, DeathRate: { } deaths }) return 0;
+        var fertility = Math.Clamp((births - .012) / .016, 0, 1);
+        var survival = Math.Clamp((.015 - deaths) / .008, 0, 1);
+        return .075 * fertility * survival * (.5 + .5 * education);
+    }
+
     // Eurostat demo_pjangroup, 1 January 2000, both sexes, last band 85+.
     private static double[] Opening(string id, AgeStructure ages) => id switch
     {

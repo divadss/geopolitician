@@ -5,6 +5,31 @@ namespace WorldSim.Simulation;
 
 internal static class MarketDynamics
 {
+    // The policy instrument and the inflation gap are annual rates. Close only
+    // part of the gap to the desired rate each month. Adding the annual signal
+    // repeatedly would preserve a crisis rate even after inflation returned to target.
+    internal static double PolicyRate(double current, double target, double inflation, double independence,
+        double quarterGrowth)
+    {
+        const double realNeutral = .0125;
+        var inflationResponse = 1.10 + .40 * independence;
+        var activity = .20 * Math.Clamp(quarterGrowth, -.05, .05);
+        var desired = Math.Max(0, target + realNeutral + inflationResponse * (inflation - target) + activity);
+        return current + .08 * (desired - current);
+    }
+
+    // Pressure is a flow. Without a level response, even modest persistent
+    // outflows compound into an unbounded real depreciation. Use the prior
+    // domestic basket and the same dollar deflator as imported goods.
+    internal static double ExchangeCorrection(double relativeQuote, double domesticPrices, int months)
+    {
+        if (relativeQuote <= 0 || domesticPrices <= 0) return 0;
+        var foreignPrices = Math.Pow(1.02, Math.Clamp(months, 0, 360) / 12d);
+        var gap = Math.Log(relativeQuote * foreignPrices / domesticPrices);
+        var band = Math.Log(1.20);
+        return Math.Clamp(.04 * (Math.Clamp(gap, -band, band) - gap), -.04, .04);
+    }
+
     // One world basket in opening-price units. Supply and demand for the non-food
     // indices are relative to one normal month, so stocks are measured in months.
     public static CommodityExchange Commodities(WorldState world, CommodityExchange? previous, double foodBase)

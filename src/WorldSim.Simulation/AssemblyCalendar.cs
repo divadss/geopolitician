@@ -33,6 +33,7 @@ internal static class AssemblyCalendar
             return state.Assembly;
         }
 
+        if (state.ElectionCycle?.SuspendedOn != null) return null;
         if (state.Assembly is { } existing)
         {
             return existing.Confidence is null && existing.LastConfidenceWithdrawal is null && existing.ConfidenceLostOn is null &&
@@ -89,7 +90,8 @@ internal static class AssemblyCalendar
             return party is null ? Nominee(definition, id, poll) : new(party.Leader.Name, id, party.Name);
         }
         var winner = available.Length == 0 ? null : Candidate(available[0]);
-        var provisional = profile.PollReviews?.Any(review => review.PollOn == poll) == true;
+        var provisional = state.ElectionCycle?.ReviewOn != null ||
+            profile.PollReviews?.Any(review => review.PollOn == poll) == true;
         var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet, Confidence: provisional ? state.Assembly?.Confidence : null,
             ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
             Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber);

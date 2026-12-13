@@ -21,20 +21,23 @@ internal static class FundingCycle
     }
 
     internal static FundingConditions Close(CountryState country, double output, double partnerStress,
-        bool squeeze, double localDraw, double openingDebtRatio = .60)
+        bool squeeze, double localDraw, double openingDebtRatio = .60, double? annualNominal = null)
     {
         output = Math.Max(.001, output);
         var old = country.EconomyReport?.Funding;
         var stress = old?.Stress ?? 0;
         var balance = country.Banking?.Balance;
-        var loans = (balance?.Loans ?? 0) / (12 * output);
+        // Compare stocks with trailing annual GDP even in harvest months.
+        // Current credit flows and the monthly budget still use monthly output.
+        var annual = Math.Max(.001, annualNominal ?? 12 * output);
+        var loans = (balance?.Loans ?? 0) / annual;
         var creditFlow = (country.Banking?.Flows?.NewLoans ?? 0) / output;
         var leverage = Math.Clamp(.70 * loans + 9 * creditFlow, 0, 1);
         var openness = (country.Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100;
         var vulnerability = Math.Clamp((old?.Vulnerability ?? 0) * .984 + .019 * leverage - .09 * stress, 0, 1);
         var external = Math.Clamp(partnerStress, 0, 1);
         var bankRisk = Math.Clamp(((balance?.NonperformingShare ?? 0) - .12) * 2, 0, 1);
-        var debt = country.Debt / (12 * output);
+        var debt = country.Debt / annual;
         var fragility = Math.Clamp(bankRisk + .45 * (debt - .45) +
             (country.Budget?.PaymentArrears > 0 ? .12 : 0), 0, 1);
         var reversal = localDraw < .012 * fragility * (.3 + vulnerability);

@@ -113,16 +113,20 @@ internal static class EnterpriseEconomy
             var target = workers / (12 + 30 * owned + 9 * costs[i]);
             var count = old is null ? (long)Math.Round(target) : old.Small + old.Medium + old.Large;
             var entry = .002 + freedom * .004 + Math.Min(.012, foreignInvestment / positive);
-            var opened = (long)Math.Round((Math.Max(0, target - count) * .06 + target * entry) * (1 - stress));
-            var closed = Math.Min(count, (long)Math.Round(Math.Max(0, count - target) * .06 +
-                count * (.003 + stress * .035 + .015 * Math.Max(0, (old?.Concentration ?? 0) - .55))));
+            // Keep fractional flows separate from whole businesses. A missing formal
+            // producer is independent production until a complete entry accumulates.
+            var entries = (old?.EntryRemainder ?? 0) + (Math.Max(0, target - count) * .06 + target * entry) * (1 - stress);
+            var exits = Math.Min(count, (old?.ExitRemainder ?? 0) + Math.Max(0, count - target) * .06 +
+                count * (.003 + stress * .035 + .015 * Math.Max(0, (old?.Concentration ?? 0) - .55)));
+            var opened = (long)Math.Floor(entries);
+            var closed = (long)Math.Floor(exits);
             count += opened - closed;
             var large = (long)Math.Round(count * (.006 + owned * .04));
             var medium = (long)Math.Round(count * (.065 + owned * .08));
             var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 1 / Math.Sqrt(count));
             result.Add(new(Names[i], value[i], wages, workers, capital * share, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
-                count - medium - large, medium, large, opened, closed, investment * share));
+                count - medium - large, medium, large, opened, closed, investment * share, entries - opened, exits - closed));
         }
         return result.ToImmutable();
     }
@@ -140,13 +144,17 @@ internal static class EnterpriseEconomy
         skilled = Math.Clamp(skilled + (retrained + migration - skilled * d.Observation.NetMigration * .78) /
             Math.Max(1, workforce) + (.16 + .5 * d.Education - skilled) * .004, .05, .95);
         var missing = workforce * Math.Max(0, need - skilled);
-        var vacancies = Math.Min(workforce, localShortages + .1 * missing);
+        // Vacancies are a demand impulse. Half of the outstanding change is
+        // still advertised next month. Employers' actual hiring is capacity-limited.
+        var hiring = .5 * (old?.HiringAdjustment ?? 0);
+        if (Math.Abs(hiring) < 1e-10) hiring = 0;
+        var vacancies = Math.Clamp(localShortages + .1 * missing + workforce * hiring, 0, workforce);
         var commuters = regions > 1 ? Math.Min(localShortages, localSurplus) * .55 : 0;
         var automation = Math.Max(0, tech - 1) * workforce * .0003;
         var longTerm = Math.Min(unemployed, (old?.LongTerm ?? .25 * unemployed) * .93 + unemployed * .023);
         return new(workforce, unemployed, vacancies, skilled, missing, retrained, longTerm,
             Math.Min(1, 1.75 * unemployed / Math.Max(1, workforce)), commuters, migration, automation,
-            65 + Math.Min(3, Math.Max(0, (country.EconomyReport?.Treasury.DebtRatio ?? 0) - .8) * 2));
+            65 + Math.Min(3, Math.Max(0, (country.EconomyReport?.Treasury.DebtRatio ?? 0) - .8) * 2), hiring);
     }
 
     public static LivingStandards Households(CountryState country, FinancialSystem finance, HousingMarket housing,

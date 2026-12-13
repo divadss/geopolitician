@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { chartMetric } from './observer/trend-metrics'
 import { continents, organizations } from './observer/geography'
 import { czechName, displayCountry, prefs } from './observer/preferences'
 import { computed, onDeactivated, onUnmounted, ref, shallowRef, watch } from 'vue'
@@ -7,7 +8,7 @@ import { flagAsset } from './map-assets'
 import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator } from './rankings'
 
 interface Snapshot { date: string; month: string; rows: RankedCountry[] }
-const props = defineProps<{ worldId: string; snapshot: string; selected?: string; revision: number; organization?:string; records?:WorldRecord[] | null }>()
+const props = defineProps<{ worldId: string; snapshot: string; selected?: string; revision: string; organization?:string; records?:WorldRecord[] | null }>()
 const emit = defineEmits<{ compare: [first: string, second: string, indicator: Indicator]; inspect: [id: string]; refresh: []; map: [key:Indicator] }>()
 const data = shallowRef<Snapshot>()
 const failed = ref(false)
@@ -87,16 +88,28 @@ function play(){
 watch([metric, data],reset)
 onDeactivated(reset)
 onUnmounted(stop)
-function included(row:RankedCountry, group?:string) {
-  return !group || (row.members ?? [row.id]).some(id=>group.split(' ').includes(id))
+function included(ids: string[], group?:string) {
+  return !group || ids.some(id=>group.split(' ').includes(id))
+}
+// These secessions are on a different continent from their opening government.
+const overseas: Record<string, string> = {
+  XGL: 'North America', HAW: 'Oceania', XNC: 'Oceania', XPF: 'Oceania',
+  WPA: 'Oceania', CNY: 'Africa', MAD: 'Africa', SAK: 'Asia',
+}
+function inContinent(row: RankedCountry) {
+  if (!continent.value) return true
+  if (overseas[row.id]) return overseas[row.id] === continent.value
+  return included(row.openingTerritories ?? row.members ?? [row.id], continents[continent.value])
 }
 const regimes = computed(() => [...new Set(countries.value.map(r => r.regime))].sort())
 const ordered = computed(() => rankCountries(countries.value, metric.value, ascending.value))
 const visible = computed(() => ordered.value.filter(({ row }) =>
-  included(row,continents[continent.value]) && included(row,organizations[org.value]) &&
-  (!!replay.value || !regime.value || row.regime === regime.value) && fold(row.name + ' ' + row.id + ' ' + (czechName(row.flag,row.id) ?? '')).includes(fold(search.value))))
+  inContinent(row) &&
+  included(row.members ?? [row.id],organizations[org.value]) &&
+  (!!replay.value || !regime.value || row.regime === regime.value) && fold(row.name + ' ' + row.id + ' ' + (czechName(row.id) ?? '')).includes(fold(search.value))))
 const columns = computed(() => [...new Set<Indicator>([metric.value, 'population', 'gdp', 'perCapita', replay.value?'realGdp':'growth'])].slice(0, 4))
 const pinned = computed(() => pins.value.flatMap(id => countries.value.filter(c => c.id === id)))
+const hasSeries = computed(() => !!chartMetric(metric.value, pinned.value.some(c => !!c.members)))
 const globalRanks = computed(() => new Map(keys.map(key => [
   key, new Map(rankCountries(countries.value, key, ascending.value).map(({ row, rank }) => [row.id, rank])),
 ])))
@@ -197,7 +210,14 @@ function spark(row: RankedCountry) {
         <span v-if="pinned.length < 2">Select 2–5 countries to compare.</span>
         <template v-else>
           <button :disabled="!!replay" :aria-expanded="compareOpen" @click="compareOpen = !compareOpen">{{ compareOpen ? 'Back to list' : 'Compare selected' }}</button>
-          <button v-if="pins.length === 2" :disabled="!!replay" @click="emit('compare', pins[0]!, pins[1]!, metric)">Compare trends</button>
+          <template v-if="pinned.length === 2 && !replay">
+            <button :disabled="!hasSeries" @click="emit('compare', pins[0]!, pins[1]!, metric)">Compare trends</button>
+            <template v-if="!hasSeries">
+              <small>This indicator has no comparable time series. Choose a trend instead.</small>
+              <button @click="emit('compare', pins[0]!, pins[1]!, 'gdp')">GDP trend</button>
+              <button @click="emit('compare', pins[0]!, pins[1]!, 'population')">Population trend</button>
+            </template>
+          </template>
           <button @click="pins = []; compareOpen = false">Clear</button>
         </template>
       </div>

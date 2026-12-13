@@ -15,6 +15,18 @@ public sealed class RandomEventTests
         Path.Combine(AppContext.BaseDirectory, "data", "catalogs", "events.cs.json")));
 
     [Fact]
+    public void DroughtRequiresPersistentRainDeficitAndLowWater()
+    {
+        var dry = new Community(.5, "", .6, 0, .7, .35, .2, .5, 0, 0, "", .7, .6, 1, 1);
+        Assert.False(RandomEventCalendar.ProlongedDrought(dry));
+        for (var i = 0; i < 3; i++)
+            dry = dry with { DryMonths = WorldEngine.NextDryMonths(dry.DryMonths, dry.Rainfall) };
+        Assert.True(RandomEventCalendar.ProlongedDrought(dry));
+        Assert.False(RandomEventCalendar.ProlongedDrought(dry with { Water = .8 }));
+        Assert.False(RandomEventCalendar.ProlongedDrought(dry with { DryMonths = WorldEngine.NextDryMonths(3, 1.05) }));
+    }
+
+    [Fact]
     public void CatalogSuppliesFiveHundredExecutableRules()
     {
         Assert.Equal(500, Catalog.Value.Count);

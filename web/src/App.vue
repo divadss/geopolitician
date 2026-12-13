@@ -226,7 +226,7 @@ const immersive = ref(false)
 const maximized = ref(false)
 const sheet = ref(2)
 const lens = ref<Lens>('growth')
-const { rows, theme, failed, retry, summary } = useAtlas(world, computed(()=>scenario.value?.id),date,computed(()=>country.value?.id),lens)
+const { rows, theme, period: atlasPeriod, failed, retry, summary } = useAtlas(world, computed(()=>scenario.value?.id),date,computed(()=>country.value?.id),lens)
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
 const mapPalette = computed(()=>prefs.contrast ? accessible : palette)
 function setLens(key:Lens) {
@@ -299,7 +299,7 @@ const foodMarketRegions = computed(() => (region.value ? [region.value] : countr
   .filter(item => item.inFoodMarket))
 const territoryTabs = computed<TerritoryTab[]>(() => [
   'overview', 'economy', 'energy', 'tax',
-  ...(scenario.value?.hasHistoricalProfile && !world.value?.constitution?.states.some(s => s.id === selected.value) ? ['profile'] as const : []),
+  ...(scenario.value?.hasHistoricalProfile ? ['profile'] as const : []),
   ...(country.value?.institutions ? ['politics'] as const : []),
   ...(scenario.value?.hasSecurity ? ['diplomacy', 'military'] as const : []),
   ...(foodMarketRegions.value.length || region.value?.accounts?.food ? ['food'] as const : []),
@@ -733,8 +733,7 @@ const needsHistoricalProfile = computed(() => tab.value === 'profile' || tab.val
 watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.date], async ([id, territoryId, at, active], previous, onCleanup) => {
   const [previousId, previousTerritory, previousDate] = previous ?? []
   if (id !== previousId || territoryId !== previousTerritory || at !== previousDate) historicalProfile.value = undefined
-  if (!id || !scenario.value?.hasHistoricalProfile || !territoryId || !active ||
-    world.value?.constitution?.states.some(s => s.id === territoryId)) return
+  if (!id || !scenario.value?.hasHistoricalProfile || !territoryId || !active) return
   const controller = new AbortController()
   onCleanup(() => controller.abort())
   const parameters = new URLSearchParams({ territory: territoryId })
@@ -1179,7 +1178,8 @@ onUnmounted(() => {
                 <p v-else-if="tab === 'economy' && !country.usesMoney">This economy tracks food and energy in quantity units.</p>
                 <EconomicPanel
                   v-else-if="tab === 'economy'" :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
-                  :reference-units-per-dollar="country.referenceUnitsPerDollar" :accounts="region?.accounts ?? null" :budget="country.budget" :regional="!!region"
+                  :reference-units-per-dollar="country.referenceUnitsPerDollar" :accounts="region?.accounts ?? null" :infrastructure="region?.infrastructure"
+                  :damage-share="country.damageShare" :budget="country.budget" :regional="!!region"
                   :national-output="country.nominalOutput" :technology="(region ?? country).technologyProgress ?? null" :banking="country.banking"
                   :authority-facility="country.authorityFacility" :banking-evidence="country.bankingEvidence"
                   :public-projects="country.publicProjects" :public-maintenance="country.publicMaintenance"
@@ -1239,7 +1239,7 @@ onUnmounted(() => {
                 </template>
                 <FoodPanel
                   v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null"
-                  :market-region-ids="foodMarketRegions.map(item => item.id)"
+                  :market-regions="foodMarketRegions"
                   :partial-market="!region && foodMarketRegions.length < country.regions.length"
                   :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
                   :stock="region?.foodStock ?? foodMarketRegions.reduce((sum, item) => sum + item.foodStock, 0)" @cause="openCause"
@@ -1303,7 +1303,7 @@ onUnmounted(() => {
           <button ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">Dispatches</button>
           <JournalPanel
             v-if="world && scenario?.id === 'world-2000'" ref="journal"
-            :key="scenario.id + date" :world-id="scenario.id" :countries="world.countries" :records="world.records"
+            :key="scenario.id + date" :world-id="scenario.id" :countries="world.countries" :records="world.records" :period="atlasPeriod"
             :selected="country?.id" :snapshot="date" @map="setLens" @open="openNews" @inspect="chooseAtlasCountry"
           />
           <label><span>Saved snapshot</span>

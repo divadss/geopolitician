@@ -188,12 +188,20 @@ public sealed partial class InterventionMarket
     {
         switch (_metric.Id)
         {
-            case "gdp": case "realGdp": case "population": case "density": case "perCapita":
+            case "gdp":
+            case "realGdp":
+            case "population":
+            case "density":
+            case "perCapita":
                 DemographyAndOutput();
                 break;
             case "opinion": case "trust": Diplomacy(); break;
             case "party": Party(); break;
-            case "generation": case "oilProduction": case "gasProduction": case "coalProduction": case "efficiency":
+            case "generation":
+            case "oilProduction":
+            case "gasProduction":
+            case "coalProduction":
+            case "efficiency":
                 Power();
                 break;
             default:
@@ -217,11 +225,16 @@ public sealed partial class InterventionMarket
             detail, null, PartnerCountryId: _order.Partner);
         var next = _world with
         {
-            Countries = _world.Countries.SetItem(_index, _country), Regions = _regions.ToImmutable(),
-            Revision = checked(_world.Revision + 1), Security = _security, Currencies = _currencies,
-            Events = [root], Power = _power
+            Countries = _world.Countries.SetItem(_index, _country),
+            Regions = _regions.ToImmutable(),
+            Revision = checked(_world.Revision + 1),
+            Security = _security,
+            Currencies = _currencies,
+            Events = [root],
+            Power = _power
         };
-        if (_war) next = engine.Declare(next, _country.Id, _order.Partner!, id);
+        if (_war) next = WorldEngine.BeginCrisis(next, _country.Id, _order.Partner!, id);
+        if (_metric.Id == "opinion") next = engine.ReviewCrises(next);
         return new(next, new(id, next.Date, next.Revision, _scenario.Id, _order, _war, [.. _changes]));
     }
 }

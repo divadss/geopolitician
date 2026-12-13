@@ -23,7 +23,8 @@ public sealed class SecurityTests
         var previous = Advance(engine, june.AddDays(-1));
         Assert.DoesNotContain(previous.Security!.TradeCases ?? [], item => item.CaseId == "ds202");
         var requestDay = engine.Advance(previous, false);
-        var ds202 = Assert.Single(requestDay.Security!.TradeCases ?? []);
+        // Modeled challenges can run concurrently with dated historical filings.
+        var ds202 = Assert.Single(requestDay.Security!.TradeCases ?? [], item => item.CaseId == "ds202");
         Assert.Equal(june, ds202.RequestedOn);
         Assert.Equal("ds202", ds202.CaseId);
         Assert.Contains(requestDay.Events, item => item.Id == "trade-case-ds202");

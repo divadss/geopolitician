@@ -88,6 +88,7 @@ public sealed partial class WorldEngine
         var remaining = parent with
         {
             Debt = parent.Debt - debt,
+            ForeignPrincipal = parent.ForeignPrincipal?.Scale(1 - share),
             Budget = Budget(false),
             Banking = Bank(1 - share),
             Development = Partition(false),
@@ -101,6 +102,7 @@ public sealed partial class WorldEngine
                 {
                     ForeignHeld = e.Treasury.ForeignHeld * (1 - share),
                     ForeignCurrency = e.Treasury.ForeignCurrency * (1 - share),
+                    ExternalPrincipal = parent.ForeignPrincipal?.Scale(1 - share),
                     ShortBonds = e.Treasury.ShortBonds * (1 - share),
                     MediumBonds = e.Treasury.MediumBonds * (1 - share),
                     LongBonds = e.Treasury.LongBonds * (1 - share),
@@ -112,7 +114,7 @@ public sealed partial class WorldEngine
             0, 0, 0, debt, parent.Institutions!.Practice.Axes.Competition >= 40 ? state.Since.AddYears(1) : DateOnly.MaxValue,
             1, Budget(true), Safety: Safety(true), Banking: Bank(share), Development: Partition(true),
             Institutions: parent.Institutions with { Since = state.Since, Transition = null, LastChangeId = null },
-            InheritedReservesUsd: reserve);
+            InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share));
         var technology = world.Technology;
         if (technology != null)
         {

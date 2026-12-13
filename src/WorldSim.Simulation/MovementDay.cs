@@ -46,6 +46,17 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return Math.Clamp(weather * congestion * (.55 + .45 * funding) * (1 - group.Fatigue / 200), .15, 1);
     }
 
+    public int Load(CivilTerminal site, int requested, string cause)
+    {
+        if (!Open(site) || requested <= 0) return 0;
+        var available = Math.Max(0, .25 - Reservations.GetValueOrDefault(site.Id).Share);
+        var capacity = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
+        if (capacity <= 0 && site.Mode == "port") capacity = 40_000;
+        var loaded = (int)Math.Min(requested, Math.Floor(available * capacity));
+        Reserve(site, loaded, cause);
+        return loaded;
+    }
+
     public void Reserve(CivilTerminal? site, double travelers, string cause)
     {
         if (site is null || travelers <= 0) return;
@@ -71,8 +82,11 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var relationship = rules.OpeningRelationships?.GetValueOrDefault(guest, []).FirstOrDefault(item => item.PartnerId == host);
         var consent = BilateralDiplomacy.Score(guest, host, relationship, dispute, state.DiplomaticRelations).FromSecond;
         if (consent < -15) return null;
-        if (scenario.History?.Assurances.Any(item => item.Since <= date && item.Providers.Contains(host) &&
-            item.Recipients.Contains(guest)) == true) return new(host, "Standing");
+        var standing = state.DefensePacts?.Any(p => p.DissolvedOn == null && p.Since <= date &&
+            p.Members.Contains(host) && p.Members.Contains(guest)) ??
+            scenario.History?.Assurances.Any(t => DefensePact.Covers(t) && t.Since <= date &&
+                t.Providers.Contains(host) && t.Recipients.Contains(guest)) == true;
+        if (standing) return new(host, "Standing");
         if (previous is not null)
         {
             if (previous.Until <= date || previous.Basis == "Standing") return null;

@@ -5,7 +5,43 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PowerMarket
 {
-    private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind)
+    private static int BuildMonths(int type) => type switch { 3 => 84, 4 => 54, 5 or 6 => 12, _ => 30 };
+
+    internal static double FuelCoverage(int type, FuelBook[]? fuels, bool gasAccess)
+    {
+        if (type >= 3) return 1;
+        if (type == 1 && !gasAccess) return 0;
+        var fuel = fuels?[type switch { 0 => 2, 1 => 1, _ => 3 }];
+        return fuel is { Demand: > 0 } ? Math.Clamp(fuel.Used / fuel.Demand, 0, 1) : 1;
+    }
+
+    internal static double DependableOutput(int type, GeneratorFleet plant, double coverage)
+    {
+        // Include committed projects once in the plan. Only settled capacity can dispatch.
+        var maintenance = Math.Min(.85, .018 + .035 * plant.Age / Life[type]);
+        return (plant.Capacity * (1 - maintenance) + plant.Building * .982) * coverage;
+    }
+
+    internal static double DemandForecast(PowerPoint[]? history, int months)
+    {
+        // Compare whole years to avoid extrapolating a winter peak into a building boom.
+        if (history is not { Length: >= 24 }) return 1;
+        var previous = history.TakeLast(24).Take(12).Sum(h => h.Demand);
+        if (previous <= 0) return 1;
+        var annual = history.TakeLast(12).Sum(h => h.Demand) / previous;
+        return Math.Pow(Math.Clamp(annual, 1, 1.06), Math.Min(3, months / 12d));
+    }
+
+    internal static double ExportBottleneck(PowerGrid? grid, double unmet, double spilled)
+    {
+        if (grid is not { Capacity: > 0, NetIn: < 0 } || -grid.NetIn < .98 * grid.Capacity) return 0;
+        // Reinforce the sending side only if usable power is stranded while
+        // customers elsewhere go short. Construction still requires investment.
+        var excess = Math.Max(0, grid.Generation - grid.Demand - grid.Lost + grid.NetIn);
+        return Math.Min(excess, Math.Min(unmet, spilled));
+    }
+
+    private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world)
     {
         var old = b.Old;
         var years = Math.Max(0, month.Year - _scenario.Start.Year);
@@ -13,10 +49,13 @@ internal sealed partial class PowerMarket
             (.895 + .06 * b.Wealth) : b.Origin.Demand / 12;
         var outageRisk = old is { Demand: > 0 } ? Math.Min(.2, old.Unserved / old.Demand) : 0;
         var target = (.8 * normal + .2 * b.Need[4]) * (1.055 + outageRisk);
-        var existing = old?.Plants.Sum(p => p.Capacity + p.Building) ?? b.Origin.Generation.Sum() / 12;
-        var gap = Math.Max(0, target - existing);
+        var gasAccess = (old?.Fuels[1].Deposit ?? b.Origin.Extraction[1]) > 0 ||
+            (old?.Lines?.Any(l => l.Carrier == 1 && l.Capacity > 0) ??
+                Atlas.Lines.Any(l => l.Carrier == 1 && l.Year <= month.Year && (l.A == b.Id || l.B == b.Id))) ||
+            Atlas.Terminals.Any(t => t.Country == b.Id && !t.Export && t.Year <= month.Year);
+        var existing = old == null ? b.Origin.Generation.Sum() / 12 : 0;
         var costs = new double[8];
-        var best = 0;
+        var best = -1;
         var bestCost = double.MaxValue;
         for (var i = 0; i < 8; i++)
         {
@@ -24,8 +63,11 @@ internal sealed partial class PowerMarket
             var raw = i < 3 ? prices[2 - i] : 1;
             costs[i] = UnitCost[i] * (.35 + .65 * raw) * Math.Max(.17, Math.Exp(-learning * years)) /
                 Math.Pow(b.Technology, .18);
+            var coverage = FuelCoverage(i, old?.Fuels, gasAccess);
+            if (old != null) existing += DependableOutput(i, old.Plants[i], coverage);
+            if (coverage <= 0 || old?.Plants[i].Building > 0) continue;
             if (i is 3 or 4 or 7 && b.Origin.Generation[i] == 0) continue;
-            var score = costs[i] * (i < 3 ? 1 + .65 * b.Green : i is 5 or 6 ? 1 - .5 * b.Green : 1);
+            var score = costs[i] * (i < 3 ? 1 + .65 * b.Green : i is 5 or 6 ? 1 - .5 * b.Green : 1) / coverage;
             if (i == 4 && (old?.Plants[i].Capacity ?? 0) > b.Origin.Generation[i] / 10) continue;
             if (i == 3) score *= 1.48;
             if (i == 4) score *= 2.15;
@@ -38,6 +80,8 @@ internal sealed partial class PowerMarket
             if (i < 3 && b.Origin.Extraction[2 - i] == 0) score *= 1.25;
             if (score < bestCost) (best, bestCost) = (i, score);
         }
+        if (best >= 0) target *= DemandForecast(old?.History, BuildMonths(best));
+        var gap = Math.Max(0, target - existing);
         var sites = b.Country.Regions.OrderByDescending(r => r.EnergyProduction + r.MonthlyOutputMillions * .0001).ToArray();
         for (var i = 0; i < 8; i++)
         {
@@ -49,22 +93,17 @@ internal sealed partial class PowerMarket
             var retired = capacity * Math.Clamp((age / Life[i] - .65) * .013, 0, .018);
             var project = last?.Building ?? 0;
             var progress = last?.Progress ?? 0;
-            var duration = i switch { 3 => 84, 4 => 54, 5 or 6 => 12, _ => 30 };
+            var duration = BuildMonths(i);
             if (project <= 0 && i == best && gap > 0)
                 project = Math.Min(gap, Math.Min(target * (i is 5 or 6 ? .042 : .075), b.Gdp * .006 * duration / (costs[i] * 110))) * b.Finance;
             capacity -= retired;
             if (project > 0)
             {
-                b.Investment += project * costs[i] * 110 / duration;
-                if (++progress >= duration)
-                {
-                    age *= capacity / (capacity + project);
-                    capacity += project;
-                    project = 0;
-                    progress = 0;
-                }
+                b.Investment += project * costs[i] * 110 / duration * Math.Min(1, duration - progress);
+                b.Construction.Plants.Add((b.Id, i, duration));
             }
             var outage = .018 + .035 * age / Life[i] + (b.Accident == site ? .45 : 0);
+            outage = Math.Min(.85, outage + InfrastructureLedger.Power(world.Regions[_regions[site]]));
             var weather = i switch
             {
                 4 => b.Runoff,
@@ -76,14 +115,26 @@ internal sealed partial class PowerMarket
             b.Plants[i] = new(site, capacity, potential, age, capacity * outage, retired, project, progress, costs[i],
                 capacity * (i is 5 or 6 ? 265 : 510) + project * 1550);
         }
-        // Gross consumption includes distribution losses. Reduce fossil dispatch as new sources enter.
-        var supply = b.Plants.Sum(p => p.Output);
-        var surplus = Math.Max(0, supply - Math.Max(b.Need[4], b.Origin.Generation.Sum() / 12));
-        foreach (var i in Enumerable.Range(0, 3).OrderByDescending(i => costs[i]))
+        PlanDispatch(b.Plants, old?.Fuels, gasAccess, Math.Max(b.Need[4], b.Origin.Generation.Sum() / 12));
+    }
+
+    internal static void PlanDispatch(GeneratorFleet[] plants, FuelBook[]? previous, bool gasAccess, double grossDemand)
+    {
+        // Avoid curtailing a working plant on the strength of missing fuel.
+        // Leave fuel orders open for a recovery. Dispatch settles actual deliveries once.
+        double supply = 0;
+        for (var i = 0; i < plants.Length; i++)
+            supply += plants[i].Output * FuelCoverage(i, previous, gasAccess);
+        var surplus = supply - grossDemand;
+        if (surplus <= 0) return;
+        foreach (var i in Enumerable.Range(0, 3).OrderByDescending(i => plants[i].Cost))
         {
-            var cut = Math.Min(surplus, b.Plants[i].Output);
-            b.Plants[i] = b.Plants[i] with { Output = b.Plants[i].Output - cut };
-            surplus -= cut;
+            var coverage = FuelCoverage(i, previous, gasAccess);
+            if (coverage <= 0) continue;
+            var cut = Math.Min(surplus / coverage, plants[i].Output);
+            plants[i] = plants[i] with { Output = plants[i].Output - cut };
+            surplus -= cut * coverage;
+            if (surplus <= 0) break;
         }
     }
 
@@ -131,6 +182,7 @@ internal sealed partial class PowerMarket
         var population = regions.Sum(r => (double)r.Population);
         var prior = old?.Regions.ToDictionary(r => r.Region);
         var grid = new PowerGrid[regions.Length];
+        var excess = 0d;
         var surplus = 0d;
         var deficit = 0d;
         var lossRate = Math.Clamp(.105 - .06 * b.Wealth - .018 * (b.Efficiency - 1), .03, .12);
@@ -147,9 +199,13 @@ internal sealed partial class PowerMarket
                 share = .95 * share + .05 * connected * b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output) / mainlandPlants;
             var previous = prior?.GetValueOrDefault(r.Id);
             var cap = previous?.Capacity ?? total * (.36 * weight + .16 * share);
-            var addition = b.Finance * (.0007 * cap + .028 * (previous?.Unserved ?? 0));
-            b.Investment += addition * 65;
-            cap += addition;
+            var stranded = ExportBottleneck(previous, old?.Unserved ?? 0, old?.Spill ?? 0);
+            var addition = b.Finance * (.0007 * cap + .028 * ((previous?.Unserved ?? 0) + stranded));
+            if (!isolated)
+            {
+                b.Investment += addition * 65;
+                b.Construction.Grids.Add((b.Id, i, addition));
+            }
             if (isolated)
             {
                 var available = Math.Min(generation, total) * weight;
@@ -159,12 +215,13 @@ internal sealed partial class PowerMarket
                 continue;
             }
             var difference = pool * share / Math.Max(1e-12, connected) - total * weight;
-            surplus += Math.Max(0, difference);
+            excess += Math.Max(0, difference);
+            surplus += Math.Min(cap, Math.Max(0, difference));
             deficit += Math.Min(cap, Math.Max(0, -difference));
             grid[i] = new(r.Id, generation * share, net * weight, difference, 0, 0, cap, 0);
         }
         var transferred = Math.Min(surplus, deficit);
-        spill += surplus - transferred;
+        spill += excess - transferred;
         var lost = 0d;
         var unserved = 0d;
         for (var i = 0; i < grid.Length; i++)
@@ -177,7 +234,7 @@ internal sealed partial class PowerMarket
                 continue;
             }
             var difference = g.NetIn;
-            var flow = difference > 0 ? -transferred * difference / surplus :
+            var flow = difference > 0 ? (surplus > 0 ? -transferred * Math.Min(g.Capacity, difference) / surplus : 0) :
                 deficit > 0 ? transferred * Math.Min(g.Capacity, -difference) / deficit : 0;
             var shortage = Math.Max(0, -difference - flow) * (1 - lossRate);
             var loss = (g.Demand - shortage) * lossRate / (1 - lossRate);

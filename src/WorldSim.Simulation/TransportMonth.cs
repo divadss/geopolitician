@@ -115,9 +115,10 @@ internal sealed class TransportMonth
         var carKm = new double[_regions.Length];
         var freight = new double[_regions.Length];
         foreach (var flow in tourism?.Flows ?? [])
-            if (flow.Mode == "road")
+            if (flow.Mode == "road" || flow.Mode == "sea" && !flow.CrossBorder)
             {
-                var km = 85 * (flow.OvernightTrips + flow.DayTrips) / 2.2;
+                // A domestic ferry includes a shorter road leg at each terminal.
+                var km = (flow.Mode == "sea" ? 25 : 85) * (flow.OvernightTrips + flow.DayTrips) / 2.2;
                 carKm[_index[flow.FromRegionId]] += km;
                 carKm[_index[flow.ToRegionId]] += km;
             }

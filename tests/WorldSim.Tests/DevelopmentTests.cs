@@ -81,6 +81,49 @@ public sealed class DevelopmentTests
     }
 
     [Fact]
+    public void RecoveryRequiresSpareCapacityAndInputs()
+    {
+        static double Rate(double output, double opening, double jobs, double energy, double coverage, double investment,
+            int count = 12, double? last = null)
+        {
+            var point = new EconomicPoint(Date, output, 1, 1, 1, 0, 0, 0, 0, 0);
+            return DevelopmentModel.CapacityRecovery([point with { Real = opening }, .. Enumerable.Repeat(point, count - 1)], last ?? output, opening,
+                jobs, energy, coverage, investment);
+        }
+        Assert.Equal(0, Rate(8, 10, 1, 1, 1, .2, 11));
+        Assert.Equal(0, Rate(8, 10, 1, 1, 1, .2, last: 10.1));
+        Assert.Equal(0, Rate(8, 10, 1, 1, 1, .2, last: 32));
+        Assert.Equal(0, Rate(10, 10, 1, 1, 1, .2));
+        Assert.Equal(0, Rate(8, 10, 1, 1, 0, .2));
+        Assert.Equal(0, Rate(8, 10, 1, 1, 1, 0));
+        Assert.InRange(Rate(8, 10, .8, 1, 1, .2), .02, .04);
+        Assert.Equal(.05, Rate(1, 10, 1, 1, 1, .2), 8);
+    }
+
+    [Fact]
+    public void TechnologyPathsDependOnSpecializationAndLocalAdoption()
+    {
+        var prior = Report() with { Innovation = 1.1 };
+        string First(double industry, double imports) =>
+            Assert.Single(DevelopmentModel.Innovate(prior, .02, 1, 1, .2, 0, Date, industry, 1, imports).Achieved).Name;
+        Assert.Equal("Broadband networks", First(.12, 0));
+        Assert.Equal("Industrial automation", First(.6, 0));
+        Assert.Equal("Smart electricity grids", First(.27, 1));
+        Assert.Empty(DevelopmentModel.Innovate(prior, .02, 1, 1, .2, 0, Date, .25, .49).Achieved);
+        Assert.Empty(DevelopmentModel.Innovate(prior, 0, 1, 1, .2, 0, Date).Achieved);
+        for (var i = 0; i < 8; i++)
+        {
+            prior = prior with { Innovation = DevelopmentModel.NextMilestoneCost(i) };
+            var step = DevelopmentModel.Innovate(prior, .02, 1, 1, .2, 0, Date, .6);
+            Assert.Equal(i + 1, step.Achieved.DistinctBy(m => m.Name).Count());
+            prior = prior with { Milestones = step.Achieved };
+        }
+        var names = prior.Milestones.Select(m => m.Name).ToList();
+        Assert.True(names.IndexOf("Machine learning") > names.IndexOf("Broadband networks"));
+        Assert.True(names.IndexOf("Advanced energy storage") > names.IndexOf("Smart electricity grids"));
+    }
+
+    [Fact]
     public void ResearchNeedsFundingAndTradeCanAccelerateAdoption()
     {
         var prior = Report() with { Innovation = 1 };

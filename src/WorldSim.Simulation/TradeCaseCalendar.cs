@@ -18,7 +18,15 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition, bool allo
         var records = state.TradeCases ?? [];
         foreach (var item in definition.TradeCases ?? [])
         {
-            if (!item.HistoricalRequest || item.AvailableOn > date || records.Any(record => record.CaseId == item.Id)) continue;
+            if (item.AvailableOn > date || records.Any(record => record.CaseId == item.Id)) continue;
+            if (item.Id.StartsWith("review-", StringComparison.Ordinal))
+            {
+                records = records.Add(new(item.Id, date));
+                events.Add(new(RequestId(item.Id), "trade-request", date, item.Complainant, null,
+                    "Trade consultations requested", item.Title, null, PartnerCountryId: item.Respondent));
+                continue;
+            }
+            if (!item.HistoricalRequest) continue;
             records = records.Add(new(item.Id, item.AvailableOn));
             events.Add(new(RequestId(item.Id), "trade-request", item.AvailableOn, item.Complainant, null,
                 "Historical request for trade consultations", item.Title, null));
@@ -26,7 +34,14 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition, bool allo
         foreach (var item in (definition.TradeCases ?? []).Concat(state.ModeledTradeCases ?? []).Where(item => item.Panel is not null))
         {
             var progress = records.FirstOrDefault(record => record.CaseId == item.Id);
-            if (progress?.PanelRequestedOn is null || progress.Panel?.ClosedOn is not null) continue;
+            if (progress == null || progress.Panel?.ClosedOn != null) continue;
+            if (item.Id.StartsWith("review-", StringComparison.Ordinal) && progress.SettledOn == null)
+            {
+                var response = TradePolicy.Respond(item, progress, date, events);
+                if (response != progress) records = records.Replace(progress, response);
+                progress = response;
+            }
+            if (progress.PanelRequestedOn == null) continue;
             var revised = AdvancePanel(item, progress, state, date, events);
             if (revised != progress) records = records.Replace(progress, revised);
         }

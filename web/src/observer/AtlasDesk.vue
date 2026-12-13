@@ -3,6 +3,7 @@ import { computed, ref, watch, nextTick, onUnmounted } from 'vue'
 import type { World, WorldEvent, AtlasCountry, Scenario, HistoricalTransportSite } from '../api'
 import { type RankedCountry, formatValue } from '../rankings'
 import type { Metric } from '../map-metrics'
+import MigrationReports from './MigrationReports.vue'
 import { prefs, concerns, importance, priority, star, displayCountry } from './preferences'
 import { modes, type Mode, type AtlasSummary } from './atlas'
 import { t } from './locale'
@@ -140,9 +141,12 @@ defineExpose({ open })
           <p v-if="!filtered.length">No matching dispatches.</p>
           <article v-for="e of filtered" :key="e.id" class="story" :class="'level-'+priority(e)">
             <small>{{ t(importance[priority(e)]!) }} · {{ e.countryId }} · {{ e.date }}</small>
-            <h3>{{ e.title }}</h3><p>{{ e.explanation }}</p>
-            <button @click="story(e)">Show on map</button>
-            <button v-if="world2000 && e.causeId" @click="close();emit('trace',e.id)">Why did this happen?</button>
+            <MigrationReports v-if="e.reports" :reports="e.reports" @story="story" @trace="close(); emit('trace', $event)" />
+            <template v-else>
+              <h3>{{ e.title }}</h3><p>{{ e.explanation }}</p>
+              <button @click="story(e)">Show on map</button>
+              <button v-if="world2000 && e.causeId" @click="close();emit('trace',e.id)">Why did this happen?</button>
+            </template>
           </article>
         </template>
         <template v-else-if="page==='timeline'">

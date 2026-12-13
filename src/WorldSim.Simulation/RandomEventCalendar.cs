@@ -23,6 +23,8 @@ internal sealed class RandomEventCalendar
     private readonly HashSet<string> _modeledDisputes;
     private readonly HashSet<string> _landBorders;
 
+    internal static bool ProlongedDrought(Community? community) => community is { DryMonths: >= 3, Water: < .5 };
+
     public RandomEventCalendar(Scenario scenario, int[][] countryRegions)
     {
         _scenario = scenario;
@@ -360,6 +362,8 @@ internal sealed class RandomEventCalendar
                 "energy" => region.EnergyCoverage * 100,
                 "food" => region.Accounts?.Food is { Demand: > 0 } food ? 100 * food.Consumed / food.Demand : null,
                 "tourismOccupancy" => region.Accounts?.Tourism?.Occupancy * 100,
+                "seismicExposure" => _scenario.SeismicRegions?.Contains(definition.Id) == true ? 1 : 0,
+                "prolongedDrought" => ProlongedDrought(region.Community) ? 1 : 0,
                 "volcanicExposure" => _scenario.VolcanicRegions?.Contains(definition.Id) == true ? 1 : 0,
                 "ruggedness" => _scenario.History?.Terrain.GetValueOrDefault(definition.Id)?.RuggedShare * 100,
                 "surfaceWater" => _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(definition.Id)?.LandCover is { } cover

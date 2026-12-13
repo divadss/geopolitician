@@ -36,6 +36,10 @@ internal sealed partial class PoliticalMonth
         var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!;
         var partner = parties.Where(p => assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
+        // A temporary vacancy is not the permanent council of a system without
+        // a legislature. Already enacted measures can continue to take effect.
+        var mandate = (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
+            state.ElectionCycle is not ({ SuspendedOn: not null } or { ReviewOn: not null } or { RerunOrderedOn: not null });
         var council = assembly is null || !assembly.Seats.Keys.Any(id => parties.Any(p => p.Id == id));
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
         var competition = axes.Competition;
@@ -46,6 +50,7 @@ internal sealed partial class PoliticalMonth
             var bill = bills[i];
             if (bill.Status == "Proposed")
             {
+                if (!mandate) continue;
                 bool Supports(PoliticalParty p)
                 {
                     var interest = bill.Title switch
@@ -125,7 +130,7 @@ internal sealed partial class PoliticalMonth
                 Laws = institutions.Laws with { Axes = rules }
             };
         }
-        if (date.Month is 2 or 8 && assembly?.Caretaker != true && assembly?.Pending == null &&
+        if (mandate && date.Month is 2 or 8 && assembly?.Caretaker != true && assembly?.Pending == null &&
             bills.Count(b => b.Status is "Proposed" or "Adopted") < 3)
         {
             var roll = Draw("agenda");

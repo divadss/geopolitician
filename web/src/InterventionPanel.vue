@@ -5,7 +5,7 @@ import { ApiError, request } from './api'
 type Place = { id: string; name: string }
 type Metric = { id: string; group: string; label: string; mode: 'factor' | 'pp' | 'points'; price: number; regional: boolean }
 type Policy = { enabled: boolean; version: number; prices: Record<string, number> }
-type Catalog = { branchId: string; policy: Policy; metrics: Metric[]; partners: Place[]; parties: Place[] }
+type Catalog = { accountId: string; branchId: string; policy: Policy; metrics: Metric[]; partners: Place[]; parties: Place[] }
 type Order = {
   id: string; branch: string; version: number; direction: number; credits: number; country: string
   metric: string; region?: string; partner?: string; party?: string; confirmWar: boolean
@@ -35,6 +35,29 @@ const confirmed = ref(false)
 const preview = ref<Receipt>()
 const paid = ref<Receipt>()
 const retry = ref<Order>()
+function pendingKey(scope: Catalog) {
+  return 'worldsim.payment.' + scope.accountId + '.' + props.world
+}
+function pending(scope: Catalog): Order | undefined {
+  const saved = localStorage.getItem(pendingKey(scope))
+  return saved ? JSON.parse(saved) as Order : undefined
+}
+function resolved(scope: Catalog, order: Order) {
+  if (pending(scope)?.id === order.id) localStorage.removeItem(pendingKey(scope))
+  retry.value = undefined
+}
+async function checkReceipt(scope: Catalog, order: Order, seq: number) {
+  const result = await request<{ receipt?: Receipt }>(base + '/receipt/' + encodeURIComponent(order.id))
+  if (seq !== serial) return
+  if (result.receipt) {
+    paid.value = result.receipt
+    resolved(scope, order)
+    message.value = 'Předchozí platba už proběhla. Další kredity se neodečetly.'
+    emit('applied')
+  } else {
+    message.value = 'Server zatím nemá účtenku. Vyčkejte nebo zopakujte původní požadavek.'
+  }
+}
 const history = ref<News[]>([])
 const mine = ref<Receipt[]>([])
 const offset = ref(0)
@@ -115,10 +138,12 @@ async function show(section: Tab, start = 0) {
       if (seq !== serial) return
       if (!data.partners.some(p => p.id === partner.value)) partner.value = data.partners[0]?.id ?? ''
       if (!data.parties.some(p => p.id === party.value)) party.value = data.parties[0]?.id ?? ''
+      if (section === 'edit') retry.value = pending(data)
       catalog.value = data
       enabled.value = data.policy.enabled
       price.value = unitPrice.value
       if (local.value && !selected.value?.regional && section === 'edit') metric.value = 'perCapita'
+      if (section === 'edit' && retry.value) await checkReceipt(data, retry.value, seq)
     }
   } catch (e) { if (seq === serial) error.value = problem(e) }
   finally { if (seq === serial) loading.value = false }
@@ -137,15 +162,29 @@ defineExpose({ open })
 async function apply() {
   const quote = preview.value
   const order = retry.value ?? (quote && { ...quote.order, confirmWar: confirmed.value })
-  if (!order || busy.value || props.paused || !canEdit.value) return
+  const scope = catalog.value
+  if (!order || !scope || busy.value || props.paused || !canEdit.value) return
+  // Write before the POST. A navigation or lost reply must not create another payment ID.
+  try {
+    const outstanding = pending(scope)
+    if (outstanding && outstanding.id !== order.id) {
+      await show('edit')
+      return
+    }
+    localStorage.setItem(pendingKey(scope), JSON.stringify(order))
+  } catch {
+    error.value = 'Prohlížeč nemohl uložit identifikátor platby. Platba nebyla odeslána.'
+    return
+  }
   busy.value = true
   rejected.value = error.value = ''
   try {
     paid.value = await post<Receipt>('', order)
-    retry.value = undefined
+    resolved(scope, order)
     emit('applied')
   } catch (e) {
-    retry.value = e instanceof ApiError && e.status < 500 ? undefined : order
+    if (e instanceof ApiError && e.status === 409) resolved(scope, order)
+    else retry.value = order
     rejected.value = problem(e)
     emit('applied')
   } finally { busy.value = false }
@@ -185,13 +224,13 @@ function desired(event: Event) {
         <small>Zásahy hráčů · {{ date || 'Živý svět' }}</small>
         <h2 id="influence-title">{{ name }}</h2>
       </div>
-      <strong v-if="balance != null">{{ fmt.format(balance) }} kr.</strong>
+      <strong v-if="canEdit && balance != null">{{ fmt.format(balance) }} kr.</strong>
       <button aria-label="Zavřít" @click="dialog?.close()">×</button>
     </div>
     <nav>
       <button v-if="canEdit" :aria-pressed="tab === 'edit'" :disabled="busy" @click="show('edit')">Změna</button>
       <button :aria-pressed="tab === 'history'" :disabled="busy" @click="show('history')">Historie země</button>
-      <button v-if="balance != null" :aria-pressed="tab === 'mine'" :disabled="busy" @click="show('mine')">Moje útraty</button>
+      <button v-if="canEdit" :aria-pressed="tab === 'mine'" :disabled="busy" @click="show('mine')">Moje útraty</button>
       <button v-if="admin && !date" :aria-pressed="tab === 'admin'" :disabled="busy" @click="show('admin')">Správa</button>
     </nav>
     <div class="body">
@@ -219,12 +258,14 @@ function desired(event: Event) {
       </template>
       <template v-else-if="catalog">
         <small>Verze pravidel {{ catalog.policy.version }} · {{ catalog.policy.enabled ? 'Zásahy povoleny' : 'Zásahy vypnuty' }}</small>
-        <p v-if="tab === 'edit' && paused" role="status">Simulace je pozastavena. Změny budou dostupné po spuštění.</p>
-        <p v-else-if="tab === 'edit' && !catalog.policy.enabled">Administrátor zásahy vypnul.</p>
-        <div v-else-if="tab === 'edit' && retry">
-          <p>Chybí potvrzení platby za {{ label(retry.metric) }} ve výši {{ retry.credits }} kr. Opakování ji nezaúčtuje dvakrát.</p>
-          <button :disabled="busy" @click="apply">Ověřit a zopakovat</button>
+        <div v-if="tab === 'edit' && retry">
+          <p>Chybí potvrzení platby za {{ label(retry.metric) }} ve výši {{ retry.credits }} kr.</p>
+          <p>{{ retry.country }} {{ retry.region }} {{ retry.partner }} {{ retry.party }} · {{ retry.direction > 0 ? 'Zvýšit' : 'Snížit' }}</p>
+          <button :disabled="busy" @click="show('edit')">Ověřit účtenku</button>
+          <button :disabled="busy || paused" @click="apply">Zopakovat stejnou platbu</button>
         </div>
+        <p v-else-if="tab === 'edit' && !paid && paused" role="status">Simulace je pozastavena. Změny budou dostupné po spuštění.</p>
+        <p v-else-if="tab === 'edit' && !paid && !catalog.policy.enabled">Administrátor zásahy vypnul.</p>
         <template v-else>
           <fieldset v-if="!paid" :disabled="busy">
             <label v-if="tab === 'admin'" class="line"><input v-model="enabled" type="checkbox"> Povolit zásahy v tomto světě</label>
@@ -251,6 +292,7 @@ function desired(event: Event) {
               <label v-if="metric === 'party'">Strana
                 <select v-model="party"><option v-for="p in catalog.parties" :key="p.id" :value="p.id">{{ p.name }}</option></select>
               </label>
+              <small v-if="metric === 'vacancies'">Změna ovlivní nábor firem podle dostupné pracovní síly. Její vliv se každý měsíc sníží na polovinu.</small>
               <small v-if="metric === 'perCapita'">Polovina částky upraví HDP, druhá polovina opačným směrem upraví populaci.</small>
               <small v-if="local">Cena vychází z podílu regionu na výchozím HDP nebo populaci země. Při výchozích cenách změní 100 kreditů hodnotu nejvýše o 1 % nebo jeden bod.</small>
               <small v-else>{{ unit }} za {{ fmt.format(cost) }} kr.</small>
@@ -271,7 +313,7 @@ function desired(event: Event) {
             </template>
           </fieldset>
           <section v-if="preview || paid" aria-live="polite">
-            <small v-if="paid">{{ paid.date }} · {{ label(paid.order.metric) }} {{ paid.order.partner }} {{ paid.order.party }}</small>
+            <small v-if="paid">{{ paid.date }} · {{ paid.order.country }} {{ paid.order.region }} · {{ label(paid.order.metric) }} {{ paid.order.partner }} {{ paid.order.party }}</small>
             <h3>{{ paid ? 'Provedeno · −' + fmt.format(paid.order.credits) + ' kr.' : 'Okamžitý dopad' }}</h3>
             <div v-for="c in (paid ?? preview)?.changes" :key="c.metric" class="change">
               <span>{{ label(c.metric) }}</span>
@@ -282,7 +324,7 @@ function desired(event: Event) {
             <button v-if="paid" class="primary" @click="show('edit')">Další změna</button>
             <template v-else>
               <label v-if="preview?.declaresWar" class="warn line"><input v-model="confirmed" type="checkbox">
-                Mínění klesne na −100. Potvrzuji, že {{ name }} vyhlásí válku zemi {{ partner }}.
+                Mínění klesne na −100. Potvrzuji zahájení diplomatické krize. Pokud se vztah nezlepší, {{ name }} po několika dnech vyhlásí válku zemi {{ partner }}.
               </label>
               <small v-if="!Number.isSafeInteger(amount) || amount <= 0">Zadejte kladnou částku v celých kreditech.</small>
               <small v-else-if="amount > balance">Chybí {{ fmt.format(amount - balance) }} kr. Denní příděl je 100 kr.</small>

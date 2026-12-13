@@ -32,7 +32,7 @@ internal sealed partial class WorldCalibration
             OpeningRelationships = openingRelationships,
             AutomaticAirRaids = security.FormationNetwork is not null && fronts.Length > 0,
             VitalRates = VitalRates(security),
-            CivilianImpacts = Complete(security.CivilianImpacts ?? [], item => item.RegionId, fronts.Select(CivilianRisk)),
+            CivilianImpacts = Complete(security.CivilianImpacts ?? [], item => item.RegionId, fronts.Concat(_regionById.Keys.Except(fronts)).Select(CivilianRisk)),
             ServiceLosses = Complete(security.ServiceLosses ?? [], item => (item.CountryId, item.RegionId, item.Branch),
                 disputes.SelectMany(dispute => dispute.Fronts.SelectMany(front => Participants(dispute, front)
                     .Where(country => active[country].Composition?.Services.Any(service => service.Branch == MilitaryBranch.Land &&

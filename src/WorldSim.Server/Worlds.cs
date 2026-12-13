@@ -69,7 +69,11 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HousingMarket? Housing = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? Community = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalTransport? Transport = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? District = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? District = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InfrastructureRecovery? Infrastructure = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalOpeningEvidence? OpeningEvidence = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FoodAccounts? LocalFood = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -91,7 +95,8 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<double>? AgeBands = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SuccessionContest? Succession = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EconomicBloc>? Blocs = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EconomicBloc>? Blocs = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -100,7 +105,7 @@ internal sealed record PublicMaintenanceView(string Name, PublicMaintenanceAccou
 
 internal sealed record AuthorityFacilityView(string Currency, double UnitsPerDollar, MonetaryFacilityAccounts Accounts);
 
-internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departures, double NetPerThousand);
+internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departures, double NetPerThousand, long? AdmissionLimit = null);
 internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId);
 internal sealed record DisplacementRouteView(string Id, string From, string To, int Away, long Displaced, long Returned);
 
@@ -121,7 +126,8 @@ internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bo
 internal sealed record AssemblyOpeningView(string Chamber, DateOnly Date);
 internal sealed record CandidateView(string Affiliation);
 internal sealed record EventView(string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
-    string Title, string Explanation, string? CauseId, string? PartnerCountryId);
+    string Title, string Explanation, string? CauseId, string? PartnerCountryId, int Priority,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EventView[]? Reports = null);
 internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView HeadOfState, IReadOnlyList<string> GoverningParties);
 internal sealed record OfficeView(string Title, string Affiliation, DateOnly InOfficeSince, int? TermYears = null);
 internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly TermStarted, int TermYears,
@@ -371,6 +377,7 @@ internal static class WorldViews
             double? householdDemand = null;
             var householdUse = 0d;
             var opening = definition.Opening ?? OpeningStatistics.Default;
+            double damage = 0, capital = 0;
             var regions = new List<RegionView>(definition.Regions.Length);
             foreach (var region in definition.Regions)
             {
@@ -392,6 +399,8 @@ internal static class WorldViews
                         foreignReceipts?.GetValueOrDefault(value.Id) ?? 0, visitors.VisitorValueAdded,
                         value.NominalOutput - value.Accounts.Production.ProductTaxes)
                     : null;
+                damage += value.Accounts?.CapitalRecovery?.Unrestored ?? 0;
+                capital += value.Accounts?.ProductiveCapital ?? 0;
                 regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
                     value.Employment, value.PurchasingPower, value.Satisfaction,
                     value.RealOutput * 12_000_000 / referenceExchangeRate / present,
@@ -412,6 +421,10 @@ internal static class WorldViews
                     migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
                         ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
                     InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null,
+                    DamageShare: value.Infrastructure?.CapitalShare ?? 0,
+                    Infrastructure: territoryId == region.Id ? value.Infrastructure : null,
+                    LocalFood: territoryId == definition.Id ? value.Accounts?.Food : null,
+                    OpeningEvidence: territoryId == region.Id ? runner.Scenario.OpeningEvidence?.GetValueOrDefault(region.Id) : null,
                     Transport: selected ? value.Transport : null, District: selected && value.District is { } district ? new
                     {
                         district.HouseholdSize,
@@ -507,10 +520,12 @@ internal static class WorldViews
                 Migration: migration is not null && (regions.Any(region => region.Migration is not null) ||
                     migrationIn.Contains(state.Id) || migrationOut.Contains(state.Id))
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
-                        migrationOut[state.Id].Sum(item => (long)item.Moved), residents) : null,
+                        migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
+                    { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
                 Banking: selected && usesMoney ? state.Banking : null,
                 EconomyReport: selected && usesMoney ? state.EconomyReport : null,
                 Commodities: selected && usesMoney ? world.Commodities : null,
+                DamageShare: damage > 0 ? damage / (capital + damage) : 0,
                 Politics: selected && isState ? PoliticalReport.Describe(state) : null,
                 Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
                 Succession: selected ? state.Politics?.Power.Contest : null,
@@ -661,7 +676,7 @@ internal static class WorldViews
         }
         return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
-            runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
+            JournalViews.Recent(runner, scenario, world), routes, foodMarket,
             passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, SecurityViews.Journeys(scenario, world, territories), administration,
             world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),

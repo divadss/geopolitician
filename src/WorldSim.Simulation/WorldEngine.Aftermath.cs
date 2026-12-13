@@ -21,20 +21,59 @@ public sealed partial class WorldEngine
             book[to] = book.GetValueOrDefault(to) + value;
         }
         foreach (var p in registry.Agreements) Transfer(fees, p.Guest, p.Host, p.FeeUsd);
-        var charged = new HashSet<string>();
+        // Only pay commitments already in force during the month being settled.
+        var sent = new Dictionary<string, double>();
+        var received = new Dictionary<string, double>();
+        var funded = new HashSet<(string Campaign, string Country)>();
+        foreach (var conflict in previous.Security?.Disputes ?? [])
+        {
+            if (conflict.PeaceOn != null || conflict.WarSince == null) continue;
+            foreach (var response in (conflict.Councils ?? []).Where(c => c.Activated).SelectMany(c => c.Decisions))
+            {
+                if (response.Decision is not (CollectiveDefense.Relief or CollectiveDefense.Finance)) continue;
+                var from = response.CountryId;
+                var to = response.Partner;
+                if (conflict.Campaign != null && !funded.Add((conflict.Campaign.Id, from))) continue;
+                var donor = countries[from];
+                if (donor.Budget?.PaymentArrears > 0 || donor.Institutions?.HasState == false ||
+                    countries[to].Institutions?.HasState == false) continue;
+                var output = donor.Development?.Observation.NominalOutputUsd ?? 0;
+                var need = countries[to].Development?.Observation.NominalOutputUsd ?? 0;
+                var grant = Math.Min(output * (response.Decision == CollectiveDefense.Relief ? .0001 : .0003),
+                    Math.Min(.001 * output - sent.GetValueOrDefault(from), .01 * need - received.GetValueOrDefault(to)));
+                if (grant <= 0) continue;
+                Transfer(aid, from, to, grant);
+                sent[from] = sent.GetValueOrDefault(from) + grant;
+                received[to] = received.GetValueOrDefault(to) + grant;
+            }
+        }
+        // Divide each regional write-off among its recorded conflicts exactly once,
+        // including campaigns without any local battle object.
+        var causes = new Dictionary<string, HashSet<string>>();
+        void Record(string region, string dispute)
+        {
+            if (!causes.TryGetValue(region, out var ids)) causes[region] = ids = [];
+            ids.Add(dispute);
+        }
+        foreach (var impact in previous.Security?.CivilianImpacts ?? [])
+            foreach (var notice in impact.Reports ?? []) Record(impact.RegionId, notice.DisputeId);
+        foreach (var dispute in security.Disputes)
+            if (dispute.Chronicle?.LastContact >= new DateOnly(previous.Date.Year, previous.Date.Month, 1))
+                foreach (var b in dispute.Battles.Where(b => b.ClosedOn == null || b.ClosedOn >= world.Date.AddMonths(-1)))
+                    Record(b.RegionId, dispute.Id);
+        var charges = new Dictionary<string, double>();
+        foreach (var (region, ids) in causes)
+        {
+            var index = _regionIndex[region];
+            var loss = world.Regions[index].Accounts?.ConflictCapitalLoss ?? 0;
+            var share = loss / world.Currencies[_regionCurrencies[index]].UnitsPerDollar / ids.Count;
+            foreach (var id in ids) charges[id] = charges.GetValueOrDefault(id) + share;
+        }
         foreach (var (i, episode) in security.Disputes.Index())
         {
             var d = episode;
-            if (d.Chronicle is { LastContact: { } last } report && last > previous.Date.AddMonths(-1) &&
-                (d.PeaceOn == null || d.PeaceOn > previous.Date.AddMonths(-1)))
+            if (d.Chronicle is { } report && charges.TryGetValue(d.Id, out var damage))
             {
-                var damage = 0d;
-                foreach (var region in d.Battles.Select(b => b.RegionId).Where(charged.Add))
-                {
-                    var index = _regionIndex[region];
-                    var capital = world.Regions[index].Accounts?.ConflictCapitalLoss ?? 0;
-                    damage += capital / world.Currencies[_countryCurrencies[_regionCountries[index]]].UnitsPerDollar;
-                }
                 disputes[i] = d = d with { Chronicle = report with { CapitalLossUsd = report.CapitalLossUsd + damage } };
             }
             if (d.Chronicle is not { Agreement: { } settlement } h || d.PeaceOn is not { } peace) continue;
@@ -49,7 +88,8 @@ public sealed partial class WorldEngine
             }
             if (months is >= 1 and <= 48 && h.Days > 0)
             {
-                var recipient = d.SideA == settlement.Payer ? d.SideB : d.SideA;
+                var recipient = d.Initiator != null ? (d.SideA == d.Initiator ? d.SideB : d.SideA) :
+                    d.SideA == settlement.Payer ? d.SideB : d.SideA;
                 var donor = d.Politics?.Responses.FirstOrDefault(x => x.Mediation > 0 && x.CountryId != recipient
                     && countries.ContainsKey(x.CountryId))?.CountryId;
                 if (donor != null)
@@ -84,8 +124,9 @@ public sealed partial class WorldEngine
             var recovery = Math.Clamp((old?.Recovery ?? 0) * .982 + .03 * active + .015 * displacement -
                 Math.Max(0, aid.GetValueOrDefault(id) + payments.GetValueOrDefault(id)) / Math.Max(.001, countries[id].Development?.Observation.NominalOutputUsd ?? 0), 0, 1);
             var losses = (security.ServiceLosses ?? []).Where(l => l.CountryId == id).ToArray();
-            var care = losses.Sum(x => x.Recovering ?? 0);
-            var disabled = (int)(losses.Sum(x => x.ReturnedToCivilianLife ?? 0) * .3);
+            var missing = losses.Sum(x => x.Missing);
+            var captive = losses.Sum(x => x.Captive);
+            var disabled = losses.Sum(x => x.Disabled);
             var idx = _countryIndex[id];
             var debt = Math.Max(0, countries[id].Debt - previous.Countries[idx].Debt);
             var quote = world.Currencies[_countryCurrencies[idx]].UnitsPerDollar;
@@ -96,7 +137,7 @@ public sealed partial class WorldEngine
             return f with
             {
                 Burden = new(trauma, protests, Math.Min(.25, .15 * recovery + .08 * displacement), recovery,
-                care / 20, care / 30, disabled, death.GetValueOrDefault(idx), aid.GetValueOrDefault(id), payments.GetValueOrDefault(id),
+                missing, captive, disabled, death.GetValueOrDefault(idx), aid.GetValueOrDefault(id), payments.GetValueOrDefault(id),
                 fees.GetValueOrDefault(id), (old?.EmergencyDebtUsd ?? 0) + attributed)
             };
         }).ToImmutableArray();

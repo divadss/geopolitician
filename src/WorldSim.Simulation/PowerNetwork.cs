@@ -93,9 +93,10 @@ internal sealed partial class PowerMarket
                 var cost = baseline * (l.Carrier == 4 ? 1.8 : .6) * (newBuild ? 2 : 1);
                 if (Math.Min(a.Gdp, b.Gdp) * .006 >= cost && Math.Min(a.Finance, b.Finance) > .35)
                 {
+                    cost *= Math.Min(1, work);
                     a.Investment += cost;
                     b.Investment += cost;
-                    if (--work == 0 && !newBuild) extra += .2 * baseline;
+                    a.Construction.Lines.Add((l.A, l.B, l.Carrier, cost, newBuild ? 0 : .2 * baseline));
                 }
             }
             network[index] = new(new(l.Carrier, l.A, l.B, newBuild ? 0 : baseline + extra, 0, extra, work, congestion));

@@ -48,7 +48,7 @@ public sealed record InstitutionalTransition(string ReformId, DateOnly Effective
 
 public sealed record InstitutionState(InstitutionRules Laws, InstitutionRules Practice, DateOnly Since,
     InstitutionalTransition? Transition = null, string? LastChangeId = null, string? Arrangement = null,
-    string? CandidateArrangement = null, int ArrangementMonths = 0)
+    string? CandidateArrangement = null, int ArrangementMonths = 0, InstitutionRules? SuspendedPractice = null)
 {
     public bool HasState => Practice.Authority == InstitutionRules.State;
     public bool UsesMoney => Practice.Authority != InstitutionRules.Community;

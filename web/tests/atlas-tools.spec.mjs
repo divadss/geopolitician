@@ -83,7 +83,8 @@ test('administrator can opt into pausing only on a new report at the selected pr
     state.paused = false
     state.date = '2000-01-0' + day
     state.events = [{
-      id: 'report-' + day, type: day === 2 ? 'election' : 'constitutional_change',
+      id: 'report-' + day, type: day === 2 ? 'opinion_crisis' : 'war_opened',
+      partnerCountryId: 'SVK',
       title: 'Test report ' + day, explanation: 'Fixture', date: state.date,
       countryId: 'CZE', regionId: null, causeId: null,
     }]

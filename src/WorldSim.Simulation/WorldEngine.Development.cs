@@ -20,7 +20,7 @@ public sealed partial class WorldEngine
         d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
 
     private WorldState CloseDevelopment(WorldState result, int[][]? moved, HashSet<TradeContact> contacts,
-        IndustrialTradeSettlement[]? supplies)
+        IndustrialTradeSettlement[]? supplies, ImmutableArray<CurrencyState> openingRates)
     {
         var date = result.Date;
         var countries = result.Countries.ToBuilder();
@@ -31,8 +31,7 @@ public sealed partial class WorldEngine
         var partners = contacts.SelectMany(c => new[] { (c.First, c.Second), (c.Second, c.First) }).ToLookup(c => c.Item1, c => c.Item2);
         var security = result.Security;
         var recovery = security?.Defense.ToDictionary(d => d.CountryId, d => d.Service?.RecoveryBurden ?? 0);
-        var relations = security?.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
-        var disputed = (security?.Disputes ?? []).Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)).ToHashSet();
+        var disputed = new CooperationClimate(_scenario.Security, security, date);
         var owners = _regionCountries;
         if (moved is not null)
         {
@@ -79,7 +78,11 @@ public sealed partial class WorldEngine
                 countries[index] = country with { Development = null };
                 continue;
             }
+            double industry = 0, adopted = 0, technology = 0;
+            var knowledge = result.Technology?.Countries[index].Knowledge;
             long pop = 0, births = 0, deaths = 0, migration = 0;
+            double localNominal = 0;
+            var localRate = openingRates[_countryCurrencies[index]].UnitsPerDollar;
             double output = 0, prices = 0, weights = 0, jobs = 0, workforce = 0, education = 0, health = 0, energy = 0,
                 demand = 0, shortfall = 0, investment = 0, nominal = 0, orders = 0, delivered = 0;
             foreach (var i in regions)
@@ -98,6 +101,11 @@ public sealed partial class WorldEngine
                 output += region.RealOutput / quote;
                 prices += region.PriceIndex * weight;
                 weights += weight;
+                technology += weight * region.Technology;
+                industry += weight * _regions[i].IndustrialShare;
+                if (region.TechnologyAdoption?.InUse is { } local && knowledge != null &&
+                    local.Industry >= .85 * knowledge.Industry && local.Services >= .85 * knowledge.Services)
+                    adopted += residents;
                 var workers = region.Accounts?.LaborForce ?? residents;
                 jobs += region.Employment * workers;
                 workforce += workers;
@@ -112,6 +120,7 @@ public sealed partial class WorldEngine
                 var rate = result.Currencies[_regionCurrencies[i]].UnitsPerDollar;
                 investment += (region.Accounts?.Expenditure.FixedInvestment ?? 0) / rate;
                 nominal += region.NominalOutput / rate;
+                localNominal += region.NominalOutput * (localRate / openingRates[_regionCurrencies[i]].UnitsPerDollar);
                 orders += supplies?[i].OrderedUsd ?? 0;
                 delivered += supplies?[i].DeliveredUsd ?? 0;
             }
@@ -140,7 +149,10 @@ public sealed partial class WorldEngine
                 };
                 observation = observation with { Support = Math.Clamp(country.GovernmentSupport - penalty, 0, 100) };
             }
-            var policy = DevelopmentModel.Review(definition, country, observation, share, education, pressure is not null);
+            var basisMonths = ComparableHistory(result, country, date.AddMonths(-1));
+            var annualNominal = EconomicFinance.AnnualNominal(basisMonths, _openingOutput[index], localNominal);
+            var policy = DevelopmentModel.Review(definition, country, observation, share, education, pressure is not null,
+                country.Debt / Math.Max(1e-8, annualNominal));
             if (old is not null && old.Policy.Priority != policy.Priority)
                 Publish("cabinet_review", policy.Priority, policy.Reason, pressure?.CauseId);
 
@@ -152,7 +164,10 @@ public sealed partial class WorldEngine
             // Disrupted schooling leaves a decaying gap in skills even after services reopen.
             var learning = education * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
             learning = Math.Clamp(learning + 4 * (country.Progress?.SkillBalance ?? 0) / basis, 0, 1);
-            var (progress, achieved) = DevelopmentModel.Innovate(old, research, learning, energy, share, lead, date);
+            var (progress, achieved) = DevelopmentModel.Innovate(old, research, learning, energy, share, lead, date,
+                weights > 0 ? industry / weights : .2, adopted / basis,
+                1 - (result.Power?.Countries.GetValueOrDefault(country.Id)?.Independence ?? 1),
+                leader >= 0 ? result.Countries[leader].Development?.Milestones ?? [] : []);
             if (achieved.Length > count)
                 Publish("technology_milestone", achieved[^1].Name, "Funded research and investment enabled nationwide adoption.");
 
@@ -188,11 +203,10 @@ public sealed partial class WorldEngine
                     if (date.Month == 1 && security is not null)
                     {
                         var partner = interest.Partner;
-                        var key = BilateralDiplomacy.Key(country.Id, partner);
                         var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(country.Id, out var rows) == true
                             ? rows.FirstOrDefault(r => r.PartnerId == partner) : null;
-                        var score = BilateralDiplomacy.Score(country.Id, partner, opening, null, relations).Shift(0.5);
-                        relations = relations.SetItem(key, string.CompareOrdinal(country.Id, partner) < 0 ? score : new(score.FromSecond, score.FromFirst));
+                        var score = disputed.Score(country.Id, partner, opening).Shift(0.5);
+                        disputed.Update(country.Id, partner, score);
                     }
                 }
                 else if (interest is not null && old is not null)
@@ -200,7 +214,22 @@ public sealed partial class WorldEngine
             }
 
             var trend = old?.Trend ?? 1;
-            if (date > _scenario.Start.AddYears(5))
+            if (date <= _scenario.Start.AddYears(5) && definition.OpeningDemand is { } openingDemand)
+            {
+                // Compare investment with the opening share. The separate return
+                // on new capital depends on the remaining productivity gap.
+                var gap = Math.Clamp(share - openingDemand.InvestmentShare, -.10, .10);
+                var gain = gap > 0 ? gap * learning * energy * coverage : gap;
+                // Harvests can concentrate an entire year's crop into one month.
+                // Only a full comparable year can establish a sustained gap.
+                var history = ComparableHistory(result, country, date);
+                var recoveryRate = DevelopmentModel.CapacityRecovery(history, output, weights,
+                    observation.Employment, energy, coverage, share);
+                var catchUp = DevelopmentModel.InvestmentCatchUp(openingDemand,
+                    weights > 0 ? technology / weights : 1, share, 12d * (births - deaths) / basis);
+                trend *= Math.Pow(1 + .06 * gain + recoveryRate + catchUp * learning * energy * coverage, 1d / 12);
+            }
+            else if (date > _scenario.Start.AddYears(5))
             {
                 // Research already raises sector productivity via technology adoption.
                 // Only investment above the replacement benchmark adds to this trend.
@@ -230,15 +259,17 @@ public sealed partial class WorldEngine
             }
             // Bounded post-baseline demographic transition. Historical observations take precedence.
             var elapsed = date.Year - _scenario.Start.Year + (date.Month - 1) / 12d;
-            var transition = 1.035 - .205 * Math.Clamp((elapsed - 12) / 13, 0, 1) * (.65 + .35 * education);
+            var baseline = definition.Historical?.FirstOrDefault(row => row.Year == _scenario.Start.Year);
+            var lateTransition = Math.Clamp((elapsed - 12) / 13, 0, 1);
+            var transition = 1.035 - .205 * lateTransition * (.65 + .35 * education)
+                - PopulationDynamics.EarlyFertilityAdjustment(baseline, education) * (1 - lateTransition);
             var healthGains = .14 * Math.Clamp((elapsed - 5) / 15, 0, 1) * (.5 + .5 * health);
             // Sustained emigration of younger households reduces births beyond the
             // national age average. Better access to care matters most at high initial mortality.
             var emigration = Math.Clamp(-migration * 12d / basis, 0, .012);
             var migrantEffect = Math.Clamp((emigration - .003) * 60, 0, .30) * Math.Clamp((elapsed - 5) / 5, 0, 1);
-            var highMortality = Math.Clamp(((definition.Historical is { Count: > 0 } series ?
-                series[0].DeathRate : null) ?? .008) / .008 - 1, 0, 1);
-            healthGains += highMortality * .30 * health * Math.Clamp((elapsed - 5) / 10, 0, 1);
+            var highMortality = Math.Clamp((baseline?.DeathRate ?? .008) / .008 - 1, 0, 1);
+            healthGains += highMortality * .30 * health * Math.Clamp(elapsed / 15, 0, 1);
             var fertility = Math.Clamp((1 - migrantEffect) * transition * ages.WorkingAge / (basis * ages.InitialWorkingShare) *
                 (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
             var mortality = Math.Clamp(1 + .85 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
@@ -254,7 +285,7 @@ public sealed partial class WorldEngine
                 events.Add(new(FormattableString.Invariant($"{date:yyyyMMdd}/{type}/{country.Id}"), type, date, country.Id,
                     null, title, reason, cause, PartnerCountryId: partner));
         }
-        if (security is not null && relations.Count > 0) security = security with { DiplomaticRelations = relations };
+        security = disputed.Apply(security);
         return result with { Countries = countries.ToImmutable(), Events = events.ToImmutable(), Security = security };
     }
 }
