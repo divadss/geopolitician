@@ -66,9 +66,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var inflation = economy.Inflation ?? 0;
         var growth = economy.AnnualGrowth ?? 0;
         var pressure = society.Pressure?.Severity ?? 0;
-        var issue = inflation > .07 ? "Cost of living" : economy.Labour.YouthRate > .18 ? "Employment" :
-            economy.Housing.RentBurden > .32 ? "Housing" : economy.Treasury.DebtRatio > .9 ? "Public debt" :
-            economy.Households.Gini > .4 ? "Inequality" : "Public services";
+        var issue = LeadingIssue();
         var performance = Score(state.GovernmentSupport + Math.Clamp(65 * (growth - .025) +
             36 * (economy.AnnualWageGrowth ?? 0) - 65 * Math.Max(0, inflation - .035), -22, 12) - pressure * 10);
         var memory = Adjust(prior?.Memory ?? state.GovernmentSupport, performance - 12 * (state.Progress?.CrisisMemory ?? 0), .09);
@@ -82,16 +80,17 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 $"Results recorded for {electorate.Regions.Length} regions.");
         var trust = Adjust(prior?.Trust ?? 60, .4 * memory + .35 * cabinet.Average(m => m.Integrity)
             + .25 * (100 - power.Corruption), .12);
-        var senate = prior?.Senate;
-        if (system.UpperSeats > 0 && polls.Any(p => p.Admitted) &&
-            (senate is null || date.Month == 10 && date.Year % 3 == 0))
-        {
-            var weights = polls.Where(p => p.Admitted).ToDictionary(p => p.Id, p => p.Official);
-            senate = PoliticalBallots.Divide(weights, system.UpperSeats, 0);
-            Record("Upper chamber", $"{polls.First(p => p.Id == senate.MaxBy(s => s.Value).Key).Name} leads the modeled upper chamber.");
-        }
+        var senate = RenewUpper(polls);
+        Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust);
-        var assembly = state.Assembly;
+        var assembly = Floor(ref polls);
+        if (callEarly)
+            events.Add(new(ElectionCalendar.EventId(date, "early_election_called", country.Id), "early_election_called", date,
+                country.Id, null, "Early legislative election called",
+                assembly?.ConfidenceLostOn == date ? "The cabinet lost a confidence vote." : "The cabinet sought a new mandate.",
+                assembly?.ConfidenceLostOn == date ? events[^1].Id : null));
+        if (assembly?.Cabinet != state.Assembly?.Cabinet)
+            cabinet = Ministers(polls, power, assembly);
         var partners = assembly?.Cabinet ?? [];
         var majority = assembly is not null && partners.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
         var agreement = assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
@@ -104,8 +103,16 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         power = power with { Competition = laws.Institutions.Practice.Axes.Competition };
         var life = new PoliticalLife(date, system, power, polls, electorate.Regions, electorate.Groups, cabinet,
             laws.Bills, [.. (prior?.History ?? []).Concat(records).TakeLast(24)], senate, memory, trust,
-            laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm);
-        var result = state with { Politics = life, Institutions = laws.Institutions };
+            laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills));
+        var result = state with
+        {
+            Politics = life,
+            Institutions = laws.Institutions,
+            Assembly = assembly,
+            IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),
+            ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
+            NextElection = callEarly ? date.AddDays(60) : state.NextElection
+        };
         if (succession)
             result = result with { NationalOffice = new(power.Leader.Name, date, power.Pillar) };
         return result;

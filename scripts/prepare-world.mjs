@@ -62,6 +62,9 @@ const regimeData = readFileSync(path.join(input, 'regimes.csv'), 'utf8')
 const regimes = new Map([...regimeData.matchAll(/,([A-Z]{3}),2000,(Closed autocracy|Electoral autocracy|Electoral democracy|Liberal democracy)(?=\r?\n|$)/g)]
   .map(([, code, regime]) => [code, regime]))
 if (regimes.size < 100) throw new Error('The political regime input does not cover the reference year.')
+// The annual 2000 label includes Fiji's May coup. Open on 1 January with
+// the elected 1999 house and government (IPU election summary 2109_99).
+regimes.set('FJI', 'Electoral democracy')
 const world = read('data/fixtures/world-start.json')
 const authored = new Map(world.countries.map(country => [country.id, country]))
 const currencies = new Map(world.currencies.map(currency => [currency.id, currency]))

@@ -12,7 +12,7 @@ internal static class PoliticalBallots
         var method = country.Id switch
         {
             "GBR" or "USA" or "CAN" or "IND" or "PAK" or "BGD" or "NGA" or "GHA" or "KEN" or "MYS" => "Plurality",
-            "AUS" => "Alternative vote",
+            "AUS" or "FJI" => "Alternative vote",
             "FRA" or "MLI" or "IRN" => "Two rounds",
             "DEU" or "NZL" or "BOL" => "Mixed compensatory",
             "JPN" or "RUS" or "UKR" or "KOR" or "MEX" or "ITA" or "HUN" => "Parallel",
@@ -40,6 +40,22 @@ internal static class PoliticalBallots
             "BRA" => 81,
             "MEX" => 128,
             "IND" => 245,
+            "GBR" => 669,
+            "CAN" => 105,
+            "DEU" => 69,
+            "ESP" => 259,
+            "CHE" => 46,
+            "AUT" => 64,
+            "NLD" => 75,
+            "IRL" => 60,
+            "ARG" => 72,
+            "CHL" => 48,
+            "BEL" => 71,
+            "RUS" => 178,
+            "ZAF" => 90,
+            "NGA" => 109,
+            "PAK" => 87,
+            "FJI" => 32,
             _ => 0
         };
         return new(method, threshold, upper, country.Id is "CZE" or "SVK" or "FIN" or "POL" or "BRA" or "IRL" or "MLT" or "AUS");
@@ -99,8 +115,21 @@ internal static class PoliticalBallots
             ballots.Add(new(region.Id, region.Eligible, turnout, votes, countHere > 0 ? winners : null));
         }
         if (national.Count == 0) national = parties.ToDictionary(p => p.Id, p => p.Official);
-        var list = Divide(national, vacant - local.Values.Sum(), system.Threshold,
+        var alliances = parties.Where(p => p.Organization?.ListPartner is { } q &&
+                string.CompareOrdinal(p.Id, q) < 0 && parties.Any(t => t.Id == q && t.Organization?.ListPartner == p.Id))
+            .ToDictionary(p => p.Id, p => p.Organization!.ListPartner!);
+        var combined = new Dictionary<string, double>(national);
+        foreach (var (a, b) in alliances)
+            if (combined.Remove(b, out var partner)) combined[a] = combined.GetValueOrDefault(a) + partner;
+        var list = Divide(combined, vacant - local.Values.Sum(), system.Threshold,
             system.Method is "Sainte-Laguë" or "Mixed compensatory", system.Method == "Mixed compensatory" ? local : null);
+        foreach (var (a, b) in alliances)
+        {
+            if (!list.Remove(a, out var places)) continue;
+            var inside = Divide(new() { [a] = national.GetValueOrDefault(a), [b] = national.GetValueOrDefault(b) }, places, 0,
+                system.Method == "Sainte-Laguë");
+            foreach (var (key, value) in inside) list[key] = value;
+        }
         if (list != local)
             foreach (var (id, seats) in local) list[id] = list.GetValueOrDefault(id) + seats;
         foreach (var (id, seats) in list) result[id] = result.GetValueOrDefault(id) + seats;
@@ -152,8 +181,17 @@ internal static class PoliticalBallots
         }
         for (var district = 0; district < seats; district++)
         {
-            var scores = weights.ToDictionary(x => x.Key,
-                x => x.Value * (.55 + .9 * RandomEventCalendar.Sample(district, date, region, x.Key)));
+            // A stable local base plus an election-specific swing. Exponential
+            // races avoid ruling out every list below a fixed fraction of the leader.
+            var scores = new Dictionary<string, double>();
+            foreach (var (id, value) in weights)
+            {
+                var local = RandomEventCalendar.Sample(district, new(2000, 1, 1), region, id);
+                var variation = RandomEventCalendar.Sample(district, date, region, id);
+                var strength = method == "Plurality" ? (weights.Count <= 3 ? 1.65 : 1.28) : 1.05;
+                var baseVote = Math.Pow(value, strength) * (.8 + .4 * variation);
+                scores[id] = baseVote / Math.Max(.000001, -Math.Log(Math.Max(.000001, local)));
+            }
             if (method is "Alternative vote" or "Two rounds")
             {
                 while (scores.Count > 2 && scores.Values.Max() <= scores.Values.Sum() / 2)
@@ -179,25 +217,56 @@ internal static class PoliticalBallots
     internal static (string[] Cabinet, ConfidenceAgreement? Confidence, int Delay) Negotiate(
         PoliticalLife life, AssemblyState chamber, string[] ranked, int majority)
     {
-        var lead = ranked[0];
-        var seats = chamber.Seats[lead];
         var parties = life.Parties.ToDictionary(p => p.Id);
-        List<string> cabinet = [lead];
-        if (seats >= majority) return ([lead], null, 1);
-        var program = parties[lead].Program;
-        var options = ranked.Skip(1).Where(parties.ContainsKey).Select(id =>
-            (Id: id, Distance: parties[id].Program.Distance(program) + (50 - life.Trust) / 6 -
-                (chamber.Cabinet?.Contains(id) == true ? 3 : 0))).OrderBy(x => x.Distance);
-        foreach (var (id, distance) in options)
+        var eligible = ranked.Where(id => parties.TryGetValue(id, out var p) && p.Admitted &&
+            chamber.Seats.GetValueOrDefault(id) > 0).ToArray();
+        if (eligible.Length == 0) return ([ranked[0]], null, 42);
+        if (chamber.Seats[eligible[0]] >= majority) return ([eligible[0]], null, 1);
+
+        double Distance(string a, string b)
         {
-            var other = parties[id].Program;
-            if (Math.Abs(program.Liberties - other.Liberties) > 42 || distance > 29) continue;
-            seats += chamber.Seats[id];
-            if (distance > 16 && seats >= majority)
-                return ([.. cabinet], new([id], "Negotiated parliamentary support"), 28);
-            cabinet.Add(id);
-            if (seats >= majority) return ([.. cabinet], null, 7 * cabinet.Count);
+            var first = parties[a].Program;
+            var other = parties[b].Program;
+            if (Math.Abs(first.Liberties - other.Liberties) > 42) return 100;
+            var trust = life.PartiesDetail?.Trust(a, b) ?? life.Trust;
+            return first.Distance(other) + (50 - trust) / 4 -
+                (chamber.Cabinet?.Contains(a) == true && chamber.Cabinet.Contains(b) ? 3 : 0);
         }
-        return ([lead], null, 42);
+
+        // Try each formateur and first partner. Score the whole coalition, including
+        // mutual vetoes and bargaining costs. Avoid enumerating 2^N possibilities.
+        double best = double.MaxValue;
+        (string[], ConfidenceAgreement?, int) outcome = ([eligible[0]], null, 42);
+        foreach (var leader in eligible)
+        {
+            var options = eligible.Where(id => id != leader && chamber.Seats[id] <= chamber.Seats[leader])
+                .OrderBy(id => Distance(leader, id) - .025 * chamber.Seats[id]).ToArray();
+            foreach (var first in options)
+            {
+                List<string> members = [leader];
+                var seats = chamber.Seats[leader];
+                double cost = 0;
+                foreach (var next in options.Prepend(first))
+                {
+                    if (members.Contains(next)) continue;
+                    var gap = members.Max(id => Distance(id, next));
+                    if (gap > 29) continue;
+                    cost += gap + 3;
+                    seats += chamber.Seats[next];
+                    if (seats < majority) { members.Add(next); continue; }
+                    var score = cost + 10d * (seats - majority) / majority - 12d * chamber.Seats[leader] / majority;
+                    if (score < best)
+                    {
+                        best = score;
+                        var outside = gap > 16;
+                        if (!outside) members.Add(next);
+                        outcome = ([.. members], outside ? new([next], "Negotiated parliamentary support") : null,
+                            Math.Clamp(6 + (int)(cost * 1.15) + members.Count * 4, 8, 85));
+                    }
+                    break;
+                }
+            }
+        }
+        return outcome;
     }
 }

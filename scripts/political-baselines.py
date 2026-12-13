@@ -1,5 +1,8 @@
 """Compile dated party estimates and turnout from local research. Run from repository root."""
+import csv
+import hashlib
 import json
+import re
 from pathlib import Path
 
 catalogs = Path("data/catalogs")
@@ -56,6 +59,66 @@ for batch in ["ipu-turnout", "sle-parliament"]:
         key = r["id"].removeprefix("sle-parliament-1996-").removesuffix("-share")
         if key in assemblies["SLE"]["opening"]["seats"] and r["metric"] == "election.party-vote-share":
             party("SLE", key)["votes"] = r["value"]
+
+with (research.parent / "ipu-opening-turnout.csv").open(encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        k = row["country"]
+        assert row["date"] < "2000-01-01" and row["date"] == assemblies[k]["opening"]["date"]
+        assert 0 < float(row["turnout"]) <= 100
+        profile(k).setdefault("turnout", float(row["turnout"]))
+
+# Exact matches to sitting groups, using pre-start parliamentary results only.
+# Keep the more precise local series. Separate Australian lists share one alliance.
+shares = {}
+with (research.parent / "parlgov-opening.csv").open(encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        k, key = row["country"], row["party_id"]
+        opening = assemblies[k]["opening"]
+        assert row["date"] < "2000-01-01" and row["date"][:4] == opening["date"][:4] and key in opening["seats"]
+        shares[k, key] = shares.get((k, key), 0) + float(row["vote_share"])
+        profile(k).setdefault("turnout", round(100 * int(row["cast"]) / int(row["electorate"]), 3))
+for (k, key), value in shares.items():
+    if not assemblies[k]["parties"][key].get("unaffiliated"):
+        party(k, key).setdefault("votes", round(value, 3))
+
+# Refine generic, repeated country templates only. Never change a sourced axis.
+# Name clues are weak priors. Small residual variation models unknown differences.
+specific = set()
+for batch in ["five-european", "four-global", "europe-ches-opening", "cze-svk", "cze-ods", "deu-1998", "gbr-1997"]:
+    for r in records("m2-party-platforms", batch):
+        if r["period"]["start"] <= "2000-01-01" and r["metric"].startswith("politics.party.axis."):
+            specific.add(r["subject"]["id"])
+for k, country in profiles.items():
+    groups = {}
+    for key, row in country["parties"].items():
+        groups.setdefault(tuple(row.get(x) for x in axes.values()), []).append(key)
+    for group in groups.values():
+        for key in group:
+            code = k + "/" + key
+            if len(group) < 2 or code in specific:
+                continue
+            row = party(k, key)
+            name = assemblies[k]["parties"][key]["name"].lower()
+            market, social, local = 0, 0, 0
+            if re.search("communis|marxist|workers|socialist|labour|social democr", name):
+                market, social = (-19 if "communis" in name else -10), 5
+            elif re.search("christian|religio|islam|conservati|traditional", name):
+                market, social = 4, -12
+            elif re.search("liberal|free market|entrepreneur", name):
+                market, social = 9, 6
+            elif re.search("green|ecolog", name):
+                market, social = -4, 14
+            elif re.search("nationalist|patriot", name):
+                social = -8
+            if re.search("regional|federal|autonom|provinc|indigen", name):
+                local = 19
+            adjustments = dict(market=market, welfare=-market, progress=social, liberties=social / 2,
+                               devolution=local, secularism=social / 2, openness=(social + market) / 3)
+            for axis, delta in adjustments.items():
+                if axis in row:
+                    jitter = hashlib.sha256((code + axis).encode()).digest()[0] % 11 - 5
+                    row[axis] = min(100, max(0, round(row[axis] + delta + jitter)))
+            row["inferred"] = True
 
 lines = [f'  "{key}": ' + json.dumps(value, sort_keys=True, separators=(",", ":"))
          for key, value in sorted(profiles.items())]

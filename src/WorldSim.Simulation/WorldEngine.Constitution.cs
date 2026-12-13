@@ -149,6 +149,12 @@ public sealed partial class WorldEngine
                     var relative = output / Math.Max(.001, national.NominalOutputUsd) * national.Population / Math.Max(1, pop);
                     var votes = life.Regions.Where(r => plan.Regions.Contains(r.Id)).ToArray();
                     if (votes.Length > 0) turnout = votes.Sum(r => r.Turnout * r.Eligible) / Math.Max(1, votes.Sum(r => r.Eligible));
+                    if (votes.Length > 0)
+                    {
+                        var local = votes.Sum(r => r.Eligible * life.Parties.Select((p, index) =>
+                            p.Organization is { Origin: "Separatist", Home: var home } && home == r.Id ? r.Support[index] : 0).Sum());
+                        support += Math.Min(8, .18 * local / Math.Max(1, votes.Sum(r => r.Eligible)));
+                    }
                     var identity = ids.Sum(i => People(i) * ((world.Regions[i].District?.Identity ?? 60) - 60)) / Math.Max(1, pop);
                     support += .12 * identity + .16 * (65 - satisfaction) + .13 * (60 - c.GovernmentSupport)
                         + .10 * (50 - axes.Decentralization) + .12 * (opinion - 50)

@@ -32,7 +32,7 @@ internal static class TradeDiplomacy
         var labour = economy.Labour;
         var unemployment = labour.Unemployed / Math.Max(1, labour.Workforce);
         var deficit = -economy.External.TradeUsd / Math.Max(.001, country.Development?.Observation.NominalOutputUsd ?? 0);
-        return Math.Clamp(.1 + .26 * (1 - trade / 100) + .32 * (1 - mandate / 100) +
+        return Math.Clamp(.1 - .09 * country.Effect("Trade") + .26 * (1 - trade / 100) + .32 * (1 - mandate / 100) +
             1.15 * unemployment + Math.Clamp(deficit, -.1, .2) + .15 * (1 - country.GovernmentSupport / 100)
             - Math.Clamp((economy.Inflation ?? 0) - .03, 0, .25) - .3 * (1 - (country.Development?.InputCoverage ?? 1)), 0, 1);
     }

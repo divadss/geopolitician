@@ -552,7 +552,7 @@ public sealed partial class WorldEngine
             var pension = _pensions[index];
             var pensionPerResident = hasState && usesMoney ? pension.MonthlyPerResident : 0;
             var incomeTaxRate = hasState ? previous.IncomeTaxRate : 0;
-            var salesTaxRate = hasState ? definition.SalesTaxRate : 0;
+            var salesTaxRate = hasState ? Math.Clamp(definition.SalesTaxRate * (1 + .04 * previous.Effect("Tax reform")), 0, 1) : 0;
             var policy = fiscal[index];
             var currency = state.Currencies[_countryCurrencies[index]];
             var ratio = AdjustTaxBase(definition, previous);
@@ -967,7 +967,8 @@ public sealed partial class WorldEngine
             if (state.Countries[index] is { Politics: { } politics, Institutions.HasState: true, Institutions.UsesMoney: true })
                 plan = plan with
                 {
-                    CivilFunding = plan.CivilFunding * (1 + politics.Services),
+                    CivilFunding = plan.CivilFunding * (1 + politics.Services) *
+                        (politics.PartiesDetail?.Pact.Budget == "Provisional" ? .97 : 1),
                     FlexibleTransfers = plan.FlexibleTransfers * (1 + politics.Transfers),
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
                 };

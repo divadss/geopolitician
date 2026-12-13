@@ -215,6 +215,7 @@ internal sealed partial class PowerMarket
         var cabinet = state.Politics?.Parties.Where(p => state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray() ?? [];
         var party = state.Politics?.Parties.MaxBy(p => p.Support)?.Program;
         b.Green = (cabinet.Length > 0 ? cabinet.Average(p => p.Program.Environment) : party?.Environment ?? 45) / 100;
+        b.Green = Math.Clamp(b.Green + .18 * state.Effect("Clean energy"), 0, 1);
         b.Welfare = state.Institutions?.HasState == false ? 0 :
             (cabinet.Length > 0 ? cabinet.Average(p => p.Program.Welfare) : party?.Welfare ?? 50) / 100;
         var annual = state.EconomyReport is { History.Length: > 0 } report

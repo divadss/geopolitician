@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
 
 const props = defineProps<{ life: PoliticalReport; assembly: Country['assembly']; regionId?: string }>()
@@ -18,6 +19,25 @@ const axes: Record<string, string> = {
   devolution: 'Decentralization', liberties: 'Civil liberties', secularism: 'Secularism', defence: 'Defence spending',
 }
 const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.seats ?? 0
+const model = computed(() => props.life.partiesDetail)
+const name = (id: string) => props.life.parties.find(p => p.id === id)?.name ??
+  model.value?.archive.find(p => p.id === id)?.name ?? id
+const color = (id: string) => {
+  const index = props.life.parties.findIndex(p => p.id === id)
+  return index < 0 ? '#8596a7' : colors[index] ?? 'hsl(' + (index * 137 % 360) + ' 64% 67%)'
+}
+const arcs = computed(() => {
+  const chamber = props.assembly
+  if (!chamber?.seats) return []
+  let angle = Math.PI
+  const xy = (a: number) => [150 + 108 * Math.cos(a), 135 - 108 * Math.sin(a)].join(' ')
+  return [...chamber.groups].sort((a, b) => Number(b.governing) - Number(a.governing)).map(g => {
+    const start = angle
+    angle -= Math.PI * g.seats / chamber.seats
+    return { ...g, cabinet: g.governing, d: 'M' + xy(start) + ' A108 108 0 0 1 ' + xy(angle) }
+  })
+})
+const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000)
 </script>
 
 <template>
@@ -41,11 +61,18 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
       <summary>Parties, seats and polls</summary>
       <template v-if="assembly">
         <p>{{ assembly.chamber }} · {{ n(assembly.seats) }} seats</p>
-        <div class="bar" role="img" :aria-label="assembly.groups.map(g => g.name + ' ' + g.seats).join(', ')">
-          <span v-for="(g, i) of assembly.groups" :key="g.id" :style="{ flex: g.seats, background: colors[i % colors.length] }" />
-        </div>
-        <div v-for="(g, i) of assembly.groups" :key="g.id" class="row">
-          <i :style="{ background: colors[i % colors.length] }" />
+        <svg class="chamber" viewBox="0 0 300 145" role="img" :aria-label="assembly.groups.map(g => g.name + ' ' + g.seats).join(', ')">
+          <path
+            v-for="segment in arcs" :key="segment.id" :d="segment.d" fill="none"
+            :stroke="color(segment.id)" :stroke-width="segment.cabinet ? 36 : 24"
+          >
+            <title>{{ segment.name }} · {{ segment.seats }}</title>
+          </path>
+          <text x="150" y="106">{{ assembly.governmentSeats ?? '—' }} / {{ assembly.seats }}</text>
+          <text x="150" y="125">Majority · {{ assembly.majority }}</text>
+        </svg>
+        <div v-for="g of assembly.groups" :key="g.id" class="row">
+          <i :style="{ background: color(g.id) }" />
           <span>{{ g.name }}<small v-if="g.governing"> · Cabinet</small></span><b>{{ n(g.seats) }}</b>
         </div>
       </template>
@@ -69,6 +96,7 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
           <option v-for="p in bySupport" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
       </label>
+      <PartyExplorer v-if="model" :life="life" :model="model" :party-id="party.id" :axes="axes" :color="color" @select="focus = $event" />
       <dl>
         <div><dt>Leader</dt><dd>{{ party.leader.name }} · {{ party.leader.age }}</dd></div>
         <div><dt>Experience / appeal</dt><dd>{{ n(party.leader.experience) }} / {{ n(party.leader.appeal) }}</dd></div>
@@ -86,11 +114,12 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
     </details>
     <details class="assembly">
       <summary>Voters and regions</summary>
+      <p v-if="model">Undecided · {{ pct(model.undecided) }}</p>
       <p>Remembered performance · {{ n(life.memory) }}</p>
       <table aria-label="Electorate">
         <thead><tr><th>Group and leading party</th><th>Share</th><th>Approval</th></tr></thead>
         <tbody><tr v-for="g in life.groups" :key="g.name">
-          <th scope="row">{{ g.name }}<small>{{ g.preference }}</small></th><td>{{ pct(g.share) }}</td><td>{{ pct(g.approval) }}</td>
+          <th scope="row">{{ g.name }}<small>{{ g.preference }}</small><small v-if="g.undecided != null">Undecided · {{ pct(g.undecided) }}</small></th><td>{{ pct(g.share) }}</td><td>{{ pct(g.approval) }}</td>
         </tr></tbody>
       </table>
       <template v-for="r of region ? [region] : life.regions" :key="r.id">
@@ -99,12 +128,35 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
           <p>{{ n(r.eligible) }} eligible</p>
           <p v-if="r.council">Regional majority · {{ r.council }}</p>
           <p v-if="r.mayor">Municipal leadership · {{ r.mayor }}</p>
-          <div v-for="(v, i) of r.support" :key="i" class="row"><span>{{ life.parties[i]?.name }}</span>{{ pct(v) }}</div>
+          <div v-for="(v, i) of r.support" :key="i" class="row"><span>{{ life.parties[i]?.name }}<small v-if="r.branches">Local network · {{ n(r.branches[i]!) }}</small></span>{{ pct(v) }}</div>
         </details>
       </template>
     </details>
     <details class="assembly">
       <summary>Cabinet and legislation</summary>
+      <template v-if="model">
+        <p>Budget · {{ model.pact.budget }} · {{ model.pact.disputes }} disputes</p>
+        <p v-if="model.pact.confidenceVotes != null">Votes of confidence · {{ model.pact.confidenceVotes }}</p>
+        <details>
+          <summary>Government commitments</summary>
+          <small>Tax and service outcomes use percentage points. Other targets use the enacted policy index.</small>
+          <article v-for="(g, i) of model.commitments.filter(g => g.term === model!.pact.term && g.agreed)" :key="i">
+            <small>{{ name(g.sponsor) }} · {{ g.announced }}</small>
+            <div>{{ g.policy }} · <b>{{ g.status }}</b></div>
+            <div>{{ n(g.start) }} → {{ n(g.target) }} · Actual {{ n(g.actual) }}</div>
+            <small v-if="g.reason">{{ g.reason }}</small>
+          </article>
+          <p v-if="!model.pact.priorities.length">No agreed priorities</p>
+        </details>
+        <details>
+          <summary>Cabinet timeline</summary>
+          <article v-for="(c, i) in [...model.cabinets].reverse()" :key="i">
+            <small>{{ c.since }} · {{ duration(c.since, model.cabinets[model.cabinets.length-i]?.since ?? life.asOf) }} days</small>
+            <div>{{ c.arrangement }} · {{ c.premier }}</div>
+            <small>{{ c.parties.map(name).join(' · ') }}</small>
+          </article>
+        </details>
+      </template>
       <table aria-label="Cabinet ministers">
         <thead><tr><th>Portfolio</th><th>Skill</th><th>Integrity</th></tr></thead>
         <tbody><tr v-for="m of life.ministers" :key="m.office">
@@ -121,6 +173,12 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
       <article v-for="bill of [...life.bills].reverse()" :key="bill.proposed">
         <small>{{ bill.decided ?? bill.proposed }} · {{ bill.status }}</small>
         <div>{{ bill.title }}</div>
+        <small v-if="bill.sponsor">Sponsor · {{ name(bill.sponsor) }}</small>
+        <small v-if="bill.amendment">Amendment · {{ name(bill.amendment) }}</small>
+        <details v-if="bill.division && Object.keys(bill.division).length">
+          <summary>Votes in favour by party</summary>
+          <div v-for="(yes, id) in bill.division" :key="id" class="row"><span>{{ name(id) }}</span>{{ yes }}</div>
+        </details>
         <small v-if="bill.decided">For {{ bill.yes }}/{{ bill.total }}
           <template v-if="bill.upperYes != null"> · Upper {{ bill.upperYes }}/{{ life.system.upperSeats }}</template>
           <template v-if="bill.referendum != null"> · Referendum {{ pct(bill.referendum) }}</template>
@@ -166,9 +224,10 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .metrics strong { display: block; margin-top: 3px; font-size: 1.15rem; }
 .metrics meter { width: 100%; }
-.bar, .row { display: flex; align-items: center; }
-.bar { height: 12px; border-radius: 4px; overflow: hidden; gap: 2px; margin-bottom: 8px; }
-.bar span { height: 100%; }
+.row { display: flex; align-items: center; }
+.chamber { display:block; width:100%; max-width:320px; margin:auto; }
+.chamber text { text-anchor:middle; fill: currentColor; font-size:12px; }
+.chamber text:first-of-type { font-size:19px; font-weight:700; }
 .row { gap: 8px; margin: 5px 0; font-variant-numeric: tabular-nums; }
 .row span { flex: 1; }
 .row i { height: 9px; width: 9px; border-radius: 50%; }

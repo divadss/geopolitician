@@ -60,6 +60,16 @@ internal sealed partial class PoliticalMonth
         if (list.Count == 1) list.Add(CreateParty("civic-forum", new("Civic forum", 40), 12));
         if (list.Count > 2 && list.Any(p => p.Id == "civic-bloc"))
             list.RemoveAll(p => p.Id is "civic-forum" or "civic-bloc");
+        // A plurality seat lead overstates the underlying popular vote. Apply
+        // a tempered inverse seat bonus only without any pre-start vote records.
+        if (prior == null && system.Method == "Plurality" && list.Count > 2 &&
+            country.PoliticalBaseline?.Parties.Values.Any(p => p.Votes.HasValue) != true)
+        {
+            var shares = list.Select(p => Math.Pow(p.Base, .84)).ToArray();
+            Normalize(shares);
+            for (var i = 0; i < list.Count; i++)
+                list[i] = list[i] with { Base = shares[i], Support = shares[i], Poll = shares[i] };
+        }
         var lead = list.FirstOrDefault(p => p.Id == Incumbent) ?? list.MaxBy(p => p.Base)!;
         var days = Math.Min(state.NextElection.DayNumber, state.ExecutiveCycle?.NextElection.DayNumber ?? int.MaxValue) - date.DayNumber;
         var campaign = days is >= 0 and <= 120;
@@ -76,11 +86,6 @@ internal sealed partial class PoliticalMonth
             var program = p.Program;
             if (date.Month == 1)
             {
-                if (leader.Health < 25 || leader.Age > 81 || Draw("congress" + p.Id) < (100 - unity) / 500)
-                {
-                    leader = Person(p.Id, outgoing: leader.Name);
-                    Record("Party congress", $"{leader.Name} now leads {p.Name}.");
-                }
                 program = program with
                 {
                     Progress = Adjust(program.Progress, wing, .055),
@@ -103,35 +108,14 @@ internal sealed partial class PoliticalMonth
                 Credibility = credibility,
                 Campaign = campaign && admitted ?
                     Score(.35 * leader.Appeal + .3 * unity + 26 * Draw("campaign" + p.Id) + (government ? power.MediaControl * .22 : 0)) : 0,
-                Base = Adjust(p.Base, p.Support, .012)
+                Base = Adjust(p.Base, p.Support, .006)
             };
         }
-        if (date.Month != 1 || chamber is null || power.Competition < 32 || !list.Any(p => p.Admitted)) return list;
-        var weak = list.Where(p => p.Support < 2 && !chamber.Seats.ContainsKey(p.Id) &&
-            chamber.Cabinet?.Contains(p.Id) != true && chamber.Pending?.Parties.Contains(p.Id) != true &&
-            chamber.Confidence?.Parties.Contains(p.Id) != true && prior?.Senate?.ContainsKey(p.Id) != true &&
-            chamber.Ballots?.Any(b => b.Votes.ContainsKey(p.Id)) != true && p.Id != Incumbent).MinBy(p => p.Support);
-        if (weak is not null && list.Count > 2)
-        {
-            var partner = list.Where(p => p != weak).MinBy(p => weak.Program.Distance(p.Program))!;
-            if (weak.Program.Distance(partner.Program) < 14)
-            {
-                list[list.IndexOf(partner)] = partner with { Base = partner.Base + weak.Base, Support = partner.Support + weak.Support };
-                Record("Merger", $"{weak.Name} joined {partner.Name}.");
-            }
-            else Record("Dissolution", $"{weak.Name} dissolved.");
-            list.Remove(weak);
-        }
-        var parent = list.Where(p => p.Support > 12 && p.Admitted).MinBy(p => p.Cohesion);
-        if (list.Count < 14 && parent != null && Draw("entry") < .045 + Math.Max(0, 60 - parent.Cohesion) * .007)
-        {
-            var split = parent.Cohesion < 56;
-            var share = split ? parent.Support * .23 : 2.5;
-            if (split) list[list.IndexOf(parent)] = parent with { Base = parent.Base * .77, Support = parent.Support - share };
-            var name = (split ? "Reform caucus" : "Citizens’ alliance") + " " + date.Year;
-            list.Add(CreateParty($"movement-{date.Year}", new(name, split ? parent.Family : 10), share));
-            Record(split ? "Party split" : "New party", split ? $"{name} left {parent.Name}." : $"{name} registered.");
-        }
+        if (date.Month == 1 && chamber != null && power.Competition >= 32 && list.Any(p => p.Admitted))
+            Movements(list, chamber, power, issue, memory);
+        for (int i = 0; i < list.Count; i++)
+            list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
+        if (campaign && system.Threshold > 0) JointLists(list);
         return list;
     }
 

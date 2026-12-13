@@ -1,0 +1,5 @@
+country,date,turnout,source
+GHA,1996-12-07,65,https://data.ipu.org/election-summary/HTML/2123_96.htm
+IND,1999-09-05,59.733,https://data.ipu.org/election-summary/HTML/2145_99.htm
+USA,1998-11-03,36,https://data.ipu.org/election-summary/HTML/2339_98.htm
+ZAF,1999-06-02,89.28,https://data.ipu.org/election-summary/HTML/2291_99.htm

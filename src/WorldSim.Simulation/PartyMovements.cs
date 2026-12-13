@@ -1,0 +1,159 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class PoliticalMonth
+{
+    private void Movements(List<PoliticalParty> list, AssemblyState chamber, PowerBalance power, string issue, double memory)
+    {
+        bool Protected(PoliticalParty p) => chamber.Seats.ContainsKey(p.Id) || chamber.Cabinet?.Contains(p.Id) == true ||
+            chamber.Pending?.Parties.Contains(p.Id) == true || chamber.Pending?.Confidence?.Parties.Contains(p.Id) == true ||
+            chamber.Confidence?.Parties.Contains(p.Id) == true || prior?.Senate?.ContainsKey(p.Id) == true ||
+            p.Id == Incumbent || p.Id.StartsWith("civic-", StringComparison.Ordinal);
+        var weak = list.Where(p => p.Support < 2 && !Protected(p) &&
+            (p.Support < .55 || p.Organization?.WeakMonths >= 12 || p.Organization?.MemberAge > 65 ||
+             Draw("decline" + p.Id) < .15)).MinBy(p => p.Support);
+        if (weak is not null && list.Count > 2)
+        {
+            var partner = list.Where(p => p != weak && p.Admitted && !p.Id.StartsWith("civic-", StringComparison.Ordinal)).MinBy(p => weak.Program.Distance(p.Program));
+            var merge = partner != null && weak.Program.Distance(partner.Program) < 14 && (Previous?.Trust(weak.Id, partner.Id) ?? 50) > 40;
+            if (merge && partner != null)
+            {
+                var branch = partner.Organization;
+                if (branch != null && weak.Organization is { } source)
+                    branch = branch with { Members = branch.Members + source.Members, Cash = branch.Cash + source.Cash, Debt = branch.Debt + source.Debt };
+                list[list.IndexOf(partner)] = partner with { Base = partner.Base + weak.Base, Support = partner.Support + weak.Support, Organization = branch };
+                mergers[weak.Id] = partner.Id;
+                Record("Merger", $"{weak.Name} joined {partner.Name}.");
+            }
+            else Record("Dissolution", $"{weak.Name} dissolved.");
+            retired.Add(new(weak.Id, weak.Name, weak.Family, weak.Program, merge ? "Merger" : "Dissolution",
+                weak.Organization?.Since ?? date, date));
+            list.Remove(weak);
+        }
+
+        var parent = list.Where(p => p.Support > 12 && p.Admitted && !p.Id.StartsWith("civic-", StringComparison.Ordinal)).MinBy(p => p.Cohesion);
+        var opening = power.Competition >= 46 && list.Count(p => p.Admitted && !p.Id.StartsWith("civic-", StringComparison.Ordinal)) == 1 &&
+            (country.Regime.Contains("autocracy", StringComparison.OrdinalIgnoreCase) || Profile(country).Regime == "Single-party state");
+        var excluded = prior?.Regions.MaxBy(r => 100 - r.Authority);
+        var discontent = Math.Max(0, 60 - memory);
+        var space = 2 + Math.Log10(Math.Max(10, society.Observation.Population)) * (system.Method == "Plurality" ? .55 : 1.1);
+        var probability = (.042 + discontent * .003 + Math.Max(0, 60 - (parent?.Cohesion ?? 60)) * .007 +
+            Math.Max(0, power.Corruption - 60) * .002) * Math.Clamp(space / list.Count, .18, 1);
+        if (!opening && Draw("entry") >= probability) return;
+        var restore = Previous?.Archive.Where(a => a.Reason == "Dissolution" && a.Until.AddYears(2) <= date &&
+            list.All(p => p.Id != a.Id && p.Name != a.Name)).MaxBy(a => a.Until);
+        if (restore != null && (opening || Draw("restore") < .32))
+        {
+            var revived = CreateParty(restore.Id, new(restore.Name, restore.Family), 1.5) with { Program = restore.Platform, Base = 1.5, Support = 1.5 };
+            list.Add(revived with { Organization = Found(revived, "Restored") });
+            Record("Restoration", $"{restore.Name} returned.");
+            return;
+        }
+        var split = parent is { Cohesion: < 56 };
+        var local = excluded != null && prior!.Regions.Length > 1 && (excluded.Authority < 54 || Draw("local") < .16);
+        var kind = split ? "Split" : local ? (excluded!.Authority < 39 && axes.Decentralization < 45 ? "Separatist" : "Regional") :
+            power.Corruption > 55 || prior?.History.TakeLast(4).Any(e => e.Kind == "Public inquiry") == true ? "Anti-corruption" :
+            discontent > 13 ? "Protest" : parent?.Leader.Appeal > 71 || Draw("personal") < .11 ? "Personalist" :
+            issue is "Employment" or "Housing" or "Inequality" ? "Labour" :
+            issue == "Public debt" ? "Liberal" : Draw("green") < .45 ? "Green" : "Conservative";
+        var part = split ? Math.Clamp(.06 + (60 - parent!.Cohesion) * .004 + Draw("secession") * .17, .08, .45) : 0;
+        var share = split ? parent!.Support * part : Math.Min(6, 1 + .07 * discontent + 2.2 * Draw("entry-size"));
+        var id = $"movement-{date.Year}";
+        var family = kind switch
+        {
+            "Split" => parent!.Family,
+            "Labour" => 30,
+            "Green" => 10,
+            "Liberal" or "Anti-corruption" => 40,
+            "Conservative" => 60,
+            "Separatist" => 70,
+            "Protest" => 20,
+            _ => null
+        };
+        var created = CreateParty(id, new(MovementName(kind, local && !split ? excluded?.Name : null), family), share);
+        if (split)
+        {
+            var sourceParty = parent!;
+            var branch = sourceParty.Organization;
+            var members = (long)Math.Round((branch?.Members ?? 0) * part);
+            list[list.IndexOf(sourceParty)] = sourceParty with
+            {
+                Base = sourceParty.Base * (1 - part),
+                Support = sourceParty.Support - share,
+                Organization = branch is null ? null : branch with { Members = branch.Members - members }
+            };
+            splits[id] = (sourceParty.Id, part);
+            created = created with
+            {
+                Program = sourceParty.Program with
+                {
+                    Progress = sourceParty.ReformWing,
+                    Liberties = Score(sourceParty.Program.Liberties + 18),
+                    Welfare = Score(sourceParty.Program.Welfare + 9)
+                }
+            };
+            created = created with { Organization = Found(created, kind, parent: sourceParty.Id) with { Members = members } };
+            Record("Party split", $"{created.Name} left {sourceParty.Name}.");
+        }
+        else
+        {
+            if (local) created = created with { Program = created.Program with { Devolution = kind == "Separatist" ? 99 : 87 } };
+            if (kind == "Anti-corruption") created = created with { Program = created.Program with { Liberties = 88 } };
+            if (kind == "Personalist") created = created with { Name = created.Name + " · " + created.Leader.Name, Leader = created.Leader with { Appeal = 83 } };
+            created = created with { Organization = Found(created, kind, local ? excluded?.Id : null) };
+            Record("New party", $"{created.Name} · {kind}");
+        }
+        list.Add(created);
+    }
+
+    private string MovementName(string kind, string? home)
+    {
+        var roots = country.Id switch
+        {
+            "CZE" => "Reformní klub|Hnutí regionů|Nezávislost|Čistá politika|Hlas občanů|Nová cesta|Práce a solidarita|Svobodná volba|Zelená budoucnost|Tradice",
+            "DEU" or "AUT" => "Reformbund|Heimatliste|Unabhängigkeit|Transparenz|Bürgerstimme|Neuer Weg|Arbeit|Freiheit|Grüne Zukunft|Werteunion",
+            "FRA" or "SEN" or "CIV" or "MLI" or "COD" => "Réforme|Régions|Indépendance|Intégrité|Voix citoyenne|Renouveau|Travail|Liberté|Écologie|Tradition",
+            "ESP" or "ARG" or "CHL" or "COL" or "MEX" or "PER" or "VEN" => "Reforma|Regiones|Independencia|Transparencia|Voz ciudadana|Nuevo camino|Trabajo|Libertad|Futuro verde|Tradición",
+            "BRA" or "PRT" or "AGO" or "MOZ" => "Reforma|Regiões|Independência|Transparência|Voz popular|Novo rumo|Trabalho|Liberdade|Futuro verde|Tradição",
+            "RUS" or "BLR" => "Реформа|Регионы|Независимость|Честность|Голос народа|Новый путь|Труд|Свобода|Зелёный путь|Традиция",
+            "CHN" or "TWN" => "改革联盟|地方联盟|独立阵线|廉政党|民声党|新路线|劳动党|自由党|绿党|传统联盟",
+            "IND" => "सुधार मंच|क्षेत्रीय मोर्चा|स्वतंत्रता|पारदर्शिता|जन आवाज़|नयी राह|श्रम|उदार मंच|हरित दल|परंपरा",
+            "JPN" => "改革会|地域連合|独立の会|公正党|市民の声|新しい道|労働党|自由党|緑の未来|伝統党",
+            "ITA" => "Riforma|Regioni|Indipendenza|Trasparenza|Voce civica|Rinnovamento|Lavoro|Libertà|Futuro verde|Tradizione",
+            "SVK" => "Reformný klub|Regióny|Nezávislosť|Poctivá politika|Hlas ľudu|Nový smer|Práca|Sloboda|Zelená budúcnosť|Tradícia",
+            "POL" => "Reforma|Regiony|Niepodległość|Uczciwość|Głos obywateli|Nowa droga|Praca|Wolność|Zielona przyszłość|Tradycja",
+            _ => "Reform group|Regional front|Independence league|Integrity alliance|People’s voice|New path|Labour alliance|Liberal union|Green future|Traditional union"
+        };
+        var index = kind switch
+        {
+            "Split" => 0,
+            "Regional" => 1,
+            "Separatist" => 2,
+            "Anti-corruption" => 3,
+            "Protest" => 4,
+            "Personalist" => 5,
+            "Labour" => 6,
+            "Liberal" => 7,
+            "Green" => 8,
+            _ => 9
+        };
+        return $"{roots.Split('|')[index]} · {home ?? country.Name} {date.Year}";
+    }
+
+    private void JointLists(List<PoliticalParty> list)
+    {
+        if (system.Method is not ("D’Hondt" or "Sainte-Laguë" or "Parallel")) return;
+        for (var i = 0; i < list.Count; i++)
+        {
+            var p = list[i];
+            if (!p.Admitted || p.Support >= system.Threshold || p.Organization?.ListPartner != null) continue;
+            var match = list.Where(q => q != p && q.Admitted && q.Organization?.ListPartner == null &&
+                q.Support < system.Threshold * 1.6 && q.Support + p.Support >= system.Threshold &&
+                (Previous?.Trust(q.Id, p.Id) ?? 50) > 48).MinBy(q => p.Program.Distance(q.Program));
+            if (match == null || p.Program.Distance(match.Program) > 14) continue;
+            list[i] = p with { Organization = p.Organization! with { ListPartner = match.Id } };
+            list[list.IndexOf(match)] = match with { Organization = match.Organization! with { ListPartner = p.Id } };
+        }
+    }
+}

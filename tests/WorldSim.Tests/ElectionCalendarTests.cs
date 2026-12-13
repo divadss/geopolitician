@@ -414,7 +414,11 @@ public sealed class ElectionCalendarTests
         var scenario = Scenario(includeCandidates: true);
         Assert.All(scenario.Countries.Where(country => country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"),
             country => Assert.NotNull(country.ElectionLaw));
-        Assert.Equal(161, scenario.Countries.Count(country => country.ElectionLaw is not null));
+        Assert.Equal(162, scenario.Countries.Count(country => country.ElectionLaw is not null));
+        var fiji = scenario.Countries.Single(country => country.Id == "FJI");
+        Assert.True(fiji.ElectionLaw!.FormsGovernment);
+        Assert.Equal(new DateOnly(1999, 5, 8), fiji.ElectionLaw.PreviousElection);
+        Assert.Equal(new DateOnly(2001, 8, 25), fiji.ElectionLaw.FirstElection);
         Assert.Equal(24, scenario.Countries.Count(country => country.ExecutiveElectionLaw is { Estimated: false }));
         Assert.Contains(scenario.Countries, country => country.ExecutiveElectionLaw is { Estimated: true });
         var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;

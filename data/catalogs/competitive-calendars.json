@@ -447,6 +447,14 @@
       "termSource": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1998/714",
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
     },
+    "FJI": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-05-08",
+      "firstPoll": "2001-08-25",
+      "termSource": "https://data.ipu.org/election-summary/HTML/2109_99.htm",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2109_01.htm"
+    },
     "FRA": {
       "schedule": "cabinet-5-maximum",
       "chamber": "National Assembly",

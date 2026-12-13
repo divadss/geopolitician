@@ -691,7 +691,29 @@ interface Politician {
   appeal: number
 }
 
+export interface PartyOrganization {
+  ideology: string; character: string; home: string | null; since: string; origin: string; status: string; evidence: string
+  members: number; activists: number; memberAge: number; dues: number; publicGrant: number; donations: number
+  spending: number; cash: number; debt: number; reputation: number; core: number; opposition: number; weakMonths: number
+  parent: string | null; defectors: number; listPartner: string | null
+  wings: { name: string; share: number; candidate: string; rank: number; patron: string; loyalty: number }[]
+  congress: { held: string; winner: string; votes: number; chair: string } | null
+}
+export interface PartySystem {
+  undecided: number
+  relations: { a: string; b: string; trust: number }[]
+  archive: { id: string; name: string; since: string; until: string; reason: string }[]
+  samples: { date: string; support: Record<string, number>; undecided: number }[]
+  flows: { from: string; to: string; points: number }[]
+  changes: { party: string; change: number; performance: number; organization: number; programme: number; other: number }[]
+  cabinets: { since: string; term: number; arrangement: string; parties: string[]; premier: string | null }[]
+  pact: { term: number; months: number; disputes: number; budget: string; confidenceVotes: number | null; partners: string[]; priorities: string[] }
+  commitments: { sponsor: string; policy: string; start: number; target: number; actual: number; announced: string; status: string; reason: string | null; term: number; agreed: boolean }[]
+  policies: Record<string, number>
+}
+
 export interface PoliticalReport {
+  partiesDetail?: PartySystem | null
   asOf: string
   system: { method: string; threshold: number; upperSeats: number; preferential: boolean }
   agreement: string
@@ -713,17 +735,18 @@ export interface PoliticalReport {
   parties: {
     id: string; name: string; leader: Politician; program: Record<string, number>
     support: number; poll: number; campaign: number; credibility: number; cohesion: number
-    reformWing: number; loyalty: number; admitted: boolean; votes: number | null
+    reformWing: number; loyalty: number; admitted: boolean; votes: number | null; organization?: PartyOrganization | null
   }[]
-  groups: { name: string; share: number; approval: number; preference: string }[]
+  groups: { name: string; share: number; approval: number; preference: string; undecided: number }[]
   regions: {
     id: string; name: string; eligible: number; support: number[]; authority: number
-    council: string | null; mayor: string | null
+    council: string | null; mayor: string | null; branches?: number[]; votes?: Record<string, number> | null; undecided: number
   }[]
   ministers: { office: string; party: string; name: string; skill: number; integrity: number }[]
   bills: {
     title: string; proposed: string; decided: string | null; yes: number; total: number; status: string
     implementation: number; referendum: number | null; upperYes: number | null
+    sponsor?: string; amendment?: string; division?: Record<string, number>
   }[]
   history: { date: string; kind: string; detail: string }[]
 }

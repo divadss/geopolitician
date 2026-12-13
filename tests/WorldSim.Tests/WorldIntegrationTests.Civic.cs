@@ -120,6 +120,10 @@ public sealed partial class WorldIntegrationTests
         var after = plan.World.Countries.Single(c => c.Id == id);
         Assert.Same(before.Assembly, after.Assembly);
         Assert.Equal(party.Support + 10, after.Politics!.Parties.Single(p => p.Id == party.Id).Support, 6);
+        var history = after.Politics.PartiesDetail!;
+        Assert.Equal(party.Support + 10, history.Samples[^1].Support[party.Id], 6);
+        Assert.Equal(before.Politics.PartiesDetail!.Samples.Count, history.Samples.Count);
+        Assert.Equal(party.Support, before.Politics.PartiesDetail.Samples[^1].Support[party.Id], 6);
         long Count(CountryState c)
         {
             var life = c.Politics!;

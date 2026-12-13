@@ -84,11 +84,31 @@ public sealed partial class InterventionMarket
                 gain ? v * (1 - fraction) : v + moved * support[i] / (100 - target))];
         }
         var parties = life.Parties.Select((p, i) => p with { Base = bases[i], Poll = polls[i] }).ToList();
+        var adjusted = PoliticalMonth.BallotWeights(_country, parties, support, life.Power, life.System);
+        var detail = life.PartiesDetail;
+        if (detail is { Samples.Count: > 0 })
+        {
+            var history = detail.Samples.ToArray();
+            var sample = history[^1] with { Support = adjusted.ToDictionary(p => p.Id, p => p.Support) };
+            var previous = history.Length > 1 ? history[^2] : null;
+            history[^1] = sample;
+            detail = detail with
+            {
+                Samples = history,
+                Flows = PoliticalMonth.Transfers(previous, sample, adjusted),
+                Changes = [.. detail.Changes.Select(x =>
+                {
+                    var delta = previous == null ? 0 : sample.Support.GetValueOrDefault(x.Party) - previous.Support.GetValueOrDefault(x.Party);
+                    return x with { Change = delta, Other = x.Other + delta - x.Change };
+                })]
+            };
+        }
         _country = _country with
         {
             Politics = life with
             {
-                Parties = PoliticalMonth.BallotWeights(_country, parties, support, life.Power, life.System),
+                Parties = adjusted,
+                PartiesDetail = detail,
                 Regions = [.. life.Regions.Select(r => r.Support.Length != support.Length ? r : r with
                 { Support = Shift(r) })]
             }

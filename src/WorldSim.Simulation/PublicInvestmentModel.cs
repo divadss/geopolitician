@@ -107,10 +107,11 @@ internal sealed class PublicInvestmentModel
             var axes = government.Institutions?.Practice.Axes ?? InstitutionProfiles.Opening(_countries[country]).Practice.Axes;
             var marketPreference = (PartyPlatform.ForGovernment(_countries[country], government, month)?.EconomicFreedom ?? axes.MarketCoordination) / 100;
             var servicePriority = 1.25 - 0.5 * marketPreference;
-            var transportPriority = 0.75 + 0.5 * marketPreference;
+            var transportPriority = (0.75 + 0.5 * marketPreference) * (1 + .22 * government.Effect("Transport"));
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);
             var remainingUsd = canSpend && budget is not null
                 ? Math.Max(0, budget.Revenue - (budget.Pensions?.Payments ?? 0)) * governmentShare / rate : 0;
+            if (government.Politics?.PartiesDetail?.Pact.Budget == "Provisional") remainingUsd *= .8;
             remainingUsd *= 1 - (reviews?.GetValueOrDefault(government.Id)?.ProjectCut ?? 0);
             if (budget is { BorrowingLimit: not null, PaymentArrears: > 0 })
                 remainingUsd = Math.Min(remainingUsd, Math.Max(0, budget.Balance + budget.Cash) / rate);

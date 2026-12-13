@@ -66,6 +66,7 @@ internal sealed class PublicServiceModel
             .GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.MaxBy(x => x.report.CarePressure(date)).report);
         var vital = (world.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId);
 
+        var governments = world.Countries.ToDictionary(c => c.Id);
         foreach (var (index, settings) in _profiles)
         {
             var previous = world.Regions[index];
@@ -81,6 +82,14 @@ internal sealed class PublicServiceModel
                 // Buildings and staff still cap throughput even if more money is available.
                 operation = Math.Clamp((real - .2) / .8, 0, 1.25);
             }
+            // Shift a small share between services within the paid appropriation.
+            var transfer = 0d;
+            var schoolShare = settings.Education?.PublicBudgetShare ?? 0;
+            var careShare = settings.Healthcare?.PublicBudgetShare ?? 0;
+            if (_modeled && governments.TryGetValue(_countryIds[index], out var treasury))
+                transfer = .08 * Math.Min(schoolShare, careShare) * (treasury.Effect("Education") - treasury.Effect("Healthcare"));
+            var school = schoolShare > 0 ? 1 + transfer / schoolShare : 1;
+            var clinic = careShare > 0 ? 1 - transfer / careShare : 1;
             schools[index] = previous.PublicServices?.Education;
             if (settings.Education is { } education && month.Month == (settings.AdmissionMonth ?? _definition.AdmissionMonth))
             {
@@ -90,8 +99,8 @@ internal sealed class PublicServiceModel
                 var effect = randomEvents?.Get("school", index) ?? default;
                 var schoolPopulation = IntakeScale(vital.GetValueOrDefault(settings.RegionId), month.Year,
                     present, _regions[index].Population);
-                var places = AdjustCapacity(Prepare(education, appropriation, lostFte, schoolPopulation, settings.RegionId,
-                    PublicCapacityKind.Education, investment, operation), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
+                var places = AdjustCapacity(Prepare(education, appropriation * school, lostFte, schoolPopulation, settings.RegionId,
+                    PublicCapacityKind.Education, investment, operation * school), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
                     * (1 - InfrastructureLedger.Services(previous)));
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 var cause = effect.Cause;
@@ -107,8 +116,8 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var care = AdjustCapacity(Prepare(healthcare, appropriation, 0, present, settings.RegionId,
-                    PublicCapacityKind.Healthcare, investment, operation), randomEvents?.Get("care", index).Factor ?? 1);
+                var care = AdjustCapacity(Prepare(healthcare, appropriation * clinic, 0, present, settings.RegionId,
+                    PublicCapacityKind.Healthcare, investment, operation * clinic), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 care = care with
                 {

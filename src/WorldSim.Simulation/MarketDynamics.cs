@@ -124,6 +124,7 @@ internal static class MarketDynamics
         var publicRatio = share is null ? .2 : share.Public / Math.Max(.001, share.Total);
         var avoidance = Informality(government);
         var corporate = earnings * (.023 + .025 * (practice?.Axes.Redistribution ?? 50) / 100);
+        corporate *= 1 + .08 * government.Effect("Tax reform");
         var domesticCorporate = corporate;
         if (government.Progress?.Finance is { } finance)
         {

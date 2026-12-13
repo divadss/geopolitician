@@ -295,6 +295,20 @@ internal static class SimulationAudit
                         && (politics.Senate is null || politics.Senate.Values.Sum() == politics.System.UpperSeats)
                         && (country.Assembly?.Ballots?.All(b => b.Turnout <= b.Eligible && b.Votes.Values.Sum() == b.Turnout) ?? true),
                         country.Id, "political institutions");
+                    if (politics.PartiesDetail is { } partyState)
+                    {
+                        Check(partyState.Samples.Count is >= 1 and <= 60 && partyState.Samples[^1].Date == politics.AsOf &&
+                            partyState.Relations.Count == parties.Length * (parties.Length - 1) / 2 &&
+                            partyState.Relations.All(t => t.Trust is >= 0 and <= 100) &&
+                            partyState.Policies.Values.All(x => x is >= -1 and <= 1) &&
+                            partyState.Flows.All(f => f.Points > 0 && f.From != f.To) &&
+                            politics.Groups.All(g => g.Participation is >= 0 and <= 100 && g.Undecided is >= 0 and <= 100) &&
+                            parties.All(p => p.Organization is { Members: >= 0, Cash: >= 0, Debt: >= 0 } a &&
+                                a.Activists >= 0 && a.Activists <= a.Members && Balanced(a.Wings.Sum(w => w.Share), 100) &&
+                                Balanced(partyState.Samples[^1].Support.GetValueOrDefault(p.Id), p.Support)) &&
+                            politics.Bills.All(b => b.Division is not { Count: > 0 } || b.Yes == b.Division.Values.Sum()),
+                            country.Id, "party organizations and surveys");
+                    }
                 }
                 if (country.EconomyReport is { } report)
                 {

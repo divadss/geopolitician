@@ -5,14 +5,14 @@ namespace WorldSim.Core;
 public sealed record PoliticalBaseline(IReadOnlyDictionary<string, PartyEstimate> Parties, double? Turnout = null);
 public sealed record PartyEstimate(double? Market = null, double? Progress = null, double? Welfare = null,
     double? Openness = null, double? Devolution = null, double? Liberties = null, double? Secularism = null,
-    double? Votes = null);
+    double? Votes = null, bool Inferred = false);
 
 // Scores and vote shares are percentage points. Only completed observations are retained.
 public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerBalance Power,
     ImmutableArray<PoliticalParty> Parties, ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups,
     ImmutableArray<Minister> Ministers, ImmutableArray<Bill> Bills, ImmutableArray<PoliticalRecord> History,
     IReadOnlyDictionary<string, int>? Senate, double Memory, double Trust, double Services, double Transfers,
-    double Payroll, double Turnout, string Agreement, string Issue, int Term)
+    double Payroll, double Turnout, string Agreement, string Issue, int Term, PartySystem? PartiesDetail = null)
 {
     public CountryDefinition WithParties(CountryDefinition definition)
     {
@@ -41,15 +41,16 @@ public sealed record Manifesto(double Market, double Taxes, double Welfare, doub
 public sealed record Politician(string Name, int Age, double Health, double Experience, double Ambition, double Appeal);
 public sealed record PoliticalParty(string Id, string Name, int? Family, Manifesto Program, Politician Leader,
     double Base, double Support, double Poll, double Campaign, double Credibility, double Cohesion, double ReformWing,
-    double Loyalty, double Official, bool Admitted, double PreferenceVotes = 0);
+    double Loyalty, double Official, bool Admitted, double PreferenceVotes = 0, PartyOrganization? Organization = null);
 public sealed record PowerBloc(string Name, double Influence, double Loyalty, double Cohesion, double Ambition, string Ally);
 public sealed record PowerBalance(string Regime, string Pillar, double Legitimacy, double Loyalty, double Stability,
     double MediaControl, double Patronage, double Corruption, double Approval, double Declared, double Competition,
     ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure, SuccessionContest? Contest = null);
 public sealed record Constituency(string Id, string Name, long Eligible, double Turnout, double Authority,
-    ImmutableArray<double> Support, string? Council, string? Mayor);
-public sealed record Electorate(string Name, double Share, double Approval, string Preference);
+    ImmutableArray<double> Support, string? Council, string? Mayor, double Undecided = 0, IReadOnlyList<double>? Branches = null);
+public sealed record Electorate(string Name, double Share, double Approval, string Preference, double Participation = 0, double Undecided = 0);
 public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity);
 public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,
-    double Implementation, double? Referendum = null, int? UpperYes = null);
+    double Implementation, double? Referendum = null, int? UpperYes = null, string? Sponsor = null, string? Amendment = null,
+    IReadOnlyDictionary<string, int>? Division = null, double Direction = 1);
 public sealed record PoliticalRecord(DateOnly Date, string Kind, string Detail);

@@ -82,7 +82,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var observation = country.Development?.Observation;
                 var people = observation?.Population ?? openingPopulation[country.Id];
                 var limit = AdmissionLimit(people, pressure[country.Id].Net, observation?.Employment ?? .93,
-                    country.Institutions?.Practice.Axes.InternationalOpenness ?? 50, country.Progress?.Damage ?? 0);
+                    Math.Clamp((country.Institutions?.Practice.Axes.InternationalOpenness ?? 50) + 22 * country.Effect("Migration"), 0, 100), country.Progress?.Damage ?? 0);
                 if (country.Institutions?.HasState != false) admission.Add(country.Id, limit);
             }
         }

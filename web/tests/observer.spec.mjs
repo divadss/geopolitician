@@ -1780,6 +1780,40 @@ test('compares political practice with law, then reads the enacted reform from t
   await expect(page.getByRole('heading', { name: 'Regional Government Act takes effect' })).toBeVisible()
 })
 
+test('compares parties and shows regional support and commitments', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  const start = (await (await request.get(path)).json()).date
+  for (const month of ['2000-02-01', '2000-03-01']) {
+    if (start < month) expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const politics = page.getByRole('region', { name: 'Political life' })
+  await politics.getByText('Parties, seats and polls').press('Enter')
+  await politics.getByLabel('Party profile').selectOption('CZ5')
+  await politics.getByText('Party accounts', { exact: true }).press('Enter')
+  await expect(politics.getByText('Public grants', { exact: true })).toBeVisible()
+  await politics.getByRole('button', { name: 'Support over time' }).press('Enter')
+  await expect(politics.getByRole('img', { name: 'Monthly party support' })).toBeVisible()
+  await politics.getByRole('button', { name: 'Compare parties' }).press('Enter')
+  await expect(politics.getByRole('table', { name: 'Programme comparison' }).getByRole('row')).toHaveCount(13)
+  await expect(politics.getByRole('group', { name: 'Political compass' })).toBeVisible()
+  await politics.getByRole('button', { name: 'Voter flows' }).press('Enter')
+  await politics.getByText('Regional voting map', { exact: true }).press('Enter')
+  await expect(politics.getByRole('img', { name: 'Leading party by region' })).toBeVisible()
+  await politics.getByText('Cabinet and legislation').press('Enter')
+  await politics.getByText('Government commitments', { exact: true }).press('Enter')
+  await expect(politics.getByText(/Tax and service outcomes/)).toBeVisible()
+  await politics.getByText('Cabinet timeline', { exact: true }).press('Enter')
+  const { countries } = await (await request.get(path + '?territory=CZE')).json()
+  const report = countries.find(c => c.id === 'CZE').politics
+  expect(report.partiesDetail.samples.length).toBeGreaterThanOrEqual(2)
+  expect(report.groups[0]).not.toHaveProperty('participation')
+  expect(report.parties[0]).not.toHaveProperty('official')
+})
+
 test('distinguishes restricted competition from appointed councils', async ({ page, request }) => {
   test.setTimeout(60_000)
   const path = '/api/v1/worlds/world-2000'

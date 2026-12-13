@@ -8,7 +8,7 @@ public sealed partial class WorldEngine
     private static double Appeal(CountryState c) => Math.Clamp(
         .25 * (c.Politics?.Power.Stability ?? 50) / 100 +
         .30 * (c.Development?.Education ?? .5) + .20 * (c.Society?.Administration ?? 50) / 100 +
-        .25 * (c.Progress?.Reputation ?? 50) / 100 - .35 * (c.EconomyReport?.Funding?.Stress ?? 0), 0, 1);
+        .25 * (c.Progress?.Reputation ?? 50) / 100 + .05 * c.Effect("Cooperation") - .35 * (c.EconomyReport?.Funding?.Stress ?? 0), 0, 1);
 
     private ForeignFlows[] Partnerships(WorldState world, CrossBorder[] books)
     {

@@ -3056,6 +3056,7 @@
         "independents": 5,
         "other-parties": 4
       },
+      "cabinet": ["fiji-labour-party", "fijian-association-party", "party-of-national-unity"],
       "source": "https://data.ipu.org/election-summary/HTML/2109_99.htm"
     },
     "results": {},

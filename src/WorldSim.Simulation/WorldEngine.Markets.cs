@@ -235,7 +235,7 @@ public sealed partial class WorldEngine
                 if (before.District == null && previousHousing != null)
                     previousHousing = previousHousing with { Homes = previousHousing.Homes * 2.55 / size };
                 var housing = MarketDynamics.Housing(previousHousing, residents, dwellings?.GetValueOrDefault(region.Id) ?? residents,
-                    a.Expenditure.FixedInvestment, definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure);
+                    a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure);
                 regions[i] = region with { Housing = housing };
                 homes.Add(housing);
                 nominal += region.NominalOutput * factor;

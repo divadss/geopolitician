@@ -5,6 +5,9 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
+    private double[] response = [], organization = [], ideology = [];
+    private double deciding;
+
     private (ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups, double Turnout) Survey(
         IEnumerable<(RegionDefinition, RegionState, long)> regions, List<PoliticalParty> parties, PowerBalance power, double memory)
     {
@@ -18,6 +21,11 @@ internal sealed partial class PoliticalMonth
             "Industrial workers", "Skilled services", "Small businesses"];
         var population = new double[labels.Length];
         var approval = new double[labels.Length];
+        var participation = new double[labels.Length];
+        var undecided = new double[labels.Length];
+        response = new double[parties.Count];
+        organization = new double[parties.Count];
+        ideology = new double[parties.Count];
         var affinities = new double[labels.Length, parties.Count];
         var constituencies = ImmutableArray.CreateBuilder<Constituency>();
         double cast = 0, electorate = 0;
@@ -25,6 +33,27 @@ internal sealed partial class PoliticalMonth
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
         var old = prior?.Regions.ToDictionary(r => r.Id);
         var governing = parties.Select(p => p == incumbent || state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
+        var issue = LeadingIssue();
+        var intensity = parties.Max(p => p.Campaign);
+        var baseShare = parties.Select(p => Math.Max(.15, p.Base)).ToArray();
+        Normalize(baseShare);
+        var swing = new double[parties.Count];
+        var ground = new double[parties.Count];
+        // Voters judge current economic outcomes against their recent experience.
+        // Long incumbencies raise expectations even during prosperous months.
+        var normal = 53 + .46 * (memory - 53) + .25 * (power.Approval - 53);
+        var fatigue = Math.Min(8, (Previous?.Pact.Months ?? 0) * .16);
+        // A shared campaign reaches the floating electorate across regions.
+        // Keep its draw stable throughout a contest, including across New Year.
+        var contest = state.NextElection;
+        var campaigning = contest.DayNumber - date.DayNumber is >= 0 and <= 120 && intensity > 0;
+        var mobility = system.Method == "Plurality" && parties.Count <= 3 ? .46 : 1;
+        var momentum = parties.Select(p => !campaigning || !p.Admitted ? 0 :
+            (RandomEventCalendar.Sample(seed, contest, "campaign reception", country.Id + "/" + p.Id) - .5) *
+            (75 + .65 * p.Campaign) * mobility * Math.Clamp(power.Competition / 70, .2, 1)).ToArray();
+        var speed = campaigning ? .38 : .19;
+        var tactics = parties.Select(p => system.Threshold > 0 && p.Admitted && p.Campaign > 0 && p.Poll < system.Threshold && p.Organization?.ListPartner == null ?
+            parties.FindIndex(q => q == parties.Where(t => t.Admitted && t.Poll >= system.Threshold).MinBy(t => t.Program.Distance(p.Program))) : -1).ToArray();
         foreach (var (definition, region, residents) in regions)
         {
             var local = InstitutionProfiles.Region(national, country, definition);
@@ -49,7 +78,25 @@ internal sealed partial class PoliticalMonth
                 local.Disagreement * .16 + parties.Max(p => p.Campaign) * .09 + (country.Id is "AUS" or "BEL" or "BRA" ? 15 : 0)
                 + Math.Max(0, 30 - power.Competition) * .63 - (100 - authority) * .13, 22, 98);
             if (country.PoliticalBaseline?.Turnout is { } anchor)
+            {
+                // The American reference is the 1998 midterm. Allow a presidential-year uplift.
+                if (country.Id == "USA" && date.Year % 4 == 0) anchor += 15;
                 turnout = Math.Clamp(.68 * anchor + .32 * turnout + (power.Legitimacy - 55) * .08, 20, 98);
+            }
+            var branches = parties.Select((p, i) =>
+            {
+                var j = previousIndex?.GetValueOrDefault(p.Id, -1) ?? -1;
+                var a = p.Organization!;
+                var before = j >= 0 && last?.Branches?.Count > j ? last.Branches[j] : 24;
+                var level = 12 + Math.Min(34, 25000d * a.Activists / Math.Max(1, society.Observation.Population))
+                    + (a.Home == region.Id ? 59 : a.Home != null ? -19 : 0) +
+                    (last?.Mayor == p.Name ? 15 : 0) + (last?.Council == p.Name ? 14 : 0) +
+                    (j >= 0 && last != null ? .36 * last.Support[j] : p.Support * .35);
+                return Adjust(before, level, last == null ? 1 : .12);
+            }).ToArray();
+            double voting = 0, uncommitted = 0;
+            var identity = (region.District?.Identity ?? 50) - 50;
+            var programmeEffects = new double[parties.Count];
             for (int group = 0; group < shares.Length; group++)
             {
                 var count = shares[group] * Math.Max(1, eligible);
@@ -71,25 +118,81 @@ internal sealed partial class PoliticalMonth
                 });
                 population[group] += count;
                 approval[group] += count * rating;
+                var unsure = Math.Clamp(17 - .10 * intensity + (group is 0 or 2 ? 5 : -1)
+                    + .08 * (50 - rating) - .07 * (prior?.Trust ?? 55), 2, 32);
+                var groupTurnout = Math.Clamp(turnout + (group switch { 0 => -10, 1 => 8, 2 => -6, 5 => 4, 6 => 3, _ => 0 })
+                    + (Math.Abs(rating - 50) - 12) * .06 - .18 * (unsure - 10), 12, 99);
+                participation[group] += count * groupTurnout;
+                undecided[group] += count * unsure;
+                uncommitted += shares[group] * unsure;
+                var weight = shares[group] * groupTurnout * (1 - unsure / 100);
+                voting += shares[group] * groupTurnout;
                 for (int i = 0; i < parties.Count; i++)
                 {
                     var p = parties[i];
-                    var bonus = (governing[i] ? 1 : -.5) * (rating - 53) + (p.Credibility - 50) * .46 +
-                        (p.Leader.Appeal - 50) * (system.Preferential ? .35 : .15) + p.Campaign * .11;
-                    var attraction = Math.Exp((bonus - preference.Distance(p.Program) * 1.65) / 35);
-                    alignment[i] = Math.Max(.15, p.Base) * (p.Loyalty / 130 + (1 - p.Loyalty / 130) * attraction);
+                    var a = p.Organization!;
+                    var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue) + .15 * (a.Reputation - 50);
+                    var personal = (p.Credibility - 50) * .32 + (p.Leader.Appeal - 50) *
+                        (a.Character == "Personalist" ? .55 : system.Preferential ? .35 : .15) + p.Campaign * .11;
+                    var pressure = .23 * (branches[i] - 25) - .19 * a.Opposition +
+                        (a.Character == "Protest" ? Math.Max(0, 52 - rating) * .58 : 0) +
+                        (a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0);
+                    var priority = issue switch
+                    {
+                        "Employment" => Math.Abs(preference.Market - p.Program.Market),
+                        "Public debt" => Math.Abs(preference.Taxes - p.Program.Taxes),
+                        "Energy" => Math.Abs(preference.Environment - p.Program.Environment),
+                        _ => Math.Abs(preference.Welfare - p.Program.Welfare)
+                    };
+                    var distance = 1.15 * preference.Distance(p.Program) + .5 * priority;
+                    var stable = .55 * p.Loyalty / 100 + .14 * a.Core / 100 + .15 * power.Competition / 100;
+                    double Appeal(double value) => baseShare[i] * (stable + (1 - stable) * Math.Exp(value / 35));
+                    swing[i] = Appeal(performance);
+                    ground[i] = Appeal(performance + pressure + personal + momentum[i]);
+                    alignment[i] = Appeal(performance + pressure + personal + momentum[i] - distance);
                 }
+                Normalize(swing);
+                Normalize(ground);
                 Normalize(alignment);
+                for (var i = 0; i < tactics.Length; i++)
+                {
+                    if (tactics[i] < 0) continue;
+                    var moved = alignment[i] * .24 * (1 - parties[i].Loyalty / 100);
+                    alignment[i] -= moved;
+                    alignment[tactics[i]] += moved;
+                }
                 for (int i = 0; i < parties.Count; i++)
                 {
                     affinities[group, i] += alignment[i] * count;
-                    support[i] += alignment[i] * shares[group];
+                    support[i] += alignment[i] * weight;
+                    var mass = speed * eligible * weight;
+                    response[i] += mass * (swing[i] - baseShare[i]);
+                    organization[i] += mass * (ground[i] - swing[i]);
+                    programmeEffects[i] += mass * (alignment[i] - ground[i]);
                 }
             }
+            turnout = voting;
+            uncommitted = Adjust(last?.Undecided ?? uncommitted, uncommitted, .35);
+            deciding += eligible * uncommitted;
+            Normalize(support);
             for (int i = 0; i < support.Length; i++)
             {
-                var index = previousIndex?.GetValueOrDefault(parties[i].Id, -1) ?? -1;
-                support[i] = Adjust(index >= 0 && last != null ? last.Support[index] : parties[i].Support, support[i], .19);
+                var id = parties[i].Id;
+                var index = previousIndex?.GetValueOrDefault(id, -1) ?? -1;
+                var start = index >= 0 && last != null ? last.Support[index] : parties[i].Support;
+                if (last != null && previousIndex != null)
+                {
+                    foreach (var (child, pair) in splits)
+                        if (previousIndex.TryGetValue(pair.Source, out var from))
+                        {
+                            if (id == child) start = last.Support[from] * pair.Share;
+                            if (id == pair.Source) start *= 1 - pair.Share;
+                        }
+                    foreach (var (former, partner) in mergers)
+                        if (id == partner && previousIndex.TryGetValue(former, out var from)) start += last.Support[from];
+                }
+                support[i] = Adjust(start, support[i], speed);
+                ideology[i] += programmeEffects[i];
             }
             Normalize(support);
             var council = last?.Council;
@@ -100,12 +203,19 @@ internal sealed partial class PoliticalMonth
                 if (date.Year % 4 == 0) council = parties[ranked.MaxBy(i => support[i])].Name;
                 if (date.Year % 4 == 2) mayor = parties[ranked.MaxBy(i => support[i] * (.6 + parties[i].Leader.Appeal / 100))].Name;
             }
-            constituencies.Add(new(region.Id, definition.Name, eligible, turnout, authority, [.. support], council, mayor));
+            constituencies.Add(new(region.Id, definition.Name, eligible, turnout, authority, [.. support], council, mayor, uncommitted, branches));
             cast += turnout * eligible;
             electorate += eligible;
         }
+        deciding /= Math.Max(1, electorate);
+        for (var i = 0; i < parties.Count; i++)
+        {
+            response[i] /= Math.Max(1, cast);
+            organization[i] /= Math.Max(1, cast);
+            ideology[i] /= Math.Max(1, cast);
+        }
         var groups = labels.Select((label, g) => new Electorate(label, population[g] * 100 / Math.Max(1, population.Sum()),
-            approval[g] / Math.Max(1, population[g]), parties[Enumerable.Range(0, parties.Count).MaxBy(i => affinities[g, i])].Name));
+            approval[g] / Math.Max(1, population[g]), parties[Enumerable.Range(0, parties.Count).MaxBy(i => affinities[g, i])].Name, participation[g] / Math.Max(1, population[g]), undecided[g] / Math.Max(1, population[g])));
         return (constituencies.ToImmutable(), [.. groups], cast / Math.Max(1, electorate));
     }
 }

@@ -5,18 +5,30 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
-    private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power)
+    private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
-        if (prior is not null && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
+        if (update == null && prior is not null && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement == "Caretaker") && power.CrisisMonths != 3)
             return prior.Ministers;
-        var members = parties.Where(p => state.Assembly?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
+        var members = parties.Where(p => (update ?? state.Assembly)?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
             p => state.Assembly!.Seats.GetValueOrDefault(p.Id)).ToArray();
         if (members.Length == 0) members = [parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!];
         string[] offices = ["Finance", "Social affairs", "Administration", "Education", "Foreign affairs"];
-        return [.. offices.Select((office, index) =>
+        var assigned = new Dictionary<string, int>();
+        return [.. offices.Select(office =>
         {
-            var party = members[index % members.Length];
+            var party = members.MaxBy(p =>
+            {
+                var interest = office switch
+                {
+                    "Finance" => p.Program.Market, "Social affairs" => p.Program.Welfare,
+                    "Administration" => p.Program.Devolution, "Education" => p.Program.Progress,
+                    _ => p.Program.Integration
+                };
+                var seats = state.Assembly?.Seats.GetValueOrDefault(p.Id) ?? 0;
+                return Math.Sqrt(1 + seats) * (.65 + interest / 100) / (1 + assigned.GetValueOrDefault(p.Id));
+            })!;
+            assigned[party.Id] = assigned.GetValueOrDefault(party.Id) + 1;
             var person = Person(office + party.Id);
             return new Minister(office, state.Assembly?.Caretaker == true ? "Independent" : party.Name, person.Name,
                 Score(person.Experience * .7 + party.Cohesion * .3), Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
@@ -51,30 +63,33 @@ internal sealed partial class PoliticalMonth
             if (bill.Status == "Proposed")
             {
                 if (!mandate) continue;
-                bool Supports(PoliticalParty p)
+                var division = new Dictionary<string, int>();
+                int yes = 0, upperYes = 0;
+                foreach (var p in parties)
                 {
-                    var interest = bill.Title switch
-                    {
-                        "Social insurance" => p.Program.Welfare,
-                        "Payroll relief" => 100 - p.Program.Taxes,
-                        "Public investment" => (p.Program.Environment + p.Program.Welfare) / 2,
-                        "Executive powers" => 100 - p.Program.Liberties,
-                        _ => p.Program.Liberties
-                    };
+                    var interest = Position(p.Program, bill.Title);
+                    if (bill.Direction < 0) interest = 100 - interest;
                     var ally = p == lead || partner.Contains(p);
                     var discipline = ally ? p.Cohesion * .38 : assembly?.Confidence?.Parties.Contains(p.Id) == true ? 14 : -9;
-                    return interest + discipline + (trust - 50) * .23 + (Draw("vote" + p.Id) - .5) * 24 >= 53;
+                    var score = interest + discipline + (trust - 50) * .23 + (Draw("vote" + p.Id) - .5) * 24;
+                    if (bill.Sponsor == p.Id) score += 36;
+                    if (bill.Amendment == p.Id) score += 17;
+                    var dissent = Math.Clamp((100 - p.Cohesion) * .002 + Math.Max(0, 16 - Math.Abs(score - 53)) * .008, 0, .35);
+                    var fraction = score >= 53 ? 1 - dissent : dissent;
+                    var seats = assembly?.Seats.GetValueOrDefault(p.Id) ?? 0;
+                    if (seats > 0) yes += division[p.Id] = (int)Math.Round(fraction * seats);
+                    upperYes += (int)Math.Round(fraction * (senate?.GetValueOrDefault(p.Id) ?? 0));
                 }
-                var support = parties.Where(Supports).Select(p => p.Id).ToHashSet();
                 var total = council ? 100 : assembly!.Seats.Values.Sum();
-                var yes = council ? (int)Math.Round(power.Loyalty) : support.Sum(id => assembly!.Seats.GetValueOrDefault(id));
-                int? upper = senate == null ? null : support.Sum(id => senate.GetValueOrDefault(id));
+                if (council) yes = (int)Math.Round(power.Loyalty);
+                int? upper = senate == null || council ? null : upperYes;
                 double? referendum = bill.Title == "Electoral safeguards" && (axes.DirectParticipation > 45 || country.Id == "CHE") ?
                     Score(.6 * power.ReformPressure + .4 * power.Approval + 10 * (Draw("referendum") - .5)) : null;
                 var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
                 bills[i] = bill with
                 {
+                    Division = division,
                     Yes = yes,
                     Total = total,
                     Decided = date,
@@ -82,21 +97,27 @@ internal sealed partial class PoliticalMonth
                     Referendum = referendum,
                     Status = passed ? "Adopted" : "Rejected"
                 };
+                if (bill.Sponsor != null && pact.Partners.Contains(bill.Sponsor))
+                    pact = pact with { Disputes = Math.Max(0, pact.Disputes + (passed ? -1 : 1)) };
                 Record(bill.Title, $"{bills[i].Status} · {yes}/{total} " + (council ? "council support" : "seats"));
             }
             else if (bill.Status == "Adopted")
             {
                 var reform = bill.Title is "Electoral safeguards" or "Executive powers";
                 if (reform && institutions.Transition != null) continue;
-                var minister = cabinet[bill.Title switch { "Social insurance" => 1, "Public investment" => 3, "Payroll relief" => 0, _ => 2 }];
+                var minister = cabinet[bill.Title switch { "Social insurance" or "Healthcare" or "Housing" => 1, "Public investment" or "Education" => 3, "Tax reform" or "Payroll relief" => 0, "Cooperation" or "Trade" => 4, _ => 2 }];
                 var step = Math.Min(1 - bill.Implementation, (.04 + minister.Skill / 650) * (.6 + (state.Society?.Administration ?? 60) / 150) * (.5 + authority / 200)
                     * (.6 + minister.Integrity / 250) * (1 - .5 * (economy.Funding?.Stress ?? 0)));
+                Implement(bill, step);
                 switch (bill.Title)
                 {
-                    case "Social insurance": transfers += .012 * step; payroll += .009 * step; break;
+                    case "Social insurance": transfers += .012 * step * bill.Direction; payroll += .009 * step * bill.Direction; break;
+                    case "Education" or "Healthcare" or "Housing" or "Transport" or "Clean energy":
+                        services += .004 * step * bill.Direction;
+                        break;
                     case "Public investment": services += .008 * step; payroll += .007 * step; break;
                     case "Payroll relief": payroll -= .012 * step; services -= .005 * step; break;
-                    default:
+                    case "Executive powers" or "Electoral safeguards":
                         var delta = step * (bill.Title == "Executive powers" ? -2.8 : 2.4);
                         competition = Score(competition + delta);
                         liberties = Score(liberties + delta * .75);
@@ -130,18 +151,33 @@ internal sealed partial class PoliticalMonth
                 Laws = institutions.Laws with { Axes = rules }
             };
         }
-        if (mandate && date.Month is 2 or 8 && assembly?.Caretaker != true && assembly?.Pending == null &&
+        if (mandate && date.Month is 2 or 5 or 8 or 11 && assembly?.Caretaker != true && assembly?.Pending == null &&
             bills.Count(b => b.Status is "Proposed" or "Adopted") < 3)
         {
             var roll = Draw("agenda");
             var emergency = power.CrisisMonths > 1 || power.Leader.Ambition > 65 && axes.ExecutiveChecks < 55;
             var reformWindow = prior != null && institutions.Transition == null && (date.DayNumber - institutions.Since.DayNumber) >= 365;
-            var proposal = reformWindow && emergency && roll < .33 ? "Executive powers" :
+            var dominant = assembly != null && assembly.Seats.GetValueOrDefault(lead.Id) > .67 * assembly.Seats.Values.Sum();
+            var pressure = lead.Organization?.Wings is { Count: > 0 } factions ? factions[0].Share : 33;
+            var proposal = reformWindow && pressure > 42 && power.ReformPressure > 40 && power.Competition < 46 && roll < .45 ? "Electoral safeguards" :
+                reformWindow && dominant && lead.Program.Liberties < 42 && roll < .25 ? "Executive powers" :
+                reformWindow && emergency && roll < .33 ? "Executive powers" :
                 reformWindow && roll < .16 && axes.Competition < 90 &&
                     (power.ReformPressure > 48 || lead.Program.Liberties > 59) ? "Electoral safeguards" :
                 issue == "Public debt" || power.Lobby == "Business groups" && roll > .61 ? "Payroll relief" :
                 welfare > 50 || power.Lobby == "Trade unions" ? "Social insurance" : "Public investment";
-            bills.Add(new(proposal, date, null, 0, 0, "Proposed", 0));
+            var next = Proposal(parties, lead, proposal, date.Month == 5 && power.Competition > 35);
+            if (!bills.Any(b => b.Title == next.Title && b.Status is "Proposed" or "Adopted")) bills.Add(next);
+        }
+        if (institutionalShift != 0 && institutions.Transition == null)
+        {
+            var law = institutions.Laws.Axes;
+            var practice = institutions.Practice.Axes;
+            institutions = institutions with
+            {
+                Laws = institutions.Laws with { Axes = law with { Decentralization = Score(law.Decentralization + institutionalShift) } },
+                Practice = institutions.Practice with { Axes = practice with { Decentralization = Score(practice.Decentralization + institutionalShift) } }
+            };
         }
         while (bills.Count > 10) bills.RemoveAt(bills.FindIndex(b => b.Status is "Rejected" or "In force"));
         return ([.. bills], Math.Clamp(services, -.03, .03), Math.Min(transfers, .035), Math.Clamp(payroll, -.04, .04), institutions);

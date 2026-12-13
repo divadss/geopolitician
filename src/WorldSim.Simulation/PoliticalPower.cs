@@ -86,6 +86,21 @@ internal sealed partial class PoliticalMonth
                 - ambition * .13 - 20 * stress + .12 * ((old?.Blocs.FirstOrDefault(b => b.Name == ally)?.Loyalty ?? 50) - 50), .1);
             return new PowerBloc(name, weights[i] * 100 / sum, loyalty, cohesion, ambition, ally);
         }).ToImmutableArray();
+        var ruling = prior?.Parties.FirstOrDefault(p => p.Id == Incumbent) ?? prior?.Parties.MaxBy(p => p.Base);
+        var wings = ruling?.Organization?.Wings ?? [];
+        // Patronage works in both directions. A strong caucus can reward a
+        // patron or draw support away from institutions backing its rivals.
+        if (wings.Count > 0 && competition < 55)
+        {
+            var weight = blocs.Select(b => b.Influence + .09 * wings.Where(w => w.Patron == b.Name).Sum(w => w.Share)).ToArray();
+            var aggregate = weight.Sum();
+            blocs = [.. blocs.Select((b, i) => b with
+            {
+                Influence = 100 * weight[i] / aggregate,
+                Loyalty = Score(b.Loyalty + .018 * wings.Where(w => w.Patron == b.Name)
+                    .Sum(w => (w.Loyalty - 50) * w.Share / 100))
+            })];
+        }
         var support = blocs.Sum(b => b.Influence * b.Loyalty) / 100;
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
         var stability = Score(.39 * legitimacy + .41 * support + .2 * authority - stress * 20);
@@ -125,7 +140,9 @@ internal sealed partial class PoliticalMonth
         {
             var winner = contest is { Winner: null, ChallengerSupport: >= 50 } ? contest.Challenger : pillar;
             if (contest != null) contest = contest with { Winner = winner };
-            var incoming = Person(winner, outgoing: leader.Name);
+            var nominee = wings.Where(w => w.Rank >= 2 && w.Candidate != leader.Name)
+                .MaxBy(w => w.Share + .25 * w.Loyalty + (w.Patron == winner ? 12 : 0));
+            var incoming = Person(winner, regime == "Single-party state" ? nominee?.Candidate : null, leader.Name);
             Record("Succession", $"{winner} confirmed {incoming.Name} after {leader.Name}.", true);
             leader = incoming;
             if (winner != pillar)
@@ -135,7 +152,8 @@ internal sealed partial class PoliticalMonth
             }
         }
         var reform = Score(.32 * society.Education * 100 + .35 * (100 - legitimacy) + .23 * competition +
-            .1 * (100 - control) + 25 * stress);
+            .1 * (100 - control) + 25 * stress +
+            (competition < 55 ? .32 * ((wings.Count > 0 ? wings[0].Share : 33) - 33) : 0));
         return new(regime, pillar, legitimacy, support, stability, control, patronage, corruption, approval,
             declared, competition, blocs, lobby, leader, crisis, reform, contest);
     }
