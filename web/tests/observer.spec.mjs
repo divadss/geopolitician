@@ -2528,16 +2528,22 @@ test('reads the journal and compares monthly results without exposing later hist
 })
 
 test('compares countries and traces decisions only up to the selected date', async ({ request, page }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   const world = '/api/v1/worlds/world-2000'
   const opening = await (await request.get(world + '/rankings?date=2000-01-01')).json()
   expect(opening.rows).toHaveLength(198)
   expect(opening.rows.every(c => !c.history.length && c.annualGdp == null && c.growth == null)).toBe(true)
   expect(opening.rows.find(c => c.id === 'CZE').urban).toBeCloseTo(.740038, 5)
-  for (let i = 0; i < 2; i++) {
-    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
-    expect(response.ok(), await response.text()).toBe(true)
+  // The opening diplomatic review is staggered. A proposal alone has no previous round to trace.
+  await advanceUntil(request, world, '2000-03-01')
+  const edition = async () => (await (await request.get(world + '/journal?country=CZE')).json()).primary.report.society
+  let report = await edition()
+  for (let month = 0; month < 6 && (report.talks?.round ?? 0) < 2; month++) {
+    const next = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
+    expect(next.ok()).toBe(true)
+    report = await edition()
   }
+  expect(report.talks?.round).toBeGreaterThanOrEqual(2)
   const live = await (await request.get(world + '/rankings')).json()
   const cz = live.rows.find(c => c.id === 'CZE')
   expect(cz.perCapita).toBeCloseTo(cz.gdp * 1e6 / cz.population, 4)
@@ -2550,8 +2556,6 @@ test('compares countries and traces decisions only up to the selected date', asy
   expect(community.urban).toBeGreaterThan(0)
   expect(community.localBudget).toBeGreaterThanOrEqual(0)
   expect(community.productivity).toBeUndefined()
-  const journal = await (await request.get(world + '/journal?country=CZE')).json()
-  const report = journal.primary.report.society
   expect(report.strata).toHaveLength(3)
   expect(report.enterpriseInvestment).toBeUndefined()
   const trace = world + '/causes?eventId=' + encodeURIComponent(report.talks.eventId)
@@ -2573,9 +2577,14 @@ test('compares countries and traces decisions only up to the selected date', asy
   await modal.getByLabel('Sort ascending').click()
   await table.evaluate(el => { el.parentElement.scrollTop = el.parentElement.scrollHeight })
   await expect(table.locator('tr[aria-rowindex="199"]')).toContainText('China')
-  await modal.getByLabel('Show all rows').check()
-  await expect(table.locator('tbody tr')).toHaveCount(198)
-  await modal.getByLabel('Show all rows').uncheck()
+  const showAll = modal.getByLabel('Show all rows')
+  const rows = table.locator('tbody tr')
+  await showAll.check()
+  await expect(rows).toHaveCount(198)
+  await expect(table.locator('tr[aria-rowindex="199"]')).toContainText('China')
+  await showAll.uncheck()
+  await expect.poll(() => rows.count()).toBeLessThan(45)
+  await expect(table).toHaveAttribute('aria-rowcount', '199')
   const search = modal.getByLabel('Find a ranked country')
   await search.fill('CZE')
   await modal.getByLabel('Compare Czechia').check()
