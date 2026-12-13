@@ -99,23 +99,41 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect(report.residentBytes).toBeGreaterThan(0)
     expect(report.timings.some(t => t.name === 'projection' && t.count > 0 && t.p95 >= t.median)).toBe(true)
     await page.getByRole('button', { name: /My account/ }).click()
-    await page.getByRole('button', { name: 'Manage accounts' }).click()
     const directory = page.getByRole('region', { name: 'Accounts and credits' })
+    // Each search, including clearing the form, replaces the previous page.
+    // Wait for that specific response before checking the rendered rows.
+    async function loadAccounts(query, action) {
+      const [response] = await Promise.all([
+        page.waitForResponse(response => {
+          const url = new URL(response.url())
+          return url.pathname === adminDirectory && url.searchParams.get('search') === query
+        }),
+        action(),
+      ])
+      expect(response.ok()).toBe(true)
+      const result = await response.json()
+      await expect(directory).toHaveAttribute('aria-busy', 'false', { timeout: 15_000 })
+      return result.accounts
+    }
+    await loadAccounts('', () => page.getByRole('button', { name: 'Manage accounts' }).click())
     await expect(directory.getByRole('row', { name: /Test Player.*100/ })).toBeVisible()
     await expect(directory.getByRole('row', { name: /Test Administrator.*100/ })).toBeVisible()
     const search = directory.getByRole('searchbox')
-    await search.fill('nobody')
-    await search.press('Enter')
+    async function findAccounts(query) {
+      await search.fill(query)
+      return loadAccounts(query, () => search.press('Enter'))
+    }
+    expect(await findAccounts('nobody')).toEqual([])
     await expect(directory.getByText('No accounts found.')).toBeVisible()
-    await search.fill('test player')
-    await search.press('Enter')
+    expect((await findAccounts('test player')).map(account => account.name)).toEqual(['Test Player'])
     await expect(directory.getByRole('row', { name: /Test Player/ })).toBeVisible()
     await expect(directory.getByText('Test Administrator')).toHaveCount(0)
     await directory.getByRole('button', { name: 'Spending history' }).click()
-    await expect(page.getByText('No credits spent yet.')).toBeVisible()
-    await page.getByRole('button', { name: /All accounts/ }).click()
+    const spending = page.getByRole('region', { name: 'Spending history' })
+    await expect(spending.getByText('No credits spent yet.')).toBeVisible({ timeout: 15_000 })
+    await loadAccounts('test player', () => spending.getByRole('button', { name: /All accounts/ }).click())
     await expect(search).toHaveValue('test player')
-    await directory.getByRole('button', { name: 'Clear search' }).click()
+    await loadAccounts('', () => directory.getByRole('button', { name: 'Clear search' }).click())
     await expect(directory.getByText('Test Administrator')).toBeVisible()
   } finally {
     await visitor.close()

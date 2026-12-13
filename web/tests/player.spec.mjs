@@ -85,6 +85,9 @@ test('player spends credits with preview, private receipt and public history', a
     await visitor.close()
   }
 
+  // Load the mobile directory at its target size. Resizing the live map beneath
+  // an already open dialog can stall the first layout read on software WebGL.
+  await adminPage.setViewportSize({ width: 390, height: 844 })
   await useBasemapOnly(adminPage)
   await adminPage.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
   await adminPage.goto('/')
@@ -93,7 +96,6 @@ test('player spends credits with preview, private receipt and public history', a
   const modal = adminPage.getByRole('dialog', { name: 'Správa účtů' })
   const player = modal.getByRole('row', { name: /Test Player/ })
   await expect(player.getByRole('cell').nth(1)).toHaveText(/100/)
-  await adminPage.setViewportSize({ width: 390, height: 844 })
   await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await modal.getByRole('row', { name: /Test Player/ }).getByRole('button', { name: 'Historie útrat' }).click()
   const payment = modal.locator('summary')
