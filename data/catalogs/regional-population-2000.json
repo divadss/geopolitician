@@ -9,7 +9,7 @@
   },
   "methodology": "Sum of estimated resident population for cell centers inside each opening-atlas region. Grid values are independent of simulated national totals.",
   "rasterPopulation": 6067975530,
-  "scenarioSha256": "7d879bb3c0acad48d623c367a572fbfe5565dba4dd23a6709083a03613b7f27a",
+  "scenarioSha256": "9be1e7f02f9b427c795a810ce28bd1774968254ab175bb7e4e07b6557414f714",
   "nationalPopulation": {
     "KIR": {
       "population": 84494,

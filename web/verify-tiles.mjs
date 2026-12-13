@@ -6,6 +6,23 @@ import { fromGeojsonVt } from '@maplibre/vt-pbf'
 import assert from 'node:assert/strict'
 
 import { flagFiles, sprites } from './flags.mjs'
+import { openingRegionalTotals } from '../scripts/opening-regional-totals.mjs'
+
+// Check the published atlas against the scenario before launching the browser suite.
+const read = file => JSON.parse(readFileSync(file, 'utf8'))
+const totals = openingRegionalTotals(read('../data/scenarios/00-world.json'), read('../data/catalogs/world-2000-profile.json'))
+const atlas = read('dist/maps/atlas.json')
+assert.deepEqual(new Set(atlas.countries.map(country => country.id)), new Set(totals.keys()))
+for (const country of atlas.countries) {
+  const opening = totals.get(country.id)
+  for (const [field, expected] of Object.entries({
+    population: opening.population, areaKm2: opening.areaKm2, gdpPerCapita: opening.annualOutputUsd / opening.population,
+  })) {
+    assert.equal(country[field], expected, `Stale opening atlas value for ${country.id}.${field}`)
+  }
+}
+console.log(`Opening atlas totals matched ${totals.size} governments.`)
+
 for (const sprite of sprites) {
   for (const [file, svg] of flagFiles(sprite))
     assert.equal(readFileSync('dist/flags/' + sprite + '/' + file, 'utf8'), svg)
