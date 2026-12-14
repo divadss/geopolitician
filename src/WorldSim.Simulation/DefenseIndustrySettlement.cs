@@ -74,7 +74,7 @@ internal sealed partial class DefenseIndustryMarket
                 _ => "Regional public orders fall"
             };
             events.Add(new($"industry-{month:yyyyMM}-{f.Id}", "IndustryChange", month.AddMonths(1), book.Id,
-                f.RegionId, title, FormattableString.Invariant($"Monthly revenue USD {f.Revenue:N2} million. Estimated jobs {f.Jobs:N0}."), null));
+                f.RegionId, title, FormattableString.Invariant($"Monthly revenue USD {f.Revenue:N2} million. Jobs {f.Jobs:N0}."), null));
         }
         var report = new DefenseIndustryMonth(month, book.Budget, book.Domestic, book.Imports, book.Exports,
             Math.Max(0, book.Budget - book.Domestic - book.Imports), domesticCost, [.. results], [.. book.Deals],

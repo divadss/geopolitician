@@ -149,6 +149,25 @@ internal sealed partial class WorldCalibration
             }
         }
 
+        // Contracted volume is measured at opening demand. Estimate room for
+        // alternative orders and demographic growth at both ends of a crossing.
+        for (int i = 0; i < routes.Count; i++)
+        {
+            var route = routes[i];
+            var buyer = _owners[route.ToRegionId].Id;
+            if (ExporterProfile.For(buyer)?.Gulf != true || buyer == _owners[route.FromRegionId].Id ||
+                original.Contains((route.FromRegionId, route.ToRegionId))) continue;
+            var profile = profiles[route.ToRegionId];
+            var deficit = Math.Max(0, 1 - profile.AnnualHarvest / (12 * profile.MonthlyDemand));
+            var benchmark = _opening.FoodSupply[buyer].Imports!.Share;
+            var margin = route.MonthlyCapacity * (.95 + Math.Max(0, deficit - benchmark) / benchmark);
+            routes[i] = route with { MonthlyCapacity = route.MonthlyCapacity + margin, FlexibleImport = true };
+            if (route.Shipping?.ToPort is { } port)
+                handling[port] = handling.GetValueOrDefault(port) + margin;
+            if (route.Shipping?.FromPort is { } origin)
+                handling[origin] = handling.GetValueOrDefault(origin) + margin;
+        }
+
         // Port-local population alone understates service to inland regions.
         // Count each route's handling once at each end. Preserve measured volumes.
         foreach (var (id, capacity) in handling)

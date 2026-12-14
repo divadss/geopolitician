@@ -30,6 +30,7 @@ const tax = computed(() => props.report.treasury)
 const finance = computed(() => props.report.finance)
 const foreign = computed(() => props.report.external)
 const work = computed(() => props.report.labour)
+const residents = computed(() => work.value.residents)
 const mobility = computed(() => work.value.mobility)
 const income = computed(() => props.report.livelihoods)
 const crisis = computed(() => props.report.crisis)
@@ -59,7 +60,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <div>GDP · 3 months<strong>{{ pct(report.quarterGrowth) }}</strong></div>
       <div>Inflation · year<strong>{{ pct(report.inflation) }}</strong></div>
       <div>Unemployment<strong>{{ pct(work.workforce > 0 ? work.unemployed / work.workforce : null) }}</strong></div>
-      <div v-if="isState">Debt / output<strong>{{ (tax.observedMonths ?? 0) < 12 ? '≈ ' : '' }}{{ pct(tax.debtRatio) }}</strong></div>
+      <div v-if="isState">Debt / output<strong>{{ pct(tax.debtRatio) }}</strong></div>
       <div v-if="isState">Credit rating<strong>{{ tax.rating }}</strong></div>
     </div>
     <p v-if="report.annualGrowth == null">Annual comparisons appear after 13 monthly reports.</p>
@@ -77,7 +78,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <small v-if="series.length < 2">Opening USD</small>
       <header v-else><span>{{ month(series[0]?.month ?? report.month) }}</span><span>Opening USD</span><span>{{ month(report.month) }}</span></header>
     </div>
-    <p>Estimated breakdowns use model assumptions. Changes are measured over settled months.</p>
+    <p>Changes are measured over settled months.</p>
     <details v-if="contributions.length" open>
       <summary>Monthly real GDP change · {{ delta.format(change) }}%</summary>
       <div v-for="row in contributions" :key="row.name" class="bridge">
@@ -91,12 +92,12 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <summary>Households and living standards</summary>
       <dl>
         <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
-        <div><dt>Purchasing power estimate</dt><dd>{{ fmt(report.purchasingPowerPerCapita) }} int. dollars</dd></div>
+        <div><dt>Purchasing power</dt><dd>{{ fmt(report.purchasingPowerPerCapita) }} int. dollars</dd></div>
         <div><dt>Median monthly pay</dt><dd>{{ fmt(living.medianWage) }} {{ currency }}</dd></div>
         <div><dt>Real pay · annual change</dt><dd>{{ pct(report.annualWageGrowth) }}</dd></div>
         <div><dt>Gini coefficient · five groups</dt><dd>{{ fmt(living.gini) }}</dd></div>
         <div><dt>Below 60% of median income</dt><dd>{{ pct(living.poverty) }}</dd></div>
-        <div><dt>Income mobility estimate</dt><dd>{{ pct(living.mobility) }}</dd></div>
+        <div><dt>Income mobility</dt><dd>{{ pct(living.mobility) }}</dd></div>
         <div><dt>Under one month of reserves</dt><dd>{{ pct(living.vulnerable) }}</dd></div>
       </dl>
       <select v-model="fifth" aria-label="Income group">
@@ -160,6 +161,18 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div v-else><dt>Retirement age</dt><dd>{{ fmt(work.retirementAge) }}</dd></div>
       </dl>
     </details>
+    <details v-if="residents">
+      <summary>Residents and employment</summary>
+      <dl>
+        <div><dt>Citizens</dt><dd>{{ count(residents.citizens) }}</dd></div>
+        <div><dt>Foreign contract workers</dt><dd>{{ count(residents.contractWorkers) }}</dd></div>
+        <div><dt>Other foreign residents</dt><dd>{{ count(residents.otherResidents) }}</dd></div>
+        <div><dt>Citizen unemployment</dt><dd>{{ pct(residents.citizenWorkforce > 0 ? residents.citizenUnemployed / residents.citizenWorkforce : null) }}</dd></div>
+        <div><dt>Foreign resident unemployment</dt><dd>{{ pct(residents.foreignWorkforce > 0 ? residents.foreignUnemployed / residents.foreignWorkforce : null) }}</dd></div>
+        <div><dt>Public / private jobs</dt><dd>{{ count(residents.publicJobs) }} / {{ count(residents.privateJobs) }}</dd></div>
+        <div><dt>Public / private wage (% of mean)</dt><dd>{{ pct(residents.publicWageIndex) }} / {{ pct(residents.privateWageIndex) }}</dd></div>
+      </dl>
+    </details>
     <details v-if="mobility">
       <summary>Cross-border work and remittances</summary>
       <dl>
@@ -199,7 +212,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       </dl>
       <p>Industrial inputs · delivered / ordered · share of deliveries</p>
       <article v-for="item in report.suppliers" :key="item.supplier">
-        <header><b>{{ partner(item.supplier) }}</b><span>{{ item.historical ? 'Opening route' : 'Estimated route' }}</span></header>
+        <header><b>{{ partner(item.supplier) }}</b><span v-if="item.historical">Opening route</span></header>
         {{ usd(item.deliveredUsd) }} / {{ usd(item.orderedUsd) }} · {{ pct(deliveries ? item.deliveredUsd / deliveries : 0) }}
         <p>Freight {{ pct(item.freight) }} · Tariff {{ rate(item.tariff) }} · Quota {{ pct(item.quota) }}</p>
         <template v-if="item.duties">
@@ -224,8 +237,8 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <summary>Customs and trade disputes · {{ customs.disputes.filter(d => d.stage !== 'Settled').length }} active</summary>
       <header><b>{{ partner(customs.authority) }}</b><span>Opening MFN rates</span></header>
       <dl>
-        <div><dt>Manufactures · {{ customs.manufacturesYear ?? 'Estimated' }}</dt><dd>{{ rate(customs.manufactures) }}</dd></div>
-        <div><dt>Primary products · {{ customs.primaryYear ?? 'Estimated' }}</dt><dd>{{ rate(customs.primary) }}</dd></div>
+        <div><dt>Manufactures<span v-if="customs.manufacturesYear"> · {{ customs.manufacturesYear }}</span></dt><dd>{{ rate(customs.manufactures) }}</dd></div>
+        <div><dt>Primary products<span v-if="customs.primaryYear"> · {{ customs.primaryYear }}</span></dt><dd>{{ rate(customs.primary) }}</dd></div>
         <div><dt>Government adjustment</dt><dd>{{ delta.format(customs.policyAdjustment * 100) }} pp</dd></div>
         <div><dt>Industry · assessed</dt><dd>{{ usd(customs.industrialDutyUsd) }}</dd></div>
         <div><dt>Food · assessed</dt><dd>{{ usd(customs.foodDutyUsd) }}</dd></div>
@@ -233,7 +246,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Customs collected</dt><dd>{{ money(tax.receipts.customs) }}</dd></div>
         <div><dt>Redirected industrial imports</dt><dd>{{ usd(customs.redirectedUsd) }}</dd></div>
       </dl>
-      <p>Sector rates and preferences are model estimates. Only duties collected enter the budget.</p>
+      <p>Only duties collected enter the budget.</p>
       <p v-if="!customs.disputes.length">No recent tariff disputes.</p>
       <article v-for="d in customs.disputes" :key="d.eventId">
         <header><b>{{ d.stage }} · Round {{ d.round }}</b><span>{{ d.updated }}</span></header>
@@ -285,7 +298,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details v-if="isState">
       <summary>Taxes, public spending and debt</summary>
-      <p v-if="tax.annualNominal != null">Debt uses twelve months of nominal GDP in local currency. Missing months use the opening estimate.</p>
+      <p v-if="tax.annualNominal != null">Debt uses twelve months of nominal GDP in local currency.</p>
       <p>{{ tax.progressive ? 'Progressive' : 'Flat' }} income tax distribution · {{ pct(tax.informalShare) }} informal activity</p>
       <dl>
         <div><dt>Corporate tax</dt><dd>{{ money(tax.receipts.corporation) }}</dd></div>

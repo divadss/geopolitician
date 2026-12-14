@@ -1073,7 +1073,6 @@ function drawMilitary() {
     const label = displayCountry({ id: fleet.countryId, name: fleet.country }) + ' · ' + t('Navy') +
       (fleet.submarines != null ? ' · ' + t('Submarines') + ' ' + militaryCount.format(fleet.submarines) : '')
     button.title = label + ' · ' + fleet.territory.name +
-      (fleet.offshoreEstimate ? ' · ' + t('Approximate coastal position') : '') +
       (fleet.aircraftCarriers != null ? ' · ' + t('Aircraft carriers') + ' ' + militaryCount.format(fleet.aircraftCarriers) : '')
     button.setAttribute('aria-label', props.scenario.map === 'earth' ? button.title : label)
     if (fleet.flag) button.append(flagIcon(fleet.flag))

@@ -113,6 +113,13 @@ public sealed partial class WorldEngine
                 var jobs = host.EconomyReport?.Labour;
                 var demand = Math.Clamp((host.Development?.Observation.Employment ?? 0) +
                     (jobs?.Vacancies ?? 0) / Math.Max(1, jobs?.Workforce ?? 0), 0, 1);
+                if (jobs != null && ExporterProfile.For(id) is { ContractShare: > .3 } && host.EconomyReport is { } report)
+                {
+                    var orders = report.Industries.Sum(i => i.Demand) /
+                        Math.Max(.001, report.Industries.Sum(i => i.ValueAdded));
+                    demand = Math.Clamp(demand + .2 * Math.Clamp(orders - 1, -.8, .25) -
+                        .45 * Math.Max(0, report.Housing.RentBurden - .32), 0, 1);
+                }
                 var access = wars.Contains(BilateralDiplomacy.Key(home.Id, id)) || home.Access?.Exit >= .9 || host.Access?.Entry >= .9
                     ? 0 : (1 - (home.Access?.Exit ?? 0)) * (1 - (host.Access?.Entry ?? 0));
                 if (access > 0 && openingEurope?.LabourAccess(home.Id, id) == true)
@@ -135,12 +142,8 @@ public sealed partial class WorldEngine
 internal static class WorkPermits
 {
     // Estimates of temporary workers among all international residents, including children.
-    internal static double ContractShare(string host) => host switch
-    {
-        "ARE" or "BHR" or "KWT" or "OMN" or "QAT" or "SAU" => .57,
-        "SGP" or "MYS" or "BRN" => .31,
-        _ => .07
-    };
+    internal static double ContractShare(string host) =>
+        ExporterProfile.For(host)?.ContractShare ?? (host is "SGP" or "MYS" ? .31 : .07);
 
     internal static (MigrationCommunity Community, long Issued, long Expired) Close(
         MigrationCommunity community, long arrivals, double access, DateOnly month, double hiring = 1)

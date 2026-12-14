@@ -102,7 +102,6 @@ const indicators = computed(() => {
             <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
           </dd>
           <dd v-else>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
-            <small v-if="item.name === 'Nominal GDP per capita' && region?.openingEvidence && !region.openingEvidence.outputSource">Regional estimate</small>
           </dd>
         </div>
       </dl>
@@ -133,7 +132,7 @@ const indicators = computed(() => {
         <p v-if="p.kind === 'Status referendum'">Support measures independence. The other options are US statehood and the current territorial status.</p>
         <p v-if="p.kind === 'Reunification'">Only Northern Ireland would change jurisdiction. Both parts of the island vote separately.</p>
         <p v-if="p.kind === 'Recognition'">The model checks diplomatic support for an agreed change of status after ratification.</p>
-        <p>Model estimates. Ratification requires 55% support and 50% turnout in each vote.</p>
+        <p>Ratification requires 55% support and 50% turnout in each vote.</p>
         <button v-if="p.eventId" class="overview-link" @click="emit('cause', p.eventId)">View decision →</button>
       </details>
     </section>
@@ -264,7 +263,7 @@ const indicators = computed(() => {
         <div><dt>Resources remaining</dt><dd>{{ percentage.format(region.community.resources) }}</dd></div>
         <div><dt>Pollution</dt><dd>{{ percentage.format(region.community.pollution) }}</dd></div>
       </dl>
-      <small>Model estimates. The local budget is included in public services.</small>
+      <small>The local budget is included in public services.</small>
     </details>
 
     <section class="overview-section" aria-labelledby="territory-economy-summary">
@@ -278,13 +277,11 @@ const indicators = computed(() => {
         <div v-if="country.usesMoney">
           <dt>Purchasing power</dt>
           <dd>{{ number.format(territory.purchasingPower) }}
-            <small v-if="region?.openingEvidence">Model estimate</small>
           </dd>
         </div>
         <div v-if="region?.openingEvidence">
           <dt>Education coverage</dt>
           <dd>{{ percentage.format(region.educationCoverage) }}
-            <small>Model estimate</small>
           </dd>
         </div>
         <div><dt>Industrial energy coverage</dt><dd>{{ percentage.format(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>

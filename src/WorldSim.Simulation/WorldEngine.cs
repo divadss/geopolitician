@@ -21,6 +21,7 @@ public sealed partial class WorldEngine
     private readonly int[] _currencyAnchors;
     private readonly Conversion[] _datedCurrencyConversions;
     private readonly int _euro;
+    private readonly int _dollar;
     private readonly (int[] RegionIndexes, double Satisfaction)[] _countryRegions;
     private readonly Dictionary<string, int> _regionIndex;
     private readonly Dictionary<string, int> _countryIndex;
@@ -66,6 +67,7 @@ public sealed partial class WorldEngine
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
         _regionCountries = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         _currencyAnchors = [.. scenario.Currencies.Select(currency => currency.Peg is { } peg ? currencies[peg.Anchor] : -1)];
+        _dollar = currencies.GetValueOrDefault("USD", -1);
         _euro = currencies.GetValueOrDefault("EUR", -1);
         _datedCurrencyConversions = scenario.History?.MonetaryCalendar is { } calendar
             ? [.. scenario.Countries.SelectMany(country => calendar.Countries.GetValueOrDefault(country.Id) ?? [],
@@ -109,7 +111,7 @@ public sealed partial class WorldEngine
             .Select(group => group.ToArray())];
         _inland = scenario.GlobalCalibration && scenario.Id == "world-2000" ? new InlandTrade(scenario) : null;
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex, scenario.Start, scenario.GlobalCalibration
-            ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null, _inland) : null;
+            ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null, _inland, scenario.Id == "world-2000" ? scenario : null) : null;
         if (scenario.GlobalCalibration && scenario.Id == "world-2000")
         {
             _customs = new CustomsUnion(scenario);
@@ -500,8 +502,9 @@ public sealed partial class WorldEngine
         if (_harvestWeather is not null) seasonalLosses = _harvestWeather.Settle(month, date, seasonalLosses, events);
         if (randomEvents is not null) seasonalLosses = randomEvents.AdjustHarvest(seasonalLosses, _regions.Length);
         aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
+        var accountingOwners = CommercialNetwork.AccountingOwners(_regionCountries, movedRegions);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
-            harvestAdjustments: seasonalLosses, populationChanges: presence);
+            harvestAdjustments: seasonalLosses, populationChanges: presence, owners: accountingOwners);
         var regionalAid = RegionalRelief(state, month, date, movedRegions, food, aid.Regions, events);
         var foodAid = MaritimeRelief(state, month, date, movedRegions, food, terminals, regionalAid, events);
         timer.Next("services-food");
@@ -568,7 +571,7 @@ public sealed partial class WorldEngine
         var europe = state.Europe is { } union
             ? EuropeanIntegration.Close(union, _scenario, state, date, europeanBudget, customs?.TradeVote, events) : null;
         var mobility = _transport is null ? null : new TransportMonth(_scenario, state, month, _regions, _regionIndex,
-            CommercialNetwork.AccountingOwners(_regionCountries, movedRegions), _regionCurrencies, _transport, presence);
+            accountingOwners, _regionCurrencies, _transport, presence);
         var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping, mobility?.FreightFactors);
         var transportFuel = mobility?.Measure(industrialTrade, tourism?.State, food?.Market);
         var construction = new PowerConstruction();
@@ -597,7 +600,7 @@ public sealed partial class WorldEngine
             var powerBook = power?.Countries.GetValueOrDefault(definition.Id);
             var energyTrade = powerBook?.Trade;
             var levy = _scenario.Id == "world-2000" && powerBook != null
-                ? ResourceFinance.Assessment(power!, powerBook) : (double?)null;
+                ? ResourceFinance.Assessment(power!, powerBook, definition.Id) : (double?)null;
             var levyWeight = levy > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
             double resourceReceipts = 0;
             var energyWeight = energyTrade == null ? 0 : regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
@@ -785,7 +788,9 @@ public sealed partial class WorldEngine
                 nominal += next.NominalOutput * fiscalRate;
                 incomeTax += accounts.IncomeTax * fiscalRate;
                 companyReceipts += (accounts.BusinessTaxes?.Total ?? 0) * fiscalRate;
-                resourceReceipts += (accounts.BusinessTaxes?.Resources ?? 0) * fiscalRate;
+                if (accounts.BusinessTaxes is { } receipt)
+                    resourceReceipts += (receipt.Resources + (ExporterProfile.For(previous.Id) is { PublicTake: > .1 }
+                        ? Math.Min(receipt.StateDividends, receipt.Resources * .35 / .65) : 0)) * fiscalRate;
                 payrollContributions += accounts.PayrollContributions * fiscalRate;
                 salesTax += accounts.Production.ProductTaxes * fiscalRate;
                 publicServices += accounts.Production.PublicServices * fiscalRate;
@@ -869,6 +874,9 @@ public sealed partial class WorldEngine
                     StabilizationFund = ResourceFinance.Balance(previous.Budget?.StabilizationFund ?? 0,
                         saving, budget, previous.Budget?.PaymentArrears ?? 0)
                 };
+            if (levy.HasValue || previous.Budget?.ForeignFundUsd > 0)
+                budget = ResourceFinance.Invest(previous.Id, month, budget, previous.Budget, saving, currency.UnitsPerDollar,
+                    _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0);
             var approvalChange = (randomEvents?.Get("approval", index).Delta ?? 0) +
                 (nuclear?.Countries.GetValueOrDefault(previous.Id)?.ApprovalChange ?? 0);
             var updated = previous with

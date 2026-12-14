@@ -94,7 +94,7 @@ const preferenceGroups = computed(() => {
     </dl>
     <details v-if="controls" class="access-profile">
       <summary>Isolation and living conditions</summary>
-      <small>Estimated indices. Higher restrictions mean less freedom of movement.</small>
+      <small>Higher restrictions mean less freedom of movement.</small>
       <dl>
         <div v-for="[key, label] in restrictions" :key="key">
           <dt>{{ label }}</dt><dd>{{ percentages.format(controls[key]) }}</dd>

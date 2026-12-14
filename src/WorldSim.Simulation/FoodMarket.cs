@@ -11,6 +11,10 @@ internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Ma
 internal sealed class FoodMarket
 {
     private readonly InlandTrade? _inland;
+    private readonly Dictionary<int, double> _reserveMonths = [];
+    private readonly double[] _baseDemand;
+    private readonly int[] _flexible;
+    private readonly int[] _reserveRoutes;
     private readonly FoodMarketDefinition _definition;
     private readonly (int Index, StapleRegion Profile)[] _profiles;
     private readonly CapacitatedLink[] _routes;
@@ -20,15 +24,25 @@ internal sealed class FoodMarket
     private readonly IReadOnlyDictionary<string, long>? _openingPopulation;
 
     public FoodMarket(FoodMarketDefinition definition, IReadOnlyDictionary<string, int> regionIndex, DateOnly start,
-        IReadOnlyDictionary<string, long>? openingPopulation = null, InlandTrade? inland = null)
+        IReadOnlyDictionary<string, long>? openingPopulation = null, InlandTrade? inland = null, Scenario? scenario = null)
     {
         _inland = inland;
+        _flexible = [.. definition.Links.Index().Where(p => p.Item.FlexibleImport).Select(p => p.Index)];
+        if (scenario != null)
+            foreach (var country in scenario.Countries)
+                if (ExporterProfile.For(country.Id) is { Gulf: true } exporter)
+                    foreach (var region in country.Regions)
+                        _reserveMonths[regionIndex[region.Id]] = exporter.FoodReserve;
         _definition = definition;
         _openingYear = start.Year;
         _openingPopulation = openingPopulation;
         _profiles = [.. definition.Regions.Select(profile => (regionIndex[profile.RegionId], profile))];
+        _baseDemand = new double[regionIndex.Count];
+        foreach (var (index, profile) in _profiles) _baseDemand[index] = profile.MonthlyDemand;
         _routes = [.. definition.Links.Select(link =>
             new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyCapacity))];
+        _reserveRoutes = [.. _routes.Index().Where(p => _reserveMonths.ContainsKey(p.Item.From) &&
+            _reserveMonths.ContainsKey(p.Item.To) && definition.Links[p.Index].Shipping == null).Select(p => p.Index)];
         var islands = _profiles.Where(p => p.Profile.Island != null).ToDictionary(p => p.Index, p => p.Profile.Island);
         _islandRoutes = [.. _routes.Index().Select(pair => (pair.Index,
                 From: islands.GetValueOrDefault(pair.Item.From), To: islands.GetValueOrDefault(pair.Item.To)))
@@ -39,7 +53,7 @@ internal sealed class FoodMarket
     public FoodSettlement Close(WorldState world, DateOnly month, bool shortfallEnabled,
         CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null, double[]? stapleCapacities = null,
         bool recordTerminals = true, IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments = null,
-        IReadOnlyDictionary<string, long>? populationChanges = null)
+        IReadOnlyDictionary<string, long>? populationChanges = null, int[]? owners = null)
     {
         var routes = stapleCapacities is null ? _routes :
             _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
@@ -155,6 +169,21 @@ internal sealed class FoodMarket
             Allocate(routes, normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);
         }
 
+        if (_flexible.Length > 0)
+        {
+            if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])routes.Clone();
+            foreach (var i in _flexible)
+            {
+                var route = routes[i];
+                var j = route.To;
+                var growth = demand[j] / Math.Max(1e-10, _baseDemand[j]);
+                var lowStock = world.Regions[j].FoodStock < demand[j] * _reserveMonths.GetValueOrDefault(j);
+                // Open spare contracts before rationing. Sanctions and damage
+                // already limit route.Capacity, which remains a hard ceiling.
+                var use = Math.Clamp((growth + (lowStock ? .75 : .32)) / 1.95, 0, 1);
+                routes[i] = route with { Capacity = route.Capacity * use };
+            }
+        }
         var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals);
         if (_openingPopulation is not null)
         {
@@ -163,6 +192,24 @@ internal sealed class FoodMarket
             var spare = new CapacitatedLink[routes.Length];
             for (var i = 0; i < routes.Length; i++)
                 spare[i] = routes[i] with { Capacity = Math.Max(0, routes[i].Capacity - flows[i]) };
+            // Release opening stocks on domestic roads before placing new orders.
+            // Keep at least three weeks after this month's consumption. Neither
+            // fresh imports nor relief consignments can be resold in this pass.
+            if (owners != null && _reserveMonths.Keys.Any(i => needs[i] > CapacityAllocator.QuantityTolerance))
+            {
+                var release = new double[count];
+                foreach (var i in _reserveMonths.Keys)
+                    release[i] = Math.Max(0, world.Regions[i].FoodStock - exports[i] -
+                        (aid?[i].Sent ?? 0) - 1.75 * demand[i]);
+                var roads = _reserveRoutes.Where(i => owners[spare[i].From] == owners[spare[i].To]).ToArray();
+                var sent = CapacityAllocator.Allocate(roads.Select(i => spare[i]).ToArray(), release, needs, imports, exports);
+                for (int j = 0; j < roads.Length; j++)
+                {
+                    var i = roads[j];
+                    flows[i] += sent[j];
+                    spare[i] = spare[i] with { Capacity = Math.Max(0, spare[i].Capacity - sent[j]) };
+                }
+            }
             var restock = new double[count];
             foreach (var (index, profile) in _profiles)
             {
@@ -173,7 +220,8 @@ internal sealed class FoodMarket
                 var untilHarvest = profile.MonthsUntilNext(month.Month);
                 var extra = SeasonalClimate.ExtraReserve(profile.Island, month.Month,
                     world.Regions[index].Community?.DroughtStress ?? 0);
-                var target = Math.Min(2, untilHarvest) + extra;
+                var reserve = _reserveMonths.GetValueOrDefault(index);
+                var target = Math.Max(reserve, Math.Min(2, untilHarvest) + extra);
                 if (profile.Island != null) islandReserve[index] = target;
                 // Keep the entire remaining season at the origin for discretionary sales.
                 offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(available - assistance.Received,
@@ -181,7 +229,7 @@ internal sealed class FoodMarket
                 if (exports[index] == 0 && needs[index] <= CapacityAllocator.QuantityTolerance)
                 {
                     var seasonalGap = demand[index] * (untilHarvest + extra) - remaining;
-                    var replenishment = profile.RegionId.StartsWith("RU-", StringComparison.Ordinal)
+                    var replenishment = reserve > 0 ? 1.35 : profile.RegionId.StartsWith("RU-", StringComparison.Ordinal)
                         ? Math.Clamp(1.15 - profile.AnnualHarvest / (12 * demand[index]), .65, 1.15) : .65;
                     restock[index] = Math.Max(0, Math.Min(demand[index] * (replenishment + .25 * extra),
                         Math.Max(demand[index] * target - remaining,
@@ -191,6 +239,20 @@ internal sealed class FoodMarket
             // Keep existing inland orders first. The second allocation sees
             // only unsold surplus and the part of the seasonal gap still open.
             var sea = terminals?.SeparateSeaRoutes(spare, flows, recordTerminals);
+            // After a shipping constraint, give residual orders priority over
+            // stockpiling on alternative land routes, respecting export reserves.
+            if (_reserveMonths.Count > 0 && sea != null)
+            {
+                var fallback = new double[count];
+                foreach (var destination in _reserveMonths.Keys) fallback[destination] = needs[destination];
+                var substitute = CapacityAllocator.Allocate(spare, offers, fallback, imports, exports);
+                foreach (var destination in _reserveMonths.Keys) needs[destination] = fallback[destination];
+                for (int i = 0; i < flows.Length; i++)
+                {
+                    flows[i] += substitute[i];
+                    spare[i] = spare[i] with { Capacity = Math.Max(0, spare[i].Capacity - substitute[i]) };
+                }
+            }
             var inland = CapacityAllocator.Allocate(spare, offers, restock, imports, exports);
             var overseas = sea == null ? null :
                 Allocate(sea, offers, restock, imports, exports, terminals, recordTerminals, flows);

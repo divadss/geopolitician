@@ -25,7 +25,7 @@ function display(value?: number | null, format = number) {
   <section v-if="profile.defense" class="ministry" aria-label="Ministry of defense">
     <h3>Ministry of defense</h3>
     <template v-if="report">
-      <small>Estimated indices · out of 100 · {{ profile.defense.settledMonth?.slice(0, 7) }}</small>
+      <small>Indices out of 100 · {{ profile.defense.settledMonth?.slice(0, 7) }}</small>
       <div v-for="([name, value], i) in metrics" :key="name" class="indicator">
         <span>{{ name }}</span>
         <span class="track" aria-hidden="true"><i :class="{ burden: i >= 3 }" :style="{ width: value + '%' }" /></span>

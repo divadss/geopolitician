@@ -64,9 +64,15 @@ public sealed record LabourMarket(double Workforce, double Unemployed, double Va
     public double? RetirementMen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? RetirementWomen { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ResidentLabour? Residents { get; init; }
 }
 
 // Workers on a permit are already residents of the host. Commuters remain at home.
+public sealed record ResidentLabour(long Citizens, long ContractWorkers, long OtherResidents,
+    double CitizenWorkforce, double ForeignWorkforce, double CitizenUnemployed, double ForeignUnemployed,
+    double PublicJobs, double PrivateJobs, double PublicWageIndex, double PrivateWageIndex);
+
 public sealed record LabourMobility(long TemporaryWorkers, long WorkersAbroad, long VisasIssued, long VisasExpired,
     long IncomingCommuters, long OutgoingCommuters, double RemittancesReceivedUsd, double RemittancesPaidUsd,
     double CommuterIncomeUsd);

@@ -50,7 +50,7 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
   <section class="station-register" aria-label="Regional stationing and conflicts">
     <details v-if="profile.stations" ref="bases" :open="restore?.basesOpen">
       <summary><span>Regional bases</span> · {{ profile.stations.length }}</summary>
-      <p class="note">Regional estimates at the last monthly close. Markers represent regional totals. Costs are part of existing spending.</p>
+      <p class="note">Markers represent regional totals. Costs are included in existing spending.</p>
       <select v-model="filter" aria-label="Base category">
         <option value="">All services</option>
         <option value="Land">Ground forces</option>
@@ -127,7 +127,7 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
           <p>Service / civilian deaths <b>{{ num(e.chronicle.serviceDeaths) }} / {{ num(e.chronicle.civilDeaths) }}</b></p>
           <p>Injuries / displacements <b>{{ num(e.chronicle.injured) }} / {{ num(e.chronicle.displaced) }}</b></p>
           <p>Capital damage <b>{{ usd(e.chronicle.capitalLossUsd) }}</b></p>
-          <p>Estimated additional spending <b>{{ usd(e.chronicle.costUsd) }}</b></p>
+          <p>Additional spending <b>{{ usd(e.chronicle.costUsd) }}</b></p>
           <article v-if="e.chronicle.agreement">
             <strong>{{ e.chronicle.agreement.terms }}</strong>
             <p v-if="e.chronicle.agreement.observers">International observer mission</p>

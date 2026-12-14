@@ -12,7 +12,10 @@ internal sealed partial class PoliticalMonth
         "CUB" => ("Single-party state", "Council of State"),
         "LAO" => ("Single-party state", "Politburo"),
         "PRK" => ("Dynastic personalism", "Ruling family"),
-        "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" or "ARE" => ("Absolute monarchy", "Royal court"),
+        "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" => ("Absolute monarchy", "Royal court"),
+        "ARE" => ("Federal monarchy", "Supreme Council of Rulers"),
+        "BHR" => ("Hereditary monarchy", "Royal court"),
+        "KWT" => ("Constitutional monarchy", "Ruling family"),
         "IRN" => ("Clerical republic", "Clerical council"),
         "AFG" or "VAT" => ("Theocracy", "Religious leadership"),
         "MMR" or "PAK" or "SDN" => ("Military government", "Officer council"),
@@ -70,6 +73,14 @@ internal sealed partial class PoliticalMonth
             (1 - .55 * society.Education) * (1 - access.Grievance);
         var approval = Score(.48 * memory + .32 * state.GovernmentSupport + .2 * (state.Society?.LivingStandard ?? memory)
             + persuasion - 16 * (access?.Grievance ?? 0) - (scandal ? 11 : 0));
+        if (economy.Labour.Residents is { } residents && regime == opening)
+        {
+            var arrears = (state.Budget?.PaymentArrears ?? 0) / Math.Max(1, state.Budget?.Revenue ?? 0);
+            var citizens = ResidentWorkforce.CitizenApproval(residents, approval, arrears);
+            // Residents affect living conditions and unrest. Formal political influence
+            // in these systems is concentrated among citizens.
+            approval = Score(.75 * citizens + .25 * approval);
+        }
         var legitimacy = Adjust(old?.Legitimacy ?? memory, .6 * approval + .2 * axes.CivilLiberties +
             .2 * (100 - corruption) - stress * 20, .12);
         var declared = approval + (100 - approval) * Math.Min(.995,
@@ -87,6 +98,7 @@ internal sealed partial class PoliticalMonth
         var concentration = regime switch
         {
             "Absolute monarchy" or "Dynastic personalism" => 1.55,
+            "Federal monarchy" or "Hereditary monarchy" => 1.35,
             "Single-party state" or "Theocracy" or "Military government" => 1.25,
             "Transitional government" => .7,
             _ => 1
@@ -98,7 +110,14 @@ internal sealed partial class PoliticalMonth
             names[4] == "Senior officers" ? 52 - .26 * axes.CivilianControl :
                 controlled ? 6 + 12 * labourStress : 5 + axes.CivilLiberties * (.13 + .45 * labourStress),
             names[5] == "Party officials" ? 28 + .25 * patronage : 7 + axes.CivilLiberties * .25];
-        if (regime == opening) LocalBlocs(names, weights);
+        if (regime == opening)
+        {
+            LocalBlocs(names, weights);
+            if (country.Id == "ARE") (names[2], weights[2]) = ("Emirate governments", 43);
+            if (country.Id == "KWT") (names[5], weights[5]) = ("National Assembly", 24 + .28 * competition);
+            if (country.Id is "QAT" or "OMN" or "SAU" or "BHR")
+                (names[5], weights[5]) = ("Consultative council", 10 + .14 * axes.ExecutiveChecks);
+        }
         var lobby = names[Enumerable.Range(1, names.Length - 1).MaxBy(i => weights[i] *
             (.65 + (old?.Blocs.FirstOrDefault(b => b.Name == names[i])?.Cohesion ?? 65) / 180))];
         var sum = weights.Sum();

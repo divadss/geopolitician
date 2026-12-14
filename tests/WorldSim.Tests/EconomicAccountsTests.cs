@@ -176,7 +176,7 @@ public sealed class EconomicAccountsTests
                     (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt);
                 Assert.InRange(budget.StabilizationFund, 0, budget.Cash);
                 CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid -
-                    budget.BankEquityPurchase + budget.PaymentArrears - (opening.Budget?.PaymentArrears ?? 0),
+                    budget.BankEquityPurchase - budget.ForeignFundPurchase + budget.PaymentArrears - (opening.Budget?.PaymentArrears ?? 0),
                     budget.Cash, Math.Abs(budget.Balance));
                 offset += definition.Regions.Length;
             }

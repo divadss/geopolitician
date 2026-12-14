@@ -66,7 +66,7 @@ const rows = computed(() => {
       </dl>
       <details>
         <summary>Party accounts</summary>
-        <small>Estimated monthly dues equivalents</small>
+        <small>Monthly dues equivalents</small>
         <dl>
           <div><dt>Dues</dt><dd>{{ n(org.dues) }}</dd></div>
           <div><dt>Public grants</dt><dd>{{ n(org.publicGrant) }}</dd></div>
@@ -153,7 +153,7 @@ const rows = computed(() => {
     </div>
     <div v-else>
       <p>Undecided · {{ n(model.undecided) }}%</p>
-      <small>Estimated net movements since the last monthly report, including undecided voters.</small>
+      <small>Net changes since the last monthly report, including undecided voters.</small>
       <p v-if="!flows.length">No recorded transfers</p>
       <article v-for="flow in flows" :key="flow.from + '/' + flow.to">
         {{ name(flow.from) }} → {{ name(flow.to) }} · {{ signed(flow.points) }} pp

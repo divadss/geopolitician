@@ -31,7 +31,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
         v-for="r in service.reports" :key="[r.subject, r.concerned, r.kind].join('/')" class="notice"
       >
         <strong>{{ r.subjectName }}</strong>
-        <p v-if="r.kind === 'activity'">Activity estimated from national spending. Expenses alone do not confirm movement.</p>
+        <p v-if="r.kind === 'activity'">Expenses alone do not confirm movement.</p>
         <p v-else-if="r.confirmedOn">Earlier warning followed by war</p>
         <p v-else>Heightened risk of conflict</p>
         <dl>

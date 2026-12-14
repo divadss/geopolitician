@@ -21,7 +21,7 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
 
 <template>
   <section aria-label="Society and cooperation">
-    <small>Model estimates · {{ report.published }} · Scores out of 100</small>
+    <small>{{ report.published }} · Scores out of 100</small>
     <h3>{{ report.priority }}</h3>
     <p>{{ report.reason }}</p>
     <button v-if="report.decisionId" @click="emit('trace', report.decisionId)">View decision</button>

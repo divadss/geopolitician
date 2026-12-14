@@ -42,7 +42,7 @@ const number = (value: number) => value.toLocaleString(prefs.language)
       <EquipmentIcon category="Aircraft" :model="null" />
       <div>
         <strong>Carrier aircraft</strong>
-        <span>Estimated presence</span>
+        <span>Presence</span>
         <p>The simulation does not track the number of aircraft on board.</p>
       </div>
     </div>

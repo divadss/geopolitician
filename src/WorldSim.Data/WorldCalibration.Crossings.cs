@@ -24,6 +24,10 @@ internal sealed partial class WorldCalibration
         // Keep the straits distinct even where the atlas approximates a ferry as a land edge.
         foreach (var r in _regions)
             if (RegionalProfile.For(r.Id)?.Island is { } island) _land[r.Id] = island;
+        // The Manama–Muharraq causeways already carried road traffic in 2000.
+        // The sea gap in the atlas does not require a separate freight landing.
+        if (_land.ContainsKey("BH-15") && _land.TryGetValue("BH-13", out var manama))
+            _land["BH-15"] = manama;
     }
 
     private bool Water(string from, string to) => _land.Count > 0 && _land[from] != _land[to];

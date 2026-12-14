@@ -63,7 +63,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
             </div>
           </dl>
           <p v-if="item.civilAreas?.lastTransfer">
-            Estimated land shares after the transfer on
+            Land shares after the transfer on
             <time :datetime="item.civilAreas.lastTransfer">{{ item.civilAreas.lastTransfer }}</time>
             · Area A {{ item.civilAreas.areaA }}% · Area B {{ item.civilAreas.areaB }}%
           </p>

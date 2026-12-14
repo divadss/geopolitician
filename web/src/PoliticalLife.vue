@@ -45,7 +45,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
 
 <template>
   <section class="life" aria-label="Political life">
-    <small>Monthly estimates · {{ life.asOf }}</small>
+    <small>{{ life.asOf }}</small>
     <h3>{{ power.regime }}</h3>
     <div class="metrics">
       <div v-for="[title, value] in [['Stability', power.stability], ['Legitimacy', power.legitimacy], ['Trust', life.trust]] as const" :key="title">
@@ -94,8 +94,8 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
           </tr>
         </tbody>
       </table>
-      <small v-if="closed">Support reflects estimated private preferences, including views outside the legislature.</small>
-      <small v-else>Support estimates private preferences. Polls include reporting bias and sampling noise.</small>
+      <small v-if="closed">Support includes views outside the legislature.</small>
+      <small v-else>Polls may differ from voter preferences.</small>
       <label>Party profile
         <select :value="party.id" @change="focus = ($event.target as HTMLSelectElement).value">
           <option v-for="p in bySupport" :key="p.id" :value="p.id">{{ p.name }}</option>
@@ -219,7 +219,6 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <small>{{ item.date }} · {{ item.kind }}</small><div>{{ item.detail }}</div>
       </article>
     </details>
-    <small>Model estimates include party positions, local contests and personal traits. Some names are simulated.</small>
   </section>
 </template>
 

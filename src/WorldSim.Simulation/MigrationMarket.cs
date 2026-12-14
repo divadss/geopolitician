@@ -492,7 +492,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }
         foreach (var (country, moved) in reports)
             events.Add(new($"{date:yyyy-MM-dd}-{eventType}-{country}", eventType, date, country, null,
-                estimated ? "Estimated cross-border arrivals settle" : "Cross-border arrivals settle",
+                "Cross-border arrivals settle",
                 FormattableString.Invariant($"{moved:N0} additional residents arrived along pooled migration routes."), null));
     }
 

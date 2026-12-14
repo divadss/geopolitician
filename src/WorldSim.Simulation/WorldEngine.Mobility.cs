@@ -7,7 +7,7 @@ public sealed partial class WorldEngine
     private sealed class LabourPool
     {
         public double Jobs, Payroll, Liquid, Earnings, TransferDemand, ExpectedReceipts, HouseholdSpending;
-        public long Temporary, Abroad, Incoming, Outgoing;
+        public long Temporary, Abroad, Incoming, Outgoing, Foreign;
         public double Received, Paid, NetWages;
         public double Wage => Jobs > 0 ? Payroll / Jobs : 0;
     }
@@ -40,13 +40,14 @@ public sealed partial class WorldEngine
                 var source = countries[home];
                 var destination = countries[host];
                 var pool = pools[host];
+                pool.Foreign += link.Residents;
                 pool.Temporary += link.TemporaryWorkers;
                 pools[home].Abroad += link.TemporaryWorkers;
                 var access = Math.Min(source.Access?.FinancialAccess ?? 1, destination.Access?.FinancialAccess ?? 1);
                 if (access <= 0 || communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, link.Host))) continue;
                 var settled = link.Residents - link.TemporaryWorkers - link.PendingReturns;
                 var employed = (settled - .38 * Math.Min(settled, link.Integrating)) * .45 * destination.Development!.Observation.Employment;
-                var wage = pool.Wage * .78;
+                var wage = pool.Wage * (ExporterProfile.For(link.Host)?.ContractWage ?? .78);
                 var earnings = wage * (employed + link.TemporaryWorkers);
                 var amount = wage * (employed * .075 + link.TemporaryWorkers * .31) * access;
                 pool.Earnings += earnings;
@@ -171,8 +172,11 @@ public sealed partial class WorldEngine
             accounts[host].Transfers -= amount;
         }
         foreach (var (i, p) in pools.Index())
+        {
+            accounts[i].ForeignResidents = p.Foreign;
             accounts[i].Mobility = new(p.Temporary, p.Abroad, communities.Issued[i], communities.Expired[i],
                 p.Incoming, p.Outgoing, p.Received, p.Paid, p.NetWages);
+        }
     }
 
     // Local consumption at current prices proxies the cost of supporting resident

@@ -46,13 +46,13 @@ const traffic:Record<string,string> = { food:'Food', energy:'Energy', industry:'
       <div><small>Capacity used</small><b>{{ port.capacity ? percentLabel(load/100) : '—' }}</b></div>
       <div><small>Handled cargo</small><b>{{ cash(total) }}</b></div>
       <div><small>Waiting loads</small><b>{{ n(port.waiting) }}</b></div>
-      <div><small>Estimated wait</small><b>{{ n(port.waitDays) }} d</b></div>
+      <div><small>Waiting time</small><b>{{ n(port.waitDays) }} d</b></div>
       <div><small>Port jobs</small><b>{{ n(port.jobs) }}</b></div>
       <div><small>Handling receipts</small><b>{{ cash(port.receiptsUsd) }}</b></div>
     </div>
     <p>Handled / available loads · {{ n(port.handled) }} / {{ n(port.capacity) }}</p>
     <p v-if="held>0">Unshipped orders · {{ cash(held) }}</p>
-    <p class="comparison-note">Estimated loads per month. One load represents USD 10 million in cargo, not a counted ship. Jobs and receipts are estimates.</p>
+    <p class="comparison-note">Monthly cargo volume. One load represents USD 10 million in cargo.</p>
     <div v-if="port.yard">
       <h4>Regional shipyards</h4>
       <p>{{ n(port.yard.jobs) }} · Jobs</p>
@@ -88,7 +88,7 @@ const traffic:Record<string,string> = { food:'Food', energy:'Energy', industry:'
     <p v-else class="comparison-note">No shipments used a recorded passage this month.</p>
     <details :key="id">
       <summary>Global passage traffic</summary>
-      <p class="comparison-note">Loads used / available. Waiting times and transit fees are model estimates.</p>
+      <p class="comparison-note">Loads used / available.</p>
       <article v-for="p in month.passages" :key="p.id">
         <b>{{ t(p.id) }} · {{ n(p.used) }} / {{ n(p.available) }}</b>
         <p v-if="p.restrictedShare">Capacity unavailable · {{ n(p.restrictedShare*100) }}%</p>

@@ -142,6 +142,13 @@ internal static class MarketDynamics
         var property = capital * .000045;
         var resource = extractionLevy ?? energy * .018;
         var dividends = earnings * publicRatio * .04;
+        if (extractionLevy.HasValue && ExporterProfile.For(government.Id) is { PublicTake: > .1 })
+        {
+            // State producers distribute part of the assessed share as dividends.
+            // These are two components of one claim against the same operating surplus.
+            dividends += resource * .35;
+            resource *= .65;
+        }
         var assessed = corporate + property + resource + dividends;
         var administration = government.Society?.Administration ?? 55;
         var corruption = government.Politics?.Power.Corruption ?? 35;

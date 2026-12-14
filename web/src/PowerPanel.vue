@@ -57,7 +57,6 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           <span v-if="value>0"><i :style="{background:colors[i]}" />{{ t(sources[i]!) }} · {{ pct(value/total) }}</span>
         </template>
       </div>
-      <p v-if="origin.estimatedFuels" class="note">Fuel demand estimated</p>
       <template v-if="p">
         <p v-if="p.accident" class="alert">Industrial energy accident · {{ location(p.accident) }}</p>
         <div class="figures">
@@ -113,9 +112,10 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           <p v-if="carrier !== null" class="note">Map lines show schematic routes between countries.</p>
           <p>Supplier concentration · {{ pct(p.concentration) }}</p>
           <p>LNG · {{ num(p.atSea) }} TWh {{ t('in transit') }} · {{ num(p.lngSent) }} TWh {{ t('sent') }}</p>
+          <p v-if="p.gasBuildMonths">{{ t('Gas expansion · funded months') }} · {{ num(p.gasBuildMonths) }} / 40</p>
           <p>{{ t('LNG capacity in / out') }} · {{ num(p.lngImportCapacity ?? p.lngCapacity) }} / {{ num(p.lngExportCapacity ?? p.lngCapacity) }} TWh</p>
           <template v-if="carrier===-2">
-            <p class="note">Estimated corridors · red above 90% utilisation</p>
+            <p class="note">Corridors · red above 90% utilisation</p>
             <p v-if="!p.lines?.length">No fixed connections</p>
             <article v-for="l in p.lines" :key="[l.carrier,l.a,l.b].join('/')">
               <div class="line"><strong>{{ location(l.a) }} ↔ {{ location(l.b) }}</strong><b>{{ l.capacity ? pct(l.used/l.capacity) : t('Under construction') }}</b></div>

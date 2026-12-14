@@ -7,7 +7,7 @@ internal static class CivicExposure
 {
     internal static LocalResilience Region(CountryState country, RegionState r, LocalResilience? old,
         DateOnly date, int seed, double conflict, bool coastal, double rain, double delivery, double budget,
-        double treatment, double stress)
+        double treatment, double stress, double gridCoverage = 1)
     {
         var exposure = Exposure.For(country.Id);
         var local = r.Id switch
@@ -43,18 +43,18 @@ internal static class CivicExposure
         var funding = Math.Clamp(waterBudget / Math.Max(.001, r.NominalOutput * .002), 0, 1) * delivery;
         var reuse = Math.Clamp((old?.Recycling ?? .12 * treatment) + .003 * funding * (.3 + treatment), 0, .38);
         var irrigation = Math.Clamp((old?.Irrigation ?? 0) + .0025 * funding, 0, .28);
-        var plants = old?.Desalination ?? 0;
+        var plants = old?.Desalination ?? ExporterProfile.For(country.Id)?.Desalination ?? 0;
         var construction = old?.Construction ?? 0;
         if (coastal && scarcity > .25 && plants < .48 && (stress > .17 || construction > 0))
         {
             construction += funding / 24;
             if (construction >= 1)
             {
-                plants += .08;
+                plants = Math.Min(.48, plants + .08);
                 construction -= 1;
             }
         }
-        var grid = Math.Clamp(r.EnergyCoverage, 0, 1);
+        var grid = Math.Clamp(r.EnergyCoverage, 0, 1) * gridCoverage;
         var reserve = Math.Clamp((old?.Groundwater ?? 1) + .006 * (rain - .86) -
             .004 * Math.Max(0, scarcity - reuse - irrigation - plants * grid), 0, 1);
         return new(tension, unrest, unrest >= .06 ? months + 1 : 0, risk, reserve, reuse, irrigation,

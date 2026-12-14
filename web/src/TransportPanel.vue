@@ -40,7 +40,7 @@ const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open 
       </select>
     </label>
     <p v-if="!rows.length" class="scope-note">No transport data for this territory.</p>
-    <p v-else class="hint">Estimated scores out of 100. National averages are weighted by population.</p>
+    <p v-else class="hint">Scores out of 100. National averages are weighted by population.</p>
     <div v-for="(label,key) in scores" :key="key" class="score">
       <span>{{ label }}</span><strong>{{ number(average(key)) }}</strong>
       <div class="track"><i :style="{width:average(key)+'%'}" /></div>

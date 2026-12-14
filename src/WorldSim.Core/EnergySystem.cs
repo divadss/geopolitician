@@ -39,4 +39,8 @@ public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, Pow
     double LngCapacity, double LngSent, double AtSea, double TransitRevenue, double Quota, double Compliance,
     double TemperatureAnomaly, double Runoff, string? Accident, PowerPoint[] History, EnergyTradeBalance? Trade = null, EnergyLine[]? Lines = null,
     EnergyContract[]? Contracts = null, double GasPrice = 1, double WholesalePrice = 1,
-    double LngImportCapacity = 0, double LngExportCapacity = 0);
+    double LngImportCapacity = 0, double LngExportCapacity = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double GasBuildMonths { get; init; }
+}

@@ -7,6 +7,9 @@ namespace WorldSim.Simulation;
 internal sealed class PowerConstruction
 {
     internal const double InvestmentLimit = .35;
+    internal const int TrainMonths = 10;
+    internal const int ProgrammeMonths = 4 * TrainMonths;
+    internal readonly Dictionary<string, double> GasAdditions = [];
     internal readonly List<(string Country, int Index, int Duration)> Plants = [];
     internal readonly List<(string Country, int Index, double Addition)> Grids = [];
     internal readonly List<(string A, string B, int Carrier, double Cost, double Expansion)> Lines = [];
@@ -71,6 +74,18 @@ internal sealed class PowerConstruction
         foreach (var (country, value) in paid)
         {
             var book = power.Countries[country];
+            if (GasAdditions.TryGetValue(country, out var addition))
+            {
+                var advance = Math.Min(1, ProgrammeMonths - book.GasBuildMonths) * shares[country];
+                var next = book.GasBuildMonths + advance;
+                if (Math.Floor((next + 1e-9) / TrainMonths) > Math.Floor(book.GasBuildMonths / TrainMonths))
+                {
+                    next = Math.Max(next, Math.Round(next));
+                    var gas = book.Fuels[1];
+                    book.Fuels[1] = gas with { Capacity = Math.Min(gas.Deposit, gas.Capacity + addition) };
+                }
+                book = book with { GasBuildMonths = next };
+            }
             power.Countries[country] = book with { InvestmentUsd = Math.Max(0, value), Jobs = book.Plants.Sum(p => p.Jobs) };
         }
     }

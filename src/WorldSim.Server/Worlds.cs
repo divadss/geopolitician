@@ -784,7 +784,12 @@ internal static class WorldViews
                 Blocs: selected ? world.Blocs?.Where(b => b.Members.Contains(state.Id) || b.Former.Contains(state.Id)).ToArray() : null,
                 AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
-                    ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null,
+                    ?.Where(entry => entry.On <= world.Date && entry.Title is not
+                        ("Scenario estimate" or "Bank capital and reserves" or "Nonperforming loans"))
+                    .OrderBy(entry => entry.On).Select(entry => entry with
+                    {
+                        Detail = entry.Detail.Replace("the estimated SKK", "the SKK", StringComparison.Ordinal)
+                    }).ToArray() : null,
                 PublicProjects: selected ? regions.Where(region => territoryId == definition.Id || territoryId == region.Id)
                     .SelectMany(region => projects[region.Id].Select(item => new PublicProjectView(item.definition.Id, item.definition.Name,
                         region.Id, region.Name, item.definition.Kind, item.account.StartedOn, item.account.CompletedOn,
@@ -889,9 +894,13 @@ internal static class WorldViews
 
     public static EventView DescribeEvent(Scenario scenario, WorldEvent item)
     {
+        // Older saves retain the original migration and employment captions.
+        if (item.Type == "estimated_migration" && item.Title == "Estimated cross-border arrivals settle")
+            item = item with { Title = "Cross-border arrivals settle" };
         const string oldCapacity = "Modeled production capacity";
         var explanation = item.Type switch
         {
+            "IndustryChange" => item.Explanation.Replace("Estimated jobs ", "Jobs ", StringComparison.Ordinal),
             "coalition_joined" => SecurityViews.CoalitionMandateText(item.Explanation),
             // National harvest events include a catalog citation after the loss
             // percentage, including in archived saves. Keep the event itself intact.

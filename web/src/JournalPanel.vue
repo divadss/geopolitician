@@ -438,9 +438,9 @@ function format(n?: number) {
                     <span v-if="p.report.interest.dependence"> · {{ percent.format(p.report.interest.dependence) }} of imports at review</span>
                   </p>
                   <dl>
-                    <dt>Under 15 · est.</dt><dd>{{ number.format(p.report.children) }}</dd>
-                    <dt>15–64 · est.</dt><dd>{{ number.format(p.report.workingAge) }}</dd>
-                    <dt>65+ · est.</dt><dd>{{ number.format(p.report.seniors) }}</dd>
+                    <dt>Under 15</dt><dd>{{ number.format(p.report.children) }}</dd>
+                    <dt>15–64</dt><dd>{{ number.format(p.report.workingAge) }}</dd>
+                    <dt>65+</dt><dd>{{ number.format(p.report.seniors) }}</dd>
                     <dt>Education coverage</dt><dd>{{ percent.format(p.report.education) }}</dd>
                     <dt>Health coverage</dt><dd>{{ percent.format(p.report.health) }}</dd>
                     <dt>Investment / GDP</dt><dd>{{ percent.format(p.report.investmentShare) }}</dd>

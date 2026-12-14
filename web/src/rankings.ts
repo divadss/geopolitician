@@ -7,7 +7,7 @@ export const indicators = {
   growth: ['Real GDP growth', 'same month a year earlier', 'change'],
   inflation: ['Inflation', 'consumer prices · year over year', 'change'],
   debt: ['Public debt', 'millions of USD', 'money'],
-  debtRatio: ['Debt / GDP', '12 months in local currency · ≈ includes opening estimates', 'share'],
+  debtRatio: ['Debt / GDP', '12 months in local currency', 'share'],
   investment: ['Investment / GDP', 'fixed investment share', 'share'],
   exports: ['Exports', 'millions of USD · monthly', 'money'],
   aircraft: ['Aircraft in service', 'recorded aircraft', 'count'],
@@ -26,15 +26,15 @@ export const indicators = {
   electricityAccess: ['Access to electricity', 'share of population', 'share'],
   drinkingWater: ['Basic drinking water', 'share of population', 'share'],
   health: ['Health coverage', 'share of demand served', 'share'],
-  urban: ['Urban population', 'estimated share', 'share'],
+  urban: ['Urban population', 'share', 'share'],
   inequality: ['Income inequality', 'Gini coefficient · 0–1', 'index'],
-  livingStandard: ['Living standard', 'estimated score · 0–100', 'number'],
+  livingStandard: ['Living standard', 'score · 0–100', 'number'],
   satisfaction: ['Satisfaction', 'population-weighted score · 0–100', 'number'],
-  businessConfidence: ['Business confidence', 'estimated score · 0–100', 'number'],
+  businessConfidence: ['Business confidence', 'score · 0–100', 'number'],
   support: ['Government support', 'approval · %', 'points'],
-  stability: ['Political stability', 'estimated score · 0–100', 'number'],
-  administration: ['Administration', 'estimated capacity · 0–100', 'number'],
-  corruption: ['Corruption', 'estimated score · 0–100', 'number'],
+  stability: ['Political stability', 'score · 0–100', 'number'],
+  administration: ['Administration', 'capacity · 0–100', 'number'],
+  corruption: ['Corruption', 'score · 0–100', 'number'],
   generation: ['Electricity generation', 'TWh · monthly', 'index'],
   powerImports: ['Electricity imports', 'TWh · monthly', 'index'],
   powerExports: ['Electricity exports', 'TWh · monthly', 'index'],
@@ -47,11 +47,11 @@ export const indicators = {
   oilProduction: ['Oil extraction', 'TWh · monthly', 'index'],
   gasProduction: ['Natural gas extraction', 'TWh · monthly', 'index'],
   coalProduction: ['Coal mining', 'TWh · monthly', 'index'],
-  energyPoverty: ['Energy poverty', 'estimated household share', 'share'],
+  energyPoverty: ['Energy poverty', 'household share', 'share'],
   energy: ['Energy coverage', 'share of industrial demand served', 'share'],
   foodShortfall: ['Food shortfall', 'share of food demand unmet', 'share'],
-  waterStress: ['Water stress', 'estimated pressure · 0–100%', 'share'],
-  pollution: ['Pollution', 'estimated burden · 0–100%', 'share'],
+  waterStress: ['Water stress', 'pressure · 0–100%', 'share'],
+  pollution: ['Pollution', 'burden · 0–100%', 'share'],
 } as const
 
 export type Indicator = keyof typeof indicators
@@ -77,7 +77,6 @@ const cash = numberFormat({ maximumFractionDigits: 2, style: 'currency', currenc
 export function formatValue(row: Partial<RankedCountry>, key: Indicator) {
   const value = row[key]
   if (value == null) return '—'
-  if (key === 'debtRatio' && row.debtRatioEstimated) return '≈ ' + percent.format(value)
   switch (indicators[key][2]) {
     case 'money': return language.value === 'cs' ? numeric.format(value) + ' mil. USD' : '$' + numeric.format(value) + 'M'
     case 'usd': return cash.format(value)

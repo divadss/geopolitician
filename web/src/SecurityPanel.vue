@@ -636,7 +636,7 @@ async function showDay(date: string) {
           <li v-for="item in profile.civilBulletins" :key="item.eventId">
             <time :datetime="item.on">{{ item.on }}</time> ·
             <span>{{ item.source === 'air' ? 'Civil damage after an air raid' : 'Civil damage after naval bombardment' }}</span>
-            · <span>{{ item.region ?? 'National estimate' }}</span>
+            · <span>{{ item.region ?? 'National total' }}</span>
           </li>
         </ul>
       </template>

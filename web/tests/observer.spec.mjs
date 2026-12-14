@@ -213,7 +213,9 @@ test('combines dispatch search, country, region and type across the available ne
       id, type, date: snapshot.date, countryId, regionId, title, explanation, causeId: null,
     })
     snapshot.events = [
-      ...Array.from({ length: 12 }, (_, index) => entry('energy-' + index, 'regional_energy_shortage', 'CZE', 'CZ-10', `Energy dispatch ${index}`)),
+      entry('cross-border-a', 'historical_migration', 'CZE', 'CZ-10', 'First arrivals'),
+      entry('cross-border-b', 'estimated_migration', 'CZE', 'CZ-10', 'Further arrivals'),
+      ...Array.from({ length: 10 }, (_, index) => entry('energy-' + index, 'regional_energy_shortage', 'CZE', 'CZ-10', `Energy dispatch ${index}`)),
       entry('sk-capital', 'harvest_shortfall', 'SVK', 'SK-BL', 'Lower harvest', 'Dry conditions reduced output.'),
       entry('sk-east', 'harvest_shortfall', 'SVK', 'SK-KI', 'Eastern harvest falls'),
       entry('sk-capital-energy', 'regional_energy_shortage', 'SVK', 'SK-BL', 'Power shortage'),
@@ -224,6 +226,11 @@ test('combines dispatch search, country, region and type across the available ne
   await page.getByRole('button', { name: 'Events', exact: true }).click()
   const panel = page.getByRole('region', { name: 'World dispatches' })
   await expect(panel.getByRole('status')).toHaveText('15 of 15')
+  const eventType = panel.getByRole('combobox', { name: 'Event type' })
+  await expect(eventType).not.toContainText(/estimat/i)
+  await eventType.selectOption({ label: 'Cross-border migration' })
+  await expect(panel.getByRole('status')).toHaveText('2 of 15')
+  await panel.getByRole('button', { name: 'Clear filters' }).click()
   const country = panel.getByRole('combobox', { name: 'Country', exact: true })
   const region = panel.getByRole('combobox', { name: 'Region', exact: true })
   await country.selectOption('SVK')
@@ -2040,6 +2047,25 @@ test('shows Ugandan access and nutrition separately from power supply', async ({
   await expect(services.getByText('Foreign transit port')).toBeVisible()
 })
 
+test('separates resident groups in the Qatari labour market', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('QAT')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  const dashboard = page.getByRole('region', { name: 'Economic dashboard' })
+  await dashboard.getByText('Residents and employment').click()
+  await expect(dashboard.getByText('Foreign contract workers')).toBeVisible()
+  await expect(dashboard.getByText('Citizen unemployment')).toBeVisible()
+  await expect(dashboard.getByText('Public / private jobs')).toBeVisible()
+  await expect(page.getByText('Banking events', { exact: true })).toHaveCount(0)
+  await expect(dashboard).not.toContainText(/\bestimat(?:e|ed|es)\b|≈/i)
+})
+
 test('shows Russian pension ages in the settled labour market', async ({ page, request }) => {
   test.setTimeout(90_000)
   const path = '/api/v1/worlds/world-2000'
@@ -2198,6 +2224,7 @@ test('keeps Czech regional indicators and rates without displaying data sources'
   await expect(overview.getByText('Pokrytí vzdělání', { exact: true })).toBeVisible()
   await overview.getByText('Výchozí míry porodnosti a úmrtnosti').click()
   await expect(overview.getByText('Prague · 2000')).toBeVisible()
+  await expect(overview).not.toContainText(/odhad|≈/i)
   await expectNoDataSources(overview)
 })
 
@@ -2500,7 +2527,7 @@ test('opens the local fleet before the national overview and separates current c
   await expect(vessels.getByRole('rowheader', { name: 'Patrol and support ships' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: 'Surface combatants' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: /^(Aircraft|Tanks|Armored vehicles)$/ })).toHaveCount(0)
-  await expect(detail.locator('.carrier-aviation')).toContainText('Estimated presence')
+  await expect(detail.locator('.carrier-aviation')).toContainText('Presence')
   await expect(detail.locator('.carrier-aviation svg')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Military', exact: true })).toHaveCount(0)
   await expect(detail.getByRole('region', { name: 'Regional equipment' })).toHaveCount(0)

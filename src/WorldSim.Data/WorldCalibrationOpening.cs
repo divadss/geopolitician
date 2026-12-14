@@ -102,13 +102,32 @@ internal sealed partial class WorldCalibration
                 cycle *= Math.Max(0, 1 - 1.22 * exportRecovery);
             }
         }
+        double openingGas = 0;
+        if (ExporterProfile.For(country.Id) is { } exporter && _opening.EnergyOrigins.TryGetValue(country.Id, out var origin))
+        {
+            openingOil = origin.Extraction[0] / 12;
+            openingGas = origin.Extraction[1] / 12;
+            // Do not extrapolate an oil boom through the decline of mature fields.
+            if (exporter.OilGrowth < -.04)
+            {
+                trend *= .42;
+                cycle *= .32;
+            }
+            else if (exporter.PublicTake > .1 && exporter.GasExpansion > 0 && exporter.GasExpansion < .25)
+            {
+                // In established exporters with limited new capacity, part of
+                // opening momentum already belongs to physical extraction.
+                trend *= .68;
+                cycle *= .8;
+            }
+        }
         return _workServices.CalibrateLabor(country with
         {
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
             Historical = national?.Historical ?? country.Historical,
             OpeningDemand = new(Math.Clamp(national?.ConsumptionShare ?? 0.60, 0.38, 0.72),
                 Math.Clamp(national?.InvestmentShare ?? 0.24, 0.09, 0.40),
-                trend, saving, cycle, oilExpansion, openingOil),
+                trend, saving, cycle, oilExpansion, openingOil, openingGas),
             Regions = [.. country.Regions.Select(region =>
             {
                 var local = _opening.Regions.GetValueOrDefault(region.Id);
@@ -190,7 +209,14 @@ internal sealed partial class WorldCalibration
                     ? annualDemand / 12 / nation.Population : 1 / 40_000d;
                 var rural = RuralProfile.For(nation.Id);
                 // Distribute the annual harvest without changing the national food balance.
-                double Land(RegionDefinition r) => nation.Id == "RUS" ? RussianHarvest(r) : rural?.Farm >= .28 ?
+                double Land(RegionDefinition r) => nation.Id == "RUS" ? RussianHarvest(r) :
+                    ExporterProfile.For(nation.Id)?.Gulf == true ? ExporterProfile.LocalSector(r.Id) switch
+                    {
+                        "Finance" => .12,
+                        "Agriculture" => 2.8,
+                        "Energy" => .7,
+                        _ => 1.45 - .5 * (r.OpeningUrban ?? .65)
+                    } : rural?.Farm >= .28 ?
                     Math.Clamp(1.13 - .57 * (r.OpeningUrban ?? .3) + .11 * (r.OpeningTechnology - 1), .65, 1.24) : 1;
                 var average = modeled.Sum(r => Land(r) * r.Population) / Math.Max(1d, modeled.Sum(r => r.Population));
                 foreach (var region in modeled)

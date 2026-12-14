@@ -25,7 +25,7 @@ const recovery = computed(()=>props.report.reconstruction)
 
 <template>
   <section class="development" aria-label="Population and development">
-    <p class="note">Model estimates · {{ date.format(new Date(report.published)) }}</p>
+    <p class="note">{{ date.format(new Date(report.published)) }}</p>
     <div class="stats">
       <div>People per home<strong>{{ num(area.householdSize,2) }}</strong></div>
       <div>Life expectancy (years)<strong>{{ num(area.lifeExpectancy) }}</strong></div>
@@ -77,7 +77,6 @@ const recovery = computed(()=>props.report.reconstruction)
     </details>
     <details>
       <summary>Strategic minerals</summary>
-      <p class="note">Opening output and reserves may include estimates. Monthly flows are simulated.</p>
       <details v-for="m in report.minerals" :key="m.mineral">
         <summary>{{ m.mineral }} · {{ tonnes(m.reserves) }}</summary>
         <p>Extracted / discovered <b>{{ tonnes(m.extracted) }} / {{ tonnes(m.discovery) }}</b></p>

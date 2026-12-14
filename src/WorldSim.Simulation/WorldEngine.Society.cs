@@ -42,6 +42,7 @@ public sealed partial class WorldEngine
             if ((world.Security?.Disputes ?? []).Any(x => x.WarSince <= date && x.PeaceOn == null &&
                 (x.SideA == c.Id || x.SideB == c.Id))) conflict = 1;
             double risk = 0, peak = 0;
+            var grids = world.Power?.Countries.GetValueOrDefault(c.Id)?.Regions.ToDictionary(g => g.Region);
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
             foreach (var j in ids)
             {
@@ -49,9 +50,11 @@ public sealed partial class WorldEngine
                 var people = Math.Max(0, _regions[j].Population + presence.GetValueOrDefault(region.Id));
                 var weight = people / (double)basis;
                 var council = councils?.GetValueOrDefault(region.Id);
+                var grid = grids?.GetValueOrDefault(region.Id);
+                var gridCoverage = grid is { Demand: > 0 } ? Unit(1 - grid.Unserved / grid.Demand) : 1;
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
                     administration, axes.Decentralization, council, e, c, conflict, coastal.Contains(region.Id),
-                    _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id));
+                    _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id), gridCoverage);
                 var localRisk = community.Resilience!;
                 risk += localRisk.Risk * weight;
                 peak = Math.Max(peak, localRisk.Risk);
@@ -61,7 +64,7 @@ public sealed partial class WorldEngine
                         localRisk.Months > 0 ? "Občanské nepokoje" : "Obnova důvěry",
                         localRisk.Months > 0 ? "Místní nepokoje omezují cestování a podnikání." :
                             "Situace se uklidnila. Návštěvnost a investice se postupně obnovují.", null));
-                if (localRisk.Desalination > (formerly?.Desalination ?? 0))
+                if (formerly != null && localRisk.Desalination > formerly.Desalination)
                     events.Add(new($"{date:yyyyMMdd}/water/{region.Id}", "water_project", date, c.Id, region.Id,
                         "Odsolování vody", "Nová kapacita snižuje tlak na zásoby vody a zvyšuje odběr elektřiny.", null));
                 regions[j] = region with { Community = community };
@@ -173,7 +176,7 @@ public sealed partial class WorldEngine
     }
 
     private Community CloseCommunity(RegionDefinition def, RegionState r, Community? old, DateOnly date, long residents,
-        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks)
+        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks, double gridCoverage)
     {
         var a = r.Accounts!;
         var physical = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id);
@@ -186,9 +189,9 @@ public sealed partial class WorldEngine
             : Unit(old.Urban + .00089 * (1 - old.Urban) * attractionRate);
         var industry = Unit(a.Production.Industry.ValueAdded / Math.Max(.001, a.Production.Gdp));
         var extraction = Unit(a.Production.Energy / Math.Max(.001, a.Production.Gdp));
-        var focus = extraction > .2 ? "Energy" : industry > .32 ? "Manufacturing" :
+        var focus = ExporterProfile.LocalSector(r.Id) ?? (extraction > .2 ? "Energy" : industry > .32 ? "Manufacturing" :
             r.TourismOutput > .11 * r.NominalOutput ? "Tourism" : urban > .64 && r.EducationCoverage > .7 ?
-                "Knowledge services" : density < 1.15 ? "Agriculture" : "Services";
+                "Knowledge services" : density < 1.15 ? "Agriculture" : "Services");
         var strength = focus switch
         {
             "Energy" => extraction,
@@ -234,11 +237,11 @@ public sealed partial class WorldEngine
         var advanced = Math.Min(treated, networks?.Tertiary?.Share ?? 0);
         var urbanLoad = .22 * urban * (1 - .5 * treated - .25 * advanced);
         var resilience = CivicExposure.Region(country, r, old?.Resilience, date, _scenario.EventSeed, conflict, coastal,
-            rainfall, delivery, Math.Max(0, a.Production.PublicServices) * delegated, treated, old?.Stress ?? stress) with
+            rainfall, delivery, Math.Max(0, a.Production.PublicServices) * delegated, treated, old?.Stress ?? stress, gridCoverage) with
         { Congestion = congestion, VisitorWater = visitorWater };
         var pressure = Math.Clamp(((Exposure.For(country.Id).Stress ?? 0) - .2) / 1.2, 0, 1);
         stress = Unit(stress + .45 * pressure + .45 * (1 - resilience.Groundwater) -
-            resilience.Recycling - resilience.Irrigation - resilience.Desalination * r.EnergyCoverage);
+            resilience.Recycling - resilience.Irrigation - resilience.Desalination * r.EnergyCoverage * gridCoverage);
         var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + urbanLoad - .17 * delivery), .03);
         var priority = stress > .32 || drought > .45 ? "Water" : r.HealthCoverage < .75 ? "Health" :
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";

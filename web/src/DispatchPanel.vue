@@ -37,7 +37,12 @@ function fold(text: string) {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
+function dispatchType(entry: WorldEvent) {
+  return entry.type === 'estimated_migration' || entry.type === 'historical_migration' ? 'cross_border_migration' : entry.type
+}
+
 function typeName(key: string) {
+  if (key === 'cross_border_migration') return 'Cross-border migration'
   return key.replace(/[_-]+/g, ' ').replace(/^./, letter => letter.toUpperCase())
 }
 
@@ -61,13 +66,13 @@ const countryEvents = computed(() => reports.value.filter(entry =>
 const countries = computed(() => options(reports.value.flatMap(entry =>
   [entry.countryId, entry.partnerCountryId ?? null]), country.value, props.locationName))
 const regions = computed(() => options(countryEvents.value.map(entry => entry.regionId), region.value, props.locationName))
-const types = computed(() => options(props.events.map(entry => entry.type), type.value, typeName))
+const types = computed(() => options(reports.value.map(dispatchType), type.value, typeName))
 const terms = computed(() => fold(search.value).split(/\s+/).filter(Boolean))
 const rows = computed(() => countryEvents.value.filter(entry => {
-  if (region.value && entry.regionId !== region.value || type.value && entry.type !== type.value) return false
+  if (region.value && entry.regionId !== region.value || type.value && dispatchType(entry) !== type.value) return false
   if (priority(entry)<minimum.value || props.watchedOnly && !concerns(entry,props.watched)) return false
   if (!terms.value.length) return true
-  const text = fold([t(entry.title), t(entry.explanation), entry.title, entry.explanation, entry.date, typeName(entry.type), entry.countryId,
+  const text = fold([t(entry.title), t(entry.explanation), entry.title, entry.explanation, entry.date, typeName(dispatchType(entry)), entry.countryId,
     entry.partnerCountryId, props.locationName(entry.countryId), entry.regionId, dispatchLocation(entry)].join(' '))
   return terms.value.every(term => text.includes(term))
 }))

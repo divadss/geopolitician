@@ -24,7 +24,7 @@ const local = (x:number)=>formatMoney(x,props.currency,props.rate)
 <template>
   <section class="contractors" aria-label="Defense industry">
     <div class="line"><h3>Defense industry</h3><small>{{ book.month.slice(0,7) }}</small></div>
-    <p>Monthly estimates · included in defense spending</p>
+    <p>Monthly totals · included in defense spending</p>
     <div class="tiles">
       <div><small>Domestic orders</small><strong>{{ usd(book.domestic) }}</strong></div>
       <div><small>Industrial jobs</small><strong>{{ num(jobs) }}</strong></div>
@@ -65,7 +65,7 @@ const local = (x:number)=>formatMoney(x,props.currency,props.rate)
     </details>
     <details>
       <summary>Spending debate</summary>
-      <p>Estimated indices · out of 100</p>
+      <p>Indices out of 100</p>
       <div v-for="[label,value] in indices" :key="label" class="index">
         <div class="line"><span>{{ t(label) }}</span><strong>{{ num(value) }}</strong></div>
         <div class="meter"><i :style="{width:value+'%'}" /></div>

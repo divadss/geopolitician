@@ -254,6 +254,14 @@ internal sealed partial class PowerMarket
         // seasonal demand and station use in the opening calibration.
         var normalisation = b.Id switch { "POL" => .938, "DEU" => .9955, "CZE" => .98, "SVK" => .987, _ => 1 };
         var baseLoad = demand / 12 * scale * normalisation;
+        var exporter = ExporterProfile.For(b.Id);
+        var elapsed = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
+        if (exporter != null)
+        {
+            // Industrial electrification and summer cooling above the generic income response.
+            baseLoad *= 1 + exporter.ElectricityGrowth * Math.Clamp(elapsed / 12d, 0, 5);
+            if (exporter.Gulf) seasonal += .34 * (cooling - .35);
+        }
         b.IslandShare = d.Regions.Where(r => Atlas.Islands.Contains(r.Id)).Sum(r =>
             .48 * r.Population / population + .52 * r.MonthlyOutputMillions / output);
         // After a partition the original state totals no longer describe the country.
@@ -267,7 +275,7 @@ internal sealed partial class PowerMarket
         b.Sectors[3] = baseLoad * .27 * Math.Clamp(seasonal + .03 * (heat + cooling - .8), .65, 1.65);
         b.Sectors[4] = baseLoad * (.67 - industry) * (1 + .05 * (cooling - .5));
         b.Sectors[0] += baseLoad * d.Regions.Sum(r => r.Population *
-            (world.Regions[_regions[r.Id]].Community?.Resilience?.ElectricityShare ?? 0)) / population;
+            (world.Regions[_regions[r.Id]].Community?.Resilience?.ElectricityShare ?? .11 * (exporter?.Desalination ?? 0))) / population;
         b.Need[4] = b.Sectors.Sum();
         b.Weather = .08 * (heat + cooling - .85) + .2 * (1 - b.Runoff) * opening.Generation[4] / Math.Max(.001, opening.Demand);
         if (Draw("energy-incident") < .00024 * (2 - b.Wealth) * Math.Clamp(Math.Sqrt(opening.Demand / 60), .25, 4))
@@ -319,7 +327,12 @@ internal sealed partial class PowerMarket
         {
             if (t.Country != b.Id || month.Year < t.Year) continue;
             var cap = t.Annual / 12 * Math.Min(3, 1 + .045 * (month.Year - t.Year));
-            if (t.Export) b.Liquefy = cap;
+            if (t.Export && exporter is { GasExpansion: > 0 })
+            {
+                var trains = Math.Floor((old?.GasBuildMonths ?? 0) / PowerConstruction.TrainMonths);
+                b.Liquefy = t.Annual / 12 + trains * opening.Extraction[1] / 12 * exporter.GasExpansion / 4;
+            }
+            else if (t.Export) b.Liquefy = cap;
             else b.Receive = cap;
         }
         b.Lng = Math.Max(b.Receive, b.Liquefy);
@@ -347,8 +360,23 @@ internal sealed partial class PowerMarket
                 ? .025 * (d.OpeningDemand?.OilExpansion ?? 0) * Math.Min(1, effort)
                     * Math.Clamp(months / 12d, 0, 1) * Math.Clamp(2 - months / 36d, 0, 1)
                 : 0;
+            if (exporter != null && k == 0 && project == null)
+                expansion = exporter.OilGrowth / 12 * Math.Clamp((72 - elapsed) / 12d, 0, 1) *
+                    (exporter.OilGrowth > 0 ? Math.Min(1, effort) : 1);
+            if (k == 1 && exporter is { GasExpansion: > 0 } && baseline > 0 && reserves > baseline * 60 &&
+                (old?.GasBuildMonths ?? 0) < PowerConstruction.ProgrammeMonths && prices[k] > .55)
+            {
+                // Four stages. Investment competes with grid and plant orders.
+                var addition = baseline * 1.12 * exporter.GasExpansion / 4;
+                b.Construction.GasAdditions[b.Id] = addition;
+                b.Investment += addition * (b.Liquefy > 0 ? 180 : 90) / PowerConstruction.TrainMonths *
+                    Math.Min(1, PowerConstruction.ProgrammeMonths - (old?.GasBuildMonths ?? 0));
+            }
+            // The profile of a mature field already includes its decline.
+            // Avoid applying a second generic five-year decline to the same wells.
+            var depletionMonths = k == 0 && project == null && exporter is { OilGrowth: < 0 } ? 12 : 60;
             b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
-                (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * 60 ? .01 : 0), .985, 1.004) + expansion));
+                (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion));
             var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);
             if (k == 0 && b.Id is "DZA" or "IDN" or "IRN" or "IRQ" or "KWT" or "LBY" or "NGA" or "QAT" or "SAU" or "ARE" or "VEN")
             {

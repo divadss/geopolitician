@@ -106,7 +106,18 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         potential *= 1 + (progress?.Industry?.CapacityGain ?? 0);
         if (authority?.Id == "NRU")
             potential *= 1 - .04 * (progress?.Minerals.FirstOrDefault(m => m.Mineral == "Phosphate rock")?.Depletion ?? 0);
-        if (progress?.Industry?.Sector != "Oil" &&
+        if (authority != null && ExporterProfile.For(authority.Id) is { } exporter &&
+            demandCalibration is { OpeningGasTwh: > 0, OpeningOilTwh: > 0 } startFlow && fuels is { Length: >= 2 })
+        {
+            // Real volume, not sales or reserves. Non-extractive activity still
+            // responds to investment, labour, trade and local operating costs.
+            var oilChange = progress?.Industry?.Sector == "Oil" ? 0 : fuels[0].Production / startFlow.OpeningOilTwh - 1;
+            var gasChange = fuels[1].Production / startFlow.OpeningGasTwh - 1;
+            var gasWeight = Math.Clamp(startFlow.OpeningGasTwh / (startFlow.OpeningGasTwh + startFlow.OpeningOilTwh), .12, .75);
+            var exposure = exporter.MiningShare * (ExporterProfile.LocalSector(region.Id) == "Energy" ? .62 : .34);
+            potential *= 1 + exposure * Math.Clamp(oilChange * (1 - gasWeight) + gasChange * gasWeight, -.85, 1.5);
+        }
+        else if (progress?.Industry?.Sector != "Oil" &&
             demandCalibration is { OilExpansion: > 0, OpeningOilTwh: > 0 } oil && fuels is { Length: > 0 })
         {
             // Only realized additional extraction lifts local demand and capacity.
@@ -140,30 +151,50 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
         var publicWages = usesMoney ? PublicPayroll(old, publicFinancing) : 0;
-        var payroll = industryWages + serviceWages + defense.Payroll + publicWages;
+        var resourceEconomy = authority != null && extractionLevy.HasValue && hasState && usesMoney &&
+            ExporterProfile.For(authority.Id) is { PublicTake: > .1 };
+        var compensation = industryWages + serviceWages + defense.Payroll + publicWages;
+        // The generic wage bill embeds a fiscal residual. Carve out the state's
+        // gross production entitlement before paying private wages. It cannot
+        // subsequently be distributed as last month's business surplus.
+        var entitlement = resourceEconomy ? Math.Min(.70 * extractionLevy!.Value,
+            Math.Min(.65 * industryWages, compensation * payrollContributionRate * .84)) : 0;
+        industryWages -= entitlement;
+        var payroll = compensation - entitlement;
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
-        var payrollContributions = payroll * payrollContributionRate;
+        var payrollContributions = compensation * payrollContributionRate;
 
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
         var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing + publicOperatingCost + publicMaintenance;
-        var transfers = Math.Max(resources * 0.03 * flexibleTransfers, pensionPayments)
+        // Universal consumption stays resident based. Only discretionary cash benefits
+        // distinguish citizens from other residents, without reducing pension obligations.
+        var eligibility = authority?.EconomyReport?.Labour.Residents is { } groups
+            ? .55 + .45 * ResidentWorkforce.CitizenShare(groups) : 1;
+        var transfers = Math.Max(resources * 0.03 * flexibleTransfers * eligibility, pensionPayments)
             + resources * (shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
         transfers = hasState ? transfers + defense.VeteranBenefits + resources * ((power?.ReliefShare ?? 0) + InfrastructureLedger.Relief(old)) : 0;
         var surplus = past?.BusinessOperatingSurplus ?? resources * 0.30;
         var earnings = Math.Max(0, surplus - (credit?.DebtService ?? 0));
         var assessedDuty = industrialTrade.TariffDue + industrialTrade.FoodDuty + industrialTrade.EnergyDuty;
         var profitTransferTax = 0d;
-        var taxes = authority is not null && hasState && usesMoney && past is not null
-            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority, out profitTransferTax, extractionLevy)
+        var taxes = authority is not null && hasState && usesMoney && (past is not null || resourceEconomy)
+            ? MarketDynamics.Collect(earnings, openingCapital, region.EnergyProduction * energyPrice, assessedDuty, authority, out profitTransferTax, extractionLevy - entitlement)
             : null;
         // The calibrated payroll contribution fills the residual of total receipts.
         // Shift that part to the actual tax bases before distributing profits.
         if (taxes is not null)
         {
             // The baseline payroll residual must not offset marginal extraction receipts.
-            var separate = extractionLevy.HasValue ? taxes.Resources : 0;
-            payrollContributions = Math.Max(0, payrollContributions - (taxes.Total - taxes.Customs - profitTransferTax - separate));
             earnings -= taxes.Total;
+            if (entitlement > 0)
+                taxes = taxes with
+                {
+                    Resources = taxes.Resources + .65 * entitlement,
+                    StateDividends = taxes.StateDividends + .35 * entitlement
+                };
+            var separate = extractionLevy.HasValue && !resourceEconomy ? taxes.Resources : 0;
+            payrollContributions = Math.Max(0, payrollContributions - (taxes.Total - taxes.Customs - profitTransferTax - separate));
+            if (resourceEconomy) payrollContributions = Math.Min(payrollContributions, payroll * .17);
         }
         var openingCash = past?.BusinessCash ?? resources * 0.38;
         // Retain cash up to the next investment budget. Distribute the remainder once.
@@ -478,6 +509,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
             pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers, BusinessTaxes: taxes)
         {
+            ProductionEntitlement = entitlement,
             DistributableDividends = calibratedMarket ? Math.Max(0, dividends) : 0
         };
 
@@ -517,6 +549,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     {
         if (!calibratedMarket || authority is null) return 0;
         var years = (month.Year - start.Year) + (month.Month - start.Month) / 12d;
+        if (authority.EconomyReport?.Labour is { Residents: { } cohorts } labour)
+        {
+            var contracted = cohorts.ContractWorkers / Math.Max(1, labour.Workforce);
+            var vacancies = labour.Vacancies / Math.Max(1, labour.Workforce);
+            var response = Math.Clamp(contracted * (.013 + .25 * vacancies) * (1 - shortage), 0, .018);
+            return response * Math.Clamp(labour.Unemployed / Math.Max(1, labour.Workforce) / .012, .15, 1);
+        }
         return RegionalBalance.RecoveryHiring(authority.Id, _opening.Employment, years, shortage)
             + RegionalBalance.EmployerShock(region.Id, authority.EconomyReport);
     }

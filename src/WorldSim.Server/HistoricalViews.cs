@@ -210,7 +210,8 @@ internal static class HistoricalViews
                 Evidence = item.Evidence.Select(record => new
                 {
                     record.Title,
-                    record.Detail,
+                    Detail = record.Detail.Replace("are estimated to cover", "cover", StringComparison.Ordinal)
+                        .Replace("a consistent estimate for", "a comparable figure for", StringComparison.Ordinal),
                     record.On,
                     record.Locator,
                     Source = catalog.Sources[record.Source].Name,

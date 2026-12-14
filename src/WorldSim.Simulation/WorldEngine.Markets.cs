@@ -16,6 +16,7 @@ public sealed partial class WorldEngine
         }
 
         public LabourMobility? Mobility;
+        public long ForeignResidents;
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
         public double Digital, Royalties;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
@@ -343,6 +344,12 @@ public sealed partial class WorldEngine
                 homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
             var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
             if (flow.Mobility is not null) labour = labour with { Mobility = flow.Mobility };
+            if (flow.Mobility != null && ExporterProfile.For(country.Id) is { ContractShare: > .3 } profile)
+                labour = labour with
+                {
+                    Residents = ResidentWorkforce.Split(labour, country.Development!.Observation.Population,
+                        flow.ForeignResidents, profile, country.Institutions?.Practice.Ownership.Industry.Public ?? .5)
+                };
             // Annualize only missing months at opening. A single harvest month is not an annual GDP estimate.
             var comparable = ComparableHistory(world, country, month);
             var annualNominal = EconomicFinance.AnnualNominal(comparable, _openingOutput[index], nominal);

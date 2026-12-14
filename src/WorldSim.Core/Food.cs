@@ -20,7 +20,11 @@ public sealed record StapleRegion(string RegionId, double MonthlyDemand, double 
     }
 }
 public sealed record FoodCrossing(string? FromPort, string? ToPort);
-public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity, FoodCrossing? Shipping = null);
+public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity, FoodCrossing? Shipping = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool FlexibleImport { get; init; }
+}
 public sealed record HarvestShortfall(string RegionId, DateOnly Month, double LostShare);
 
 public sealed record SeasonalHarvestShortfall(string CountryId, DateOnly Month, double LostShare, string Source)

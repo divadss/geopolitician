@@ -68,11 +68,13 @@ public sealed partial class WorldEngine
             {
                 Cash = b.Cash * (1 - share),
                 StabilizationFund = b.StabilizationFund * (1 - share),
+                ForeignFundUsd = b.ForeignFundUsd * (1 - share),
                 PaymentArrears = b.PaymentArrears * (1 - share)
             };
             return new(0, 0, 0, 0, 0, 0, b.Cash * share, DebtCoupon: b.DebtCoupon, PaymentArrears: b.PaymentArrears * share)
             {
-                StabilizationFund = b.StabilizationFund * share
+                StabilizationFund = b.StabilizationFund * share,
+                ForeignFundUsd = b.ForeignFundUsd * share
             };
         }
         BankingState? Bank(double f) => parent.Banking is not { } bank ? null : bank with

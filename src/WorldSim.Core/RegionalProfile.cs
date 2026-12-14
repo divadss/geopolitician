@@ -8,10 +8,10 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
     private static readonly Dictionary<string, RegionalProfile> Catalog = Load();
     public static RegionalProfile? For(string region) => Catalog.GetValueOrDefault(region) ?? AmericanState.For(region)?.Profile;
     public static bool LargeMarket(string country) =>
-        country is "USA" or "CAN" or "BRA" or "AUS" or "MEX" or "IND" or "CHN" or "RUS";
+        ExporterProfile.For(country)?.Gulf == true || country is "USA" or "CAN" or "BRA" or "AUS" or "MEX" or "IND" or "CHN" or "RUS";
 
     // Broad regional clusters where comparable state accounts are missing. These are estimates.
-    public static string? Specialization(string id) => AmericanState.For(id)?.Sector ?? id switch
+    public static string? Specialization(string id) => AmericanState.For(id)?.Sector ?? ExporterProfile.LocalSector(id) ?? id switch
     {
         "CA-AB" or "CA-NT" or "CA-NL" or "AU-WA" or "AU-NT" or "BR-PA" or "RU-KHM" or "RU-YAN"
             or "RU-TYU" or "CN-SX" or "MX-CAM" or "IN-JH" => "Mining",
@@ -34,6 +34,7 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
         {
             "Finance" => 1.65,
             "IT and communications" or "Mining" => 1.35,
+            "Energy" => 2.1,
             "Electronics" or "Vehicles" => 1.22,
             "Agriculture" => .88,
             _ => 1
@@ -41,6 +42,7 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
         var industry = sector switch
         {
             "Mining" or "Vehicles" or "Electronics" => .43,
+            "Energy" => .68,
             "Finance" or "Tourism" => .13,
             _ => .21 + .09 * urban
         };

@@ -60,8 +60,10 @@ public sealed record MonthlyAccounts(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DistributableDividends { get; init; }
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ProductionEntitlement { get; init; }
     public double BusinessOperatingSurplus => Math.Max(0, Production.Industry.ValueAdded + Production.Services.ValueAdded +
-        Production.Energy + Production.FoodDistribution - Production.Industry.Wages - Production.Services.Wages);
+        Production.Energy + Production.FoodDistribution - Production.Industry.Wages - Production.Services.Wages - ProductionEntitlement);
 }
 
 public sealed record IndustrialTradeLink(string FromRegionId, string ToRegionId, double MonthlyValueUsdMillions);
@@ -94,6 +96,10 @@ public sealed record BudgetAccounts(
     // A subset of Cash. Deposits and withdrawals are financing operations.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double StabilizationFund { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ForeignFundUsd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ForeignFundPurchase { get; init; }
     public double PrimaryBalance => Revenue + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }

@@ -49,6 +49,8 @@ internal sealed partial class PowerMarket
             (.895 + .06 * b.Wealth) : b.Origin.Demand / 12;
         var outageRisk = old is { Demand: > 0 } ? Math.Min(.2, old.Unserved / old.Demand) : 0;
         var target = (.8 * normal + .2 * b.Need[4]) * (1.055 + outageRisk);
+        var fastGrid = ExporterProfile.For(b.Id) is { ElectricityGrowth: > 0 };
+        if (fastGrid) target *= 1.16;
         // Undeveloped deposits alone cannot fuel a power station.
         var localGas = old is null ? b.Origin.Extraction[1] > 0 : old.Fuels[1] is { Deposit: > 0, Capacity: > 0 };
         var gasAccess = localGas ||
@@ -103,7 +105,7 @@ internal sealed partial class PowerMarket
             var progress = last?.Progress ?? 0;
             var duration = BuildMonths(i);
             if (project <= 0 && i == best && gap > 0)
-                project = Math.Min(gap, Math.Min(target * (i is 5 or 6 ? .042 : .075), b.Gdp * .006 * duration / (costs[i] * 110))) * b.Finance;
+                project = Math.Min(gap, Math.Min(target * (i is 5 or 6 ? .042 : fastGrid ? .16 : .075), b.Gdp * (fastGrid ? .016 : .006) * duration / (costs[i] * 110))) * b.Finance;
             capacity -= retired;
             if (project > 0)
             {
@@ -314,6 +316,7 @@ internal sealed partial class PowerMarket
             b.Plants.Sum(p => p.Jobs), Math.Clamp(1 - imports / Math.Max(1e-10, primary), 0, 1), concentration,
             b.Lng, b.Sent, b.AtSea, b.Fees, b.Quota, b.Compliance, b.Temperature, b.Runoff, b.Accident,
             [.. (old?.History ?? []).TakeLast(59), point], new(b.Paid, b.Earned, b.Fees), [.. b.Lines],
-            [.. b.Contracts], b.Prices[1], b.Wholesale, b.Receive, b.Liquefy);
+            [.. b.Contracts], b.Prices[1], b.Wholesale, b.Receive, b.Liquefy)
+        { GasBuildMonths = old?.GasBuildMonths ?? 0 };
     }
 }

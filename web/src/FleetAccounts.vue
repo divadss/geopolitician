@@ -34,7 +34,7 @@ const n = (v: number) => v.toLocaleString(prefs.language, { maximumFractionDigit
       </div>
     </template>
     <h4>Fleet register · {{ ledger.fleets.length }}</h4>
-    <p class="comparison-note">Modelled divisions and mean age. Personnel and expenditure are already in national totals.</p>
+    <p class="comparison-note">Personnel and expenditure are included in national totals.</p>
     <details v-for="(f,i) in ledger.fleets" :key="f.id">
       <summary>Fleet {{ i+1 }} · {{ f.home }} · {{ n(f.personnel) }} · {{ n(f.ageYears) }} yr</summary>
       <p>{{ f.id }} · Since {{ f.since }}</p>
@@ -51,7 +51,7 @@ const n = (v: number) => v.toLocaleString(prefs.language, { maximumFractionDigit
     </details>
     <details v-if="ledger.yards.length">
       <summary>Shipyards · {{ ledger.yards.length }}</summary>
-      <p class="comparison-note">Estimated share of existing regional industry. Output and capacity in monthly USD.</p>
+      <p class="comparison-note">Share of regional industry. Monthly output and capacity in USD.</p>
       <dl v-for="y in ledger.yards" :key="y.regionId">
         <div><dt>{{ y.regionId }} · Jobs</dt><dd>{{ n(y.jobs) }}</dd></div>
         <div><dt>Output / capacity</dt><dd>{{ formatMoney(y.outputUsd,'USD',1) }} / {{ formatMoney(y.capacityUsd,'USD',1) }}</dd></div>

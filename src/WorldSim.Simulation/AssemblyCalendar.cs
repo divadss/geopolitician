@@ -245,7 +245,7 @@ internal static class AssemblyCalendar
         var partner = parties.Skip(1).Where(party => seats + assembly.Seats[party] >= majority)
             .Select(party => (Id: party, Distance: platform.DistanceFrom(PartyPlatform.ForParty(profile.Parties[party], assembly.Election))))
             .Where(item => item.Distance is >= 12 and <= 36).OrderBy(item => item.Distance).FirstOrDefault();
-        return partner.Id is null ? null : new([partner.Id], "Scenario estimate of parliamentary support");
+        return partner.Id is null ? null : new([partner.Id], "Parliamentary support");
     }
 
     private static string[] FormCabinet(AssemblyDefinition profile, AssemblyState assembly, string[] ranked, int majority,

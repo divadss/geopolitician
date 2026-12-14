@@ -87,7 +87,9 @@ const fiscal = computed(() => {
     ['Budget balance', totals.balance],
     ['New borrowing', account.newBorrowing],
     ['Principal repaid', account.principalRepaid],
+    ...(account.foreignFundPurchase ? [['Net foreign fund purchases', account.foreignFundPurchase] as const] : []),
     ['Closing cash reserve', account.cash],
+    ...(account.foreignFundUsd ? [['Foreign fund assets', account.foreignFundUsd * props.unitsPerDollar] as const] : []),
     ...(account.stabilizationFund ? [['Of which, stabilization fund', account.stabilizationFund] as const] : []),
   ] as const
 })

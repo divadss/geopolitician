@@ -352,6 +352,8 @@ export interface BankingEvidence {
 
 export interface BudgetAccounts {
   stabilizationFund?: number
+  foreignFundUsd?: number
+  foreignFundPurchase?: number
   europeanGrants?: number
   europeanContribution?: number
   revenue: number
@@ -509,6 +511,19 @@ export interface LabourMarket {
   skilledMigration: number
   automated: number
   retirementAge: number
+  residents?: {
+    citizens: number
+    contractWorkers: number
+    otherResidents: number
+    citizenWorkforce: number
+    foreignWorkforce: number
+    citizenUnemployed: number
+    foreignUnemployed: number
+    publicJobs: number
+    privateJobs: number
+    publicWageIndex: number
+    privateWageIndex: number
+  }
   retirementMen?: number
   retirementWomen?: number
 }
@@ -1187,6 +1202,7 @@ export interface EnergyOrigin {
 export interface PowerAccount {
   trade?: { purchasesUsd:number; salesUsd:number; transitUsd:number; netUsd:number }
   lines?: {carrier:number; a:string; b:string; capacity:number; used:number; added:number; constructionMonths:number}[]
+  gasBuildMonths?: number
   wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
   plants:{region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
   fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;deposit:number;discovery:number;capacity:number}[]

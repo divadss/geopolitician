@@ -115,6 +115,15 @@ internal static class EnterpriseEconomy
                     - .04 * old.Concentration, .7, 1.3);
             }
         }
+        var exporter = ExporterProfile.For(country.Id);
+        if (exporter != null && valueWeights == null)
+        {
+            // Mining is a share of existing industrial value added. Capital-intensive
+            // extraction requires fewer jobs per dollar than manufacturing.
+            var other = weights[3..9].Sum() + weights[14];
+            weights[2] = other * exporter.MiningShare / (1 - exporter.MiningShare);
+            costs[2] *= 4;
+        }
         var industrial = weights[2..9].Sum();
         industrial += weights[14];
         var service = weights[9..14].Sum();
