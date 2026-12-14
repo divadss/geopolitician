@@ -47,7 +47,7 @@ public sealed class WorldTests : IDisposable
         var country = Assert.Single(scenario.Countries, item => item.Id == id);
         Assert.Equal(count, country.Regions.Length);
         var original = Assert.IsAssignableFrom<IReadOnlyDictionary<string, double>>(scenario.OriginalRegionalOutput);
-        Assert.Equal(475, original.Count);
+        Assert.Equal(556, original.Count);
 
         var openingOutput = country.Regions.Sum(region => region.MonthlyOutputMillions);
         Assert.Equal(country.Regions.Sum(region => original[region.Id]), openingOutput, 8);

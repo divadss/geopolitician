@@ -310,6 +310,8 @@ export interface MonthlyAccounts {
   energyHouseholdUse: number
   domesticEnergyNet?: number
   pensionPayments?: number
+  serviceEqualization?: number
+  dominantIndustry?: string
   payrollContributions?: number
   publicServiceWages?: number
   publicMaintenance?: number
@@ -349,6 +351,7 @@ export interface BankingEvidence {
 }
 
 export interface BudgetAccounts {
+  stabilizationFund?: number
   europeanGrants?: number
   europeanContribution?: number
   revenue: number
@@ -506,6 +509,8 @@ export interface LabourMarket {
   skilledMigration: number
   automated: number
   retirementAge: number
+  retirementMen?: number
+  retirementWomen?: number
 }
 
 export interface HousingMarket {

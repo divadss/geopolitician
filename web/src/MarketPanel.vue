@@ -154,7 +154,10 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Commuters</dt><dd>{{ count(work.commuters) }}</dd></div>
         <div><dt>Net skilled migration</dt><dd>{{ count(work.skilledMigration) }}</dd></div>
         <div><dt>Jobs automated</dt><dd>{{ count(work.automated) }}</dd></div>
-        <div><dt>Effective retirement age</dt><dd>{{ fmt(work.retirementAge) }}</dd></div>
+        <div v-if="work.retirementMen != null && work.retirementWomen != null">
+          <dt>Retirement age (men / women)</dt><dd>{{ fmt(work.retirementMen) }} / {{ fmt(work.retirementWomen) }}</dd>
+        </div>
+        <div v-else><dt>Retirement age</dt><dd>{{ fmt(work.retirementAge) }}</dd></div>
       </dl>
     </details>
     <details v-if="mobility">

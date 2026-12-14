@@ -52,6 +52,10 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DomesticEnergyNet = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TaxReceipts? BusinessTaxes = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ServiceEqualization { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DominantIndustry { get; init; }
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DistributableDividends { get; init; }
@@ -87,6 +91,9 @@ public sealed record BudgetAccounts(
     public double EuropeanGrants { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double EuropeanContribution { get; init; }
+    // A subset of Cash. Deposits and withdrawals are financing operations.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double StabilizationFund { get; init; }
     public double PrimaryBalance => Revenue + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }

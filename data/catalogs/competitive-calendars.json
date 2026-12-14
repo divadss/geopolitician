@@ -1768,12 +1768,14 @@
       "maximumConsecutiveTerms": 2,
       "previousElection": "1996-06-16",
       "firstElection": "2000-03-26",
+      "runoffDelayDays": 21,
       "firstInauguration": "2000-05-07",
       "pollingWeekday": 0,
       "pollingWeek": 2,
       "openingOfficeholder": {
         "name": "Vladimir Putin",
         "termStarted": "1999-12-31",
+        "acting": true,
         "consecutiveTerms": 0
       },
       "lawSource": "https://www.ifes.org/publications/parliamentary-and-presidential-elections-russia-1999-2000-technical-assessment",

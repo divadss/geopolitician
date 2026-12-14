@@ -543,7 +543,7 @@ public sealed partial class WorldEngine
                         populationChange, pensions,
                         fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
-                        previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1);
+                        previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -594,7 +594,12 @@ public sealed partial class WorldEngine
             var ratio = AdjustTaxBase(definition, previous);
             var (openingRegions, openingSatisfaction) = _countryRegions[index];
             var regionalIndexes = movedRegions?[index] ?? openingRegions;
-            var energyTrade = power?.Countries.GetValueOrDefault(definition.Id)?.Trade;
+            var powerBook = power?.Countries.GetValueOrDefault(definition.Id);
+            var energyTrade = powerBook?.Trade;
+            var levy = _scenario.Id == "world-2000" && powerBook != null
+                ? ResourceFinance.Assessment(power!, powerBook) : (double?)null;
+            var levyWeight = levy > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
+            double resourceReceipts = 0;
             var energyWeight = energyTrade == null ? 0 : regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
             var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency,
                 policy.Credit?.Limit, (randomEvents?.Get("credit", index).Factor ?? 1) * (1 - marketShock) *
@@ -627,7 +632,7 @@ public sealed partial class WorldEngine
 
                 if (previous.EconomyReport is { } prior)
                 {
-                    var delayed = (long)Math.Round(pensionBasis * pension.BeneficiariesPerResident * (prior.Labour.RetirementAge - 65) / 20);
+                    var delayed = (long)Math.Round(pensionBasis * pension.BeneficiariesPerResident * (prior.Labour.RetirementAge - RetirementRules.Mean(previous.Id, _scenario.Start.Year)) / 20);
                     workingAgeChange += delayed;
                     pensionBasis -= delayed;
                 }
@@ -644,10 +649,19 @@ public sealed partial class WorldEngine
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
                     Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
-                    power?.Countries.GetValueOrDefault(definition.Id), state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present);
+                    power?.Countries.GetValueOrDefault(definition.Id), state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
+                    extractionLevy: levyWeight > 0 ? levy * ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : levy);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
+                if (_scenario.Id == "world-2000" && hasState && definition.Fiscal != null)
+                {
+                    var transfer = (civilFunding[regionIndex] - policy.CivilFunding) *
+                        Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex);
+                    var industry = RegionalBalance.Employer(region.Id)?.Sector;
+                    if (transfer != 0 || industry != null)
+                        accounts = accounts with { ServiceEqualization = transfer, DominantIndustry = industry };
+                }
                 if (energyTrade != null)
                 {
                     // External invoices replace the proxy flows. Domestic energy
@@ -771,6 +785,7 @@ public sealed partial class WorldEngine
                 nominal += next.NominalOutput * fiscalRate;
                 incomeTax += accounts.IncomeTax * fiscalRate;
                 companyReceipts += (accounts.BusinessTaxes?.Total ?? 0) * fiscalRate;
+                resourceReceipts += (accounts.BusinessTaxes?.Resources ?? 0) * fiscalRate;
                 payrollContributions += accounts.PayrollContributions * fiscalRate;
                 salesTax += accounts.Production.ProductTaxes * fiscalRate;
                 publicServices += accounts.Production.PublicServices * fiscalRate;
@@ -829,9 +844,10 @@ public sealed partial class WorldEngine
             var funds = europeanBudget?.Accounts.GetValueOrDefault(previous.Id);
             var grants = (funds?.Received ?? 0) * currency.UnitsPerDollar;
             var dues = (funds?.Contribution ?? 0) * currency.UnitsPerDollar;
+            var saving = levy.HasValue ? ResourceFinance.Saving(previous.Id, month, resourceReceipts, cleanRevenue) : 0;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
-                    availableCash, publicInvestment, creditTerms, earmarkedCredit)
+                    availableCash, publicInvestment, creditTerms, earmarkedCredit, saving)
                 : Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt, availableCash, publicInvestment);
             budget = budget with
             {
@@ -847,6 +863,12 @@ public sealed partial class WorldEngine
                 PublicMaintenance = publicMaintenance,
                 PayrollContributions = payrollContributions
             };
+            if (saving > 0 || previous.Budget?.StabilizationFund > 0)
+                budget = budget with
+                {
+                    StabilizationFund = ResourceFinance.Balance(previous.Budget?.StabilizationFund ?? 0,
+                        saving, budget, previous.Budget?.PaymentArrears ?? 0)
+                };
             var approvalChange = (randomEvents?.Get("approval", index).Delta ?? 0) +
                 (nuclear?.Countries.GetValueOrDefault(previous.Id)?.ApprovalChange ?? 0);
             var updated = previous with
@@ -1000,6 +1022,7 @@ public sealed partial class WorldEngine
     {
         var plans = new FiscalPolicy[_countryRegions.Length];
         regionalFunding = new double[_regions.Length];
+        var residents = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
         for (var index = 0; index < plans.Length; index++)
         {
             var regions = accountingRegions?[index] ?? _countryRegions[index].RegionIndexes;
@@ -1036,12 +1059,14 @@ public sealed partial class WorldEngine
                 funding = institutions.Practice.ProviderChoice / 100;
             foreach (var region in regions) regionalFunding[region] = funding;
             if (_scenario.Id == "world-2000" && country.Fiscal != null && funding > 0 &&
-                regions.Any(i => RegionalProfile.For(_regions[i].Id) != null))
+                (RegionalProfile.LargeMarket(country.Id) || regions.Any(i => RegionalProfile.For(_regions[i].Id) != null)))
             {
                 RegionalBalance.Equalize(regions, regionalFunding,
                     i => Economy.PublicServiceBudget(_regions[i].MonthlyOutputMillions, state.Regions[i].PriceIndex) *
                         currency / state.Currencies[_regionCurrencies[i]].UnitsPerDollar,
-                    i => _regions[i].Population);
+                    i => Math.Max(1, _regions[i].Population + residents.GetValueOrDefault(_regions[i].Id)) *
+                        (1 + .22 * RegionalBalance.Isolation(_regions[i]) + .25 * (1 - state.Regions[i].Employment)),
+                    country.Id == "RUS" ? .26 : .16);
             }
         }
         return plans;

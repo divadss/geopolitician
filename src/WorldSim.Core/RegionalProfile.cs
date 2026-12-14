@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace WorldSim.Core;
 
 public sealed record RegionalProfile(string Area, double? Income, double? Unemployment, double? Activity,
-    double? Industry, int? Beds, int? Visits, long? NationalVisits, double? Stay, string? Island, bool Resort, bool Allocated)
+    double? Industry, int? Beds, int? Visits, long? NationalVisits, double? Stay, string? Island, bool Resort, bool Allocated, double? Urban = null)
 {
     private static readonly Dictionary<string, RegionalProfile> Catalog = Load();
     public static RegionalProfile? For(string region) => Catalog.GetValueOrDefault(region) ?? AmericanState.For(region)?.Profile;
@@ -18,7 +18,7 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
         "CA-ON" or "BR-SP" or "MX-NLE" or "MX-COA" or "IN-TN" or "RU-SAM" or "AU-VIC" => "Vehicles",
         "CA-BC" or "CA-QC" or "IN-KA" or "IN-TG" or "CN-BJ" or "RU-SPE" => "IT and communications",
         "CN-GD" or "CN-JS" or "MX-BCN" or "BR-AM" => "Electronics",
-        "AUS-2654" or "AU-ACT" or "MX-DIF" or "BR-DF" or "IN-MH" or "IN-DL" or "RU-MOW"
+        "AUS-2654" or "AU-ACT" or "MX-DIF" or "BR-DF" or "IN-MH" or "IN-DL" or "RU-MOS"
             or "CN-SH" => "Finance",
         "AU-QLD" or "BR-RJ" or "MX-ROO" or "MX-BCS" or "IN-GA" or "RU-KDA" or "CN-HI" => "Tourism",
         "CA-SK" or "CA-MB" or "BR-MT" or "BR-MS" or "IN-PB" or "MX-SIN" or "RU-ALT" or "CN-HA" => "Agriculture",

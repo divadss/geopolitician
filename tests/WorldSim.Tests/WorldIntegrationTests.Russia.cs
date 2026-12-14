@@ -1,0 +1,108 @@
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void RussianRegionsDistinguishTheCapitalOblastAndPacificPort()
+    {
+        var regions = Scenario.Countries.Single(c => c.Id == "RUS").Regions.ToDictionary(r => r.Id);
+        var city = regions["RU-MOS"];
+        var oblast = regions["RU-MOW"];
+        Assert.Equal("Moscow", city.Name);
+        Assert.Equal("Moscow Oblast", oblast.Name);
+        Assert.True(city.AreaKm2 < oblast.AreaKm2);
+        Assert.Equal("Finance", RegionalProfile.Specialization(city.Id));
+        Assert.True(city.MonthlyOutputMillions / city.Population > oblast.MonthlyOutputMillions / oblast.Population);
+        Assert.True(city.Opening!.LaborForceShare > oblast.Opening!.LaborForceShare);
+        Assert.Equal("RU-SAK", Scenario.CivilTransport!.Terminals.Single(t => t.Id == "korsakov-energy-terminal").RegionId);
+        Assert.Contains(Scenario.EnergyLinks, l => l.FromRegionId == "RU-SAK");
+        Assert.DoesNotContain(Scenario.EnergyLinks, l => l.FromRegionId == "RU-SA");
+    }
+
+    [Fact]
+    public void RussianHarvestPowerAndServicesVaryByRegionAndCloseNationally()
+    {
+        var world = February.Value;
+        var ids = Scenario.Countries.Single(c => c.Id == "RUS").Regions.Select(r => r.Id).ToHashSet();
+        var crops = Scenario.FoodMarket!.Regions.Where(c => ids.Contains(c.RegionId)).ToDictionary(c => c.RegionId);
+        var south = crops["RU-KDA"];
+        var north = crops["RU-CHU"];
+        Assert.True(south.HarvestMonth < north.HarvestMonth);
+        Assert.True(south.AnnualHarvest / south.MonthlyDemand > north.AnnualHarvest / north.MonthlyDemand);
+        var power = world.Power!.Countries["RUS"];
+        Assert.Equal(power.Generation, power.Regions.Sum(r => r.Generation), 6);
+        Assert.True(power.Regions.Count(r => r.Generation > 0) > 40);
+        var transfers = world.Regions.Where(r => ids.Contains(r.Id)).Select(r => r.Accounts!.ServiceEqualization).ToArray();
+        Assert.Contains(transfers, x => x > 0);
+        Assert.Contains(transfers, x => x < 0);
+        Assert.Equal(0, transfers.Sum(), 6);
+        Assert.True(RegionalBalance.Isolation(Scenario.Countries.Single(c => c.Id == "RUS").Regions.Single(r => r.Id == "RU-CHU")) > .5);
+    }
+
+    [Fact]
+    public void RussianResourceReceiptsFollowExtractionAndLiquidSavingsAreCountedOnce()
+    {
+        var power = February.Value.Power!;
+        var book = power.Countries["RUS"];
+        var levy = ResourceFinance.Assessment(power, book);
+        Assert.True(levy > 0);
+        var fuels = book.Fuels.Select((f, i) => i == 3 ? f : f with { Production = 0 }).ToArray();
+        Assert.Equal(0, ResourceFinance.Assessment(power, book with { Fuels = fuels }));
+        Assert.Equal(0, ResourceFinance.Saving("RUS", new(2003, 12, 1), 22, 100));
+        var saving = ResourceFinance.Saving("RUS", new(2004, 1, 1), 22, 100);
+        Assert.Equal(10, saving);
+        var credit = new SovereignCredit(.03, .04, 10, 0);
+        var surplus = Economy.SettleBudget(100, 50, 0, 0, 100, 0, 0, credit, 0, saving);
+        Assert.Equal(40, surplus.PrincipalRepaid);
+        Assert.Equal(10, surplus.Cash);
+        var reserve = ResourceFinance.Balance(0, saving, surplus, 0);
+        Assert.Equal(surplus.Cash, reserve);
+        var deficit = Economy.SettleBudget(50, 58, 0, 0, 60, surplus.Cash, 0, credit, 0, saving);
+        Assert.Equal(2, ResourceFinance.Balance(reserve, saving, deficit, 0));
+    }
+
+    [Fact]
+    public void RussianCensusBreakStaysInHistoryAndDoesNotCreateArrivals()
+    {
+        var country = Scenario.Countries.Single(c => c.Id == "RUS");
+        var market = new MigrationMarket(Scenario, Scenario.Migration!, new Dictionary<string, int>());
+        Assert.Equal(1358944, country.Historical!.Single(t => t.Year == 2002).NetMigration);
+        Assert.Equal(258209, market.NetTarget(country, 2002));
+        Assert.Equal(256804, market.NetTarget(country, 2003));
+    }
+
+    [Fact]
+    public void RussianPensionAndEmploymentRespondToYearAndLocalOrders()
+    {
+        var report = February.Value.Countries.Single(c => c.Id == "RUS").EconomyReport!;
+        Assert.Equal(60, report.Labour.RetirementMen);
+        Assert.Equal(55, report.Labour.RetirementWomen);
+        Assert.Equal(57.5, report.Labour.RetirementAge);
+        Assert.Equal((65d, 60d), RetirementRules.Ages("RUS", 2028));
+        Assert.Equal("Mining", February.Value.Regions.Single(r => r.Id == "RU-KEM").Accounts!.DominantIndustry);
+        var slump = report with { Industries = [.. report.Industries.Select(i => i with { Demand = 0 })] };
+        Assert.True(RegionalBalance.EmployerShock("RU-KEM", slump) < 0);
+        Assert.Equal(0, RegionalBalance.EmployerShock("RU-MOS", slump));
+        Assert.True(RegionalBalance.RecoveryHiring("RUS", .88, 3, 0) > 0);
+        Assert.Equal(0, RegionalBalance.RecoveryHiring("RUS", .88, 3, 1));
+    }
+
+    [Fact]
+    public void RussianActingPresidentCanWinAFirstTermOrFaceAnActualChallenger()
+    {
+        var definition = Scenario.Countries.Single(c => c.Id == "RUS");
+        var current = February.Value.Countries.Single(c => c.Id == "RUS");
+        Assert.True(current.ExecutiveCycle!.Officeholder.Acting);
+        ExecutiveCycle Poll(double approval) => ExecutiveCalendar.Advance(current with { GovernmentSupport = approval },
+            definition, new(2000, 3, 26)).ExecutiveCycle!;
+        var result = Poll(80).PendingTransition!;
+        Assert.Equal("Vladimir Putin", result.Winner!.Name);
+        Assert.False(result.IncumbentReelected);
+        var contested = Poll(10).Runoff!;
+        Assert.Equal(new DateOnly(2000, 4, 16), contested.Poll);
+        Assert.Contains("Gennady Zyuganov", new[] { contested.First.Name, contested.Second.Name });
+    }
+}

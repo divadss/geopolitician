@@ -505,10 +505,11 @@ public sealed class SecurityTests
                 "IT-BT" or "IT-SS" or "IT-NU" or "IT-OR" or "IT-CA" or "IT-OT" or "IT-OG" or "IT-CI" or "IT-VS"),
             "KOR" => r.Id is not ("KR-43" or "KR-44" or "KR-50"),
             "NLD" => r.Id is not ("ABW" or "CUW" or "SXM" or "NL-BQ1" or "NL-BQ2" or "NL-BQ3"),
+            "RUS" => r.Id is not ("RU-CE" or "RUS+99?"),
             "USA" => r.Id != "UMI",
             _ => false
         })).ToArray();
-        Assert.Equal(644, local.Length);
+        Assert.Equal(726, local.Length);
         Assert.Equal(local.Select(r => r.Id).Order(), rates.Values.Where(r => r.Evidence is { Regional: true, Publication.Length: > 0 })
             .Select(r => r.RegionId).Order());
         Assert.Null(rates["GRL"].Evidence!.Publication);

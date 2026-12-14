@@ -3979,5 +3979,418 @@
     "industry": 0.083557,
     "island": "PT30",
     "nationalVisits": 5599127
+  },
+  "RU-AD": {
+    "area": "RU-AD",
+    "urban": 0.5286,
+    "activity": 0.374341
+  },
+  "RU-ALT": {
+    "area": "RU-ALT",
+    "urban": 0.5277000000000001,
+    "activity": 0.420261
+  },
+  "RU-AMU": {
+    "area": "RU-AMU",
+    "urban": 0.6646,
+    "activity": 0.422397
+  },
+  "RU-ARK": {
+    "area": "RU-ARK",
+    "urban": 0.7474,
+    "activity": 0.435584
+  },
+  "RU-AST": {
+    "area": "RU-AST",
+    "urban": 0.6788,
+    "activity": 0.467696
+  },
+  "RU-BA": {
+    "area": "RU-BA",
+    "urban": 0.6408,
+    "activity": 0.433856
+  },
+  "RU-BEL": {
+    "area": "RU-BEL",
+    "urban": 0.6506000000000001,
+    "activity": 0.47761
+  },
+  "RU-BRY": {
+    "area": "RU-BRY",
+    "urban": 0.6839,
+    "activity": 0.42417
+  },
+  "RU-BU": {
+    "area": "RU-BU",
+    "urban": 0.5972999999999999,
+    "activity": 0.379299
+  },
+  "RU-VLA": {
+    "area": "RU-VLA",
+    "urban": 0.7985,
+    "activity": 0.44943
+  },
+  "RU-VGG": {
+    "area": "RU-VGG",
+    "urban": 0.7481,
+    "activity": 0.427636
+  },
+  "RU-VLG": {
+    "area": "RU-VLG",
+    "urban": 0.6872,
+    "activity": 0.489941
+  },
+  "RU-VOR": {
+    "area": "RU-VOR",
+    "urban": 0.6144,
+    "activity": 0.498071
+  },
+  "RU-DA": {
+    "area": "RU-DA",
+    "urban": 0.4257
+  },
+  "RU-YEV": {
+    "area": "RU-YEV",
+    "urban": 0.6692,
+    "activity": 0.323291
+  },
+  "RU-ZAB": {
+    "area": "RU-ZAB",
+    "urban": 0.636,
+    "activity": 0.377832
+  },
+  "RU-IVA": {
+    "area": "RU-IVA",
+    "urban": 0.8245999999999999,
+    "activity": 0.392528
+  },
+  "RU-IN": {
+    "area": "RU-IN",
+    "urban": 0.42869999999999997,
+    "activity": 0.3
+  },
+  "RU-IRK": {
+    "area": "RU-IRK",
+    "urban": 0.7964,
+    "activity": 0.432931
+  },
+  "RU-KB": {
+    "area": "RU-KB",
+    "urban": 0.5664,
+    "activity": 0.416214
+  },
+  "RU-KGD": {
+    "area": "RU-KGD",
+    "urban": 0.7763,
+    "activity": 0.457044
+  },
+  "RU-KL": {
+    "area": "RU-KL",
+    "urban": 0.41369999999999996,
+    "activity": 0.404553
+  },
+  "RU-KLU": {
+    "area": "RU-KLU",
+    "urban": 0.7441,
+    "activity": 0.493841
+  },
+  "RU-KAM": {
+    "area": "RU-KAM",
+    "urban": 0.8085,
+    "activity": 0.476962
+  },
+  "RU-KC": {
+    "area": "RU-KC",
+    "urban": 0.4378,
+    "activity": 0.349029
+  },
+  "RU-KR": {
+    "area": "RU-KR",
+    "urban": 0.7426,
+    "activity": 0.429824
+  },
+  "RU-KEM": {
+    "area": "RU-KEM",
+    "urban": 0.8648,
+    "activity": 0.414028
+  },
+  "RU-KIR": {
+    "area": "RU-KIR",
+    "urban": 0.7089,
+    "activity": 0.431003
+  },
+  "RU-KOS": {
+    "area": "RU-KOS",
+    "urban": 0.6656,
+    "activity": 0.449418
+  },
+  "RU-KDA": {
+    "area": "RU-KDA",
+    "urban": 0.5371,
+    "activity": 0.441145
+  },
+  "RU-KYA": {
+    "area": "RU-KYA",
+    "urban": 0.7511,
+    "activity": 0.43056
+  },
+  "RU-KGN": {
+    "area": "RU-KGN",
+    "urban": 0.5621,
+    "activity": 0.389083
+  },
+  "RU-KRS": {
+    "area": "RU-KRS",
+    "urban": 0.6051,
+    "activity": 0.462288
+  },
+  "RU-LEN": {
+    "area": "RU-LEN",
+    "urban": 0.6631,
+    "activity": 0.419262
+  },
+  "RU-LIP": {
+    "area": "RU-LIP",
+    "urban": 0.6397999999999999,
+    "activity": 0.507925
+  },
+  "RU-MAG": {
+    "area": "RU-MAG",
+    "urban": 0.9079,
+    "activity": 0.55969
+  },
+  "RU-ME": {
+    "area": "RU-ME",
+    "urban": 0.6309,
+    "activity": 0.456929
+  },
+  "RU-MO": {
+    "area": "RU-MO",
+    "urban": 0.5935,
+    "activity": 0.439111
+  },
+  "RU-MOS": {
+    "area": "RU-MOS",
+    "urban": 1.0,
+    "activity": 0.75
+  },
+  "RU-MOW": {
+    "area": "RU-MOW",
+    "urban": 0.795,
+    "activity": 0.382153
+  },
+  "RU-MUR": {
+    "area": "RU-MUR",
+    "urban": 0.9222,
+    "activity": 0.452556
+  },
+  "RU-NEN": {
+    "area": "RU-NEN",
+    "urban": 0.6214999999999999,
+    "activity": 0.463103
+  },
+  "RU-NIZ": {
+    "area": "RU-NIZ",
+    "urban": 0.7786,
+    "activity": 0.478996
+  },
+  "RU-NGR": {
+    "area": "RU-NGR",
+    "urban": 0.6951999999999999,
+    "activity": 0.444238
+  },
+  "RU-NVS": {
+    "area": "RU-NVS",
+    "urban": 0.7463,
+    "activity": 0.415041
+  },
+  "RU-OMS": {
+    "area": "RU-OMS",
+    "urban": 0.6819,
+    "activity": 0.448296
+  },
+  "RU-ORE": {
+    "area": "RU-ORE",
+    "urban": 0.5754,
+    "activity": 0.409119
+  },
+  "RU-ORL": {
+    "area": "RU-ORL",
+    "urban": 0.63,
+    "activity": 0.410387
+  },
+  "RU-PNZ": {
+    "area": "RU-PNZ",
+    "urban": 0.6459999999999999,
+    "activity": 0.437612
+  },
+  "RU-PER": {
+    "area": "RU-PER",
+    "urban": 0.7559999999999999,
+    "activity": 0.436142
+  },
+  "RU-PRI": {
+    "area": "RU-PRI",
+    "urban": 0.7770999999999999,
+    "activity": 0.459468
+  },
+  "RU-PSK": {
+    "area": "RU-PSK",
+    "urban": 0.6537999999999999,
+    "activity": 0.400167
+  },
+  "RU-AL": {
+    "area": "RU-AL",
+    "urban": 0.2576,
+    "activity": 0.385985
+  },
+  "RU-KO": {
+    "area": "RU-KO",
+    "urban": 0.7545999999999999,
+    "activity": 0.439745
+  },
+  "RU-TY": {
+    "area": "RU-TY",
+    "urban": 0.498,
+    "activity": 0.310736
+  },
+  "RU-ROS": {
+    "area": "RU-ROS",
+    "urban": 0.6761,
+    "activity": 0.432046
+  },
+  "RU-RYA": {
+    "area": "RU-RYA",
+    "urban": 0.6823999999999999,
+    "activity": 0.451853
+  },
+  "RU-SAM": {
+    "area": "RU-SAM",
+    "urban": 0.8053,
+    "activity": 0.518789
+  },
+  "RU-SPE": {
+    "area": "RU-SPE",
+    "urban": 1.0,
+    "activity": 0.643967
+  },
+  "RU-SAR": {
+    "area": "RU-SAR",
+    "urban": 0.7323000000000001,
+    "activity": 0.416186
+  },
+  "RU-SAK": {
+    "area": "RU-SAK",
+    "urban": 0.8649,
+    "activity": 0.537867
+  },
+  "RU-SVE": {
+    "area": "RU-SVE",
+    "urban": 0.8774,
+    "activity": 0.456863
+  },
+  "RU-SE": {
+    "area": "RU-SE",
+    "urban": 0.6679,
+    "activity": 0.35515
+  },
+  "RU-SMO": {
+    "area": "RU-SMO",
+    "urban": 0.7023999999999999,
+    "activity": 0.430071
+  },
+  "RU-STA": {
+    "area": "RU-STA",
+    "urban": 0.5589999999999999,
+    "activity": 0.38719
+  },
+  "RU-TAM": {
+    "area": "RU-TAM",
+    "urban": 0.5713,
+    "activity": 0.422923
+  },
+  "RU-TA": {
+    "area": "RU-TA",
+    "urban": 0.7359,
+    "activity": 0.481165
+  },
+  "RU-TVE": {
+    "area": "RU-TVE",
+    "urban": 0.726,
+    "activity": 0.47009
+  },
+  "RU-TOM": {
+    "area": "RU-TOM",
+    "urban": 0.6706,
+    "activity": 0.425427
+  },
+  "RU-TUL": {
+    "area": "RU-TUL",
+    "urban": 0.8131999999999999,
+    "activity": 0.453891
+  },
+  "RU-TYU": {
+    "area": "RU-TYU",
+    "urban": 0.7686,
+    "activity": 0.52921
+  },
+  "RU-UD": {
+    "area": "RU-UD",
+    "urban": 0.6956,
+    "activity": 0.483751
+  },
+  "RU-ULY": {
+    "area": "RU-ULY",
+    "urban": 0.7288,
+    "activity": 0.436226
+  },
+  "RU-KHA": {
+    "area": "RU-KHA",
+    "urban": 0.8059000000000001,
+    "activity": 0.437997
+  },
+  "RU-KK": {
+    "area": "RU-KK",
+    "urban": 0.7095,
+    "activity": 0.739538
+  },
+  "RU-KHM": {
+    "area": "RU-KHM",
+    "urban": 0.9109,
+    "activity": 0.614949
+  },
+  "RU-CHE": {
+    "area": "RU-CHE",
+    "urban": 0.815,
+    "activity": 0.447442
+  },
+  "RU-CE": {
+    "area": "RU-CE",
+    "urban": 0.35700000000000004
+  },
+  "RU-CU": {
+    "area": "RU-CU",
+    "urban": 0.602,
+    "activity": 0.473238
+  },
+  "RU-CHU": {
+    "area": "RU-CHU",
+    "urban": 0.6696,
+    "activity": 0.75
+  },
+  "RU-SA": {
+    "area": "RU-SA",
+    "urban": 0.64,
+    "activity": 0.481496
+  },
+  "RU-YAN": {
+    "area": "RU-YAN",
+    "urban": 0.833,
+    "activity": 0.659602
+  },
+  "RU-YAR": {
+    "area": "RU-YAR",
+    "urban": 0.8044,
+    "activity": 0.474313
   }
 }

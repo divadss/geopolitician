@@ -200,8 +200,12 @@ internal sealed partial class WorldCalibration
         {
             var hub = secondaryHubs.GetValueOrDefault(nation.Hub.Id, nation.Hub.Id);
             var suppliers = nation.Country.Regions.Where(region => region.Id != hub && !reserved.Contains(region.Id))
-                .OrderByDescending(region => harvestByRegion[region.Id] / demandByRegion[region.Id])
-                .Take(3).ToArray();
+                // An entire urban belt cannot be supplied by the three farms
+                // with the largest per-capita output. Rank real surpluses by volume.
+                .OrderByDescending(region => nation.Id == "RUS"
+                    ? harvestByRegion[region.Id] - 12 * demandByRegion[region.Id]
+                    : harvestByRegion[region.Id] / demandByRegion[region.Id])
+                .Take(nation.Id == "RUS" ? 16 : 3).ToArray();
             return suppliers.SelectMany(source => nation.Country.Regions.Where(target => target.Id != source.Id &&
                     (!reserved.Contains(target.Id) || harvestByRegion[target.Id] < 6 * demandByRegion[target.Id]))
                 .Select(target => new FoodLink(source.Id, target.Id, 0.52 * demandByRegion[target.Id])));

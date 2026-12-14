@@ -18,6 +18,7 @@ internal sealed partial class PowerMarket
     private static readonly double[] Life = [43, 32, 35, 54, 80, 24, 28, 35];
     private static readonly double[] UnitCost = [34, 39, 61, 31, 22, 75, 235, 52];
     private static readonly double[] UnitPrice = [17, 11, 6, 24, 45];
+    internal static double FuelValue(int kind, double price) => UnitPrice[kind] * price;
 
     public PowerMarket(Scenario scenario)
     {

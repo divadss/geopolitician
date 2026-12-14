@@ -2040,6 +2040,22 @@ test('shows Ugandan access and nutrition separately from power supply', async ({
   await expect(services.getByText('Foreign transit port')).toBeVisible()
 })
 
+test('shows Russian pension ages in the settled labour market', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('RUS')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  const dashboard = page.getByRole('region', { name: 'Economic dashboard' })
+  await dashboard.getByText('Employment and skills').click()
+  await expect(dashboard.getByText('Retirement age (men / women)')).toBeVisible()
+  await expect(dashboard.locator('dd').filter({ hasText: /^60(\.0+)? \/ 55(\.0+)?$/ })).toBeVisible()
+})
+
 test('counts American federal seats and excludes DC from Congress', async ({ page, request }) => {
   test.setTimeout(90_000)
   const path = '/api/v1/worlds/world-2000'

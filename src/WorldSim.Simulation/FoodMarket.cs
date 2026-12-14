@@ -181,7 +181,9 @@ internal sealed class FoodMarket
                 if (exports[index] == 0 && needs[index] <= CapacityAllocator.QuantityTolerance)
                 {
                     var seasonalGap = demand[index] * (untilHarvest + extra) - remaining;
-                    restock[index] = Math.Max(0, Math.Min(demand[index] * (.65 + .25 * extra),
+                    var replenishment = profile.RegionId.StartsWith("RU-", StringComparison.Ordinal)
+                        ? Math.Clamp(1.15 - profile.AnnualHarvest / (12 * demand[index]), .65, 1.15) : .65;
+                    restock[index] = Math.Max(0, Math.Min(demand[index] * (replenishment + .25 * extra),
                         Math.Max(demand[index] * target - remaining,
                             seasonalGap / Math.Max(1, untilHarvest))));
                 }

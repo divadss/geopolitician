@@ -8,6 +8,9 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     private readonly Dictionary<string, double> latitudes = scenario.Countries.SelectMany(c => c.Regions)
         .ToDictionary(r => r.Id, r => r.Latitude);
 
+    private readonly Dictionary<string, double> isolation = scenario.Countries.SelectMany(c => c.Regions)
+        .ToDictionary(r => r.Id, RegionalBalance.Isolation);
+
     private readonly Dictionary<string, long> openingPopulation = scenario.Countries.ToDictionary(c => c.Id,
         c => c.Regions.Sum(r => r.Population));
 
@@ -149,7 +152,10 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     double Local(string id) => id is "US-FL" or "US-WA" or "US-TX" or "US-AK" or "US-NV"
                         or "US-TN" or "US-NH" or "US-SD" or "US-WY" ? .035 : 0;
                     var metro = .12 * ((target.Community?.Urban ?? .5) - (origin.Community?.Urban ?? .5));
-                    jobs += retirement + .55 * tax + Local(target.Id) - Local(origin.Id) + metro;
+                    var distanceCost = isolation[origin.Id] - isolation[target.Id];
+                    var decline = Math.Clamp(1 - residents[origin.Id] / Math.Max(1d, _opening[origin.Id]), 0, .3);
+                    var remoteness = .10 * distanceCost + .20 * isolation[origin.Id] * decline;
+                    jobs += retirement + .55 * tax + Local(target.Id) - Local(origin.Id) + metro + remoteness;
                 }
                 attractiveness = Math.Clamp(attractiveness + jobs + .35 * housing, 0, 1);
             }
@@ -504,8 +510,18 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }
     }
 
-    private int? NetTarget(CountryDefinition country, int year) =>
-        AnnualBalance(country.Historical, year, openingPopulation[country.Id], scenario.GlobalCalibration);
+    internal int? NetTarget(CountryDefinition country, int year)
+    {
+        var series = country.Historical;
+        // The Russian 2002 census break cannot all represent physical arrivals.
+        // Retain the source series, interpolate the flow only when both neighbours exist.
+        if (scenario.Id == "world-2000" && country.Id == "RUS" && year == 2002 &&
+            series?.FirstOrDefault(t => t.Year == 2001)?.NetMigration is { } before &&
+            series.FirstOrDefault(t => t.Year == 2003)?.NetMigration is { } after &&
+            series.FirstOrDefault(t => t.Year == year)?.NetMigration > 3 * Math.Max(before, after))
+            return (before + after) / 2;
+        return AnnualBalance(series, year, openingPopulation[country.Id], scenario.GlobalCalibration);
+    }
 
     internal static int? AnnualBalance(IReadOnlyList<HistoricalYearCalibration>? series, int year, long residents, bool modeled)
     {

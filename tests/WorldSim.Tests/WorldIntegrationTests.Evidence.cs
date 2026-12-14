@@ -10,7 +10,7 @@ public sealed partial class WorldIntegrationTests
         var world = February.Value;
         var evidence = Scenario.OpeningEvidence!;
         Assert.Equal(Scenario.Countries.Sum(c => c.Regions.Length), evidence.Count);
-        Assert.Equal(475, evidence.Values.Count(e => e.OutputSource != null));
+        Assert.Equal(556, evidence.Values.Count(e => e.OutputSource != null));
         Assert.Equal(14, evidence.Values.Count(e => e.IncomeSource != null));
         var prague = evidence["CZ-10"];
         Assert.Equal("CZE", prague.Country);
@@ -33,7 +33,7 @@ public sealed partial class WorldIntegrationTests
         var original = Scenario.OriginalRegionalOutput!;
         var regions = February.Value.Regions.ToDictionary(r => r.Id);
         var calibrated = Scenario.Countries.Where(c => c.Regions.Any(r => original.ContainsKey(r.Id))).ToArray();
-        Assert.Equal(17, calibrated.Length);
+        Assert.Equal(18, calibrated.Length);
         foreach (var country in calibrated)
         {
             var covered = country.Regions.Where(r => original.ContainsKey(r.Id)).ToArray();

@@ -223,9 +223,15 @@ internal static class EnterpriseEconomy
         var commuters = regions > 1 ? Math.Min(localShortages, localSurplus) * .55 : 0;
         var automation = Math.Max(0, tech - 1) * workforce * .0003;
         var longTerm = Math.Min(unemployed, (old?.LongTerm ?? .25 * unemployed) * .93 + unemployed * .023);
+        var published = d.Observation.Published;
+        var ages = RetirementRules.Ages(country.Id, published.Year - (published.Month == 1 ? 1 : 0));
         return new(workforce, unemployed, vacancies, skilled, missing, retrained, longTerm,
             Math.Min(1, 1.75 * unemployed / Math.Max(1, workforce)), commuters, migration, automation,
-            65 + Math.Min(3, Math.Max(0, (country.EconomyReport?.Treasury.DebtRatio ?? 0) - .8) * 2), hiring);
+            (ages.Men + ages.Women) / 2, hiring)
+        {
+            RetirementMen = ages.Men == ages.Women ? null : ages.Men,
+            RetirementWomen = ages.Men == ages.Women ? null : ages.Women
+        };
     }
 
     public static LivingStandards Households(CountryState country, FinancialSystem finance, HousingMarket housing,

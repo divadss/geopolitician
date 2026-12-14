@@ -124,7 +124,7 @@ internal static class MarketDynamics
         Collect(earnings, capital, energy, customs, government, out _);
 
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs,
-        CountryState government, out double profitTransferTax)
+        CountryState government, out double profitTransferTax, double? extractionLevy = null)
     {
         var practice = government.Institutions?.Practice;
         var share = practice?.Ownership.Industry;
@@ -140,7 +140,7 @@ internal static class MarketDynamics
             corporate *= Math.Clamp(1 + 4 * net, .75, 1.25);
         }
         var property = capital * .000045;
-        var resource = energy * .018;
+        var resource = extractionLevy ?? energy * .018;
         var dividends = earnings * publicRatio * .04;
         var assessed = corporate + property + resource + dividends;
         var administration = government.Society?.Administration ?? 55;

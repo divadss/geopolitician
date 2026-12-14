@@ -35,7 +35,7 @@ public static class Economy
     }
 
     internal static BudgetAccounts SettleBudget(double revenue, double publicConsumption, double transfers, double interest,
-        double openingDebt, double openingCash, double publicInvestment, SovereignCredit credit, double earmarkedBorrowing)
+        double openingDebt, double openingCash, double publicInvestment, SovereignCredit credit, double earmarkedBorrowing, double reserveSaving = 0)
     {
         var balance = revenue - publicConsumption - transfers - publicInvestment - interest;
         var cashBeforeFinancing = openingCash + balance;
@@ -49,7 +49,7 @@ public static class Economy
         var cashAfterBorrowing = cashBeforeFinancing + borrowing;
         var repaidArrears = Math.Min(credit.OpeningArrears, Math.Max(0, cashAfterBorrowing));
         var remainingCash = cashAfterBorrowing - repaidArrears;
-        var principal = Math.Min(openingDebt, Math.Min(Math.Max(0, balance - repaidArrears), Math.Max(0, remainingCash)));
+        var principal = Math.Min(openingDebt, Math.Min(Math.Max(0, balance - repaidArrears - reserveSaving), Math.Max(0, remainingCash)));
         var arrears = credit.OpeningArrears - repaidArrears + Math.Max(0, -remainingCash);
         var newDebt = borrowing + earmarkedBorrowing;
         var lastingPrincipal = openingDebt - principal;

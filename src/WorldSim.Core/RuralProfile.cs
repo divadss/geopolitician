@@ -35,6 +35,9 @@ public sealed record RuralProfile(double? Farm, double? Industry, double? Servic
     // Month of the wettest part of the growing season, with optional second rains.
     public static (int First, int Second) Rains(string country, RegionDefinition region) => country switch
     {
+        "RUS" when region.Latitude < 48 => (5, 0),
+        "RUS" when region.Latitude >= 58 || region.Longitude > 75 => (7, 0),
+        "RUS" => (6, 0),
         "UGA" when region.Id == "UG-NORTHERN" => (7, 0),
         "UGA" or "RWA" or "BDI" => (4, 10),
         "KEN" when region.Latitude < 1.5 => (4, 11),

@@ -311,7 +311,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                 var delta = presence.GetValueOrDefault(region.Id);
                 var govt = governments[item.CountryId];
                 var (working, pension) = WorldEngine.PopulationBases(govt.Development, region.Population, delta, children.GetValueOrDefault(region.Id));
-                var delayed = Math.Round(pension * pensionShare * ((govt.EconomyReport?.Labour.RetirementAge ?? 65) - 65) / 20);
+                var delayed = Math.Round(pension * pensionShare * (govt.EconomyReport is { } report ?
+                    report.Labour.RetirementAge - RetirementRules.Mean(govt.Id, scenario.Start.Year) : 0) / 20);
                 var share = (region.Opening ?? _countries[_administrators[region.Id]].Opening ?? OpeningStatistics.Default).LaborForceShare;
                 return Math.Max(0, (region.Population + working + delayed) * share - recovering.GetValueOrDefault(region.Id));
             }).ToArray();

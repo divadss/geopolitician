@@ -8,7 +8,8 @@ internal sealed partial class WorldCalibration
     {
         // Shift the density gradient until clipping even the densest cities preserves the national total.
         static double Urban(RegionDefinition r, double offset) =>
-            Math.Clamp(offset + .22 * Math.Log10(1 + r.Population / Math.Max(1, r.AreaKm2)), 0, 1);
+            Math.Clamp(offset + (RegionalProfile.For(r.Id)?.Urban ??
+                .22 * Math.Log10(1 + r.Population / Math.Max(1, r.AreaKm2))), 0, 1);
         var offset = .07;
         if (_opening.UrbanShares.TryGetValue(country.Id, out var share))
         {
@@ -90,6 +91,16 @@ internal sealed partial class WorldCalibration
             var acceleration = recovery + expansion + .035 * surplus + .48 * catchUp * (1 - cashConstraint) + slack;
             cycle = Math.Clamp(confidence * (persistence * acceleration + slowdown) *
                 (1 - .85 * convergence), -.08, .12);
+            // After a recession, a domestically funded export recovery sustains investment
+            // beyond the initial demand rebound. Keep the two channels from overlapping.
+            if (prior < 0 && recent > 0 && _opening.EnergyOrigins.TryGetValue(country.Id, out var fuels))
+            {
+                var exports = Math.Max(0, fuels.Extraction[0] - fuels.Use[0]) / Math.Max(1, fuels.Extraction[0]);
+                var funding = Math.Clamp((saving - investment) / .16, 0, 1);
+                var exportRecovery = exports * funding * Math.Clamp(recent / .08, 0, 1);
+                trend += .024 * exportRecovery;
+                cycle *= Math.Max(0, 1 - 1.22 * exportRecovery);
+            }
         }
         return _workServices.CalibrateLabor(country with
         {
@@ -179,7 +190,7 @@ internal sealed partial class WorldCalibration
                     ? annualDemand / 12 / nation.Population : 1 / 40_000d;
                 var rural = RuralProfile.For(nation.Id);
                 // Distribute the annual harvest without changing the national food balance.
-                double Land(RegionDefinition r) => rural?.Farm >= .28 ?
+                double Land(RegionDefinition r) => nation.Id == "RUS" ? RussianHarvest(r) : rural?.Farm >= .28 ?
                     Math.Clamp(1.13 - .57 * (r.OpeningUrban ?? .3) + .11 * (r.OpeningTechnology - 1), .65, 1.24) : 1;
                 var average = modeled.Sum(r => Land(r) * r.Population) / Math.Max(1d, modeled.Sum(r => r.Population));
                 foreach (var region in modeled)
@@ -337,6 +348,16 @@ internal sealed partial class WorldCalibration
             return values;
         }
     }
+
+    // Relative food output per resident. The national harvest is fixed by the food balance.
+    private static double RussianHarvest(RegionDefinition region) => region.Id switch
+    {
+        "RU-KDA" or "RU-STA" or "RU-ROS" or "RU-ALT" or "RU-BEL" or "RU-VOR" or "RU-TAM" or "RU-KRS" => 1.85,
+        "RU-SAR" or "RU-ORE" or "RU-VGG" or "RU-OMS" or "RU-TA" or "RU-BA" or "RU-KGN" => 1.36,
+        "RU-MOS" or "RU-SPE" => .08,
+        "RU-YAN" or "RU-KHM" or "RU-CHU" or "RU-NEN" or "RU-SA" or "RU-MAG" or "RU-MUR" => .18,
+        _ => Math.Clamp(1.33 - .045 * Math.Max(0, region.Latitude - 50) - .32 * (region.OpeningUrban ?? .6), .25, 1.45)
+    };
 
     private static double[] Normalize(IReadOnlyList<double> values, double total)
     {

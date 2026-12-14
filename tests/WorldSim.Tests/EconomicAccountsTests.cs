@@ -134,13 +134,13 @@ public sealed class EconomicAccountsTests
                     : Math.Round(residents * Math.Clamp(development.Ages.WorkingAge /
                         (development.Observation.Population * development.Ages.InitialWorkingShare), 0.5, 2));
                 if (development is not null && beforeSettlement.Countries.First(c => c.Id == owner).EconomyReport is { } report &&
-                    report.Labour.RetirementAge > 65)
+                    report.Labour.RetirementAge != RetirementRules.Mean(owner, scenario.Start.Year))
                 {
                     var baseline = scenario.Countries.First(c => c.Id == owner).Regions.Sum(r => r.Population);
                     var pensionShare = (double)scenario.Pensions!.Value.First(p => p.CountryId == owner).OpeningBeneficiaries / baseline;
                     var pensionBasis = Math.Round(residents * Math.Clamp(development.Ages.Seniors /
                         (development.Observation.Population * development.Ages.InitialSeniorShare), 0.5, 2));
-                    equivalent += Math.Round(pensionBasis * pensionShare * (report.Labour.RetirementAge - 65) / 20);
+                    equivalent += Math.Round(pensionBasis * pensionShare * (report.Labour.RetirementAge - RetirementRules.Mean(owner, scenario.Start.Year)) / 20);
                 }
                 var workforce = equivalent * laborForceShare - accounts.RecoveringServicePersonnel;
                 CloseEnough(workforce, accounts.LaborForce!.Value);
@@ -174,6 +174,7 @@ public sealed class EconomicAccountsTests
                 CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment);
                 CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid - budget.DebtRelief +
                     (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt);
+                Assert.InRange(budget.StabilizationFund, 0, budget.Cash);
                 CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid -
                     budget.BankEquityPurchase + budget.PaymentArrears - (opening.Budget?.PaymentArrears ?? 0),
                     budget.Cash, Math.Abs(budget.Balance));

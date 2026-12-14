@@ -17,7 +17,7 @@ internal static partial class HistoricalCoverage
     private static readonly string[] PhysicalLayers = ["climate", "land-cover"];
     private static readonly string[] CrimeanRegions = ["UA-43", "UA-40"];
     private static readonly string[] OpeningRegionalGdpCountries =
-        ["AUT", "BGR", "BRA", "CAN", "CZE", "DEU", "ESP", "FIN", "HRV", "JPN", "LTU", "POL", "ROU", "SVK", "SWE", "TUR", "USA"];
+        ["AUT", "BGR", "BRA", "CAN", "CZE", "DEU", "ESP", "FIN", "HRV", "JPN", "LTU", "POL", "ROU", "RUS", "SVK", "SWE", "TUR", "USA"];
     private static readonly string[] AdditionalMonetaryChanges = ["GRC", "AND", "MCO", "KOS", "SMR", "VAT", "TLS"];
     private static readonly string[] OpeningAdministrationAreas = ["KOS", "TLS", "PSX", "PS-WBK", "PS-GZZ", "SAH", "SDS"];
     private const string CensusAllocation = "Census regional share reconciled to national population";
@@ -212,8 +212,12 @@ internal static partial class HistoricalCoverage
         var openingOutput = state.Regions.ToDictionary(region => region.Id, region => region.NominalOutput, StringComparer.Ordinal);
         var calibratedOutputCountries = countries.Values.Where(country =>
             country.Regions.Any(region => originalRegionalOutput?.ContainsKey(region.Id) == true)).ToArray();
-        static bool Covered(string country, string region) => country != "USA" ||
-            region is not ("ASM" or "GUM" or "MNP" or "PRI" or "UMI" or "VIR");
+        static bool Covered(string country, string region) => country switch
+        {
+            "USA" => region is not ("ASM" or "GUM" or "MNP" or "PRI" or "UMI" or "VIR"),
+            "RUS" => region is not ("RU-CE" or "RU-DA" or "RUS+99?"),
+            _ => true
+        };
         if (!OpeningRegionalGdpCountries.All(id => calibratedOutputCountries.Any(country => country.Id == id)) ||
             calibratedOutputCountries.Any(country =>
                 country.Regions.Any(region => originalRegionalOutput!.ContainsKey(region.Id) != Covered(country.Id, region.Id) ||

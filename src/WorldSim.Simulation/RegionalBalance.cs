@@ -4,6 +4,48 @@ namespace WorldSim.Simulation;
 
 internal static class RegionalBalance
 {
+    // A dominant industry exposes local employment to its national order book.
+    // These are region-level estimates of dependence, not individual firms.
+    internal static (string Sector, double Share)? Employer(string region) => region switch
+    {
+        "RU-KEM" or "RU-KHM" or "RU-YAN" or "RU-MAG" or "RU-NEN" or "RU-SAK" or "KZ-KAR"
+            or "CA-AB" or "AU-WA" or "BR-PA" => ("Mining", .38),
+        "RU-CHE" or "RU-LIP" or "RU-VLG" or "RU-SVE" => ("Metals", .29),
+        "RU-SAM" or "RU-ULY" or "CA-ON" or "US-MI" => ("Vehicles", .24),
+        _ => null
+    };
+
+    internal static double EmployerShock(string region, EconomicReport? report)
+    {
+        if (report == null || Employer(region) is not { } employer ||
+            report.Industries.FirstOrDefault(b => b.Name == employer.Sector) is not { ValueAdded: > 0 } branch) return 0;
+        var orders = Math.Clamp(branch.Demand / branch.ValueAdded - 1, -.65, .35);
+        var margin = Math.Clamp(branch.Profit / branch.ValueAdded, -.5, .2);
+        return employer.Share * (.28 * orders + .10 * Math.Min(0, margin));
+    }
+
+    internal static double RecoveryHiring(string country, double openingEmployment, double years, double shortage)
+    {
+        // Fraction of spare labour reabsorbed over the first four years.
+        // Transition economies differ in how quickly export recovery creates jobs.
+        var absorption = country switch
+        {
+            "RUS" => .82,
+            "KAZ" or "UKR" or "AZE" or "UZB" or "TKM" or "TJK" or "LTU" => .46,
+            "BLR" or "LVA" or "EST" or "MDA" => .20,
+            _ => 0
+        };
+        var slack = Math.Clamp(.96 - openingEmployment, 0, .095);
+        return absorption * slack * Math.Clamp(years / 4, 0, 1) * Math.Clamp(1 - 2 * shortage, 0, 1);
+    }
+
+    internal static double Isolation(RegionDefinition region)
+    {
+        var density = region.Population / Math.Max(1, region.AreaKm2);
+        return Math.Clamp((Math.Abs(region.Latitude) - 48) / 18, 0, 1) *
+            Math.Clamp(1 - Math.Log10(1 + density) / 1.6, 0, 1);
+    }
+
     internal static double VisitorLoad(TourismAccounts? t, long people)
     {
         if (t == null || people <= 0) return 0;
@@ -45,7 +87,7 @@ internal static class RegionalBalance
 
     // Transfer a share of the existing public service envelope. Weight by the exact pre-transfer
     // budget in the collecting authority's currency, including regions administered after a transfer.
-    internal static void Equalize(int[] ids, double[] funding, Func<int, double> budget, Func<int, double> residents)
+    internal static void Equalize(int[] ids, double[] funding, Func<int, double> budget, Func<int, double> residents, double share = .16)
     {
         if (ids.Length < 2) return;
         var amounts = ids.Select(budget).ToArray();
@@ -58,7 +100,7 @@ internal static class RegionalBalance
         for (int j = 0; j < ids.Length; j++)
         {
             var need = total * people[j] / population;
-            factors[j] = Math.Clamp(.84 + .16 * need / Math.Max(.000001, amounts[j]), .85, 1.4);
+            factors[j] = Math.Clamp(1 - share + share * need / Math.Max(.000001, amounts[j]), 1 - share, 1 + 2.5 * share);
             cost += factors[j] * amounts[j];
         }
         for (int j = 0; j < ids.Length; j++) funding[ids[j]] *= factors[j] * total / cost;

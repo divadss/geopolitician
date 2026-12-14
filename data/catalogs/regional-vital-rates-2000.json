@@ -98,6 +98,12 @@
       "title": "Regional demography",
       "coverage": "OECD Regional demography 2.4. Rates per 1,000 residents, TL2 for Colombia and TL3 for Iceland, Korea and Lithuania. Areas split in the atlas enter the national checks only.",
       "packet": "data/research/inbox/m4-local-demography/arg-bgr-col-isl-kor-ltu-regional-vital-statistics-2000/packet.json"
+    },
+    "rus-demography": {
+      "publisher": "Dwdkills",
+      "url": "https://www.kaggle.com/datasets/dwdkills/russian-demography",
+      "title": "Russian Demography Data (1990–2017)",
+      "coverage": "2000, rates per 1,000 residents, 82 comparable regions"
     }
   },
   "regions": {
@@ -3964,6 +3970,498 @@
       "source": "nchs-series",
       "birthsPerThousand": 14.399882149302103,
       "deathsPerThousand": 5.901741980628292
+    },
+    "RU-AD": {
+      "name": "Republic of Adygea",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 15.0
+    },
+    "RU-ALT": {
+      "name": "Altai Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 14.3
+    },
+    "RU-AMU": {
+      "name": "Amur Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.2,
+      "deathsPerThousand": 14.6
+    },
+    "RU-ARK": {
+      "name": "Arkhangelsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 16.3
+    },
+    "RU-AST": {
+      "name": "Astrakhan Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 14.3
+    },
+    "RU-BA": {
+      "name": "Republic of Bashkortostan",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 13.0
+    },
+    "RU-BEL": {
+      "name": "Belgorod Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.0,
+      "deathsPerThousand": 15.5
+    },
+    "RU-BRY": {
+      "name": "Bryansk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.8,
+      "deathsPerThousand": 18.2
+    },
+    "RU-BU": {
+      "name": "Republic of Buryatia",
+      "source": "rus-demography",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 13.1
+    },
+    "RU-VLA": {
+      "name": "Vladimir Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.6,
+      "deathsPerThousand": 19.1
+    },
+    "RU-VGG": {
+      "name": "Volgograd Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.2,
+      "deathsPerThousand": 15.2
+    },
+    "RU-VLG": {
+      "name": "Vologda Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 16.0
+    },
+    "RU-VOR": {
+      "name": "Voronezh Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.6,
+      "deathsPerThousand": 17.9
+    },
+    "RU-DA": {
+      "name": "Republic of Dagestan",
+      "source": "rus-demography",
+      "birthsPerThousand": 15.5,
+      "deathsPerThousand": 6.5
+    },
+    "RU-YEV": {
+      "name": "Jewish Autonomous Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 14.5
+    },
+    "RU-ZAB": {
+      "name": "Zabaykalsky Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 11.8,
+      "deathsPerThousand": 14.5
+    },
+    "RU-IVA": {
+      "name": "Ivanovo Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.2,
+      "deathsPerThousand": 20.8
+    },
+    "RU-IN": {
+      "name": "Republic of Ingushetia",
+      "source": "rus-demography",
+      "birthsPerThousand": 21.5,
+      "deathsPerThousand": 5.4
+    },
+    "RU-IRK": {
+      "name": "Irkutsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.7,
+      "deathsPerThousand": 15.5
+    },
+    "RU-KB": {
+      "name": "Kabardino-Balkar Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 10.0
+    },
+    "RU-KGD": {
+      "name": "Kaliningrad Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.9,
+      "deathsPerThousand": 15.2
+    },
+    "RU-KL": {
+      "name": "Republic of Kalmykia",
+      "source": "rus-demography",
+      "birthsPerThousand": 11.3,
+      "deathsPerThousand": 11.2
+    },
+    "RU-KLU": {
+      "name": "Kaluga Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.4,
+      "deathsPerThousand": 18.1
+    },
+    "RU-KAM": {
+      "name": "Kamchatka Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 11.0
+    },
+    "RU-KC": {
+      "name": "Karachay-Cherkess Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.6,
+      "deathsPerThousand": 11.3
+    },
+    "RU-KR": {
+      "name": "Republic of Karelia",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.7,
+      "deathsPerThousand": 16.5
+    },
+    "RU-KEM": {
+      "name": "Kemerovo Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.0,
+      "deathsPerThousand": 16.7
+    },
+    "RU-KIR": {
+      "name": "Kirov Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.1,
+      "deathsPerThousand": 16.8
+    },
+    "RU-KOS": {
+      "name": "Kostroma Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.1,
+      "deathsPerThousand": 18.9
+    },
+    "RU-KDA": {
+      "name": "Krasnodar Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 15.2
+    },
+    "RU-KYA": {
+      "name": "Krasnoyarsk Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 14.8
+    },
+    "RU-KGN": {
+      "name": "Kurgan Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 16.3
+    },
+    "RU-KRS": {
+      "name": "Kursk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.2,
+      "deathsPerThousand": 18.6
+    },
+    "RU-LEN": {
+      "name": "Leningrad Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 6.7,
+      "deathsPerThousand": 18.8
+    },
+    "RU-LIP": {
+      "name": "Lipetsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.8,
+      "deathsPerThousand": 16.5
+    },
+    "RU-MAG": {
+      "name": "Magadan Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 11.8
+    },
+    "RU-ME": {
+      "name": "Mari El Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 14.9
+    },
+    "RU-MO": {
+      "name": "Republic of Mordovia",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.8,
+      "deathsPerThousand": 16.2
+    },
+    "RU-MOS": {
+      "name": "Moscow",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.3,
+      "deathsPerThousand": 13.1
+    },
+    "RU-MOW": {
+      "name": "Moscow Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.2,
+      "deathsPerThousand": 17.0
+    },
+    "RU-MUR": {
+      "name": "Murmansk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 11.6
+    },
+    "RU-NEN": {
+      "name": "Nenets Autonomous Okrug",
+      "source": "rus-demography",
+      "birthsPerThousand": 13.2,
+      "deathsPerThousand": 12.9
+    },
+    "RU-NIZ": {
+      "name": "Nizhny Novgorod Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.7,
+      "deathsPerThousand": 18.1
+    },
+    "RU-NGR": {
+      "name": "Novgorod Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.5,
+      "deathsPerThousand": 20.1
+    },
+    "RU-NVS": {
+      "name": "Novosibirsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.5,
+      "deathsPerThousand": 14.2
+    },
+    "RU-OMS": {
+      "name": "Omsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 13.5
+    },
+    "RU-ORE": {
+      "name": "Orenburg Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 14.4
+    },
+    "RU-ORL": {
+      "name": "Oryol Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.9,
+      "deathsPerThousand": 17.7
+    },
+    "RU-PNZ": {
+      "name": "Penza Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.5,
+      "deathsPerThousand": 17.0
+    },
+    "RU-PER": {
+      "name": "Perm Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 16.2
+    },
+    "RU-PRI": {
+      "name": "Primorsky Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 13.9
+    },
+    "RU-PSK": {
+      "name": "Pskov Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.4,
+      "deathsPerThousand": 22.3
+    },
+    "RU-AL": {
+      "name": "Altai Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 14.3,
+      "deathsPerThousand": 13.0
+    },
+    "RU-KO": {
+      "name": "Komi Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 12.9
+    },
+    "RU-TY": {
+      "name": "Tuva Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 15.9,
+      "deathsPerThousand": 13.6
+    },
+    "RU-ROS": {
+      "name": "Rostov Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.0,
+      "deathsPerThousand": 15.2
+    },
+    "RU-RYA": {
+      "name": "Ryazan Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.0,
+      "deathsPerThousand": 19.3
+    },
+    "RU-SAM": {
+      "name": "Samara Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.9,
+      "deathsPerThousand": 16.4
+    },
+    "RU-SPE": {
+      "name": "Saint Petersburg",
+      "source": "rus-demography",
+      "birthsPerThousand": 6.8,
+      "deathsPerThousand": 16.2
+    },
+    "RU-SAR": {
+      "name": "Saratov Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.1,
+      "deathsPerThousand": 16.4
+    },
+    "RU-SAK": {
+      "name": "Sakhalin Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 13.4
+    },
+    "RU-SVE": {
+      "name": "Sverdlovsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.4,
+      "deathsPerThousand": 16.6
+    },
+    "RU-SE": {
+      "name": "Republic of North Ossetia-Alania",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.3,
+      "deathsPerThousand": 12.3
+    },
+    "RU-SMO": {
+      "name": "Smolensk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.0,
+      "deathsPerThousand": 20.0
+    },
+    "RU-STA": {
+      "name": "Stavropol Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.0,
+      "deathsPerThousand": 13.6
+    },
+    "RU-TAM": {
+      "name": "Tambov Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.0,
+      "deathsPerThousand": 19.0
+    },
+    "RU-TA": {
+      "name": "Republic of Tatarstan",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 13.1
+    },
+    "RU-TVE": {
+      "name": "Tver Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.5,
+      "deathsPerThousand": 21.6
+    },
+    "RU-TOM": {
+      "name": "Tomsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 13.2
+    },
+    "RU-TUL": {
+      "name": "Tula Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 6.8,
+      "deathsPerThousand": 21.0
+    },
+    "RU-TYU": {
+      "name": "Tyumen Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.6,
+      "deathsPerThousand": 9.3
+    },
+    "RU-UD": {
+      "name": "Udmurt Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.2,
+      "deathsPerThousand": 13.7
+    },
+    "RU-ULY": {
+      "name": "Ulyanovsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.1,
+      "deathsPerThousand": 15.6
+    },
+    "RU-KHA": {
+      "name": "Khabarovsk Krai",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.5,
+      "deathsPerThousand": 14.1
+    },
+    "RU-KK": {
+      "name": "Republic of Khakassia",
+      "source": "rus-demography",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 14.6
+    },
+    "RU-KHM": {
+      "name": "Khanty–Mansi Autonomous Okrug – Yugra",
+      "source": "rus-demography",
+      "birthsPerThousand": 11.4,
+      "deathsPerThousand": 6.9
+    },
+    "RU-CHE": {
+      "name": "Chelyabinsk Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 15.5
+    },
+    "RU-CU": {
+      "name": "Chuvash Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 14.0
+    },
+    "RU-CHU": {
+      "name": "Chukotka Autonomous Okrug",
+      "source": "rus-demography",
+      "birthsPerThousand": 11.5,
+      "deathsPerThousand": 9.6
+    },
+    "RU-SA": {
+      "name": "Sakha (Yakutia) Republic",
+      "source": "rus-demography",
+      "birthsPerThousand": 13.7,
+      "deathsPerThousand": 9.7
+    },
+    "RU-YAN": {
+      "name": "Yamalo-Nenets Autonomous Okrug",
+      "source": "rus-demography",
+      "birthsPerThousand": 11.7,
+      "deathsPerThousand": 5.6
+    },
+    "RU-YAR": {
+      "name": "Yaroslavl Oblast",
+      "source": "rus-demography",
+      "birthsPerThousand": 7.3,
+      "deathsPerThousand": 18.0
     }
   }
 }

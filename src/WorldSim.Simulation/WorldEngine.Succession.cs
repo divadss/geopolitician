@@ -64,8 +64,16 @@ public sealed partial class WorldEngine
         BudgetAccounts? Budget(bool child)
         {
             if (parent.Budget is not { } b) return null;
-            if (!child) return b with { Cash = b.Cash * (1 - share), PaymentArrears = b.PaymentArrears * (1 - share) };
-            return new(0, 0, 0, 0, 0, 0, b.Cash * share, DebtCoupon: b.DebtCoupon, PaymentArrears: b.PaymentArrears * share);
+            if (!child) return b with
+            {
+                Cash = b.Cash * (1 - share),
+                StabilizationFund = b.StabilizationFund * (1 - share),
+                PaymentArrears = b.PaymentArrears * (1 - share)
+            };
+            return new(0, 0, 0, 0, 0, 0, b.Cash * share, DebtCoupon: b.DebtCoupon, PaymentArrears: b.PaymentArrears * share)
+            {
+                StabilizationFund = b.StabilizationFund * share
+            };
         }
         BankingState? Bank(double f) => parent.Banking is not { } bank ? null : bank with
         {

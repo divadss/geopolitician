@@ -166,9 +166,9 @@ internal static class ExecutiveCalendar
                 : CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
                 candidate => Eligible(candidate.Name));
         }
-        var reelected = winner is null
+        var reelected = !cycle.Officeholder.Acting && (winner is null
             ? canRun && incumbentFavored
-            : winner.Name is not null && winner.Name == cycle.Officeholder.Name;
+            : winner.Name is not null && winner.Name == cycle.Officeholder.Name);
         var explanation = winner is not null ? $"{winner.Party} won the presidency." :
             reelected ? "The incumbent won a new term." : canRun ? "A challenger won the presidency." :
             "A successor won the election after the incumbent reached the term limit.";
@@ -209,6 +209,21 @@ internal static class ExecutiveCalendar
             // Use names from the opening ballot. The outcome follows current preferences.
             return opening.Where(c => first.Parties.All(p => p.Id != c.PartyId || p.Admitted))
                 .Select(c => c with { Weight = c.Weight * 10 });
+        }
+        // Preserve the actual first ballot, including independents. Parliamentary
+        // leaders can differ from presidential nominees. Later ballots evolve in game.
+        if (date == definition.ExecutiveElectionLaw!.FirstElection &&
+            roster?.Ballots.GetValueOrDefault(date.Year) is { Length: > 0 } ballot)
+        {
+            var incumbent = state.ExecutiveCycle!.Officeholder;
+            var approval = Math.Clamp((state.GovernmentSupport - 45) / 60, -.65, .65);
+            var candidates = ballot.Where(c => c.Name != null && c.PartyId != "RU995" &&
+                (state.Politics?.Parties.All(p => p.Id != c.PartyId || p.Admitted) ?? true)).ToArray();
+            if (candidates.Length > 0)
+                return candidates.Select(c => c with
+                {
+                    Weight = Math.Max(1, (int)Math.Round(c.Weight * (c.Name == incumbent.Name ? 1 + approval : 1)))
+                });
         }
         if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted))
             return politics.Parties.Where(p => p.Admitted).Select(p =>

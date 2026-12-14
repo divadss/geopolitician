@@ -12,6 +12,8 @@ export const czechPlaces: Record<string,string> = {
   Paris:'Paříž', London:'Londýn', Rome:'Řím', Roma:'Řím', Venice:'Benátky', Milan:'Milán',
   Budapest:'Budapešť', Krakow:'Krakov', 'Kraków':'Krakov', Wroclaw:'Vratislav', 'Wrocław':'Vratislav',
   Brussels:'Brusel', Moscow:'Moskva', Kyiv:'Kyjev', Kiev:'Kyjev', Athens:'Atény', Bucharest:'Bukurešť',
+  'Moscow Oblast':'Moskevská oblast', 'Kyiv Oblast':'Kyjevská oblast', 'Altai Krai':'Altajský kraj',
+  'Altai Republic':'Altajská republika', 'Almaty Region':'Almatinská oblast',
   Copenhagen:'Kodaň', Lisbon:'Lisabon', Beijing:'Peking', Tokyo:'Tokio', Cairo:'Káhira',
 }
 export function localPlace(name:string) {
