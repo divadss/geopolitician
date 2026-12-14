@@ -1,0 +1,789 @@
+{
+  "AFG": {
+    "annualDemand": 3855.979
+  },
+  "AGO": {
+    "annualDemand": 2609.608
+  },
+  "ALB": {
+    "annualDemand": 944.88
+  },
+  "ARE": {
+    "annualDemand": 1042.676
+  },
+  "ARG": {
+    "annualDemand": 12581.303
+  },
+  "ARM": {
+    "annualDemand": 719.174
+  },
+  "ATG": {
+    "annualDemand": 17.539
+  },
+  "AUS": {
+    "annualDemand": 6022.953,
+    "selfSufficiency": 2.8
+  },
+  "AUT": {
+    "annualDemand": 3124.573,
+    "annualShipments": {
+      "CZE": 7.379,
+      "SVK": 6.095,
+      "DEU": 59.811,
+      "POL": 23.902
+    }
+  },
+  "AZE": {
+    "annualDemand": 1937.597
+  },
+  "BDI": {
+    "annualDemand": 1160.365
+  },
+  "BEL": {
+    "annualDemand": 3982.21
+  },
+  "BEN": {
+    "annualDemand": 1631.643
+  },
+  "BFA": {
+    "annualDemand": 2813.934
+  },
+  "BGD": {
+    "annualDemand": 31252.485
+  },
+  "BGR": {
+    "annualDemand": 2353.662
+  },
+  "BHR": {
+    "annualDemand": 186.417
+  },
+  "BHS": {
+    "annualDemand": 86.59
+  },
+  "BIH": {
+    "annualDemand": 1123.914
+  },
+  "BLR": {
+    "annualDemand": 3124.388
+  },
+  "BLZ": {
+    "annualDemand": 67.173
+  },
+  "BOL": {
+    "annualDemand": 1843.827
+  },
+  "BRA": {
+    "annualDemand": 52554.011
+  },
+  "BRB": {
+    "annualDemand": 78.239
+  },
+  "BRN": {
+    "annualDemand": 97.112
+  },
+  "BTN": {
+    "annualDemand": 166.897
+  },
+  "BWA": {
+    "annualDemand": 381.639
+  },
+  "CAF": {
+    "annualDemand": 754.276
+  },
+  "CAN": {
+    "annualDemand": 11253.367,
+    "selfSufficiency": 1.61
+  },
+  "CHE": {
+    "annualDemand": 2578.079,
+    "selfSufficiency": 0.59,
+    "imports": {
+      "share": 0.41,
+      "suppliers": [
+        "AUS",
+        "CAN",
+        "FRA",
+        "USA"
+      ],
+      "estimatedSuppliers": true
+    }
+  },
+  "CHL": {
+    "annualDemand": 4578.697
+  },
+  "CHN": {
+    "annualDemand": 378212.725
+  },
+  "CIV": {
+    "annualDemand": 4405.794
+  },
+  "CMR": {
+    "annualDemand": 3523.906
+  },
+  "COD": {
+    "annualDemand": 8397.8,
+    "relief": {
+      "people": 830000
+    }
+  },
+  "COG": {
+    "annualDemand": 711.692
+  },
+  "COK": {
+    "annualDemand": 5.137
+  },
+  "COL": {
+    "annualDemand": 11596.062
+  },
+  "COM": {
+    "annualDemand": 105.727
+  },
+  "CPV": {
+    "annualDemand": 108.971
+  },
+  "CRI": {
+    "annualDemand": 1150.712
+  },
+  "CUB": {
+    "annualDemand": 3530.815
+  },
+  "CYP": {
+    "annualDemand": 263.923
+  },
+  "CZE": {
+    "annualDemand": 3300.109,
+    "regionalHarvest": [
+      {
+        "regions": [
+          "CZ-10"
+        ],
+        "weight": 42.3
+      },
+      {
+        "regions": [
+          "CZ-20"
+        ],
+        "weight": 1249.5
+      },
+      {
+        "regions": [
+          "CZ-31",
+          "CZ-32"
+        ],
+        "weight": 1161.1
+      },
+      {
+        "regions": [
+          "CZ-41",
+          "CZ-42"
+        ],
+        "weight": 429.2
+      },
+      {
+        "regions": [
+          "CZ-51",
+          "CZ-52",
+          "CZ-53"
+        ],
+        "weight": 935.9
+      },
+      {
+        "regions": [
+          "CZ-63",
+          "CZ-64"
+        ],
+        "weight": 1441.7
+      },
+      {
+        "regions": [
+          "CZ-71",
+          "CZ-72"
+        ],
+        "weight": 839.8
+      },
+      {
+        "regions": [
+          "CZ-80"
+        ],
+        "weight": 354.7
+      }
+    ],
+    "annualShipments": {
+      "SVK": 17.214,
+      "AUT": 0.96,
+      "DEU": 15.919,
+      "POL": 176.551
+    }
+  },
+  "DEU": {
+    "annualDemand": 29129.517,
+    "selfSufficiency": 0.96,
+    "annualShipments": {
+      "CZE": 9.767,
+      "SVK": 10.12,
+      "AUT": 125.303,
+      "POL": 255.767
+    }
+  },
+  "DJI": {
+    "annualDemand": 150.661
+  },
+  "DMA": {
+    "annualDemand": 22.421
+  },
+  "DNK": {
+    "annualDemand": 1849.224
+  },
+  "DOM": {
+    "annualDemand": 2014.772
+  },
+  "DZA": {
+    "annualDemand": 9328.221
+  },
+  "ECU": {
+    "annualDemand": 2994.562
+  },
+  "EGY": {
+    "annualDemand": 23293.155
+  },
+  "ERI": {
+    "annualDemand": 360.687,
+    "relief": {
+      "people": 345000,
+      "monthlyUnits": 17.080295
+    }
+  },
+  "ESP": {
+    "annualDemand": 14153.624,
+    "selfSufficiency": 0.96
+  },
+  "EST": {
+    "annualDemand": 435.662
+  },
+  "ETH": {
+    "annualDemand": 12328.459,
+    "relief": {
+      "people": 10000000,
+      "monthlyUnits": 91.443461
+    }
+  },
+  "FIN": {
+    "annualDemand": 1705.689
+  },
+  "FJI": {
+    "annualDemand": 240.325
+  },
+  "FRA": {
+    "annualDemand": 22452.309,
+    "selfSufficiency": 1.32
+  },
+  "GAB": {
+    "annualDemand": 348.263
+  },
+  "GBR": {
+    "annualDemand": 20820.415,
+    "selfSufficiency": 0.74,
+    "imports": {
+      "share": 0.26,
+      "suppliers": [
+        "AUS",
+        "CAN",
+        "FRA",
+        "USA"
+      ],
+      "estimatedSuppliers": true
+    }
+  },
+  "GEO": {
+    "annualDemand": 1272.78
+  },
+  "GHA": {
+    "annualDemand": 4941.649
+  },
+  "GIN": {
+    "annualDemand": 2157.782,
+    "relief": {
+      "people": 284000
+    }
+  },
+  "GMB": {
+    "annualDemand": 332.81
+  },
+  "GNB": {
+    "annualDemand": 299.56
+  },
+  "GNQ": {
+    "annualDemand": 122.67
+  },
+  "GRC": {
+    "annualDemand": 4138.088
+  },
+  "GRD": {
+    "annualDemand": 23.678
+  },
+  "GTM": {
+    "annualDemand": 2530.203
+  },
+  "GUY": {
+    "annualDemand": 212.643
+  },
+  "HND": {
+    "annualDemand": 1544.856
+  },
+  "HRV": {
+    "annualDemand": 1196.038
+  },
+  "HTI": {
+    "annualDemand": 1756.299
+  },
+  "HUN": {
+    "annualDemand": 3390.815
+  },
+  "IDN": {
+    "annualDemand": 53233.025
+  },
+  "IND": {
+    "annualDemand": 259361.11
+  },
+  "IRL": {
+    "annualDemand": 1482.451
+  },
+  "IRN": {
+    "annualDemand": 21019.913
+  },
+  "IRQ": {
+    "annualDemand": 5417.648
+  },
+  "ISL": {
+    "annualDemand": 92.619
+  },
+  "ISR": {
+    "annualDemand": 2234.418
+  },
+  "ITA": {
+    "annualDemand": 21859.317,
+    "selfSufficiency": 0.73,
+    "imports": {
+      "share": 0.27,
+      "suppliers": [
+        "AUS",
+        "CAN",
+        "FRA",
+        "USA"
+      ],
+      "estimatedSuppliers": true
+    }
+  },
+  "JAM": {
+    "annualDemand": 736.766
+  },
+  "JOR": {
+    "annualDemand": 1359.532
+  },
+  "JPN": {
+    "annualDemand": 38112.666,
+    "selfSufficiency": 0.4,
+    "imports": {
+      "share": 0.6,
+      "suppliers": [
+        "USA",
+        "CHN",
+        "THA",
+        "FRA",
+        "KOR"
+      ]
+    },
+    "grant": {
+      "recipient": "PRK",
+      "firstMonth": "2000-05-01",
+      "finalMonth": "2000-08-01",
+      "monthlyUnits": 25.714285714285715
+    }
+  },
+  "KAZ": {
+    "annualDemand": 4278.736
+  },
+  "KEN": {
+    "annualDemand": 6701.801
+  },
+  "KGZ": {
+    "annualDemand": 1241.719
+  },
+  "KHM": {
+    "annualDemand": 2703.663
+  },
+  "KIR": {
+    "annualDemand": 24.669
+  },
+  "KNA": {
+    "annualDemand": 12.094
+  },
+  "KOR": {
+    "annualDemand": 14875.919,
+    "selfSufficiency": 0.51,
+    "imports": {
+      "share": 0.49,
+      "suppliers": [
+        "USA",
+        "CHN",
+        "AUS",
+        "CAN",
+        "PHL"
+      ],
+      "seaTradeOnly": true
+    }
+  },
+  "KOS": {
+    "cerealTonnes": 449820
+  },
+  "KWT": {
+    "annualDemand": 684.547
+  },
+  "LAO": {
+    "annualDemand": 1192.394
+  },
+  "LBN": {
+    "annualDemand": 1112.33
+  },
+  "LBR": {
+    "annualDemand": 641.842
+  },
+  "LBY": {
+    "annualDemand": 1786.307
+  },
+  "LCA": {
+    "annualDemand": 44.468
+  },
+  "LKA": {
+    "annualDemand": 4561.367
+  },
+  "LSO": {
+    "annualDemand": 477.844
+  },
+  "LTU": {
+    "annualDemand": 1155.95
+  },
+  "LUX": {
+    "annualDemand": 158.605
+  },
+  "LVA": {
+    "annualDemand": 690.386
+  },
+  "MAR": {
+    "annualDemand": 9196.209
+  },
+  "MDA": {
+    "annualDemand": 1073.545
+  },
+  "MDG": {
+    "annualDemand": 3303.426
+  },
+  "MDV": {
+    "annualDemand": 69.504
+  },
+  "MEX": {
+    "annualDemand": 32993.223
+  },
+  "MKD": {
+    "annualDemand": 590.137
+  },
+  "MLI": {
+    "annualDemand": 2629.448
+  },
+  "MLT": {
+    "annualDemand": 142.119
+  },
+  "MMR": {
+    "annualDemand": 9679.968
+  },
+  "MNG": {
+    "annualDemand": 545.797
+  },
+  "MOZ": {
+    "annualDemand": 3803.05
+  },
+  "MRT": {
+    "annualDemand": 745.357
+  },
+  "MUS": {
+    "annualDemand": 359.862
+  },
+  "MWI": {
+    "annualDemand": 2608.916
+  },
+  "MYS": {
+    "annualDemand": 6959.138
+  },
+  "NAM": {
+    "annualDemand": 445.772
+  },
+  "NER": {
+    "annualDemand": 2675.948
+  },
+  "NGA": {
+    "annualDemand": 33530.699
+  },
+  "NIC": {
+    "annualDemand": 1137.985
+  },
+  "NLD": {
+    "annualDemand": 5472.18,
+    "selfSufficiency": 0.7
+  },
+  "NOR": {
+    "annualDemand": 1586.614
+  },
+  "NPL": {
+    "annualDemand": 5471.713
+  },
+  "NZL": {
+    "annualDemand": 1280.201
+  },
+  "OMN": {
+    "annualDemand": 594.241
+  },
+  "PAK": {
+    "annualDemand": 36069.145
+  },
+  "PAN": {
+    "annualDemand": 680.989
+  },
+  "PER": {
+    "annualDemand": 6433.876
+  },
+  "PHL": {
+    "annualDemand": 19424.934
+  },
+  "PLW": {
+    "annualDemand": 6.028
+  },
+  "PNG": {
+    "annualDemand": 1269.209
+  },
+  "POL": {
+    "annualDemand": 13711.181,
+    "annualShipments": {
+      "CZE": 0.012,
+      "SVK": 3.187,
+      "AUT": 0.908,
+      "DEU": 1.713
+    }
+  },
+  "PRT": {
+    "annualDemand": 3819.609
+  },
+  "PRY": {
+    "annualDemand": 1448.093
+  },
+  "PSX": {
+    "annualDemand": 667.984
+  },
+  "QAT": {
+    "annualDemand": 264.394
+  },
+  "ROU": {
+    "annualDemand": 7354.075
+  },
+  "RUS": {
+    "annualDemand": 44159.774
+  },
+  "RWA": {
+    "annualDemand": 1630.114
+  },
+  "SAU": {
+    "annualDemand": 6552.658
+  },
+  "SDN": {
+    "annualDemand": 7888.217
+  },
+  "SEN": {
+    "annualDemand": 2231.759
+  },
+  "SGP": {
+    "annualDemand": 1503.27,
+    "selfSufficiency": 0.1,
+    "imports": {
+      "share": 0.9,
+      "suppliers": [
+        "MYS",
+        "AUS",
+        "USA",
+        "CHN",
+        "FRA"
+      ]
+    }
+  },
+  "SLB": {
+    "annualDemand": 101.393
+  },
+  "SLE": {
+    "annualDemand": 861.6,
+    "relief": {
+      "people": 946000,
+      "monthlyUnits": 1.915298
+    }
+  },
+  "SLV": {
+    "annualDemand": 1583.433
+  },
+  "SOM": {
+    "annualDemand": 1478.843
+  },
+  "SRB": {
+    "cerealTonnes": 5200000,
+    "annualDemand": 2329.803
+  },
+  "STP": {
+    "annualDemand": 34.575
+  },
+  "SUR": {
+    "annualDemand": 124.302
+  },
+  "SVK": {
+    "annualDemand": 1565.194,
+    "regionalHarvest": [
+      {
+        "regions": [
+          "SK-BL"
+        ],
+        "weight": 113
+      },
+      {
+        "regions": [
+          "SK-NI",
+          "SK-TA",
+          "SK-TC"
+        ],
+        "weight": 1498
+      },
+      {
+        "regions": [
+          "SK-BC",
+          "SK-ZI"
+        ],
+        "weight": 239
+      },
+      {
+        "regions": [
+          "SK-KI",
+          "SK-PV"
+        ],
+        "weight": 351
+      }
+    ],
+    "annualShipments": {
+      "CZE": 25.039,
+      "AUT": 1.223,
+      "DEU": 0.814,
+      "POL": 51.161
+    }
+  },
+  "SVN": {
+    "annualDemand": 635.945
+  },
+  "SWE": {
+    "annualDemand": 2875.01,
+    "selfSufficiency": 0.89,
+    "imports": {
+      "share": 0.11,
+      "suppliers": [
+        "AUS",
+        "CAN",
+        "FRA",
+        "USA"
+      ],
+      "estimatedSuppliers": true
+    }
+  },
+  "SWZ": {
+    "annualDemand": 261.535
+  },
+  "SYC": {
+    "annualDemand": 19.606
+  },
+  "SYR": {
+    "annualDemand": 5054.258
+  },
+  "TCD": {
+    "annualDemand": 1689.854
+  },
+  "TGO": {
+    "annualDemand": 1104.637
+  },
+  "THA": {
+    "annualDemand": 16977.291
+  },
+  "TJK": {
+    "annualDemand": 1266.97
+  },
+  "TKM": {
+    "annualDemand": 1229.848
+  },
+  "TLS": {
+    "annualDemand": 167.134
+  },
+  "TON": {
+    "annualDemand": 27.465
+  },
+  "TTO": {
+    "annualDemand": 368.28
+  },
+  "TUN": {
+    "annualDemand": 3247.375
+  },
+  "TUR": {
+    "annualDemand": 24192.813
+  },
+  "TUV": {
+    "annualDemand": 2.729
+  },
+  "TWN": {
+    "annualDemand": 7153.158
+  },
+  "TZA": {
+    "annualDemand": 7132.432
+  },
+  "UGA": {
+    "annualDemand": 5754.926
+  },
+  "UKR": {
+    "annualDemand": 14858.674
+  },
+  "URY": {
+    "annualDemand": 976.247
+  },
+  "USA": {
+    "annualDemand": 111745.545,
+    "selfSufficiency": 1.25
+  },
+  "UZB": {
+    "annualDemand": 6149.427
+  },
+  "VCT": {
+    "annualDemand": 28.214
+  },
+  "VEN": {
+    "annualDemand": 6264.509
+  },
+  "VNM": {
+    "annualDemand": 18941.03
+  },
+  "VUT": {
+    "annualDemand": 52.192
+  },
+  "WSM": {
+    "annualDemand": 50.734
+  },
+  "YEM": {
+    "annualDemand": 3830.753
+  },
+  "ZAF": {
+    "annualDemand": 13533.324
+  },
+  "ZMB": {
+    "annualDemand": 1977.908
+  },
+  "ZWE": {
+    "annualDemand": 2587.114
+  }
+}

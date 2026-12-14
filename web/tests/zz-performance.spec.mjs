@@ -2,8 +2,80 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { mergeView } from '../src/live-view.ts'
 import { metrics, nationalMetric } from '../src/map-metrics.ts'
+import { useBasemapOnly } from './map-fixture.mjs'
 
 const path = '/api/v1/worlds/world-2000'
+
+test('switches indicators without reloading borders or changing the basemap', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage
+    window.countryTiles = 0
+    Worker.prototype.postMessage = function (message, ...options) {
+      if (['LT', 'RT'].includes(message?.type) && message.data?.source === 'countries') window.countryTiles++
+      return send.call(this, message, ...options)
+    }
+  })
+  const relief = []
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/maps/relief.jpg') relief.push(request.url())
+  })
+  await page.goto('/')
+  await expect(page.locator('.national-summary').first()).toBeAttached()
+  await expect.poll(() => page.evaluate(() => window.countryTiles)).toBeGreaterThan(0)
+  const initial = await page.evaluate(() => window.countryTiles)
+  for (const indicator of ['density', 'gdp', 'industryTechnology', 'none']) {
+    await page.getByLabel('Map indicator', { exact: true }).selectOption(indicator)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  }
+  await expect(page.getByRole('button', { name: 'Political', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(relief).toEqual([])
+  expect(await page.evaluate(() => window.countryTiles)).toBe(initial)
+})
+
+test('shares detailed geography while panning and keeps regions selectable', async ({ page }) => {
+  test.setTimeout(90_000)
+  await useBasemapOnly(page)
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ reduced: true, tourDone: true }))
+    const send = Worker.prototype.postMessage
+    window.detailSources = []
+    Worker.prototype.postMessage = function (message, ...options) {
+      if (['LT', 'RT'].includes(message?.type) && message.data?.zoom >= 8) {
+        window.detailSources.push(message.data.source)
+      }
+      return send.call(this, message, ...options)
+    }
+  })
+  await page.goto('/')
+  const menu = page.locator('summary').filter({ hasText: 'Map layers' })
+  await menu.click()
+  await page.getByRole('checkbox', { name: 'Political names' }).uncheck()
+  const infrastructure = page.getByRole('checkbox', { name: 'Infrastructure', exact: true })
+  await infrastructure.check()
+  await page.getByRole('combobox', { name: 'Find infrastructure' }).selectOption('airport-prague-ruzyne')
+  await expect(page.locator('.infrastructure-marker').first()).toBeVisible()
+  await infrastructure.uncheck()
+  await page.getByRole('button', { name: 'Close details' }).click()
+  await menu.click()
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  // At zoom 8 central Prague is 63 px east and 12 px south of the airport.
+  const x = bounds.x + bounds.width / 2 + 63
+  const y = bounds.y + bounds.height / 2 + 12
+  await expect.poll(async () => {
+    await page.mouse.click(x, y)
+    return page.getByRole('heading', { name: 'Prague', exact: true }).isVisible()
+  }).toBe(true)
+  await page.getByRole('button', { name: 'Close details' }).click()
+  await page.evaluate(() => { window.detailSources.length = 0 })
+  await page.mouse.move(x + 220, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 360, y, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(() => page.evaluate(() => window.detailSources.length)).toBeGreaterThan(0)
+  await expect(page.locator('.map-canvas')).not.toHaveClass(/moving/)
+  expect(await page.evaluate(() => [...new Set(window.detailSources)])).toEqual(['countries'])
+})
 
 test('daily patches reproduce the whole view and do not cross layer or territory boundaries', async ({ request }) => {
   test.setTimeout(120000)
@@ -44,6 +116,8 @@ test('daily patches reproduce the whole view and do not cross layer or territory
   expect((await reply.body()).length).toBeLessThan((await full.body()).length)
   const restored = mergeView(basis, patch)
   expect(restored).toEqual(await full.json())
+  const compact = await request.get(conditional, { headers: { 'X-Country-Fields': '1' } })
+  expect(mergeView(basis, await compact.json())).toEqual(restored)
   const regionUrl = path + '?layers=0&metric=gdp&territory=CZE'
   const region = await request.get(regionUrl)
   await command('step')
@@ -96,6 +170,18 @@ test('switches projections by JSON delta without mixing revisions or archives', 
   expect(patch.patch).toBe(token)
   const selected = mergeView(basis, patch)
   expect(selected).toEqual(await (await request.get(detailed)).json())
+  const headers = { 'X-Country-Fields': '1' }
+  const fields = await (await request.get(detailed + '&fromView=' + token, { headers })).json()
+  const index = basis.countries.findIndex(c => c.id === 'CZE')
+  expect(fields.rows.countries.fields[index].set.regions.length).toBeGreaterThan(0)
+  const detail = mergeView(basis, fields)
+  expect(detail).toEqual(selected)
+  expect(detail.countries[index].politicalAxes).toBe(basis.countries[index].politicalAxes)
+  expect(basis.countries[index].regions).toEqual([])
+  const clear = await (await request.get(overview + '&fromView=' + response.headers()['x-view'], { headers })).json()
+  expect(clear.rows.countries.fields[index].remove.length).toBeGreaterThan(0)
+  expect(mergeView(detail, clear)).toStrictEqual(basis)
+  expect(detail.countries[index].regions.length).toBeGreaterThan(0)
   expect(selected.militaryMarkers.filter(m => m.countryId === 'CZE')).toEqual(
     full.militaryMarkers.filter(m => m.countryId === 'CZE' && !m.approximateSite))
   const metric = await request.get(path + '?layers=0&metric=gdp')
@@ -108,6 +194,38 @@ test('switches projections by JSON delta without mixing revisions or archives', 
   expect(archive.historical).toBe(true)
 })
 
+test('the compact atlas reports the same confirmed values as rankings', async ({ request }) => {
+  const compact = await request.get(path + '/atlas')
+  const full = await request.get(path + '/rankings')
+  const map = await compact.json()
+  const edition = await full.json()
+  expect(map.date).toBe(edition.date)
+  expect(map.branchId).toBe(edition.branchId)
+  expect(map.published).toBe(edition.rows.find(row => row.history.length)?.history.at(-1)?.published ?? null)
+  expect(map.rows).toEqual(edition.rows.map(({ id, gdp, growth, stability, members }) =>
+    ({ id, gdp, growth, stability, members: members ?? null })))
+  expect((await compact.body()).length).toBeLessThan((await full.body()).length / 4)
+})
+
+test('negotiates compressed assets and preserves the original JavaScript', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  const asset = html.match(/\/assets\/maplibre-[\w-]+\.js/)?.[0]
+  expect(asset).toBeTruthy()
+  const original = await request.get(asset, { headers: { 'Accept-Encoding': 'identity' } })
+  expect(original.headers()['content-encoding']).toBeUndefined()
+  for (const [encoding, expected] of [
+    ['br', 'br'], ['gzip, deflate, br', 'br'], ['gzip, deflate, br, zstd', 'br'],
+    ['br;q=0, gzip', 'gzip'], ['gzip;q=1, br;q=0.1', 'gzip'],
+  ]) {
+    const response = await request.get(asset, { headers: { 'Accept-Encoding': encoding } })
+    expect(response.headers()['content-encoding']).toBe(expected)
+    expect(response.headers().vary).toContain('Accept-Encoding')
+    expect(response.headers()['content-type']).toContain('javascript')
+    expect((await response.body()).equals(await original.body())).toBe(true)
+    if (expected === 'br') expect(Number(response.headers()['content-length'])).toBeLessThan((await original.body()).length)
+  }
+})
+
 test('loads only visible atlas assets and shares an edition with the ranking table', async ({ page }) => {
   test.setTimeout(90000)
   const paths = []
@@ -117,12 +235,42 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
   await expect(badges.first()).toBeAttached()
   await expect.poll(() => badges.first().evaluate(el => el.getBBox().width)).toBeGreaterThan(0)
   expect(paths.some(p => p.startsWith('/flags/catalog/'))).toBe(true)
+  expect(paths.filter(p => p.endsWith('/rankings'))).toEqual([])
+  expect(paths.filter(p => p === path + '/atlas')).toHaveLength(1)
   expect(paths.filter(p => p === '/flags/catalog.svg' || p === '/maps/relief.jpg' || p.startsWith('/maps/tiles/regions/'))).toEqual([])
-  await page.getByRole('button', { name: 'Open ranking table' }).click()
+  await page.getByRole('button', { name: 'Rankings', exact: true }).click()
   const table = page.getByRole('table', { name: 'Country rankings' })
   await expect(table).toBeVisible()
   expect(await table.locator('tbody tr').count()).toBeLessThan(45)
   expect(paths.filter(p => p.endsWith('/rankings'))).toHaveLength(1)
+})
+
+test('dense traffic stays out of the marker DOM and routes remain keyboard accessible', async ({ page, request }) => {
+  test.setTimeout(120000)
+  const clock = await (await request.get(path + '?layers=0')).json()
+  const { csrfToken } = await (await request.get('/api/v1/session')).json()
+  for (const kind of [...(clock.paused ? [] : ['pause']), ...(clock.date.startsWith('2000-01-') ? ['month'] : [])]) {
+    const response = await request.post(path + '/commands', {
+      headers: { 'X-WorldSim-CSRF': csrfToken }, data: { id: randomUUID(), kind },
+    })
+    expect(response.ok()).toBe(true)
+  }
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1',
+    JSON.stringify({ saver: false, tourDone: true, reduced: true })))
+  await page.goto('/')
+  await page.locator('.map-layers summary').first().click()
+  for (const name of ['Territory flags', 'Civil terminals', 'Passenger links'])
+    await page.getByRole('checkbox', { name, exact: true }).check()
+  await page.locator('.map-layers summary').first().click()
+  const menu = page.locator('.map-keyboard')
+  await menu.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  const routes = menu.locator('option').filter({ hasText: 'Passenger seats' })
+  await expect.poll(() => routes.count(), { timeout: 30000 }).toBeGreaterThan(100)
+  expect(await page.locator('.maplibregl-marker').count()).toBeLessThan(100)
+  await menu.locator('select').selectOption(await routes.first().getAttribute('value'))
+  await menu.getByRole('button', { name: 'Open' }).click()
+  await expect(page.locator('.territory-title')).toBeVisible()
 })
 
 test('the live countdown does not update country options on every tick', async ({ page }) => {
@@ -179,4 +327,39 @@ test('recent views remain usable during cache eviction', async ({ request }) => 
     expect((await request.get(next + '&since=' + token)).status(), id).toBe(304)
     await result.dispose()
   }
+})
+
+test('a live overview receives the confirmed day without a separate world request', async ({ page, request }) => {
+  test.setTimeout(120000)
+  const { csrfToken } = await (await request.get('/api/v1/session')).json()
+  async function command(kind) {
+    const response = await request.post(path + '/commands', {
+      headers: { 'X-WorldSim-CSRF': csrfToken }, data: { id: randomUUID(), kind },
+    })
+    expect(response.ok()).toBe(true)
+  }
+  if (!(await (await request.get(path + '/clock')).json()).paused) await command('pause')
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ saver: false, tourDone: true }))
+  })
+  const views = []
+  page.on('request', r => {
+    const url = new URL(r.url())
+    if (url.pathname === path) views.push(url.search)
+  })
+  // The initial notification supplies the shared baseline token.
+  let ready = false
+  page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
+    if (Buffer.isBuffer(payload) && payload.includes('updated')) ready = true
+  }))
+  await page.goto('/')
+  const clock = page.getByTestId('simulation-date')
+  await expect(clock).toHaveText(/\d{4}/)
+  await expect.poll(() => ready, { timeout: 30000 }).toBe(true)
+  const initial = await clock.textContent()
+  expect(views.some(url => url.includes('overview=true'))).toBe(true)
+  views.length = 0
+  await command('step')
+  await expect(clock).not.toHaveText(initial, { timeout: 30000 })
+  expect(views).toEqual([])
 })

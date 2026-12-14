@@ -12,7 +12,7 @@ powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
 
 On systems with PowerShell 7, run `pwsh -File scripts/dev.ps1`. Open **http://127.0.0.1:5066**. Use `-Port 5070` for another local port or `-SkipRestore` after the dependencies have been installed. The server persists compatible saves in `.local/worlds.db`. The client and map load from local files, and the running application requires no hosted service.
 
-The local world is available to observe immediately. To sign in and enable administrator controls, configure an [OAuth provider and administrator identity](docs/ACCOUNTS.md).
+The local world is available to observe immediately. For [local Google sign-in](docs/ACCOUNTS.md#google-pro-místní-hru), register `http://127.0.0.1:5066/signin-google` as a redirect URI, download the web client JSON, run `./scripts/configure-google.ps1` in PowerShell, then restart the server. [Administrator access and other providers](docs/ACCOUNTS.md) are configured separately.
 
 The archive retains every annual checkpoint by default. Set `Archive__RetainedCheckpoints` to a positive integer before starting the server to retain just that many annual checkpoints per branch.
 
@@ -35,7 +35,7 @@ Use **Compare & trends** to follow two countries. The journal loads up to 600 pu
 1. In **Find a country**, choose **Czechia**. Select **Central Bohemia** in the region menu or on the map.
 2. While paused, advance to **1 March 2000** with two **Next month** steps. The live view shows February’s completed accounts.
 3. Open **Why did these indicators change?** and **Trace the cause** to follow the shortage back to Norway. Return to Czechia to see government support and the related government dispatch.
-4. Open **Energy** for the selected territory’s coverage, stocks and current deliveries. Turn on **Energy links** to see contract routes.
+4. Open **Energy** to see coverage, stocks and deliveries under regional contracts. After the first monthly close, **Energy trade and routes** lets you select a fuel, electricity or network utilisation to show schematic routes for the country. Choose **List only** to hide them.
 5. Use **Saved snapshot** to inspect the state recorded on 1 January of an archived year. Return to the live view to control time again. **Tax** shows current rates and collections.
 
 The simulation evaluates 500 seeded event types at the monthly close. Confirmed events and their effects appear in **Dispatches**. [Event rules](docs/M5.md#pseudonáhodné-události)
@@ -50,7 +50,9 @@ In **Diplomacy → Trade dispute settlement**, WTO membership determines access 
 
 In the **Fictional conflict laboratory**, advance a month and open Vesper or West Bay to inspect permanent arrivals, departures and confirmed route totals. The **Net migration per 1,000 residents** map indicator shows the settled monthly balance.
 
-At world scale, flags with personnel totals open national military profiles. Zoom in or select a country for regional markers. Click a regional marker to inspect the formations and equipment in that region. Open the country's **Military** view for its total force and inventory. In **World 2000**, turn on **Sea regions** under **Map layers** to see the maritime grid. Governments decide all formation and fleet journeys automatically. Click a colored arrow to follow a journey. Solid lines show the route covered and dashes show the remaining itinerary. The army panel reports progress and delays.
+At world scale, flags with personnel totals open national military profiles. Zoom in or select a country for regional markers. Click a regional marker to inspect the formations and equipment in that region. Click a fleet badge with an anchor and a flag to see that country's naval personnel, vessels and formations in the selected area. Open the country's **Military** view for its total force and inventory.
+
+In **World 2000**, turn on **Sea regions** under **Map layers** to see the maritime grid. Governments decide all formation and fleet journeys automatically. Click a colored arrow to follow a journey. Solid lines show the route covered and dashes show the remaining itinerary. The army panel reports progress and delays.
 
 Select **Fictional conflict laboratory** in the scenario picker to follow an occupation and a peace settlement. At the opening, the Highlands marker shows two nuclear game units. Advance to 1 February 2000 to inspect the incident dispatches, remaining reserve and occupied Industrial Valley. Use **Diplomacy** during the occupation to propose returning or ceding Industrial Valley. Open the other government's diplomacy view to accept or decline. After peace, a cession appears on the map when it takes effect at the monthly boundary.
 

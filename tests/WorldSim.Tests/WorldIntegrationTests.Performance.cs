@@ -31,7 +31,7 @@ public sealed partial class WorldIntegrationTests
             var second = first with { World = engine.Advance(first.World, true), ClockRemainder = 123 };
             var clock = second with { Speed = 2 };
             var third = clock with { World = engine.Advance(second.World, true) };
-            using (var store = new SqliteRunStore(path))
+            using (var store = new SqliteRunStore(path, format: SnapshotFormat.LargeTables))
             {
                 store.Commit(first, [first], []);
                 store.Commit(second, [], []);
@@ -50,6 +50,12 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(Fingerprint(clock), Fingerprint(reopened.Load(Scenario.Id, Scenario.SaveGeneration).State!));
             reopened.Commit(third, [], []);
             Assert.Equal(Fingerprint(third), Fingerprint(reopened.Load(Scenario.Id, Scenario.SaveGeneration).State!));
+            // Unchanged rows still reference the old gzip pages after the upgrade.
+            command.CommandText = """
+                SELECT count(DISTINCT b.value ->> '$.codec') FROM runs r, json_each(CAST(r.payload AS TEXT), '$.blocks') b
+                WHERE b.value ->> '$.codec' IN ('msgpack-v1','msgpack-zstd-v1');
+                """;
+            Assert.Equal(2L, command.ExecuteScalar());
             command.CommandText = """
                 SELECT length(r.payload) * 2 < SUM(length(b.payload))
                 FROM runs r JOIN run_blocks b ON r.scenario=b.scenario;

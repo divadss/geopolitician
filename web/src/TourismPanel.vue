@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
 import type { Country, PassengerRoute, Region } from './api'
 import { formatMoney } from './money'
@@ -7,15 +8,16 @@ const props = defineProps<{
   country: Country
   region: Region | undefined
   routes: PassengerRoute[]
+  hasTerminals: boolean
 }>()
-const emit = defineEmits<{ cause: [id: string] }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const emit = defineEmits<{ cause: [id: string]; terminals: [] }>()
+const numbers = numberFormat({ maximumFractionDigits: 2 })
 const scope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(region => region.id)))
 const routes = computed(() => props.routes.filter(route =>
   scope.value.has(route.from.id) || scope.value.has(route.to.id) || !!route.operator && scope.value.has(route.operator.id)))
 const accounts = computed(() => props.region?.accounts?.tourism)
 const indicators = computed(() => (props.region ?? props.country).tourism)
-function percent(ratio: number) { return numbers.format(ratio * 100) + '%' }
+const percent = numberFormat({ style:'percent', maximumFractionDigits:2 }).format
 function amount(value: number) {
   return formatMoney(value * 1_000_000, props.country.currency, props.country.unitsPerDollar, 'units')
 }
@@ -24,6 +26,9 @@ function amount(value: number) {
 <template>
   <section aria-label="Tourism and passenger transport">
     <h3>Tourism and passenger transport</h3>
+    <p v-if="indicators && country.economyReport" class="scope-note">{{ periodLabel(country.economyReport.month) }} · Settled</p>
+    <p v-if="indicators && !indicators.foreignReceiptsUsd" class="comparison-note">No international receipts. Domestic trips are counted separately.</p>
+    <button v-if="hasTerminals" class="overview-link" @click="emit('terminals')">Passenger terminals →</button>
     <dl v-if="indicators">
       <div><dt>Overnight stays</dt><dd>{{ numbers.format(indicators.bedNights) }}</dd></div>
       <div v-if="indicators.availableBedNights"><dt>Bed occupancy</dt><dd>{{ percent(indicators.bedNights / indicators.availableBedNights) }}</dd></div>

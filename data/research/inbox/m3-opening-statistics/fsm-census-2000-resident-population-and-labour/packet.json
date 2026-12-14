@@ -1,0 +1,1580 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "fsm-census-2000-resident-population-and-labour",
+  "state": "ready",
+  "summary": "Sčítání Federativních států Mikronésie k 1. dubnu 2000 podle místa obvyklého pobytu. Čtyři státy pokrývají celou federaci bez překryvu. Definice OSN zahrnuje mezi zaměstnané i obyvatele produkující pro vlastní spotřebu. Pracovní síla zahrnuje zaměstnané a nezaměstnané ve věku od 15 let. Míry zaokrouhlené v publikaci na desetiny procenta jsou určeny ke kontrole, podíly ve scénáři se počítají z počtů osob.",
+  "sources": [
+    {
+      "id": "fsm-yearbook-2007",
+      "publisher": "Statistics Unit, FSM Department of Economic Affairs",
+      "title": "2007 FSM Statistical Yearbook",
+      "url": "https://www.comfsm.fm/national/administration/VPA/researchdocs/2007%20FSM%20Statistical%20Yearbook.pdf#page=49",
+      "edition": "2007, tables 2.6 and 4.6, census year 2000",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fsm-census-release",
+      "publisher": "FSM Information Service and National Statistics Office",
+      "title": "Detailed information on FSM Census now available",
+      "url": "https://www.fsmgov.org/press/pr05300b.htm",
+      "edition": "30 May 2003, reference date and state population totals",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fsm-labour",
+      "publisher": "FSM Statistics",
+      "title": "Labor Market and Participation",
+      "url": "https://stats.gov.fm/topics/economic-statistics/labor-market-and-participation/",
+      "edition": "Labor Force Indicators, 2000 column",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "fsm-census-2000-national-demography-population-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 107008,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 2.6 (PDF p. 28), 2000, All Persons, Total."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Census reference day and counts by state."
+        }
+      ],
+      "notes": "Obyvatelé všech věkových skupin podle obvyklého bydliště."
+    },
+    {
+      "id": "fsm-census-2000-national-demography-population-resident-age-15-plus",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 63836,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Persons 15+ years, Total."
+        }
+      ],
+      "notes": "Věkový základ publikované míry účasti na trhu práce."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-force-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 37414,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, In labor force, Total."
+        },
+        {
+          "source_id": "fsm-labour",
+          "locator": "Labor Force Indicators, 2000, In labor force."
+        }
+      ],
+      "notes": "Zaměstnaní a nezaměstnaní od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-employed-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 29175,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Employed, Total."
+        },
+        {
+          "source_id": "fsm-labour",
+          "locator": "Labor Force Indicators, 2000, Employed."
+        }
+      ],
+      "notes": "Práce ve formálním sektoru a zemědělství či rybolovu včetně samozásobitelství."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-unemployed-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8239,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Unemployed, Total."
+        },
+        {
+          "source_id": "fsm-labour",
+          "locator": "Labor Force Indicators, 2000, Unemployed."
+        }
+      ],
+      "notes": "Počet nezaměstnaných v pracovní síle podle definice sčítání."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-employed-resident-formal",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.formal",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13959,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Formal work, Total."
+        }
+      ],
+      "notes": "Formální práce v členění ročenky."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-employed-resident-subsistence",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10624,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Subsistence, Total."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro vlastní spotřebu."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-employed-resident-market-agriculture-fishing",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.market-agriculture-fishing",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4592,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Market oriented, Total."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro trh."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-inactive-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.inactive.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 26422,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Not in labor force, Total."
+        }
+      ],
+      "notes": "Osoby od 15 let mimo pracovní sílu."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-unemployment-rate-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployment-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of l. force, Total."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Reported unemployment by state, rounded to integer percentages."
+        },
+        {
+          "source_id": "fsm-labour",
+          "locator": "Labor Force Indicators, 2000, Percent of l. force."
+        }
+      ],
+      "notes": "Nezaměstnaní v procentech pracovní síly."
+    },
+    {
+      "id": "fsm-census-2000-national-labor-participation-rate-resident",
+      "record_set": "fsm-census-2000-national",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "labor.participation-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 58.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of persons 15+ years, Total."
+        }
+      ],
+      "notes": "Podíl pracovní síly na počtu obyvatel od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-demography-population-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11241,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 2.6 (PDF p. 28), 2000, All Persons, Yap."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Census reference day and counts by state."
+        }
+      ],
+      "notes": "Obyvatelé všech věkových skupin podle obvyklého bydliště."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-demography-population-resident-age-15-plus",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7153,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Persons 15+ years, Yap."
+        }
+      ],
+      "notes": "Věkový základ publikované míry účasti na trhu práce."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-force-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5174,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, In labor force, Yap."
+        }
+      ],
+      "notes": "Zaměstnaní a nezaměstnaní od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-employed-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4964,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Employed, Yap."
+        }
+      ],
+      "notes": "Práce ve formálním sektoru a zemědělství či rybolovu včetně samozásobitelství."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-unemployed-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 210,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Unemployed, Yap."
+        }
+      ],
+      "notes": "Počet nezaměstnaných v pracovní síle podle definice sčítání."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-employed-resident-formal",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.formal",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2570,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Formal work, Yap."
+        }
+      ],
+      "notes": "Formální práce v členění ročenky."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-employed-resident-subsistence",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2234,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Subsistence, Yap."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro vlastní spotřebu."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-employed-resident-market-agriculture-fishing",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.market-agriculture-fishing",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 160,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Market oriented, Yap."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro trh."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-inactive-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.inactive.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1979,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Not in labor force, Yap."
+        }
+      ],
+      "notes": "Osoby od 15 let mimo pracovní sílu."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-unemployment-rate-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployment-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of l. force, Yap."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Reported unemployment by state, rounded to integer percentages."
+        }
+      ],
+      "notes": "Nezaměstnaní v procentech pracovní síly."
+    },
+    {
+      "id": "fsm-census-2000-fm-yap-labor-participation-rate-resident",
+      "record_set": "fsm-census-2000-fm-yap",
+      "subject": {
+        "kind": "region",
+        "id": "FM-YAP",
+        "source_label": "Yap",
+        "mapping": "exact"
+      },
+      "metric": "labor.participation-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 72.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of persons 15+ years, Yap."
+        }
+      ],
+      "notes": "Podíl pracovní síly na počtu obyvatel od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-demography-population-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 53595,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 2.6 (PDF p. 28), 2000, All Persons, Chuuk."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Census reference day and counts by state."
+        }
+      ],
+      "notes": "Obyvatelé všech věkových skupin podle obvyklého bydliště."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-demography-population-resident-age-15-plus",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 31587,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Persons 15+ years, Chuuk."
+        }
+      ],
+      "notes": "Věkový základ publikované míry účasti na trhu práce."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-force-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18192,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, In labor force, Chuuk."
+        }
+      ],
+      "notes": "Zaměstnaní a nezaměstnaní od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-employed-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11979,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Employed, Chuuk."
+        }
+      ],
+      "notes": "Práce ve formálním sektoru a zemědělství či rybolovu včetně samozásobitelství."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-unemployed-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6213,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Unemployed, Chuuk."
+        }
+      ],
+      "notes": "Počet nezaměstnaných v pracovní síle podle definice sčítání."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-employed-resident-formal",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.formal",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4546,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Formal work, Chuuk."
+        }
+      ],
+      "notes": "Formální práce v členění ročenky."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-employed-resident-subsistence",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5134,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Subsistence, Chuuk."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro vlastní spotřebu."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-employed-resident-market-agriculture-fishing",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.market-agriculture-fishing",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2299,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Market oriented, Chuuk."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro trh."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-inactive-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.inactive.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13395,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Not in labor force, Chuuk."
+        }
+      ],
+      "notes": "Osoby od 15 let mimo pracovní sílu."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-unemployment-rate-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployment-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of l. force, Chuuk."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Reported unemployment by state, rounded to integer percentages."
+        }
+      ],
+      "notes": "Nezaměstnaní v procentech pracovní síly."
+    },
+    {
+      "id": "fsm-census-2000-fm-trk-labor-participation-rate-resident",
+      "record_set": "fsm-census-2000-fm-trk",
+      "subject": {
+        "kind": "region",
+        "id": "FM-TRK",
+        "source_label": "Chuuk",
+        "mapping": "exact"
+      },
+      "metric": "labor.participation-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 57.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of persons 15+ years, Chuuk."
+        }
+      ],
+      "notes": "Podíl pracovní síly na počtu obyvatel od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-demography-population-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34486,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 2.6 (PDF p. 28), 2000, All Persons, Pohnpei."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Census reference day and counts by state."
+        }
+      ],
+      "notes": "Obyvatelé všech věkových skupin podle obvyklého bydliště."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-demography-population-resident-age-15-plus",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20468,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Persons 15+ years, Pohnpei."
+        }
+      ],
+      "notes": "Věkový základ publikované míry účasti na trhu práce."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-force-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11816,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, In labor force, Pohnpei."
+        }
+      ],
+      "notes": "Zaměstnaní a nezaměstnaní od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-employed-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10368,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Employed, Pohnpei."
+        }
+      ],
+      "notes": "Práce ve formálním sektoru a zemědělství či rybolovu včetně samozásobitelství."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-unemployed-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1448,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Unemployed, Pohnpei."
+        }
+      ],
+      "notes": "Počet nezaměstnaných v pracovní síle podle definice sčítání."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-employed-resident-formal",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.formal",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5375,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Formal work, Pohnpei."
+        }
+      ],
+      "notes": "Formální práce v členění ročenky."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-employed-resident-subsistence",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3058,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Subsistence, Pohnpei."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro vlastní spotřebu."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-employed-resident-market-agriculture-fishing",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.market-agriculture-fishing",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1935,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Market oriented, Pohnpei."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro trh."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-inactive-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.inactive.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8652,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Not in labor force, Pohnpei."
+        }
+      ],
+      "notes": "Osoby od 15 let mimo pracovní sílu."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-unemployment-rate-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployment-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of l. force, Pohnpei."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Reported unemployment by state, rounded to integer percentages."
+        }
+      ],
+      "notes": "Nezaměstnaní v procentech pracovní síly."
+    },
+    {
+      "id": "fsm-census-2000-fm-pni-labor-participation-rate-resident",
+      "record_set": "fsm-census-2000-fm-pni",
+      "subject": {
+        "kind": "region",
+        "id": "FM-PNI",
+        "source_label": "Pohnpei",
+        "mapping": "exact"
+      },
+      "metric": "labor.participation-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 57.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of persons 15+ years, Pohnpei."
+        }
+      ],
+      "notes": "Podíl pracovní síly na počtu obyvatel od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-demography-population-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7686,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 2.6 (PDF p. 28), 2000, All Persons, Kosrae."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Census reference day and counts by state."
+        }
+      ],
+      "notes": "Obyvatelé všech věkových skupin podle obvyklého bydliště."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-demography-population-resident-age-15-plus",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4628,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Persons 15+ years, Kosrae."
+        }
+      ],
+      "notes": "Věkový základ publikované míry účasti na trhu práce."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-force-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2232,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, In labor force, Kosrae."
+        }
+      ],
+      "notes": "Zaměstnaní a nezaměstnaní od 15 let."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-employed-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1864,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Employed, Kosrae."
+        }
+      ],
+      "notes": "Práce ve formálním sektoru a zemědělství či rybolovu včetně samozásobitelství."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-unemployed-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 368,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Unemployed, Kosrae."
+        }
+      ],
+      "notes": "Počet nezaměstnaných v pracovní síle podle definice sčítání."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-employed-resident-formal",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.formal",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1468,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Formal work, Kosrae."
+        }
+      ],
+      "notes": "Formální práce v členění ročenky."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-employed-resident-subsistence",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 198,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Subsistence, Kosrae."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro vlastní spotřebu."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-employed-resident-market-agriculture-fishing",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.market-agriculture-fishing",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 198,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Market oriented, Kosrae."
+        }
+      ],
+      "notes": "Zemědělství a rybolov pro trh."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-inactive-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.inactive.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2396,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Not in labor force, Kosrae."
+        }
+      ],
+      "notes": "Osoby od 15 let mimo pracovní sílu."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-unemployment-rate-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployment-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of l. force, Kosrae."
+        },
+        {
+          "source_id": "fsm-census-release",
+          "locator": "Reported unemployment by state, rounded to integer percentages."
+        }
+      ],
+      "notes": "Nezaměstnaní v procentech pracovní síly."
+    },
+    {
+      "id": "fsm-census-2000-fm-ksa-labor-participation-rate-resident",
+      "record_set": "fsm-census-2000-fm-ksa",
+      "subject": {
+        "kind": "region",
+        "id": "FM-KSA",
+        "source_label": "Kosrae",
+        "mapping": "exact"
+      },
+      "metric": "labor.participation-rate.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-01",
+        "end": "2000-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 48.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook-2007",
+          "locator": "Table 4.6 (PDF p. 49), 2000, Percent of persons 15+ years, Kosrae."
+        }
+      ],
+      "notes": "Podíl pracovní síly na počtu obyvatel od 15 let."
+    }
+  ],
+  "open_questions": [
+    "Místní průběh mezi sčítáním v dubnu a začátkem roku není ve zdroji samostatně vyčíslen.",
+    "Jak se změnilo složení pracovní síly do roku 2004 při stejném vymezení samozásobitelské práce?"
+  ]
+}

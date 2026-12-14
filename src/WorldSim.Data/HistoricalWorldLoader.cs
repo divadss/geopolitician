@@ -26,7 +26,9 @@ internal static class HistoricalWorldLoader
                 NuclearFreeZones = ReadCatalog<NuclearFreeZoneCatalog>(catalog, "nuclear-free-zones-2000.json"),
                 FlagReferences = ReadCatalog<FlagReferenceCatalog>(catalog, "flag-reference-1999.json"),
                 OpeningAdministration = ReadCatalog<OpeningAdministrationCatalog>(catalog, "opening-civil-authority-2000.json"),
-                MonetaryCalendar = ReadCatalog<OpeningMonetaryCalendar>(catalog, "monetary-calendar-2000.json")
+                MonetaryCalendar = ReadCatalog<OpeningMonetaryCalendar>(catalog, "monetary-calendar-2000.json"),
+                Europe = ReadCatalog<EuropeanOpening>(catalog, "europe-2000.json"),
+                LandTransport = ReadCatalog<LandTransportReference[]>(catalog, "land-transport-2000.json")
             };
 
         var governments = scenario.Countries.Where(country =>
@@ -36,6 +38,50 @@ internal static class HistoricalWorldLoader
         var governmentIds = governments.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
         var regions = scenario.Countries.SelectMany(country => country.Regions).Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
         Validate(history, scenario.Start, governmentIds, regions);
+        if (history.LandTransport is { } transport)
+        {
+            var owners = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, c.Id))).ToDictionary();
+            var covered = new HashSet<string>(StringComparer.Ordinal);
+            var areas = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var group in transport)
+            {
+                if (group is null || string.IsNullOrEmpty(group.Geo) || !areas.Add(group.Geo) ||
+                    group.Regions is not { Length: > 0 } ||
+                    group.Regions.Any(id => !regions.Contains(id) || !covered.Add(id)) ||
+                    group.Regions.Any(id => owners[id] != owners[group.Regions[0]]) ||
+                    group.CarsPerThousand is <= 0 or > 800 || group.Cars is <= 0 ||
+                    group.CarsPerThousand != null && group.Cars != null ||
+                    group.MotorwayKm is < 0 || group.RailwayKm is < 0 ||
+                    group.AnnualCarKm is <= 0 || group.LitresPerCarKm is <= 0 or > 1 ||
+                    (group.AnnualCarKm == null) != (group.LitresPerCarKm == null) ||
+                    group.AnnualCarKm != null && (group.Regions.Length != 1 || group.Cars == null) ||
+                    group.Regions.Length > 1 && (group.MotorwayKm > 0 || group.RailwayKm > 0) ||
+                    group.CarsPerThousand == null && group.Cars == null && group.MotorwayKm == null && group.RailwayKm == null)
+                    throw new InvalidDataException("Invalid or overlapping land transport reference.");
+            }
+        }
+        if (history.Europe is { } europe)
+        {
+            var members = history.Organizations.Single(o => o.Id == "EU").Members.ToHashSet(StringComparer.Ordinal);
+            var participants = members.Concat(europe.Negotiating).Concat(europe.Invited)
+                .Concat(europe.Candidates).Concat(europe.EeaPartners).ToArray();
+            if (!members.SetEquals(europe.CouncilVotes.Keys) || !members.SetEquals(europe.ParliamentSeats.Keys) ||
+                europe.CouncilVotes.Values.Sum() != 87 || europe.ParliamentSeats.Values.Sum() != 626 ||
+                europe.CouncilVotes.Values.Concat(europe.ParliamentSeats.Values).Any(n => n <= 0) ||
+                participants.Distinct().Count() != participants.Length || participants.Any(id => !governmentIds.Contains(id)) ||
+                europe.Schengen.Concat(europe.EuroOptOut).Any(id => !members.Contains(id)) ||
+                europe.EuropeAgreements.Concat(europe.CustomsPartners).Any(id => !participants.Contains(id) || members.Contains(id)))
+                throw new InvalidDataException("Invalid World 2000 European opening.");
+            if (europe.Budget is { } budget)
+            {
+                var shares = new[] { budget.AgricultureShare, budget.StructuralShare, budget.ResearchShare, budget.PreAccessionShare };
+                if (budget.CeilingRate is <= 0 or > 1 || budget.AverageContributionRate is <= 0 or > 1 ||
+                    shares.Any(s => s <= 0) || shares.Sum() + .015 > 1 || budget.Countries is null ||
+                    !budget.Countries.Keys.ToHashSet().SetEquals(members.Concat(europe.Invited).Concat(europe.Negotiating)) ||
+                    budget.Countries.Any(pair => !ValidEuropeanFunding(pair.Key, pair.Value, members.Contains(pair.Key))))
+                    throw new InvalidDataException("Invalid European budget reference shares or country coverage.");
+            }
+        }
         if (history.OpeningAdministration is { } administration)
             ValidateOpeningAdministration(administration, scenario.Start, history.Territories);
         if (annexes.Any(group => group.Key is null || !governmentIds.Contains(group.Key)))
@@ -125,9 +171,22 @@ internal static class HistoricalWorldLoader
         }
         var output = ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json");
         if (output != null) openingScenario = HistoricalRegionalOutput.Apply(openingScenario, output);
+        if (scenario.GlobalCalibration && ReadCatalog<HistoricalAirTraffic.Catalog>(catalog, "airport-opening-2000.json") is { } air)
+            openingScenario = HistoricalAirTraffic.Apply(openingScenario, air);
         var evidence = ReadCatalog<OpeningAudit>(catalog, "opening-statistics-audit-2000.json");
         if (evidence == null || evidence.Opening != scenario.Start) return openingScenario;
         return openingScenario with { OpeningEvidence = evidence.ByRegion(openingScenario, output) };
+    }
+
+    private static bool ValidEuropeanFunding(string id, EuropeanCountryFunding? row, bool member)
+    {
+        if (row is null || row.IncomePerOutput <= 0 || row.PreAccessionPerOutput < 0) return false;
+        if (!member) return row.ContributionRate is null && row.UkCorrectionRate == 0 &&
+            row.AgriculturePerOutput == 0 && row.StructuralPerOutput == 0 && row.ResearchPerOutput == 0;
+        return row.ContributionRate is > 0 and <= 1 && row.ContributionRate + row.UkCorrectionRate > 0 &&
+            (id == "GBR" ? row.UkCorrectionRate < 0 : row.UkCorrectionRate > 0) &&
+            row.AgriculturePerOutput > 0 && row.StructuralPerOutput > 0 &&
+            row.ResearchPerOutput > 0 && row.PreAccessionPerOutput == 0;
     }
 
     private static T? ReadCatalog<T>(string directory, string name) where T : class
@@ -221,6 +280,22 @@ internal static class HistoricalWorldLoader
                 item.Evidence.Any(record => string.IsNullOrWhiteSpace(record.Title) || string.IsNullOrWhiteSpace(record.Detail) ||
                     string.IsNullOrWhiteSpace(record.Locator) || !catalog.Sources.ContainsKey(record.Source) || record.On > start))
                 throw new InvalidDataException($"Invalid opening civil authority case {item.Id}.");
+
+            if (item.CivilAreas is not { } areas) continue;
+            if (!catalog.Sources.ContainsKey(areas.Source) || areas.AreaA is < 0 or > 100 ||
+                areas.AreaB is < 0 or > 100 || areas.AreaA + areas.AreaB > 100 || areas.Transfers is null)
+                throw new InvalidDataException($"Invalid opening area coverage for {item.Id}.");
+            var previous = start;
+            foreach (var move in areas.Transfers)
+            {
+                if (move.On <= previous || move.FromBToA is < 0 or > 100 || move.FromCToB is < 0 or > 100 ||
+                    move.FromCToA is < 0 or > 100 || move.FromBToA > areas.At(previous).AreaB)
+                    throw new InvalidDataException($"Invalid civil area transfer for {item.Id}.");
+                var next = areas.At(move.On);
+                if (next.AreaA + next.AreaB > 100)
+                    throw new InvalidDataException($"Civil area transfers exceed the territory of {item.Id}.");
+                previous = move.On;
+            }
         }
     }
 
@@ -243,6 +318,8 @@ internal static class HistoricalWorldLoader
             (currency.HistoricalRegimeSource is not null) != !string.IsNullOrWhiteSpace(currency.HistoricalRegime) ||
             currency.HistoricalRegimeSource is { } regime && !history.Sources.ContainsKey(regime)) ||
             history.Territories.Values.Any(territory => !history.Sources.ContainsKey(territory.Source) ||
+                territory.RegionalFlagChange is { } change && (change.On <= start || string.IsNullOrWhiteSpace(change.Status) ||
+                    !Uri.TryCreate(territory.FlagEvidence, UriKind.Absolute, out var evidence) || evidence.Scheme != Uri.UriSchemeHttps) ||
                 territory.BoundarySources is { } boundaries &&
                     (boundaries.Count == 0 || boundaries.Any(boundary => !history.Sources.ContainsKey(boundary)) ||
                      string.IsNullOrWhiteSpace(territory.BoundaryHash)) ||

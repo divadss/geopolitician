@@ -1,10 +1,20 @@
 <script setup lang="ts">
+import { numberFormat, periodLabel } from './format'
 import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import type { World } from './api'
 import { prefs } from './observer/preferences'
 
-const props = defineProps<{ world: World; loadedAt: number }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
+const props = defineProps<{ world: World; loadedAt: number; published?: string }>()
+const lastPeriod = computed(() => {
+  const account = props.world.countries.find(c => c.economyReport)?.economyReport
+  if (account) return account.month
+  if (!props.published) return
+  // Monthly observations are released on the first day of the following month.
+  const published = new Date(props.published + 'T00:00:00Z')
+  published.setUTCDate(0)
+  return published.toISOString()
+})
+const numbers = numberFormat({ maximumFractionDigits: 1 })
 const container = ref<HTMLElement>()
 const onScreen = ref(false)
 const visibilityObserver = new IntersectionObserver(entries => {
@@ -39,7 +49,8 @@ const progress = computed(() => {
       {{ Math.max(1, Math.ceil((1 - progress) * 60 / world.speed)) }} s to next day
     </span>
     <span v-else-if="!world.paused && !world.historical">{{ numbers.format(world.achievedSpeed / 60) }} days / s achieved</span>
-    <span v-else>Revision {{ world.revision }}</span>
-    <progress aria-label="Progress to next simulated day" :value="progress" max="1" />
+    <span v-else-if="lastPeriod">Settled · {{ periodLabel(lastPeriod) }}</span>
+    <span v-else>Before first close</span>
+    <progress v-if="!world.paused && !world.historical" aria-label="Progress to next simulated day" :value="progress" max="1" />
   </div>
 </template>

@@ -8,7 +8,7 @@ public sealed partial class WorldEngine
     private sealed record CommunitySettlement(ImmutableArray<MigrationCommunity>[] Links, double[] Skills,
         long[] Issued, long[] Expired, HashSet<string> Wars);
 
-    private CommunitySettlement SettleCommunities(WorldState world)
+    private CommunitySettlement SettleCommunities(WorldState world, EuropeanUnion? openingEurope)
     {
         var countries = world.Countries;
         var skilled = new double[countries.Length];
@@ -97,6 +97,12 @@ public sealed partial class WorldEngine
                     (jobs?.Vacancies ?? 0) / Math.Max(1, jobs?.Workforce ?? 0), 0, 1);
                 var access = wars.Contains(BilateralDiplomacy.Key(home.Id, id)) || home.Access?.Exit >= .9 || host.Access?.Entry >= .9
                     ? 0 : (1 - (home.Access?.Exit ?? 0)) * (1 - (host.Access?.Entry ?? 0));
+                if (access > 0 && openingEurope?.LabourAccess(home.Id, id) == true)
+                {
+                    // They remain residents, but their jobs no longer depend on a temporary permit.
+                    communities[id] = community with { TemporaryWorkers = 0, PendingReturns = 0 };
+                    continue;
+                }
                 var result = WorkPermits.Close(community, arrivals, access, world.Date, demand);
                 communities[id] = result.Community;
                 issued[to] += result.Issued;

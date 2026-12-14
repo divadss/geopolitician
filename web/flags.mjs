@@ -13,7 +13,9 @@ export function* flagFiles(spriteName) {
     for (const [, ref] of symbol.matchAll(/(?:href="|url\()#([\w:.-]+)/g)) {
       if (!symbol.includes('id="' + ref + '"')) throw Error('External reference in flag ' + id)
     }
-    yield [id + '.svg', root + '\n' + symbol + '\n</svg>\n']
+    // Keep the symbol for <use> and give the map a standalone, rasterizable image.
+    const svg = root.slice(0, -1) + ' width="64" height="48" viewBox="0 0 640 480">'
+    yield [id + '.svg', svg + '\n' + symbol + '\n<use href="#flag-' + id + '"/>\n</svg>\n']
   }
   if (!ids.size || ids.size !== sprite.split('<symbol ').length - 1) throw Error('Incomplete flag catalog')
 }

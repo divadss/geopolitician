@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed } from 'vue'
 import PortDetail from './PortDetail.vue'
 import type { CivilTransport, Country, Region, TerminalTraffic, TerminalVolumes } from './api'
@@ -9,11 +10,15 @@ const props = defineProps<{
   transport: CivilTransport | null
   selectedTerminal: string
 }>()
-const emit = defineEmits<{ cause: [id: string]; terminal: [id: string] }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const usd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const emit = defineEmits<{ cause: [id: string]; terminal: [id: string]; nearby: [id:string, region:string] }>()
+const numbers = numberFormat({ maximumFractionDigits: 2 })
+const usd = numberFormat({ style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const scope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(region => region.id)))
 const terminals = computed(() => props.transport?.terminals.filter(item => scope.value.has(item.terminal.regionId)) ?? [])
+const nearby = computed(() => {
+  const regions = new Set(props.country.regions.map(r=>r.id))
+  return props.region ? props.transport?.terminals.filter(t=>regions.has(t.terminal.regionId)) ?? [] : []
+})
 const terminal = computed(() => terminals.value.find(item => item.terminal.id === props.selectedTerminal) ?? terminals.value[0])
 const names = computed(() => new Map(props.transport?.terminals.map(item => [item.terminal.id, item.terminal.name])))
 const activeId = computed(() => terminal.value?.terminal.id)
@@ -37,7 +42,7 @@ function amount(volumes: TerminalVolumes | undefined, key: TerminalTraffic) {
 function utilization(key: TerminalTraffic) {
   const activity = terminal.value?.activity
   const available = activity?.available[key] ?? 0
-  return activity && available > 0 ? numbers.format(activity.handled[key] / available * 100) + '%' : '—'
+  return activity && available > 0 ? percentLabel(activity.handled[key] / available) : '—'
 }
 function label(traffic: TerminalTraffic) {
   return categories.find(item => item.key === traffic)?.label ?? traffic
@@ -47,7 +52,7 @@ function label(traffic: TerminalTraffic) {
 <template>
   <section aria-label="Civil terminals">
     <template v-if="terminal">
-      <label class="territory-picker">
+      <label v-if="terminals.length>1" class="territory-picker">
         <span class="eyebrow">Civil terminal</span>
         <select :value="activeId" @change="emit('terminal', ($event.target as HTMLSelectElement).value)">
           <option v-for="item in terminals" :key="item.terminal.id" :value="item.terminal.id">{{ item.terminal.name }}</option>
@@ -90,7 +95,7 @@ function label(traffic: TerminalTraffic) {
                 <button v-if="row.causeId" class="text-button" @click="emit('cause', row.causeId)">Why?</button>
                 <template v-if="row.withoutRestriction != null">
                   <br>Usual throughput {{ numbers.format(row.withoutRestriction) }}
-                  <br>Equivalent handling delay {{ numbers.format(row.equivalentDelayDays) }} days
+                  <br>Equivalent handling delay {{ durationLabel(row.equivalentDelayDays, 'day') }}
                   <template v-if="row.foregoneReceiptsMillionsUsd > 0">
                     <br>Gross receipts forgone {{ usd.format(row.foregoneReceiptsMillionsUsd * 1_000_000) }}
                   </template>
@@ -103,6 +108,10 @@ function label(traffic: TerminalTraffic) {
         </table>
       </template>
     </template>
-    <p v-else class="comparison-note">Select a region with a civil port or airport.</p>
+    <p v-else-if="!transport" role="status">Loading terminals…</p>
+    <template v-else>
+      <p class="comparison-note">No civil port or airport in this territory.</p>
+      <button v-for="{terminal:item} in nearby" :key="item.id" class="desk-row" @click="emit('nearby',item.id,item.regionId)">{{ item.name }} →</button>
+    </template>
   </section>
 </template>

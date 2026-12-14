@@ -421,7 +421,7 @@ public sealed class ElectionCalendarTests
         Assert.True(fiji.ElectionLaw!.FormsGovernment);
         Assert.Equal(new DateOnly(1999, 5, 8), fiji.ElectionLaw.PreviousElection);
         Assert.Equal(new DateOnly(2001, 8, 25), fiji.ElectionLaw.FirstElection);
-        Assert.Equal(24, scenario.Countries.Count(country => country.ExecutiveElectionLaw is { Estimated: false }));
+        Assert.Equal(25, scenario.Countries.Count(country => country.ExecutiveElectionLaw is { Estimated: false }));
         Assert.Contains(scenario.Countries, country => country.ExecutiveElectionLaw is { Estimated: true });
         var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;
         var india = scenario.Countries.Single(country => country.Id == "IND").ElectionLaw!;
@@ -430,6 +430,43 @@ public sealed class ElectionCalendarTests
         Assert.Equal(new DateOnly(2004, 4, 20), india.FirstElection);
         Assert.Null(scenario.Countries.Single(country => country.Id == "PRK").ElectionLaw);
         Assert.DoesNotContain(scenario.Countries, country => country.Id == "SDS");
+    }
+
+    [Fact]
+    public void PalauVotesSeparatelyForPresidentAndHouseAndRespectsTheSecondTermLimit()
+    {
+        var scenario = ScenarioLoader.Load(ScenarioPath());
+        var definitions = scenario.Countries.ToDictionary(c => c.Id);
+        foreach (var id in "ATG BHS LCA VCT KNA NRU KIR TUV".Split(' '))
+        {
+            var law = definitions[id].ElectionLaw!;
+            Assert.True(law.TermIsMaximum);
+            Assert.False(law.SharedSchedule!.TermIsEstimated);
+            Assert.Equal(id == "NRU" ? 3 : id is "TUV" or "KIR" ? 4 : 5, law.TermYears);
+        }
+        Assert.False(definitions["MHL"].ElectionLaw!.SharedSchedule!.TermIsEstimated);
+        Assert.False(definitions["PLW"].ElectionLaw!.FormsGovernment);
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var january = AdvanceTo(engine, opening, new(2000, 2, 1));
+        var incumbent = Country(january, "PLW").ExecutiveCycle!;
+        Assert.Equal("Kuniwo Nakamura", incumbent.Officeholder.Name);
+        Assert.Equal(2, incumbent.Officeholder.ConsecutiveTerms);
+        Assert.Null(incumbent.PendingTransition);
+        var poll = new DateOnly(2000, 11, 7);
+        var voted = engine.Advance(january with { Date = poll.AddDays(-1) }, true);
+        var cycle = Country(voted, "PLW").ExecutiveCycle!;
+        Assert.Equal(poll, cycle.LastElection);
+        Assert.Equal(incumbent.Officeholder, cycle.Officeholder);
+        Assert.False(cycle.PendingTransition!.IncumbentReelected);
+        Assert.Equal(new DateOnly(2001, 1, 19), cycle.PendingTransition.Inauguration);
+        Assert.Equal(new DateOnly(2004, 11, 2), cycle.NextElection);
+        Assert.Equal(cycle.NextElection, Country(voted, "PLW").NextElection);
+        var installed = engine.Advance(voted with { Date = new(2001, 1, 18) }, true);
+        var successor = Country(installed, "PLW").ExecutiveCycle!;
+        Assert.Null(successor.PendingTransition);
+        Assert.NotEqual(incumbent.Officeholder.Name, successor.Officeholder.Name);
+        Assert.Equal(1, successor.Officeholder.ConsecutiveTerms);
     }
 
     [Fact]
@@ -463,6 +500,7 @@ public sealed class ElectionCalendarTests
             }
 
             var scenario = ScenarioLoader.Load(scenarioFile);
+            Assert.Null(scenario.Civil);
             var burkina = scenario.Countries.Single(country => country.Id == "BFA").ElectionLaw!;
             var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;
             Assert.Same(burkina.SharedSchedule, canada.SharedSchedule);

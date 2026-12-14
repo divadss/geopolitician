@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import type { PublicSafety, SafetyMonth } from './api'
+import { percentLabel, numberFormat, dateFormat } from './format'
+import { computed, ref, watch, nextTick } from 'vue'
+import type { PublicSafety, Region, SafetyMonth } from './api'
 import { formatMoney } from './money'
+import { localPlace } from './observer/place-names'
 
-const props = defineProps<{ report: PublicSafety; currency: string; unitsPerDollar: number; regional: boolean; focusedIssue?: string }>()
+const props = defineProps<{ report: PublicSafety; currency: string; unitsPerDollar: number; region?: Region;
+  location: (id: string) => string; focusedIssue?: string }>()
 const emit = defineEmits<{ cause: [id: string] }>()
 const view = ref<'crime' | 'justice' | 'civic'>('crime')
-watch(() => props.focusedIssue, id => { if (id) view.value = 'civic' }, { immediate: true })
+watch(() => props.focusedIssue, id => { if (id) {
+    view.value = 'civic'
+    void nextTick(() => document.getElementById('active-civic-case')?.scrollIntoView({block:'nearest'}))
+  } }, { immediate: true })
 const selectedMonth = ref('')
-const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const signed = new Intl.NumberFormat('en', { signDisplay: 'always' })
-const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const shortMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' })
+const number = numberFormat({ maximumFractionDigits: 2 })
+const signed = numberFormat({ signDisplay: 'always' })
+const date = dateFormat({ dateStyle: 'medium', timeZone: 'UTC' })
+const monthFormat = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' })
+const shortMonth = dateFormat({ month: 'short', year: 'numeric', timeZone: 'UTC' })
 const latest = computed(() => props.report.months.find(item => item.month === selectedMonth.value) ?? props.report.months.at(-1))
 const previous = computed(() => props.report.months.filter(item => item.month < (latest.value?.month ?? '')).at(-1))
 const trends = computed(() => props.report.months.map(item => ({
@@ -44,7 +50,7 @@ const justice = computed(() => {
 function total(item: SafetyMonth, key: 'incidents' | 'reports' | 'recorded') {
   return item.crime.reduce((sum, group) => sum + group[key], 0)
 }
-function percentage(value: number) { return number.format(value * 100) + '%' }
+const percentage = percentLabel
 function money(value: number) { return formatMoney(value, props.currency, props.unitsPerDollar) }
 function day(value: string) { return date.format(new Date(value + 'T00:00:00Z')) }
 function month(value: string) { return monthFormat.format(new Date(value + 'T00:00:00Z')) }
@@ -53,7 +59,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
 <template>
   <section class="safety" aria-label="Public safety and civic life">
     <h3>Public safety and civic life</h3>
-    <p v-if="regional" class="comparison-note">Crime and justice totals cover {{ report.territory }}.</p>
+    <p v-if="region && view !== 'civic'" class="comparison-note">Crime and justice totals cover {{ report.territory }}.</p>
     <div class="tabs" role="group" aria-label="Public safety view">
       <button :aria-pressed="view === 'crime'" @click="view = 'crime'">Crime</button>
       <button :aria-pressed="view === 'justice'" @click="view = 'justice'">Police and courts</button>
@@ -61,9 +67,10 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
     </div>
 
     <template v-if="view === 'civic'">
+      <h4 v-if="region">{{ localPlace(region.name) }}</h4>
       <p v-if="!report.issues.length" class="comparison-note">No civic issues have been recorded.</p>
-      <details v-for="issue in report.issues" :key="issue.id" class="ballot" :open="issue.id === focusedIssue || undefined">
-        <summary>{{ issue.status }} · {{ issue.request }}</summary>
+      <details v-for="issue in report.issues" :id="issue.id===focusedIssue ? 'active-civic-case' : undefined" :key="issue.id" class="ballot" :open="issue.id === focusedIssue || undefined">
+        <summary><span v-if="!region">{{ location(issue.regionId) }} · </span>{{ issue.status }} · {{ issue.request }}</summary>
         <dl aria-label="Civic response">
           <div><dt>Responsible authority</dt><dd>{{ issue.authority }}</dd></div>
           <div v-if="issue.reviewOn !== '9999-12-31'"><dt>Next review</dt><dd>{{ day(issue.reviewOn) }}</dd></div>
@@ -117,8 +124,9 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
           <div><dt>Sense of safety</dt><dd>{{ number.format(latest.senseOfSafety) }} / 100</dd></div>
           <div><dt>Trust in police</dt><dd>{{ number.format(latest.policeTrust) }} / 100</dd></div>
           <div><dt>Trust in courts</dt><dd>{{ number.format(latest.courtTrust) }} / 100</dd></div>
-          <div v-if="report.summary.recordedPer100k !== null"><dt>Recorded per 100,000 in 12 months</dt>
+          <div v-if="report.summary.recordedPer100k !== null"><dt>Recorded per 100,000 in 12 months <small v-if="report.months.length">{{ month(report.months[0]!.month) }} – {{ month(report.months.at(-1)!.month) }}</small></dt>
             <dd>{{ number.format(report.summary.recordedPer100k) }}</dd></div>
+          <div v-else><dt>Recorded per 100,000 in 12 months</dt><dd>{{ report.months.length }} / 12 · Insufficient history</dd></div>
         </dl>
         <details v-if="trends.length > 1" class="ballot">
           <summary>Monthly trends</summary>

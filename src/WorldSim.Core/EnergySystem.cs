@@ -4,10 +4,11 @@ namespace WorldSim.Core;
 // coal, gas, oil/residual, nuclear, hydro, wind, solar, other renewables.
 // Fuel order: crude, gas, coal, refined products. Electricity is carrier 4.
 public sealed record EnergyOrigin(string Source, bool EstimatedFuels, double[] Generation, double Demand,
-    double[] Extraction, double[] Use)
+    double[] Extraction, double[] Use, string? FuelSource = null, double? OilReserves = null, double? GasReserves = null)
 {
     public EnergyOrigin Portion(double share) => new("Estimated", true, Generation.Select(x => x * share).ToArray(),
-        Demand * share, Extraction.Select(x => x * share).ToArray(), Use.Select(x => x * share).ToArray());
+        Demand * share, Extraction.Select(x => x * share).ToArray(), Use.Select(x => x * share).ToArray(),
+        OilReserves: OilReserves * share, GasReserves: GasReserves * share);
 }
 
 public sealed record PowerSystem(DateOnly Month, Dictionary<string, PowerAccount> Countries, double[] Prices);

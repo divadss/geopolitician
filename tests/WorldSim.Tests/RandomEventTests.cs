@@ -37,6 +37,22 @@ public sealed class RandomEventTests
     }
 
     [Fact]
+    public void GroundMotionAndEarlierEpicentresBothQualifyRegionsForTheSameMonthlyRule()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario with { RandomEvents = [Certain("major_quake")] });
+        var opening = engine.Create();
+        var month = engine.Advance(opening with { Date = new(2000, 1, 31) }, true);
+        var quakes = month.Events.Where(e => e.Type == "random_major_quake").Select(e => e.RegionId).ToArray();
+        Assert.Contains("NZ-WGN", quakes); // High 1999 PGA, no qualifying recent epicentre.
+        Assert.Contains("PT-20", quakes); // No grid value, recent epicentre.
+        Assert.DoesNotContain("CZ-10", quakes);
+        Assert.DoesNotContain("GRL", quakes);
+        Assert.Equal(1, quakes.Count(id => id == "JP-13"));
+        Assert.Equal(scenario.SeismicRegions!.Count, quakes.Length);
+    }
+
+    [Fact]
     public void SpringThawUsesTheLocalSeasonInBothHemispheres()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));

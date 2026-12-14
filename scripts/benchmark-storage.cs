@@ -22,12 +22,14 @@ try
     var scenario = ScenarioLoader.Load("data/scenarios/00-world.json");
     var engine = new WorldEngine(scenario);
     var run = new RunState(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, engine.Create(), 1, true, 0, scenario.SaveGeneration);
-    var files = new[] { Path.Join(root.FullName, "json.db"), Path.Join(root.FullName, "mixed.db") };
-    using var json = new SqliteRunStore(files[0], packLargeTables: false);
-    using var mixed = new SqliteRunStore(files[1], packLargeTables: true);
-    var samples = new List<(string Step, double Json, double Mixed)>();
-    var mixedFirst = args.Contains("--mixed-first");
-    var flip = mixedFirst;
+    var baseline = args.Contains("--json") ? "Json" : "LargeTables";
+    var candidate = args.Contains("--gzip") ? SnapshotFormat.Packed : SnapshotFormat.Zstandard;
+    var files = new[] { Path.Join(root.FullName, baseline + ".db"), Path.Join(root.FullName, candidate + ".db") };
+    using var original = new SqliteRunStore(files[0], packLargeTables: baseline != "Json", format: SnapshotFormat.LargeTables);
+    using var updated = new SqliteRunStore(files[1], format: candidate);
+    var samples = new List<(string Step, double Original, double Updated)>();
+    var candidateFirst = args.Contains("--mixed-first");
+    var flip = candidateFirst;
 
     void Save(string step)
     {
@@ -39,15 +41,15 @@ try
         }
 
         // Alternate the first writer, sharing the exact same immutable world.
-        var first = Measure(flip ? mixed : json);
-        var second = Measure(flip ? json : mixed);
+        var first = Measure(flip ? updated : original);
+        var second = Measure(flip ? original : updated);
         var (a, b) = flip ? (second, first) : (first, second);
         samples.Add((step, a, b));
         Console.WriteLine($"{run.World.Date:yyyy-MM-dd} {step,-8} {a,8:F2} {b,8:F2}");
         flip = !flip;
     }
 
-    Console.WriteLine("Date       Step      JSON ms   Mixed ms");
+    Console.WriteLine($"Date       Step      {baseline} ms   {candidate} ms");
     Save("opening");
     for (var month = 1; month <= 6; month++)
     {
@@ -67,17 +69,31 @@ try
     }
 
     foreach (var group in samples.GroupBy(row => row.Step))
-        Console.WriteLine($"Median {group.Key,-10} {Median(group.Select(s => s.Json)),8:F2} {Median(group.Select(s => s.Mixed)),8:F2}");
+        Console.WriteLine($"Median {group.Key,-10} {Median(group.Select(s => s.Original)),8:F2} {Median(group.Select(s => s.Updated)),8:F2}");
 
     var expected = Fingerprint(run);
-    var restores = new[] { (json, files[0]), (mixed, files[1]) };
-    if (mixedFirst) Array.Reverse(restores);
+    var restores = new[] { (original, files[0]), (updated, files[1]) };
+    if (candidateFirst) Array.Reverse(restores);
     foreach (var (store, file) in restores)
     {
         var start = Stopwatch.GetTimestamp();
         var restored = store.Load(scenario.Id, scenario.SaveGeneration).State!;
         var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        if (!expected.SequenceEqual(Fingerprint(restored))) throw new InvalidDataException("World changed after restoration");
+        if (!expected.SequenceEqual(Fingerprint(restored)))
+        {
+            foreach (var field in typeof(WorldState).GetProperties())
+            {
+                var before = JsonSerializer.SerializeToUtf8Bytes(field.GetValue(run.World), ScenarioLoader.JsonOptions);
+                var after = JsonSerializer.SerializeToUtf8Bytes(field.GetValue(restored.World), ScenarioLoader.JsonOptions);
+                if (before.AsSpan().SequenceEqual(after)) continue;
+                var offset = 0;
+                while (offset < Math.Min(before.Length, after.Length) && before[offset] == after[offset]) offset++;
+                Console.WriteLine($"Changed field {field.Name} at byte {offset}");
+                foreach (var bytes in new[] { before, after })
+                    Console.WriteLine(System.Text.Encoding.UTF8.GetString(bytes[Math.Max(0, offset - 75)..Math.Min(bytes.Length, offset + 75)]));
+            }
+            throw new InvalidDataException("World changed after restoration");
+        }
         using var db = new SqliteConnection("Data Source=" + file + ";Pooling=False");
         db.Open();
         using var cmd = db.CreateCommand();

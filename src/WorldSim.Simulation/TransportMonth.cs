@@ -4,7 +4,9 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct TransportFuel(double Reference, double Demand);
 
-internal sealed record TransportProfile(RegionalTransport Network, double Mileage, double TonneKmPerMillion, double ReferenceTwh);
+internal sealed record TransportProfile(RegionalTransport Network, double Mileage, double TonneKmPerMillion,
+    double ReferenceTwh, double MotorisationScale, double CarLitresPerKm, double VisitorMileage,
+    UrbanTransitReference[]? Transit = null, double SubstitutedMileage = 0);
 
 internal sealed class TransportMonth
 {
@@ -20,30 +22,83 @@ internal sealed class TransportMonth
     private readonly Dictionary<string, long> _presence;
     internal double[] FreightFactors { get; }
 
-    internal static TransportProfile[] Opening(Scenario scenario) =>
-        [.. scenario.Countries.SelectMany(c =>
+    private static double VisitorLegKm(string mode, bool crossBorder) =>
+        mode == "road" ? 85 / 2.2 : mode == "sea" && !crossBorder ? 25 / 2.2 : 0;
+
+    // Annual traffic counts include visitors. Remove their ordinary demand from
+    // the resident mileage before counting the journeys actually made each month.
+    private static Dictionary<string, double> AnnualVisitorKm(Scenario scenario)
+    {
+        var result = new Dictionary<string, double>(StringComparer.Ordinal);
+        if (scenario.Tourism is not { } tourism || scenario.History?.LandTransport?.Any(t => t.AnnualCarKm != null) != true)
+            return result;
+        var owners = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, c.Id))).ToDictionary();
+        foreach (var link in tourism.Links)
+        {
+            var leg = VisitorLegKm(link.Mode, owners[link.FromRegionId] != owners[link.ToRegionId]);
+            if (leg == 0) continue;
+            var km = leg * (link.AnnualOvernightDemand + link.AnnualDayDemand);
+            result[link.FromRegionId] = result.GetValueOrDefault(link.FromRegionId) + km;
+            result[link.ToRegionId] = result.GetValueOrDefault(link.ToRegionId) + km;
+        }
+        return result;
+    }
+
+    internal static TransportProfile[] Opening(Scenario scenario)
+    {
+        var observations = scenario.History?.LandTransport?.SelectMany(row => row.Regions.Select(id => (id, row))).ToDictionary();
+        var visitors = AnnualVisitorKm(scenario);
+        return [.. scenario.Countries.SelectMany(c =>
         {
             var rate = scenario.Currencies.First(m => m.Id == c.CurrencyId).UnitsPerDollar;
             var haul = Math.Clamp(65 + .16 * Math.Sqrt(c.Regions.Sum(r => r.AreaKm2)), 80, 550);
-            var profiles = c.Regions.Select(r =>
+            double Income(RegionDefinition r) => r.MonthlyOutputMillions * 12e6 / rate / Math.Max(1, r.Population);
+            var networks = c.Regions.Select(r => TransportBaseline.Estimate(c.Id, r, Income(r),
+                observations?.GetValueOrDefault(r.Id))).ToArray();
+            if (observations != null) TransportBaseline.ApplyCarStocks(c.Regions, networks, observations);
+            var profiles = c.Regions.Select((r, i) =>
             {
-                var income = r.MonthlyOutputMillions * 12e6 / rate / Math.Max(1, r.Population);
-                var network = TransportBaseline.Estimate(c.Id, r, income);
+                var income = Income(r);
+                var network = networks[i];
+                var model = TransportBaseline.Cars(c.Id, income, network);
+                var scale = model > 0 ? network.CarsPerThousand / model : 1;
+                var observation = observations?.GetValueOrDefault(r.Id);
                 var mileage = 640 + 640 * Math.Min(1, network.CarsPerThousand / 500);
+                var visitorMileage = 0d;
+                var transit = scenario.Civil?.Transit.GetValueOrDefault(r.Id);
+                var substituted = 0d;
+                if (observation is { AnnualCarKm: { } annualKm, Cars: > 0 })
+                {
+                    mileage = annualKm / (12d * observation.Cars.Value);
+                    visitorMileage = visitors.GetValueOrDefault(r.Id) / (12d * observation.Cars.Value);
+                }
+                else if (transit != null && network.CarsPerThousand > 0)
+                {
+                    // DPP counts boardings. Assume one in ten displaces a
+                    // five-km passenger leg at 1.5 people per car. Do not mix
+                    // city boardings with vehicle-km including suburban buses.
+                    var cars = r.Population * network.CarsPerThousand / 1000;
+                    substituted = Math.Min(.25 * mileage, transit[0].AnnualTrips / 12d * .1 * 5 / (1.5 * cars));
+                    mileage -= substituted;
+                }
+                var intensity = observation?.LitresPerCarKm / RoadFuelFactor(network) ?? .092;
                 var work = haul * Math.Clamp(1000 * Math.Sqrt(16000 / Math.Max(1, income)), 750, 5000);
                 var tonneKm = r.MonthlyOutputMillions * .77 * r.IndustrialShare / rate * work;
                 var activity = Traffic(network, r.Population * network.CarsPerThousand / 1000 * mileage,
-                    tonneKm, network.River == null ? 0 : .16);
-                return new TransportProfile(network, mileage, work, activity.FuelLitres * TwhPerLitre);
+                    tonneKm, network.River == null ? 0 : .16, intensity);
+                return new TransportProfile(network, mileage, work, activity.FuelLitres * TwhPerLitre, scale,
+                    intensity, visitorMileage, transit, substituted);
             }).ToArray();
             // Calibrate baseline kilometres once. Leave room for non-transport oil uses.
             var reference = profiles.Sum(p => p.ReferenceTwh);
             if (reference <= 0 || !scenario.EnergyOrigins.TryGetValue(c.Id, out var energy)) return profiles;
             var available = PowerMarket.OpeningProducts(energy);
             var factor = available > 0 ? Math.Min(1, .65 * available / reference) : 1;
-            return profiles.Select(p => new TransportProfile(p.Network, p.Mileage * factor,
-                p.TonneKmPerMillion * factor, p.ReferenceTwh * factor)).ToArray();
+            return profiles.Select(p => p with { Mileage = p.Mileage * factor,
+                SubstitutedMileage = p.SubstitutedMileage * factor,
+                TonneKmPerMillion = p.TonneKmPerMillion * factor, ReferenceTwh = p.ReferenceTwh * factor }).ToArray();
         })];
+    }
 
     internal TransportMonth(Scenario scenario, WorldState world, DateOnly month, RegionDefinition[] regions,
         Dictionary<string, int> index, int[] owners, int[] currencies, TransportProfile[] baseline, Dictionary<string, long> presence)
@@ -81,7 +136,7 @@ internal sealed class TransportMonth
             FreightFactors[owner] += weight * (1.10 - .15 * Road(prior) - .07 * Rail(prior)) * (1 - saving);
             weights[owner] += weight;
             var income = world.Regions[i].RealOutput * 12e6 / _rates[i] / Math.Max(1, Residents(i));
-            var target = TransportBaseline.Cars(country, income, prior);
+            var target = Math.Clamp(baseline[i].MotorisationScale * TransportBaseline.Cars(country, income, prior), 0, 800);
             _network[i] = prior with
             {
                 CarsPerThousand = prior.CarsPerThousand + (target - prior.CarsPerThousand) / 72,
@@ -95,6 +150,7 @@ internal sealed class TransportMonth
 
     private long Residents(int i) => Math.Max(0, _regions[i].Population + _presence.GetValueOrDefault(_regions[i].Id));
     private static double Road(RegionalTransport n) => n.MotorwayAccess * (.4 + .006 * n.MotorwayQuality) / 100;
+    private static double RoadFuelFactor(RegionalTransport n) => 1.06 - .14 * Road(n);
     private static double Rail(RegionalTransport n) => n.RailAccess * (.4 + .006 * n.RailQuality) / 100;
 
     internal static (double Capacity, string? Reason) Navigation(int month, double latitude,
@@ -115,13 +171,13 @@ internal sealed class TransportMonth
         var carKm = new double[_regions.Length];
         var freight = new double[_regions.Length];
         foreach (var flow in tourism?.Flows ?? [])
-            if (flow.Mode == "road" || flow.Mode == "sea" && !flow.CrossBorder)
-            {
-                // A domestic ferry includes a shorter road leg at each terminal.
-                var km = (flow.Mode == "sea" ? 25 : 85) * (flow.OvernightTrips + flow.DayTrips) / 2.2;
-                carKm[_index[flow.FromRegionId]] += km;
-                carKm[_index[flow.ToRegionId]] += km;
-            }
+        {
+            var leg = VisitorLegKm(flow.Mode, flow.CrossBorder);
+            if (leg == 0) continue;
+            var km = leg * (flow.OvernightTrips + flow.DayTrips);
+            carKm[_index[flow.FromRegionId]] += km;
+            carKm[_index[flow.ToRegionId]] += km;
+        }
         foreach (var flow in food?.Flows ?? [])
         {
             var work = flow.Delivered * 1000 * 80;
@@ -136,7 +192,15 @@ internal sealed class TransportMonth
             var old = _world.Regions[i];
             var n = _network[i];
             var opening = _baseline[i];
-            var mileage = opening.Mileage;
+            var mileage = Math.Max(0, opening.Mileage - opening.VisitorMileage);
+            if (opening is { Transit: { } schedules, SubstitutedMileage: > 0 })
+            {
+                var schedule = schedules[Math.Clamp(n.Activity!.Month.Year - schedules[0].Year, 0, schedules.Length - 1)];
+                var stress = Math.Clamp(_world.Countries[_owners[i]].EconomyReport?.Funding?.Stress ?? 0, 0, 1);
+                var service = (double)schedule.AnnualTrips / schedules[0].AnnualTrips *
+                    (1 - stress * (1 - schedule.FareCoverage));
+                mileage = Math.Max(0, mileage + opening.SubstitutedMileage * (1 - service));
+            }
             var income = Math.Clamp(old.PurchasingPower / 100, .25, 2);
             carKm[i] += Residents(i) * n.CarsPerThousand / 1000 * mileage * Math.Pow(income, .25) * price;
             var industry = r.MonthlyOutputMillions * .77 * r.IndustrialShare;
@@ -144,7 +208,7 @@ internal sealed class TransportMonth
             var shipments = trade?[i] ?? default;
             freight[i] += (produced / _rates[i] +
                 (shipments.DeliveredUsd + shipments.ExportUnits / _rates[i]) * 1.5) * opening.TonneKmPerMillion;
-            var activity = Traffic(n, carKm[i], freight[i], _riverShare[i]);
+            var activity = Traffic(n, carKm[i], freight[i], _riverShare[i], opening.CarLitresPerKm);
             _network[i] = n with { Activity = activity };
             ref var total = ref totals[_owners[i]];
             total = new(total.Reference + opening.ReferenceTwh, total.Demand + activity.FuelLitres * TwhPerLitre);
@@ -152,12 +216,13 @@ internal sealed class TransportMonth
         return totals;
     }
 
-    internal static TransportActivity Traffic(RegionalTransport network, double carKm, double tonneKm, double riverShare)
+    internal static TransportActivity Traffic(RegionalTransport network, double carKm, double tonneKm, double riverShare,
+        double carLitresPerKm = .092)
     {
         var river = tonneKm * riverShare;
         var rail = (tonneKm - river) * .55 * Rail(network);
         var road = tonneKm - river - rail;
-        var litres = (carKm * .092 + road * .036) * (1.06 - .14 * Road(network)) + rail * .006 + river * .004;
+        var litres = (carKm * carLitresPerKm + road * .036) * RoadFuelFactor(network) + rail * .006 + river * .004;
         var activity = network.Activity ?? new TransportActivity(default, 0, 0, 0, 0, 0, 0, null, 0);
         return activity with
         {

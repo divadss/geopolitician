@@ -64,6 +64,9 @@ public sealed record Scenario(
     public IReadOnlyDictionary<string, RegionalOpeningEvidence>? OpeningEvidence { get; init; }
 
     [JsonIgnore]
+    public CivilCalibration? Civil { get; init; }
+
+    [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
 
     [JsonIgnore]
@@ -151,7 +154,8 @@ public sealed record WorldState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConstitutionalState? Constitution = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PowerSystem? Power = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WorldRecord>? Records = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EconomicBloc>? Blocs = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EconomicBloc>? Blocs = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EuropeanUnion? Europe = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

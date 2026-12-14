@@ -16,7 +16,13 @@ public sealed record HistoricalWorld(
     NuclearFreeZoneCatalog? NuclearFreeZones = null,
     FlagReferenceCatalog? FlagReferences = null,
     OpeningAdministrationCatalog? OpeningAdministration = null,
-    OpeningMonetaryCalendar? MonetaryCalendar = null);
+    OpeningMonetaryCalendar? MonetaryCalendar = null,
+    EuropeanOpening? Europe = null,
+    IReadOnlyList<LandTransportReference>? LandTransport = null);
+
+public sealed record LandTransportReference(string Geo, string[] Regions,
+    double? CarsPerThousand = null, long? Cars = null, double? MotorwayKm = null, double? RailwayKm = null,
+    double? AnnualCarKm = null, double? LitresPerCarKm = null);
 
 public sealed record OpeningMonetaryCalendar(DateOnly Opening, IReadOnlyDictionary<string, HistoricalSource> Sources,
     IReadOnlyDictionary<string, IReadOnlyList<MonetaryChange>> Countries);
@@ -29,7 +35,31 @@ public sealed record OpeningAdministrationCatalog(DateOnly Opening, IReadOnlyLis
     IReadOnlyDictionary<string, HistoricalSource> Sources);
 
 public sealed record OpeningAdministrationCase(string Id, string Title, string GeographicScope, IReadOnlyList<string> DisplayFor,
-    IReadOnlyList<CivilAuthorityEvidence> Evidence);
+    IReadOnlyList<CivilAuthorityEvidence> Evidence, CivilAreaHistory? CivilAreas = null);
+
+public sealed record CivilAreaTransfer(DateOnly On, decimal FromCToB, decimal FromBToA, decimal FromCToA);
+
+public sealed record CivilAreaShares(decimal AreaA, decimal AreaB, DateOnly? LastTransfer);
+
+// Percentages of West Bank land only. The estimates for C use a different
+// geographic base, so the remaining share cannot be assigned to C.
+public sealed record CivilAreaHistory(decimal AreaA, decimal AreaB, string Source, IReadOnlyList<CivilAreaTransfer> Transfers)
+{
+    public CivilAreaShares At(DateOnly date)
+    {
+        var a = AreaA;
+        var b = AreaB;
+        DateOnly? last = null;
+        foreach (var transfer in Transfers)
+        {
+            if (transfer.On > date) break;
+            a += transfer.FromBToA + transfer.FromCToA;
+            b += transfer.FromCToB - transfer.FromBToA;
+            last = transfer.On;
+        }
+        return new(a, b, last);
+    }
+}
 
 public sealed record CivilAuthorityEvidence(string Title, string Detail, string Source, string Locator, DateOnly? On = null);
 
@@ -47,7 +77,14 @@ public sealed record TerritoryIdentity(
     string? Name = null, string? FlagSource = null, string? FlagHash = null, string? FlagValidFrom = null,
     string? FlagHistoricalUntil = null, string? BoundaryQuality = null, IReadOnlyList<string>? BoundarySources = null,
     string? BoundaryHash = null,
-    string? FlagSprite = null, string? FlagEvidence = null, int? FlagVerifiedYear = null);
+    string? FlagSprite = null, string? FlagEvidence = null, int? FlagVerifiedYear = null,
+    RegionalFlagChange? RegionalFlagChange = null)
+{
+    public string FlagStatusAt(DateOnly date) =>
+        RegionalFlagChange is { } change && date >= change.On ? change.Status : FlagStatus;
+}
+
+public sealed record RegionalFlagChange(DateOnly On, string Status);
 
 public sealed record FlagReferenceCatalog(HistoricalSource Source, IReadOnlyDictionary<string, FlagReference> Territories);
 

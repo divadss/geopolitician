@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { numberFormat } from './format'
 import type { PoliticalReport, PartySystem } from './api'
 import PartyMap from './PartyMap.vue'
 
@@ -20,9 +21,9 @@ const impact = computed(() => props.model.changes.find(x => x.party === party.va
 const comparison = computed(() => props.model.relations.find(r => (r.a === other.value?.id && r.b === party.value.id)
   || (r.b === other.value?.id && r.a === party.value.id)))
 const steps = ['Local delegate', 'Regional officer', 'National committee', 'Executive council']
-const format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
+const format = numberFormat({ maximumFractionDigits: 1 })
 const n = (value: number) => format.format(value)
-const signed = (value: number) => (value > 0 ? '+' : '') + value.toFixed(2)
+const signed = numberFormat({ signDisplay:'exceptZero', minimumFractionDigits:2, maximumFractionDigits:2 }).format
 const name = (id: string) => props.life.parties.find(p => p.id === id)?.name ??
   props.model.archive.find(p => p.id === id)?.name ?? (id === 'undecided' ? 'Undecided' : id)
 const lines = computed(() => {

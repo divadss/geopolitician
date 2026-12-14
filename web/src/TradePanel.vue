@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel, numberFormat } from './format'
 import { ref } from 'vue'
 import { request } from './api'
 import type { TradeAction, TradeDocket } from './api'
@@ -10,8 +11,8 @@ const emit = defineEmits<{ updated: []; country: [id: string, name: string] }>()
 const pending = ref(false)
 const error = ref('')
 const respondent = ref('')
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const dollars = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
+const numbers = numberFormat({ maximumFractionDigits: 2 })
+const dollars = numberFormat({ style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
 const labels: Record<TradeAction, string> = {
   'trade-request': 'Request consultations',
   'trade-reply': 'Reply to the request',
@@ -73,7 +74,7 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
       <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>
       <dl v-if="item.progress">
         <div><dt>Consultations requested</dt><dd>{{ item.progress.requestedOn }}</dd></div>
-        <div><dt>Dispute duration</dt><dd>{{ numbers.format(item.elapsedDays ?? 0) }} days</dd></div>
+        <div><dt>Dispute duration</dt><dd>{{ durationLabel(item.elapsedDays ?? 0, 'day') }}</dd></div>
         <div v-if="item.progress.repliedOn"><dt>Reply filed</dt><dd>{{ item.progress.repliedOn }}</dd></div>
         <div v-if="item.progress.talksOn"><dt>Consultations began</dt><dd>{{ item.progress.talksOn }}</dd></div>
         <div v-if="item.progress.complainantAgreedOn">

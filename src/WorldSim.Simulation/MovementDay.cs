@@ -7,9 +7,29 @@ namespace WorldSim.Simulation;
 internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadOnlyDictionary<string, CountryState> countries,
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
-    private readonly Dictionary<string, long> _traffic = state.Defense.SelectMany(force => force.Composition?.Formations ?? [])
-        .Where(group => group.Movement is not null).GroupBy(group => group.RegionId)
-        .ToDictionary(group => group.Key, group => group.Sum(item => (long)item.Personnel));
+    private readonly Dictionary<string, long> _traffic = Traffic(state);
+    private ILookup<string, string>? _controlled;
+    public IReadOnlyDictionary<string, string> Controllers { get; } = ArmyFormations.Controllers(state);
+    public HashSet<string> Contested { get; } = (state.ContestedControl ?? [])
+        .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
+
+    private static Dictionary<string, long> Traffic(SecurityState state)
+    {
+        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var force in state.Defense)
+            foreach (var group in force.Composition?.Formations ?? [])
+                if (group.Movement is not null)
+                    counts[group.RegionId] = checked(counts.GetValueOrDefault(group.RegionId) + group.Personnel);
+        return counts;
+    }
+
+    public HashSet<string> Stations(IReadOnlyDictionary<string, string> owners, string country)
+    {
+        // Preserve the region order of the original per-country scan.
+        _controlled ??= owners.ToLookup(item => Controllers.GetValueOrDefault(item.Key, item.Value),
+            item => item.Key, StringComparer.Ordinal);
+        return ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country]);
+    }
     public Dictionary<string, (double Share, string Cause)> Reservations { get; } = new();
 
     private Dictionary<string, DisputeState>? _disputes;
@@ -106,28 +126,25 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
 }
 
-internal sealed class TransitAccess
+internal sealed class TransitAccess(MovementDay day, string country, HashSet<string> stations,
+    IReadOnlyDictionary<string, string> owners, IReadOnlyDictionary<string, string> controllers,
+    HashSet<string> contested, bool returning, ImmutableArray<TransitPermit>? previous = null)
 {
-    private readonly Dictionary<string, TransitPermit> _permits = new();
-    public HashSet<string> Allowed { get; }
-    public TransitAccess(MovementDay day, string country, HashSet<string> stations,
-        IReadOnlyDictionary<string, string> owners, IReadOnlyDictionary<string, string> controllers,
-        HashSet<string> contested, bool returning, ImmutableArray<TransitPermit>? previous = null)
+    // A decision depends on this journey's previous permits. Cache misses as well as grants.
+    private Dictionary<string, TransitPermit?>? _decisions;
+
+    private TransitPermit? Permit(string region)
     {
-        Allowed = new(stations, StringComparer.Ordinal);
-        var decisions = new Dictionary<string, TransitPermit?>();
-        foreach (var (region, host) in owners)
-        {
-            if (Allowed.Contains(region) || contested.Contains(region) || controllers.GetValueOrDefault(region, host) != host) continue;
-            if (!decisions.TryGetValue(host, out var permit))
-                decisions[host] = permit = day.Permission(country, host, returning, previous?.FirstOrDefault(item => item.CountryId == host));
-            if (permit is null) continue;
-            Allowed.Add(region);
-            _permits[region] = permit;
-        }
+        if (stations.Contains(region) || contested.Contains(region) || !owners.TryGetValue(region, out var host) ||
+            controllers.GetValueOrDefault(region, host) != host) return null;
+        _decisions ??= new(StringComparer.Ordinal);
+        if (!_decisions.TryGetValue(host, out var permit))
+            _decisions[host] = permit = day.Permission(country, host, returning, previous?.FirstOrDefault(item => item.CountryId == host));
+        return permit;
     }
 
+    public bool Allowed(string region) => stations.Contains(region) || Permit(region) is not null;
     public ImmutableArray<TransitPermit> Used(IEnumerable<string> route) =>
-        [.. route.Where(_permits.ContainsKey).Select(region => _permits[region]).DistinctBy(item => item.CountryId)];
-    public bool Paid(string region) => _permits.GetValueOrDefault(region)?.Basis == "Paid";
+        [.. route.Select(Permit).OfType<TransitPermit>().DistinctBy(item => item.CountryId)];
+    public bool Paid(string region) => Permit(region)?.Basis == "Paid";
 }

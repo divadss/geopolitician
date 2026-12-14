@@ -1,15 +1,18 @@
 <script setup lang="ts">
+import { numberFormat, dateFormat } from './format'
+import { t } from './observer/locale'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { WorldEvent } from './api'
 import { currency, prefs } from './observer/preferences'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
 import type { Country, PopulationBalance, Region, World } from './api'
 import TerritoryGovernmentSummary from './TerritoryGovernmentSummary.vue'
 import type { TerritoryTab } from './territory-tabs'
 
 const props = defineProps<{
-  editable?: boolean
+  intervention?: InterventionContext
   country: Country
   rows: RankedCountry[]
   world?: World
@@ -20,13 +23,13 @@ const props = defineProps<{
   constitution?: World['constitution']
   control?: { type: 'Military occupation' | 'Civil administration' | 'Territorial transfer'; authority: string }
 }>()
-const emit = defineEmits<{ intervene: [metric: string]; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
+const emit = defineEmits<{ applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
-const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
-const population = new Intl.NumberFormat('en')
-const percentage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
-const rates = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
-const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const number = numberFormat({ maximumFractionDigits: 1 })
+const population = numberFormat()
+const percentage = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
+const rates = numberFormat({ maximumFractionDigits: 3 })
+const month = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' })
 const territory = computed(() => props.region ?? props.country)
 const currentPopulation = computed(() => (!props.region && props.country.accounting?.population != null)
   ? props.country.accounting.population : territory.value.presentPopulation ?? territory.value.population)
@@ -36,19 +39,35 @@ const initiatives = computed(() => props.constitution?.processes.filter(p =>
 const federation = computed(() => props.constitution?.federations.find(f => f.members.includes(props.country.id)))
 const migration = computed(() => territory.value.migration)
 const accounts = computed(() => props.region ? null : props.country.accounting)
-const editableStats: Record<string,string> = {
-  'Population': 'population', 'GDP per capita': 'perCapita', 'Employment': 'employment', 'Satisfaction': 'satisfaction',
-}
-const indicators = computed(() => [
-  { name: 'Population', value: population.format(currentPopulation.value) },
-  ...(props.country.usesMoney
-    ? [{ name: 'GDP per capita', value: prefs.currency !== 'USD' && props.world ? currency(accounts.value ? accounts.value.realOutputUsd * 12e6 / Math.max(1,currentPopulation.value) : territory.value.gdpPerCapita,props.world.countries) : '$' + number.format(accounts.value ? accounts.value.realOutputUsd * 12e6 / Math.max(1, currentPopulation.value) : territory.value.gdpPerCapita) }]
-    : props.region?.stapleCoverage != null
-      ? [{ name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) }]
-      : []),
-  { name: 'Employment', value: percentage.format(accounts.value ? accounts.value.employed / Math.max(1, accounts.value.workforce) : territory.value.employment) },
-  { name: 'Satisfaction', value: number.format(accounts.value ? accounts.value.satisfactionTotal / Math.max(1, currentPopulation.value) : territory.value.satisfaction), unit: '/ 100' },
-])
+const editing = ref<InlineStatistic>()
+watch([() => !!props.intervention, () => prefs.currency], () => { editing.value = undefined })
+type Card = { name: string; value: string; unit?: string; stat?: InlineStatistic }
+const indicators = computed(() => {
+  const people = currentPopulation.value
+  const a = accounts.value
+  const employment = a ? a.employed / Math.max(1, a.workforce) : territory.value.employment
+  const satisfaction = a ? a.satisfactionTotal / Math.max(1, people) : territory.value.satisfaction
+  const cards: Card[] = [
+    { name: 'Population', value: population.format(people), stat: { metric: 'population', value: people } },
+  ]
+  if (props.country.usesMoney) {
+    const ranked = !props.region ? props.rows.find(r => r.id === props.country.id)?.perCapita : null
+    const usd = ranked ?? (a?.nominalOutput ?? territory.value.nominalOutput) * 12e6 / props.country.unitsPerDollar / Math.max(1, people)
+    const rate = prefs.currency === 'USD' ? 1 : props.world?.countries.find(c => c.currency === prefs.currency)?.unitsPerDollar
+    cards.push({
+      name: 'Nominal GDP per capita',
+      value: (prefs.currency !== 'USD' || prefs.language === 'cs') && props.world ? currency(usd, props.world.countries) : '$' + number.format(usd),
+      stat: { metric: 'perCapita', value: usd * (rate ?? 1), unit: rate ? prefs.currency : 'USD' },
+    })
+  } else if (props.region?.stapleCoverage != null) {
+    cards.push({ name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) })
+  }
+  cards.push(
+    { name: 'Employment', value: percentage.format(employment), stat: { metric: 'employment', value: employment * 100, unit: '%' } },
+    { name: 'Satisfaction', value: number.format(satisfaction), unit: '/ 100', stat: { metric: 'satisfaction', value: satisfaction, unit: '/ 100' } },
+  )
+  return cards
+})
 </script>
 
 <template>
@@ -65,17 +84,25 @@ const indicators = computed(() => [
 
     <section aria-labelledby="territory-indicators">
       <h3 id="territory-indicators" class="overview-heading">Key indicators</h3>
+      <small v-if="intervention?.paused" class="scope-note">Changes are available when the world is running.</small>
       <dl class="overview-indicators">
-        <div v-for="item in indicators" :key="item.name">
+        <div v-for="item in indicators" :key="item.name" :class="{ editing: editing && editing.metric === item.stat?.metric }">
           <dt>
-            <span>{{ item.name }}</span>
             <button
-              v-if="editable && editableStats[item.name]" type="button" class="text-button" style="color:var(--gold)"
-              :aria-label="'Změnit za kredity · ' + item.name" @click="emit('intervene', editableStats[item.name]!)"
+              v-if="item.name === 'Nominal GDP per capita' && !region && rows.some(r => r.id === country.id && r.perCapita != null)"
+              class="text-button indicator-link" :title="t('Current prices · monthly output × 12 per resident')" @click="emit('trend','perCapita')"
+            >{{ item.name }}</button>
+            <span v-else :title="item.stat?.metric === 'perCapita' ? t('Current prices · monthly output × 12 per resident') : undefined">{{ item.name }}</span>
+            <button
+              v-if="intervention && item.stat && editing?.metric !== item.stat.metric" type="button" class="text-button edit-stat" style="color:var(--gold)"
+              :aria-label="t('Change for credits') + ' · ' + t(item.name)" :disabled="intervention.paused" @click="editing = item.stat"
             >±</button>
           </dt>
-          <dd>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
-            <small v-if="item.name === 'GDP per capita' && region?.openingEvidence && !region.openingEvidence.outputSource">Regional estimate</small>
+          <dd v-if="intervention && editing && editing.metric === item.stat?.metric">
+            <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
+          </dd>
+          <dd v-else>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
+            <small v-if="item.name === 'Nominal GDP per capita' && region?.openingEvidence && !region.openingEvidence.outputSource">Regional estimate</small>
           </dd>
         </div>
       </dl>
@@ -84,7 +111,7 @@ const indicators = computed(() => [
       </button>
     </section>
 
-    <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" @trend="emit('trend',$event)" @story="emit('story',$event)" />
+    <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
     <section v-if="initiatives.length" class="overview-section" aria-label="Statehood and borders">
       <h3 class="overview-heading">Statehood and borders</h3>
       <div v-if="federation" class="overview-subsection">
@@ -120,7 +147,7 @@ const indicators = computed(() => [
         <h3 id="territory-population-change">Population change</h3>
       </div>
       <dl v-if="currentPopulation !== territory.population" class="overview-facts">
-        <div v-if="populationBalance?.playerPopulation"><dt>Změna počtu obyvatel zásahy hráčů</dt><dd>{{ population.format(populationBalance.playerPopulation) }}</dd></div>
+        <div v-if="populationBalance?.playerPopulation"><dt>Change in population from player interventions</dt><dd>{{ population.format(populationBalance.playerPopulation) }}</dd></div>
         <div><dt>Opening population</dt><dd>{{ population.format(territory.population) }}</dd></div>
       </dl>
       <section v-if="populationBalance?.calibratedRegions" class="overview-subsection" aria-label="Population balance">

@@ -60,9 +60,10 @@ public sealed partial class WorldIntegrationTests
     public void PaymentsOnCheckpointDayStayOutsideTheEarlierArchive()
     {
         var directory = Directory.CreateTempSubdirectory("worldsim-archive-");
+        var path = Path.Combine(directory.FullName, "snapshot.db");
         try
         {
-            using var store = new SqliteRunStore(Path.Combine(directory.FullName, "snapshot.db"));
+            using var store = new SqliteRunStore(path);
             var accounts = new SqliteAccountStore(store);
             var day = new DateOnly(2026, 12, 12);
             var alice = accounts.SignIn("test", "1", "Alice", DateTimeOffset.UtcNow, day);
@@ -88,7 +89,7 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(first.EventId, Assert.Single(store.PlayerEvents(branch, "CZE", archive.Date, 0, first.Revision)).Id);
             Assert.Equal(2, store.PlayerEvents(branch, "CZE", archive.Date, 0, second.Revision).Count);
         }
-        finally { directory.Delete(true); }
+        finally { TestDatabase.Remove(directory, path); }
     }
 
     [Fact]
@@ -109,7 +110,7 @@ public sealed partial class WorldIntegrationTests
                 order = new(Guid.NewGuid(), "trade-request", null, Trade: new("VES", "bay-certification", previous));
                 runner.Execute(order);
             }
-            using var connection = new SqliteConnection("Data Source=" + path);
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
             connection.Open();
             using var damage = new SqliteCommand("UPDATE runs SET payload=X'00';", connection);
             Assert.Equal(1, damage.ExecuteNonQuery());
@@ -122,6 +123,6 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(result, restored.Execute(order));
             Assert.Single(restored.Events(result.Date), e => e.Id == "trade-case-bay-certification");
         }
-        finally { directory.Delete(true); }
+        finally { TestDatabase.Remove(directory, path); }
     }
 }

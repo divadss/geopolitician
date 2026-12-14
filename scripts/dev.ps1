@@ -46,10 +46,12 @@ try {
     }
 
     if ($Mode -eq 'Run') {
-        Invoke-Checked 'dotnet' @(
-            'run', '--project', 'src/WorldSim.Server', '-c', 'Release', '--no-restore',
-            '--no-launch-profile', '--', '--ProjectRoot', $root, '--urls', "http://127.0.0.1:$Port"
-        )
+        $run = @('run', '--project', 'src/WorldSim.Server', '-c', 'Release', '--no-restore', '--no-launch-profile')
+        # Local HTTP sign-in and user secrets require Development. Respect an explicit environment.
+        if (!$env:DOTNET_ENVIRONMENT -and !$env:ASPNETCORE_ENVIRONMENT) {
+            $run += @('--environment', 'ASPNETCORE_ENVIRONMENT=Development')
+        }
+        Invoke-Checked 'dotnet' ($run + @('--', '--ProjectRoot', $root, '--urls', "http://127.0.0.1:$Port"))
     }
 }
 finally {

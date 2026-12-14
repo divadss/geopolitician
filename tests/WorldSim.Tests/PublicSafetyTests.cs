@@ -8,6 +8,29 @@ namespace WorldSim.Tests;
 public sealed class PublicSafetyTests
 {
     [Fact]
+    public void HomicideCalibrationDescribesVictimsWithinExistingIncidents()
+    {
+        var country = LoadScenario().Countries[0];
+        var safety = country.Safety!;
+        SafetyMonth Close(double? rate)
+        {
+            var pilot = country with { Safety = safety with { IntentionalHomicideVictimsPer100k = rate } };
+            var model = new PublicSafetyModel(pilot, [], pilot.Regions.ToDictionary(r => r.Id, r => r.Population));
+            return model.Settle(model.Create(), new(2000, 1, 1), 100, 1, null,
+                System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>(), 1_000_000).Months[0];
+        }
+
+        var baseline = Close(null);
+        var all = Close(safety.Violence);
+        Assert.Null(baseline.IntentionalHomicideVictims);
+        Assert.Equal(0L, Close(0).IntentionalHomicideVictims);
+        Assert.True(all.IntentionalHomicideVictims > 0);
+        Assert.Equal(all.Crime.Single(c => c.Category == "Violence").Incidents, all.IntentionalHomicideVictims);
+        Assert.Equal(baseline.Crime.ToArray(), all.Crime.ToArray());
+        Assert.Equal(baseline.CourtReferred, all.CourtReferred);
+    }
+
+    [Fact]
     public void BacklogUsesSpareCourtTimeOnlyWhenFunded()
     {
         var country = LoadScenario().Countries[0] with { Fiscal = null };

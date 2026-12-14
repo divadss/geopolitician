@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-energy-balances",
+  "batch_id": "prk-coal-balance-and-trade-2000",
+  "state": "ready",
+  "summary": "Dva publikované odhady dodávek uhlí v KLDR. Součet domácí produkce a čistého dovozu u Nautilus odpovídá uvedené dodávce uhlí a koksu. Spotřeba EIA převyšuje vlastní řadu těžby a čistého dovozu přibližně o 70 TWh. Rozdíl nelze automaticky přiřadit dovozu ani změně zásob.",
+  "sources": [
+    {
+      "id": "nautilus",
+      "publisher": "Nautilus Institute",
+      "title": "Laying the Foundations of Energy Security for the DPRK, Table 3-13, Detailed Estimated Supply/Demand Balance for the DPRK in 2000",
+      "url": "https://nautilus.org/wp-content/uploads/2021/04/DPRK-Energy-2020-Update-Main-Report-final.pdf#page=205",
+      "edition": "2021, p. 176",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "eia-intl",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "International Energy Statistics, INTL",
+      "url": "https://api.eia.gov/bulk/INTL.zip",
+      "edition": "INTL.txt, SHA-256 archivu 2a79be689b8d93787745b129630b1a5a97365ecb4528381d02da490264628857",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "prk-2000-coal-and-coke-supply",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "DPRK",
+        "mapping": "exact"
+      },
+      "metric": "energy.coal-and-coke.supply",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 338806,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "nautilus",
+          "locator": "Table 3-13, 2000, Coal & Coke, Energy supply"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-coal-and-coke-production",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "DPRK",
+        "mapping": "exact"
+      },
+      "metric": "energy.coal-and-coke.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 336168,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "nautilus",
+          "locator": "Table 3-13, 2000, Coal & Coke, Domestic production"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-coal-and-coke-imports",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "DPRK",
+        "mapping": "exact"
+      },
+      "metric": "energy.coal-and-coke.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11952,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "nautilus",
+          "locator": "Table 3-13, 2000, Coal & Coke, Imports"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-coal-and-coke-exports",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "DPRK",
+        "mapping": "exact"
+      },
+      "metric": "energy.coal-and-coke.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9314,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "nautilus",
+          "locator": "Table 3-13, 2000, Coal & Coke, Exports"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-eia-coal-production",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "energy.eia.coal.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 757014.3835932206,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.7-1-PRK-TJ.A, 2000, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-eia-coal-consumption",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "energy.eia.coal.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1011460.8512689752,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.7-2-PRK-TJ.A, 2000, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-eia-coal-imports",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "energy.eia.coal.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11377.299528603693,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.7-3-PRK-TJ.A, 2000, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "id": "prk-2000-eia-coal-exports",
+      "record_set": "prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "energy.eia.coal.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10117.882719287625,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.7-4-PRK-TJ.A, 2000, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Ověřit rozdíl statistických metod a výhřevnosti u obou odhadů. Údaje o skutečné změně zásob a o podílu koksu v dodávkách zůstávají nejisté."
+  ]
+}

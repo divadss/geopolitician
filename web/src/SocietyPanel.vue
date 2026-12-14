@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 export interface Society {
   published: string; administration: number; livingStandard: number; householdConfidence: number; businessConfidence: number
   localBudget: number; currency: string; urban: number; waterStress: number; pollution: number; resources: number
@@ -10,8 +11,8 @@ export interface Society {
 }
 defineProps<{ report: Society; name: (id: string) => string }>()
 const emit = defineEmits<{ trace: [id: string] }>()
-const score = new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format
+const score = numberFormat({ maximumFractionDigits: 1 }).format
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).format
 </script>
 
 <template>

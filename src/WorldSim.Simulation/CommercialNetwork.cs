@@ -8,7 +8,7 @@ internal sealed class CommercialNetwork
     internal readonly record struct Offer(CapacitatedLink Route, double Freight, double Tariff, double Quota,
         bool Historical, DateOnly ReviewOn, IndustrialDuties? Duties = null, string? Agreement = null);
     private readonly record struct Pair(int From, int To, double Base, double Distance,
-        BilateralRelationship? Opening, string Key);
+        BilateralRelationship? Opening, string Key, IndustrialBasket? Basket);
     private readonly CustomsUnion? _customs;
     private readonly AccessProfile?[] _access;
     private readonly Pair[][] _markets;
@@ -56,8 +56,10 @@ internal sealed class CommercialNetwork
                 const double rad = Math.PI / 180;
                 var distance = Math.Acos(Math.Clamp(Math.Sin(a.Latitude * rad) * Math.Sin(z.Latitude * rad) +
                     Math.Cos(a.Latitude * rad) * Math.Cos(z.Latitude * rad) * Math.Cos((a.Longitude - z.Longitude) * rad), -1, 1));
-                candidates.Add(new(from, to, values.GetValueOrDefault((s, b)), distance,
-                    links.FirstOrDefault(link => link.PartnerId == seller), BilateralDiplomacy.Key(buyer, seller)));
+                var capacity = values.GetValueOrDefault((s, b));
+                var basket = capacity > 0 && scenario.Id == "world-2000" ? IndustrialAccounts.Route(seller, buyer) : null;
+                candidates.Add(new(from, to, capacity, distance,
+                    links.FirstOrDefault(link => link.PartnerId == seller), BilateralDiplomacy.Key(buyer, seller), basket));
             }
             _markets[b] = [.. candidates];
         }
@@ -110,7 +112,8 @@ internal sealed class CommercialNetwork
         {
             var from = _owners[p.From];
             var to = _owners[p.To];
-            return p.Base * Math.Sqrt(volume[from] / _opening[from] * (volume[to] / _opening[to]));
+            return p.Base * (p.Basket?.Factor(world.Date.Month) ?? 1)
+                * Math.Sqrt(volume[from] / _opening[from] * (volume[to] / _opening[to]));
         }
         foreach (var pair in _historical)
         {
@@ -156,8 +159,9 @@ internal sealed class CommercialNetwork
                 if (embargo && affinity < 20) quota = 0;
                 var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
                 if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
-                var terms = customs?.Quote(b, _owners[pair.From]);
-                var tariff = terms?.Rates.Average ?? (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota)) * (affinity > 55 ? .5 : 1);
+                var terms = customs?.Quote(b, _owners[pair.From], pair.Basket?.EffectiveRates);
+                var tariff = terms is { } quote ? pair.Basket?.Average(quote.Rates, world.Date.Month) ?? quote.Rates.Average
+                    : (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota)) * (affinity > 55 ? .5 : 1);
                 var originId = Hub(pair.From);
                 var destinationId = Hub(pair.To);
                 if (originId < 0 || destinationId < 0) continue;
@@ -165,7 +169,8 @@ internal sealed class CommercialNetwork
                 var quality = (origin.EnergyCoverage + (seller.Development?.InputCoverage ?? 1)) / 2;
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
                 var inlandCost = transport == null ? 1 : (transport[_owners[pair.From]] + transport[b]) / 2;
-                var freight = (.01 + .048 * pair.Distance / infrastructure) * inlandCost + .04 * (1 - quality);
+                var charge = pair.Basket?.Freight(world.Date.Month) ?? (.01 + .048 * pair.Distance / infrastructure);
+                var freight = charge * inlandCost + .04 * (1 - quality);
                 // Recent seaborne fees and delays influence supplier choice without
                 // compounding the same freight bill in each subsequent quote.
                 var expectedFreight = old == null ? freight : .5 * (old.Freight + freight);

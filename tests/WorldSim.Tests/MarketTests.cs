@@ -99,7 +99,10 @@ public sealed class MarketTests
         Assert.Equal(8, reports.Sum(r => r.Suppliers.Count(s => s.Historical)));
         var contracts = reports.SelectMany(r => r.Suppliers).ToArray();
         Assert.All(contracts, item => Assert.InRange(item.DeliveredUsd, 0, item.OrderedUsd + 1e-8));
-        Close(scenario.IndustrialTrade.Sum(t => t.MonthlyValueUsdMillions),
+        var owners = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id)))
+            .ToDictionary(p => p.Id, p => p.Country);
+        Close(scenario.IndustrialTrade.Sum(t => t.MonthlyValueUsdMillions *
+            (IndustrialAccounts.Route(owners[t.FromRegionId], owners[t.ToRegionId])?.Factor(1) ?? 1)),
             contracts.Where(t => t.Historical).Sum(t => t.OrderedUsd));
         // WDI merchandise exports, WITS global product shares adjusted using BACI,
         // and the scenario's 12% intermediate-use assumption. Millions of USD.

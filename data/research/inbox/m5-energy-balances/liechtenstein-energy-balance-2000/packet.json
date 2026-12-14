@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-energy-balances",
+  "batch_id": "liechtenstein-energy-balance-2000",
+  "state": "ready",
+  "summary": "Spotřeba a dovoz paliv, výroba elektřiny podle zdrojů a národní elektrická bilance Lichtenštejnska za rok 2000 v MWh. Započtena jen skutečná čísla z řádku 2000. Úhrny dovozu paliv slouží jako aproximace roční spotřeby.",
+  "sources": [
+    {
+      "id": "avw-2001",
+      "publisher": "Amt für Volkswirtschaft, Fürstentum Liechtenstein",
+      "title": "Energiestatistik 2001",
+      "url": "https://www.statistikportal.li/statistikportal/publications/710-energiestatistik/2001/01/1/710.2001.01_01_energiestatistik-2001.pdf",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "lie-2000-electricity-consumption",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 302018,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Elektrizität"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-supply-coal",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.supply.coal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 195,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Kohle"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-supply-heating-oil",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.supply.heating-oil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 260123,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Heizöl"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-supply-diesel",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.supply.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 79646,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Dieselöl"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-supply-petrol",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.supply.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 223819,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Benzin"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-supply-natural-gas",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.supply.natural-gas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 296992,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Erdgas"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-supply-lpg",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.supply.lpg",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1530,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 5, Zeile 2000, Flüssiggas"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-generation",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 81035,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 11, Zeile 2000, Produktion im Inland"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-imports",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 220983,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 11, Zeile 2000, Import"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-hydro-lawena-samina",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.hydro.lawena-samina",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71492,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Wasserkraft, Lawena und Samina"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-hydro-jenny-spoerry",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.hydro.jenny-spoerry",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2308,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Wasserkraft, Jenny Spoerry"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-hydro-schlosswald",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.hydro.schlosswald",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2280,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Wasserkraft, Schlosswald"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-hydro-letzana",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.hydro.letzana",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 495,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Wasserkraft, Letzana"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-hydro-steia",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.hydro.steia",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Wasserkraft, Steia"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-natural-gas",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.natural-gas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2960,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Erdgas"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-biogas",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.biogas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1424,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Biogas"
+        }
+      ]
+    },
+    {
+      "id": "lie-2000-electricity-solar",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.solar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 66,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "avw-2001",
+          "locator": "S. 13, Zeile 2000, Fotovoltaik"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Ověřit rozdíl mezi dodávkami velkoobchodníků a konečnou tuzemskou spotřebou paliv včetně změn zásob a tankování v přeshraniční dopravě."
+  ]
+}

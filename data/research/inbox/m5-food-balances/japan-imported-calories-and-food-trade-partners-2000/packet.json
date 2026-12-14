@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "japan-imported-calories-and-food-trade-partners-2000",
+  "state": "ready",
+  "summary": "Podíl dovážené energie v japonské potravinové bilanci za rok 2000 a doložení obchodních partnerů z přehledu WITS. Základem pro měsíční průchodnost je odhad vyjádřený ve společné jednotce jídla.",
+  "sources": [
+    {
+      "id": "mhlw",
+      "publisher": "Ministry of Health, Labour and Welfare, Japan",
+      "title": "食の安全推進アクションプラン, section 5, food imports",
+      "url": "https://www.mhlw.go.jp/topics/0101/tp0118-1.html",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "maff",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "Food self-sufficiency ratios on a calorie basis, table ⑤, 1961–2023",
+      "url": "https://www.maff.go.jp/j/press/kanbo/anpo/attach/pdf/240808-4.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "PDF page 16"
+    },
+    {
+      "id": "wits",
+      "publisher": "World Bank, World Integrated Trade Solution",
+      "title": "Japan Food Products Imports by country and region, 2000",
+      "url": "https://wits.worldbank.org/CountryProfile/en/Country/JPN/Year/2000/TradeFlow/Import/Partner/ALL/Product/16-24_FoodProd",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fao-fbsh",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "FAOSTAT Food Balances (old methodology and population), normalized data",
+      "url": "https://bulks-faostat.fao.org/production/FoodBalanceSheetsHistoric_E_All_Data_(Normalized).zip",
+      "accessed_on": "2026-12-14",
+      "edition": "SHA-256 b024e0be8a5a1bdb95ada78a43c5ba70655cfa0391a3ee04153c139ba43d42d7"
+    }
+  ],
+  "records": [
+    {
+      "id": "jpn-imported-energy-2000",
+      "record_set": "jpn-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "日本",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.imported-calorie-share",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-04-01",
+        "end": "2001-03-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 60,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mhlw",
+          "locator": "Section 5, 輸入食品の安全性確保の推進, opening paragraph, 平成12年の食料需給表, imports 60% of food energy."
+        },
+        {
+          "source_id": "maff",
+          "locator": "Table ⑤, PDF p. 16, 日本, year 2000. Domestic calorie ratio 40%, Japan uses fiscal years."
+        }
+      ],
+      "notes": "Doplněk domácí soběstačnosti do 100 %. Podíl se používá pouze k odhadu průchodnosti, nevytváří žádnou dodávku."
+    },
+    {
+      "id": "usa-to-jpn-food-2000",
+      "record_set": "jpn-import-partners-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "USA",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "wits",
+          "locator": "Summary of import partners by value, HS 16–24, Japan, 2000, United States."
+        }
+      ],
+      "notes": "Zdroj potvrzuje obchodní vztah. Směr je od uvedeného partnera do Japonska."
+    },
+    {
+      "id": "chn-to-jpn-food-2000",
+      "record_set": "jpn-import-partners-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "CHN",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "wits",
+          "locator": "Summary of import partners by value, HS 16–24, Japan, 2000, China."
+        }
+      ],
+      "notes": "Zdroj potvrzuje obchodní vztah. Směr je od uvedeného partnera do Japonska."
+    },
+    {
+      "id": "tha-to-jpn-food-2000",
+      "record_set": "jpn-import-partners-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "THA",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "wits",
+          "locator": "Summary of import partners by value, HS 16–24, Japan, 2000, Thailand."
+        }
+      ],
+      "notes": "Zdroj potvrzuje obchodní vztah. Směr je od uvedeného partnera do Japonska."
+    },
+    {
+      "id": "fra-to-jpn-food-2000",
+      "record_set": "jpn-import-partners-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "FRA",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "wits",
+          "locator": "Summary of import partners by value, HS 16–24, Japan, 2000, France."
+        }
+      ],
+      "notes": "Zdroj potvrzuje obchodní vztah. Směr je od uvedeného partnera do Japonska."
+    },
+    {
+      "id": "kor-to-jpn-food-2000",
+      "record_set": "jpn-import-partners-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "KOR",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "wits",
+          "locator": "Summary of import partners by value, HS 16–24, Japan, 2000, Korea, Rep.."
+        }
+      ],
+      "notes": "Zdroj potvrzuje obchodní vztah. Směr je od uvedeného partnera do Japonska."
+    },
+    {
+      "id": "jpn-food-imports-monthly-2000",
+      "record_set": "jpn-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-capacity-reference",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1905.6333,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "mhlw",
+          "locator": "Section 5, 輸入食品の安全性確保の推進, opening paragraph, 平成12年の食料需給表, imports 60% of food energy."
+        },
+        {
+          "source_id": "maff",
+          "locator": "Table ⑤, PDF p. 16, 日本, year 2000. Domestic calorie ratio 40%, Japan uses fiscal years."
+        },
+        {
+          "source_id": "fao-fbsh",
+          "locator": "Area 110 (Japan), M49 392, Item 2901 Grand Total, Element 664 Food supply (kcal/capita/day), 2000, kcal/cap/d, flag E."
+        },
+        {
+          "source_id": "fao-fbsh",
+          "locator": "Area 110 (Japan), M49 392, Item 2501 Population, Element 511 Total Population - Both sexes, 2000, 1000 No, flag X."
+        }
+      ],
+      "estimation": {
+        "search": "Japonské ministerstvo výslovně vyčísluje podíl dovážené energie v bilanci roku 2000. Přehled přístavů neposkytuje souhrn přímo v kcal.",
+        "method": "38 112,666 jednotky roční nabídky FAO × 0,60 / 12 = 1 905,6333 jednotky jídla za měsíc. Podrobnosti k přepočtu z kcal uvádí dávka world-food-energy-supply-2000.",
+        "assumptions": [
+          "Rovnoměrná měsíční průchodnost odpovídá roční dostupnosti ze zahraničí. Fiskální rok 2000 aproximuje kalendářní rok 2000.",
+          "Provozní omezení, přepravní vazby, skutečná nabídka a poptávka dál ovlivňují dodávky."
+        ],
+        "confidence": "medium"
+      }
+    }
+  ],
+  "open_questions": [
+    "Podíl na potravinové energii zahrnuje vazby na zahraniční krmiva a suroviny. Neurčuje čisté množství fyzických zásilek, změnu zásob ani ztráty.",
+    "Seznam WITS vychází z hodnoty obchodů skupiny HS 16–24. Zahrnuje i nápoje, krmivo a tabák, nepokrývá celou zemědělskou produkci. Dokládá partnery bez přepočtu peněz nebo hmotnosti na kalorické podíly.",
+    "Územní rozdělení odhadované měsíční kapacity podle přebytků v místech původu a potřeb odběratelů vyžaduje ověření proti směrovým energetickým bilancím. Dohledat sezónní propustnost jednotlivých přístavů."
+  ]
+}

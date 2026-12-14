@@ -49,7 +49,9 @@ internal sealed partial class PowerMarket
             (.895 + .06 * b.Wealth) : b.Origin.Demand / 12;
         var outageRisk = old is { Demand: > 0 } ? Math.Min(.2, old.Unserved / old.Demand) : 0;
         var target = (.8 * normal + .2 * b.Need[4]) * (1.055 + outageRisk);
-        var gasAccess = (old?.Fuels[1].Deposit ?? b.Origin.Extraction[1]) > 0 ||
+        // Undeveloped deposits alone cannot fuel a power station.
+        var localGas = old is null ? b.Origin.Extraction[1] > 0 : old.Fuels[1] is { Deposit: > 0, Capacity: > 0 };
+        var gasAccess = localGas ||
             (old?.Lines?.Any(l => l.Carrier == 1 && l.Capacity > 0) ??
                 Atlas.Lines.Any(l => l.Carrier == 1 && l.Year <= month.Year && (l.A == b.Id || l.B == b.Id))) ||
             Atlas.Terminals.Any(t => t.Country == b.Id && !t.Export && t.Year <= month.Year);
@@ -86,7 +88,8 @@ internal sealed partial class PowerMarket
         for (var i = 0; i < 8; i++)
         {
             var last = old?.Plants[i];
-            var site = last is not null && b.Country.Regions.Any(r => r.Id == last.Region) ? last.Region : sites[i % sites.Length].Id;
+            var site = last is not null && b.Country.Regions.Any(r => r.Id == last.Region)
+                ? last.Region : b.Profile?.Sites?[i] ?? sites[i % sites.Length].Id;
             var capacity = last?.Capacity ?? b.Origin.Generation[i] / 12 * 1.04;
             var age = (last?.Age ?? Life[i] * (.16 + .53 * RandomEventCalendar.Sample(_scenario.EventSeed,
                 _scenario.Start, "plant-age-" + i, b.Id))) + 1d / 12;
@@ -152,6 +155,41 @@ internal sealed partial class PowerMarket
             b.Plants[i] = b.Plants[i] with { Output = b.Plants[i].Output * share };
         }
         b.Output[4] = b.Plants.Sum(p => p.Output);
+        b.IslandGenerationShare = b.IslandShare;
+        if (b.Profile is { } profile) AllocateRegionalPower(b, profile);
+    }
+
+    private static void AllocateRegionalPower(Book b, RegionalPower profile)
+    {
+        // Preserve the modelled share of territories outside the statistical coverage.
+        var regions = b.Country.Regions;
+        var population = regions.Sum(r => (double)r.Population);
+        var output = regions.Sum(r => r.MonthlyOutputMillions);
+        var load = regions.Select(r => .48 * r.Population / population + .52 * r.MonthlyOutputMillions / output).ToArray();
+        var generation = new double[regions.Length];
+        var covered = regions.Index().Where(pair => profile.Mix.ContainsKey(pair.Item.Id)).Sum(pair => load[pair.Index]);
+        b.IslandShare = 0;
+        b.IslandGenerationShare = 0;
+        foreach (var (i, region) in regions.Index())
+        {
+            if (profile.Mix.TryGetValue(region.Id, out var shares))
+            {
+                if (profile.Demand != null) load[i] = covered * profile.Demand[region.Id];
+                if (b.Output[4] > 0)
+                {
+                    for (var k = 0; k < shares.Length; k++)
+                        generation[i] += b.Plants[k].Output * shares[k];
+                    generation[i] *= covered / b.Output[4];
+                }
+                else generation[i] = load[i];
+            }
+            else generation[i] = load[i];
+            if (!Atlas.Islands.Contains(region.Id)) continue;
+            b.IslandShare += load[i];
+            b.IslandGenerationShare += generation[i];
+        }
+        b.LoadWeights = load;
+        b.GenerationWeights = generation;
     }
 
     private static PowerAccount Settle(Book b, DateOnly month, ImmutableArray<WorldEvent>.Builder events)
@@ -161,9 +199,9 @@ internal sealed partial class PowerMarket
         var generation = b.Output[4];
         // Isolated territories receive their own share of generation. Only
         // mainland load can use national storage and cross-border transfers.
-        var connected = Math.Clamp(1 - b.IslandShare, 0, 1);
-        var mainDemand = total * connected;
-        var pool = Math.Max(0, generation * connected + b.Imports[4] - b.Exports[4]);
+        var connected = Math.Clamp(1 - b.IslandGenerationShare, 0, 1);
+        var mainDemand = b.GridDemand;
+        var pool = Math.Max(0, b.GridOutput + b.Imports[4] - b.Exports[4]);
         var storage = new StorageBook[2];
         for (var i = 0; i < storage.Length; i++)
         {
@@ -195,15 +233,17 @@ internal sealed partial class PowerMarket
         for (var i = 0; i < regions.Length; i++)
         {
             var r = regions[i];
-            var weight = .48 * r.Population / population + .52 * r.MonthlyOutputMillions / useWeight;
+            var weight = b.LoadWeights?[i] ?? (.48 * r.Population / population + .52 * r.MonthlyOutputMillions / useWeight);
             var isolated = Atlas.Islands.Contains(r.Id);
-            var share = weight;
-            if (!isolated && mainlandProduction > 0)
+            var share = b.GenerationWeights?[i] ?? weight;
+            if (b.GenerationWeights == null && !isolated && mainlandProduction > 0)
                 share = .75 * weight + .25 * connected * r.EnergyProduction / mainlandProduction;
-            if (!isolated && mainlandPlants > 0)
+            if (b.GenerationWeights == null && !isolated && mainlandPlants > 0)
                 share = .95 * share + .05 * connected * b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output) / mainlandPlants;
             var previous = prior?.GetValueOrDefault(r.Id);
-            var cap = previous?.Capacity ?? total * (.36 * weight + .16 * share);
+            // The opening grid can carry the observed regional imbalance at normal load.
+            var initial = Math.Max(.36 * weight + .16 * share, b.Profile == null ? 0 : Math.Abs(weight - share));
+            var cap = previous?.Capacity ?? total * initial;
             var stranded = ExportBottleneck(previous, old?.Unserved ?? 0, old?.Spill ?? 0);
             var addition = b.Finance * (.0007 * cap + .028 * ((previous?.Unserved ?? 0) + stranded));
             if (!isolated)
@@ -213,9 +253,9 @@ internal sealed partial class PowerMarket
             }
             if (isolated)
             {
-                var available = Math.Min(generation, total) * weight;
-                spill += Math.Max(0, generation - total) * weight;
-                grid[i] = new(r.Id, generation * weight, net * weight, 0, available * lossRate,
+                var available = Math.Min(generation * share, total * weight);
+                spill += Math.Max(0, generation * share - available);
+                grid[i] = new(r.Id, generation * share, net * weight, 0, available * lossRate,
                     (total * weight - available) * (1 - lossRate), 0, 0);
                 continue;
             }

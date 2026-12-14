@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dateFormat } from './format'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import type { BattleDay } from './api'
 
@@ -8,7 +9,7 @@ const canvas = ref<HTMLCanvasElement>()
 const days = computed(() => [...props.days].reverse())
 const dayLength = 86_400_000
 const margin = { left: 36, right: 12, top: 10, bottom: 23 }
-const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const dateLabel = dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' })
 let observer: ResizeObserver | undefined
 
 function range() {

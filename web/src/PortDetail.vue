@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { percentLabel, periodLabel } from './format'
 import type { MaritimeMonth } from './api'
 import { prefs } from './observer/preferences'
 import { t } from './observer/locale'
@@ -13,6 +14,14 @@ const lines = computed(()=>props.month.shipments.filter(s=>s.from===props.id || 
   .sort((a,b)=>b.valueUsd+b.heldUsd-a.valueUsd-a.heldUsd))
 const total = computed(()=>lines.value.reduce((sum,s)=>sum+s.valueUsd,0))
 const held = computed(()=>lines.value.reduce((sum,s)=>sum+s.heldUsd,0))
+const passages = computed(() => {
+  const loads = new Map<string, number>()
+  for (const shipment of lines.value) {
+    if (shipment.slots <= 0) continue
+    for (const id of shipment.via) loads.set(id, (loads.get(id) ?? 0) + shipment.slots)
+  }
+  return [...loads].sort((a, b) => b[1] - a[1])
+})
 const partners = computed(()=>{
   const owners = new Map(props.month.ports.map(p=>[p.terminalId,p.countryId]))
   const sums = new Map<string,number>()
@@ -29,12 +38,12 @@ const traffic:Record<string,string> = { food:'Food', energy:'Energy', industry:'
 <template>
   <section v-if="port" aria-label="Port activity" class="port">
     <div class="status">
-      <strong>{{ month.month.slice(0,7) }} · {{ port.countryId }}</strong>
+      <strong>{{ periodLabel(month.month) }} · {{ port.countryId }}</strong>
       <span>{{ !port.capacity?'Closed':port.waiting>0?'Queue':load>=85?'Busy':'Open' }}</span>
     </div>
     <div class="meter"><i :style="{width:Math.min(100,load)+'%'}" /></div>
     <div class="figures">
-      <div><small>Capacity used</small><b>{{ port.capacity?n(load)+'%':'—' }}</b></div>
+      <div><small>Capacity used</small><b>{{ port.capacity ? percentLabel(load/100) : '—' }}</b></div>
       <div><small>Handled cargo</small><b>{{ cash(total) }}</b></div>
       <div><small>Waiting loads</small><b>{{ n(port.waiting) }}</b></div>
       <div><small>Estimated wait</small><b>{{ n(port.waitDays) }} d</b></div>
@@ -69,7 +78,15 @@ const traffic:Record<string,string> = { food:'Food', energy:'Energy', industry:'
         </template>
       </article>
     </details>
-    <details>
+    <details v-if="passages.length">
+      <summary><span>Passages used by this port</span> · {{ passages.length }}</summary>
+      <p class="comparison-note">Loads to and from this port. A shipment can use several passages.</p>
+      <div v-for="[passage,loads] in passages" :key="passage" class="partner">
+        <b>{{ t(passage) }}</b><span>{{ n(loads) }}</span>
+      </div>
+    </details>
+    <p v-else class="comparison-note">No shipments used a recorded passage this month.</p>
+    <details :key="id">
       <summary>Global passage traffic</summary>
       <p class="comparison-note">Loads used / available. Waiting times and transit fees are model estimates.</p>
       <article v-for="p in month.passages" :key="p.id">

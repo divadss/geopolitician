@@ -12,6 +12,13 @@ internal static class MilitaryAccounting
         var reserveRemainder = definition.Reserves - composition.Services.Sum(item => item.Reserves ?? 0);
         var plans = composition.Services.Add(new(MilitaryBranch.Unallocated, remainder, reserveRemainder,
             Math.Max(0, 1 - composition.Services.Sum(item => item.BudgetShare))));
+        // The unallocated balance belongs to the same national account as the estimated branches.
+        if (composition.NationalExpenditure is { } costs)
+            plans = [.. plans.Select(plan => plan with
+            {
+                PayrollShare = costs.Compensation / costs.Total,
+                InvestmentShare = costs.Investment / costs.Total
+            })];
         return new([.. plans.Select(plan => new ServiceAccounts(plan, budget * plan.BudgetShare))],
             composition.Presence, definition.ActivePersonnel - composition.Presence.Sum(item => item.Personnel),
             composition.Source, composition.Evidence);

@@ -1,0 +1,6742 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "national-censuses-and-population-registers-2000",
+  "state": "ready",
+  "summary": "Podíly 249 regionů pro zahájení World 2000. Úřední úhrny slouží ke kontrole rozpisů. Při založení světa se podíly ze sčítání v Brazílii, Číně, Mexiku, Švýcarsku a Turecku a obecních registrů ve Španělsku aplikují na původní počty obyvatel jednotlivých zemí po oddělení samostatných území a pevných osad. U pozdějších sčítání se pro leden 2000 předpokládá stejné rozložení obyvatel.",
+  "sources": [
+    {
+      "id": "un-census-dates",
+      "publisher": "United Nations Statistics Division",
+      "title": "Population and housing census dates",
+      "url": "https://unstats.un.org/unsd/demographic-social/census/censusdates/",
+      "edition": "2000 census round",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "un-turkey",
+      "publisher": "United Nations Statistics Division",
+      "title": "Demographic Yearbook. Population census metadata for Turkey",
+      "url": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/metadata/Asia/Census/Turkey-2000-2000round-PC-Metadata.pdf#page=1",
+      "edition": "2000 census round",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "nbs-date",
+      "publisher": "National Bureau of Statistics of China",
+      "title": "Communiqué on Major Figures of the 2000 Population Census (No. 2)",
+      "url": "https://www.stats.gov.cn/english/NewsEvents/200204/t20020423_25983.html",
+      "edition": "2 April 2001",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "ibge-2000",
+      "publisher": "Instituto Brasileiro de Geografia e Estatística",
+      "title": "Censo Demográfico 2000. Características da população e dos domicílios",
+      "url": "https://www.ibge.gov.br/biblioteca/visualizacao/periodicos/85/cd_2000_caracteristicas_populacao_domicilios_universo.pdf#page=82",
+      "edition": "Resultados do universo",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "bfs-2000",
+      "publisher": "Bundesamt für Statistik",
+      "title": "Eidgenössische Volkszählung 2000. Haushalte und Familien",
+      "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/342066/master#page=40",
+      "edition": "Neuchâtel 2005, 001-0024",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "nbs-2002",
+      "publisher": "National Bureau of Statistics of China",
+      "title": "China Statistical Yearbook 2002. 各地区的户数、人口数和性别比",
+      "url": "https://www.stats.gov.cn/yearbook2001/2002/d0407c.htm",
+      "edition": "Table 4-7, 2000 census computer tabulation",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "boe-2001",
+      "publisher": "Boletín Oficial del Estado",
+      "title": "Real Decreto 950/2001, de 3 de agosto. Revisión del Padrón municipal a 1 de enero de 2000",
+      "url": "https://www.boe.es/boe/dias/2001/09/06/pdfs/A33531-33533.pdf#page=1",
+      "edition": "BOE núm. 214, 6 de septiembre de 2001",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "inegi-2000",
+      "publisher": "Instituto Nacional de Estadística, Geografía e Informática",
+      "title": "Estados Unidos Mexicanos. Perfil sociodemográfico. XII Censo General de Población y Vivienda 2000",
+      "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/historicos/2104/702825496661/702825496661_23.pdf#page=5",
+      "edition": "2002, Cuadros complementarios",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "dpt-2000",
+      "publisher": "Devlet Planlama Teşkilatı, Türkiye",
+      "title": "Türkiye’de İç Göçler ve Göç Edenlerin Nitelikleri (1965–2000)",
+      "url": "https://www.sbb.gov.tr/wp-content/uploads/2018/11/Turkiyede_Ic_Gocler_ve_Goc_Edenlerin_Nitelikleri_1965-2000.pdf#page=80",
+      "edition": "Ek Tablo 1, DİE population censuses",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "bra-census-2000-bra-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brasil",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 169799170,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Brasil."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Brazil, 2000 round."
+        }
+      ],
+      "notes": "Bydlící obyvatelstvo 26 států a federálního distriktu. Souhrny pěti velkých regionů se znovu nepřičítají."
+    },
+    {
+      "id": "bra-census-2000-br-ro-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-RO",
+        "source_label": "Rondônia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1379787,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Rondônia."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-ac-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-AC",
+        "source_label": "Acre",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 557526,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Acre."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-am-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-AM",
+        "source_label": "Amazonas",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2812557,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Amazonas."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-rr-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-RR",
+        "source_label": "Roraima",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 324397,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Roraima."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-pa-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-PA",
+        "source_label": "Pará",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6192307,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Pará."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-ap-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-AP",
+        "source_label": "Amapá",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 477032,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Amapá."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-to-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-TO",
+        "source_label": "Tocantins",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1157098,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Tocantins."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-ma-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-MA",
+        "source_label": "Maranhão",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5651475,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Maranhão."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-pi-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-PI",
+        "source_label": "Piauí",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2843278,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Piauí."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-ce-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-CE",
+        "source_label": "Ceará",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7430661,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Ceará."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-rn-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-RN",
+        "source_label": "Rio Grande do Norte",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2776782,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Rio Grande do Norte."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-pb-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-PB",
+        "source_label": "Paraíba",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3443825,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Paraíba."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-pe-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-PE",
+        "source_label": "Pernambuco",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7918344,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Pernambuco."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-al-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-AL",
+        "source_label": "Alagoas",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2822621,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Alagoas."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-se-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-SE",
+        "source_label": "Sergipe",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1784475,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Sergipe."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-ba-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-BA",
+        "source_label": "Bahia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13070250,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Bahia."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-mg-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-MG",
+        "source_label": "Minas Gerais",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 17891494,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Minas Gerais."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-es-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-ES",
+        "source_label": "Espírito Santo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3097232,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Espírito Santo."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-rj-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-RJ",
+        "source_label": "Rio de Janeiro",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14391282,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Rio de Janeiro."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-sp-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-SP",
+        "source_label": "São Paulo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 37032403,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, São Paulo."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-pr-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-PR",
+        "source_label": "Paraná",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9563458,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Paraná."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-sc-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-SC",
+        "source_label": "Santa Catarina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5356360,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Santa Catarina."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-rs-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-RS",
+        "source_label": "Rio Grande do Sul",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10187798,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Rio Grande do Sul."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-ms-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-MS",
+        "source_label": "Mato Grosso do Sul",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2078001,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Mato Grosso do Sul."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-mt-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-MT",
+        "source_label": "Mato Grosso",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2504353,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Mato Grosso."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-go-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-GO",
+        "source_label": "Goiás",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5003228,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Goiás."
+        }
+      ]
+    },
+    {
+      "id": "bra-census-2000-br-df-population",
+      "record_set": "bra-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "BR-DF",
+        "source_label": "Distrito Federal",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2051146,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ibge-2000",
+          "locator": "Tabela 2.1.1, População residente, Total, Distrito Federal."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-che-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "CH",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7288010,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, CH."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Switzerland, 2000 round."
+        }
+      ],
+      "notes": "Všichni obyvatelé 26 kantonů včetně kolektivních domácností. Dobové zkratky ve sloupci kanton odpovídají kódům CH."
+    },
+    {
+      "id": "che-census-2000-ch-zh-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-ZH",
+        "source_label": "ZH",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1247906,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, ZH."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-be-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-BE",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 957197,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, BE."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-lu-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-LU",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 350504,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, LU."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ur-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-UR",
+        "source_label": "UR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34777,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, UR."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-sz-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-SZ",
+        "source_label": "SZ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 128704,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, SZ."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ow-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-OW",
+        "source_label": "OW",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32427,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, OW."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-nw-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-NW",
+        "source_label": "NW",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 37235,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, NW."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-gl-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-GL",
+        "source_label": "GL",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38183,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, GL."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-zg-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-ZG",
+        "source_label": "ZG",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 100052,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, ZG."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-fr-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-FR",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 241706,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, FR."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-so-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-SO",
+        "source_label": "SO",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 244341,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, SO."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-bs-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-BS",
+        "source_label": "BS",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 188079,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, BS."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-bl-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-BL",
+        "source_label": "BL",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 259374,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, BL."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-sh-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-SH",
+        "source_label": "SH",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 73392,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, SH."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ar-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-AR",
+        "source_label": "AR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 53504,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, AR."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ai-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-AI",
+        "source_label": "AI",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14618,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, AI."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-sg-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-SG",
+        "source_label": "SG",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 452837,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, SG."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-gr-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-GR",
+        "source_label": "GR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 187058,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, GR."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ag-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-AG",
+        "source_label": "AG",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 547493,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, AG."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-tg-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-TG",
+        "source_label": "TG",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 228875,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, TG."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ti-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-TI",
+        "source_label": "TI",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 306846,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, TI."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-vd-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-VD",
+        "source_label": "VD",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 640657,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, VD."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-vs-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-VS",
+        "source_label": "VS",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 272399,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, VS."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ne-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-NE",
+        "source_label": "NE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 167949,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, NE."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ge-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-GE",
+        "source_label": "GE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 413673,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, GE."
+        }
+      ]
+    },
+    {
+      "id": "che-census-2000-ch-ju-population",
+      "record_set": "che-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CH-JU",
+        "source_label": "JU",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-05",
+        "end": "2000-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 68224,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "bfs-2000",
+          "locator": "Tabelle 2a, Wohnbevölkerung nach Haushaltstyp und Kanton, p. 39, Total, JU."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-chn-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "全国",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1242612226,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 全国."
+        },
+        {
+          "source_id": "nbs-date",
+          "locator": "Note 1, reference time for the 31 mainland units."
+        }
+      ],
+      "notes": "Strojově zpracovaná tabulka sčítání obsahuje 31 pevninských celků. Součet platí pouze pro tuto tabulku. Hongkong a Macao mají samostatné hodnoty, Paracelské ostrovy si ponechávají herní minimum jedné osoby."
+    },
+    {
+      "id": "chn-census-2000-cn-bj-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-BJ",
+        "source_label": "北京",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13569194,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 北京."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-tj-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-TJ",
+        "source_label": "天津",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9848731,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 天津."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-he-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-HE",
+        "source_label": "河北",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 66684419,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 河北."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-sx-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-SX",
+        "source_label": "山西",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32471242,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 山西."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-nm-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-NM",
+        "source_label": "内蒙古",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 23323347,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 内蒙古."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-ln-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-LN",
+        "source_label": "辽宁",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 41824412,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 辽宁."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-jl-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-JL",
+        "source_label": "吉林",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 26802191,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 吉林."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-hl-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-HL",
+        "source_label": "黑龙江",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36237576,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 黑龙江."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-sh-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-SH",
+        "source_label": "上海",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16407734,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 上海."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-js-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-JS",
+        "source_label": "江苏",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 73043577,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 江苏."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-zj-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-ZJ",
+        "source_label": "浙江",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 45930651,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 浙江."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-ah-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-AH",
+        "source_label": "安徽",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 58999948,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 安徽."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-fj-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-FJ",
+        "source_label": "福建",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34097947,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 福建."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-jx-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-JX",
+        "source_label": "江西",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 40397598,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 江西."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-sd-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-SD",
+        "source_label": "山东",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 89971789,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 山东."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-ha-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-HA",
+        "source_label": "河南",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 91236854,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 河南."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-hb-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-HB",
+        "source_label": "湖北",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 59508870,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 湖北."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-hn-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-HN",
+        "source_label": "湖南",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 63274173,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 湖南."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-gd-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-GD",
+        "source_label": "广东",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 85225007,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 广东."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-gx-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-GX",
+        "source_label": "广西",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 43854538,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 广西."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-hi-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-HI",
+        "source_label": "海南",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7559035,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 海南."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-cq-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-CQ",
+        "source_label": "重庆",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30512763,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 重庆."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-sc-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-SC",
+        "source_label": "四川",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 82348296,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 四川."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-gz-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-GZ",
+        "source_label": "贵州",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 35247695,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 贵州."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-yn-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-YN",
+        "source_label": "云南",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 42360089,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 云南."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-xz-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-XZ",
+        "source_label": "西藏",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2616329,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 西藏."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-sn-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-SN",
+        "source_label": "陕西",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 35365072,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 陕西."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-gs-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-GS",
+        "source_label": "甘肃",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 25124282,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 甘肃."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-qh-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-QH",
+        "source_label": "青海",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4822963,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 青海."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-nx-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-NX",
+        "source_label": "宁夏",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5486393,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 宁夏."
+        }
+      ]
+    },
+    {
+      "id": "chn-census-2000-cn-xj-population",
+      "record_set": "chn-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CN-XJ",
+        "source_label": "新疆",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-01",
+        "end": "2000-11-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18459511,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "nbs-2002",
+          "locator": "4-7, 人口数（人）, 合计, both sexes, persons, 新疆."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-esp-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Total nacional",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 40499791,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Total nacional."
+        }
+      ],
+      "notes": "Úředně schválený součet z revidovaných obecních registrů zahrnuje 50 provincií a samostatná města Ceuta a Melilla. Kalibrace jej řadí mezi publikované populační podíly mimo sčítání."
+    },
+    {
+      "id": "esp-register-2000-es-vi-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-VI",
+        "source_label": "Álava",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 286497,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Álava."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ab-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-AB",
+        "source_label": "Albacete",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 363263,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Albacete."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-a-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-A",
+        "source_label": "Alicante/Alacant",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1445144,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Alicante/Alacant."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-al-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-AL",
+        "source_label": "Almería",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 518229,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Almería."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-av-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-AV",
+        "source_label": "Ávila",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 164991,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Ávila."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ba-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-BA",
+        "source_label": "Badajoz",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 661874,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Badajoz."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-pm-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-PM",
+        "source_label": "Balears (Illes)",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 845630,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Balears (Illes)."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-b-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-B",
+        "source_label": "Barcelona",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4736277,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Barcelona."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-bu-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-BU",
+        "source_label": "Burgos",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 347240,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Burgos."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-cc-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CC",
+        "source_label": "Cáceres",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 407546,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Cáceres."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ca-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CA",
+        "source_label": "Cádiz",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1125105,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Cádiz."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-cs-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CS",
+        "source_label": "Castellón/Castelló",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 474385,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Castellón/Castelló."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-cr-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CR",
+        "source_label": "Ciudad Real",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 476633,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Ciudad Real."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-co-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CO",
+        "source_label": "Córdoba",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 769237,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Córdoba."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-c-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-C",
+        "source_label": "Coruña (A)",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1108419,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Coruña (A)."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-cu-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CU",
+        "source_label": "Cuenca",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 201053,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Cuenca."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-gi-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-GI",
+        "source_label": "Girona",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 565599,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Girona."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-gr-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-GR",
+        "source_label": "Granada",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 809004,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Granada."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-gu-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-GU",
+        "source_label": "Guadalajara",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 165347,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Guadalajara."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ss-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-SS",
+        "source_label": "Guipúzcoa",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 679370,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Guipúzcoa."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-h-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-H",
+        "source_label": "Huelva",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 458998,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Huelva."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-hu-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-HU",
+        "source_label": "Huesca",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 205430,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Huesca."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-j-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-J",
+        "source_label": "Jaén",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 645711,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Jaén."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-le-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-LE",
+        "source_label": "León",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 502155,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, León."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-l-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-L",
+        "source_label": "Lleida",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 361590,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Lleida."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-lo-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-LO",
+        "source_label": "Rioja (La)",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 264178,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Rioja (La)."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-lu-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-LU",
+        "source_label": "Lugo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 365619,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Lugo."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-m-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-M",
+        "source_label": "Madrid",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5205408,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Madrid."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ma-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-MA",
+        "source_label": "Málaga",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1278851,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Málaga."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-mu-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-MU",
+        "source_label": "Murcia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1149328,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Murcia."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-na-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-NA",
+        "source_label": "Navarra",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 543757,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Navarra."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-or-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-OR",
+        "source_label": "Ourense",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 345241,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Ourense."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-o-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-O",
+        "source_label": "Asturias",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1076567,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Asturias."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-p-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-P",
+        "source_label": "Palencia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 178316,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Palencia."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-gc-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-GC",
+        "source_label": "Palmas (Las)",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 897595,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Palmas (Las)."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-po-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-PO",
+        "source_label": "Pontevedra",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 912621,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Pontevedra."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-sa-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-SA",
+        "source_label": "Salamanca",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 349733,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Salamanca."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-tf-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-TF",
+        "source_label": "Santa Cruz de Tenerife",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 818681,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Santa Cruz de Tenerife."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-s-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-S",
+        "source_label": "Cantabria",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 531159,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Cantabria."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-sg-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-SG",
+        "source_label": "Segovia",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 146613,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Segovia."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-se-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-SE",
+        "source_label": "Sevilla",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1734917,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Sevilla."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-so-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-SO",
+        "source_label": "Soria",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 90911,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Soria."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-t-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-T",
+        "source_label": "Tarragona",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598533,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Tarragona."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-te-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-TE",
+        "source_label": "Teruel",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 136473,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Teruel."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-to-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-TO",
+        "source_label": "Toledo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 527965,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Toledo."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-v-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-V",
+        "source_label": "Valencia/València",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2201200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Valencia/València."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-va-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-VA",
+        "source_label": "Valladolid",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 495690,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Valladolid."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-bi-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-BI",
+        "source_label": "Vizcaya",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1132729,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Vizcaya."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-za-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-ZA",
+        "source_label": "Zamora",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 203469,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Zamora."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-z-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-Z",
+        "source_label": "Zaragoza",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 848006,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Zaragoza."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ce-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-CE",
+        "source_label": "Ceuta",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 75241,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Ceuta."
+        }
+      ]
+    },
+    {
+      "id": "esp-register-2000-es-ml-population",
+      "record_set": "esp-register-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ES-ML",
+        "source_label": "Melilla",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 66263,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "boe-2001",
+          "locator": "Anexo, Población referida al 1 de enero de 2000 por provincias, pp. 33531–33532, Melilla."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mex-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Estados Unidos Mexicanos",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 97483412,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Estados Unidos Mexicanos."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Mexico, 2000 round."
+        }
+      ],
+      "notes": "Celkem 31 států a Distrito Federal. MX-DIF je federální distrikt, MX-MEX stát México. Tři obyvatelé herního útesu Alacranes se odečtou od herního součtu před rozdělením."
+    },
+    {
+      "id": "mex-census-2000-mx-agu-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-AGU",
+        "source_label": "Aguascalientes",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 944285,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Aguascalientes."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-bcn-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-BCN",
+        "source_label": "Baja California",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2487367,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Baja California."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-bcs-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-BCS",
+        "source_label": "Baja California Sur",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 424041,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Baja California Sur."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-cam-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-CAM",
+        "source_label": "Campeche",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 690689,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Campeche."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-coa-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-COA",
+        "source_label": "Coahuila de Zaragoza",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2298070,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Coahuila de Zaragoza."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-col-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-COL",
+        "source_label": "Colima",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 542627,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Colima."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-chp-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-CHP",
+        "source_label": "Chiapas",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3920892,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Chiapas."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-chh-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-CHH",
+        "source_label": "Chihuahua",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3052907,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Chihuahua."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-dif-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-DIF",
+        "source_label": "Distrito Federal",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8605239,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Distrito Federal."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-dur-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-DUR",
+        "source_label": "Durango",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1448661,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Durango."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-gua-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-GUA",
+        "source_label": "Guanajuato",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4663032,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Guanajuato."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-gro-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-GRO",
+        "source_label": "Guerrero",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3079649,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Guerrero."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-hid-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-HID",
+        "source_label": "Hidalgo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2235591,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Hidalgo."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-jal-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-JAL",
+        "source_label": "Jalisco",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6322002,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Jalisco."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-mex-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-MEX",
+        "source_label": "México",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13096686,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., México."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-mic-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-MIC",
+        "source_label": "Michoacán de Ocampo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3985667,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Michoacán de Ocampo."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-mor-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-MOR",
+        "source_label": "Morelos",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1555296,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Morelos."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-nay-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-NAY",
+        "source_label": "Nayarit",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 920185,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Nayarit."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-nle-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-NLE",
+        "source_label": "Nuevo León",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3834141,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Nuevo León."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-oax-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-OAX",
+        "source_label": "Oaxaca",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3438765,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Oaxaca."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-pue-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-PUE",
+        "source_label": "Puebla",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5076686,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Puebla."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-que-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-QUE",
+        "source_label": "Querétaro de Arteaga",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1404306,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Querétaro de Arteaga."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-roo-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-ROO",
+        "source_label": "Quintana Roo",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 874963,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Quintana Roo."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-slp-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-SLP",
+        "source_label": "San Luis Potosí",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2299360,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., San Luis Potosí."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-sin-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-SIN",
+        "source_label": "Sinaloa",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2536844,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Sinaloa."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-son-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-SON",
+        "source_label": "Sonora",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2216969,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Sonora."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-tab-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-TAB",
+        "source_label": "Tabasco",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1891829,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Tabasco."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-tam-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-TAM",
+        "source_label": "Tamaulipas",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2753222,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Tamaulipas."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-tla-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-TLA",
+        "source_label": "Tlaxcala",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 962646,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Tlaxcala."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-ver-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-VER",
+        "source_label": "Veracruz-Llave",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6908975,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Veracruz-Llave."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-yuc-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-YUC",
+        "source_label": "Yucatán",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1658210,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Yucatán."
+        }
+      ]
+    },
+    {
+      "id": "mex-census-2000-mx-zac-population",
+      "record_set": "mex-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "MX-ZAC",
+        "source_label": "Zacatecas",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-02-14",
+        "end": "2000-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1353610,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "inegi-2000",
+          "locator": "Distribución de la población según entidad federativa, 1990 y 2000, p. 177, 2000 Abs., Zacatecas."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tur-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "TOPLAM",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 67803927,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, TOPLAM."
+        },
+        {
+          "source_id": "un-turkey",
+          "locator": "Population census date and de facto population, p. 1."
+        }
+      ],
+      "notes": "Turecké sčítání zachycuje přítomné osoby. Podíly slouží jako odhad rozložení obyvatel podle bydliště. Provincie Afyon a İçel odpovídají TR-03 a TR-33."
+    },
+    {
+      "id": "tur-census-2000-tr-01-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-01",
+        "source_label": "ADANA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1849478,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ADANA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-02-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-02",
+        "source_label": "ADIYAMAN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 623811,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ADIYAMAN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-03-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-03",
+        "source_label": "AFYON",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 812416,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, AFYON."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-04-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-04",
+        "source_label": "AĞRI",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 528744,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, AĞRI."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-05-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-05",
+        "source_label": "AMASYA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 365231,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, AMASYA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-06-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-06",
+        "source_label": "ANKARA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4007860,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ANKARA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-07-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-07",
+        "source_label": "ANTALYA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1719751,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ANTALYA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-08-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-08",
+        "source_label": "ARTVİN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 191934,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ARTVİN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-09-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-09",
+        "source_label": "AYDIN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 950757,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, AYDIN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-10-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-10",
+        "source_label": "BALIKESİR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1076347,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BALIKESİR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-11-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-11",
+        "source_label": "BİLECİK",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 194326,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BİLECİK."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-12-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-12",
+        "source_label": "BİNGÖL",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 253739,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BİNGÖL."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-13-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-13",
+        "source_label": "BİTLİS",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 388678,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BİTLİS."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-14-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-14",
+        "source_label": "BOLU",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 270654,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BOLU."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-15-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-15",
+        "source_label": "BURDUR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 256803,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BURDUR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-16-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-16",
+        "source_label": "BURSA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2125140,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BURSA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-17-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-17",
+        "source_label": "ÇANAKKALE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 464975,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ÇANAKKALE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-18-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-18",
+        "source_label": "ÇANKIRI",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 270355,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ÇANKIRI."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-19-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-19",
+        "source_label": "ÇORUM",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 597065,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ÇORUM."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-20-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-20",
+        "source_label": "DENİZLİ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 850029,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, DENİZLİ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-21-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-21",
+        "source_label": "DİYARBAKIR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1362708,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, DİYARBAKIR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-22-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-22",
+        "source_label": "EDİRNE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 402606,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, EDİRNE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-23-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-23",
+        "source_label": "ELAZIĞ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 569616,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ELAZIĞ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-24-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-24",
+        "source_label": "ERZINCAN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 316841,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ERZINCAN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-25-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-25",
+        "source_label": "ERZURUM",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 937389,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ERZURUM."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-26-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-26",
+        "source_label": "ESKİŞEHİR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 706009,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ESKİŞEHİR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-27-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-27",
+        "source_label": "GAZİANTEP",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1285249,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, GAZİANTEP."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-28-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-28",
+        "source_label": "GİRESUN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 523819,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, GİRESUN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-29-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-29",
+        "source_label": "GÜMÜŞHANE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 186953,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, GÜMÜŞHANE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-30-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-30",
+        "source_label": "HAKKARİ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 236581,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, HAKKARİ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-31-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-31",
+        "source_label": "HATAY",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1253726,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, HATAY."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-32-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-32",
+        "source_label": "ISPARTA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 513681,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ISPARTA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-33-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-33",
+        "source_label": "İÇEL",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1651400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, İÇEL."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-34-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-34",
+        "source_label": "İSTANBUL",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10018735,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, İSTANBUL."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-35-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-35",
+        "source_label": "İZMİR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3370866,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, İZMİR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-36-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-36",
+        "source_label": "KARS",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 325016,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KARS."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-37-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-37",
+        "source_label": "KASTAMONU",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 375476,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KASTAMONU."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-38-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-38",
+        "source_label": "KAYSERİ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1060432,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KAYSERİ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-39-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-39",
+        "source_label": "KIRKLARELİ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 328461,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KIRKLARELİ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-40-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-40",
+        "source_label": "KIRŞEHİR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 253239,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KIRŞEHİR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-41-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-41",
+        "source_label": "KOCAELİ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1206085,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KOCAELİ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-42-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-42",
+        "source_label": "KONYA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2192166,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KONYA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-43-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-43",
+        "source_label": "KÜTAHYA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 656903,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KÜTAHYA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-44-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-44",
+        "source_label": "MALATYA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 853658,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, MALATYA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-45-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-45",
+        "source_label": "MANİSA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1260169,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, MANİSA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-46-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-46",
+        "source_label": "K.MARAŞ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1002384,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, K.MARAŞ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-47-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-47",
+        "source_label": "MARDİN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 705098,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, MARDİN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-48-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-48",
+        "source_label": "MUĞLA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 715328,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, MUĞLA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-49-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-49",
+        "source_label": "MUŞ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 453654,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, MUŞ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-50-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-50",
+        "source_label": "NEVŞEHİR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 309914,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, NEVŞEHİR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-51-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-51",
+        "source_label": "NİĞDE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 348081,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, NİĞDE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-52-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-52",
+        "source_label": "ORDU",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 887765,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ORDU."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-53-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-53",
+        "source_label": "RİZE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 365938,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, RİZE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-54-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-54",
+        "source_label": "SAKARYA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 756168,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, SAKARYA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-55-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-55",
+        "source_label": "SAMSUN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1209137,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, SAMSUN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-56-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-56",
+        "source_label": "SİİRT",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 263676,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, SİİRT."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-57-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-57",
+        "source_label": "SİNOP",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 225574,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, SİNOP."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-58-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-58",
+        "source_label": "SİVAS",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 755091,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, SİVAS."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-59-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-59",
+        "source_label": "TEKİRDAĞ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 623591,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, TEKİRDAĞ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-60-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-60",
+        "source_label": "TOKAT",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 828027,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, TOKAT."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-61-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-61",
+        "source_label": "TRABZON",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 975137,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, TRABZON."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-62-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-62",
+        "source_label": "TUNCELİ",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 93584,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, TUNCELİ."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-63-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-63",
+        "source_label": "ŞANLIURFA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1443422,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ŞANLIURFA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-64-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-64",
+        "source_label": "UŞAK",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 322313,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, UŞAK."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-65-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-65",
+        "source_label": "VAN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 877524,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, VAN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-66-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-66",
+        "source_label": "YOZGAT",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 682919,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, YOZGAT."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-67-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-67",
+        "source_label": "ZONGULDAK",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 615599,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ZONGULDAK."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-68-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-68",
+        "source_label": "AKSARAY",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 396084,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, AKSARAY."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-69-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-69",
+        "source_label": "BAYBURT",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 97358,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BAYBURT."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-70-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-70",
+        "source_label": "KARAMAN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 243210,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KARAMAN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-71-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-71",
+        "source_label": "KIRIKKALE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 383508,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KIRIKKALE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-72-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-72",
+        "source_label": "BATMAN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 456734,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BATMAN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-73-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-73",
+        "source_label": "ŞIRNAK",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 353197,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ŞIRNAK."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-74-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-74",
+        "source_label": "BARTIN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 184178,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, BARTIN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-75-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-75",
+        "source_label": "ARDAHAN",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 133756,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, ARDAHAN."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-76-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-76",
+        "source_label": "IĞDIR",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 168634,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, IĞDIR."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-77-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-77",
+        "source_label": "YALOVA",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 168593,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, YALOVA."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-78-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-78",
+        "source_label": "KARABÜK",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 225102,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KARABÜK."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-79-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-79",
+        "source_label": "KİLİS",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 114724,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, KİLİS."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-80-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-80",
+        "source_label": "OSMANİYE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 458782,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, OSMANİYE."
+        }
+      ]
+    },
+    {
+      "id": "tur-census-2000-tr-81-population",
+      "record_set": "tur-census-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TR-81",
+        "source_label": "DÜZCE",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.present",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-22",
+        "end": "2000-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 314266,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "dpt-2000",
+          "locator": "Ek Tablo 1, İllerin Toplam Nüfusları, pp. 69–70, 2000 Yılı Nüfusu, DÜZCE."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Jak se lišily podíly osob v Turecku podle obvyklého bydliště a podle přítomnosti v den sčítání?"
+  ]
+}

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -6,6 +7,25 @@ namespace WorldSim.Simulation;
 internal static class PopulationDynamics
 {
     private static readonly double[] Retirement = [.34, .27, .20, .12, .07];
+    private sealed record HouseholdSizes(Dictionary<string, double> National, Dictionary<string, double> Regional);
+    private static readonly HouseholdSizes Sizes = Load<HouseholdSizes>("household-size-2000.json");
+    private static readonly Dictionary<string, double[]> Profiles = Load<Dictionary<string, double[]>>("age-profiles-2000.json");
+
+    private static T Load<T>(string name) where T : class
+    {
+        using var file = typeof(PopulationDynamics).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidDataException($"Missing population catalog {name}.");
+        return JsonSerializer.Deserialize<T>(file, JsonSerializerOptions.Web)
+            ?? throw new InvalidDataException($"Empty population catalog {name}.");
+    }
+
+    static PopulationDynamics()
+    {
+        if (Profiles.Values.Any(b => b.Length != 18 || b.Any(n => n < 0 || !double.IsFinite(n)) || b.Sum() <= 0))
+            throw new InvalidDataException("Invalid opening age profile.");
+        if (Sizes.National.Values.Concat(Sizes.Regional.Values).Any(n => n < 1 || !double.IsFinite(n)))
+            throw new InvalidDataException("Invalid opening household size.");
+    }
 
     // Where mortality is already low relative to fertility, allow family size
     // to adjust before the long-term transition. The calendar phases the change
@@ -18,17 +38,32 @@ internal static class PopulationDynamics
         return .075 * fertility * survival * (.5 + .5 * education);
     }
 
-    // Eurostat demo_pjangroup, 1 January 2000, both sexes, last band 85+.
-    private static double[] Opening(string id, AgeStructure ages) => id switch
+    // Both sexes, ages 0–4 through 85+. The monthly update mutates its own copy.
+    private static double[] Opening(string id, AgeStructure ages)
     {
-        "CZE" => [455091, 603655, 648459, 699532, 889266, 825430, 686393, 672585, 712006, 803947, 789582, 619194, 454880, 454157, 405919, 320787, 114392, 122823],
-        "DEU" => [3947634, 4251603, 4697777, 4633105, 4526392, 5219556, 6947660, 7143979, 6213687, 5660794, 4615244, 5424896, 5529896, 4012918, 3553035, 2850469, 1299693, 1635137],
-        _ => [.. Enumerable.Repeat(ages.InitialChildShare / 3, 3),
+        if (Profiles.TryGetValue(id, out var bands)) return [.. bands];
+        return [.. Enumerable.Repeat(ages.InitialChildShare / 3, 3),
             .. Enumerable.Repeat(ages.InitialWorkingShare / 10, 10),
-            .. Retirement.Select(x => x * ages.InitialSeniorShare)]
-    };
+            .. Retirement.Select(x => x * ages.InitialSeniorShare)];
+    }
 
-    internal static AgeStructure Advance(string id, AgeStructure? prior, AgeStructure estimate, CountryObservation month)
+    internal static double BirthExposure(string id, AgeStructure ages, double population, VitalProfile? profile)
+    {
+        if (profile == null || ages.Bands is not { } current || !Profiles.TryGetValue(id, out var initial))
+            return ages.WorkingAge / (population * ages.InitialWorkingShare);
+        // Compare age composition using the same maternal schedule in both
+        // periods. Historical national birth rates already capture its level.
+        double opening = 0, present = 0;
+        for (var i = 0; i < profile.Exposure.Length; i++)
+        {
+            opening += profile.Exposure[i] * initial[i + 2];
+            present += profile.Exposure[i] * current[i + 2];
+        }
+        return present * initial.Sum() / Math.Max(1e-9, opening * population);
+    }
+
+    internal static AgeStructure Advance(string id, AgeStructure? prior, AgeStructure estimate, CountryObservation month,
+        double[]? observedMortality = null)
     {
         var bands = prior?.Bands?.ToArray() ?? Opening(id, estimate);
         var total = Math.Max(1, bands.Sum());
@@ -39,7 +74,9 @@ internal static class PopulationDynamics
             InitialWorkingShare = bands.Skip(3).Take(10).Sum() / total,
             InitialSeniorShare = bands.Skip(13).Sum() / total
         } : estimate;
-        double[] risks = [.6, .12, .12, .23, .3, .38, .45, .6, .85, 1.3, 1.9, 3, 4.6, 7, 11, 17, 28, 48];
+        // The life table distributes deaths already settled for the month.
+        // Its absolute level must not generate a second set of deaths.
+        double[] risks = observedMortality ?? [.6, .12, .12, .23, .3, .38, .45, .6, .85, 1.3, 1.9, 3, 4.6, 7, 11, 17, 28, 48];
         var weight = bands.Select((n, i) => n * risks[i]).Sum();
         for (var i = 0; i < bands.Length; i++)
         {
@@ -73,18 +110,11 @@ internal static class PopulationDynamics
 
     internal static double HouseholdSize(RegionDefinition r, CountryState country, double usdRate)
     {
+        if (Sizes.Regional.TryGetValue(r.Id, out var local)) return local;
+        if (Sizes.National.TryGetValue(country.Id, out var national)) return national;
         var income = r.MonthlyOutputMillions * 12e6 / usdRate / Math.Max(1, r.Population);
         var young = country.Development?.Ages.InitialChildShare ?? .25;
-        var baseSize = country.Id switch
-        {
-            "CZE" => 2.5,
-            "DEU" => 2.16,
-            "USA" => 2.59,
-            "JPN" => 2.67,
-            "IND" => 5.3,
-            "CHN" => 3.45,
-            _ => 1.77 + 1.8 * young + 2.45 / (1 + income / 2100)
-        };
+        var baseSize = 1.77 + 1.8 * young + 2.45 / (1 + income / 2100);
         return Math.Clamp(baseSize + .48 * (.55 - (r.OpeningUrban ?? .55)), 1.7, 6.8);
     }
 

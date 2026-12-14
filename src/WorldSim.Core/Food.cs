@@ -15,7 +15,18 @@ public sealed record SeasonalHarvestShortfall(string CountryId, DateOnly Month, 
 }
 
 public sealed record FoodMarketDefinition(double ReferencePriceUsd, ImmutableArray<StapleRegion> Regions,
-    ImmutableArray<FoodLink> Links, HarvestShortfall? Shortfall, bool LocalPrices = false);
+    ImmutableArray<FoodLink> Links, HarvestShortfall? Shortfall, bool LocalPrices = false)
+{
+    // Calibrated access to a grant, not a schedule of confirmed future dispatches.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ImmutableArray<MaritimeFoodGrant> MaritimeGrants { get; init; } = [];
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ImmutableArray<FoodReliefProgramme> ReliefProgrammes { get; init; } = [];
+}
+
+public sealed record FoodReliefProgramme(string CountryId, double Reach, double? MonthlyUnits, ImmutableArray<int> Routes);
+public sealed record MaritimeFoodGrant(string FromRegionId, string ToRegionId, ImmutableArray<string> RecipientRegions,
+    DateOnly FirstMonth, DateOnly FinalMonth, double MonthlyUnits);
 
 public sealed record HarvestWeatherDefinition(int Seed, ImmutableArray<HarvestWeatherArea> Areas,
     ImmutableArray<ObservedHarvest>? ObservedHarvests = null);

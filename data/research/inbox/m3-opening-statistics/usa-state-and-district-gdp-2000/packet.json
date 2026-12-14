@@ -1,0 +1,1846 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "usa-state-and-district-gdp-2000",
+  "state": "ready",
+  "summary": "Nominální HDP za rok 2000 v milionech tehdejších dolarů pro 50 států USA a District of Columbia. Všech 51 údajů, osm kontrolních součtů za oblasti BEA a jeden národní kontrolní údaj byly porovnány mezi tabulkami SAGDP1 a SAGDP2. Washington jako stát odpovídá US-WA, federální distrikt US-DC.",
+  "sources": [
+    {
+      "id": "bea-sagdp",
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "title": "Annual GDP by state, SAGDP1 and SAGDP2",
+      "url": "https://apps.bea.gov/regional/zip/SAGDP.zip",
+      "edition": "2026-09-30, 1997–2025, SHA-256 3d3c5bc7bd243138cd4ec07d6f5e862bdb533683a538c3a6db61aa2fbc7085ef",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "bea-coverage",
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "title": "Are Puerto Rico and the U.S. Territories included in the estimates of U.S. GDP?",
+      "url": "https://www.bea.gov/help/faq/1188",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "usa-bea-00000-2000",
+      "record_set": "usa-national-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10250952,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=00000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=00000, LineCode=1, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__Footnotes.html, note * on the national total"
+        },
+        {
+          "source_id": "bea-coverage",
+          "locator": "First paragraph, geographic coverage of U.S. national GDP"
+        }
+      ],
+      "notes": "Národní účet zahrnuje federální činnost v zahraničí, kterou státní součet nezahrnuje. Portoriko a ostatní samostatná ostrovní území nejsou součástí tohoto národního HDP."
+    },
+    {
+      "id": "usa-bea-01000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-AL",
+        "source_label": "Alabama",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 120522.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=01000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=01000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-02000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-AK",
+        "source_label": "Alaska",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26934,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=02000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=02000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-04000-2000",
+      "record_set": "usa-region-6-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-AZ",
+        "source_label": "Arizona",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 165735.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=04000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=04000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-05000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-AR",
+        "source_label": "Arkansas",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 69176.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=05000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=05000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-06000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-CA",
+        "source_label": "California",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1354791.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=06000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=06000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-08000-2000",
+      "record_set": "usa-region-7-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-CO",
+        "source_label": "Colorado",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 179303.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=08000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=08000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-09000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-CT",
+        "source_label": "Connecticut",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 165523.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=09000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=09000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-10000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-DE",
+        "source_label": "Delaware",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 43559.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=10000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=10000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-11000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-DC",
+        "source_label": "District of Columbia",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 61267.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=11000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=11000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-12000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-FL",
+        "source_label": "Florida",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 490094.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=12000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=12000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-13000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-GA",
+        "source_label": "Georgia",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 305323.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=13000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=13000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-15000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-HI",
+        "source_label": "Hawaii",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 41089.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=15000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=15000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-16000-2000",
+      "record_set": "usa-region-7-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-ID",
+        "source_label": "Idaho",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 38344.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=16000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=16000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-17000-2000",
+      "record_set": "usa-region-3-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-IL",
+        "source_label": "Illinois",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 486089.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=17000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=17000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-18000-2000",
+      "record_set": "usa-region-3-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-IN",
+        "source_label": "Indiana",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 204147.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=18000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=18000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-19000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-IA",
+        "source_label": "Iowa",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 93125.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=19000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=19000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-20000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-KS",
+        "source_label": "Kansas",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 85990.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=20000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=20000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-21000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-KY",
+        "source_label": "Kentucky",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 114549.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=21000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=21000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-22000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-LA",
+        "source_label": "Louisiana",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 132375.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=22000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=22000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-23000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-ME",
+        "source_label": "Maine",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 37222,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=23000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=23000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-24000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MD",
+        "source_label": "Maryland",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 191430.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=24000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=24000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-25000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MA",
+        "source_label": "Massachusetts",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 287091.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=25000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=25000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-26000-2000",
+      "record_set": "usa-region-3-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MI",
+        "source_label": "Michigan",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 351879.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=26000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=26000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-27000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MN",
+        "source_label": "Minnesota",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 192389.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=27000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=27000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-28000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MS",
+        "source_label": "Mississippi",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 66051.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=28000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=28000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-29000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MO",
+        "source_label": "Missouri",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 187012.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=29000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=29000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-30000-2000",
+      "record_set": "usa-region-7-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-MT",
+        "source_label": "Montana",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21935.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=30000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=30000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-31000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NE",
+        "source_label": "Nebraska",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 56582.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=31000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=31000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-32000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NV",
+        "source_label": "Nevada",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 77181.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=32000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=32000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-33000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NH",
+        "source_label": "New Hampshire",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 45604.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=33000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=33000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-34000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NJ",
+        "source_label": "New Jersey",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 360530.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=34000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=34000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-35000-2000",
+      "record_set": "usa-region-6-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NM",
+        "source_label": "New Mexico",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 55002.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=35000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=35000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-36000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NY",
+        "source_label": "New York",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 839853,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=36000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=36000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-37000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-NC",
+        "source_label": "North Carolina",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 277556.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=37000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=37000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-38000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-ND",
+        "source_label": "North Dakota",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18115.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=38000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=38000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-39000-2000",
+      "record_set": "usa-region-3-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-OH",
+        "source_label": "Ohio",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 391032.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=39000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=39000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-40000-2000",
+      "record_set": "usa-region-6-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-OK",
+        "source_label": "Oklahoma",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 91645.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=40000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=40000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-41000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-OR",
+        "source_label": "Oregon",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 117057.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=41000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=41000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-42000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-PA",
+        "source_label": "Pennsylvania",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 409330.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=42000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=42000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-44000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-RI",
+        "source_label": "Rhode Island",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 34608.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=44000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=44000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-45000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-SC",
+        "source_label": "South Carolina",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 115332.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=45000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=45000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-46000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-SD",
+        "source_label": "South Dakota",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22866.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=46000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=46000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-47000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-TN",
+        "source_label": "Tennessee",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 182209.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=47000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=47000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-48000-2000",
+      "record_set": "usa-region-6-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-TX",
+        "source_label": "Texas",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 742161.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=48000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=48000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-49000-2000",
+      "record_set": "usa-region-7-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-UT",
+        "source_label": "Utah",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70056.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=49000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=49000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-50000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-VT",
+        "source_label": "Vermont",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18492.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=50000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=50000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-51000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-VA",
+        "source_label": "Virginia",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 268608.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=51000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=51000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-53000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-WA",
+        "source_label": "Washington",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 237594,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=53000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=53000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-54000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-WV",
+        "source_label": "West Virginia",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 42620.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=54000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=54000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-55000-2000",
+      "record_set": "usa-region-3-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-WI",
+        "source_label": "Wisconsin",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 180883.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=55000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=55000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-56000-2000",
+      "record_set": "usa-region-7-2000",
+      "subject": {
+        "kind": "region",
+        "id": "US-WY",
+        "source_label": "Wyoming",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17153.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=56000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=56000, LineCode=1, 2000"
+        }
+      ]
+    },
+    {
+      "id": "usa-bea-91000-2000",
+      "record_set": "usa-region-1-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "New England",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 588543.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=91000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=91000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-92000-2000",
+      "record_set": "usa-region-2-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Mideast",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1905971.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=92000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=92000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-93000-2000",
+      "record_set": "usa-region-3-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Great Lakes",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1614031.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=93000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=93000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-94000-2000",
+      "record_set": "usa-region-4-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Plains",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 656083,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=94000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=94000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-95000-2000",
+      "record_set": "usa-region-5-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Southeast",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2184421.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=95000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=95000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-96000-2000",
+      "record_set": "usa-region-6-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Southwest",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1054545,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=96000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=96000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-97000-2000",
+      "record_set": "usa-region-7-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Rocky Mountain",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 326792.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=97000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=97000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    },
+    {
+      "id": "usa-bea-98000-2000",
+      "record_set": "usa-region-8-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Far West",
+        "mapping": "source-narrower"
+      },
+      "metric": "economy.gdp.bea-region",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1854647.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP1__ALL_AREAS_1997_2025.csv, GeoFIPS=98000, LineCode=3, 2000"
+        },
+        {
+          "source_id": "bea-sagdp",
+          "locator": "SAGDP2__ALL_AREAS_1997_2025.csv, GeoFIPS=98000, LineCode=1, 2000"
+        }
+      ],
+      "notes": "Kontrolní součet za statistickou oblast BEA. Obsahuje státy se stejným record_set."
+    }
+  ],
+  "open_questions": [
+    "Ověřit samostatné místní účty pro Americkou Samou, Guam, Severní Mariany, Portoriko, Menší odlehlé ostrovy USA a Americké Panenské ostrovy v roce 2000. Údaje z tabulek SAGDP se na ně nevztahují."
+  ]
+}

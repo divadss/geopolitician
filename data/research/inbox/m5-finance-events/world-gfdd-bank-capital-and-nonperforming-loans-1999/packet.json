@@ -1,0 +1,4107 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "world-gfdd-bank-capital-and-nonperforming-loans-1999",
+  "state": "ready",
+  "summary": "Národní ukazatele GFDD za rok 1999. Kapitalizace bank a podíl nesplácených úvěrů mají odlišné jmenovatele. České a slovenské rozvahy mají při načtení přednost.",
+  "sources": [
+    {
+      "id": "capital",
+      "publisher": "World Bank, Global Financial Development Database",
+      "title": "GFDD.SI.03 — Bank capital to total assets (%)",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/GFDD.SI.03?date=1999&source=32&format=json&per_page=400",
+      "accessed_on": "2026-12-14",
+      "edition": "Aktualizace 2022-09-23, SHA-256 5eb06f6cbe45866023a7c927970920665d79e53b43ce4c2bcb61edf423f1f3d7"
+    },
+    {
+      "id": "nonperforming",
+      "publisher": "World Bank, Global Financial Development Database",
+      "title": "GFDD.SI.02 — Bank non-performing loans to gross loans (%)",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/GFDD.SI.02?date=1999&source=32&format=json&per_page=400",
+      "accessed_on": "2026-12-14",
+      "edition": "Aktualizace 2022-09-23, SHA-256 5a6ed72e397ea28854f369423303a545152e8d7a3612d15f93e73fe24caae5a3"
+    }
+  ],
+  "records": [
+    {
+      "id": "are-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "are-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ARE",
+        "source_label": "United Arab Emirates",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ARE / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "arg-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "arg-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ARG / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "arg-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "arg-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ARG / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "arm-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "arm-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ARM / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "arm-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "arm-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ARM / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "aus-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "aus-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / AUS / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "aus-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "aus-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.60000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / AUS / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "aut-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "aut-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / AUT / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "aut-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "aut-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / AUT / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "bel-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "bel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.0999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / BEL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "bel-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "bel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / BEL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "bgd-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "bgd-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / BGD / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "bgd-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "bgd-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41.099998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / BGD / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "bgr-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "bgr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / BGR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "bgr-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "bgr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26.700001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / BGR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "bol-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "bol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / BOL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "bol-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "bol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.5999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / BOL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "bra-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "bra-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / BRA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "bra-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "bra-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / BRA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "can-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "can-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / CAN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "can-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "can-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / CAN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "che-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "che-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / CHE / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "che-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "che-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.5999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / CHE / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "chl-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "chl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / CHL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "chl-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "chl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / CHL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "chn-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "chn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / CHN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "col-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "col-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / COL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "col-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "col-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / COL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "cri-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "cri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / CRI / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "cri-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "cri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / CRI / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "cze-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / CZE / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "cze-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / CZE / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "deu-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.0999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / DEU / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "deu-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.5999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / DEU / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "dnk-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "dnk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.0999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / DNK / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "dnk-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "dnk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.60000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / DNK / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "dom-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "dom-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / DOM / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "dom-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "dom-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / DOM / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ecu-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ecu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ECU / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ecu-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ecu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ECU / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "egy-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "egy-1999",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt, Arab Rep.",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.4000001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / EGY / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "esp-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "esp-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.4000001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ESP / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "esp-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "esp-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ESP / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "est-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "est-1999",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / EST / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "est-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "est-1999",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / EST / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "fin-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "fin-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.5999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / FIN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "fin-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "fin-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / FIN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "fra-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "fra-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / FRA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "fra-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "fra-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / FRA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "gbr-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / GBR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "gbr-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / GBR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "gha-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "gha-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / GHA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "gha-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "gha-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / GHA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "grc-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "grc-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / GRC / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "grc-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "grc-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / GRC / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "hnd-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "hnd-1999",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / HND / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "hnd-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "hnd-1999",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / HND / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "hrv-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "hrv-1999",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / HRV / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "hrv-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "hrv-1999",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / HRV / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "hun-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "hun-1999",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / HUN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "hun-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "hun-1999",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / HUN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "idn-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "idn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32.900002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / IDN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ind-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ind-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / IND / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ind-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ind-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / IND / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "irl-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "irl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / IRL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "irl-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "irl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / IRL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "isl-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "isl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ISL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "isl-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "isl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ISL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "isr-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "isr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ISR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "isr-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "isr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ISR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ita-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ita-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ITA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ita-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ita-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ITA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "jor-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "jor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.9000001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / JOR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "jor-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "jor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / JOR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "jpn-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "jpn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.5999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / JPN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "jpn-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "jpn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / JPN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ken-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ken-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / KEN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ken-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ken-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33.700001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / KEN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "kor-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.9000001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / KOR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "kor-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / KOR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "kwt-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "kwt-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / KWT / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "kwt-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "kwt-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / KWT / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "lbn-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "lbn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LBN",
+        "source_label": "Lebanon",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.5999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / LBN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "lbn-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "lbn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LBN",
+        "source_label": "Lebanon",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / LBN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ltu-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ltu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.8999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / LTU / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ltu-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ltu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / LTU / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "lux-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "lux-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / LUX / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "lux-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "lux-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / LUX / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "lva-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "lva-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / LVA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "lva-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "lva-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / LVA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "mar-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "mar-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MAR",
+        "source_label": "Morocco",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.8999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / MAR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "mar-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "mar-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MAR",
+        "source_label": "Morocco",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / MAR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "mex-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "mex-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / MEX / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "mex-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "mex-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / MEX / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "mkd-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "mkd-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41.299999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / MKD / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "mlt-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "mlt-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / MLT / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "mlt-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "mlt-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / MLT / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "mus-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "mus-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MUS",
+        "source_label": "Mauritius",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.1000004,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / MUS / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "mus-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "mus-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MUS",
+        "source_label": "Mauritius",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / MUS / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "mys-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "mys-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.3999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / MYS / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "mys-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "mys-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / MYS / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "nga-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "nga-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / NGA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "nga-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "nga-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / NGA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "nld-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "nld-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / NLD / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "nld-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "nld-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / NLD / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "nor-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "nor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.0999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / NOR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "nor-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "nor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / NOR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "omn-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "omn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / OMN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "omn-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "omn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / OMN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "pak-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "pak-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / PAK / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "pak-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "pak-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / PAK / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "per-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "per-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / PER / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "per-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "per-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / PER / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "phl-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "phl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / PHL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "phl-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "phl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / PHL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "pol-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.0999999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / POL / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "pol-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / POL / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "prt-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "prt-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / PRT / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "prt-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "prt-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.4000001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / PRT / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "pry-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "pry-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PRY",
+        "source_label": "Paraguay",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / PRY / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "pry-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "pry-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PRY",
+        "source_label": "Paraguay",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / PRY / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "rus-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "rus-1999",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / RUS / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "rus-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "rus-1999",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / RUS / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "sau-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "sau-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.6000004,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / SAU / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "sau-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "sau-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / SAU / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "sgp-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "sgp-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / SGP / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "sgp-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "sgp-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.3000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / SGP / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "svk-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / SVK / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "svk-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23.700001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / SVK / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "svn-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "svn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / SVN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "swe-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "swe-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / SWE / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "swe-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "swe-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / SWE / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "tha-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "tha-1999",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / THA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "tha-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "tha-1999",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38.599998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / THA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "tun-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "tun-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18.799999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / TUN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "tur-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "tur-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / TUR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "tur-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "tur-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / TUR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "tza-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "tza-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "Tanzania",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / TZA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "tza-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "tza-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "Tanzania",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.200001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / TZA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "uga-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "uga-1999",
+      "subject": {
+        "kind": "government",
+        "id": "UGA",
+        "source_label": "Uganda",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / UGA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "uga-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "uga-1999",
+      "subject": {
+        "kind": "government",
+        "id": "UGA",
+        "source_label": "Uganda",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / UGA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ukr-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ukr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / UKR / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ukr-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ukr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35.799999,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / UKR / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ury-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ury-1999",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / URY / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ury-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ury-1999",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.6999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / URY / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "usa-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "usa-1999",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.3999996,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / USA / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "usa-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "usa-1999",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / USA / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "ven-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "ven-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela, RB",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / VEN / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "ven-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "ven-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela, RB",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.8000002,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / VEN / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    },
+    {
+      "id": "zaf-1999-capital-capital-and-reserves-to-total-assets",
+      "record_set": "zaf-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-and-reserves-to-total-assets",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.1999998,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "capital",
+          "locator": "GFDD.SI.03 / ZAF / 1999"
+        }
+      ],
+      "notes": "Kapitál a rezervy ku celkovým aktivům. Rozsah rezerv se může lišit od účetního vlastního kapitálu."
+    },
+    {
+      "id": "zaf-1999-nonperforming-nonperforming-loans-to-gross-loans",
+      "record_set": "zaf-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans-to-gross-loans",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.9000001,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nonperforming",
+          "locator": "GFDD.SI.02 / ZAF / 1999"
+        }
+      ],
+      "notes": "Nesplácené úvěry vůči hrubým úvěrům. Národní dohledové definice se liší."
+    }
+  ],
+  "open_questions": [
+    "Dohledat národní definice klasifikovaných úvěrů, likviditu a samostatné objemy aktiv a pasiv."
+  ]
+}

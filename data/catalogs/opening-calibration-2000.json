@@ -55,7 +55,15 @@
           "inflation": 0.126862687,
           "netMigration": 250971
         }
-      ]
+      ],
+      "pupilsPerTeacher": 33,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 26385,
+        "enrolled": 875605,
+        "grossPercent": 26.2905292510986
+      }
     },
     "AGO": {
       "productivity": 0.14759055,
@@ -161,7 +169,15 @@
           "netMigration": -48893
         }
       ],
-      "openingGrowth": 0.074628587
+      "openingGrowth": 0.074628587,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 12551,
+        "enrolled": 283249,
+        "grossPercent": 108.392868041992
+      }
     },
     "AND": {
       "preOpeningGrowth": 0.043744088,
@@ -258,7 +274,16 @@
           "inflation": 0.062
         }
       ],
-      "openingGrowth": 0.10852838
+      "openingGrowth": 0.10852838,
+      "nonperformingShare": 0.136,
+      "pupilsPerTeacher": 16,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 16916,
+        "enrolled": 273144,
+        "grossPercent": 119.755348205566
+      }
     },
     "ARG": {
       "productivity": 0.72036046,
@@ -315,7 +340,18 @@
         }
       ],
       "schoolAdmissionMonth": 3,
-      "openingGrowth": -0.0078899894
+      "openingGrowth": -0.0078899894,
+      "bankCapitalShare": 0.106,
+      "nonperformingShare": 0.089,
+      "researchOutputShare": 0.0043884,
+      "pupilsPerTeacher": 20,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 244412,
+        "enrolled": 4900956,
+        "grossPercent": 116.558296203613
+      }
     },
     "ARM": {
       "productivity": 0.26743066,
@@ -369,7 +405,18 @@
           "netMigration": -29921
         }
       ],
-      "openingGrowth": 0.059
+      "openingGrowth": 0.059,
+      "bankCapitalShare": 0.118,
+      "nonperformingShare": 0.08,
+      "researchOutputShare": 0.0019106,
+      "pupilsPerTeacher": 16,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 3,
+        "teachers": 15926,
+        "enrolled": 255943,
+        "grossPercent": 117.948257446289
+      }
     },
     "ATG": {
       "privateCreditShare": 0.537713496,
@@ -420,7 +467,15 @@
           "netMigration": 196
         }
       ],
-      "openingGrowth": 0.062035521
+      "openingGrowth": 0.062035521,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 695,
+        "enrolled": 13025,
+        "grossPercent": 135.142150878906
+      }
     },
     "AUS": {
       "productivity": 0.84906822,
@@ -478,12 +533,20 @@
         }
       ],
       "schoolAdmissionMonth": 2,
-      "openingGrowth": 0.039160575
+      "openingGrowth": 0.039160575,
+      "bankCapitalShare": 0.073,
+      "nonperformingShare": 0.006,
+      "researchOutputShare": 0.0157198,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 7,
+        "teachers": 105469
+      }
     },
     "AUT": {
       "productivity": 0.94379932,
       "monthlyHours": 149.86935093,
-      "bankCapitalShare": 0.052,
       "tourismNights": [
         9603694,
         10061805,
@@ -548,7 +611,26 @@
           "netMigration": 50676
         }
       ],
-      "openingGrowth": 0.031895229
+      "openingGrowth": 0.031895229,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 1742.1,
+        "compensation": 1120.4,
+        "investment": 294.9,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.052,
+      "nonperformingShare": 0.017,
+      "researchOutputShare": 0.0189667,
+      "pupilsPerTeacher": 13,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 4,
+        "teachers": 28890
+      },
+      "curativeBeds": 54869,
+      "averageHospitalStay": 7.76,
+      "annualDischarges": 1994267
     },
     "AZE": {
       "consumptionShare": 0.644115216,
@@ -602,7 +684,16 @@
           "netMigration": 16431
         }
       ],
-      "openingGrowth": 0.11099999
+      "openingGrowth": 0.11099999,
+      "researchOutputShare": 0.00336,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 37469,
+        "enrolled": 700136,
+        "grossPercent": 97.2074890136719
+      }
     },
     "BDI": {
       "productivity": 0.16276048,
@@ -657,12 +748,19 @@
           "netMigration": 17905
         }
       ],
-      "openingGrowth": -0.0085686406
+      "openingGrowth": -0.0085686406,
+      "pupilsPerTeacher": 55,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 12731,
+        "enrolled": 704785,
+        "grossPercent": 59.2368316650391
+      }
     },
     "BEL": {
       "productivity": 1.14548707,
       "monthlyHours": 132.42521757,
-      "bankCapitalShare": 0.041,
       "consumptionShare": 0.523121863,
       "investmentShare": 0.225070638,
       "cerealTonnes": 2513100,
@@ -713,7 +811,34 @@
           "netMigration": 50576
         }
       ],
-      "openingGrowth": 0.037167051
+      "openingGrowth": 0.037167051,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 3096.7,
+        "compensation": 2118.9,
+        "investment": 386.9,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.041,
+      "nonperformingShare": 0.027,
+      "researchOutputShare": 0.019362,
+      "curativeBeds": 63510,
+      "averageHospitalStay": 8.2,
+      "annualDischarges": 1728008,
+      "tourismNights": [
+        1143249,
+        1445795,
+        1870287,
+        2597788,
+        2436233,
+        2684184,
+        4705114,
+        4331347,
+        2369193,
+        2283947,
+        1749607,
+        1598601
+      ]
     },
     "BEN": {
       "productivity": 0.3205322,
@@ -769,7 +894,15 @@
           "netMigration": 30495
         }
       ],
-      "openingGrowth": 0.058577142
+      "openingGrowth": 0.058577142,
+      "pupilsPerTeacher": 53,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 17710,
+        "enrolled": 932424,
+        "grossPercent": 77.2928009033203
+      }
     },
     "BFA": {
       "productivity": 0.43482161,
@@ -824,7 +957,15 @@
           "netMigration": 9795
         }
       ],
-      "openingGrowth": 0.018884739
+      "openingGrowth": 0.018884739,
+      "pupilsPerTeacher": 49,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 17435,
+        "enrolled": 852160,
+        "grossPercent": 42.8175315856934
+      }
     },
     "BGD": {
       "monthlyHours": 213.40226357,
@@ -880,7 +1021,9 @@
           "netMigration": -1036635
         }
       ],
-      "openingGrowth": 0.052932947
+      "openingGrowth": 0.052932947,
+      "bankCapitalShare": 0.043,
+      "nonperformingShare": 0.411
     },
     "BGR": {
       "productivity": 0.88581818,
@@ -937,7 +1080,37 @@
           "netMigration": -14435
         }
       ],
-      "openingGrowth": 0.045872255
+      "openingGrowth": 0.045872255,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 376.8,
+        "compensation": 196.2,
+        "investment": 83.5,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.153,
+      "nonperformingShare": 0.267,
+      "researchOutputShare": 0.0049517,
+      "pupilsPerTeacher": 17,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 23344
+      },
+      "tourismNights": [
+        226173,
+        221834,
+        234169,
+        256662,
+        621107,
+        1202608,
+        1751468,
+        1900774,
+        1295880,
+        392594,
+        212395,
+        238475
+      ]
     },
     "BHR": {
       "productivity": 1.09190261,
@@ -992,7 +1165,13 @@
           "netMigration": 45682
         }
       ],
-      "openingGrowth": 0.053000694
+      "openingGrowth": 0.053000694,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 77720,
+        "grossPercent": 98.8778915405273
+      }
     },
     "BHS": {
       "consumptionShare": 0.572911185,
@@ -1046,7 +1225,15 @@
           "netMigration": 804
         }
       ],
-      "openingGrowth": 0.041484193
+      "openingGrowth": 0.041484193,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 2406,
+        "enrolled": 33780,
+        "grossPercent": 91.0757598876953
+      }
     },
     "BIH": {
       "consumptionShare": 1.00969113,
@@ -1152,7 +1339,16 @@
         }
       ],
       "openingGrowth": 0.058000033,
-      "inflation": 1
+      "inflation": 1,
+      "researchOutputShare": 0.007221,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 32940,
+        "enrolled": 599732,
+        "grossPercent": 117.421142578125
+      }
     },
     "BLZ": {
       "consumptionShare": 0.63455129,
@@ -1206,7 +1402,15 @@
           "netMigration": 2073
         }
       ],
-      "openingGrowth": 0.12240612
+      "openingGrowth": 0.12240612,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 1921,
+        "enrolled": 44788,
+        "grossPercent": 117.034683227539
+      }
     },
     "BOL": {
       "productivity": 0.35936239,
@@ -1262,7 +1466,18 @@
           "netMigration": -15594
         }
       ],
-      "openingGrowth": 0.025078108
+      "openingGrowth": 0.025078108,
+      "bankCapitalShare": 0.092,
+      "nonperformingShare": 0.066,
+      "researchOutputShare": 0.0028744,
+      "pupilsPerTeacher": 25,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 58441,
+        "enrolled": 1444879,
+        "grossPercent": 113.843330383301
+      }
     },
     "BRA": {
       "productivity": 0.66824609,
@@ -1320,7 +1535,16 @@
         }
       ],
       "schoolAdmissionMonth": 2,
-      "openingGrowth": 0.043879494
+      "openingGrowth": 0.043879494,
+      "bankCapitalShare": 0.116,
+      "nonperformingShare": 0.087,
+      "researchOutputShare": 0.0104752,
+      "pupilsPerTeacher": 25,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 815079
+      }
     },
     "BRB": {
       "productivity": 1.22075069,
@@ -1372,7 +1596,15 @@
           "netMigration": 330
         }
       ],
-      "openingGrowth": 0.044471895
+      "openingGrowth": 0.044471895,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 1393,
+        "enrolled": 24475,
+        "grossPercent": 102.616241455078
+      }
     },
     "BRN": {
       "consumptionShare": 0.159545285,
@@ -1425,7 +1657,15 @@
           "netMigration": 1163
         }
       ],
-      "openingGrowth": 0.034746763
+      "openingGrowth": 0.034746763,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 3324,
+        "enrolled": 45428,
+        "grossPercent": 112.037879943848
+      }
     },
     "BTN": {
       "consumptionShare": 0.400413418,
@@ -1478,7 +1718,15 @@
           "netMigration": 848
         }
       ],
-      "openingGrowth": 0.033550684
+      "openingGrowth": 0.033550684,
+      "pupilsPerTeacher": 41,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 2068,
+        "enrolled": 85092,
+        "grossPercent": 77.8631820678711
+      }
     },
     "BWA": {
       "productivity": 0.78190118,
@@ -1534,7 +1782,15 @@
           "netMigration": 4283
         }
       ],
-      "openingGrowth": 0.019876958
+      "openingGrowth": 0.019876958,
+      "pupilsPerTeacher": 27,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 12135,
+        "enrolled": 324283,
+        "grossPercent": 107.469581604004
+      }
     },
     "CAF": {
       "productivity": 0.37853396,
@@ -1645,7 +1901,18 @@
           "netMigration": 204526
         }
       ],
-      "openingGrowth": 0.051385392
+      "openingGrowth": 0.051385392,
+      "bankCapitalShare": 0.047,
+      "nonperformingShare": 0.012,
+      "researchOutputShare": 0.0185849,
+      "pupilsPerTeacher": 17,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 141045,
+        "enrolled": 2456434,
+        "grossPercent": 99.4177627563477
+      }
     },
     "CHE": {
       "productivity": 0.94288129,
@@ -1702,7 +1969,39 @@
           "netMigration": 33203
         }
       ],
-      "openingGrowth": 0.036332167
+      "openingGrowth": 0.036332167,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 5387,
+        "compensation": 1671.2,
+        "investment": 1673.6,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.043,
+      "nonperformingShare": 0.046,
+      "researchOutputShare": 0.0226386,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 538372,
+        "grossPercent": 104.152786254883
+      },
+      "curativeBeds": 38128,
+      "averageHospitalStay": 9.3,
+      "tourismNights": [
+        5725522,
+        6541395,
+        6566661,
+        4896809,
+        4543997,
+        5909143,
+        8043073,
+        8220382,
+        6401404,
+        4821501,
+        3062162,
+        4044752
+      ]
     },
     "CHL": {
       "productivity": 0.64202696,
@@ -1759,7 +2058,17 @@
         }
       ],
       "schoolAdmissionMonth": 3,
-      "openingGrowth": 0.049716215
+      "openingGrowth": 0.049716215,
+      "bankCapitalShare": 0.078,
+      "nonperformingShare": 0.017,
+      "pupilsPerTeacher": 32,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 55808,
+        "enrolled": 1798515,
+        "grossPercent": 101.363563537598
+      }
     },
     "CHN": {
       "productivity": 0.34589577,
@@ -1816,7 +2125,9 @@
           "netMigration": -103701
         }
       ],
-      "openingGrowth": 0.085735733
+      "openingGrowth": 0.085735733,
+      "bankCapitalShare": 0.052,
+      "researchOutputShare": 0.0088409
     },
     "CIV": {
       "productivity": 0.63715166,
@@ -1869,7 +2180,15 @@
           "netMigration": -117342
         }
       ],
-      "openingGrowth": -0.0026578946
+      "openingGrowth": -0.0026578946,
+      "pupilsPerTeacher": 45,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 43205,
+        "enrolled": 1943101,
+        "grossPercent": 64.5294876098633
+      }
     },
     "CMR": {
       "productivity": 0.44914955,
@@ -1925,7 +2244,15 @@
           "netMigration": -27775
         }
       ],
-      "openingGrowth": 0.038324178
+      "openingGrowth": 0.038324178,
+      "pupilsPerTeacher": 52,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 41142,
+        "enrolled": 2133707,
+        "grossPercent": 86.1725006103516
+      }
     },
     "COD": {
       "consumptionShare": 0.876240931,
@@ -1979,7 +2306,15 @@
         }
       ],
       "openingGrowth": -0.069109273,
-      "inflation": 1
+      "inflation": 1,
+      "pupilsPerTeacher": 26,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 154618,
+        "enrolled": 4022411,
+        "grossPercent": 50.2562294006348
+      }
     },
     "COG": {
       "consumptionShare": 0.23504514,
@@ -2033,7 +2368,15 @@
           "netMigration": 38337
         }
       ],
-      "openingGrowth": 0.075759804
+      "openingGrowth": 0.075759804,
+      "pupilsPerTeacher": 60,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 6923,
+        "enrolled": 418707,
+        "grossPercent": 83.168701171875
+      }
     },
     "COK": {
       "historical": [
@@ -2134,7 +2477,18 @@
           "netMigration": -41465
         }
       ],
-      "openingGrowth": 0.029248615
+      "openingGrowth": 0.029248615,
+      "bankCapitalShare": 0.109,
+      "nonperformingShare": 0.136,
+      "researchOutputShare": 0.0013106,
+      "pupilsPerTeacher": 26,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 197374,
+        "enrolled": 5221018,
+        "grossPercent": 124.298286437988
+      }
     },
     "COM": {
       "consumptionShare": 0.889972465,
@@ -2186,7 +2540,15 @@
           "netMigration": -2760
         }
       ],
-      "openingGrowth": -0.010070189
+      "openingGrowth": -0.010070189,
+      "pupilsPerTeacher": 37,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 2536,
+        "enrolled": 93421,
+        "grossPercent": 93.0099029541016
+      }
     },
     "CPV": {
       "privateCreditShare": 0.401315189,
@@ -2238,7 +2600,15 @@
           "netMigration": -2768
         }
       ],
-      "openingGrowth": 0.14284869
+      "openingGrowth": 0.14284869,
+      "pupilsPerTeacher": 29,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 3190,
+        "enrolled": 91636,
+        "grossPercent": 116.196441650391
+      }
     },
     "CRI": {
       "productivity": 0.66800988,
@@ -2298,7 +2668,16 @@
         "noStandingForce": true,
         "source": "https://www.oas.org/dil/esp/constitucion_costa_rica.pdf"
       },
-      "openingGrowth": 0.038020721
+      "openingGrowth": 0.038020721,
+      "bankCapitalShare": 0.109,
+      "nonperformingShare": 0.027,
+      "researchOutputShare": 0.0041135,
+      "pupilsPerTeacher": 25,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 22111
+      }
     },
     "CUB": {
       "consumptionShare": 0.607160384,
@@ -2347,7 +2726,16 @@
           "netMigration": -16561
         }
       ],
-      "openingGrowth": 0.059147602
+      "openingGrowth": 0.059147602,
+      "researchOutputShare": 0.0047865,
+      "pupilsPerTeacher": 11,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 90920,
+        "enrolled": 1045578,
+        "grossPercent": 103.836959838867
+      }
     },
     "CYP": {
       "productivity": 0.86973989,
@@ -2403,15 +2791,46 @@
           "netMigration": 12616
         }
       ],
-      "openingGrowth": 0.059653045
+      "openingGrowth": 0.059653045,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 191,
+        "compensation": 80.5,
+        "investment": 61.3,
+        "source": "estat-gf02-1999"
+      },
+      "researchOutputShare": 0.002269,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 3608
+      },
+      "curativeBeds": 3139,
+      "averageHospitalStay": 5.5,
+      "annualDischarges": 58087,
+      "tourismNights": [
+        452874,
+        570294,
+        801786,
+        1176628,
+        1797088,
+        2105838,
+        2436727,
+        2608215,
+        2160281,
+        1938655,
+        850369,
+        520300
+      ],
+      "tourismExcludedRegions": [
+        "CYN",
+        "CNM"
+      ]
     },
     "CZE": {
       "productivity": 0.51631683,
       "monthlyHours": 157.96351288,
-      "researchOutputShare": 0.0110377,
-      "pupilsPerTeacher": 17,
-      "curativeBeds": 59300,
-      "averageHospitalStay": 11.6,
       "food": {
         "annualDemand": 3300.109,
         "annualHarvest": 3693.519,
@@ -2488,16 +2907,42 @@
         "reserveCallups": 300,
         "source": "https://www.sagit.cz/info/sb99218"
       },
-      "openingGrowth": 0.040106696
+      "openingGrowth": 0.040106696,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 39219,
+        "compensation": 25779,
+        "investment": 7370,
+        "source": "estat-gf02-1999"
+      },
+      "researchOutputShare": 0.0110377,
+      "pupilsPerTeacher": 17,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 38196
+      },
+      "curativeBeds": 59300,
+      "averageHospitalStay": 7.9,
+      "annualDischarges": 2045630,
+      "tourismNights": [
+        2599650,
+        3130602,
+        3163995,
+        2904622,
+        3760372,
+        4021255,
+        6722767,
+        6481395,
+        3826441,
+        3131118,
+        2371965,
+        2085434
+      ]
     },
     "DEU": {
       "productivity": 1.01123428,
       "monthlyHours": 122.16148374,
-      "researchOutputShare": 0.0238654,
-      "pupilsPerTeacher": 15,
-      "bankCapitalShare": 0.041,
-      "curativeBeds": 559651,
-      "averageHospitalStay": 10.1,
       "tourismNights": [
         14177550,
         15710108,
@@ -2577,7 +3022,26 @@
           "netMigration": 81351
         }
       ],
-      "openingGrowth": 0.028765231
+      "openingGrowth": 0.028765231,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 23053,
+        "compensation": 13322,
+        "investment": 3849,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.041,
+      "nonperformingShare": 0.046,
+      "researchOutputShare": 0.0238654,
+      "pupilsPerTeacher": 15,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 239206
+      },
+      "curativeBeds": 559651,
+      "averageHospitalStay": 10.1,
+      "annualDischarges": 16410123
     },
     "DJI": {
       "privateCreditShare": 0.320654354,
@@ -2626,7 +3090,13 @@
           "inflation": 0.031049664,
           "netMigration": -3779
         }
-      ]
+      ],
+      "pupilsPerTeacher": 40,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 966
+      }
     },
     "DMA": {
       "privateCreditShare": 0.504332663,
@@ -2677,7 +3147,15 @@
           "netMigration": -259
         }
       ],
-      "openingGrowth": 0.023402194
+      "openingGrowth": 0.023402194,
+      "pupilsPerTeacher": 20,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 602,
+        "enrolled": 11774,
+        "grossPercent": 117.881462097168
+      }
     },
     "DNK": {
       "productivity": 1.01598811,
@@ -2734,7 +3212,44 @@
           "netMigration": 6887
         }
       ],
-      "openingGrowth": 0.03724009
+      "openingGrowth": 0.03724009,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 19567.8,
+        "compensation": 9929.1,
+        "investment": 4359.2,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.061,
+      "nonperformingShare": 0.006,
+      "researchOutputShare": 0.0218774,
+      "pupilsPerTeacher": 10,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 37956
+      },
+      "curativeBeds": 22749,
+      "averageHospitalStay": 3.8,
+      "annualDischarges": 810568,
+      "tourismNights": [
+        583515,
+        741416,
+        1035801,
+        1777993,
+        2137142,
+        3173307,
+        6638016,
+        4148782,
+        1899172,
+        1181646,
+        939751,
+        917589
+      ],
+      "tourismExcludedRegions": [
+        "FRO",
+        "GRL"
+      ]
     },
     "DOM": {
       "productivity": 0.65415961,
@@ -2790,7 +3305,17 @@
           "netMigration": -37063
         }
       ],
-      "openingGrowth": 0.046517255
+      "openingGrowth": 0.046517255,
+      "bankCapitalShare": 0.108,
+      "nonperformingShare": 0.022,
+      "pupilsPerTeacher": 31,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 43941,
+        "enrolled": 1363609,
+        "grossPercent": 115.308647155762
+      }
     },
     "DZA": {
       "consumptionShare": 0.415710484,
@@ -2844,7 +3369,15 @@
           "netMigration": -51345
         }
       ],
-      "openingGrowth": 0.038
+      "openingGrowth": 0.038,
+      "pupilsPerTeacher": 28,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 170562,
+        "enrolled": 4843313,
+        "grossPercent": 109.734397888184
+      }
     },
     "ECU": {
       "productivity": 0.41778389,
@@ -2900,7 +3433,17 @@
           "netMigration": -16855
         }
       ],
-      "openingGrowth": 0.010918016
+      "openingGrowth": 0.010918016,
+      "bankCapitalShare": 0.129,
+      "nonperformingShare": 0.26,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 82809,
+        "enrolled": 1925420,
+        "grossPercent": 107.411689758301
+      }
     },
     "EGY": {
       "productivity": 1.03166246,
@@ -2956,7 +3499,17 @@
           "netMigration": -37129
         }
       ],
-      "openingGrowth": 0.063700038
+      "openingGrowth": 0.063700038,
+      "bankCapitalShare": 0.054,
+      "researchOutputShare": 0.0019247,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 345828,
+        "enrolled": 7947488,
+        "grossPercent": 89.0984268188477
+      }
     },
     "ERI": {
       "consumptionShare": 0.717465979,
@@ -3010,12 +3563,19 @@
           "inflation": 0.125
         }
       ],
-      "openingGrowth": -0.031419859
+      "openingGrowth": -0.031419859,
+      "pupilsPerTeacher": 48,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 6229,
+        "enrolled": 295941,
+        "grossPercent": 95.3378219604492
+      }
     },
     "ESP": {
       "productivity": 1.03191316,
       "monthlyHours": 146.06839653,
-      "bankCapitalShare": 0.064,
       "consumptionShare": 0.596375058,
       "investmentShare": 0.259726763,
       "grossSavingShare": 0.224347223,
@@ -3067,7 +3627,40 @@
           "netMigration": 629803
         }
       ],
-      "openingGrowth": 0.052006413
+      "openingGrowth": 0.052006413,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 6635,
+        "compensation": 4186,
+        "investment": 1540,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.064,
+      "nonperformingShare": 0.016,
+      "researchOutputShare": 0.0088315,
+      "pupilsPerTeacher": 15,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 174638
+      },
+      "curativeBeds": 117375,
+      "averageHospitalStay": 7.1,
+      "annualDischarges": 4723291,
+      "tourismNights": [
+        15475357,
+        16931598,
+        20864683,
+        25901300,
+        28672183,
+        34532278,
+        47288609,
+        54507695,
+        38096247,
+        28942503,
+        17497060,
+        15937045
+      ]
     },
     "EST": {
       "productivity": 0.5301674,
@@ -3123,7 +3716,40 @@
           "netMigration": -5208
         }
       ],
-      "openingGrowth": 0.10087639
+      "openingGrowth": 0.10087639,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 61.4,
+        "compensation": 19.6,
+        "investment": 25.5,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.155,
+      "nonperformingShare": 0.017,
+      "researchOutputShare": 0.006,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 8616
+      },
+      "curativeBeds": 8381,
+      "averageHospitalStay": 7.3,
+      "annualDischarges": 255565,
+      "tourismNights": [
+        82494,
+        89581,
+        112348,
+        130461,
+        154088,
+        175906,
+        235554,
+        203247,
+        150218,
+        140739,
+        121636,
+        115837
+      ]
     },
     "ETH": {
       "privateCreditShare": 0.17623864,
@@ -3175,12 +3801,19 @@
           "netMigration": -44421
         }
       ],
-      "openingGrowth": 0.060732175
+      "openingGrowth": 0.060732175,
+      "pupilsPerTeacher": 67,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 86833,
+        "enrolled": 5847259,
+        "grossPercent": 52.2387313842773
+      }
     },
     "FIN": {
       "productivity": 0.93329376,
       "monthlyHours": 142.05945445,
-      "bankCapitalShare": 0.056,
       "consumptionShare": 0.478113589,
       "investmentShare": 0.230668837,
       "grossSavingShare": 0.312449561,
@@ -3236,7 +3869,40 @@
         "reserveCallups": 240,
         "source": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1991/1723"
       },
-      "openingGrowth": 0.057537377
+      "openingGrowth": 0.057537377,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 1918,
+        "compensation": 802,
+        "investment": 758,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.056,
+      "nonperformingShare": 0.01,
+      "researchOutputShare": 0.0324271,
+      "pupilsPerTeacher": 17,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 23255
+      },
+      "curativeBeds": 20347,
+      "averageHospitalStay": 6.93,
+      "annualDischarges": 1074910,
+      "tourismNights": [
+        948105,
+        1101820,
+        1290227,
+        1103163,
+        1039204,
+        1752873,
+        2689571,
+        1814817,
+        1245290,
+        1080054,
+        1001648,
+        975330
+      ]
     },
     "FJI": {
       "productivity": 0.67786598,
@@ -3291,12 +3957,19 @@
           "netMigration": -6523
         }
       ],
-      "openingGrowth": -0.016999978
+      "openingGrowth": -0.016999978,
+      "pupilsPerTeacher": 28,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 4079,
+        "enrolled": 114710,
+        "grossPercent": 100.265716552734
+      }
     },
     "FRA": {
       "productivity": 1.17324996,
       "monthlyHours": 129.8615668,
-      "bankCapitalShare": 0.068,
       "consumptionShare": 0.538448989,
       "investmentShare": 0.208814379,
       "grossSavingShare": 0.237110537,
@@ -3348,7 +4021,55 @@
           "netMigration": 191417
         }
       ],
-      "openingGrowth": 0.04141
+      "openingGrowth": 0.04141,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 27641.3,
+        "compensation": 14608.7,
+        "investment": 4994,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.068,
+      "nonperformingShare": 0.057,
+      "researchOutputShare": 0.0210066,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 207216
+      },
+      "curativeBeds": 246817,
+      "averageHospitalStay": 5.6,
+      "annualDischarges": 11973835,
+      "tourismNights": [
+        10337141,
+        11403430,
+        13527223,
+        14986471,
+        19843871,
+        26870782,
+        57781800,
+        65372234,
+        23696024,
+        14642621,
+        10796805,
+        10866158
+      ],
+      "tourismExcludedRegions": [
+        "FR-GF",
+        "FR-GP",
+        "FR-MQ",
+        "FR-RE",
+        "FR-YT",
+        "CLP",
+        "PYF",
+        "ATF",
+        "NCL",
+        "BLM",
+        "MAF",
+        "SPM",
+        "WLF"
+      ]
     },
     "FSM": {
       "privateCreditShare": 0.311802098,
@@ -3454,12 +4175,19 @@
           "netMigration": 8555
         }
       ],
-      "openingGrowth": -0.018829664
+      "openingGrowth": -0.018829664,
+      "pupilsPerTeacher": 52,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 5107,
+        "enrolled": 265244,
+        "grossPercent": 133.682098388672
+      }
     },
     "GBR": {
       "productivity": 0.93179631,
       "monthlyHours": 141.07949618,
-      "bankCapitalShare": 0.075,
       "consumptionShare": 0.657473711,
       "investmentShare": 0.182268712,
       "grossSavingShare": 0.170959854,
@@ -3512,7 +4240,51 @@
           "netMigration": 308279
         }
       ],
-      "openingGrowth": 0.045243807
+      "openingGrowth": 0.045243807,
+      "bankCapitalShare": 0.075,
+      "nonperformingShare": 0.03,
+      "researchOutputShare": 0.0160963,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 248148,
+        "enrolled": 4631623,
+        "grossPercent": 100.591758728027
+      },
+      "tourismNights": [
+        10845252,
+        12188186,
+        17794424,
+        21176116,
+        23730052,
+        25620522,
+        40122392,
+        50118529,
+        27467301,
+        23168196,
+        15884912,
+        13640586
+      ],
+      "tourismExcludedRegions": [
+        "WSB",
+        "AIA",
+        "BMU",
+        "IOT",
+        "VGB",
+        "CYM",
+        "ESB",
+        "FLK",
+        "GIB",
+        "GGY",
+        "IMN",
+        "JEY",
+        "MSR",
+        "PCN",
+        "SHN",
+        "SGS",
+        "TCA"
+      ]
     },
     "GEO": {
       "consumptionShare": 0.905129156,
@@ -3566,7 +4338,16 @@
           "netMigration": -31216
         }
       ],
-      "openingGrowth": 0.018403812
+      "openingGrowth": 0.018403812,
+      "researchOutputShare": 0.002153,
+      "pupilsPerTeacher": 17,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 17714,
+        "enrolled": 298352,
+        "grossPercent": 107.290756225586
+      }
     },
     "GHA": {
       "consumptionShare": 0.842736986,
@@ -3621,7 +4402,17 @@
           "netMigration": 21272
         }
       ],
-      "openingGrowth": 0.037000001
+      "openingGrowth": 0.037000001,
+      "bankCapitalShare": 0.119,
+      "nonperformingShare": 0.128,
+      "pupilsPerTeacher": 34,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 75799,
+        "enrolled": 2560886,
+        "grossPercent": 79.9403762817383
+      }
     },
     "GIN": {
       "consumptionShare": 0.527250263,
@@ -3675,7 +4466,15 @@
           "netMigration": -71015
         }
       ],
-      "openingGrowth": 0.025030606
+      "openingGrowth": 0.025030606,
+      "pupilsPerTeacher": 46,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 17340,
+        "enrolled": 790497,
+        "grossPercent": 58.3812294006348
+      }
     },
     "GMB": {
       "consumptionShare": 0.898762876,
@@ -3729,7 +4528,15 @@
           "netMigration": -3209
         }
       ],
-      "openingGrowth": 0.055000002
+      "openingGrowth": 0.055000002,
+      "pupilsPerTeacher": 37,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 4664,
+        "enrolled": 174626,
+        "grossPercent": 70.9850234985352
+      }
     },
     "GNB": {
       "consumptionShare": 0.895330935,
@@ -3782,7 +4589,15 @@
           "netMigration": -4662
         }
       ],
-      "openingGrowth": 0.011002782
+      "openingGrowth": 0.011002782,
+      "pupilsPerTeacher": 44,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 3405,
+        "enrolled": 150041,
+        "grossPercent": 75.5002975463867
+      }
     },
     "GNQ": {
       "privateCreditShare": 0.0363341617,
@@ -3832,12 +4647,19 @@
           "netMigration": 15548
         }
       ],
-      "openingGrowth": 0.1821378
+      "openingGrowth": 0.1821378,
+      "pupilsPerTeacher": 43,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 1691,
+        "enrolled": 73377,
+        "grossPercent": 81.5698776245117
+      }
     },
     "GRC": {
       "productivity": 0.71865875,
       "monthlyHours": 175.63653691,
-      "bankCapitalShare": 0.101,
       "consumptionShare": 0.660354081,
       "investmentShare": 0.259373548,
       "grossSavingShare": 0.202069887,
@@ -3889,7 +4711,45 @@
           "netMigration": 33297
         }
       ],
-      "openingGrowth": 0.04137827
+      "openingGrowth": 0.04137827,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 4480,
+        "compensation": 1615,
+        "investment": 1506,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.101,
+      "nonperformingShare": 0.155,
+      "researchOutputShare": 0.0059085,
+      "pupilsPerTeacher": 13,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 48104,
+        "enrolled": 645313,
+        "grossPercent": 102.308349609375
+      },
+      "curativeBeds": 40874,
+      "averageHospitalStay": 6.2,
+      "annualDischarges": 1731628,
+      "tourismNights": [
+        1084530,
+        1144322,
+        1482577,
+        3126069,
+        6619150,
+        8508400,
+        11125988,
+        12364668,
+        8952264,
+        5271806,
+        1286018,
+        1220101
+      ],
+      "tourismExcludedRegions": [
+        "GR-69"
+      ]
     },
     "GRD": {
       "privateCreditShare": 0.625581236,
@@ -3940,7 +4800,15 @@
           "netMigration": -672
         }
       ],
-      "openingGrowth": 0.048879521
+      "openingGrowth": 0.048879521,
+      "pupilsPerTeacher": 20,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 796,
+        "enrolled": 16178,
+        "grossPercent": 94.5418395996094
+      }
     },
     "GTM": {
       "productivity": 0.72565448,
@@ -3995,7 +4863,15 @@
           "netMigration": -49636
         }
       ],
-      "openingGrowth": 0.036088687
+      "openingGrowth": 0.036088687,
+      "pupilsPerTeacher": 33,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 58641,
+        "enrolled": 1909389,
+        "grossPercent": 98.8193283081055
+      }
     },
     "GUY": {
       "consumptionShare": 0.661605612,
@@ -4049,7 +4925,15 @@
           "netMigration": -12290
         }
       ],
-      "openingGrowth": -0.013638039
+      "openingGrowth": -0.013638039,
+      "pupilsPerTeacher": 26,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 4153,
+        "enrolled": 108909,
+        "grossPercent": 98.2578506469727
+      }
     },
     "HND": {
       "productivity": 0.47172812,
@@ -4103,7 +4987,18 @@
           "netMigration": -6190
         }
       ],
-      "openingGrowth": 0.096122188
+      "openingGrowth": 0.096122188,
+      "bankCapitalShare": 0.1,
+      "nonperformingShare": 0.112,
+      "researchOutputShare": 0.0004453,
+      "pupilsPerTeacher": 34,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 32144,
+        "enrolled": 1094792,
+        "grossPercent": 103.204963684082
+      }
     },
     "HRV": {
       "productivity": 0.65156096,
@@ -4159,7 +5054,39 @@
           "netMigration": 10629
         }
       ],
-      "openingGrowth": 0.029476591
+      "openingGrowth": 0.029476591,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 511,
+        "compensation": 347.8,
+        "investment": 25.2,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.152,
+      "nonperformingShare": 0.103,
+      "researchOutputShare": 0.0104221,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 10605
+      },
+      "averageHospitalStay": 9.22,
+      "annualDischarges": 608266,
+      "tourismNights": [
+        211314,
+        242720,
+        403385,
+        1044949,
+        2308088,
+        4501628,
+        7939583,
+        8906750,
+        3687746,
+        1074546,
+        284007,
+        252969
+      ]
     },
     "HTI": {
       "consumptionShare": 0.971339332,
@@ -4270,7 +5197,40 @@
           "netMigration": 16925
         }
       ],
-      "openingGrowth": 0.04409375
+      "openingGrowth": 0.04409375,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 149048,
+        "compensation": 64812,
+        "investment": 52461,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.097,
+      "nonperformingShare": 0.042,
+      "researchOutputShare": 0.0078999,
+      "pupilsPerTeacher": 11,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 46777
+      },
+      "curativeBeds": 63227,
+      "averageHospitalStay": 7.14,
+      "annualDischarges": 2230046,
+      "tourismNights": [
+        690024,
+        716220,
+        1088818,
+        1339151,
+        1950404,
+        2307985,
+        3528892,
+        3501249,
+        1910279,
+        1521848,
+        1030229,
+        844868
+      ]
     },
     "IDN": {
       "productivity": 0.44153205,
@@ -4326,7 +5286,17 @@
           "netMigration": -76784
         }
       ],
-      "openingGrowth": 0.049200677
+      "openingGrowth": 0.049200677,
+      "nonperformingShare": 0.329,
+      "researchOutputShare": 0.0006769,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 1288965,
+        "enrolled": 28508964,
+        "grossPercent": 108.993591308594
+      }
     },
     "IND": {
       "productivity": 0.32761234,
@@ -4383,12 +5353,22 @@
           "netMigration": -929454
         }
       ],
-      "openingGrowth": 0.038409912
+      "openingGrowth": 0.038409912,
+      "bankCapitalShare": 0.058,
+      "nonperformingShare": 0.147,
+      "researchOutputShare": 0.0075699,
+      "pupilsPerTeacher": 40,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 2840314,
+        "enrolled": 113612544,
+        "grossPercent": 98.808967590332
+      }
     },
     "IRL": {
       "productivity": 1.27144873,
       "monthlyHours": 161.06031568,
-      "bankCapitalShare": 0.073,
       "consumptionShare": 0.469234254,
       "investmentShare": 0.237420484,
       "cerealTonnes": 2177490.65,
@@ -4439,7 +5419,40 @@
           "netMigration": 63983
         }
       ],
-      "openingGrowth": 0.094035248
+      "openingGrowth": 0.094035248,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 513.9,
+        "compensation": 390,
+        "investment": 41.5,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.073,
+      "nonperformingShare": 0.01,
+      "researchOutputShare": 0.0108383,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 8,
+        "teachers": 21148
+      },
+      "curativeBeds": 10620,
+      "averageHospitalStay": 6.4,
+      "annualDischarges": 541327,
+      "tourismNights": [
+        1081793,
+        1366359,
+        1825677,
+        2157112,
+        2552683,
+        3224653,
+        4547213,
+        5124043,
+        3031244,
+        2040960,
+        1486363,
+        1485900
+      ]
     },
     "IRN": {
       "productivity": 0.6921761,
@@ -4495,7 +5508,15 @@
           "netMigration": 765873
         }
       ],
-      "openingGrowth": 0.058455275
+      "openingGrowth": 0.058455275,
+      "pupilsPerTeacher": 26,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 316939,
+        "enrolled": 8287537,
+        "grossPercent": 97.7706298828125
+      }
     },
     "IRQ": {
       "productivity": 0.93552262,
@@ -4548,7 +5569,15 @@
           "netMigration": 51019
         }
       ],
-      "openingGrowth": 0.16796134
+      "openingGrowth": 0.16796134,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 170141,
+        "enrolled": 3639362,
+        "grossPercent": 89.9259414672852
+      }
     },
     "ISL": {
       "productivity": 0.89887166,
@@ -4608,7 +5637,31 @@
         "noStandingForce": true,
         "source": "https://www.government.is/topics/foreign-affairs/national-security/"
       },
-      "openingGrowth": 0.049051821
+      "openingGrowth": 0.049051821,
+      "bankCapitalShare": 0.068,
+      "nonperformingShare": 0.025,
+      "researchOutputShare": 0.0257201,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "enrolled": 31282,
+        "grossPercent": 99.1379928588867
+      },
+      "annualDischarges": 49451,
+      "tourismNights": [
+        35422,
+        49480,
+        73532,
+        77999,
+        92809,
+        254514,
+        499800,
+        386996,
+        101343,
+        71255,
+        58742,
+        35030
+      ]
     },
     "ISR": {
       "productivity": 0.86789191,
@@ -4665,12 +5718,20 @@
           "netMigration": 10975
         }
       ],
-      "openingGrowth": 0.08591522
+      "openingGrowth": 0.08591522,
+      "bankCapitalShare": 0.068,
+      "nonperformingShare": 0.09,
+      "researchOutputShare": 0.0381316,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 49863
+      }
     },
     "ITA": {
       "productivity": 0.98817092,
       "monthlyHours": 154.18316427,
-      "bankCapitalShare": 0.068,
       "consumptionShare": 0.600053971,
       "investmentShare": 0.212257587,
       "grossSavingShare": 0.210495052,
@@ -4722,7 +5783,40 @@
           "netMigration": 258702
         }
       ],
-      "openingGrowth": 0.038820989
+      "openingGrowth": 0.038820989,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 12623,
+        "compensation": 8693,
+        "investment": 2519,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.068,
+      "nonperformingShare": 0.098,
+      "researchOutputShare": 0.0100104,
+      "pupilsPerTeacher": 11,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 258827
+      },
+      "curativeBeds": 240123,
+      "averageHospitalStay": 6.96,
+      "annualDischarges": 9301066,
+      "tourismNights": [
+        13397156,
+        13623066,
+        15620964,
+        20247518,
+        22729181,
+        40216406,
+        60311077,
+        74029468,
+        36841295,
+        18560922,
+        10728656,
+        12579434
+      ]
     },
     "JAM": {
       "productivity": 0.48196638,
@@ -4776,7 +5870,13 @@
           "netMigration": -17071
         }
       ],
-      "openingGrowth": 0.0087870355
+      "openingGrowth": 0.0087870355,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 326847,
+        "grossPercent": 92.0542831420898
+      }
     },
     "JOR": {
       "productivity": 0.46411926,
@@ -4832,13 +5932,19 @@
           "netMigration": 3500
         }
       ],
-      "openingGrowth": 0.042457119
+      "openingGrowth": 0.042457119,
+      "bankCapitalShare": 0.079,
+      "nonperformingShare": 0.144,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 723508,
+        "grossPercent": 87.2435302734375
+      }
     },
     "JPN": {
       "productivity": 0.74347186,
       "monthlyHours": 154.875,
-      "researchOutputShare": 0.0285841,
-      "bankCapitalShare": 0.046,
       "schoolAdmissionMonth": 4,
       "consumptionShare": 0.52704737,
       "investmentShare": 0.297197544,
@@ -4892,7 +5998,15 @@
           "netMigration": 113017
         }
       ],
-      "openingGrowth": 0.029783269
+      "openingGrowth": 0.029783269,
+      "bankCapitalShare": 0.046,
+      "nonperformingShare": 0.058,
+      "researchOutputShare": 0.0285841,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 366550
+      }
     },
     "KAZ": {
       "productivity": 0.27148569,
@@ -4947,7 +6061,14 @@
           "netMigration": -20171
         }
       ],
-      "openingGrowth": 0.098
+      "openingGrowth": 0.098,
+      "researchOutputShare": 0.0018104,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "enrolled": 1208320,
+        "grossPercent": 98.0066375732422
+      }
     },
     "KEN": {
       "productivity": 0.34336281,
@@ -5003,7 +6124,17 @@
           "netMigration": 5501
         }
       ],
-      "openingGrowth": 0.0059969539
+      "openingGrowth": 0.0059969539,
+      "bankCapitalShare": 0.089,
+      "nonperformingShare": 0.337,
+      "pupilsPerTeacher": 34,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 146205,
+        "enrolled": 5034858,
+        "grossPercent": 94.2572402954102
+      }
     },
     "KGZ": {
       "productivity": 0.24155526,
@@ -5059,7 +6190,16 @@
           "netMigration": -36288
         }
       ],
-      "openingGrowth": 0.054433366
+      "openingGrowth": 0.054433366,
+      "researchOutputShare": 0.0015637,
+      "pupilsPerTeacher": 24,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 19284,
+        "enrolled": 465596,
+        "grossPercent": 94.7018585205078
+      }
     },
     "KHM": {
       "monthlyHours": 191.407567,
@@ -5115,7 +6255,15 @@
           "netMigration": -60473
         }
       ],
-      "openingGrowth": 0.099935803
+      "openingGrowth": 0.099935803,
+      "pupilsPerTeacher": 50,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 44852,
+        "enrolled": 2248109,
+        "grossPercent": 102.792739868164
+      }
     },
     "KIR": {
       "preOpeningGrowth": 0.0056254316,
@@ -5163,7 +6311,15 @@
           "inflation": -0.004
         }
       ],
-      "openingGrowth": 0.067426653
+      "openingGrowth": 0.067426653,
+      "pupilsPerTeacher": 32,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 460,
+        "enrolled": 14566,
+        "grossPercent": 105.911437988281
+      }
     },
     "KNA": {
       "privateCreditShare": 0.598304086,
@@ -5213,13 +6369,19 @@
           "netMigration": -234
         }
       ],
-      "openingGrowth": 0.10042808
+      "openingGrowth": 0.10042808,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 356,
+        "enrolled": 6922,
+        "grossPercent": 111.089706420898
+      }
     },
     "KOR": {
       "productivity": 0.67115372,
       "monthlyHours": 209.10982131,
-      "researchOutputShare": 0.020494,
-      "pupilsPerTeacher": 32,
       "consumptionShare": 0.54600814,
       "investmentShare": 0.31495121,
       "grossSavingShare": 0.341523016,
@@ -5273,7 +6435,18 @@
         }
       ],
       "schoolAdmissionMonth": 3,
-      "openingGrowth": 0.092018584
+      "openingGrowth": 0.092018584,
+      "bankCapitalShare": 0.039,
+      "nonperformingShare": 0.083,
+      "researchOutputShare": 0.020494,
+      "pupilsPerTeacher": 32,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 125477,
+        "enrolled": 4030413,
+        "grossPercent": 98.9645385742188
+      }
     },
     "KOS": {
       "historical": [
@@ -5373,7 +6546,18 @@
           "netMigration": 67638
         }
       ],
-      "openingGrowth": 0.046945819
+      "openingGrowth": 0.046945819,
+      "bankCapitalShare": 0.116,
+      "nonperformingShare": 0.128,
+      "researchOutputShare": 0.0012542,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 10176,
+        "enrolled": 140182,
+        "grossPercent": 91.778190612793
+      }
     },
     "LAO": {
       "productivity": 0.33109188,
@@ -5429,7 +6613,15 @@
           "netMigration": -24138
         }
       ],
-      "openingGrowth": 0.057987823
+      "openingGrowth": 0.057987823,
+      "pupilsPerTeacher": 30,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 27592,
+        "enrolled": 831521,
+        "grossPercent": 105.722198486328
+      }
     },
     "LBN": {
       "consumptionShare": 0.840814758,
@@ -5482,7 +6674,17 @@
           "inflation": -0.014
         }
       ],
-      "openingGrowth": 0.013418716
+      "openingGrowth": 0.013418716,
+      "bankCapitalShare": 0.066,
+      "nonperformingShare": 0.058,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 28393,
+        "enrolled": 404169,
+        "grossPercent": 85.1220779418945
+      }
     },
     "LBR": {
       "privateCreditShare": 0.0199183553,
@@ -5532,7 +6734,15 @@
           "netMigration": 101019
         }
       ],
-      "openingGrowth": 0.28615934
+      "openingGrowth": 0.28615934,
+      "pupilsPerTeacher": 38,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 12966,
+        "enrolled": 496253,
+        "grossPercent": 108.483879089355
+      }
     },
     "LBY": {
       "consumptionShare": 0.406183043,
@@ -5587,7 +6797,13 @@
           "netMigration": 11024
         }
       ],
-      "openingGrowth": 0.036792704
+      "openingGrowth": 0.036792704,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "enrolled": 821775,
+        "grossPercent": 118.109130859375
+      }
     },
     "LCA": {
       "privateCreditShare": 0.588438046,
@@ -5637,7 +6853,16 @@
           "netMigration": -358
         }
       ],
-      "openingGrowth": 0.00048748554
+      "openingGrowth": 0.00048748554,
+      "researchOutputShare": 0.0027374,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 1091,
+        "enrolled": 25347,
+        "grossPercent": 103.179191589355
+      }
     },
     "LIE": {
       "preOpeningGrowth": 0.074931988,
@@ -5684,7 +6909,24 @@
           "inflation": 0.012
         }
       ],
-      "openingGrowth": 0.032201931
+      "openingGrowth": 0.032201931,
+      "curativeBeds": 55,
+      "averageHospitalStay": 9.69,
+      "annualDischarges": 1757,
+      "tourismNights": [
+        14445,
+        16466,
+        18267,
+        13451,
+        14092,
+        19294,
+        20523,
+        22606,
+        17799,
+        11659,
+        8244,
+        9974
+      ]
     },
     "LKA": {
       "productivity": 0.65060377,
@@ -5741,7 +6983,8 @@
           "netMigration": -118594
         }
       ],
-      "openingGrowth": 0.060000332
+      "openingGrowth": 0.060000332,
+      "researchOutputShare": 0.0014392
     },
     "LSO": {
       "productivity": 0.33096623,
@@ -5794,7 +7037,15 @@
           "netMigration": -35679
         }
       ],
-      "openingGrowth": 0.038755468
+      "openingGrowth": 0.038755468,
+      "pupilsPerTeacher": 48,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 8578,
+        "enrolled": 410745,
+        "grossPercent": 108.976371765137
+      }
     },
     "LTU": {
       "productivity": 0.64697307,
@@ -5850,12 +7101,44 @@
           "netMigration": -51357
         }
       ],
-      "openingGrowth": 0.034186221
+      "openingGrowth": 0.034186221,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 144.3,
+        "compensation": 107,
+        "investment": 6.8,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.099,
+      "nonperformingShare": 0.125,
+      "researchOutputShare": 0.0058422,
+      "pupilsPerTeacher": 16,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 13265
+      },
+      "curativeBeds": 26683,
+      "averageHospitalStay": 9.21,
+      "annualDischarges": 811893,
+      "tourismNights": [
+        55919,
+        57614,
+        70700,
+        83463,
+        115315,
+        170492,
+        235762,
+        230484,
+        131391,
+        96031,
+        79528,
+        79319
+      ]
     },
     "LUX": {
       "productivity": 1.33316672,
       "monthlyHours": 133.51795746,
-      "bankCapitalShare": 0.038,
       "consumptionShare": 0.400679003,
       "investmentShare": 0.206250523,
       "grossSavingShare": 0.317371803,
@@ -5907,7 +7190,31 @@
           "netMigration": 6310
         }
       ],
-      "openingGrowth": 0.06938095
+      "openingGrowth": 0.06938095,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 51.2,
+        "compensation": 38,
+        "investment": 1.5,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.038,
+      "nonperformingShare": 0.005,
+      "researchOutputShare": 0.0158314,
+      "tourismNights": [
+        78165,
+        85483,
+        114754,
+        194611,
+        235646,
+        291358,
+        545668,
+        484513,
+        193538,
+        167870,
+        118092,
+        86251
+      ]
     },
     "LVA": {
       "productivity": 0.53307664,
@@ -5963,7 +7270,40 @@
           "netMigration": -11134
         }
       ],
-      "openingGrowth": 0.058410264
+      "openingGrowth": 0.058410264,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 56.8,
+        "compensation": 40,
+        "investment": 4.8,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.02,
+      "nonperformingShare": 0.06,
+      "researchOutputShare": 0.004459,
+      "pupilsPerTeacher": 15,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 8935
+      },
+      "curativeBeds": 14481,
+      "averageHospitalStay": 8.48,
+      "annualDischarges": 475832,
+      "tourismNights": [
+        71417,
+        75904,
+        84948,
+        96386,
+        126496,
+        160755,
+        215308,
+        205746,
+        130021,
+        115584,
+        101129,
+        100160
+      ]
     },
     "MAR": {
       "productivity": 0.56298971,
@@ -6018,7 +7358,17 @@
           "netMigration": -59024
         }
       ],
-      "openingGrowth": 0.025821809
+      "openingGrowth": 0.025821809,
+      "bankCapitalShare": 0.099,
+      "nonperformingShare": 0.153,
+      "pupilsPerTeacher": 29,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 127582,
+        "enrolled": 3669605,
+        "grossPercent": 93.7790679931641
+      }
     },
     "MCO": {
       "preOpeningGrowth": 0.027688941,
@@ -6060,7 +7410,15 @@
           "netMigration": -147
         }
       ],
-      "openingGrowth": 0.039102299
+      "openingGrowth": 0.039102299,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 5,
+        "teachers": 90,
+        "enrolled": 2022,
+        "grossPercent": 133.026321411133
+      }
     },
     "MDA": {
       "productivity": 0.22124761,
@@ -6115,7 +7473,13 @@
           "netMigration": -68681
         }
       ],
-      "openingGrowth": 0.021077161
+      "openingGrowth": 0.021077161,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 12080
+      }
     },
     "MDG": {
       "consumptionShare": 0.753266052,
@@ -6170,7 +7534,16 @@
           "netMigration": -4869
         }
       ],
-      "openingGrowth": 0.044568589
+      "openingGrowth": 0.044568589,
+      "researchOutputShare": 0.0010032,
+      "pupilsPerTeacher": 48,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 46051,
+        "enrolled": 2208321,
+        "grossPercent": 95.8474273681641
+      }
     },
     "MDV": {
       "cerealTonnes": 99.46,
@@ -6220,7 +7593,15 @@
           "netMigration": 578
         }
       ],
-      "openingGrowth": 0.038458104
+      "openingGrowth": 0.038458104,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 3246,
+        "enrolled": 73522,
+        "grossPercent": 126.989768981934
+      }
     },
     "MEX": {
       "productivity": 0.75702798,
@@ -6277,7 +7658,18 @@
           "netMigration": -310278
         }
       ],
-      "openingGrowth": 0.05029284
+      "openingGrowth": 0.05029284,
+      "bankCapitalShare": 0.08,
+      "nonperformingShare": 0.089,
+      "researchOutputShare": 0.0029205,
+      "pupilsPerTeacher": 27,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 543694,
+        "enrolled": 14765603,
+        "grossPercent": 109.118301391602
+      }
     },
     "MHL": {
       "preOpeningGrowth": -0.038901986,
@@ -6321,7 +7713,15 @@
           "inflation": 0.044
         }
       ],
-      "openingGrowth": 0.024544301
+      "openingGrowth": 0.024544301,
+      "pupilsPerTeacher": 15,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 550,
+        "enrolled": 8209,
+        "grossPercent": 97.4940567016602
+      }
     },
     "MKD": {
       "consumptionShare": 0.754562712,
@@ -6375,7 +7775,17 @@
           "netMigration": -2244
         }
       ],
-      "openingGrowth": 0.045491358
+      "openingGrowth": 0.045491358,
+      "nonperformingShare": 0.413,
+      "researchOutputShare": 0.0041888,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 5884,
+        "enrolled": 126606,
+        "grossPercent": 101.575706481934
+      }
     },
     "MLI": {
       "consumptionShare": 0.760885946,
@@ -6430,7 +7840,15 @@
           "netMigration": -17413
         }
       ],
-      "openingGrowth": -0.0073601999
+      "openingGrowth": -0.0073601999,
+      "pupilsPerTeacher": 65,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 15567,
+        "enrolled": 1016575,
+        "grossPercent": 52.9354515075684
+      }
     },
     "MLT": {
       "productivity": 0.92711484,
@@ -6486,7 +7904,24 @@
           "netMigration": 1626
         }
       ],
-      "openingGrowth": 0.19681269
+      "openingGrowth": 0.19681269,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 28.4,
+        "compensation": 24.1,
+        "investment": 1,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.057,
+      "nonperformingShare": 0.13,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 1790
+      },
+      "curativeBeds": 1447,
+      "averageHospitalStay": 4.63
     },
     "MMR": {
       "monthlyHours": 203.73124387,
@@ -6539,7 +7974,16 @@
           "netMigration": -185009
         }
       ],
-      "openingGrowth": 0.13745931
+      "openingGrowth": 0.13745931,
+      "researchOutputShare": 0.0011306,
+      "pupilsPerTeacher": 33,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 148254,
+        "enrolled": 4857955,
+        "grossPercent": 101.413139343262
+      }
     },
     "MNE": {
       "consumptionShare": 0.69972009,
@@ -6637,7 +8081,16 @@
           "netMigration": -8924
         }
       ],
-      "openingGrowth": 0.011460621
+      "openingGrowth": 0.011460621,
+      "researchOutputShare": 0.0018757,
+      "pupilsPerTeacher": 33,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 7778,
+        "enrolled": 253441,
+        "grossPercent": 99.7920989990234
+      }
     },
     "MOZ": {
       "productivity": 0.43046257,
@@ -6690,7 +8143,15 @@
           "netMigration": -95770
         }
       ],
-      "openingGrowth": 0.0076623496
+      "openingGrowth": 0.0076623496,
+      "pupilsPerTeacher": 64,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 39754,
+        "enrolled": 2543820,
+        "grossPercent": 73.2299194335938
+      }
     },
     "MRT": {
       "productivity": 0.43841287,
@@ -6744,7 +8205,15 @@
           "netMigration": -18693
         }
       ],
-      "openingGrowth": -0.039180259
+      "openingGrowth": -0.039180259,
+      "pupilsPerTeacher": 45,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 7909,
+        "enrolled": 355822,
+        "grossPercent": 81.9958877563477
+      }
     },
     "MUS": {
       "productivity": 1.21152508,
@@ -6800,7 +8269,18 @@
           "netMigration": -2840
         }
       ],
-      "openingGrowth": 0.082027917
+      "openingGrowth": 0.082027917,
+      "bankCapitalShare": 0.081,
+      "nonperformingShare": 0.083,
+      "researchOutputShare": 0.0028025,
+      "pupilsPerTeacher": 26,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 5178,
+        "enrolled": 135237,
+        "grossPercent": 103.124137878418
+      }
     },
     "MWI": {
       "privateCreditShare": 0.0385060512,
@@ -6852,7 +8332,15 @@
           "netMigration": -31462
         }
       ],
-      "openingGrowth": 0.015760776
+      "openingGrowth": 0.015760776,
+      "pupilsPerTeacher": 63,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 40836,
+        "enrolled": 2581698,
+        "grossPercent": 136.823791503906
+      }
     },
     "MYS": {
       "productivity": 0.5451169,
@@ -6909,7 +8397,18 @@
           "netMigration": 225864
         }
       ],
-      "openingGrowth": 0.088588682
+      "openingGrowth": 0.088588682,
+      "bankCapitalShare": 0.084,
+      "nonperformingShare": 0.166,
+      "researchOutputShare": 0.0046899,
+      "pupilsPerTeacher": 20,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 154720,
+        "enrolled": 3025977,
+        "grossPercent": 97.4562911987305
+      }
     },
     "NAM": {
       "productivity": 0.79453969,
@@ -6963,7 +8462,15 @@
           "netMigration": -8195
         }
       ],
-      "openingGrowth": 0.034921834
+      "openingGrowth": 0.034921834,
+      "pupilsPerTeacher": 32,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 12327,
+        "enrolled": 389434,
+        "grossPercent": 113.866256713867
+      }
     },
     "NER": {
       "productivity": 0.23983379,
@@ -7019,7 +8526,15 @@
           "netMigration": -9700
         }
       ],
-      "openingGrowth": -0.012084777
+      "openingGrowth": -0.012084777,
+      "pupilsPerTeacher": 41,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 14249,
+        "enrolled": 579486,
+        "grossPercent": 32.1440010070801
+      }
     },
     "NGA": {
       "productivity": 0.176815,
@@ -7072,7 +8587,17 @@
           "netMigration": -17146
         }
       ],
-      "openingGrowth": 0.050159348
+      "openingGrowth": 0.050159348,
+      "bankCapitalShare": 0.082,
+      "nonperformingShare": 0.256,
+      "pupilsPerTeacher": 43,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 446405,
+        "enrolled": 19151442,
+        "grossPercent": 95.5101623535156
+      }
     },
     "NIC": {
       "productivity": 0.50338137,
@@ -7126,7 +8651,15 @@
           "netMigration": -33280
         }
       ],
-      "openingGrowth": 0.041015903
+      "openingGrowth": 0.041015903,
+      "pupilsPerTeacher": 36,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 23510,
+        "enrolled": 838437,
+        "grossPercent": 103.338760375977
+      }
     },
     "NIU": {
       "historical": [
@@ -7171,7 +8704,6 @@
     "NLD": {
       "productivity": 1.2167505,
       "monthlyHours": 122.00512008,
-      "bankCapitalShare": 0.048,
       "consumptionShare": 0.498212039,
       "investmentShare": 0.225278699,
       "grossSavingShare": 0.273965356,
@@ -7223,13 +8755,46 @@
           "netMigration": -22496
         }
       ],
-      "openingGrowth": 0.042197003
+      "openingGrowth": 0.042197003,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 6809,
+        "compensation": 3593,
+        "investment": 1563,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.048,
+      "nonperformingShare": 0.027,
+      "researchOutputShare": 0.0178907,
+      "curativeBeds": 50141,
+      "averageHospitalStay": 9,
+      "annualDischarges": 1427776,
+      "tourismNights": [
+        3051661,
+        3402813,
+        4063942,
+        6160863,
+        8860938,
+        8170682,
+        12114172,
+        15087149,
+        6753514,
+        6301579,
+        3898975,
+        3396712
+      ],
+      "tourismExcludedRegions": [
+        "NL-BQ1",
+        "NL-BQ2",
+        "NL-BQ3",
+        "ABW",
+        "CUW",
+        "SXM"
+      ]
     },
     "NOR": {
       "productivity": 1.25649548,
       "monthlyHours": 121.37212644,
-      "curativeBeds": 17052,
-      "averageHospitalStay": 6,
       "consumptionShare": 0.428458229,
       "investmentShare": 0.199599671,
       "grossSavingShare": 0.363971906,
@@ -7281,7 +8846,38 @@
           "netMigration": 18588
         }
       ],
-      "openingGrowth": 0.034434161
+      "openingGrowth": 0.034434161,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 27277,
+        "compensation": 11462,
+        "investment": 8624,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.071,
+      "nonperformingShare": 0.014,
+      "researchOutputShare": 0.0160437,
+      "curativeBeds": 17052,
+      "averageHospitalStay": 6,
+      "annualDischarges": 691974,
+      "tourismNights": [
+        1159080,
+        1480568,
+        1694078,
+        1354516,
+        1564199,
+        2994501,
+        5227486,
+        3549426,
+        1793928,
+        1308994,
+        1194006,
+        949519
+      ],
+      "tourismExcludedRegions": [
+        "BVT+00?",
+        "NO-21"
+      ]
     },
     "NPL": {
       "consumptionShare": 0.758777616,
@@ -7336,7 +8932,15 @@
           "netMigration": -211024
         }
       ],
-      "openingGrowth": 0.062
+      "openingGrowth": 0.062,
+      "pupilsPerTeacher": 38,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 99382,
+        "enrolled": 3780314,
+        "grossPercent": 114.346168518066
+      }
     },
     "NRU": {
       "preOpeningGrowth": -0.10370789,
@@ -7378,7 +8982,15 @@
           "netMigration": -217
         }
       ],
-      "openingGrowth": -0.068561611
+      "openingGrowth": -0.068561611,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 74,
+        "enrolled": 1589,
+        "grossPercent": 98.5731964111328
+      }
     },
     "NZL": {
       "productivity": 0.87985229,
@@ -7435,7 +9047,16 @@
         }
       ],
       "schoolAdmissionMonth": 2,
-      "openingGrowth": 0.028687909
+      "openingGrowth": 0.028687909,
+      "researchOutputShare": 0.0096387,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 19490,
+        "enrolled": 359555,
+        "grossPercent": 98.7734222412109
+      }
     },
     "OMN": {
       "consumptionShare": 0.342419498,
@@ -7489,7 +9110,17 @@
           "netMigration": 10231
         }
       ],
-      "openingGrowth": 0.061924106
+      "openingGrowth": 0.061924106,
+      "bankCapitalShare": 0.13,
+      "nonperformingShare": 0.06,
+      "pupilsPerTeacher": 25,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 12598,
+        "enrolled": 315976,
+        "grossPercent": 92.6224670410156
+      }
     },
     "PAK": {
       "monthlyHours": 182.20306416,
@@ -7545,7 +9176,18 @@
           "netMigration": -189899
         }
       ],
-      "openingGrowth": 0.04260088
+      "openingGrowth": 0.04260088,
+      "bankCapitalShare": 0.05,
+      "nonperformingShare": 0.22,
+      "researchOutputShare": 0.0009536,
+      "pupilsPerTeacher": 33,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 423855,
+        "enrolled": 13987198,
+        "grossPercent": 62.7693099975586
+      }
     },
     "PAN": {
       "productivity": 0.88167179,
@@ -7604,7 +9246,16 @@
         "noStandingForce": true,
         "source": "https://www.constituteproject.org/constitution/Panama_2004?lang=es"
       },
-      "openingGrowth": 0.042090055
+      "openingGrowth": 0.042090055,
+      "researchOutputShare": 0.0037287,
+      "pupilsPerTeacher": 25,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 16187,
+        "enrolled": 400408,
+        "grossPercent": 104.723449707031
+      }
     },
     "PER": {
       "productivity": 0.38535485,
@@ -7661,7 +9312,18 @@
           "netMigration": -221652
         }
       ],
-      "openingGrowth": 0.026943714
+      "openingGrowth": 0.026943714,
+      "bankCapitalShare": 0.089,
+      "nonperformingShare": 0.087,
+      "researchOutputShare": 0.0011266,
+      "pupilsPerTeacher": 29,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 150922,
+        "enrolled": 4338080,
+        "grossPercent": 116.377288818359
+      }
     },
     "PHL": {
       "productivity": 0.44946021,
@@ -7718,7 +9380,17 @@
           "netMigration": -326063
         }
       ],
-      "openingGrowth": 0.04382505
+      "openingGrowth": 0.04382505,
+      "bankCapitalShare": 0.145,
+      "nonperformingShare": 0.146,
+      "pupilsPerTeacher": 35,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 359798,
+        "enrolled": 12707788,
+        "grossPercent": 104.052787780762
+      }
     },
     "PLW": {
       "preOpeningGrowth": 0.021499921,
@@ -7765,7 +9437,15 @@
           "netMigration": -250
         }
       ],
-      "openingGrowth": -0.026039252
+      "openingGrowth": -0.026039252,
+      "pupilsPerTeacher": 16,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 124,
+        "enrolled": 1942,
+        "grossPercent": 114.16813659668
+      }
     },
     "PNG": {
       "consumptionShare": 0.446052333,
@@ -7819,13 +9499,19 @@
           "netMigration": 46014
         }
       ],
-      "openingGrowth": -0.02494842
+      "openingGrowth": -0.02494842,
+      "pupilsPerTeacher": 35,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 15798,
+        "enrolled": 559817,
+        "grossPercent": 68.3852920532227
+      }
     },
     "POL": {
       "productivity": 0.73853463,
       "monthlyHours": 173.4747806,
-      "researchOutputShare": 0.0063806,
-      "bankCapitalShare": 0.071,
       "consumptionShare": 0.637768752,
       "investmentShare": 0.23812742,
       "grossSavingShare": 0.185402257,
@@ -7878,7 +9564,32 @@
           "netMigration": -41942
         }
       ],
-      "openingGrowth": 0.046563325
+      "openingGrowth": 0.046563325,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 9486,
+        "compensation": 6565,
+        "investment": 285,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.071,
+      "nonperformingShare": 0.133,
+      "researchOutputShare": 0.0063806,
+      "curativeBeds": 197080,
+      "tourismNights": [
+        2246755,
+        2560448,
+        2406105,
+        2646906,
+        4157642,
+        5020964,
+        8972243,
+        8461345,
+        4307916,
+        3246690,
+        2456019,
+        2310790
+      ]
     },
     "PRK": {
       "cerealTonnes": 2942000,
@@ -7936,7 +9647,6 @@
     "PRT": {
       "productivity": 0.86613214,
       "monthlyHours": 160.04678829,
-      "bankCapitalShare": 0.06,
       "consumptionShare": 0.634652161,
       "investmentShare": 0.280030506,
       "grossSavingShare": 0.179458978,
@@ -7988,7 +9698,40 @@
           "netMigration": 15537
         }
       ],
-      "openingGrowth": 0.038161771
+      "openingGrowth": 0.038161771,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 1735.8,
+        "compensation": 1092.6,
+        "investment": 236.7,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.06,
+      "nonperformingShare": 0.024,
+      "researchOutputShare": 0.0072156,
+      "pupilsPerTeacher": 13,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 61258
+      },
+      "curativeBeds": 37681,
+      "averageHospitalStay": 9.35,
+      "annualDischarges": 1116507,
+      "tourismNights": [
+        1728388,
+        2144109,
+        2859843,
+        3280262,
+        3558107,
+        4035962,
+        5430945,
+        7580587,
+        4400169,
+        3169877,
+        2096235,
+        1671285
+      ]
     },
     "PRY": {
       "productivity": 0.46341741,
@@ -8044,7 +9787,15 @@
           "netMigration": -42173
         }
       ],
-      "openingGrowth": -0.023141406
+      "openingGrowth": -0.023141406,
+      "bankCapitalShare": 0.126,
+      "nonperformingShare": 0.093,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 966476,
+        "grossPercent": 121.569923400879
+      }
     },
     "PSX": {
       "historical": [
@@ -8098,7 +9849,15 @@
       "cerealTonnes": 67842,
       "inflation": 0.0279819892,
       "preOpeningGrowth": 0.11307349,
-      "openingGrowth": -0.085555727
+      "openingGrowth": -0.085555727,
+      "pupilsPerTeacher": 36,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 10766,
+        "enrolled": 388163,
+        "grossPercent": 97.3344573974609
+      }
     },
     "QAT": {
       "productivity": 1.26405787,
@@ -8151,7 +9910,15 @@
           "netMigration": 68993
         }
       ],
-      "openingGrowth": 0.080281255
+      "openingGrowth": 0.080281255,
+      "pupilsPerTeacher": 13,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 4648,
+        "enrolled": 60989,
+        "grossPercent": 104.549583435059
+      }
     },
     "ROU": {
       "productivity": 0.47337624,
@@ -8208,7 +9975,36 @@
           "netMigration": -131176
         }
       ],
-      "openingGrowth": 0.024612635
+      "openingGrowth": 0.024612635,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 1017.5,
+        "compensation": 655,
+        "investment": 139.2,
+        "source": "estat-gf02-1999"
+      },
+      "researchOutputShare": 0.0036626,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 64057
+      },
+      "curativeBeds": 120649,
+      "tourismNights": [
+        695773,
+        850513,
+        994458,
+        927255,
+        1263741,
+        1843735,
+        2969366,
+        3327486,
+        1627895,
+        1212423,
+        1099694,
+        834336
+      ]
     },
     "RUS": {
       "productivity": 0.3015683,
@@ -8264,7 +10060,18 @@
           "netMigration": 263541
         }
       ],
-      "openingGrowth": 0.10000067
+      "openingGrowth": 0.10000067,
+      "bankCapitalShare": 0.106,
+      "nonperformingShare": 0.134,
+      "researchOutputShare": 0.0104983,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 3,
+        "teachers": 349035,
+        "enrolled": 6138300,
+        "grossPercent": 110.809799194336
+      }
     },
     "RWA": {
       "productivity": 0.25980353,
@@ -8319,7 +10126,15 @@
           "netMigration": -33830
         }
       ],
-      "openingGrowth": 0.083708959
+      "openingGrowth": 0.083708959,
+      "pupilsPerTeacher": 54,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 26499,
+        "enrolled": 1431657,
+        "grossPercent": 118.315727233887
+      }
     },
     "SAU": {
       "productivity": 0.72923362,
@@ -8375,7 +10190,9 @@
           "netMigration": 518565
         }
       ],
-      "openingGrowth": 0.047181342
+      "openingGrowth": 0.047181342,
+      "bankCapitalShare": 0.096,
+      "nonperformingShare": 0.114
     },
     "SDN": {
       "productivity": 0.61853659,
@@ -8527,7 +10344,15 @@
           "netMigration": -61781
         }
       ],
-      "openingGrowth": 0.03887211
+      "openingGrowth": 0.03887211,
+      "pupilsPerTeacher": 51,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 21755,
+        "enrolled": 1107712,
+        "grossPercent": 68.4906311035156
+      }
     },
     "SGP": {
       "productivity": 0.91244328,
@@ -8583,7 +10408,10 @@
           "netMigration": 92023
         }
       ],
-      "openingGrowth": 0.090383163
+      "openingGrowth": 0.090383163,
+      "bankCapitalShare": 0.11,
+      "nonperformingShare": 0.053,
+      "researchOutputShare": 0.0181699
     },
     "SLB": {
       "investmentShare": 0.0762912029,
@@ -8635,7 +10463,15 @@
           "netMigration": -5082
         }
       ],
-      "openingGrowth": -0.14277
+      "openingGrowth": -0.14277,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 3014,
+        "enrolled": 58016,
+        "grossPercent": 82.689811706543
+      }
     },
     "SLE": {
       "productivity": 0.24513422,
@@ -8689,7 +10525,13 @@
           "inflation": 0.137
         }
       ],
-      "openingGrowth": 0.066527303
+      "openingGrowth": 0.066527303,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 442915,
+        "grossPercent": 63.2500801086426
+      }
     },
     "SLV": {
       "consumptionShare": 0.843007454,
@@ -8743,7 +10585,13 @@
           "netMigration": -86501
         }
       ],
-      "openingGrowth": 0.01127907
+      "openingGrowth": 0.01127907,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 949077,
+        "grossPercent": 107.374649047852
+      }
     },
     "SMR": {
       "historical": [
@@ -8787,7 +10635,15 @@
           "inflation": 0.0168548891,
           "netMigration": 314
         }
-      ]
+      ],
+      "pupilsPerTeacher": 5,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 233,
+        "enrolled": 1249,
+        "grossPercent": 92.3133773803711
+      }
     },
     "SOM": {
       "cerealTonnes": 392408,
@@ -8935,7 +10791,15 @@
           "netMigration": -941
         }
       ],
-      "openingGrowth": 0.0044836826
+      "openingGrowth": 0.0044836826,
+      "pupilsPerTeacher": 36,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 660,
+        "enrolled": 23769,
+        "grossPercent": 100.155906677246
+      }
     },
     "SUR": {
       "privateCreditShare": 0.0791197862,
@@ -8986,15 +10850,17 @@
           "netMigration": -1534
         }
       ],
-      "openingGrowth": 0.020999989
+      "openingGrowth": 0.020999989,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "enrolled": 64031,
+        "grossPercent": 102.538192749023
+      }
     },
     "SVK": {
       "productivity": 0.66050798,
       "monthlyHours": 151.30050786,
-      "researchOutputShare": 0.0063865,
-      "pupilsPerTeacher": 18,
-      "curativeBeds": 34510,
-      "averageHospitalStay": 9.9,
       "food": {
         "annualDemand": 1565.194,
         "annualHarvest": 1792.853276,
@@ -9056,7 +10922,38 @@
         "reserveCallups": 240,
         "source": "https://static.slov-lex.sk/pdf/SK/ZZ/1995/207/ZZ_1995_207.pdf"
       },
-      "openingGrowth": 0.0078922448
+      "openingGrowth": 0.0078922448,
+      "defenseCosts": {
+        "year": 2000,
+        "total": 15048144,
+        "compensation": 4453885,
+        "investment": 300000,
+        "source": "svk-budget-act-2000"
+      },
+      "researchOutputShare": 0.0063865,
+      "pupilsPerTeacher": 18,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 17602
+      },
+      "curativeBeds": 34510,
+      "averageHospitalStay": 8.4,
+      "annualDischarges": 943143,
+      "tourismNights": [
+        657871,
+        803006,
+        712438,
+        619272,
+        836503,
+        979589,
+        1486059,
+        1559548,
+        875833,
+        767237,
+        618487,
+        548232
+      ]
     },
     "SVN": {
       "productivity": 0.71574116,
@@ -9112,7 +11009,39 @@
           "netMigration": 6317
         }
       ],
-      "openingGrowth": 0.034979194
+      "openingGrowth": 0.034979194,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 187.3,
+        "compensation": 98.3,
+        "investment": 40.1,
+        "source": "estat-gf02-1999"
+      },
+      "nonperformingShare": 0.052,
+      "researchOutputShare": 0.0136862,
+      "pupilsPerTeacher": 14,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 4,
+        "teachers": 6481
+      },
+      "curativeBeds": 10393,
+      "averageHospitalStay": 7.08,
+      "annualDischarges": 319209,
+      "tourismNights": [
+        374185,
+        417199,
+        397325,
+        441111,
+        480857,
+        661152,
+        905267,
+        1094467,
+        630729,
+        443093,
+        327621,
+        335934
+      ]
     },
     "SWE": {
       "productivity": 0.90127987,
@@ -9169,7 +11098,40 @@
           "netMigration": 27030
         }
       ],
-      "openingGrowth": 0.046311214
+      "openingGrowth": 0.046311214,
+      "defenseCosts": {
+        "year": 1999,
+        "total": 50915,
+        "compensation": 11280,
+        "investment": 17060,
+        "source": "estat-gf02-1999"
+      },
+      "bankCapitalShare": 0.055,
+      "nonperformingShare": 0.017,
+      "researchOutputShare": 0.0337825,
+      "pupilsPerTeacher": 12,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 65528
+      },
+      "curativeBeds": 27531,
+      "averageHospitalStay": 6.64,
+      "annualDischarges": 1390438,
+      "tourismNights": [
+        1823229,
+        2065424,
+        2430797,
+        2452362,
+        2953353,
+        4523830,
+        9923533,
+        5497819,
+        2444804,
+        2128208,
+        1960699,
+        1605133
+      ]
     },
     "SWZ": {
       "productivity": 1.01251411,
@@ -9222,7 +11184,15 @@
           "netMigration": -10330
         }
       ],
-      "openingGrowth": 0.017601733
+      "openingGrowth": 0.017601733,
+      "pupilsPerTeacher": 31,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 6842,
+        "enrolled": 213986,
+        "grossPercent": 98.570182800293
+      }
     },
     "SYC": {
       "consumptionShare": 0.350945502,
@@ -9276,7 +11246,15 @@
           "netMigration": 214
         }
       ],
-      "openingGrowth": 0.042531983
+      "openingGrowth": 0.042531983,
+      "pupilsPerTeacher": 15,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 684,
+        "enrolled": 10025,
+        "grossPercent": 118.052276611328
+      }
     },
     "SYR": {
       "consumptionShare": 0.633900126,
@@ -9331,7 +11309,15 @@
           "netMigration": 13382
         }
       ],
-      "openingGrowth": 0.0067564259
+      "openingGrowth": 0.0067564259,
+      "pupilsPerTeacher": 25,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 111983,
+        "enrolled": 2774922,
+        "grossPercent": 102.303161621094
+      }
     },
     "TCD": {
       "consumptionShare": 0.867988137,
@@ -9385,7 +11371,15 @@
           "netMigration": 19281
         }
       ],
-      "openingGrowth": -0.0087968102
+      "openingGrowth": -0.0087968102,
+      "pupilsPerTeacher": 69,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 13313,
+        "enrolled": 913547,
+        "grossPercent": 61.5406112670898
+      }
     },
     "TGO": {
       "productivity": 0.22604415,
@@ -9440,7 +11434,15 @@
           "netMigration": -4415
         }
       ],
-      "openingGrowth": -0.0078347961
+      "openingGrowth": -0.0078347961,
+      "pupilsPerTeacher": 37,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 24424,
+        "enrolled": 914919,
+        "grossPercent": 110.808746337891
+      }
     },
     "THA": {
       "productivity": 0.33979297,
@@ -9496,7 +11498,18 @@
           "netMigration": 100542
         }
       ],
-      "openingGrowth": 0.04455247
+      "openingGrowth": 0.04455247,
+      "bankCapitalShare": 0.06,
+      "nonperformingShare": 0.386,
+      "researchOutputShare": 0.0024471,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 293391,
+        "enrolled": 6100647,
+        "grossPercent": 96.5518493652344
+      }
     },
     "TJK": {
       "productivity": 0.19997826,
@@ -9549,7 +11562,15 @@
           "netMigration": -27954
         }
       ],
-      "openingGrowth": 0.083243245
+      "openingGrowth": 0.083243245,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 31672,
+        "enrolled": 691891,
+        "grossPercent": 96.7624206542969
+      }
     },
     "TKM": {
       "consumptionShare": 0.364806682,
@@ -9703,7 +11724,15 @@
           "netMigration": -1906
         }
       ],
-      "openingGrowth": 0.037540975
+      "openingGrowth": 0.037540975,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 754,
+        "enrolled": 16697,
+        "grossPercent": 111.179916381836
+      }
     },
     "TTO": {
       "productivity": 0.90351748,
@@ -9757,7 +11786,16 @@
           "netMigration": -3595
         }
       ],
-      "openingGrowth": 0.069013596
+      "openingGrowth": 0.069013596,
+      "researchOutputShare": 0.00108,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 8122,
+        "enrolled": 168532,
+        "grossPercent": 101.986701965332
+      }
     },
     "TUN": {
       "productivity": 0.7216146,
@@ -9813,7 +11851,16 @@
           "netMigration": -26361
         }
       ],
-      "openingGrowth": 0.047099729
+      "openingGrowth": 0.047099729,
+      "nonperformingShare": 0.188,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 60912,
+        "enrolled": 1413795,
+        "grossPercent": 114.567306518555
+      }
     },
     "TUR": {
       "productivity": 0.96027476,
@@ -9869,7 +11916,18 @@
           "netMigration": -174177
         }
       ],
-      "openingGrowth": 0.06985287
+      "openingGrowth": 0.06985287,
+      "bankCapitalShare": 0.052,
+      "nonperformingShare": 0.105,
+      "researchOutputShare": 0.0046558,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "enrolled": 6562090,
+        "grossPercent": 105.348022460938
+      },
+      "averageHospitalStay": 5.6,
+      "annualDischarges": 5024271
     },
     "TUV": {
       "preOpeningGrowth": 0.04219716,
@@ -9916,7 +11974,15 @@
           "inflation": 0.032
         }
       ],
-      "openingGrowth": -0.0092498279
+      "openingGrowth": -0.0092498279,
+      "pupilsPerTeacher": 20,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 77,
+        "enrolled": 1517,
+        "grossPercent": 108.823532104492
+      }
     },
     "TWN": {
       "productivity": 1.18606246,
@@ -10020,7 +12086,17 @@
           "netMigration": -128251
         }
       ],
-      "openingGrowth": 0.045207846
+      "openingGrowth": 0.045207846,
+      "bankCapitalShare": 0.038,
+      "nonperformingShare": 0.252,
+      "pupilsPerTeacher": 40,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 7,
+        "teachers": 104006,
+        "enrolled": 4189816,
+        "grossPercent": 67.8792419433594
+      }
     },
     "UGA": {
       "consumptionShare": 0.774580686,
@@ -10074,7 +12150,17 @@
           "netMigration": -151386
         }
       ],
-      "openingGrowth": 0.031419073
+      "openingGrowth": 0.031419073,
+      "bankCapitalShare": 0.07,
+      "nonperformingShare": 0.119,
+      "pupilsPerTeacher": 59,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 110366,
+        "enrolled": 6559013,
+        "grossPercent": 130.160614013672
+      }
     },
     "UKR": {
       "productivity": 0.2587156,
@@ -10129,7 +12215,18 @@
           "netMigration": -111493
         }
       ],
-      "openingGrowth": 0.059
+      "openingGrowth": 0.059,
+      "bankCapitalShare": 0.23,
+      "nonperformingShare": 0.358,
+      "researchOutputShare": 0.0092904,
+      "pupilsPerTeacher": 20,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 3,
+        "teachers": 104541,
+        "enrolled": 2078699,
+        "grossPercent": 112.915328979492
+      }
     },
     "URY": {
       "productivity": 0.68955559,
@@ -10186,13 +12283,22 @@
           "netMigration": -16086
         }
       ],
-      "openingGrowth": -0.019299306
+      "openingGrowth": -0.019299306,
+      "bankCapitalShare": 0.147,
+      "nonperformingShare": 0.087,
+      "researchOutputShare": 0.0020925,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 17384,
+        "enrolled": 360834,
+        "grossPercent": 110.200187683105
+      }
     },
     "USA": {
       "productivity": 1,
       "monthlyHours": 153.73783163,
-      "researchOutputShare": 0.0261982,
-      "bankCapitalShare": 0.084,
       "consumptionShare": 0.660151272,
       "investmentShare": 0.231462795,
       "grossSavingShare": 0.208112378,
@@ -10245,7 +12351,10 @@
           "netMigration": 1369224
         }
       ],
-      "openingGrowth": 0.040775858
+      "openingGrowth": 0.040775858,
+      "bankCapitalShare": 0.084,
+      "nonperformingShare": 0.01,
+      "researchOutputShare": 0.0261982
     },
     "UZB": {
       "consumptionShare": 0.564286153,
@@ -10297,7 +12406,16 @@
           "inflation": 0.107
         }
       ],
-      "openingGrowth": 0.03835
+      "openingGrowth": 0.03835,
+      "researchOutputShare": 0.0036063,
+      "pupilsPerTeacher": 21,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 4,
+        "teachers": 121340,
+        "enrolled": 2601953,
+        "grossPercent": 99.1522369384766
+      }
     },
     "VCT": {
       "privateCreditShare": 0.512428748,
@@ -10348,7 +12466,15 @@
           "netMigration": -1365
         }
       ],
-      "openingGrowth": 0.016390319
+      "openingGrowth": 0.016390319,
+      "pupilsPerTeacher": 19,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 1032,
+        "enrolled": 19183,
+        "grossPercent": 114.669143676758
+      }
     },
     "VEN": {
       "productivity": 0.49851689,
@@ -10402,7 +12528,15 @@
           "inflation": 0.16
         }
       ],
-      "openingGrowth": 0.035353535
+      "openingGrowth": 0.035353535,
+      "bankCapitalShare": 0.135,
+      "nonperformingShare": 0.078,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "enrolled": 3327797,
+        "grossPercent": 99.864990234375
+      }
     },
     "VNM": {
       "monthlyHours": 199.47139255,
@@ -10457,7 +12591,15 @@
           "netMigration": -208337
         }
       ],
-      "openingGrowth": 0.067873164
+      "openingGrowth": 0.067873164,
+      "pupilsPerTeacher": 30,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 5,
+        "teachers": 340871,
+        "enrolled": 10063025,
+        "grossPercent": 113.529556274414
+      }
     },
     "VUT": {
       "consumptionShare": 0.713068561,
@@ -10511,7 +12653,15 @@
           "netMigration": -364
         }
       ],
-      "openingGrowth": 0.059248091
+      "openingGrowth": 0.059248091,
+      "pupilsPerTeacher": 23,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 1582,
+        "enrolled": 35674,
+        "grossPercent": 112.03441619873
+      }
     },
     "WSM": {
       "inflation": 0.0096678235,
@@ -10560,7 +12710,15 @@
           "netMigration": -3805
         }
       ],
-      "openingGrowth": 0.050930447
+      "openingGrowth": 0.050930447,
+      "pupilsPerTeacher": 24,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 6,
+        "teachers": 1167,
+        "enrolled": 28026,
+        "grossPercent": 96.6747207641602
+      }
     },
     "YEM": {
       "consumptionShare": 0.603037789,
@@ -10614,7 +12772,15 @@
           "netMigration": 15283
         }
       ],
-      "openingGrowth": 0.061819156
+      "openingGrowth": 0.061819156,
+      "pupilsPerTeacher": 22,
+      "primarySchool": {
+        "year": 1999,
+        "duration": 6,
+        "teachers": 102941,
+        "enrolled": 2302787,
+        "grossPercent": 63.5152206420898
+      }
     },
     "ZAF": {
       "productivity": 0.73602337,
@@ -10671,7 +12837,17 @@
         }
       ],
       "schoolAdmissionMonth": 1,
-      "openingGrowth": 0.042
+      "openingGrowth": 0.042,
+      "bankCapitalShare": 0.082,
+      "nonperformingShare": 0.049,
+      "pupilsPerTeacher": 35,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 213300,
+        "enrolled": 7444802,
+        "grossPercent": 92.5673980712891
+      }
     },
     "ZMB": {
       "productivity": 0.20662376,
@@ -10723,7 +12899,15 @@
           "netMigration": 35316
         }
       ],
-      "openingGrowth": 0.038973229
+      "openingGrowth": 0.038973229,
+      "pupilsPerTeacher": 50,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 31870,
+        "enrolled": 1589544,
+        "grossPercent": 80.3700714111328
+      }
     },
     "ZWE": {
       "productivity": 0.45682281,
@@ -10777,7 +12961,15 @@
           "inflation": 1
         }
       ],
-      "openingGrowth": -0.030591178
+      "openingGrowth": -0.030591178,
+      "pupilsPerTeacher": 37,
+      "primarySchool": {
+        "year": 2000,
+        "duration": 7,
+        "teachers": 66440,
+        "enrolled": 2460669,
+        "grossPercent": 112.045486450195
+      }
     }
   },
   "regions": {

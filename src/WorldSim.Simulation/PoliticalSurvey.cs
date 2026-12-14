@@ -39,6 +39,14 @@ internal sealed partial class PoliticalMonth
         Normalize(baseShare);
         var swing = new double[parties.Count];
         var ground = new double[parties.Count];
+        var alignment = new double[parties.Count];
+        var programmeEffects = new double[parties.Count];
+        var support = new double[parties.Count];
+        // These inputs are constant across all regions and age groups in the survey.
+        var priorParty = parties.Select(p => previousIndex?.GetValueOrDefault(p.Id, -1) ?? -1).ToArray();
+        var personal = parties.Select(p => (p.Credibility - 50) * .32 + (p.Leader.Appeal - 50) *
+            (p.Organization!.Character == "Personalist" ? .55 : system.Preferential ? .35 : .15) + p.Campaign * .11).ToArray();
+        var stable = parties.Select(p => .55 * p.Loyalty / 100 + .14 * p.Organization!.Core / 100 + .15 * power.Competition / 100).ToArray();
         // Voters judge current economic outcomes against their recent experience.
         // Long incumbencies raise expectations even during prosperous months.
         var normal = 53 + .46 * (memory - 53) + .25 * (power.Approval - 53);
@@ -69,13 +77,13 @@ internal sealed partial class PoliticalMonth
             var skilled = (1 - workers - rural) * (.33 + education * .49);
             double[] shares = [youth, seniors, rest * poor, rest * (1 - poor) * rural, rest * (1 - poor) * workers,
                 rest * (1 - poor) * skilled, rest * (1 - poor) * Math.Max(0, 1 - rural - workers - skilled)];
-            var support = new double[parties.Count];
-            var alignment = new double[parties.Count];
+            Array.Clear(support);
+            Array.Clear(programmeEffects);
             var satisfaction = Score(.42 * memory + .36 * region.Satisfaction + .12 * (state.Society?.LivingStandard ?? region.Satisfaction) + .1 * power.Approval - 20 * (1 - region.Employment));
             var authority = Adjust(last?.Authority ?? 75, 35 + satisfaction * .45 + power.Loyalty * .24
                 - (society.Pressure?.Severity ?? 0) * 28 - local.Disagreement * .2 + (last?.Council == incumbent.Name ? 5 : last?.Mayor == incumbent.Name ? 2 : 0), .13);
             var turnout = Math.Clamp(54 + .10 * power.Legitimacy + education * 7 + seniors * 14 - youth * 12 +
-                local.Disagreement * .16 + parties.Max(p => p.Campaign) * .09 + (country.Id is "AUS" or "BEL" or "BRA" ? 15 : 0)
+                local.Disagreement * .16 + intensity * .09 + (country.Id is "AUS" or "BEL" or "BRA" ? 15 : 0)
                 + Math.Max(0, 30 - power.Competition) * .63 - (100 - authority) * .13, 22, 98);
             if (country.PoliticalBaseline?.Turnout is { } anchor)
             {
@@ -83,20 +91,21 @@ internal sealed partial class PoliticalMonth
                 if (country.Id == "USA" && date.Year % 4 == 0) anchor += 15;
                 turnout = Math.Clamp(.68 * anchor + .32 * turnout + (power.Legitimacy - 55) * .08, 20, 98);
             }
-            var branches = parties.Select((p, i) =>
+            var branches = new double[parties.Count];
+            for (var i = 0; i < parties.Count; i++)
             {
-                var j = previousIndex?.GetValueOrDefault(p.Id, -1) ?? -1;
+                var p = parties[i];
+                var j = priorParty[i];
                 var a = p.Organization!;
                 var before = j >= 0 && last?.Branches?.Count > j ? last.Branches[j] : 24;
                 var level = 12 + Math.Min(34, 25000d * a.Activists / Math.Max(1, society.Observation.Population))
                     + (a.Home == region.Id ? 59 : a.Home != null ? -19 : 0) +
                     (last?.Mayor == p.Name ? 15 : 0) + (last?.Council == p.Name ? 14 : 0) +
                     (j >= 0 && last != null ? .36 * last.Support[j] : p.Support * .35);
-                return Adjust(before, level, last == null ? 1 : .12);
-            }).ToArray();
+                branches[i] = Adjust(before, level, last == null ? 1 : .12);
+            }
             double voting = 0, uncommitted = 0;
             var identity = (region.District?.Identity ?? 50) - 50;
-            var programmeEffects = new double[parties.Count];
             for (int group = 0; group < shares.Length; group++)
             {
                 var count = shares[group] * Math.Max(1, eligible);
@@ -132,8 +141,6 @@ internal sealed partial class PoliticalMonth
                     var p = parties[i];
                     var a = p.Organization!;
                     var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue) + .15 * (a.Reputation - 50);
-                    var personal = (p.Credibility - 50) * .32 + (p.Leader.Appeal - 50) *
-                        (a.Character == "Personalist" ? .55 : system.Preferential ? .35 : .15) + p.Campaign * .11;
                     var pressure = .23 * (branches[i] - 25) - .19 * a.Opposition +
                         (a.Character == "Protest" ? Math.Max(0, 52 - rating) * .58 : 0) +
                         (a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0);
@@ -145,11 +152,11 @@ internal sealed partial class PoliticalMonth
                         _ => Math.Abs(preference.Welfare - p.Program.Welfare)
                     };
                     var distance = 1.15 * preference.Distance(p.Program) + .5 * priority;
-                    var stable = .55 * p.Loyalty / 100 + .14 * a.Core / 100 + .15 * power.Competition / 100;
-                    double Appeal(double value) => baseShare[i] * (stable + (1 - stable) * Math.Exp(value / 35));
+                    double Appeal(double value) => baseShare[i] * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
                     swing[i] = Appeal(performance);
-                    ground[i] = Appeal(performance + pressure + personal + momentum[i]);
-                    alignment[i] = Appeal(performance + pressure + personal + momentum[i] - distance);
+                    var appeal = performance + pressure + personal[i] + momentum[i];
+                    ground[i] = Appeal(appeal);
+                    alignment[i] = Appeal(appeal - distance);
                 }
                 Normalize(swing);
                 Normalize(ground);
@@ -178,7 +185,7 @@ internal sealed partial class PoliticalMonth
             for (int i = 0; i < support.Length; i++)
             {
                 var id = parties[i].Id;
-                var index = previousIndex?.GetValueOrDefault(id, -1) ?? -1;
+                var index = priorParty[i];
                 var start = index >= 0 && last != null ? last.Support[index] : parties[i].Support;
                 if (last != null && previousIndex != null)
                 {

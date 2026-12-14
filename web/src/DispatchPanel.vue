@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { t } from './observer/locale'
+import { importance, concerns, priority } from './observer/preferences'
+import MigrationReports from './observer/MigrationReports.vue'
 import type { WorldEvent } from './api'
 
 const props = defineProps<{
   events: WorldEvent[]
+  watched: string[]
+  watchedOnly: boolean
+  journal: boolean
   locationName: (id: string) => string
   formatDate: (date: string) => string
 }>()
-const emit = defineEmits<{ open: [entry: WorldEvent]; close: [] }>()
+const emit = defineEmits<{ open: [entry: WorldEvent]; close: []; trace: [id:string]; edition: []; filter: [watched:boolean] }>()
 
+const minimum = ref(0)
 const search = ref('')
 const country = ref('')
 const region = ref('')
@@ -16,6 +23,8 @@ const type = ref('')
 const expandedWorldEvent = ref('')
 
 function clearFilters() {
+  minimum.value = 0
+  emit('filter', false)
   search.value = country.value = region.value = type.value = ''
 }
 
@@ -44,6 +53,8 @@ function options(ids: (string | null)[], selection: string, label: (id: string) 
 }
 
 // The dispatch search indexes the original region-level entries.
+const grouped = computed(()=>props.events.filter(e=>e.reports?.length))
+const filtering = computed(()=>!!(search.value || country.value || region.value || type.value || minimum.value || props.watchedOnly))
 const reports = computed(() => props.events.flatMap(e => e.reports ?? [e]))
 const countryEvents = computed(() => reports.value.filter(entry =>
   !country.value || entry.countryId === country.value || entry.partnerCountryId === country.value))
@@ -54,8 +65,9 @@ const types = computed(() => options(props.events.map(entry => entry.type), type
 const terms = computed(() => fold(search.value).split(/\s+/).filter(Boolean))
 const rows = computed(() => countryEvents.value.filter(entry => {
   if (region.value && entry.regionId !== region.value || type.value && entry.type !== type.value) return false
+  if (priority(entry)<minimum.value || props.watchedOnly && !concerns(entry,props.watched)) return false
   if (!terms.value.length) return true
-  const text = fold([entry.title, entry.explanation, entry.date, typeName(entry.type), entry.countryId,
+  const text = fold([t(entry.title), t(entry.explanation), entry.title, entry.explanation, entry.date, typeName(entry.type), entry.countryId,
     entry.partnerCountryId, props.locationName(entry.countryId), entry.regionId, dispatchLocation(entry)].join(' '))
   return terms.value.every(term => text.includes(term))
 }))
@@ -65,11 +77,12 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
 <template>
   <section class="dispatches" aria-label="World dispatches">
     <div class="dispatch-heading">
-      <span class="eyebrow">World dispatches</span>
+      <span class="eyebrow">Events</span>
+      <button v-if="journal" type="button" class="text-button" @click="emit('edition')">Newspaper</button>
       <span role="status">{{ rows.length }} of {{ reports.length }}</span>
       <button class="dispatch-close" type="button" aria-label="Close dispatches" @click="emit('close')">×</button>
     </div>
-    <div v-if="events.length || search || country || region || type" class="dispatch-filters">
+    <div v-if="events.length || filtering" class="dispatch-filters">
       <label>Search dispatches <input v-model="search" type="search" placeholder="Search news"></label>
       <label>Country
         <select v-model="country" @change="region = ''">
@@ -89,18 +102,30 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
           <option v-for="item in types" :key="item.id" :value="item.id">{{ item.label }}</option>
         </select>
       </label>
+      <label>Minimum importance
+        <select v-model="minimum"><option v-for="(label,i) in importance" :key="label" :value="i">{{ label }} +</option></select>
+      </label>
+      <label v-if="journal" class="watch-filter">
+        <input type="checkbox" :checked="watchedOnly" @change="emit('filter', !watchedOnly)"> Watchlist only
+      </label>
     </div>
-    <button v-if="search || country || region || type" type="button" class="text-button clear-filters" @click="clearFilters">Clear filters</button>
+    <p v-if="watchedOnly && !watched.length">Star a country in its overview to follow it here.</p>
+    <button v-if="filtering" type="button" class="text-button clear-filters" @click="clearFilters">Clear filters</button>
+    <template v-if="!filtering">
+      <MigrationReports v-for="e in grouped" :key="e.id" :reports="e.reports!" :location-name="locationName" @story="openDispatch" @trace="emit('trace',$event)" />
+    </template>
     <div v-if="rows.length" class="dispatch-list">
       <button
         v-for="entry in rows" :key="entry.id" type="button"
         :aria-expanded="entry.countryId ? undefined : worldEvent?.id === entry.id" @click="openDispatch(entry)"
       >
         <time :datetime="entry.date">{{ formatDate(entry.date) }}</time><strong>{{ entry.title }}</strong>
-        <span>{{ dispatchLocation(entry) }}</span>
+        <span>{{ dispatchLocation(entry) }} · {{ importance[priority(entry)] }}</span>
       </button>
     </div>
     <p v-else>{{ events.length ? 'No dispatches match these filters.' : 'No dispatches for this date.' }}</p>
-    <p v-if="worldEvent" class="dispatch-detail">{{ worldEvent.explanation }}</p>
+    <p v-if="worldEvent" class="dispatch-detail">{{ worldEvent.explanation }}
+      <button v-if="journal && worldEvent.causeId" class="text-button" @click="emit('trace',worldEvent.id)">Trace causes</button>
+    </p>
   </section>
 </template>

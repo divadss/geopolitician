@@ -1,6 +1,8 @@
 # Změny statistik za kredity ve World 2000
 
-V detailu země nebo regionu použij **Změnit za kredity**. Tlačítka ± u hlavních ukazatelů a v tabulce diplomatických vztahů otevřou přímo vybranou statistiku. U regionu lze přepnout na celou zemi. Zvol směr, částku a zkontroluj dopad. U celé země lze také zadat velikost změny a nechat ji přepočítat na celé kredity.
+Tlačítkem **±** u hlavních ukazatelů nebo v tabulce diplomatických vztahů upravíš hodnotu přímo na místě. Každé **+** nebo **−** posune návrh o změnu za 100 kreditů podle aktuálního ceníku daného území. Opačným krokem poslední posun vrátíš. Můžeš také přepsat číslo a zkontrolovat výsledek po zaokrouhlení ceny na celé kredity. Zaměstnanost zadávej v procentech. Kredity se odečtou až po potvrzení. Tlačítko **Zrušit** nebo klávesa **Esc** návrh zahodí.
+
+V detailu země nebo regionu otevře **Změnit za kredity** úplnou nabídku ukazatelů a historii. U regionu lze přepnout na celou zemi. Zvol směr, částku a zkontroluj dopad. U celé země lze také zadat velikost změny a nechat ji přepočítat na celé kredity.
 
 - **100 kreditů** se připíše při první přihlášené návštěvě každého dne v pásmu Europe/Prague. Ušetřené kredity zůstávají na účtu.
 - Každá platba účinkuje ihned. Není potřeba vybrat cílovou částku. Počet zásahů ani denní útrata nemají vlastní strop. Rozhoduje zůstatek, rozsah ukazatele a dostupnost cíle.

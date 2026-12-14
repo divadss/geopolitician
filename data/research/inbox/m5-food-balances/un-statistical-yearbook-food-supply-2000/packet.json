@@ -1,0 +1,1744 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "un-statistical-yearbook-food-supply-2000",
+  "state": "ready",
+  "summary": "Archivní tabulka FAOSTAT v 51. ročence OSN doplňuje devět chybějících zemí. U osmi dalších zpřesňuje tříletý průměr na rok 2000. Odhad roční potřeby používá jednu jednotku jídla po 3,5 miliardy kcal.",
+  "sources": [
+    {
+      "id": "un-syb51",
+      "publisher": "United Nations Statistics Division",
+      "title": "Statistical Yearbook, Fifty-first issue, Table 12, Food supply, kilocalories per capita per day",
+      "url": "https://unstats.un.org/UNSDWebsite/Publications/StatisticalYearbook/syb51.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2007, FAOSTAT Nutrition data as of July 2007, printed pp. 85–89"
+    },
+    {
+      "id": "un-library",
+      "publisher": "United Nations Digital Library",
+      "title": "Statistical Yearbook, Fifty-first issue, ST/ESA/STAT/SER.S/27, duplicate of Table 12",
+      "url": "https://digitallibrary.un.org/record/636784/files/ST_ESA_STAT_SER_S_27_desa.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2007, record 636784, pp. 85–89, SHA-256 a5ef24d2d1fd49b4309b0684ca30e4adac523f0991f123c146c534d3eb782593"
+    },
+    {
+      "id": "wdi-population",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, SP.POP.TOTL, 2000",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?date=2000&source=2&format=json&per_page=500",
+      "accessed_on": "2026-12-14",
+      "edition": "2026-11-11, SHA-256 d25475fd942033d4b3af63863d7e305720304341dafb856e42b51077c764e4ee"
+    },
+    {
+      "id": "un-dyb",
+      "publisher": "United Nations Statistics Division",
+      "title": "Demographic Yearbook 2004, Table 5, Estimates of mid-year population 1995–2004",
+      "url": "https://unstats.un.org/unsd/demographic/products/dyb/DYB2004/Table05.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "Oceania, PDF p. 5"
+    },
+    {
+      "id": "wfp-bt",
+      "publisher": "World Food Programme",
+      "title": "Country Strategy Outline – Bhutan",
+      "url": "https://executiveboard.wfp.org/document_download/WFP-0000031265",
+      "accessed_on": "2026-12-14",
+      "edition": "WFP/EB.1/2001/7/4, 10 January 2001, p. 8"
+    }
+  ],
+  "records": [
+    {
+      "record_set": "bhr-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "bhr-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2796,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bahrain, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bahrain, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "bhr-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "bhr-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 637582,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, BHR, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "bhr-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "bhr-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 186.417,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bahrain, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bahrain, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, BHR, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "2796 kcal na osobu a den × 637582 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "btn-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BTN",
+        "source_label": "Bhutan",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "btn-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2674,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bhutan, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bhutan, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wfp-bt",
+          "locator": "Paragraph 15 and note 7, p. 8, production and imports, alternative national estimate with a different time basis."
+        }
+      ],
+      "notes": "WFP v lednu 2001 odhaduje 2 550 kcal na osobu a den s využitím studie z roku 1998. Použit výslovný roční údaj FAOSTAT pro 2000."
+    },
+    {
+      "record_set": "btn-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BTN",
+        "source_label": "Bhutan",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "btn-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 596863,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, BTN, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "btn-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BTN",
+        "source_label": "Bhutan",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "btn-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 166.897,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bhutan, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Bhutan, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, BTN, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "2674 kcal na osobu a den × 596863 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "cok-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "cok-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2729,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Cook Islands, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Cook Islands, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "cok-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "cok-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 18,
+      "unit": "thousand_persons",
+      "citations": [
+        {
+          "source_id": "un-dyb",
+          "locator": "Table 5, Oceania, Cook Islands, 2000, DF, de facto population in thousands, PDF p. 5."
+        }
+      ]
+    },
+    {
+      "record_set": "cok-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "cok-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 5.137,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Cook Islands, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Cook Islands, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-dyb",
+          "locator": "Table 5, Oceania, Cook Islands, 2000, DF, de facto population in thousands, PDF p. 5."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "2729 kcal na osobu a den × 18000 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Obyvatelstvo podle OSN je zaokrouhleno na tisíce. Tato přesnost omezuje přesnost výsledku."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "gnq-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "gnq-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 1668,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Equatorial Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Equatorial Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "gnq-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "gnq-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 703279,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, GNQ, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "gnq-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "gnq-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 122.67,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Equatorial Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Equatorial Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, GNQ, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "1668 kcal na osobu a den × 703279 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "plw-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "plw-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 3006,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Palau, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Palau, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "plw-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "plw-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 19178,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, PLW, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "plw-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "plw-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 6.028,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Palau, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Palau, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, PLW, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "3006 kcal na osobu a den × 19178 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "qat-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "qat-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 3920,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Qatar, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Qatar, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "qat-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "qat-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 644989,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, QAT, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "qat-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "qat-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 264.394,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Qatar, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Qatar, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, QAT, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "3920 kcal na osobu a den × 644989 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "sgp-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "sgp-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 3569,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Singapore, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Singapore, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "sgp-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "sgp-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 4027887,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SGP, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "sgp-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "sgp-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 1503.27,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Singapore, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Singapore, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SGP, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "3569 kcal na osobu a den × 4027887 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "ton-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "ton-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2558,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tonga, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tonga, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "ton-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "ton-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 102677,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, TON, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "ton-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "ton-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 27.465,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tonga, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tonga, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, TON, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "2558 kcal na osobu a den × 102677 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "tuv-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "tuv-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2734,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tuvalu, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tuvalu, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "tuv-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "tuv-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 9544,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, TUV, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "tuv-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "tuv-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 2.729,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tuvalu, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Tuvalu, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, TUV, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Národní roční údaj v běžném souboru FBSH chybí. Podařilo se ho dohledat ve starším vydání statistické ročenky OSN.",
+        "method": "2734 kcal na osobu a den × 9544 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "bdi-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BDI",
+        "source_label": "Burundi",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "bdi-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 1715,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Burundi, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Burundi, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "bdi-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BDI",
+        "source_label": "Burundi",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "bdi-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 6470194,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, BDI, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "bdi-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BDI",
+        "source_label": "Burundi",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "bdi-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 1160.365,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Burundi, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Burundi, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, BDI, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 1610 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "1715 kcal na osobu a den × 6470194 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "cod-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Dem. Rep. of the Congo",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "cod-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 1590,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Dem. Rep. of the Congo, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Dem. Rep. of the Congo, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "cod-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Dem. Rep. of the Congo",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "cod-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 50507442,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, COD, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "cod-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Dem. Rep. of the Congo",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "cod-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 8397.8,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Dem. Rep. of the Congo, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Dem. Rep. of the Congo, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, COD, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 1570 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "1590 kcal na osobu a den × 50507442 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "com-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "com-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 1886,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Comoros, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Comoros, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "com-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "com-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 536080,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, COM, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "com-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "com-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 105.727,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Comoros, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 85 (PDF p. 95), Comoros, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, COM, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 1750 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "1886 kcal na osobu a den × 536080 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "eri-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "eri-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 1535,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Eritrea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Eritrea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "eri-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "eri-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 2247031,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, ERI, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "eri-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "eri-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 360.687,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Eritrea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Eritrea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, ERI, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 1670 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "1535 kcal na osobu a den × 2247031 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "lby-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "Libyan Arab Jamah.",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "lby-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 3220,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Libyan Arab Jamah., column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Libyan Arab Jamah., column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "lby-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "Libyan Arab Jamah.",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "lby-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 5305021,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, LBY, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "lby-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "Libyan Arab Jamah.",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "lby-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 1786.307,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Libyan Arab Jamah., column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 86 (PDF p. 96), Libyan Arab Jamah., column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, LBY, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 3320 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "3220 kcal na osobu a den × 5305021 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "png-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "png-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2192,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Papua New Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Papua New Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "png-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "png-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 5537064,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, PNG, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "png-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "png-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 1269.209,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Papua New Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Papua New Guinea, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, PNG, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 2180 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "2192 kcal na osobu a den × 5537064 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "syr-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syrian Arab Republic",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "syr-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2905,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Syrian Arab Republic, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Syrian Arab Republic, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "syr-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syrian Arab Republic",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "syr-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 16637888,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SYR, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "syr-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syrian Arab Republic",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "syr-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 5054.258,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Syrian Arab Republic, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 88 (PDF p. 98), Syrian Arab Republic, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SYR, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 3040 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "2905 kcal na osobu a den × 16637888 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "record_set": "syc-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Seychelles",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "syc-syb51-2000-daily-energy-supply",
+      "metric": "food.aggregate.daily-energy-supply",
+      "status": "published-estimate",
+      "value": 2311,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Seychelles, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Seychelles, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        }
+      ]
+    },
+    {
+      "record_set": "syc-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Seychelles",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "syc-syb51-2000-population",
+      "metric": "food.aggregate.population",
+      "status": "published-estimate",
+      "value": 81131,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SYC, 2000, persons."
+        }
+      ]
+    },
+    {
+      "record_set": "syc-syb51-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Seychelles",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "id": "syc-syb51-2000-annual",
+      "metric": "food.aggregate.human-consumption",
+      "status": "qualified-estimate",
+      "value": 19.606,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Seychelles, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "un-library",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Seychelles, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SYC, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "V dávce world-food-energy-supply-2000 byl použit tříletý průměr 2430 kcal na osobu a den. Přednost má samostatná hodnota roku 2000.",
+        "method": "2311 kcal na osobu a den × 81131 obyvatel × 366 dní / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Národní dostupnost pro lidi zastupuje výchozí poptávku. Skutečná spotřeba se může lišit.",
+          "Počet obyvatel WDI je revidovaný odhad. Proti původní populační základně FAO se může lišit."
+        ],
+        "confidence": "medium"
+      }
+    }
+  ],
+  "open_questions": [
+    "Ročenka přebírá historické odhady FAOSTAT z července 2007. Některé řady v pozdějším souboru FBSH chybí. Dohledat důvody revizí a populační základ původních řad.",
+    "Dostupnost pro lidi je odhadem výchozí poptávky. Ověřit skutečnou spotřebu, rozdělení mezi regiony, ztráty, domácí výrobu, skladování i obchod.",
+    "Čísla k Bhútánu se mezi dobovými publikacemi liší. WFP odhaduje 2 550 kcal na osobu a den na základě výpočtů kanceláře a studie z roku 1998. Ročenka za rok 2000 uvádí 2 674 kcal."
+  ]
+}

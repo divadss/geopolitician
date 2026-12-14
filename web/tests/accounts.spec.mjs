@@ -3,6 +3,43 @@ import { expect, test } from '@playwright/test'
 import { useBasemapOnly } from './map-fixture.mjs'
 import { fixtureSignIn } from './identity-fixture.mjs'
 
+test('the Google icon starts sign-in from the Czech account dialog', async ({ page }) => {
+  await page.context().clearCookies()
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  const signIn = '/api/v1/session/sign-in/Google'
+  await page.route(signIn, route => route.fulfill({ status: 204 }))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Přihlásit se', exact: true }).click()
+  const link = page.getByRole('link', { name: 'Pokračovat přes Google', exact: true })
+  await expect(link).toHaveAttribute('href', signIn)
+  const icon = link.locator('img')
+  await expect(icon).toBeVisible()
+  await expect.poll(() => icon.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+  await Promise.all([page.waitForRequest(signIn), icon.click()])
+})
+
+test('shows local Google setup with the current port only when the server offers it', async ({ page, baseURL }) => {
+  let localSignInSetup = true
+  await page.route('**/api/v1/session', route => route.fulfill({
+    json: { account: null, providers: [], isAdministrator: false, csrfToken: null, localSignInSetup },
+  }))
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  const signIn = page.getByRole('button', { name: 'Přihlásit se', exact: true })
+  await signIn.click()
+  const dialog = page.getByRole('dialog', { name: 'Přihlásit se' })
+  await expect(dialog.getByText(baseURL + '/signin-google', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('./scripts/configure-google.ps1 -Origin ' + baseURL)).toBeVisible()
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://console.cloud.google.com/auth/clients')
+  await dialog.getByRole('button', { name: 'Zavřít panel účtu' }).click()
+  localSignInSetup = false
+  await signIn.click()
+  await expect(dialog.getByText(/Přihlášení není dostupné/)).toBeVisible()
+  await expect(dialog.getByRole('link')).toHaveCount(0)
+})
+
 test('signs in, grants credits once per day and restricts world controls and account listings', async ({ browser, baseURL, page, request }) => {
   test.setTimeout(90000)
   const world = '/api/v1/worlds/world-2000'
@@ -23,6 +60,7 @@ test('signs in, grants credits once per day and restricts world controls and acc
     await useBasemapOnly(guestPage)
     await guestPage.goto('/')
     await guestPage.getByRole('button', { name: 'Sign in', exact: true }).click()
+    expect((await (await visitor.request.get(sessionUrl)).json()).localSignInSetup).toBe(false)
     await expect(guestPage.getByRole('link', { name: 'Continue with Test provider' })).toBeVisible()
     await expect(guestPage.getByRole('combobox', { name: 'Simulation speed' })).toHaveCount(0)
     for (const [provider, host] of Object.entries({

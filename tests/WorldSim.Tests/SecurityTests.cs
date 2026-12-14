@@ -493,8 +493,25 @@ public sealed class SecurityTests
         Assert.Equal("BES", rates["NL-BQ2"].Evidence!.AreaId);
         Assert.Equal("SSD", rates["SS-EC"].Evidence!.AreaId);
         Assert.Equal("Scenario estimate", rates["GRL"].Evidence!.Publisher);
-        Assert.All(scenario.Countries.Where(country => country.Id is "CZE" or "DEU" or "JPN")
-            .SelectMany(country => country.Regions), region => Assert.True(rates[region.Id].Evidence!.Regional));
+        var local = scenario.Countries.SelectMany(c => c.Regions.Where(r => c.Id switch
+        {
+            "ARG" or "AUT" or "BGR" or "CAN" or "CHE" or "CZE" or "DEU" or "ESP" or "FIN" or "JPN" or
+                "LTU" or "ROU" or "SVK" or "SWE" => true,
+            "AUS" => r.Id is "AU-ACT" or "AU-NT" or "AU-QLD" or "AU-SA" or "AU-VIC" or "AU-WA",
+            "COL" => r.Id is not ("CO-VAC" or "COL+99?"),
+            "FRA" => r.Id is not ("FR-93" or "FR-GP" or "FR-YT" or "BLM" or "MAF" or "CLP" or "PYF" or "ATF" or "NCL" or "SPM" or "WLF"),
+            "ISL" => r.Id is not ("IS-0" or "IS-1"),
+            "ITA" => r.Id is not ("IT-MI" or "IT-MB" or "IT-PU" or "IT-RN" or "IT-AP" or "IT-FM" or "IT-FG" or "IT-BA" or
+                "IT-BT" or "IT-SS" or "IT-NU" or "IT-OR" or "IT-CA" or "IT-OT" or "IT-OG" or "IT-CI" or "IT-VS"),
+            "KOR" => r.Id is not ("KR-43" or "KR-44" or "KR-50"),
+            "NLD" => r.Id is not ("ABW" or "CUW" or "SXM" or "NL-BQ1" or "NL-BQ2" or "NL-BQ3"),
+            "USA" => r.Id != "UMI",
+            _ => false
+        })).ToArray();
+        Assert.Equal(644, local.Length);
+        Assert.Equal(local.Select(r => r.Id).Order(), rates.Values.Where(r => r.Evidence is { Regional: true, Publication.Length: > 0 })
+            .Select(r => r.RegionId).Order());
+        Assert.Null(rates["GRL"].Evidence!.Publication);
         var region = scenario.Countries.Single(item => item.Id == "CZE").Regions.Single(item => item.Id == "CZ-10");
         var rate = rates[region.Id];
         Assert.Equal(9_453d / 1_183_900, rate.AnnualBirthRate, 12);
@@ -505,11 +522,57 @@ public sealed class SecurityTests
         Assert.Equal(0.0091, rates["DE-BW"].AnnualOrdinaryDeathRate, 12);
         Assert.Equal(0.0082, rates["JP-01"].AnnualBirthRate, 12);
         Assert.Equal(0.0077, rates["JP-01"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(4_895d / 617_129, rates["SK-BL"].AnnualBirthRate, 12);
+        Assert.Equal(5_839d / 617_129, rates["SK-BL"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(10_245d / 786_078, rates["SK-PV"].AnnualBirthRate, 12);
+        Assert.Equal(0.0100, rates["AT-9"].AnnualBirthRate, 12);
+        Assert.Equal(0.0089, rates["CH-ZH"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0096, rates["ALD"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0077, rates["RO-B"].AnnualBirthRate, 12);
+        Assert.Equal(0.0120, rates["SE-AB"].AnnualBirthRate, 12);
+        Assert.Equal(531_959d / 33_871_648, rates["US-CA"].AnnualBirthRate, 12);
+        Assert.Equal(6_001d / 572_059, rates["US-DC"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(43_941d / 5_894_121, rates["US-WA"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(28_365d / 3_808_610, rates["PRI"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(3_766d / 154_805, rates["GUM"].AnnualBirthRate, 12);
+        Assert.Equal(0.01217, rates["ES-GC"].AnnualBirthRate, 12);
+        Assert.Equal(0.00651, rates["ES-ML"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0091, rates["NL-ZH"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0115, rates["FR-2A"].AnnualBirthRate, 12);
+        Assert.Equal(0.0309, rates["FR-GF"].AnnualBirthRate, 12);
+        Assert.Equal(36_121d / 3_833_310, rates["IT-RM"].AnnualBirthRate, 12);
+        Assert.Equal(12_196d / 905_468, rates["IT-GE"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(5_426d / 463_903, rates["IT-BZ"].AnnualBirthRate, 12);
+        Assert.Equal(5_136d / 475_787, rates["IT-TN"].AnnualBirthRate, 12);
+        Assert.Equal(0.0092, rates["CA-NL"].AnnualBirthRate, 12);
+        Assert.Equal(0.0106, rates["CA-PE"].AnnualBirthRate, 12);
+        Assert.Equal(0.0264, rates["CA-NU"].AnnualBirthRate, 12);
+        Assert.Equal(0.0041, rates["AU-ACT"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0185, rates["AU-NT"].AnnualBirthRate, 12);
+        Assert.Equal(0.0143, rates["AR-C"].AnnualBirthRate, 12);
+        Assert.Equal(0.0175, rates["AR-B"].AnnualBirthRate, 12);
+        Assert.Equal(0.0091, rates["BG-22"].AnnualBirthRate, 12);
+        Assert.Equal(0.0087, rates["BG-23"].AnnualBirthRate, 12);
+        Assert.Equal(0.0210, rates["BG-05"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.019865, rates["COL-1399"].AnnualBirthRate, 12);
+        Assert.Equal(0.004941, rates["COL-1398"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.014901, rates["IS-2"].AnnualBirthRate, 12);
+        Assert.Equal(0.013212, rates["KR-11"].AnnualBirthRate, 12);
+        Assert.Equal(0.010428, rates["LT-VL"].AnnualOrdinaryDeathRate, 12);
 
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();
         Assert.Empty(opening.Security!.VitalBalances ?? []);
         var january = Advance(engine, scenario.Start.AddMonths(1));
+        var balances = january.Security!.VitalBalances!.Value.ToDictionary(b => b.RegionId);
+        foreach (var area in local)
+        {
+            var balance = balances[area.Id];
+            var regional = rates[area.Id];
+            Assert.Equal(scenario.Start, balance.Month);
+            Assert.Equal((long)Math.Floor(area.Population * regional.AnnualBirthRate / 12), balance.LastMonthBirths);
+            Assert.Equal((long)Math.Floor(area.Population * regional.AnnualOrdinaryDeathRate / 12), balance.LastMonthDeaths);
+        }
         var first = january.Security!.VitalBalances!.Value.Single(item => item.RegionId == region.Id);
         Assert.Equal(scenario.Start, first.Month);
         Assert.Equal((long)Math.Floor(region.Population * rate.AnnualBirthRate / 12), first.LastMonthBirths);
@@ -895,11 +958,19 @@ public sealed class SecurityTests
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();
-        var force = Force(opening);
-        var region = Assert.IsType<MilitaryCompositionState>(force.Composition)
-            .Presence.First(item => item.Branch == MilitaryBranch.Land && item.Personnel > 0).RegionId;
-        var command = new WorldCommand(Guid.NewGuid(), "equipment-buy", null,
-            Equipment: new("SVK", region, EquipmentType.ArmoredPersonnelCarriers, 1, 35, CrewSource.Infantry, opening.Revision));
+        WorldCommand Order(string country)
+        {
+            var force = opening.Security!.Defense.Single(d => d.CountryId == country);
+            var location = Assert.IsType<MilitaryCompositionState>(force.Composition)
+                .Presence.First(item => item.Branch == MilitaryBranch.Land && item.Personnel > 0).RegionId;
+            return new WorldCommand(Guid.NewGuid(), "equipment-buy", null,
+                Equipment: new(country, location, EquipmentType.ArmoredPersonnelCarriers, 1, 35, CrewSource.Infantry, opening.Revision));
+        }
+        // The 2000 Slovak capital appropriation leaves less room than the former uniform 10% share.
+        var overBudget = Assert.Throws<InvalidOperationException>(() => engine.OrderEquipment(opening, Order("SVK")));
+        Assert.Contains("investment budget", overBudget.Message, StringComparison.Ordinal);
+        var command = Order("CZE");
+        var region = command.Equipment!.RegionId;
         var queued = engine.OrderEquipment(opening, command);
         var state = queued;
         while (state.Date.Month == opening.Date.Month) state = engine.Advance(state, false);
@@ -912,14 +983,14 @@ public sealed class SecurityTests
         var blocked = engine.Advance(queued with
         {
             Date = lastDay,
-            Countries = [.. queued.Countries.Select(item => item.Id == "SVK" && item.Institutions is { } government
+            Countries = [.. queued.Countries.Select(item => item.Id == "CZE" && item.Institutions is { } government
                 ? item with { Institutions = government with { Practice = government.Practice with { Authority = InstitutionRules.Community } } }
                 : item)]
         }, false);
         Assert.Equal(ProcurementStatus.Cancelled, Assert.Single(Force(blocked).EquipmentPurchases!.Value).Status);
         Assert.Equal(0, Force(blocked).EquipmentSpending);
 
-        static DefenseState Force(WorldState world) => world.Security!.Defense.Single(item => item.CountryId == "SVK");
+        static DefenseState Force(WorldState world) => world.Security!.Defense.Single(item => item.CountryId == "CZE");
     }
 
     [Fact]

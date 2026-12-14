@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { percentLabel } from './format'
 import { computed, ref, shallowRef } from 'vue'
 import type { PoliticalReport } from './api'
 import { mapAsset } from './map-assets'
@@ -81,7 +82,7 @@ const shapes = computed(() => {
         :stroke="r.id === selected?.id ? '#fff' : '#162630'" :stroke-width="r.id === selected?.id ? 1.4 : 0.45"
         @pointerenter="current = r.id" @click="current = r.id"
       >
-        <title>{{ r.name }} · {{ r.winner?.name ?? '—' }} {{ r.share.toFixed(1) }}%</title>
+        <title>{{ r.name }} · {{ r.winner?.name ?? '—' }} {{ percentLabel(r.share / 100) }}</title>
       </path>
     </svg>
     <label>Region
@@ -90,7 +91,7 @@ const shapes = computed(() => {
       </select>
     </label>
     <p v-if="selected?.winner">
-      <i :style="{ background: color(selected.winner.id) }" />{{ selected.winner.name }} · {{ selected.share.toFixed(1) }}%
+      <i :style="{ background: color(selected.winner.id) }" />{{ selected.winner.name }} · {{ percentLabel(selected.share / 100) }}
     </p>
     <p v-else>No unique winner</p>
   </details>

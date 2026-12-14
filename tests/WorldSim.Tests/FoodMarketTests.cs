@@ -22,6 +22,112 @@ public sealed class FoodMarketTests : IDisposable
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("worldsim-food-");
 
     [Fact]
+    public void WorldAllocatesAnnualFoodSupplyToResidentsAndSettlesJanuaryInTheSameUnit()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var profiles = scenario.FoodMarket!.Regions.ToDictionary(item => item.RegionId);
+        var engine = new WorldEngine(scenario);
+        var beforeClose = Advance(engine, scenario.Start.AddMonths(1).AddDays(-1));
+        var changes = DisplacementLedger.PresenceChanges(beforeClose.Security, beforeClose.Migration);
+        var january = engine.Advance(beforeClose, true);
+        var settled = january.Regions.ToDictionary(region => region.Id, region => region.Accounts!.Food!);
+
+        Check("DEU", Math.Round(3335.58 * 83_512_000 * 366 / 3_500_000_000, 3));
+        Check("POL", 13711.181);
+        Check("IND", 259361.110);
+        // UN Statistical Yearbook 51 covers nine gaps and supersedes eight three-year means.
+        Check("BHR", 186.417);
+        Check("BTN", 166.897);
+        Check("COK", Math.Round(2729d * 18_000 * 366 / 3_500_000_000, 3));
+        Check("GNQ", 122.670);
+        Check("PLW", 6.028);
+        Check("QAT", 264.394);
+        Check("SGP", Math.Round(3569d * 4_027_887 * 366 / 3_500_000_000, 3));
+        Check("TON", 27.465);
+        Check("TUV", 2.729);
+        Check("BDI", Math.Round(1715d * 6_470_194 * 366 / 3_500_000_000, 3));
+        Check("COD", 8397.800);
+        Check("COM", 105.727);
+        Check("ERI", 360.687);
+        Check("LBY", 1786.307);
+        Check("PNG", 1269.209);
+        Check("SYR", 5054.258);
+        Check("SYC", 19.606);
+        // Mainland, Hong Kong and Macao are combined once. Taiwan has its own balance.
+        Check("CHN", 378212.725);
+        Check("TWN", 7153.158);
+        Check("SDN", 7888.217);
+        Check("PSX", Math.Round(2186d * 2_922_153 * 366 / 3_500_000_000, 3));
+        Check("SRB", Math.Round((2754d * 7_516_346 + 2611d * 604_950) * 366 / 3_500_000_000, 3));
+        var fallback = scenario.Countries.Single(country => country.Id == "KOS");
+        Assert.All(fallback.Regions, region => CloseEnough(region.Population / 40_000d, profiles[region.Id].MonthlyDemand));
+
+        void Check(string id, double annual)
+        {
+            var regions = scenario.Countries.Single(country => country.Id == id).Regions;
+            var population = regions.Sum(region => region.Population);
+            CloseEnough(annual, regions.Sum(region => profiles[region.Id].MonthlyDemand) * 12);
+            foreach (var region in regions)
+            {
+                var profile = profiles[region.Id];
+                CloseEnough(annual / 12 * region.Population / population, profile.MonthlyDemand);
+                var food = settled[region.Id];
+                var present = Math.Max(1L, region.Population + changes.GetValueOrDefault(region.Id));
+                CloseEnough(annual / 12 * present / population, food.Demand);
+                CloseEnough(profile.OpeningStock + food.Harvest + food.Imports + food.AidReceived -
+                    food.Consumed - food.Exports - food.AidSent - food.StorageLoss, food.ClosingStock);
+            }
+            var presentTotal = regions.Sum(region => Math.Max(1L, region.Population + changes.GetValueOrDefault(region.Id)));
+            CloseEnough(annual / 12 * presentTotal / population, regions.Sum(region => settled[region.Id].Demand));
+        }
+    }
+
+    [Fact]
+    public void WorldReconcilesCalorieBasedProductionInTheOpeningHarvestOnly()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var market = scenario.FoodMarket!;
+        var profiles = market.Regions.ToDictionary(item => item.RegionId);
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var ratios = new Dictionary<string, double>
+        {
+            ["DEU"] = .96, ["ESP"] = .96, ["FRA"] = 1.32, ["JPN"] = .40, ["KOR"] = .51,
+            ["NLD"] = .70, ["SGP"] = .10, ["USA"] = 1.25, ["CAN"] = 1.61, ["AUS"] = 2.80,
+            ["CHE"] = .59, ["SWE"] = .89, ["ITA"] = .73, ["GBR"] = .74
+        };
+        var pilot = scenario.Countries.Where(country => ratios.ContainsKey(country.Id)).ToArray();
+        var months = pilot.SelectMany(country => country.Regions).Select(region => profiles[region.Id].HarvestMonth).Distinct();
+        var harvests = new Dictionary<string, double>();
+        foreach (var month in months)
+        {
+            var end = scenario.Start.AddMonths(month).AddDays(-1);
+            var settled = engine.Advance(opening with { Date = end }, true);
+            var foods = settled.Regions.Select(region => region.Accounts!.Food!).ToArray();
+            CloseEnough(foods.Sum(item => item.Imports), foods.Sum(item => item.Exports));
+            foreach (var region in settled.Regions.Where(region => profiles[region.Id].HarvestMonth == month))
+                harvests.Add(region.Id, region.Accounts!.Food!.Harvest);
+        }
+        foreach (var country in pilot)
+        {
+            var regional = country.Regions.Select(region => profiles[region.Id]).ToArray();
+            var total = regional.Sum(profile => profile.MonthlyDemand) * 12 * ratios[country.Id];
+            CloseEnough(total, regional.Sum(profile => profile.AnnualHarvest));
+            CloseEnough(total, regional.Sum(profile => harvests[profile.RegionId]));
+            foreach (var month in regional.Select(profile => profile.HarvestMonth).Distinct())
+            {
+                var date = new DateOnly(2000, month, 1);
+                Assert.Contains(new ObservedHarvest(country.Id, date), scenario.HarvestWeather!.ObservedHarvests!.Value);
+                Assert.DoesNotContain(new ObservedHarvest(country.Id, date.AddYears(1)), scenario.HarvestWeather.ObservedHarvests.Value);
+            }
+        }
+        var kosovo = scenario.Countries.Single(country => country.Id == "KOS");
+        var demand = kosovo.Regions.Sum(region => region.Population) / 40_000d;
+        var index = (204_563d + 245_257) / kosovo.Regions.Sum(region => region.Population) / .32;
+        CloseEnough(demand * (12.35 + (index - 1) * 1.5), kosovo.Regions.Sum(region => profiles[region.Id].AnnualHarvest));
+    }
+
+    [Fact]
     public void SlovakDroughtReducesTheAugustHarvestAndSharesOneCause()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));

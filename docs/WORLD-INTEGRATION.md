@@ -25,6 +25,20 @@ Veřejný svět používá vlastní země, instituce, rozpočty a dopravní sí�
 | 17. Sklizeň | Hlavní svět už používá počasí, sezónní výpadky a společnou jednotku potravin. |
 | 18. Volební obvody | Zachována jsou národní pravidla a regionální aproximace obvodů. Přesná mapa všech skutečných volebních obvodů není součástí tohoto modelu. |
 
+## Využití uložených podkladů k 14. prosinci 2026
+
+| Oblast | Co se počítá v běžném světě | Co zůstává odhadem |
+| --- | --- | --- |
+| [Jídlo a pomoc](calibration/potravinova-energie.md) | Sklizeň ve 12 statistických oblastech Česka a Slovenska, 20 obchodních směrů a podmíněná pomoc pěti africkým zemím. | Rozdělení uvnitř oblastí a průchodnost tras. Peněžní příspěvek sám nevytvoří zásobu jídla. |
+| [Průmysl a obchod](../scripts/calibrate-industrial-accounts.mjs) | Odvětvové účty Česka, Německa a Japonska, 21 vazeb mezi vstupy a výrobou, skladba osmi obchodních tras a sezónnost čtyř z nich. | Podrobnější členění výroby bez přímého měření a reakce výroby na nedostatek vstupů. |
+| [Obyvatelstvo a služby](../scripts/prepare-civil-calibration-2000.mjs) | Pohyb mezi Českem a Slovenskem, pracovní mobilita do Německa, obsazenost bydlení, věkové sazby, školství, nemocnice, vodní služby a pražská doprava. | Rozdělení národních toků do regionů, dostupná místa v bytech a vliv veřejné dopravy na jízdy autem. |
+| Životní podmínky | EVS určuje výchozí spokojenost v Česku a na Slovensku. Japonské průzkumy JGSS vstupují do hodnocení po skončení příslušného šetření. | Číselné váhy a rozdíly mezi místy bez samostatného měření. |
+| [Instituce a bezpečnost](calibration/ostrovni-ustavy-a-klima.md) | Deset kalendářů používá ústavní pravidla. V Palau jsou oddělené volby prezidenta a sněmovny. Třináct správ odhaduje oběti uvnitř měsíčního počtu násilných skutků. | Podrobnosti nominací a počet obětí na skutek. |
+| [Energie](ENERGY.md) a [podnebí](calibration/ostrovni-ustavy-a-klima.md) | Kanadské podíly odběru se mění po měsících. Všechny regiony mají vstup do výpočtu sucha. | Opakování sezónnosti po roce 2000 a klimatická třída čtyř malých ostrovů. |
+| [Územní profily](M3.md) | Převody správních pravomocí na Západním břehu a změny stavu českých krajských vlajek se vyhodnocují k datu pohledu. Východní Timor má seznam třinácti obvodů. | Rozloha oblastí A a B. Neúplný popis hranic nestačí pro změnu geometrie mapy. |
+
+[Evidence jednotlivých dávek](../data/research/PROGRESS.tsv) rozlišuje použité hodnoty, prameny a zbývající mezery. Úspěšná měsíční uzávěrka ověřuje návaznost výpočtů. Sama nedokládá historickou přesnost odhadů.
+
 ## Zdroje a meze odhadů
 
 Podkladem jsou [výchozí katalogy](DATA.md), [přehled již zpracovaných podkladů](../data/research/PROGRESS.tsv) a zaznamenaný stav simulace. Pro volby a instituce se používají profily a kalendáře zemí, pro obchod časově platné členství ve WTO a síť toků, pro migraci výchozí populace a roční saldo WDI SM.POP.NETM. Rozvahy, počty pracovníků a kapacity se přebírají z ekonomických a regionálních účtů. Níže uvedené odhady nemají status pozorovaných národních pravidel.

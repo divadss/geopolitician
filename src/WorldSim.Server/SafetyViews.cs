@@ -23,10 +23,19 @@ internal static class SafetyViews
         return new(rate, months, state.Issues.Count(issue => issue.Status != "Resolved"));
     }
 
-    public static SafetyDetail? Detail(SafetyState? state, long population, string territory, DateOnly date, SafetySummary? summary) =>
-        state is not null && summary is not null
-            ? new(territory, population, date, summary, state.Months, state.Issues)
-            : null;
+    public static SafetyDetail? Detail(SafetyState? state, long population, string territory, DateOnly date,
+        SafetySummary? summary, string? regionId)
+    {
+        if (state is null || summary is null) return null;
+        // Crime and court reports are national. Civic requests have a specific location.
+        IReadOnlyList<CivicIssue> issues = state.Issues;
+        if (regionId is not null)
+        {
+            issues = state.Issues.Where(issue => issue.RegionId == regionId).ToArray();
+            summary = summary with { OpenIssues = issues.Count(issue => issue.Status != "Resolved") };
+        }
+        return new(territory, population, date, summary, state.Months, issues);
+    }
 
     public static SafetyDetail? Find(WorldRunner runner, string territory, DateOnly? date)
     {
@@ -41,7 +50,8 @@ internal static class SafetyViews
             var state = run.World.Countries[index].Safety;
             var changes = DisplacementLedger.PresenceChanges(run.World.Security, run.World.Migration);
             var population = country.Regions.Sum(region => region.Population + changes.GetValueOrDefault(region.Id));
-            return Detail(state, population, country.Name, run.World.Date, Summary(state, population));
+            return Detail(state, population, country.Name, run.World.Date, Summary(state, population),
+                territory == country.Id ? null : territory);
         }
         return null;
     }

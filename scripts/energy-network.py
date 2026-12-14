@@ -1,5 +1,6 @@
 """Rebuild the World 2000 national energy corridors. Units are TWh, not route coordinates."""
 from pathlib import Path
+import calendar
 import json
 
 root = Path(__file__).resolve().parents[1]
@@ -50,6 +51,7 @@ UZB-KGZ:40 UZB-TJK:35 RUS-GEO:60 GEO-ARM:30 RUS-AZE:60
 NOR-DEU:580 NOR-BEL:165 NOR-FRA:160 NOR-GBR:130 GBR-BEL:205 GBR-IRL:95
 NLD-DEU:400 NLD-BEL:240 BEL-FRA:230 BEL-LUX:15 DEU-LUX:12 DEU-FRA:210
 DEU-CHE:180 CHE-ITA:175 CHE-FRA:60 CHE-LIE:4 DEU-AUT:160 DEU-DNK:85 DNK-SWE:24
+FRA-MCO:0.1 ITA-SMR:0.75
 DZA-TUN:310 TUN-ITA:300 DZA-MAR:135 MAR-ESP:130 ESP-PRT:45 ESP-FRA:32
 MYS-SGP:42 MMR-THA:120 IDN-SGP:35:2001 IDN-MYS:25:2002
 IRN-TUR:100:2001 RUS-TUR:165:2003 LBY-ITA:85:2004 MOZ-ZAF:52:2004 QAT-ARE:210:2007
@@ -87,16 +89,168 @@ for k, rows in enumerate([
     '', '', 'USA-CAN BRA-PRY ITA-FRA ITA-CHE GBR-FRA AUT-CZE DEU-CZE NLD-DEU ESP-FRA FIN-RUS']):
     atlas['partners'][k]=rows.split()
 atlas['islands']='US-HI US-AK ASM GUM MNP PRI UMI VIR FR-GF FR-GP FR-MQ FR-RE FR-YT FR-2A FR-2B PT-20 PT-30 ES-PM ES-TF ES-GC ES-CE ES-ML GRL FRO AU-TAS NZ-CIT'.split()
-world = json.loads((root / 'data/scenarios/00-world.json').read_text())
+atlas['islands'].extend(["NO-21", "BVT+00?"])
+canadian_territories = ("CA-YT", "CA-NT", "CA-NU")
+atlas['islands'].extend(canadian_territories)
+
+
+def canada_power(source):
+    """Use annual net generation shares and monthly shares of available power."""
+    path = source / "can-province-territory-electricity-2000" / "packet.json"
+    measures = ("generation.total", "generation.hydro", "generation.nuclear", "generation.steam",
+                "generation.internal-combustion", "generation.combustion-turbine", "available.total")
+    flows = ("exchange.to-usa", "exchange.total-receipts", "exchange.purchased-from-usa", "exchange.other-from-usa")
+    series = {}
+    for r in json.loads(path.read_text(encoding="utf-8"))["records"]:
+        region = r["subject"]["id"]
+        key = r["metric"].removeprefix("energy.region.electricity.")
+        month = int(r["period"]["start"][5:7])
+        values = series.setdefault(region, {}).setdefault(key, {})
+        if (r["unit"] != "MWh" or r["period"]["start"] != f"2000-{month:02}-01"
+                or r["period"]["end"] != f"2000-{month:02}-{calendar.monthrange(2000, month)[1]}"
+                or r["period"]["precision"] != "month" or r["subject"]["mapping"] != "exact"
+                or r["status"] != "documented" or month in values
+                or key not in (measures + flows if region == "CAN" else measures)):
+            raise ValueError(f"Invalid Canadian observation {r['id']}")
+        values[month] = r["value"]
+    months = range(1, 13)
+    if any(v.keys() != set(months) for row in series.values() for v in row.values()):
+        raise ValueError("Missing month in Canadian power series")
+    national = series.pop("CAN")
+    if len(series) != 13:
+        raise ValueError("Missing province or territory")
+    for m in months:
+        for territory in canadian_territories:
+            row = series[territory]
+            if row["generation.total"][m] != row["available.total"][m]:
+                raise ValueError(f"Unaccounted exchange for {territory}, month {m}")
+        for key in measures:
+            if sum(row[key][m] for row in series.values() if key in row) != national[key][m]:
+                raise ValueError(f"Unreconciled Canadian {key}, month {m}")
+        for region, row in series.items():
+            residual = row["generation.total"][m] - sum(row[k][m] for k in measures[1:6] if k in row)
+            if residual != (3005 if region == "CA-AB" and m == 12 else 0):
+                raise ValueError(f"Unexpected unallocated generation for {region}, month {m}")
+        sent, received, purchased, other = (national[k][m] for k in flows)
+        if (received != purchased + other or
+                national["generation.total"][m] + received - sent != national["available.total"][m]):
+            raise ValueError(f"Unreconciled Canada–US exchange, month {m}")
+        atlas["exchanges"].extend([dict(a="CAN", b="USA", month=m, volume=sent / 1e6),
+                                   dict(a="USA", b="CAN", month=m, volume=received / 1e6)])
+
+    def annual(row):
+        # Some monthly net figures are negative. Aggregate first and retain the
+        # reported total, including the 3,005 MWh not assigned to a technology.
+        hydro = sum(row.get("generation.hydro", {}).values())
+        nuclear = sum(row.get("generation.nuclear", {}).values())
+        other = sum(row["generation.total"].values()) - hydro - nuclear
+        available = sum(row["available.total"].values())
+        if min(hydro, nuclear, other) < 0 or available <= 0:
+            raise ValueError("Invalid Canadian generation breakdown")
+        return hydro, nuclear, other, available
+
+    water, atom, remainder, load = annual(national)
+    mix, demand = {}, {}
+    for region, row in series.items():
+        hydro, nuclear, other, available = annual(row)
+        # Steam, turbine and engine totals are technologies, not individual fuels.
+        shares = [other / remainder] * 8
+        shares[3], shares[4] = nuclear / atom, hydro / water
+        mix[region] = shares
+        demand[region] = available / load
+    if any(row["available.total"][m] < 0 for row in series.values() for m in months) or any(
+            national["available.total"][m] <= 0 for m in months):
+        raise ValueError("Invalid Canadian monthly load")
+    monthly = [{region: row["available.total"][m] / national["available.total"][m]
+                for region, row in series.items()} for m in months]
+    return dict(mix=mix, demand=demand, monthlyDemand=monthly)
+
+
+def regional_power():
+    # Keep one physical account per country and distribute each month's settled output.
+    source = research.parent / "m5-energy-regional"
+    us_path = source / "us-state-power-generation-and-capacity-2000" / "packet.json"
+    us = {}
+    for r in json.loads(us_path.read_text(encoding="utf-8"))["records"]:
+        key = r["subject"]["id"]
+        kind, fuel = r["metric"].split(".")[-2:]
+        expected = {"net-generation": "MWh", "nameplate-capacity": "MW", "sales": "MWh"}[kind]
+        values = us.setdefault(key, {}).setdefault(kind, {})
+        if (r["unit"] != expected or r["period"]["start"] != "2000-01-01" or fuel in values or
+                r["status"] != "documented" or r["subject"]["mapping"] != "exact"):
+            raise ValueError(f"Invalid regional power observation {r['id']}")
+        values[fuel] = r["value"]
+    reference = us.pop("USA")
+    if len(us) != 51:
+        raise ValueError("Incomplete state coverage")
+    for kind, values in reference.items():
+        for fuel, total in values.items():
+            # EIA rounds MWh and MW to whole units in each reporting area.
+            entries = [state[kind][fuel] for state in us.values() if fuel in state[kind]]
+            if abs(total - sum(entries)) > (len(entries) + 1) * .5:
+                raise ValueError(f"Unreconciled US {kind} for {fuel}")
+    # Net pumping is already a storage flow, not a second primary energy source.
+    groups = [("coal",), ("natural-gas", "other-gases"), ("petroleum", "other"), ("nuclear",),
+              ("hydro",), ("wind",), ("solar",), ("geothermal", "wood", "other-biomass")]
+
+    def by_source(state, kind):
+        return [sum(state[kind].get(fuel, 0) for fuel in group) for group in groups]
+
+    generation = {k: by_source(s, "net-generation") for k, s in us.items()}
+    capacity = {k: by_source(s, "nameplate-capacity") for k, s in us.items()}
+    totals = [sum(column) for column in zip(*generation.values())]
+    usa = dict(mix={k: [v / t for v, t in zip(row, totals)] for k, row in generation.items()},
+               demand={k: s["sales"]["total"] / reference["sales"]["total"] for k, s in us.items()},
+               sites=[max(capacity, key=lambda k: capacity[k][i]) for i in range(8)])
+
+    nor_path = source / "nor-historical-county-electricity-generation-and-use-1999-2001" / "packet.json"
+    county_output, county_load = {}, {}
+    for r in json.loads(nor_path.read_text(encoding="utf-8"))["records"]:
+        if r["period"]["start"] != "2000-01-01" or r["period"]["precision"] != "year":
+            continue
+        if r["metric"] == "energy.region.electricity.generation.reported" and r["unit"] == "MWh":
+            values = county_output
+        elif r["metric"] == "energy.region.electricity.consumption.net.all" and r["unit"] == "GWh":
+            values = county_load
+        else:
+            continue
+        key = r["subject"]["id"]
+        if key in values or r["status"] != "documented" or r["subject"]["mapping"] != "exact":
+            raise ValueError(f"Invalid county power observation {r['id']}")
+        values[key] = r["value"]
+    for values in (county_output, county_load):
+        national = values.pop("NOR")
+        if len(values) != 20 or abs(national - sum(values.values())) > 10:
+            raise ValueError(f"Unreconciled Norwegian power data: {national} vs {sum(values.values())}")
+    if county_output.keys() != county_load.keys():
+        raise ValueError("Missing Norwegian county")
+    # County source splits are unavailable. Apply the reported totals to all plant types.
+    nor = dict(mix={k: [v / sum(county_output.values())] * 8 for k, v in county_output.items()},
+               demand={k: v / sum(county_load.values()) for k, v in county_load.items()})
+    return {"USA": usa, "NOR": nor, "CAN": canada_power(source)}
+
+
+atlas["regional"] = regional_power()
+world = json.loads((root / 'data/scenarios/00-world.json').read_text(encoding="utf-8"))
+for country in world["countries"]:
+    if country["id"] in atlas["regional"]:
+        assert atlas["regional"][country["id"]]["mix"].keys() <= {r["id"] for r in country["regions"]}
 assert set(atlas['islands']) <= {r['id'] for c in world['countries'] for r in c['regions']}
 for p in sorted(research.glob('*/packet.json')):
-    for r in json.loads(p.read_text())['records']:
+    for r in json.loads(p.read_text(encoding="utf-8"))['records']:
         name=r['id']
         if '-2000-' not in name: continue
+        if name == 'vat-2000-gas-imports-capacity-annual-equivalent':
+            if (r['subject']['id'] != 'VAT' or r['unit'] != 'TWh' or r['status'] != 'qualified-estimate'
+                    or r['metric'] != 'energy.gas.imports.capacity-annual-equivalent' or r['value'] <= 0):
+                raise ValueError(f"Invalid annual gas supply limit {name}")
+            lines(1, f"ITA-VAT:{r['value']}")
         if r['metric']=='energy.electricity.flow.cross-border' and '-month-' in name:
             _,_,a,b,*_=name.upper().split('-')
             atlas['exchanges'].append(dict(a=a,b=b,month=int(name[-2:]),volume=r['value']/1000))
         if name.endswith('flow-physical-import-export-balance-annual'):
             atlas['netImports'][r['subject']['id']]=r['value']/1000
-assert len(atlas['exchanges'])==168 and len(atlas['netImports'])==4
+assert len(atlas['exchanges']) == 192 and len(atlas['netImports']) == 4
+assert any(l['carrier'] == 1 and l['b'] == 'VAT' for l in atlas['lines'])
+assert len({(e['a'], e['b'], e['month']) for e in atlas['exchanges']}) == len(atlas['exchanges'])
 (root/'data/catalogs/energy-network-2000.json').write_text(json.dumps(atlas,indent=2)+'\n')

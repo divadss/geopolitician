@@ -1,0 +1,6972 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-eu",
+  "batch_id": "eu15-budget-contributions-corrections-and-payments-2000",
+  "state": "ready",
+  "summary": "Rozpočet EU roku 2000. Účetní částky za EU-15 zachovávají zvlášť příspěvky, britskou korekci, tradiční vlastní zdroje, součty i vybrané programy. Pro dalších dvanáct evropských zemí se eviduje národní důchod a předvstupní výdaje. HDP slouží k přepočtu na rozsah simulované ekonomiky.",
+  "sources": [
+    {
+      "id": "ec-budget",
+      "publisher": "European Commission, DG Budget",
+      "title": "EU spending and revenue, Data 2000–2025",
+      "url": "https://commission.europa.eu/document/download/9f334bee-d097-4b68-8f93-2225eabeb631_en?filename=eu_budget_spending_and_revenue_2000-2025.xlsx",
+      "accessed_on": "2026-12-14",
+      "published_on": "2026-09-29",
+      "edition": "Sheet 2000, SHA-256 c885ac6d2ab968dd0ecdbbd354cf5b43cda1139898e7bbda8b3c9e431c6d9852"
+    },
+    {
+      "id": "ec-payments",
+      "publisher": "European Commission",
+      "title": "COM(2000) 93 final, Technical adjustment of the financial perspective for 2001",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=celex%3A52000DC0093#page=6",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "eurostat-gdp",
+      "publisher": "Eurostat",
+      "title": "Gross domestic product at market prices, CP_MEUR, 2000",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?lang=en&freq=A&time=2000&unit=CP_MEUR&na_item=B1GQ&na_item=B5GQ",
+      "accessed_on": "2026-12-14",
+      "edition": "2026-12-09T23:00:00+0100, SHA-256 d0cbf0382057f3260e0d8b3e19e86cf7a57debcf061cd54b941e998d15f39dd7"
+    },
+    {
+      "id": "ons-gdp",
+      "publisher": "Office for National Statistics",
+      "title": "Gross Domestic Product at market prices, YBHA, Blue Book 2026",
+      "url": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ybha/bb",
+      "accessed_on": "2026-12-14",
+      "published_on": "2026-10-30"
+    },
+    {
+      "id": "ecb-fx",
+      "publisher": "European Central Bank",
+      "title": "Pound sterling / Euro ECB reference exchange rate, annual average, 2000",
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/A.GBP.EUR.SP00.A?startPeriod=2000&endPeriod=2000&format=csvdata",
+      "accessed_on": "2026-12-14",
+      "edition": "SHA-256 a18daa02822c71b5f6453c5f0375e30bc82074f56b16e83c492d0b9f17103414"
+    }
+  ],
+  "records": [
+    {
+      "id": "eu-2000-eu15-agriculture",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40476.18170026,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I5, EU-15, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-structural",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27309.42458246,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I11, EU-15, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-research",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2852.19027295,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I52, EU-15, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-pre-accession",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I57, EU-15, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-expenditure",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 76462.85940874,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I59, EU-15, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-vat",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35192.45242566,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I62, EU-15, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-gnp",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37580.50376166,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I63, EU-15, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-uk-correction",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -70.9272664,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I64, EU-15, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-restitutions",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0066668,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I65, EU-15, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-national-contribution",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 72702.03558772,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I67, EU-15, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-traditional-resources",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15267.1407659,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I68, EU-15, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-own-resources",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 87969.17635362,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I74, EU-15, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-gni",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9085290.58451271,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!I81, EU-15, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-overall-agriculture",
+      "record_set": "eu-2000-overall",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40505.86926404,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!E5, Total, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-overall-structural",
+      "record_set": "eu-2000-overall",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27590.7889014,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!E11, Total, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-overall-research",
+      "record_set": "eu-2000-overall",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3408.93168632,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!E52, Total, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-overall-pre-accession",
+      "record_set": "eu-2000-overall",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1203.73134107,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!E57, Total, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-overall-expenditure",
+      "record_set": "eu-2000-overall",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 83450.01164949,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!E59, Total, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-eu15-payments-ceiling",
+      "record_set": "eu-2000-eu15",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Union",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.payments-ceiling",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.12,
+      "unit": "percent_of_gnp",
+      "citations": [
+        {
+          "source_id": "ec-payments",
+          "locator": "Table 1, 2000, ceiling for payments as % of GNP, EUR 91 322 million."
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-agriculture",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 957.3109859,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J5, BE, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-structural",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 379.55452171,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J11, BE, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-research",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 211.73032489,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J52, BE, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-pre-accession",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J57, BE, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-expenditure",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4239.18031182,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J59, BE, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-vat",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 922.71237633,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J62, BE, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-gnp",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1103.38821715,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J63, BE, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-uk-correction",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 135.7875552,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J64, BE, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-restitutions",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J65, BE, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-national-contribution",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2161.88814868,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J67, BE, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-traditional-resources",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1226.75459232,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J68, BE, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-own-resources",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3388.642741,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J74, BE, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-gni",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 264204.4,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!J81, BE, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bel-gdp",
+      "record_set": "eu-2000-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "BE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 256376.4,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=BE, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-agriculture",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1309.13421436,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M5, DK, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-structural",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 125.38577972,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M11, DK, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-research",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 70.53594969,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M52, DK, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-pre-accession",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M57, DK, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-expenditure",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1642.79598526,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M59, DK, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-vat",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 557.45498912,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M62, DK, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-gnp",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 719.29559278,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M63, DK, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-uk-correction",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 91.40313679,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M64, DK, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-restitutions",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M65, DK, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-national-contribution",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1368.15371869,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M67, DK, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-traditional-resources",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 316.68994656,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M68, DK, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-own-resources",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1684.84366525,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M74, DK, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-gni",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 174374.95767462,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!M81, DK, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-dnk-gdp",
+      "record_set": "eu-2000-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "DK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 177893.5,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=DK, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-agriculture",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5674.92904793,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N5, DE, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-structural",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3745.58056561,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N11, DE, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-research",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 473.63861478,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N52, DE, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-pre-accession",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N57, DE, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-expenditure",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10256.51698725,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N59, DE, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-vat",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8794.46441771,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N62, DE, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-gnp",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8927.24534049,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N63, DE, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-uk-correction",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 701.35281487,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N64, DE, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-restitutions",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N65, DE, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-national-contribution",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18423.06257307,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N67, DE, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-traditional-resources",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3351.80678249,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N68, DE, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-own-resources",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21774.86935556,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N74, DE, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-gni",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2099048.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!N81, DE, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-deu-gdp",
+      "record_set": "eu-2000-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "DE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2129660.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=DE, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-agriculture",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1681.30891567,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P5, IE, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-structural",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 828.0638396,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P11, IE, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-research",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38.13422213,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P52, IE, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-pre-accession",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P57, IE, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-expenditure",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2617.17986731,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P59, IE, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-vat",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 405.32765475,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P62, IE, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-gnp",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 413.37550791,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P63, IE, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-uk-correction",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56.52410531,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P64, IE, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-restitutions",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P65, IE, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-national-contribution",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 875.22726797,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P67, IE, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-traditional-resources",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 199.20420938,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P68, IE, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-own-resources",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1074.43147735,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P74, IE, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-gni",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 93727.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!P81, IE, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-irl-gdp",
+      "record_set": "eu-2000-irl",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "IE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108495.3,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=IE, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-agriculture",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2598.2243613,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q5, EL, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-structural",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2745.81395506,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q11, EL, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-research",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 90.74567951,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q52, EL, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-pre-accession",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q57, EL, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-expenditure",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5528.55902908,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q59, EL, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-vat",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 527.84616518,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q62, EL, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-gnp",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 534.93649097,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q63, EL, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-uk-correction",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 69.35198024,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q64, EL, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-restitutions",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.00107983,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q65, EL, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-national-contribution",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1132.13571622,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q67, EL, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-traditional-resources",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 201.67639716,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q68, EL, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-own-resources",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1333.81211338,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q74, EL, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-gni",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 144330.4776416,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Q81, EL, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-grc-gdp",
+      "record_set": "eu-2000-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "EL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 137827.6,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=EL, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-agriculture",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5484.83302576,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R5, ES, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-structural",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5027.37010322,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R11, ES, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-research",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 146.44537889,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R52, ES, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-pre-accession",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R57, ES, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-expenditure",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10803.66586493,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R59, ES, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-vat",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2584.4546419,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R62, ES, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-gnp",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2638.761084,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R63, ES, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-uk-correction",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 304.33266706,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R64, ES, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-restitutions",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1.7e-07,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R65, ES, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-national-contribution",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5527.54839279,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R67, ES, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-traditional-resources",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 917.83973613,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R68, ES, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-own-resources",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6445.38812892,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R74, ES, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-gni",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 643849.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!R81, ES, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-esp-gdp",
+      "record_set": "eu-2000-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "ES",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 647569.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=ES, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-agriculture",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9005.79641569,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S5, FR, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-structural",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2496.23563885,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S11, FR, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-research",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 443.35078328,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S52, FR, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-pre-accession",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S57, FR, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-expenditure",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12377.79200816,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S59, FR, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-vat",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6077.23689855,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S62, FR, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-gnp",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6034.13791984,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S63, FR, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-uk-correction",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 754.61249794,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S64, FR, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-restitutions",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S65, FR, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-national-contribution",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12865.98731633,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S67, FR, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-traditional-resources",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1644.91235926,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S68, FR, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-own-resources",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14510.89967559,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S74, FR, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-gni",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1513097.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!S81, FR, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fra-gdp",
+      "record_set": "eu-2000-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "FR",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1473517.3,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=FR, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-agriculture",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5042.68592061,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T5, IT, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-structural",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5122.71016738,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T11, IT, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-research",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 390.97401053,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T52, IT, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-pre-accession",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T57, IT, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-expenditure",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10811.56106689,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T59, IT, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-vat",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3840.13357837,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T62, IT, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-gnp",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5039.10152713,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T63, IT, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-uk-correction",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 636.61803497,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T64, IT, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-restitutions",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T65, IT, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-national-contribution",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9515.85314047,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T67, IT, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-traditional-resources",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1484.05994774,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T68, IT, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-own-resources",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10999.91308821,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T74, IT, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-gni",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1234822.228,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!T81, IT, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ita-gdp",
+      "record_set": "eu-2000-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "IT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1244744.2,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=IT, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-agriculture",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21.17986051,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X5, LU, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-structural",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.28559801,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X11, LU, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-research",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.25239969,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X52, LU, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-pre-accession",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X57, LU, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-expenditure",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 885.15340859,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X59, LU, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-vat",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 74.59691197,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X62, LU, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-gnp",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 75.85179483,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X63, LU, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-uk-correction",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.9087831,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X64, LU, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-restitutions",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X65, LU, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-national-contribution",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 161.3574899,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X67, LU, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-traditional-resources",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24.08710261,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X68, LU, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-own-resources",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 185.44459251,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X74, LU, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-gni",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17170.3,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!X81, LU, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lux-gdp",
+      "record_set": "eu-2000-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "LU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22986.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=LU, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-agriculture",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1441.86710961,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA5, NL, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-structural",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 477.19476582,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA11, NL, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-research",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 195.9175452,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA52, NL, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-pre-accession",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA57, NL, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-expenditure",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2241.21820064,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA59, NL, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-vat",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1743.62238508,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA62, NL, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-gnp",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1795.64792791,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA63, NL, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-uk-correction",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 209.85202743,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA64, NL, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-restitutions",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA65, NL, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-national-contribution",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3749.12234042,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA67, NL, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-traditional-resources",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1747.60836313,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA68, NL, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-own-resources",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5496.73070355,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA74, NL, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-gni",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 457356.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AA81, NL, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-nld-gdp",
+      "record_set": "eu-2000-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "NL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 452191.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=NL, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-agriculture",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1018.67954957,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB5, AT, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-structural",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 259.61652562,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB11, AT, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-research",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56.07436593,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB52, AT, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-pre-accession",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB57, AT, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-expenditure",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1398.37039719,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB59, AT, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-vat",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 818.08245463,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB62, AT, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-gnp",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 894.09266784,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB63, AT, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-uk-correction",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111.44796691,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB64, AT, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-restitutions",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB65, AT, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-national-contribution",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1823.62308938,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB67, AT, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-traditional-resources",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 270.02647339,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB68, AT, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-own-resources",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2093.64956277,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB74, AT, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-gni",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 211027.9,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AB81, AT, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-aut-gdp",
+      "record_set": "eu-2000-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "AT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 212406.8,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=AT, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-agriculture",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 652.7401839,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD5, PT, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-structural",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2363.78735836,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD11, PT, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-research",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27.02288774,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD52, PT, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-pre-accession",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD57, PT, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-expenditure",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3210.09349968,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD59, PT, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-vat",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 505.04636703,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD62, PT, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-gnp",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 505.73572717,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD63, PT, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-uk-correction",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61.10203158,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD64, PT, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-restitutions",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.00558714,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD65, PT, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-national-contribution",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1071.88971292,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD67, PT, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-traditional-resources",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 183.08726981,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD68, PT, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-own-resources",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1254.97698273,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD74, PT, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-gni",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 126019.28,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AD81, PT, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-prt-gdp",
+      "record_set": "eu-2000-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "PT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 128414.4,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=PT, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-agriculture",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 727.77468965,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH5, FI, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-structural",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 542.27941802,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH11, FI, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-research",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53.56421545,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH52, FI, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-pre-accession",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH57, FI, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-expenditure",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1392.6852759,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH59, FI, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-vat",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 474.42658415,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH62, FI, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-gnp",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 554.73930313,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH63, FI, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-uk-correction",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71.04424823,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH64, FI, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-restitutions",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH65, FI, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-national-contribution",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1100.21013551,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH67, FI, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-traditional-resources",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 125.48485737,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH68, FI, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-own-resources",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1225.69499288,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH74, FI, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-gni",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 135412.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AH81, FI, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-fin-gdp",
+      "record_set": "eu-2000-fin",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "FI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 136386.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=FI, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-agriculture",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 798.09352221,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI5, SE, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-structural",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 230.26279727,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI11, SE, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-research",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 92.25277741,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI52, SE, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-pre-accession",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI57, SE, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-expenditure",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1200.90589443,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI59, SE, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-vat",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 964.13032847,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI62, SE, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-gnp",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1143.68839185,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI63, SE, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-uk-correction",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 135.52554485,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI64, SE, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-restitutions",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI65, SE, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-national-contribution",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2243.34426517,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI67, SE, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-traditional-resources",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 389.56346543,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI68, SE, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-own-resources",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2632.9077306,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI74, SE, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-gni",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 281897.56506949,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AI81, SE, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-swe-gdp",
+      "record_set": "eu-2000-swe",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "SE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 285224.2,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=SE, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-agriculture",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.agriculture",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4061.62389759,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ5, UK, 1. AGRICULTURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-structural",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.structural",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2955.28354821,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ11, UK, 2. STRUCTURAL ACTIONS, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-research",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.research",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 546.55111783,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ52, UK, Research and technological development, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-pre-accession",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ57, UK, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-expenditure",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7857.18161161,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ59, UK, TOTAL EXPENDITURE, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-vat",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.vat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6902.91667242,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ62, UK, VAT-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-gnp",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gnp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7200.50626866,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ63, UK, GNP-based own resource, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-uk-correction",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.uk-correction",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -3420.79066088,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ64, UK, UK correction, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-restitutions",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.restitutions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ65, UK, Restitutions EL, ES & PT, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-national-contribution",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.national-contribution",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10682.6322802,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ67, UK, TOTAL national contribution, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-traditional-resources",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.traditional-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3184.33926312,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ68, UK, Traditional own resources (TOR) (90%), EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-own-resources",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.own-resources",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13866.97154332,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ74, UK, TOTAL own resources, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-gni",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1688954.476127,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AJ81, UK, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-gdp-gbp",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp-gbp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1100367,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-gdp",
+          "locator": "Series YBHA, annual, 2000, current prices, GBP million."
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-gbr-gbp-per-eur",
+      "record_set": "eu-2000-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "UK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gbp-per-eur",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.6094776470588,
+      "unit": "GBP_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-fx",
+          "locator": "EXR.A.GBP.EUR.SP00.A, period 2000, OBS_VALUE, average."
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bgr-pre-accession",
+      "record_set": "eu-2000-bgr",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "BG",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 86.51998398,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!K57, BG, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bgr-gni",
+      "record_set": "eu-2000-bgr",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "BG",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14189.48088427,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!K81, BG, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-bgr-gdp",
+      "record_set": "eu-2000-bgr",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "BG",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14440.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=BG, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-cze-pre-accession",
+      "record_set": "eu-2000-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "CZ",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 94.12875649,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!L57, CZ, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-cze-gni",
+      "record_set": "eu-2000-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "CZ",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 65425.20010735,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!L81, CZ, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-cze-gdp",
+      "record_set": "eu-2000-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "CZ",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67409.2,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=CZ, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-est-pre-accession",
+      "record_set": "eu-2000-est",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "EE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41.87718536,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!O57, EE, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-est-gni",
+      "record_set": "eu-2000-est",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "EE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5938.8876,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!O81, EE, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-est-gdp",
+      "record_set": "eu-2000-est",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "EE",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6171.6,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=EE, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-cyp-pre-accession",
+      "record_set": "eu-2000-cyp",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "CY",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!U57, CY, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-cyp-gni",
+      "record_set": "eu-2000-cyp",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "CY",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9668.7689053,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!U81, CY, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-cyp-gdp",
+      "record_set": "eu-2000-cyp",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "CY",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10804.6,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=CY, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lva-pre-accession",
+      "record_set": "eu-2000-lva",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "LV",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48.95052734,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!V57, LV, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lva-gni",
+      "record_set": "eu-2000-lva",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "LV",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8508.06453867,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!V81, LV, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-lva-gdp",
+      "record_set": "eu-2000-lva",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "LV",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8418.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=LV, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ltu-pre-accession",
+      "record_set": "eu-2000-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "LT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46.30838822,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!W57, LT, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ltu-gni",
+      "record_set": "eu-2000-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "LT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12226.12828557,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!W81, LT, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-ltu-gdp",
+      "record_set": "eu-2000-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "LT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12503.7,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=LT, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-hun-pre-accession",
+      "record_set": "eu-2000-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "HU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 147.26678797,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Y57, HU, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-hun-gni",
+      "record_set": "eu-2000-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "HU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48661.4863538,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Y81, HU, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-hun-gdp",
+      "record_set": "eu-2000-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "HU",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51300.9,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=HU, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-mlt-pre-accession",
+      "record_set": "eu-2000-mlt",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "MT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Z57, MT, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-mlt-gni",
+      "record_set": "eu-2000-mlt",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "MT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4259.43046264,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!Z81, MT, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-mlt-gdp",
+      "record_set": "eu-2000-mlt",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "MT",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4377.0,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=MT, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-pol-pre-accession",
+      "record_set": "eu-2000-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "PL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 239.17102582,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AC57, PL, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-pol-gni",
+      "record_set": "eu-2000-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "PL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 185705.74152085,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AC81, PL, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-pol-gdp",
+      "record_set": "eu-2000-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "PL",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 187532.8,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=PL, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-rou-pre-accession",
+      "record_set": "eu-2000-rou",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "RO",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 154.61247265,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AE57, RO, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-rou-gni",
+      "record_set": "eu-2000-rou",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "RO",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40458.14929353,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AE81, RO, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-rou-gdp",
+      "record_set": "eu-2000-rou",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "RO",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40594.9,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=RO, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-svn-pre-accession",
+      "record_set": "eu-2000-svn",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "SI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30.77939584,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AF57, SI, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-svn-gni",
+      "record_set": "eu-2000-svn",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "SI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21966.07502573,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AF81, SI, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-svn-gdp",
+      "record_set": "eu-2000-svn",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "SI",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21726.2,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=SI, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-svk-pre-accession",
+      "record_set": "eu-2000-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "SK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.pre-accession",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59.03267514,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AG57, SK, 7. PRE-ACCESSION STRATEGY, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-svk-gni",
+      "record_set": "eu-2000-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "SK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gni",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22226.44969003,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "ec-budget",
+          "locator": "2000!AG81, SK, Gross National Income (GNI), EUR million*, EUR million"
+        }
+      ]
+    },
+    {
+      "id": "eu-2000-svk-gdp",
+      "record_set": "eu-2000-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "SK",
+        "mapping": "exact"
+      },
+      "metric": "economy.eu.gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22368.6,
+      "unit": "million_EUR",
+      "citations": [
+        {
+          "source_id": "eurostat-gdp",
+          "locator": "nama_10_gdp, geo=SK, na_item=B1GQ, unit=CP_MEUR, time=2000, freq=A"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Zpřesnit měsíční rozpis, starší revize národních účtů a historickou základnu tehdejšího HNP oproti později přepočteným hodnotám HND podle ESA 2010.",
+    "Doložit přímý dopad ročních oprav a zúčtování britské korekce podle období, české a další jednotlivé projekty a samostatné rozdělení neúzemních výdajů.",
+    "Převod hospodářských poměrů na další roky, nové členy, změny členství a výši skutečného čerpání zůstává modelový."
+  ]
+}

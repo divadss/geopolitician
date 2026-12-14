@@ -42,7 +42,9 @@ At world scale the client opts into `overview=true` to obtain totals for distant
 
 ### Comparing the storage formats
 
-Run `dotnet run -c Release --file scripts/benchmark-storage.cs` from the repository root. Add `-- --mixed-first` to reverse the starting order. The script advances one world and saves it to two disposable databases. It alternates which database goes first. Both writers use the same immutable input, page boundaries, gzip compression, checksums and SQLite recovery policy. The script checks the JSON fingerprint of both restored worlds.
+Run `dotnet run -c Release --file scripts/benchmark-storage.cs` from the repository root. Add `-- --mixed-first` to reverse the starting order. The script advances one world and saves it to two disposable databases. It alternates which database goes first. Both writers use the same immutable input, page boundaries, checksums and SQLite recovery policy. The script checks the JSON fingerprint of both restored worlds. The default comparison uses the previous two-table writer and the current Zstandard writer. Use `-- --gzip` to test extended MessagePack with gzip, or `-- --json` for a JSON baseline.
+
+The original Linux comparison below predates the Zstandard writer.
 
 | Workload | Compressed JSON | MessagePack for country and region pages |
 | --- | ---: | ---: |
@@ -53,7 +55,55 @@ Run `dotnet run -c Release --file scripts/benchmark-storage.cs` from the reposit
 
 The table pools two runs with opposite starting orders. Monthly median times were 763 vs 516 ms and 1,012 vs 364 ms respectively. The pooled monthly median fell by 53% and the current payload shrank by 33%. Warm-up and local disk latency matter. The first monthly write in the first run was slower with mixed encoding (967 vs 740 ms). Daily saves and speed changes showed no consistent advantage from changing the format. The daily sample writes mostly smaller JSON sections in both cases. Current payload includes the manifest and referenced compressed pages. Total disk use also includes recovery data, journals, WAL, SQLite overhead and archives.
 
-An exploratory run changed every page to MessagePack. Its median daily commit fell from 10.29 to 7.89 ms and its monthly median from 492 to 274 ms. These are separate runs with different scheduling and warm-up. The production writer limits MessagePack to the two large monthly tables. The API, manifest, archive, journal, payments and smaller blocks use JSON. Set `Storage__PackLargeTables=false` to use JSON for all newly written pages. Existing pages remain readable in both modes.
+### Extended MessagePack and Zstandard
+
+Two paired Windows runs of World 2000 in .NET 11 Release reversed the initial writer order. Each pair saved the same immutable state. Both databases passed the full restored-state check on July 6. The machine was under variable load, so compare columns within this table only.
+
+| Workload | Two tables with MessagePack and gzip | Extended MessagePack and Zstandard |
+| --- | ---: | ---: |
+| Monthly commit, median of 12 | 1,232.48 ms | 862.96 ms |
+| Daily commit, median of 10 | 102.06 ms | 55.42 ms |
+| Current payload, July 6 | 11.89 MB | 7.87 MB |
+
+The monthly median fell by 30% and the live payload by 34%. Daily timing varied substantially between runs. In the first pair the cold February commit took 518 ms with the old writer and 1,257 ms with the new one. The benchmark includes SQLite work. It excludes the simulation itself and the size of backups and journals.
+
+The default `Storage__Format=Zstandard` applies to newly written blocks of large worlds. `Packed` uses the same MessagePack sections with gzip. `LargeTables` retains the previous two-table writer. `Storage__PackLargeTables=false` overrides the format and writes JSON. The migration ledger and private security envelope retain JSON with gzip. The manifest, standalone archives, small-world saves and payment records keep their previous formats. Each page carries its own codec, so loading a previous save and changing the clock or one row requires no bulk conversion. Older server builds cannot decode the new blocks. Restore a pre-upgrade backup if rolling back the executable.
+
+### Measuring settlement independently
+
+Run these commands from the repository root with `dotnet-trace` available on the command path. The profile writes CSV to standard output and a SHA-256 fingerprint to standard error. Compare identical scenario data and calibration builds. The process-wide allocation count includes parallel workers. Each phase is part of the corresponding monthly total.
+
+```powershell
+dotnet build src/WorldSim.Cli -c Release
+dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll profile data/scenarios/00-world.json 187 > .local/phases.csv
+dotnet-trace collect -o .local/settlement.nettrace -- dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll profile data/scenarios/00-world.json 187
+dotnet-trace report .local/settlement.nettrace topN -n 25
+```
+
+In a paired 187-day replay with a single loaded scenario, the two engine builds produced identical serialized state hashes at opening, at all six monthly boundaries and on July 6. Allocations during those six monthly steps totaled 872 MB before and 844 MB after indexing supplier ranks, reusing port lists and moving repeated survey calculations out of the regional loops. The respective monthly time medians were 936 and 969 ms. The timing sample does not establish a simulation speedup.
+
+### Browser and shared world overview
+
+MapLibre has its own content-hashed bundle. The entry and its map dependency measured 126.34 and 285.02 kB with gzip after adding the binary protocol. The previous combined entry measured 404.60 kB. The first visit loads both files. Subsequent application updates can reuse the map library while the same asset is cached. These are bundle sizes, excluding styles, tiles and other requests.
+
+Infrastructure uses a MapLibre symbol layer and one HTML button for the last focused site. Multiple civic events use clustered points and an accessible event picker. The camera updates visible counts without rebuilding those markers. The browser test exercises 101 civic events with zero individual HTML map markers. It checks click selection and keyboard access. Hardware frame times still require a device benchmark.
+
+The live public overview with `layers=16&overview=true` and no selected territory or metric can subscribe through `WatchOverview` on `/live?fields=1`. SignalR MessagePack carries a single gzip-compressed JSON patch for the group. The browser checks the old token before merging. A missing baseline, changed branch or decoding failure falls back to HTTP. Archive views, details, power saving and unsupported browsers use the existing conditional HTTP path. The server coalesces updates while the clock runs and suspends the publisher when its last observer leaves.
+
+The browser sends `X-Country-Fields: 1` on HTTP reads. A patch can update individual fields of a country at the same index and ID. The client shallow-copies that row, applies `set` (including explicit nulls), then deletes keys in `remove`. Changes to country ordering or membership use whole rows. Clients without the capability receive whole rows over HTTP and ordinary SignalR notifications.
+
+In a local World 2000 replay, the first monthly close was followed by 15 daily steps. Both patch formats used the same baseline tokens. Each merged view matched a full read. These totals use the JSON bodies re-encoded with gzip level 1, excluding headers.
+
+| View | Whole rows | Changed fields | Reduction |
+| --- | ---: | ---: | ---: |
+| Public overview | 114,961 B | 69,995 B | 39.1% |
+| Czech Republic selected | 732,333 B | 77,778 B | 89.4% |
+
+The national summary accumulates regional totals in scenario order. Regional objects, indicator series and optional map layers are built on demand for each immutable revision. The map initially reads `/atlas` for hover values and the publication date. Panels requiring history, the search directory or full rankings share `/rankings`. The client build also produces Brotli variants for larger scripts and styles.
+
+A separate Release comparison alternated two simulation engines on the same scenario for 187 days. The serialized world hashes matched at opening, at all six monthly boundaries and on 6 July 2000. Across the 181 ordinary days, the local median fell from 38.3 to 12.3 ms and cumulative allocations from 1,178 to 490 MB (decimal). The six monthly closes are excluded from those figures. Timings depend on machine load.
+
+In `web`, compare `npm run bench:observers -- --small` with `npm run bench:observers -- --small --push` for 50 subscribers. Omit `--small` for waves of 100, 500 and 1,000. The push run verifies the merged result against a full HTTP view and checks that no per-observer HTTP patches were requested. The command-to-P95 interval includes the server command, update scheduling and message delivery. The earlier HTTP measurements below used a different projection.
 
 ### Storage and diagnostics
 
@@ -66,11 +116,31 @@ An exploratory run changed every page to MessagePack. Its median daily commit fe
 
 ### Reproducing the map checks
 
-From `web`, run `npm run build` then `node verify-tiles.mjs`. The check verifies the 356 individual flag files against their source symbols. CI compares 5,439 original and generated tile encodings, covering every tile at zoom 0–5 plus samples at zoom 6–13. Each comparison includes feature order, geometry, winding, labels in feature properties and buffered edges. The large-scale worker uses original coordinates. The build adds about 59 MiB of local tile assets. Development and fictional maps retain their GeoJSON sources.
+The current map draws passenger traffic, dense trade, ordinary terminals and unselected flags in WebGL. Joint terminals retain their menus, the selected flag retains its button, and small energy-route selections stay individually focusable. The keyboard marker list creates its options only when opened. Disabled symbol layers have no tile work. The animation loop skips distant routes, pauses during camera movement and respects reduced motion and power saving.
+
+On World 2000 after one monthly close, enable territory flags, civil terminals and passenger links at the initial zoom. At 1,366 × 768 with reduced motion in Edge using SwiftShader, the number of HTML map markers fell from 1,480 to 22. During a 110 px drag in ten steps, a MutationObserver counted 245 marker style changes compared with 16,284 before. The same drag on the default map produced 235. These counts measure DOM work. Frame rates also depend on graphics hardware and map content.
+
+From `web`, run `npm run build` then `node verify-tiles.mjs`. The check verifies the 356 individual flag files against their source symbols and compares 9,855 vector tile layers, covering every tile at zoom 0–5 plus samples at zoom 6–13. Each comparison includes feature order, geometry, winding, labels in feature properties and buffered edges. Development and fictional maps retain their GeoJSON sources.
+
+The production atlas simplifies country and regional outlines together at zoom 0–3. The check measures a maximum permitted deviation of 0.25 CSS pixels at the nominal tile zoom before quantization. It checks every ring, including islands and holes, and requires identical decisions on shared vertices. From zoom 4 onward the original land coordinates are used. Prebuilt land tiles use a 16 px margin at zoom 0–5. The detail worker and rivers retain their original 128 px margin.
+
+On the paused opening map at 1,366 × 768 in Edge with SwiftShader, two horizontal pans of 180 px at the initial zoom submitted about 844,000 vertex indices per frame, down from 3.1 million. These counts sum the WebGL draw calls. In the previous implementation, with civil terminals enabled at longitude 14°, latitude 50° and zoom 5.25, the same browser mounted 45 terminal markers out of 701. The map keeps a 64 px margin for panning. Below zoom 4 it prioritizes the selected territory, restrictions and passenger capacity where markers overlap.
+
+Indicator colors use MapLibre feature state keyed by territory ID. Changing the indicator keeps the chosen basemap and updates only changed colors. The browser check in `zz-performance.spec.mjs` watches worker messages to detect border tile reloads and checks that a political map stays free of relief requests.
+
+At zoom 5–13, countries, regions, rivers, lakes, regional lakes and neutral land share one vector tile per coordinate. MapLibre reuses the clipping mask across the named layers. Zoom 5 is built in advance. At higher zooms a worker keeps the four most recently used parent cells and skips cancelled tile encodings. Empty route layers are hidden. The browser test selects Prague and drags the detailed map with labels disabled to check that only one geometry source requests new tiles.
+
+On the paused opening map in Edge with SwiftShader at 1,366 × 768 and pixel ratio 1, a settled frame at zoom 13 over Prague (14.43° E, 50.08° N) used 66 WebGL `drawElements` calls, down from 534. The table shows mean intervals between MapLibre `move` events during a linear 870 px eastward pan over 1.6 seconds and the immediate return after loading. These are single runs with software rendering. Actual frame delivery depends on the device.
+
+| Zoom | Outward before | Outward after | Return before | Return after |
+| --- | ---: | ---: | ---: | ---: |
+| 7 | 286 ms | 124 ms | 227 ms | 142 ms |
+| 10 | 223 ms | 96 ms | 236 ms | 94 ms |
+| 13 | 253 ms | 99 ms | 326 ms | 96 ms |
 
 A separate comparison rendered all 356 symbols at 80 × 60 in Chromium with the original sprites and individual files. All three groups matched pixel for pixel.
 
-The visual check used the same Chromium software renderer, 1,056 × 672 viewport and fixed cameras. Wait for map idle including label placement and hide the controls and DOM markers. Compare decoded RGB pixels. All eight settled views matched exactly. This does not measure transient frames during navigation, hardware variability or frame rate.
+The original tiling comparison, before overview simplification, used the same Chromium software renderer, 1,056 × 672 viewport and fixed cameras. Wait for map idle including label placement and hide the controls and DOM markers. Compare decoded RGB pixels. All eight settled views matched exactly in that comparison. This does not measure transient frames during navigation, hardware variability or frame rate.
 
 | View | Longitude | Latitude | Zoom |
 | --- | ---: | ---: | ---: |

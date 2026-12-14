@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { displayCountry } from './observer/preferences'
+import { numberFormat, dateFormat } from './format'
 import { computed } from 'vue'
 import PoliticalLife from './PoliticalLife.vue'
 import type { Country, InstitutionProfile, Region } from './api'
@@ -6,11 +8,12 @@ import { politicalAxes } from './political-axes'
 
 const props = defineProps<{ profile: InstitutionProfile; country: Country; region?: Region }>()
 defineEmits<{ cause: [id: string] }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
-const percentages = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
+const numbers = numberFormat({ maximumFractionDigits: 1 })
+const percentages = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const preferences = computed(() => props.region?.preferences ?? props.profile.preferences)
 const authority = { state: 'State institutions', community: 'Self-governing communities', contract: 'Contractual providers' }
-const date = (value: string) => new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
+const date = (value:string) => dates.format(new Date(value + 'T00:00:00Z'))
 const score = (value: unknown) => typeof value === 'number' ? numbers.format(value) : '—'
 const axesScore = (axes: InstitutionProfile['laws']['axes'], key: string) =>
   score(key === 'economicFreedom' ? axes.economic.index : axes[key])
@@ -43,6 +46,42 @@ const preferenceGroups = computed(() => {
 
 <template>
   <section class="politics-profile" aria-label="Political profile">
+    <h3 v-if="region">{{ region.name }} · Regional politics</h3>
+    <details v-if="region?.ballot" class="assembly" open>
+      <summary>Regional ballots</summary>
+      <p class="comparison-note">{{ region.ballot.allocation }}</p>
+      <dl>
+        <div><dt>Eligible voters</dt><dd>{{ numbers.format(region.ballot.eligible) }}</dd></div>
+        <div><dt>Ballots cast</dt><dd>{{ numbers.format(region.ballot.turnout) }}</dd></div>
+      </dl>
+      <table aria-label="Regional vote totals">
+        <thead><tr><th scope="col">Affiliation</th><th scope="col">Votes</th><th scope="col">Seats</th></tr></thead>
+        <tbody>
+          <tr v-for="group in region.ballot.groups" :key="group.affiliation">
+            <th scope="row">{{ group.affiliation }}</th><td>{{ numbers.format(group.votes) }}</td><td>{{ group.seats ?? '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
+    <details class="assembly" :open="!!region?.preferences">
+      <summary>Public preferences <span v-if="region">· {{ region.preferences ? region.name : displayCountry(country) }}</span></summary>
+      <dl>
+        <div><dt>Economic freedom</dt><dd>{{ score(preferences.economicFreedom) }}</dd></div>
+        <div v-for="[key, label] in social" :key="key"><dt>{{ label }}</dt><dd>{{ score(preferences[key]) }}</dd></div>
+        <div><dt>Social progressivism</dt><dd>{{ score(preferences.socialProgress) }}</dd></div>
+        <div><dt>Political disagreement</dt><dd>{{ score(preferences.disagreement) }}</dd></div>
+      </dl>
+      <table aria-label="Distribution of preferences">
+        <thead><tr><th scope="col">Residents</th><th scope="col">Economic freedom</th><th scope="col">Social progress</th></tr></thead>
+        <tbody>
+          <tr v-for="(group, index) in preferenceGroups" :key="index">
+            <th scope="row">{{ group.share }}</th><td>{{ group.economy }}</td><td>{{ group.society }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
+    <p v-if="region && !region.preferences && !region.ballot" class="scope-note">No local ballot or preference data.</p>
+    <h3 v-if="region">{{ displayCountry(country) }} · National institutions</h3>
     <PoliticalLife
       v-if="country.politics" :key="country.id" :life="country.politics"
       :assembly="country.assembly" :region-id="region?.id"
@@ -133,38 +172,6 @@ const preferenceGroups = computed(() => {
         <div><dt>Coalition social progress target</dt><dd>{{ score(profile.coalitionProgramme.socialProgress) }}</dd></div>
       </dl>
     </details>
-    <details class="assembly">
-      <summary>Public preferences</summary>
-      <dl>
-        <div><dt>Economic freedom</dt><dd>{{ score(preferences.economicFreedom) }}</dd></div>
-        <div v-for="[key, label] in social" :key="key"><dt>{{ label }}</dt><dd>{{ score(preferences[key]) }}</dd></div>
-        <div><dt>Social progressivism</dt><dd>{{ score(preferences.socialProgress) }}</dd></div>
-        <div><dt>Political disagreement</dt><dd>{{ score(preferences.disagreement) }}</dd></div>
-      </dl>
-      <table aria-label="Distribution of preferences">
-        <thead><tr><th scope="col">Residents</th><th scope="col">Economic freedom</th><th scope="col">Social progress</th></tr></thead>
-        <tbody>
-          <tr v-for="(group, index) in preferenceGroups" :key="index">
-            <th scope="row">{{ group.share }}</th><td>{{ group.economy }}</td><td>{{ group.society }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </details>
-    <details v-if="region?.ballot" class="assembly" open>
-      <summary>Regional ballots</summary>
-      <p class="comparison-note">{{ region.ballot.allocation }}</p>
-      <dl>
-        <div><dt>Eligible voters</dt><dd>{{ numbers.format(region.ballot.eligible) }}</dd></div>
-        <div><dt>Ballots cast</dt><dd>{{ numbers.format(region.ballot.turnout) }}</dd></div>
-      </dl>
-      <table aria-label="Regional vote totals">
-        <thead><tr><th scope="col">Affiliation</th><th scope="col">Votes</th><th scope="col">Seats</th></tr></thead>
-        <tbody>
-          <tr v-for="group in region.ballot.groups" :key="group.affiliation">
-            <th scope="row">{{ group.affiliation }}</th><td>{{ numbers.format(group.votes) }}</td><td>{{ group.seats ?? '—' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </details>
+
   </section>
 </template>

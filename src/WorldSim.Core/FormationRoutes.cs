@@ -81,6 +81,11 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
 
     public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
         bool front = false, DateOnly? date = null, IReadOnlySet<string>? transit = null,
+        Func<string, string, string, bool>? open = null) =>
+        Find(formation, destination, accessible, (transit ?? accessible).Contains, front, date, open);
+
+    public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
+        Func<string, bool> transit, bool front = false, DateOnly? date = null,
         Func<string, string, string, bool>? open = null)
     {
         var origin = formation.RegionId;
@@ -114,7 +119,7 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
             foreach (var link in _links[current])
             {
                 var next = link.To;
-                if (next != destination && !Accessible(formation.Branch, next, transit ?? accessible)) continue;
+                if (next != destination && !Accessible(formation.Branch, next, transit)) continue;
                 if (Step(formation, link, date) is not { } leg || open?.Invoke(current, next, leg.Mode) == false) continue;
                 var time = priority.Time + leg.Days;
                 if (time >= distanceByRegion.GetValueOrDefault(next, double.PositiveInfinity)) continue;
@@ -127,7 +132,10 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
     }
 
     public bool Accessible(MilitaryBranch branch, string region, IReadOnlySet<string> accessible) =>
-        accessible.Contains(region) || (branch == MilitaryBranch.Navy && _seaRegions.Contains(region));
+        Accessible(branch, region, accessible.Contains);
+
+    public bool Accessible(MilitaryBranch branch, string region, Func<string, bool> accessible) =>
+        accessible(region) || (branch == MilitaryBranch.Navy && _seaRegions.Contains(region));
 
     public bool IsOpen(MilitaryBranch branch, FormationMovement movement, DateOnly date)
     {

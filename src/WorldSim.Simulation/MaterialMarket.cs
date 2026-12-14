@@ -157,7 +157,7 @@ internal static class MaterialMarket
     ];
 
     internal static ImmutableArray<SupplyChain> Chains(CountryState country, ImmutableArray<MineralAccount> minerals,
-        Dictionary<string, CountryState> suppliers)
+        Dictionary<string, CountryState> suppliers, NationalIndustry? survey = null)
     {
         var contracts = country.EconomyReport?.Suppliers ?? [];
         var ordered = contracts.Sum(r => r.OrderedUsd);
@@ -174,9 +174,12 @@ internal static class MaterialMarket
             double Capacity(CountryState c) => c.Progress?.Chains.FirstOrDefault(s => s.Sector == input)?.Capacity ?? 1;
             var cross = ordered <= 0 ? 1 : Math.Min(1, contracts.Sum(p => p.DeliveredUsd *
                 (suppliers.TryGetValue(p.Supplier, out var source) ? Capacity(source) : 0)) / ordered);
-            var components = input == null ? 1 : .65 * Capacity(country) + .35 * cross;
+            var benchmark = survey?.Inputs.GetValueOrDefault(sector);
+            var imported = benchmark?.Imported ?? (input == null ? 0 : .35);
+            var components = (1 - imported) * Capacity(country) + imported * cross;
             var reliance = sector == "Energy" ? .10 : sector == "Chemicals" ? .12 : .42;
-            result.Add(new(sector, raw, components, (1 - reliance * (1 - raw)) * (.55 + .45 * components)));
+            var exposure = benchmark?.Intensity ?? .45;
+            result.Add(new(sector, raw, components, (1 - reliance * (1 - raw)) * (1 - exposure * (1 - components))));
         }
         return result.ToImmutable();
     }

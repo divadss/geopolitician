@@ -1,0 +1,4331 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-demography-migration",
+  "batch_id": "world-household-size-1999-2001",
+  "state": "ready",
+  "summary": "Průměrný počet členů domácnosti podle OSN z ročníků 1999 až 2001 a německého mikrocenzu 2000. Údaj pro každou kombinaci země, roku a šetření je veden zvlášť. Přesnost období je rok. Území evidovaná pod SDN mají samostatné hodnoty pro severní a jižní část. Portoriko a Bermudy jsou regionální výjimky.",
+  "sources": [
+    {
+      "id": "undesa",
+      "publisher": "United Nations, Department of Economic and Social Affairs, Population Division",
+      "title": "Database on Household Size and Composition 2022",
+      "url": "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2022_hh-size-composition.xlsx",
+      "accessed_on": "2026-12-14",
+      "edition": "2022, SHA-256 fa10a72fe74b9db66fc56806bb7550b8ae1a7d04970b2fb07762987dc71d0f2b",
+      "license": "CC BY 3.0 IGO",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/igo/"
+    },
+    {
+      "id": "bmfsfj",
+      "publisher": "Bundesministerium für Familie, Senioren, Frauen und Jugend und Statistisches Bundesamt",
+      "title": "Die Familie im Spiegel der amtlichen Statistik",
+      "edition": "Erweiterte Neuauflage 2003",
+      "url": "https://www.bmbfsfj.bund.de/resource/blob/94914/81f44ce525620c87c627fca6f71e75ad/prm-24184-gesamtbericht-familie-im-spieg-data.pdf#page=230",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "households-ago-2001-mics",
+      "record_set": "households-ago",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.75,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E15, MICS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-alb-2000-mics",
+      "record_set": "households-alb",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.35,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E8, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-arg-2001-ipums",
+      "record_set": "households-arg",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.57,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E21, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-arm-2000-dhs",
+      "record_set": "households-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.34,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E26, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-arm-2001-dyb",
+      "record_set": "households-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.14,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E27, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-arm-2001-ipums",
+      "record_set": "households-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.99,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E28, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-aut-2001-dyb",
+      "record_set": "households-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.38,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E41, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-aut-2001-ipums",
+      "record_set": "households-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.38,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E42, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-aut-2001-lfs",
+      "record_set": "households-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.42,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E43, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-aze-2000-mics",
+      "record_set": "households-aze",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.61,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E48, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-bdi-2000-mics",
+      "record_set": "households-bdi",
+      "subject": {
+        "kind": "government",
+        "id": "BDI",
+        "source_label": "Burundi",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.25,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E144, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-bel-2001-dyb",
+      "record_set": "households-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.36,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E76, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bel-2001-lfs",
+      "record_set": "households-bel",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.4,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E77, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-ben-2001-dhs",
+      "record_set": "households-ben",
+      "subject": {
+        "kind": "government",
+        "id": "BEN",
+        "source_label": "Benin",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.18,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E86, DHS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bfa-1999-dhs",
+      "record_set": "households-bfa",
+      "subject": {
+        "kind": "government",
+        "id": "BFA",
+        "source_label": "Burkina Faso",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.73,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E137, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-bgd-2000-dhs",
+      "record_set": "households-bgd",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.17,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E55, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-bgd-2001-ipums",
+      "record_set": "households-bgd",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.85,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E56, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bgr-2001-dyb",
+      "record_set": "households-bgr",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.69,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E130, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bgr-2001-lfs",
+      "record_set": "households-bgr",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.81,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E131, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bih-2000-mics",
+      "record_set": "households-bih",
+      "subject": {
+        "kind": "government",
+        "id": "BIH",
+        "source_label": "Bosnia and Herzegovina",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.37,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E110, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-blr-1999-dyb",
+      "record_set": "households-blr",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Belarus",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.57,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E68, DYB, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-blr-1999-ipums",
+      "record_set": "households-blr",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Belarus",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.63,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E69, IPUMS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-bmu-2000-dyb",
+      "record_set": "households-bmu",
+      "subject": {
+        "kind": "region",
+        "id": "BMU",
+        "source_label": "Bermuda",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.47,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E95, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-bol-2000-mics",
+      "record_set": "households-bol",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia (Plurinational State of)",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.44,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E104, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-bol-2001-dyb",
+      "record_set": "households-bol",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia (Plurinational State of)",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.09,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E105, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bol-2001-ipums",
+      "record_set": "households-bol",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia (Plurinational State of)",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.09,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E106, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bra-2000-dyb",
+      "record_set": "households-bra",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.76,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E126, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-bra-2000-ipums",
+      "record_set": "households-bra",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.76,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E127, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-bwa-2000-mics",
+      "record_set": "households-bwa",
+      "subject": {
+        "kind": "government",
+        "id": "BWA",
+        "source_label": "Botswana",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.31,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E115, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-bwa-2001-dyb",
+      "record_set": "households-bwa",
+      "subject": {
+        "kind": "government",
+        "id": "BWA",
+        "source_label": "Botswana",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.15,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E116, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-bwa-2001-ipums",
+      "record_set": "households-bwa",
+      "subject": {
+        "kind": "government",
+        "id": "BWA",
+        "source_label": "Botswana",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.11,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E117, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-caf-2000-mics",
+      "record_set": "households-caf",
+      "subject": {
+        "kind": "government",
+        "id": "CAF",
+        "source_label": "Central African Republic",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.64,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E177, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-can-2001-dyb",
+      "record_set": "households-can",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.55,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E170, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-che-2000-dyb",
+      "record_set": "households-che",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.24,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E915, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-che-2000-ipums",
+      "record_set": "households-che",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.21,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E916, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-chn-2000-ipums",
+      "record_set": "households-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.38,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E196, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-cmr-2000-mics",
+      "record_set": "households-cmr",
+      "subject": {
+        "kind": "government",
+        "id": "CMR",
+        "source_label": "Cameroon",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.79,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E163, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-cod-2001-mics",
+      "record_set": "households-cod",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Dem. Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E252, MICS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-col-2000-dhs",
+      "record_set": "households-col",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.2,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E208, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-com-2000-mics",
+      "record_set": "households-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.42,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E215, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-cri-2000-ipums",
+      "record_set": "households-cri",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.95,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E226, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-cyp-2001-dyb",
+      "record_set": "households-cyp",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.06,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E243, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-cyp-2001-lfs",
+      "record_set": "households-cyp",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.96,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E244, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-cze-2001-dyb",
+      "record_set": "households-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.41,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E247, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-cze-2001-lfs",
+      "record_set": "households-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.6,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E248, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-deu-2000-mikrozensus",
+      "record_set": "households-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mikrozensus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.16,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "bmfsfj",
+          "locator": "Anhang zu Kapitel 1, S. 232 (PDF 230), A1-32, Deutschland, Insgesamt, Personen je Haushalt"
+        }
+      ]
+    },
+    {
+      "id": "households-dom-1999-dhs",
+      "record_set": "households-dom",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.21,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E261, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-dom-2000-mics",
+      "record_set": "households-dom",
+      "subject": {
+        "kind": "government",
+        "id": "DOM",
+        "source_label": "Dominican Republic",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.99,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E262, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ecu-2001-dyb",
+      "record_set": "households-ecu",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.19,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E275, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-ecu-2001-ipums",
+      "record_set": "households-ecu",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.19,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E276, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-egy-2000-dhs",
+      "record_set": "households-egy",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.25,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E283, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-esp-2001-dyb",
+      "record_set": "households-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.86,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E887, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-esp-2001-ipums",
+      "record_set": "households-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.86,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E888, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-esp-2001-lfs",
+      "record_set": "households-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.99,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E889, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-est-2000-dyb",
+      "record_set": "households-est",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.35,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E294, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-est-2001-lfs",
+      "record_set": "households-est",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.63,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E295, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-eth-2000-dhs",
+      "record_set": "households-eth",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.82,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E304, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-fra-1999-ipums",
+      "record_set": "households-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.4,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E323, IPUMS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-fra-2001-lfs",
+      "record_set": "households-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.35,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E324, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-gab-2000-dhs",
+      "record_set": "households-gab",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.97,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E331, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-gbr-2001-lfs",
+      "record_set": "households-gbr",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.34,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E988, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-gha-1999-dhs",
+      "record_set": "households-gha",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.61,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E347, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-gha-2000-ipums",
+      "record_set": "households-gha",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.08,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E348, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-gin-1999-dhs",
+      "record_set": "households-gin",
+      "subject": {
+        "kind": "government",
+        "id": "GIN",
+        "source_label": "Guinea",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.62,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E377, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-gnb-2000-mics",
+      "record_set": "households-gnb",
+      "subject": {
+        "kind": "government",
+        "id": "GNB",
+        "source_label": "Guinea-Bissau",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.01,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E383, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-gnq-2000-mics",
+      "record_set": "households-gnq",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.3,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E293, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-grc-2001-dyb",
+      "record_set": "households-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.8,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E361, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-grc-2001-ipums",
+      "record_set": "households-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.8,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E362, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-grc-2001-lfs",
+      "record_set": "households-grc",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.64,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E363, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-gtm-1999-dhs",
+      "record_set": "households-gtm",
+      "subject": {
+        "kind": "government",
+        "id": "GTM",
+        "source_label": "Guatemala",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.28,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E372, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-guy-2000-mics",
+      "record_set": "households-guy",
+      "subject": {
+        "kind": "government",
+        "id": "GUY",
+        "source_label": "Guyana",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.18,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E387, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-hnd-2001-ipums",
+      "record_set": "households-hnd",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.0,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E402, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-hrv-2001-dyb",
+      "record_set": "households-hrv",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.99,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E236, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-hti-2000-dhs",
+      "record_set": "households-hti",
+      "subject": {
+        "kind": "government",
+        "id": "HTI",
+        "source_label": "Haiti",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.69,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E395, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-hun-2001-dyb",
+      "record_set": "households-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.57,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E409, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-hun-2001-ipums",
+      "record_set": "households-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.57,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E410, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-hun-2001-lfs",
+      "record_set": "households-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.62,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E411, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-idn-2000-ipums",
+      "record_set": "households-idn",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.94,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E436, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-idn-2000-mics",
+      "record_set": "households-idn",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.1,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E437, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ind-1999-ipums",
+      "record_set": "households-ind",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.87,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E419, IPUMS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-ind-1999-dhs",
+      "record_set": "households-ind",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.43,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E420, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-ind-2001-dyb",
+      "record_set": "households-ind",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E421, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-irq-2000-mics",
+      "record_set": "households-irq",
+      "subject": {
+        "kind": "government",
+        "id": "IRQ",
+        "source_label": "Iraq",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.22,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E451, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ita-2001-dyb",
+      "record_set": "households-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.59,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E477, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-ita-2001-ipums",
+      "record_set": "households-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.59,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E478, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-ita-2001-lfs",
+      "record_set": "households-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.6,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E479, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-jam-2001-ipums",
+      "record_set": "households-jam",
+      "subject": {
+        "kind": "government",
+        "id": "JAM",
+        "source_label": "Jamaica",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.45,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E485, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-jpn-2000-dyb",
+      "record_set": "households-jpn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.67,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E489, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-kaz-1999-dhs",
+      "record_set": "households-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.61,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E502, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-ken-1999-ipums",
+      "record_set": "households-ken",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.43,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E511, IPUMS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-ken-2000-mics",
+      "record_set": "households-ken",
+      "subject": {
+        "kind": "government",
+        "id": "KEN",
+        "source_label": "Kenya",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.07,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E512, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-kgz-1999-ipums",
+      "record_set": "households-kgz",
+      "subject": {
+        "kind": "government",
+        "id": "KGZ",
+        "source_label": "Kyrgyzstan",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.41,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E524, IPUMS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-khm-2000-dhs",
+      "record_set": "households-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.37,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E151, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-lao-2000-mics",
+      "record_set": "households-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Dem. Republic",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.96,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E531, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-lso-2000-mics",
+      "record_set": "households-lso",
+      "subject": {
+        "kind": "government",
+        "id": "LSO",
+        "source_label": "Lesotho",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.42,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E543, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-ltu-2001-dyb",
+      "record_set": "households-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.55,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E558, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-lux-2001-dyb",
+      "record_set": "households-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.51,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E562, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-lux-2001-lfs",
+      "record_set": "households-lux",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.52,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E563, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-lva-2000-dyb",
+      "record_set": "households-lva",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.66,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E537, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-lva-2001-lfs",
+      "record_set": "households-lva",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.44,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E538, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-mda-2000-mics",
+      "record_set": "households-mda",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.09,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E778, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mdg-2000-mics",
+      "record_set": "households-mdg",
+      "subject": {
+        "kind": "government",
+        "id": "MDG",
+        "source_label": "Madagascar",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.1,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E568, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mex-2000-dyb",
+      "record_set": "households-mex",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.28,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E617, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mex-2000-ipums",
+      "record_set": "households-mex",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E618, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mli-2001-dhs",
+      "record_set": "households-mli",
+      "subject": {
+        "kind": "government",
+        "id": "MLI",
+        "source_label": "Mali",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.33,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E596, DHS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-mmr-2000-mics",
+      "record_set": "households-mmr",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.07,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E648, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mng-2000-ipums",
+      "record_set": "households-mng",
+      "subject": {
+        "kind": "government",
+        "id": "MNG",
+        "source_label": "Mongolia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.32,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E625, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mng-2000-mics",
+      "record_set": "households-mng",
+      "subject": {
+        "kind": "government",
+        "id": "MNG",
+        "source_label": "Mongolia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.99,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E626, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mwi-2000-dhs",
+      "record_set": "households-mwi",
+      "subject": {
+        "kind": "government",
+        "id": "MWI",
+        "source_label": "Malawi",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.4,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E576, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mys-2000-dyb",
+      "record_set": "households-mys",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.57,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E588, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-mys-2000-ipums",
+      "record_set": "households-mys",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.56,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E589, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-nam-2000-dhs",
+      "record_set": "households-nam",
+      "subject": {
+        "kind": "government",
+        "id": "NAM",
+        "source_label": "Namibia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.06,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E652, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ner-2000-mics",
+      "record_set": "households-ner",
+      "subject": {
+        "kind": "government",
+        "id": "NER",
+        "source_label": "Niger",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.98,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E680, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-nga-1999-dhs",
+      "record_set": "households-nga",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.0,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E684, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-nic-2001-dhs",
+      "record_set": "households-nic",
+      "subject": {
+        "kind": "government",
+        "id": "NIC",
+        "source_label": "Nicaragua",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E676, DHS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-nld-2001-lfs",
+      "record_set": "households-nld",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.31,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E666, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-nor-2001-dyb",
+      "record_set": "households-nor",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E699, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-npl-2001-dhs",
+      "record_set": "households-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Nepal",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E656, DHS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-npl-2001-ipums",
+      "record_set": "households-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Nepal",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.38,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E658, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-nzl-2001-dyb",
+      "record_set": "households-nzl",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.7,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E669, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-pan-2000-ipums",
+      "record_set": "households-pan",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.98,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E712, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-per-2000-dhs",
+      "record_set": "households-per",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.53,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E728, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-phl-1999-mics",
+      "record_set": "households-phl",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.97,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E742, MICS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-phl-2000-ipums",
+      "record_set": "households-phl",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.91,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E743, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-png-2000-ipums",
+      "record_set": "households-png",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.43,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E717, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-pol-2001-lfs",
+      "record_set": "households-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.06,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E753, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-pri-2000-dyb",
+      "record_set": "households-pri",
+      "subject": {
+        "kind": "region",
+        "id": "PRI",
+        "source_label": "Puerto Rico",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.98,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E769, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-pri-2000-ipums",
+      "record_set": "households-pri",
+      "subject": {
+        "kind": "region",
+        "id": "PRI",
+        "source_label": "Puerto Rico",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.97,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E770, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-prt-2001-dyb",
+      "record_set": "households-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.84,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E760, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-prt-2001-ipums",
+      "record_set": "households-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.8,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E761, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-prt-2001-lfs",
+      "record_set": "households-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.9,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E762, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-rou-2001-lfs",
+      "record_set": "households-rou",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.02,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E786, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-rwa-2000-mics",
+      "record_set": "households-rwa",
+      "subject": {
+        "kind": "government",
+        "id": "RWA",
+        "source_label": "Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.8,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E798, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-rwa-2000-dhs",
+      "record_set": "households-rwa",
+      "subject": {
+        "kind": "government",
+        "id": "RWA",
+        "source_label": "Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.56,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E799, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-sdn-2000-mics",
+      "record_set": "households-sdn",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "Sudan",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.95,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E902, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-sen-2000-mics",
+      "record_set": "households-sen",
+      "subject": {
+        "kind": "government",
+        "id": "SEN",
+        "source_label": "Senegal",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.42,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E828, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-sgp-2000-dyb",
+      "record_set": "households-sgp",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.58,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E858, DYB, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-sle-2000-mics",
+      "record_set": "households-sle",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.29,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E849, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ssd-2000-mics",
+      "record_set": "households-ssd",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "South Sudan",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.56,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E883, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-stp-2000-mics",
+      "record_set": "households-stp",
+      "subject": {
+        "kind": "government",
+        "id": "STP",
+        "source_label": "Sao Tome and Principe",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.34,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E819, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-sur-1999-mics",
+      "record_set": "households-sur",
+      "subject": {
+        "kind": "government",
+        "id": "SUR",
+        "source_label": "Suriname",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.97,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E906, MICS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-svk-2001-dyb",
+      "record_set": "households-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dyb",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.23,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E862, DYB, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-svk-2001-lfs",
+      "record_set": "households-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.14,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E863, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-svn-2001-lfs",
+      "record_set": "households-svn",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.lfs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.63,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E866, LFS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-swz-2000-mics",
+      "record_set": "households-swz",
+      "subject": {
+        "kind": "government",
+        "id": "SWZ",
+        "source_label": "Eswatini",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.51,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E298, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-tcd-2000-mics",
+      "record_set": "households-tcd",
+      "subject": {
+        "kind": "government",
+        "id": "TCD",
+        "source_label": "Chad",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.37,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E182, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-tgo-2000-mics",
+      "record_set": "households-tgo",
+      "subject": {
+        "kind": "government",
+        "id": "TGO",
+        "source_label": "Togo",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.03,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E940, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-tha-2000-ipums",
+      "record_set": "households-tha",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.69,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E928, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-tjk-2000-mics",
+      "record_set": "households-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.97,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E918, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-tto-2000-ipums",
+      "record_set": "households-tto",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.67,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E951, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-tto-2000-mics",
+      "record_set": "households-tto",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.76,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E952, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-tur-2000-ipums",
+      "record_set": "households-tur",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Türkiye",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.33,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E964, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-tza-1999-dhs",
+      "record_set": "households-tza",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "United Republic of Tanzania",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.02,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E994, DHS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-uga-2000-dhs",
+      "record_set": "households-uga",
+      "subject": {
+        "kind": "government",
+        "id": "UGA",
+        "source_label": "Uganda",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.8,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E973, DHS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ukr-2001-ipums",
+      "record_set": "households-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.67,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E983, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-usa-2000-ipums",
+      "record_set": "households-usa",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States of America",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.59,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1007, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-uzb-2000-mics",
+      "record_set": "households-uzb",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.55,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1022, MICS, reference year 2000"
+        }
+      ],
+      "notes": "The workbook Footnote sheet reports unavailable sample weights for this MICS survey."
+    },
+    {
+      "id": "households-ven-2000-mics",
+      "record_set": "households-ven",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela (Bolivarian Republic of)",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.45,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1028, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-ven-2001-ipums",
+      "record_set": "households-ven",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela (Bolivarian Republic of)",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.33,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1029, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-vnm-1999-ipums",
+      "record_set": "households-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.51,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1032, IPUMS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-vnm-2000-mics",
+      "record_set": "households-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.54,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1033, MICS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-zaf-2001-ipums",
+      "record_set": "households-zaf",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.84,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E877, IPUMS, reference year 2001"
+        }
+      ]
+    },
+    {
+      "id": "households-zmb-1999-mics",
+      "record_set": "households-zmb",
+      "subject": {
+        "kind": "government",
+        "id": "ZMB",
+        "source_label": "Zambia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.mics",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.38,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1048, MICS, reference year 1999"
+        }
+      ]
+    },
+    {
+      "id": "households-zmb-2000-ipums",
+      "record_set": "households-zmb",
+      "subject": {
+        "kind": "government",
+        "id": "ZMB",
+        "source_label": "Zambia",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.ipums",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.24,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1049, IPUMS, reference year 2000"
+        }
+      ]
+    },
+    {
+      "id": "households-zwe-1999-dhs",
+      "record_set": "households-zwe",
+      "subject": {
+        "kind": "government",
+        "id": "ZWE",
+        "source_label": "Zimbabwe",
+        "mapping": "exact"
+      },
+      "metric": "demography.household-size.dhs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.19,
+      "unit": "people-per-household",
+      "citations": [
+        {
+          "source_id": "undesa",
+          "locator": "HH size and composition 2022, E1057, DHS, reference year 1999"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Získat dobové lokální počty obyvatel v soukromých domácnostech, domácností a obydlených bytů, aby šlo oddělit jednotlivé poměry.",
+    "Ověřit výběrové váhy vyznačených šetření MICS a územní pokrytí zámořských regionů."
+  ]
+}

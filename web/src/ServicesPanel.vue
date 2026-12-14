@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { percentLabel, numberFormat, dateFormat } from './format'
+import { computed, ref } from 'vue'
 import type { Country, HealthcareRoute, Region, ServiceCapacity } from './api'
 import { formatMoney } from './money'
 
@@ -9,9 +10,10 @@ const props = defineProps<{
   routes: HealthcareRoute[]
 }>()
 const emit = defineEmits<{ cause: [id: string] }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const dates = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const numbers = numberFormat({ maximumFractionDigits: 2 })
+const dates = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' })
 const scope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(region => region.id)))
+const showUnused = ref(false)
 const routes = computed(() => props.routes.filter(route => scope.value.has(route.residence.id) || scope.value.has(route.provider.id)))
 const school = computed(() => props.region?.publicServices?.education)
 const care = computed(() => props.region?.publicServices?.healthcare)
@@ -27,7 +29,7 @@ function capacityRows(capacity: ServiceCapacity) {
   ] as const
 }
 function month(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
-function percent(value: number) { return numbers.format(value * 100) + '%' }
+const percent = percentLabel
 </script>
 
 <template>
@@ -74,10 +76,12 @@ function percent(value: number) { return numbers.format(value * 100) + '%' }
 
     <template v-if="routes.length">
       <h3>Care connections</h3>
-      <table aria-label="Healthcare referral routes">
+      <label v-if="routes.some(r=>!r.treated)"><input v-model="showUnused" type="checkbox"> Show unused routes ({{ routes.filter(r=>!r.treated).length }})</label>
+      <p v-if="!showUnused && !routes.some(r=>r.treated)" class="comparison-note">No referrals this month.</p>
+      <table v-else aria-label="Healthcare referral routes">
         <thead><tr><th scope="col">Residence to provider</th><th scope="col">Treatments / limit</th><th scope="col">Travel</th></tr></thead>
         <tbody>
-          <tr v-for="route in routes" :key="route.residence.id + '/' + route.provider.id">
+          <tr v-for="route in routes.filter(r=>showUnused || r.treated)" :key="route.residence.id + '/' + route.provider.id">
             <th scope="row">{{ route.residence.name }} → {{ route.provider.name }}</th>
             <td>{{ numbers.format(route.treated) }} / {{ numbers.format(route.capacity) }}</td>
             <td>{{ route.travelMinutes }} min</td>
@@ -86,6 +90,6 @@ function percent(value: number) { return numbers.format(value * 100) + '%' }
       </table>
     </template>
 
-    <p v-if="!region && !summary" class="comparison-note">Choose a participating region or advance to a completed month.</p>
+    <p v-if="!region && !summary" class="comparison-note">No settled service report for this country.</p>
   </section>
 </template>

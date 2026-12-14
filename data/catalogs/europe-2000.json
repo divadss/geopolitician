@@ -1,0 +1,196 @@
+{
+  "councilVotes": {
+    "AUT": 4, "BEL": 5, "DEU": 10, "DNK": 3, "ESP": 8, "FIN": 3, "FRA": 10, "GBR": 10,
+    "GRC": 5, "IRL": 3, "ITA": 10, "LUX": 2, "NLD": 5, "PRT": 5, "SWE": 4
+  },
+  "parliamentSeats": {
+    "AUT": 21, "BEL": 25, "DEU": 99, "DNK": 16, "ESP": 64, "FIN": 16, "FRA": 87, "GBR": 87,
+    "GRC": 25, "IRL": 15, "ITA": 87, "LUX": 6, "NLD": 31, "PRT": 25, "SWE": 22
+  },
+  "negotiating": ["CYP", "CZE", "EST", "HUN", "POL", "SVN"],
+  "invited": ["BGR", "LTU", "LVA", "MLT", "ROU", "SVK"],
+  "candidates": ["TUR"],
+  "eeaPartners": ["ISL", "LIE", "NOR"],
+  "schengen": ["AUT", "BEL", "DEU", "ESP", "FRA", "ITA", "LUX", "NLD", "PRT"],
+  "euroOptOut": ["DNK", "GBR"],
+  "europeAgreements": ["BGR", "CZE", "EST", "HUN", "LTU", "LVA", "POL", "ROU", "SVK", "SVN"],
+  "customsPartners": ["TUR"],
+  "budget": {
+    "ceilingRate": 0.0112,
+    "averageContributionRate": 0.008009976365331984,
+    "agricultureShare": 0.4853908161711748,
+    "structuralShare": 0.33062654343642167,
+    "researchShare": 0.040849984546896506,
+    "preAccessionShare": 0.014424579664841265,
+    "countries": {
+      "AUT": {
+        "incomePerOutput": 0.9935082116015118,
+        "contributionRate": 0.008113501212256768,
+        "ukCorrectionRate": 0.0005281195847089414,
+        "agriculturePerOutput": 0.004795889536351944,
+        "structuralPerOutput": 0.0012222608956963714,
+        "researchPerOutput": 0.0002639951542511822
+      },
+      "BEL": {
+        "incomePerOutput": 1.0305332316079017,
+        "contributionRate": 0.007668686038082635,
+        "ukCorrectionRate": 0.0005139488789740065,
+        "agriculturePerOutput": 0.0037340058831468108,
+        "structuralPerOutput": 0.00148045811435842,
+        "researchPerOutput": 0.0008258573132706443
+      },
+      "BGR": {
+        "incomePerOutput": 0.9826510307666205,
+        "preAccessionPerOutput": 0.005991688641274239
+      },
+      "CYP": {
+        "incomePerOutput": 0.894875229559632,
+        "preAccessionPerOutput": 0
+      },
+      "CZE": {
+        "incomePerOutput": 0.9705678172615905,
+        "preAccessionPerOutput": 0.0013963784837974639
+      },
+      "DEU": {
+        "incomePerOutput": 0.9856258745527455,
+        "contributionRate": 0.008442736782674813,
+        "ukCorrectionRate": 0.0003341290027050358,
+        "agriculturePerOutput": 0.002664711290971329,
+        "structuralPerOutput": 0.0017587692709681358,
+        "researchPerOutput": 0.00022240104748175765
+      },
+      "DNK": {
+        "incomePerOutput": 0.9802210742642087,
+        "contributionRate": 0.007321868913553457,
+        "ukCorrectionRate": 0.0005241758220842486,
+        "agriculturePerOutput": 0.007359089648357023,
+        "structuralPerOutput": 0.0007048362066067619,
+        "researchPerOutput": 0.0003965066159809099
+      },
+      "ESP": {
+        "incomePerOutput": 0.9942554384166011,
+        "contributionRate": 0.008112485576167705,
+        "ukCorrectionRate": 0.0004726770827631945,
+        "agriculturePerOutput": 0.008469882013746797,
+        "structuralPerOutput": 0.007763450849592861,
+        "researchPerOutput": 0.00022614637033273674
+      },
+      "EST": {
+        "incomePerOutput": 0.9622930196383433,
+        "preAccessionPerOutput": 0.00678546655000324
+      },
+      "FIN": {
+        "incomePerOutput": 0.992858504538589,
+        "contributionRate": 0.007600256161049243,
+        "ukCorrectionRate": 0.0005246525288009925,
+        "agriculturePerOutput": 0.005336139263927383,
+        "structuralPerOutput": 0.003976063657706802,
+        "researchPerOutput": 0.0003927398373000161
+      },
+      "FRA": {
+        "incomePerOutput": 1.0268606958330249,
+        "contributionRate": 0.008004361133747539,
+        "ukCorrectionRate": 0.0004987205036689651,
+        "agriculturePerOutput": 0.006111768362468496,
+        "structuralPerOutput": 0.0016940660546367525,
+        "researchPerOutput": 0.00030087925216758563
+      },
+      "GBR": {
+        "incomePerOutput": 0.9354878873133349,
+        "contributionRate": 0.008350386668456007,
+        "ukCorrectionRate": -0.002025389499380903,
+        "agriculturePerOutput": 0.0022496757684853743,
+        "structuralPerOutput": 0.0016368895680755717,
+        "researchPerOutput": 0.00030272689865507176
+      },
+      "GRC": {
+        "incomePerOutput": 1.047181244116563,
+        "contributionRate": 0.007363543399468917,
+        "ukCorrectionRate": 0.000480508215404193,
+        "agriculturePerOutput": 0.018851263181684945,
+        "structuralPerOutput": 0.01992209075003845,
+        "researchPerOutput": 0.0006583999105404143
+      },
+      "HUN": {
+        "incomePerOutput": 0.9485503442200819,
+        "preAccessionPerOutput": 0.002870647259014949
+      },
+      "IRL": {
+        "incomePerOutput": 0.8638807395343393,
+        "contributionRate": 0.008734976715994323,
+        "ukCorrectionRate": 0.0006030717435744237,
+        "agriculturePerOutput": 0.015496605988185664,
+        "structuralPerOutput": 0.0076322554027686,
+        "researchPerOutput": 0.0003514827105874632
+      },
+      "ITA": {
+        "incomePerOutput": 0.9920289068227833,
+        "contributionRate": 0.007190699117784265,
+        "ukCorrectionRate": 0.000515554401706154,
+        "agriculturePerOutput": 0.0040511825004768045,
+        "structuralPerOutput": 0.004115472212989624,
+        "researchPerOutput": 0.0003140998853660053
+      },
+      "LTU": {
+        "incomePerOutput": 0.9778008337987955,
+        "preAccessionPerOutput": 0.0037035747994593597
+      },
+      "LUX": {
+        "incomePerOutput": 0.7469894718524319,
+        "contributionRate": 0.008762147825023442,
+        "ukCorrectionRate": 0.0006353286255918651,
+        "agriculturePerOutput": 0.0009214243674410511,
+        "structuralPerOutput": 0.00044747228791438263,
+        "researchPerOutput": 0.0006635517136517881
+      },
+      "LVA": {
+        "incomePerOutput": 1.0106990423699216,
+        "preAccessionPerOutput": 0.005814983052981706
+      },
+      "MLT": {
+        "incomePerOutput": 0.9731392420927576,
+        "preAccessionPerOutput": 0
+      },
+      "NLD": {
+        "incomePerOutput": 1.0114221645278212,
+        "contributionRate": 0.007738545712727066,
+        "ukCorrectionRate": 0.00045883737707606327,
+        "agriculturePerOutput": 0.003188624076131546,
+        "structuralPerOutput": 0.0010552947002925755,
+        "researchPerOutput": 0.0004332628141648109
+      },
+      "POL": {
+        "incomePerOutput": 0.9902573924180197,
+        "preAccessionPerOutput": 0.0012753557021491708
+      },
+      "PRT": {
+        "incomePerOutput": 0.9813485092014603,
+        "contributionRate": 0.00802089713050257,
+        "ukCorrectionRate": 0.0004848625669024613,
+        "agriculturePerOutput": 0.005083076227432438,
+        "structuralPerOutput": 0.01840749447382848,
+        "researchPerOutput": 0.0002104350270686154
+      },
+      "ROU": {
+        "incomePerOutput": 0.9966313328405784,
+        "preAccessionPerOutput": 0.0038086674101919207
+      },
+      "SVK": {
+        "incomePerOutput": 0.9936450958052807,
+        "preAccessionPerOutput": 0.002639086717094499
+      },
+      "SVN": {
+        "incomePerOutput": 1.0110408182622823,
+        "preAccessionPerOutput": 0.0014166948587419797
+      },
+      "SWE": {
+        "incomePerOutput": 0.988336771807897,
+        "contributionRate": 0.007477250538862959,
+        "ukCorrectionRate": 0.00048076167247699305,
+        "agriculturePerOutput": 0.002798126954900741,
+        "structuralPerOutput": 0.0008073045599566937,
+        "researchPerOutput": 0.0003234395167380608
+      }
+    }
+  }
+}

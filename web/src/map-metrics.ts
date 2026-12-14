@@ -1,4 +1,4 @@
-import type { Territory } from './api'
+import type { Territory, Scenario } from './api'
 import { politicalAxes } from './political-axes'
 import type { PoliticalAxis } from './political-axes'
 
@@ -36,7 +36,7 @@ export const metrics: Record<Metric, AxisMetric> = {
     bounds: [-1, -0.1, 0.1, 1], value: item => item.migration?.netPerThousand ?? null,
   },
   gdp: {
-    label: 'GDP per capita', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],
+    label: 'Real GDP per capita · opening USD', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],
     bounds: [5000, 10000, 20000, 40000], value: item => item.gdpPerCapita,
   },
   unemployment: {
@@ -107,3 +107,11 @@ export const nationalMetric = (metric: Metric) => metric === 'thematic' || metri
 
 export const accessible = ['#342678','#3960a2','#208789','#50b87e','#d6db55','#fff5a2','#cf628c']
 export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674', '#b99bca']
+
+export function metricAvailable(key: Metric, scenario?: Scenario) {
+  if (key === 'migration') return !!scenario?.hasMigration
+  if (key === 'crimeRate') return !!scenario?.hasPublicSafety
+  if (key.startsWith('tourism')) return !!scenario?.hasTourism
+  if (key === 'educationCoverage' || key === 'healthcareCoverage') return !!scenario?.hasPublicServices
+  return true
+}

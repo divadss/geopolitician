@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
 import type { SecurityProfile } from './api'
 import { formatMoney } from './money'
@@ -13,8 +14,8 @@ const metrics = computed(() => report.value ? [
   ['Morale', report.value.morale], ['War weariness', report.value.weariness],
   ['Recovery burden', report.value.recoveryBurden],
 ] as const : [])
-const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
+const number = numberFormat({ maximumFractionDigits: 1 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
 function display(value?: number | null, format = number) {
   return value == null ? '—' : format.format(value)
 }
@@ -40,7 +41,7 @@ function display(value?: number | null, format = number) {
         <div><dt>Residents still displaced</dt><dd>{{ display(report.displaced) }}</dd></div>
       </dl>
       <details>
-        <summary>Personnel and spending · {{ months.length }} months</summary>
+        <summary>Personnel and spending · {{ durationLabel(months.length, 'month') }}</summary>
         <div class="scroll">
           <table aria-label="Monthly defense ledger">
             <thead><tr><th>Month</th><th>Regulars</th><th>Called up</th><th>Spending (m {{ profile.currencyId }})</th><th>GDP share¹</th></tr></thead>

@@ -8,16 +8,34 @@ internal sealed partial class PowerMarket
     private sealed record Corridor(int Carrier, string A, string B, double Annual, int Year);
     private sealed record Terminal(string Country, bool Export, double Annual, int Year);
     private sealed record Exchange(string A, string B, int Month, double Volume);
+    private sealed record RegionalPower(Dictionary<string, double[]> Mix, Dictionary<string, double>? Demand, string[]? Sites,
+        Dictionary<string, double>[]? MonthlyDemand = null)
+    {
+        internal bool Valid()
+        {
+            if (Mix.Count == 0 || Mix.Values.Any(row => row.Length != 8 || row.Any(v => !double.IsFinite(v) || v < 0)))
+                return false;
+            if (Enumerable.Range(0, 8).Any(i => Math.Abs(Mix.Values.Sum(row => row[i]) - 1) > 1e-8))
+                return false;
+            if (Sites != null && (Sites.Length != 8 || Sites.Any(id => !Mix.ContainsKey(id))))
+                return false;
+            bool Shares(Dictionary<string, double> row) => row.Count == Mix.Count && row.Keys.All(Mix.ContainsKey) &&
+                row.Values.All(v => double.IsFinite(v) && v >= 0) && Math.Abs(row.Values.Sum() - 1) < 1e-8;
+            return (Demand == null || Shares(Demand)) &&
+                (MonthlyDemand == null || MonthlyDemand.Length == 12 && MonthlyDemand.All(Shares));
+        }
+    }
+
     private sealed record EnergyAtlas(Corridor[] Lines, Terminal[] Terminals, Exchange[] Exchanges,
         Dictionary<string, double> NetImports, Dictionary<string, double> Refineries,
-        Dictionary<int, HashSet<string>> Partners, HashSet<string> Islands)
+        Dictionary<int, HashSet<string>> Partners, HashSet<string> Islands, Dictionary<string, RegionalPower> Regional)
     {
         public static EnergyAtlas Load()
         {
             using var file = typeof(PowerMarket).Assembly.GetManifestResourceStream("energy-network-2000.json");
             var data = JsonSerializer.Deserialize<EnergyAtlas>(file!, JsonSerializerOptions.Web)!;
             if (data.Lines.Any(l => l.A == l.B || l.Annual <= 0 || l.Carrier is not (0 or 1 or 4)) ||
-                data.Exchanges.Any(e => e.Month is < 1 or > 12 || e.Volume < 0))
+                data.Exchanges.Any(e => e.Month is < 1 or > 12 || e.Volume < 0) || data.Regional.Values.Any(p => !p.Valid()))
                 throw new InvalidDataException("Invalid energy network.");
             return data;
         }

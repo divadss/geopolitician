@@ -7,7 +7,7 @@ const symbols: Record<InfrastructureKind, { color: string; path: string }> = {
   canal: { color: '#c4e6d3', path: 'M5 7h14 M5 17h14 M9 7v10 M15 7v10 M11 12h2' },
 }
 
-export function infrastructureIcon(kind: InfrastructureKind) {
+export function infrastructureIcon(kind: InfrastructureKind, badge = false) {
   const icon = document.createElement('canvas')
   icon.width = 48
   icon.height = 48
@@ -17,6 +17,16 @@ export function infrastructureIcon(kind: InfrastructureKind) {
 
   const symbol = symbols[kind]
   context.scale(2, 2)
+  if (badge) {
+    context.beginPath()
+    context.arc(12, 12, 11.5, 0, Math.PI * 2)
+    context.fillStyle = '#182b36'
+    context.fill()
+    context.strokeStyle = '#c0d0d388'
+    context.stroke()
+    context.translate(2, 2)
+    context.scale(20 / 24, 20 / 24)
+  }
   context.lineWidth = 1.3
   context.lineJoin = 'round'
   context.lineCap = 'round'

@@ -6,20 +6,28 @@ export type AtlasSummary = { wars:number|null; unemployment:number|null; recessi
 export type Lens = Indicator | 'relations' | 'borders'
 export type Mode = keyof typeof modes
 export const modes = {
-  political: 'Political map', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
+  political: 'Country borders', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
   conflicts: 'Conflicts', energy: 'Energy', government: 'Political regimes', science: 'Technology',
-  trade: 'Trade', climate: 'Environment', borders: 'Territorial changes',
+  trade: 'Transport hubs', climate: 'Environment', borders: 'Territorial changes',
 }
 export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
 export const themes: Partial<Record<Mode, Lens>> = { relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
 export type Theme = { label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string> }
-export interface RankingSnapshot { date: string; rows: RankedCountry[]; summary: AtlasSummary }
+export interface RankingSnapshot { date: string; branchId?: string; rows: RankedCountry[]; summary: AtlasSummary }
+export type MapRow = Pick<RankedCountry, 'id' | 'gdp' | 'growth' | 'stability' | 'members'>
+interface MapSnapshot { date: string; branchId?: string; rows: MapRow[]; published?: string }
 export const rankingKey: InjectionKey<{
   data: Ref<RankingSnapshot | undefined>; failed: Ref<boolean>; refresh: (staleOnly?: boolean) => void
+  tableOpen: Ref<boolean>; deskOpen: Ref<boolean>
 }> = Symbol('rankings')
 
-export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>, selected: Ref<string | undefined>, lens: Ref<Lens>) {
+export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>,
+  selected: Ref<string | undefined>, lens: Ref<Lens>, thematic: Ref<boolean> = shallowRef(true)) {
   const snapshot = shallowRef<RankingSnapshot>()
+  const overview = shallowRef<MapSnapshot>()
+  const tableOpen = shallowRef(false)
+  const deskOpen = shallowRef(false)
+  const details = computed(() => tableOpen.value || deskOpen.value || !!selected.value || thematic.value)
   const ties = shallowRef<SecurityProfile['relationships']>()
   const failed = shallowRef(false)
   const retry = shallowRef(0)
@@ -32,16 +40,27 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     return [w.branchId, w.date.slice(0, 7), extra, w.constitution?.states.length,
       w.constitution?.federations.length, w.administration?.length].join('/')
   })
-  watch([scenario, date, period, retry], async (_,__,clean) => {
-    snapshot.value = undefined
+  watch([scenario, date, period, retry, details], async (current, previous, clean) => {
+    const changed = current.slice(0, 4).some((value, i) => value !== previous[i])
+    if (changed) {
+      snapshot.value = undefined
+      overview.value = undefined
+    }
     failed.value = false
-    if (scenario.value !== 'world-2000' || !world.value) return
+    if (scenario.value !== 'world-2000' || !world.value || snapshot.value || (!details.value && overview.value)) return
     const controller = new AbortController()
     clean(() => controller.abort())
+    const query = date.value ? '?date=' + date.value : ''
+    const { signal } = controller
     try {
-      const data = await request<RankingSnapshot>('/world-2000/rankings' + (date.value ? '?date=' + date.value : ''), { signal: controller.signal })
-      if (!controller.signal.aborted) snapshot.value = data
-    } catch { if (!controller.signal.aborted) failed.value = true }
+      if (!details.value) {
+        const data = await request<MapSnapshot>('/world-2000/atlas' + query, { signal })
+        if (!signal.aborted) overview.value = data
+      } else {
+        const data = await request<RankingSnapshot>('/world-2000/rankings' + query, { signal })
+        if (!signal.aborted) snapshot.value = data
+      }
+    } catch { if (!signal.aborted) failed.value = true }
   }, { immediate: true })
   watch([scenario, date, period, selected, lens, retry], async (_,__,clean) => {
     ties.value = undefined
@@ -55,16 +74,28 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       if (!controller.signal.aborted) ties.value = data.relationships
     } catch { if (!controller.signal.aborted) ties.value = [] }
   })
-  const rows = computed(() => {
-    if (!world.value || !snapshot.value || snapshot.value.date > world.value.date || (date.value && world.value.date !== date.value) || !!date.value !== world.value.historical) return []
-    return snapshot.value.rows
-  })
+  function current(data: MapSnapshot | RankingSnapshot | undefined) {
+    const w = world.value
+    return !!(w && data && (!data.branchId || data.branchId === w.branchId) && data.date <= w.date &&
+      (!date.value || w.date === date.value) && !!date.value === w.historical)
+  }
+  const rows = computed(() => current(snapshot.value) ? snapshot.value!.rows : [])
+  const mapRows = computed(() => rows.value.length ? rows.value : current(overview.value) ? overview.value!.rows : [])
+  const published = computed(() => rows.value.length ? rows.value.find(r => r.history.length)?.history.at(-1)?.published :
+    current(overview.value) ? overview.value?.published : undefined)
   const rankings = {
+    tableOpen, deskOpen,
     data: computed(() => rows.value.length ? snapshot.value : undefined),
     failed,
     refresh(staleOnly = false) {
       if (!staleOnly || failed.value || (snapshot.value && snapshot.value.date !== world.value?.date)) retry.value++
     },
+  }
+  const locked = shallowRef<{key:Lens; bounds:number[]; floor:number} | undefined>()
+  watch([scenario, lens], () => { locked.value = undefined })
+  function lockScale(enabled:boolean) {
+    const first = Math.min(...theme.value.values.values())
+    locked.value = enabled && Number.isFinite(first) ? {key:lens.value, bounds:[...theme.value.bounds], floor:first} : undefined
   }
   const theme = computed<Theme>(() => {
     const key = lens.value
@@ -101,9 +132,11 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       }
     }
     numbers.sort((a,b) => a-b)
-    const bounds = [...new Set([.2,.4,.6,.8].map(p => numbers[Math.floor(numbers.length*p)]!))].filter(v => v > numbers[0]!)
-    const legend = numbers.length ? [numbers[0]!, ...bounds].map(n => '≥ ' + formatValue({ [key]: n },key)) : []
+    const frozen = locked.value?.key === key ? locked.value : undefined
+    const bounds = frozen?.bounds ?? [...new Set([.2,.4,.6,.8].map(p => numbers[Math.floor(numbers.length*p)]!))].filter(v => v > numbers[0]!)
+    const legend = numbers.length ? [frozen?.floor ?? numbers[0]!, ...bounds].map((n,i) =>
+      i===0 && frozen && bounds.length ? '< ' + formatValue({[key]:bounds[0]},key) : '≥ ' + formatValue({ [key]: n },key)) : []
     return { label:indicators[key][0], legend, bounds, values, display }
   })
-  return { rows, rankings, theme, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
+  return { rows, mapRows, published, rankings, theme, locked, lockScale, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
 }

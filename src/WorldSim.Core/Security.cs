@@ -112,7 +112,10 @@ public enum EvidenceStatus { Reported, Estimated, Unknown, NotSeparate }
 
 public sealed record MilitaryComposition(ImmutableArray<ServiceDefinition> Services,
     ImmutableArray<MilitaryPresence> Presence, string Source, EvidenceStatus Evidence,
-    ImmutableArray<PresenceTransfer>? Transfers = null);
+    ImmutableArray<PresenceTransfer>? Transfers = null, DefenseExpenditure? NationalExpenditure = null);
+
+// All three amounts come from the same national account. Only their ratios apply to the simulation ceiling.
+public sealed record DefenseExpenditure(int Year, double Total, double Compensation, double Investment, string Source);
 
 public sealed record ServiceDefinition(MilitaryBranch Branch, int? Personnel, int? Reserves, double BudgetShare,
     double PayrollShare = 0.6, double InvestmentShare = 0.1, int? Infantry = null, int? SurfaceFleet = null,

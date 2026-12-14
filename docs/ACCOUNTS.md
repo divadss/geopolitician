@@ -10,6 +10,15 @@ Administrátor otevře **Účet → Správa účtů**. Podle jména, poskytovate
 
 **Historie útrat** u vybraného účtu ukazuje celkem připsané kredity a potvrzené platby ze všech světů od nejnovějších po 20. U každé platby je uvedena cena, pražský čas a cíl zásahu. Po rozbalení se zobrazí svět, datum v simulaci a hodnoty ukazatelů před změnou a po ní. Náhledy ani zamítnuté platby se nezapočítají. Prohlížení historie nemění zůstatek sledovaného účtu.
 
+## Google pro místní hru
+
+1. V [Google Auth Platform](https://console.cloud.google.com/auth/overview) vyber projekt. Při prvním nastavení vyplň název hry a kontaktní e-mail. Pro osobní účet zvol **External** a v **Audience → Test users** přidej svůj e-mail. [Nastavení souhlasu u Googlu](https://developers.google.com/workspace/guides/configure-oauth-consent)
+2. V [Clients](https://console.cloud.google.com/auth/clients) zvol **Create client → Web application**. Do **Authorized redirect URIs** vlož přesně `http://127.0.0.1:5066/signin-google`. Stáhni JSON s údaji klienta mimo repozitář. [Registrace webového klienta](https://developers.google.com/identity/protocols/oauth2/web-server#creatingcred)
+3. V PowerShellu v kořeni projektu spusť `./scripts/configure-google.ps1`. Ve Windows vyber stažený soubor. Cestu lze také předat parametrem `-ClientFile`. Skript ověří návratovou adresu a uloží ID a tajný klíč do [.NET User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) v uživatelském profilu. Toto vývojové úložiště není šifrované. Soubor ani klíč nesdílej.
+4. Spusť znovu `./scripts/dev.ps1 -SkipRestore`, otevři [místní hru](http://127.0.0.1:5066/) a zvol **Přihlásit se → Pokračovat přes Google**. První přihlášení založí hráčský účet. [Oprávnění správce](#první-přihlášení-správce) se nastavuje zvlášť.
+
+Pro jiný port uprav stejným způsobem adresu u Googlu, při importu použij například `-Origin http://127.0.0.1:5070` a při spuštění hry `-Port 5070`. V prohlížeči zachovej stejný název hostitele. Adresy s `localhost` a `127.0.0.1` se při přihlášení liší.
+
 ## Zapnutí přihlášení
 
 U alespoň jednoho poskytovatele zaregistruj webovou OAuth aplikaci. Jako návratovou adresu použij úplný veřejný HTTPS původ hry a příslušnou cestu v tabulce.
@@ -23,7 +32,7 @@ U alespoň jednoho poskytovatele zaregistruj webovou OAuth aplikaci. Jako návra
 
 Předej konfiguraci serveru přes proměnné prostředí nebo správce tajných údajů. Například pro Google nastav `Accounts__Providers__Google__ClientId` a `Accounts__Providers__Google__ClientSecret`. Další poskytovatele zapne stejná dvojice s názvem `Facebook`, `Microsoft` nebo `GitHub`. Hra nabídne jen nakonfigurované poskytovatele.
 
-Při místním vývoji povolí `ASPNETCORE_ENVIRONMENT=Development` přihlášení i přes HTTP na loopbacku. Registrovaný poskytovatel musí tuto návratovou adresu podporovat.
+Při místním vývoji povolí `ASPNETCORE_ENVIRONMENT=Development` přihlášení i přes HTTP na loopbacku. Skript `scripts/dev.ps1` tento režim nastaví pro server, pokud prostředí neurčuje `DOTNET_ENVIRONMENT` nebo `ASPNETCORE_ENVIRONMENT`. Registrovaný poskytovatel musí tuto návratovou adresu podporovat.
 
 `AllowedHosts` nastav na veřejný název hostitele. Za HTTPS reverzní proxy nastav `ReverseProxy__KnownProxy` na IP adresu bezprostřední proxy. Proxy předává původní hlavičku `Host`, `X-Forwarded-Proto` a `X-Forwarded-For`. Prohlížeč, API i návratové adresy používají stejný HTTPS původ. Klíče pro ochranu relací ulož do trvalého neveřejného adresáře `Accounts__KeyDirectory`. Výchozí umístění přidá k cestě databáze příponu `.keys`. [Nastavení důvěryhodné proxy](https://learn.microsoft.com/aspnet/core/host-and-deploy/proxy-load-balancer)
 

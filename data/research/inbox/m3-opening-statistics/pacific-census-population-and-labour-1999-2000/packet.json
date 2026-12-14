@@ -1,0 +1,1454 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "pacific-census-population-and-labour-1999-2000",
+  "state": "ready",
+  "summary": "Výchozí podíly obyvatel v 18 územích Marshallových ostrovů, Šalomounových ostrovů a Vanuatu. Celostátní sčítání Marshallových ostrovů, Palau a Kiribati doplňují údaje o pracovní síle. Pro leden 2000 se přebírají podíly ze sčítání v letech 1999–2000 při zachování národních odhadů počtu obyvatel. Věkové hranice a zahrnutí samozásobitelské práce se mezi zeměmi liší.",
+  "sources": [
+    {
+      "id": "un-census-dates",
+      "publisher": "United Nations Statistics Division",
+      "title": "Population and housing census dates",
+      "url": "https://unstats.un.org/unsd/demographic-social/census/censusdates/",
+      "edition": "Oceania, 2000 census round",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "rmi-2002",
+      "publisher": "Republic of the Marshall Islands, Economic Policy, Planning and Statistics Office",
+      "title": "Statistical Yearbook 2002",
+      "url": "https://marshall.csu.edu.au/Marshalls/html/STATS/RMIYearbook2002.pdf#page=14",
+      "edition": "2002, Table 1.3",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "rmi-1999",
+      "publisher": "Republic of the Marshall Islands, Office of Planning and Statistics",
+      "title": "Statistical Yearbook 1998–1999",
+      "url": "https://pacificweb.org/DOCS/rmi/pdf/1998-99%20Yearbook.pdf#page=44",
+      "edition": "1999 Census of Population and Housing, Table 6.4",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "rmi-census",
+      "publisher": "Marshall Islands Economic Policy, Planning and Statistics Office",
+      "title": "Population and Housing Census 1999",
+      "url": "https://microdata.pacificdata.org/index.php/catalog/317",
+      "edition": "Pacific Data Hub microdata library, national scope and reference population",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "rmi-subsistence",
+      "publisher": "Asian Development Bank",
+      "title": "The Contribution of Fisheries to the Economies of Pacific Island Countries",
+      "url": "https://pacific-data.sprep.org/system/files/de89f34d-521d-4278-93aa-6e81b12c1a7c/gillett_lightfood_contribution-fisheries.pdf#page=183",
+      "edition": "Appendix 2, Table A2.26 and discussion of subsistence work",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "palau-2003",
+      "publisher": "Republic of Palau, Bureau of Budget and Planning",
+      "title": "Palau Statistical Yearbook 2002/2003",
+      "url": "https://www.palaugov.pw/wp-content/uploads/2013/10/2002-2003-Statistical-Yearbook.pdf#page=36",
+      "edition": "Tables 2.3 and 5.1",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "palau-labor",
+      "publisher": "Republic of Palau, Ministry of Finance",
+      "title": "Labor Market Statistics",
+      "url": "https://www.palaugov.pw/executive-branch/ministries/finance/budgetandplanning/labor-market-statistics/",
+      "edition": "2000 Census of Population and Housing, population aged 16 and over",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "palau-census",
+      "publisher": "Republic of Palau, Office of Planning and Statistics",
+      "title": "Population and Housing Census 2000",
+      "url": "https://microdata.pacificdata.org/index.php/catalog/232",
+      "edition": "Pacific Data Hub microdata library, usual residence",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "kiribati-mesv",
+      "publisher": "Marine and Coastal Biodiversity Management in Pacific Island Countries",
+      "title": "National Marine Ecosystem Service Valuation, Kiribati",
+      "url": "https://pacific-data.sprep.org/system/files/1a75a274-a70b-434c-a233-d58bd3c575db/Kiribati-MESV-Digital-LowRes.pdf#page=42",
+      "edition": "Table 5, activity status of the population, 1985–2010",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "kiribati-policy",
+      "publisher": "Government of Kiribati",
+      "title": "Kiribati National Labour Migration Policy",
+      "url": "https://www.unescap.org/sites/default/files/Kiribati%20National%20Labour%20Migration%20Policy.pdf#page=7",
+      "edition": "Table 2.1, activity status of the population, 1985–2010",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "solomons-2009",
+      "publisher": "Solomon Islands Government",
+      "title": "2009 Population and Housing Census, Report on Basic Tables, Volume 2",
+      "url": "https://prdrse4all.spc.int/system/files/2009_census_report_on_basic_tables_-_volumn_2_0.pdf#page=29",
+      "edition": "Table P1.1, census years 1970–2009",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "vanuatu-2009",
+      "publisher": "Vanuatu National Statistics Office",
+      "title": "2009 Census, Basic Tables Report, Volume 1",
+      "url": "https://vbos.gov.vu/sites/default/files/2009%20Census%20Basic%20Tables%20Report%20-%20Vol1.pdf#page=11",
+      "edition": "Table 1.1, census years 1967–2009",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "vanuatu-dates",
+      "publisher": "Vanuatu National Statistics Office",
+      "title": "1999 National Population and Housing Census, Main Report",
+      "url": "https://vnso.gov.vu/index.php/en/census-and-surveys/census-report",
+      "edition": "Overview of census dates and population coverage",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "pacific-mhl-1999-demography-population-resident",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 50840,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-2002",
+          "locator": "Table 1.3, 1999, totals by island chain"
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Marshall Islands, 2000 round."
+        },
+        {
+          "source_id": "rmi-census",
+          "locator": "Universe, de jure household members."
+        }
+      ],
+      "notes": "Všechny obvykle bydlící osoby, dva řetězce atolů pokrývají celou republiku."
+    },
+    {
+      "id": "pacific-mh-l-1999-demography-population-resident",
+      "record_set": "pacific-mh-l-1999",
+      "subject": {
+        "kind": "region",
+        "id": "MH-L",
+        "source_label": "Ralik Chain",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 19915,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-2002",
+          "locator": "Table 1.3, 1999, totals by island chain, Ralik Chain."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Marshall Islands, 2000 round."
+        },
+        {
+          "source_id": "rmi-census",
+          "locator": "Universe, de jure household members."
+        }
+      ],
+      "notes": "Celý řetězec ostrovů a atolů v členění ročenky."
+    },
+    {
+      "id": "pacific-mh-t-1999-demography-population-resident",
+      "record_set": "pacific-mh-t-1999",
+      "subject": {
+        "kind": "region",
+        "id": "MH-T",
+        "source_label": "Ratak Chain",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30925,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-2002",
+          "locator": "Table 1.3, 1999, totals by island chain, Ratak Chain."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Marshall Islands, 2000 round."
+        },
+        {
+          "source_id": "rmi-census",
+          "locator": "Universe, de jure household members."
+        }
+      ],
+      "notes": "Celý řetězec ostrovů a atolů v členění ročenky."
+    },
+    {
+      "id": "pacific-mhl-1999-demography-population-resident-age-15-plus",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 28698,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-1999",
+          "locator": "Table 6.4, 1999, Total, working age."
+        },
+        {
+          "source_id": "rmi-subsistence",
+          "locator": "Appendix 2, Table A2.26."
+        }
+      ],
+      "notes": "Věk od 15 let. Mezi zaměstnanými jsou i lidé v samozásobitelské ekonomice."
+    },
+    {
+      "id": "pacific-mhl-1999-labor-force-resident",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14677,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-1999",
+          "locator": "Table 6.4, 1999, Total, labor force."
+        },
+        {
+          "source_id": "rmi-subsistence",
+          "locator": "Appendix 2, Table A2.26."
+        }
+      ],
+      "notes": "Věk od 15 let. Mezi zaměstnanými jsou i lidé v samozásobitelské ekonomice."
+    },
+    {
+      "id": "pacific-mhl-1999-labor-employed-resident",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10141,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-1999",
+          "locator": "Table 6.4, 1999, Total, employed."
+        },
+        {
+          "source_id": "rmi-subsistence",
+          "locator": "Appendix 2, Table A2.26."
+        }
+      ],
+      "notes": "Věk od 15 let. Mezi zaměstnanými jsou i lidé v samozásobitelské ekonomice."
+    },
+    {
+      "id": "pacific-mhl-1999-labor-unemployed-resident",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4536,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-1999",
+          "locator": "Table 6.4, 1999, Total, unemployed."
+        },
+        {
+          "source_id": "rmi-subsistence",
+          "locator": "Appendix 2, Table A2.26."
+        }
+      ],
+      "notes": "Věk od 15 let. Mezi zaměstnanými jsou i lidé v samozásobitelské ekonomice."
+    },
+    {
+      "id": "pacific-mhl-1999-labor-employed-resident-monetised",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.monetised",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7221,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-subsistence",
+          "locator": "Appendix 2, paragraph on the monetized and subsistence sectors after Table A2.26."
+        }
+      ],
+      "notes": "Součást celkového počtu zaměstnaných. Přepočet zaměstnanosti používá celkový počet."
+    },
+    {
+      "id": "pacific-mhl-1999-labor-employed-resident-subsistence",
+      "record_set": "pacific-mhl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-01",
+        "end": "1999-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2920,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "rmi-subsistence",
+          "locator": "Appendix 2, paragraph on the monetized and subsistence sectors after Table A2.26."
+        }
+      ],
+      "notes": "Součást celkového počtu zaměstnaných. Přepočet zaměstnanosti používá celkový počet."
+    },
+    {
+      "id": "pacific-plw-2000-demography-population-resident",
+      "record_set": "pacific-plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-15",
+        "end": "2000-04-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 19129,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "palau-2003",
+          "locator": "Table 2.3, 2000, state of residence, Total"
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Palau, 2000 round."
+        },
+        {
+          "source_id": "palau-census",
+          "locator": "Coverage and data collection, usual residence."
+        }
+      ],
+      "notes": "Obvyklé bydliště v 16 státech Palau. Čtyři herní obvody nepřebírají počty za stejnojmenné jednotlivé státy."
+    },
+    {
+      "id": "pacific-plw-2000-demography-population-resident-age-16-plus",
+      "record_set": "pacific-plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-16-plus",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-15",
+        "end": "2000-04-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14241,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "palau-2003",
+          "locator": "Table 5.1, 2000, Total, working age."
+        },
+        {
+          "source_id": "palau-labor",
+          "locator": "Working age population, employed and unemployed, 2000."
+        }
+      ],
+      "notes": "Obvyklé bydliště, věk od 16 let. Pro scénář se přebírá jen podíl pracovní síly. Dosavadní řada WDI pro nezaměstnanost zůstává zachována."
+    },
+    {
+      "id": "pacific-plw-2000-labor-force-resident",
+      "record_set": "pacific-plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-15",
+        "end": "2000-04-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9607,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "palau-2003",
+          "locator": "Table 5.1, 2000, Total, labor force."
+        },
+        {
+          "source_id": "palau-labor",
+          "locator": "Working age population, employed and unemployed, 2000."
+        }
+      ],
+      "notes": "Obvyklé bydliště, věk od 16 let. Pro scénář se přebírá jen podíl pracovní síly. Dosavadní řada WDI pro nezaměstnanost zůstává zachována."
+    },
+    {
+      "id": "pacific-plw-2000-labor-employed-resident",
+      "record_set": "pacific-plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-15",
+        "end": "2000-04-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9383,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "palau-2003",
+          "locator": "Table 5.1, 2000, Total, employed."
+        },
+        {
+          "source_id": "palau-labor",
+          "locator": "Working age population, employed and unemployed, 2000."
+        }
+      ],
+      "notes": "Obvyklé bydliště, věk od 16 let. Pro scénář se přebírá jen podíl pracovní síly. Dosavadní řada WDI pro nezaměstnanost zůstává zachována."
+    },
+    {
+      "id": "pacific-plw-2000-labor-unemployed-resident",
+      "record_set": "pacific-plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-04-15",
+        "end": "2000-04-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 224,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "palau-2003",
+          "locator": "Table 5.1, 2000, Total, unemployed."
+        },
+        {
+          "source_id": "palau-labor",
+          "locator": "Working age population, employed and unemployed, 2000."
+        }
+      ],
+      "notes": "Obvyklé bydliště, věk od 16 let. Pro scénář se přebírá jen podíl pracovní síly. Dosavadní řada WDI pro nezaměstnanost zůstává zachována."
+    },
+    {
+      "id": "pacific-kir-2000-demography-population-resident",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 84494,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, Total population"
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Kiribati, 2000 round."
+        },
+        {
+          "source_id": "kiribati-policy",
+          "locator": "Table 2.1, 2000 total population and working age population."
+        }
+      ],
+      "notes": "Celostátní sčítání souhlasí s již použitým národním počtem obyvatel."
+    },
+    {
+      "id": "pacific-kir-2000-demography-population-resident-age-15-to-64",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident.age-15-to-64",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 47917,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, working age."
+        }
+      ],
+      "notes": "Věk 15 až 64 let. Součet výdělečné práce, samostatné činnosti a práce v obci včetně samozásobitelství se rovná hodnotě zaměstnaných. Druhá publikace vykazuje rozdílné součty."
+    },
+    {
+      "id": "pacific-kir-2000-labor-force-resident",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 39427,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, labor force."
+        }
+      ],
+      "notes": "Věk 15 až 64 let. Součet výdělečné práce, samostatné činnosti a práce v obci včetně samozásobitelství se rovná hodnotě zaměstnaných. Druhá publikace vykazuje rozdílné součty."
+    },
+    {
+      "id": "pacific-kir-2000-labor-employed-resident",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38813,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, employed."
+        }
+      ],
+      "notes": "Věk 15 až 64 let. Součet výdělečné práce, samostatné činnosti a práce v obci včetně samozásobitelství se rovná hodnotě zaměstnaných. Druhá publikace vykazuje rozdílné součty."
+    },
+    {
+      "id": "pacific-kir-2000-labor-unemployed-resident",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 614,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, unemployed."
+        }
+      ],
+      "notes": "Věk 15 až 64 let. Součet výdělečné práce, samostatné činnosti a práce v obci včetně samozásobitelství se rovná hodnotě zaměstnaných. Druhá publikace vykazuje rozdílné součty."
+    },
+    {
+      "id": "pacific-kir-2000-labor-employed-resident-paid",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.paid",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9046,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, paid."
+        }
+      ],
+      "notes": "Součást celkového počtu zaměstnaných podle tabulky 5."
+    },
+    {
+      "id": "pacific-kir-2000-labor-employed-resident-self-employed",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.self-employed",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 324,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, self-employed."
+        }
+      ],
+      "notes": "Součást celkového počtu zaměstnaných podle tabulky 5."
+    },
+    {
+      "id": "pacific-kir-2000-labor-employed-resident-village-subsistence",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.village-subsistence",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 29443,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-mesv",
+          "locator": "Table 5, 2000, village-subsistence."
+        }
+      ],
+      "notes": "Součást celkového počtu zaměstnaných podle tabulky 5."
+    },
+    {
+      "id": "pacific-kir-2000-labor-force-resident-alternative",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.force.resident.alternative",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 39425,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-policy",
+          "locator": "Table 2.1, 2000, force."
+        }
+      ],
+      "notes": "Srovnávací publikace uvádí 38 811 zaměstnaných a 648 nezaměstnaných, což dává 39 459 oproti uvedeným 39 425 ekonomicky aktivním. Tento soubor údajů v simulaci nepoužíváme."
+    },
+    {
+      "id": "pacific-kir-2000-labor-employed-resident-alternative",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.employed.resident.alternative",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38811,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-policy",
+          "locator": "Table 2.1, 2000, employed."
+        }
+      ],
+      "notes": "Srovnávací publikace uvádí 38 811 zaměstnaných a 648 nezaměstnaných, což dává 39 459 oproti uvedeným 39 425 ekonomicky aktivním. Tento soubor údajů v simulaci nepoužíváme."
+    },
+    {
+      "id": "pacific-kir-2000-labor-unemployed-resident-alternative",
+      "record_set": "pacific-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "labor.unemployed.resident.alternative",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-11-07",
+        "end": "2000-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 648,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "kiribati-policy",
+          "locator": "Table 2.1, 2000, unemployed."
+        }
+      ],
+      "notes": "Srovnávací publikace uvádí 38 811 zaměstnaných a 648 nezaměstnaných, což dává 39 459 oproti uvedeným 39 425 ekonomicky aktivním. Tento soubor údajů v simulaci nepoužíváme."
+    },
+    {
+      "id": "pacific-slb-1999-demography-population-resident",
+      "record_set": "pacific-slb-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLB",
+        "source_label": "Solomon Islands",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 409042,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population"
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Celé území, Honiara tvoří samostatný obvod mimo součet provincie Guadalcanal."
+    },
+    {
+      "id": "pacific-slb-3508-1999-demography-population-resident",
+      "record_set": "pacific-slb-3508-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SLB-3508",
+        "source_label": "Choiseul",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20008,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Choiseul."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-slb-3507-1999-demography-population-resident",
+      "record_set": "pacific-slb-3507-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SLB-3507",
+        "source_label": "Western",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 62739,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Western."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-is-1999-demography-population-resident",
+      "record_set": "pacific-sb-is-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-IS",
+        "source_label": "Isabel",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20421,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Isabel."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-ce-1999-demography-population-resident",
+      "record_set": "pacific-sb-ce-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-CE",
+        "source_label": "Central",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 21577,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Central."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-rb-1999-demography-population-resident",
+      "record_set": "pacific-sb-rb-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-RB",
+        "source_label": "Rennell-Bellona",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2377,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Rennell-Bellona."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-gu-1999-demography-population-resident",
+      "record_set": "pacific-sb-gu-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-GU",
+        "source_label": "Guadalcanal",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 60275,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Guadalcanal."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-ml-1999-demography-population-resident",
+      "record_set": "pacific-sb-ml-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-ML",
+        "source_label": "Malaita",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 122620,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Malaita."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-mk-1999-demography-population-resident",
+      "record_set": "pacific-sb-mk-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-MK",
+        "source_label": "Makira-Ulawa",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 31006,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Makira-Ulawa."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-te-1999-demography-population-resident",
+      "record_set": "pacific-sb-te-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-TE",
+        "source_label": "Temotu",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18912,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Temotu."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-sb-ct-1999-demography-population-resident",
+      "record_set": "pacific-sb-ct-1999",
+      "subject": {
+        "kind": "region",
+        "id": "SB-CT",
+        "source_label": "Honiara",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-21",
+        "end": "1999-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 49107,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "solomons-2009",
+          "locator": "Table P1.1, 1999, Population, Honiara."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Solomon Islands, 2000 round."
+        }
+      ],
+      "notes": "Přímá shoda provincie nebo samostatné Honiary s herním územím."
+    },
+    {
+      "id": "pacific-vut-1999-demography-population-resident",
+      "record_set": "pacific-vut-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 186678,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province"
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Ročenka uvádí rezidenty v šesti provinciích včetně měst. Sběr dat probíhal od 16. do 30. listopadu 1999. Národní úřad uvádí 16. listopad jako datum sčítání."
+    },
+    {
+      "id": "pacific-vu-tob-1999-demography-population-resident",
+      "record_set": "pacific-vu-tob-1999",
+      "subject": {
+        "kind": "region",
+        "id": "VU-TOB",
+        "source_label": "Torba",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7757,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province, Torba."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Celá provincie včetně měst."
+    },
+    {
+      "id": "pacific-vu-sam-1999-demography-population-resident",
+      "record_set": "pacific-vu-sam-1999",
+      "subject": {
+        "kind": "region",
+        "id": "VU-SAM",
+        "source_label": "Sanma",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36084,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province, Sanma."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Celá provincie včetně měst."
+    },
+    {
+      "id": "pacific-vu-pam-1999-demography-population-resident",
+      "record_set": "pacific-vu-pam-1999",
+      "subject": {
+        "kind": "region",
+        "id": "VU-PAM",
+        "source_label": "Penama",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 26646,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province, Penama."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Celá provincie včetně měst."
+    },
+    {
+      "id": "pacific-vu-map-1999-demography-population-resident",
+      "record_set": "pacific-vu-map-1999",
+      "subject": {
+        "kind": "region",
+        "id": "VU-MAP",
+        "source_label": "Malampa",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32705,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province, Malampa."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Celá provincie včetně měst."
+    },
+    {
+      "id": "pacific-vu-see-1999-demography-population-resident",
+      "record_set": "pacific-vu-see-1999",
+      "subject": {
+        "kind": "region",
+        "id": "VU-SEE",
+        "source_label": "Shefa",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 54439,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province, Shefa."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Celá provincie včetně měst."
+    },
+    {
+      "id": "pacific-vu-tae-1999-demography-population-resident",
+      "record_set": "pacific-vu-tae-1999",
+      "subject": {
+        "kind": "region",
+        "id": "VU-TAE",
+        "source_label": "Tafea",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 29047,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vanuatu-2009",
+          "locator": "Table 1.1, 1999, Population by province, Tafea."
+        },
+        {
+          "source_id": "un-census-dates",
+          "locator": "Oceania, Vanuatu, 2000 round."
+        },
+        {
+          "source_id": "vanuatu-dates",
+          "locator": "1999 main report, census date and national total."
+        }
+      ],
+      "notes": "Celá provincie včetně měst."
+    }
+  ],
+  "open_questions": [
+    "Na Palau přetrvává rozdíl mezi národní řadou WDI o nezaměstnanosti a stavem při sčítání. Hra přebírá jen podíl pracovní síly z téhož sčítání.",
+    "Která území šestnácti států Palau přesně pokrývají čtyři herní regiony?",
+    "Proč se liší hospodářská aktivita a počet nezaměstnaných v různých souhrnných tabulkách Kiribati?",
+    "Chybí regionální členění zaměstnanosti na Marshallových ostrovech podle obou ostrovních řetězců."
+  ]
+}

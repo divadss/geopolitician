@@ -82,7 +82,12 @@ public sealed record BudgetAccounts(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DebtRelief { get; init; }
 
-    public double PrimaryBalance => Revenue - PublicConsumption - Transfers - PublicInvestment;
+    // Cross-border payments are separate from domestic taxes and household transfers.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double EuropeanGrants { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double EuropeanContribution { get; init; }
+    public double PrimaryBalance => Revenue + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }
 

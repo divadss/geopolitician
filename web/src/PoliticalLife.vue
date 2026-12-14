@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
 import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
@@ -10,9 +11,9 @@ const bySupport = computed(() => [...props.life.parties].sort((a, b) => b.suppor
 const focus = ref('')
 const party = computed(() => bySupport.value.find(p => p.id === focus.value) ?? bySupport.value[0]!)
 const region = computed(() => props.life.regions.find(r => r.id === props.regionId))
-const fmt = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
+const fmt = numberFormat({ maximumFractionDigits: 1 })
 const n = (value: number) => fmt.format(value)
-const pct = (value: number) => n(value) + '%'
+const pct = (value: number) => percentLabel(value / 100)
 const colors = ['#7ddac4', '#78aff2', '#f4c274', '#be99ef', '#e88e91', '#a8cf82']
 const axes: Record<string, string> = {
   market: 'Economic freedom', taxes: 'Taxation', welfare: 'Social protection', progress: 'Social change',
@@ -51,7 +52,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <meter min="0" max="100" :value="value" :aria-label="title" />
       </div>
     </div>
-    <p v-if="power.crisisMonths" class="warning">Leadership crisis · {{ power.crisisMonths }} months</p>
+    <p v-if="power.crisisMonths" class="warning">Leadership crisis · {{ durationLabel(power.crisisMonths, 'month') }}</p>
     <dl>
       <div><dt>Governing basis</dt><dd>{{ life.agreement }}</dd></div>
       <div><dt>Leading issue</dt><dd>{{ life.issue }}</dd></div>
@@ -114,7 +115,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <span>{{ axes[key] }}</span><meter min="0" max="100" :value="value" :aria-label="axes[key]" />{{ n(value) }}
       </div>
     </details>
-    <details class="assembly">
+    <details class="assembly" :open="!!region">
       <summary>Voters and regions</summary>
       <p v-if="model">Undecided · {{ pct(model.undecided) }}</p>
       <p>Remembered performance · {{ n(life.memory) }}</p>
@@ -153,7 +154,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <details>
           <summary>Cabinet timeline</summary>
           <article v-for="(c, i) in [...model.cabinets].reverse()" :key="i">
-            <small>{{ c.since }} · {{ duration(c.since, model.cabinets[model.cabinets.length-i]?.since ?? life.asOf) }} days</small>
+            <small>{{ c.since }} · {{ durationLabel(duration(c.since, model.cabinets[model.cabinets.length-i]?.since ?? life.asOf), 'day') }}</small>
             <div>{{ c.arrangement }} · {{ c.premier }}</div>
             <small>{{ c.parties.map(name).join(' · ') }}</small>
           </article>

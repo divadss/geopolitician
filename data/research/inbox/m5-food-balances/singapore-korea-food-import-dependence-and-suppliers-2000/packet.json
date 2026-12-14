@@ -1,0 +1,584 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "singapore-korea-food-import-dependence-and-suppliers-2000",
+  "state": "ready",
+  "summary": "Dovozní závislost Singapuru a Jižní Koreje. Přepočet na odhad měsíční průchodnosti pro jednu jednotku jídla a pět největších partnerů každé země podle hodnoty spotřebitelských zemědělských dovozů za rok 2000.",
+  "sources": [
+    {
+      "id": "sg-env",
+      "publisher": "Singapore Ministry of the Environment",
+      "title": "Singapore’s Initial National Communication under the United Nations Framework Convention on Climate Change",
+      "url": "https://www.nea.gov.sg/docs/default-source/cmd-documents/climate-change/initial-nc_21-aug-2000.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "August 2000, ISBN 9971-88-779-7"
+    },
+    {
+      "id": "sg-usda",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Singapore Exporter Guide Annual, GAIN SN2007",
+      "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Exporter+Guide+Annual_Kuala+Lumpur_Singapore_10-18-2002.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "18 October 2002, table C, p. 12 of 12"
+    },
+    {
+      "id": "kr-usda",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Republic of Korea Exporter Guide Annual, GAIN KS2046",
+      "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Exporter+Guide+Annual_Seoul+ATO_Korea+-+Republic+of_09-19-2002.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "19 September 2002, table C, p. 17 of 18"
+    },
+    {
+      "id": "unification-road",
+      "publisher": "Republic of Korea Ministry of Unification",
+      "title": "남북 철도·도로 연결, 남북관계 지식사전",
+      "url": "https://nkinfo.unikorea.go.kr/nkp/knwldg/view/relKnwldg.do?knwldgNo=456&menuId=KNWLDG_DICARY",
+      "accessed_on": "2026-12-14",
+      "edition": "2015 edition"
+    },
+    {
+      "id": "unification-traffic",
+      "publisher": "Republic of Korea Ministry of Unification",
+      "title": "Inter-Korean Traffic",
+      "url": "https://unikorea.go.kr/web/eng_unikorea/contents/statistics_traffic",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "icpa",
+      "publisher": "Incheon Port Authority",
+      "title": "International ferry routes, Incheon–Weihai and Incheon–Qingdao",
+      "url": "https://www.icpa.or.kr/eng/content/view.do?contentKey=336&menuKey=1820",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "maff",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "Food self-sufficiency ratios on a calorie basis, 1961–2023, table ⑤",
+      "url": "https://www.maff.go.jp/j/press/kanbo/anpo/attach/pdf/240808-4.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2024-08-08, PDF page 16"
+    },
+    {
+      "id": "fao-fbsh",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "FAOSTAT Food Balances (old methodology and population), normalized data",
+      "url": "https://bulks-faostat.fao.org/production/FoodBalanceSheetsHistoric_E_All_Data_(Normalized).zip",
+      "accessed_on": "2026-12-14",
+      "edition": "SHA-256 b024e0be8a5a1bdb95ada78a43c5ba70655cfa0391a3ee04153c139ba43d42d7"
+    },
+    {
+      "id": "un-syb51",
+      "publisher": "United Nations Statistics Division",
+      "title": "Statistical Yearbook, Fifty-first issue, Table 12, Food supply, kilocalories per capita per day",
+      "url": "https://unstats.un.org/UNSDWebsite/Publications/StatisticalYearbook/syb51.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2007, FAOSTAT Nutrition data as of July 2007, printed pp. 85–89"
+    },
+    {
+      "id": "wdi-population",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, SP.POP.TOTL, 2000",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?date=2000&source=2&format=json&per_page=500",
+      "accessed_on": "2026-12-14",
+      "edition": "2026-11-11, SHA-256 d25475fd942033d4b3af63863d7e305720304341dafb856e42b51077c764e4ee"
+    }
+  ],
+  "records": [
+    {
+      "id": "sgp-food-imports-reported-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.imported-food-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sg-env",
+          "locator": "Executive summary and Agriculture, Fishery, Horticulture and Forestry (PDF p. 14), roughly 90 percent of food consumed is imported. Report released in August 2000. No caloric denominator specified."
+        }
+      ],
+      "notes": "Přibližný podíl dovozu na veškerém spotřebovaném jídle v době vydání zprávy. Není stanoven kalorický základ ani samostatný interval měření."
+    },
+    {
+      "id": "sgp-food-energy-domestic-proxy-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.domestic-calorie-share-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 10,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sg-env",
+          "locator": "Executive summary and Agriculture, Fishery, Horticulture and Forestry (PDF p. 14), roughly 90 percent of food consumed is imported. Report released in August 2000. No caloric denominator specified."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový národní podklad a publikace FAOSTAT poskytují souhrnný údaj, kapacity konkrétních spojů v kcal chybějí.",
+        "method": "100 % − 90 % = 10 % domácího příspěvku v jediném souhrnu jídla.",
+        "assumptions": [
+          "Podíl ze zprávy ze srpna 2000 přibližuje celý rok. Kalorický podíl dovozu je odhadnut stejným procentem jako podíl na spotřebovaných potravinách.",
+          "Doplněk 10 % přibližuje domácí příspěvek k roční nabídce po zohlednění dalších užití. Rozdíly v energetické hustotě, ztrátách, zásobách a dalším vývozu mohou výsledek měnit."
+        ],
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "kor-food-energy-imported-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.imported-calorie-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 49,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row 韓国, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový národní podklad a publikace FAOSTAT poskytují souhrnný údaj, kapacity konkrétních spojů v kcal chybějí.",
+        "method": "100 % − 51 % domácí kalorické soběstačnosti v roce 2000 = 49 %.",
+        "assumptions": [
+          "Doplněk kalorické soběstačnosti přibližuje zahraniční příspěvek. Zahrnuje závislost na dovážených krmivech a surovinách.",
+          "Přesný čistý fyzický dovoz se může lišit kvůli zpracování, ztrátám, vývozu a pohybu zásob."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "mys-to-sgp-imports-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "MYS",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "sg-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, Malaysia, 515951 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "aus-to-sgp-imports-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "AUS",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "sg-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, Australia, 285090 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "usa-to-sgp-imports-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "USA",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "sg-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, United States, 265394 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "chn-to-sgp-imports-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "CHN",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "sg-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, China (PRC), 208623 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "fra-to-sgp-imports-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "FRA",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "sg-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, France, 128573 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "sgp-food-imports-monthly-2000",
+      "record_set": "sgp-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-capacity-reference",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 112.74525,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "sg-env",
+          "locator": "Executive summary and Agriculture, Fishery, Horticulture and Forestry (PDF p. 14), roughly 90 percent of food consumed is imported. Report released in August 2000. No caloric denominator specified."
+        },
+        {
+          "source_id": "un-syb51",
+          "locator": "Table 12, printed p. 87 (PDF p. 97), Singapore, column 2000, kcal per capita per day. Technical notes on printed p. 89."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SP.POP.TOTL, SGP, 2000, persons."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový národní podklad a publikace FAOSTAT poskytují souhrnný údaj, kapacity konkrétních spojů v kcal chybějí.",
+        "method": "1503.27 × 0,90 / 12 = 112.74525 jednotky jídla za měsíc. Podkladem je dostupnost v jednotkách po 3,5 miliardy kcal.",
+        "assumptions": [
+          "Podíl ze zprávy ze srpna 2000 přibližuje celý rok. Kalorický podíl dovozu je odhadnut stejným procentem jako podíl na spotřebovaných potravinách.",
+          "Doplněk 10 % přibližuje domácí příspěvek k roční nabídce po zohlednění dalších užití. Rozdíly v energetické hustotě, ztrátách, zásobách a dalším vývozu mohou výsledek měnit.",
+          "Rovnoměrná měsíční průchodnost je odhadem. Skutečné dodávky dále omezuje nabídka, poptávka a doprava."
+        ],
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "usa-to-kor-imports-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "USA",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "kr-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, United States, 1087106 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "chn-to-kor-imports-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.maritime-import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "CHN",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "kr-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, China (Peoples Republic of), 266090 thousand USD."
+        },
+        {
+          "source_id": "icpa",
+          "locator": "Terminal 2, car ferry and cargo service between Incheon and Weihai since September 1990 and Incheon and Qingdao since May 1993. Only route existence is used."
+        }
+      ],
+      "notes": "Spoje přes Žluté moře umožňují odhad námořní trasy i v případě propojené pevniny. Podíl přepravený po moři zůstává odhadem."
+    },
+    {
+      "id": "aus-to-kor-imports-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "AUS",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "kr-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, Australia, 235467 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "can-to-kor-imports-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "CAN",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "kr-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, Canada, 111376 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "phl-to-kor-imports-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-partner",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "PHL",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "kr-usda",
+          "locator": "Table C, top 15 suppliers, consumer-oriented agricultural imports, 2000 column, Philippines, 105959 thousand USD."
+        }
+      ],
+      "notes": "Směr obchodu od partnera k cílové zemi. Hodnota dovozu slouží pouze k výběru partnerů."
+    },
+    {
+      "id": "kor-food-imports-monthly-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.import-capacity-reference",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 607.43336,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row 韓国, column 2000 (平成12), percent. See notes 1 and 2."
+        },
+        {
+          "source_id": "fao-fbsh",
+          "locator": "Area 117 (Republic of Korea), M49 410, Item 2901 Grand Total, Element 664 Food supply (kcal/capita/day), 2000, kcal/cap/d, flag E."
+        },
+        {
+          "source_id": "fao-fbsh",
+          "locator": "Area 117 (Republic of Korea), M49 410, Item 2501 Population, Element 511 Total Population - Both sexes, 2000, 1000 No, flag X."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový národní podklad a publikace FAOSTAT poskytují souhrnný údaj, kapacity konkrétních spojů v kcal chybějí.",
+        "method": "14875.919 × 0,49 / 12 = 607.43336 jednotky jídla za měsíc. Podkladem je dostupnost v jednotkách po 3,5 miliardy kcal.",
+        "assumptions": [
+          "Doplněk kalorické soběstačnosti přibližuje zahraniční příspěvek. Zahrnuje závislost na dovážených krmivech a surovinách.",
+          "Přesný čistý fyzický dovoz se může lišit kvůli zpracování, ztrátám, vývozu a pohybu zásob.",
+          "Rovnoměrná měsíční průchodnost je odhadem. Skutečné dodávky dále omezuje nabídka, poptávka a doprava."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "kor-open-land-freight-2000",
+      "record_set": "kor-food-imports-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.regular-land-crossings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "connections",
+      "citations": [
+        {
+          "source_id": "unification-road",
+          "locator": "Road and rail links. Agreement in 2000, initial temporary vehicle passage in 2003. Normal use of roads from December 2004."
+        },
+        {
+          "source_id": "unification-traffic",
+          "locator": "Vehicle crossings start with 2003–2005. Vessel crossings recorded already in 1994–2000."
+        }
+      ],
+      "notes": "V roce 2000 přes jedinou pozemní hranici Jižní Koreje neprobíhala běžná nákladní silniční ani železniční přeprava. V modelu se zahraniční obchod s jídlem uskutečňuje po moři. Pozdější obnovu silnic výchozí síť nepředjímá."
+    }
+  ],
+  "open_questions": [
+    "U Singapuru je zveřejněn přibližný podíl na spotřebovaném jídle. Ověřit kalorickou skladbu a zásoby podle držitelů. U Koreje je zahraniční příspěvek odhadem z kalorické soběstačnosti MAFF.",
+    "Žebříčky USDA dokládají obchodní směry. Z hodnot dovozu včetně možného dalšího vývozu nelze odvodit kalorické podíly. Ověřit přímé objemy, podíly přepravních režimů a sezónnost.",
+    "Kapacity jednotlivých spojů vycházejí z odhadu přebytků. Další obchodní partnery ani existující trasy tím nevylučujeme."
+  ]
+}

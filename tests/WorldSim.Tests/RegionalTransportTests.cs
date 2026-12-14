@@ -32,6 +32,7 @@ public sealed class RegionalTransportTests
         Assert.Null(opening["CZ-10"].River);
         Assert.Equal("Yangtze", opening["CN-SH"].River);
         Assert.Equal("Mississippi", opening["US-LA"].River);
+        AssertOpeningReferences(scenario, opening);
         for (var month = 1; month <= 2; month++)
         {
             var rates = world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
@@ -49,7 +50,12 @@ public sealed class RegionalTransportTests
                 Assert.InRange(a.Navigability, 0, 1);
                 Assert.Equal(opening[r.Id].RailAccess, r.Transport.RailAccess);
                 if (r.Transport.River is null) Assert.Equal(0, a.RiverTonneKm);
+                if (r.Transport.RailAccess == 0) Assert.Equal(0, a.RailTonneKm);
             });
+            var prague = world.Regions.Single(r => r.Id == "CZ-10").Transport!;
+            Assert.True(prague.Activity!.CarKm > 0);
+            Assert.True(prague.Activity.RailTonneKm > 0);
+            Assert.True(prague.Activity.FuelLitres > 0);
             var billing = world.Regions.Sum(r => r.Accounts!.Expenditure.PublicInvestment / rates[owner[r.Id].CurrencyId]);
             var projects = world.PublicProjects!.Value.Sum(p => p.LastSpendMillionsUsd);
             var transport = world.Regions.Sum(r => r.Transport!.Project?.LastSpendMillionsUsd ?? 0);
@@ -68,6 +74,60 @@ public sealed class RegionalTransportTests
         Assert.Equal(.28 * .55 * elbe.Navigability, elbe.RiverSaving, 8);
         var road = world.Regions.First(r => r.Transport!.Project != null).Transport!;
         Assert.Equal(road, JsonSerializer.Deserialize<RegionalTransport>(JsonSerializer.Serialize(road)));
+    }
+
+    private static void AssertOpeningReferences(Scenario scenario, Dictionary<string, RegionalTransport> opening)
+    {
+        var groups = scenario.History!.LandTransport!;
+        Assert.Equal(810, groups.SelectMany(g => g.Regions).Distinct().Count());
+        var regions = scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id);
+        foreach (var row in groups)
+        {
+            var cars = row.Regions.Sum(id => regions[id].Population * opening[id].CarsPerThousand / 1000);
+            if (row.Cars is { } count) Assert.Equal(count, cars, 6);
+            if (row.CarsPerThousand is { } rate)
+                Assert.Equal(rate, cars * 1000 / row.Regions.Sum(id => regions[id].Population), 7);
+        }
+        Assert.Equal(451, opening["CZ-10"].CarsPerThousand);
+        Assert.Equal(352, opening["SK-BL"].CarsPerThousand);
+        Assert.Equal(334, opening["GB-LONDON"].CarsPerThousand);
+        Assert.Equal(1_486_400_000d / regions["PL-MZ"].Population, opening["PL-MZ"].CarsPerThousand, 7);
+        Assert.Equal(100 * (1 - Math.Exp(-40 * 10 / regions["CZ-10"].AreaKm2)), opening["CZ-10"].MotorwayAccess, 7);
+        Assert.Equal(100 * (1 - Math.Exp(-10 * 184 / regions["CZ-10"].AreaKm2)), opening["CZ-10"].RailAccess, 7);
+        Assert.Equal(0, opening["CZ-52"].MotorwayAccess);
+        Assert.Equal(0, opening["PL-MZ"].MotorwayQuality);
+        Assert.Equal(0, opening["GR-K"].RailAccess);
+        Assert.Equal(0, opening["GR-K"].RailQuality);
+        Assert.True(opening["SK-BL"].RailAccess > 0);
+        Assert.True(opening["CZ-64"].MotorwayAccess > 0);
+        Assert.NotEqual(opening["CZ-31"].CarsPerThousand, opening["CZ-32"].CarsPerThousand);
+        Assert.Null(groups.Single(row => row.Geo == "ITC2").CarsPerThousand);
+        var states = groups.Where(g => g.AnnualCarKm != null).ToArray();
+        Assert.Equal(51, states.Length);
+        Assert.Equal(132_432_044, states.Sum(g => g.Cars!.Value));
+        Assert.Equal(1_569_270, states.Sum(g => g.AnnualCarKm!.Value) / 1_609_344, 6);
+        Assert.Equal(197_070, states.Single(g => g.Geo == "US-DC").Cars);
+        Assert.Null(states.Single(g => g.Geo == "US-AK").MotorwayKm);
+        var puertoRico = groups.Single(g => g.Geo == "PRI");
+        Assert.Equal(2_048_388, puertoRico.Cars);
+        Assert.Null(puertoRico.AnnualCarKm);
+        Assert.Null(puertoRico.MotorwayKm);
+        var profiles = regions.Keys.Zip(TransportMonth.Opening(scenario)).ToDictionary();
+        var litres = 0d;
+        foreach (var state in states)
+        {
+            var profile = profiles[state.Geo];
+            var traffic = TransportMonth.Traffic(profile.Network, state.AnnualCarKm!.Value, 0, 0, profile.CarLitresPerKm);
+            litres += traffic.FuelLitres;
+            Assert.InRange(profile.VisitorMileage, 0, profile.Mileage);
+        }
+        Assert.Equal(73_160_453, litres / 3785.412, 6);
+        var california = profiles["US-CA"];
+        var annualTrips = scenario.Tourism!.Links.Where(l => l.Mode == "road" &&
+            (l.FromRegionId == "US-CA" || l.ToRegionId == "US-CA")).Sum(l => l.AnnualDayDemand + l.AnnualOvernightDemand);
+        var caCars = states.Single(row => row.Geo == "US-CA").Cars!.Value;
+        Assert.True(annualTrips > 0);
+        Assert.Equal(annualTrips * 85 / 2.2 / caCars / 12, california.VisitorMileage, 7);
     }
 
     [Fact]

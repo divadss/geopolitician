@@ -7,19 +7,23 @@ namespace WorldSim.Server;
 
 internal static class RankingViews
 {
-    private static readonly ConditionalWeakTable<WorldState, Lazy<byte[]>> Revisions = new();
+    private sealed record Edition(Lazy<byte[]> Map, Lazy<byte[]> Details);
+    private static readonly ConditionalWeakTable<WorldState, Edition> Revisions = new();
 
     // One world revision and a single, bounded read. No historical observations are synthesized.
-    internal static IResult Read(string id, Worlds worlds, DateOnly? date)
+    internal static IResult Read(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, false);
+    internal static IResult Map(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, true);
+
+    private static IResult ReadEdition(string id, Worlds worlds, DateOnly? date, bool map)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
         var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
         if (run is null) return Results.NotFound();
-        var result = Revisions.GetValue(run.World, _ => new(() => Build(runner, run)));
-        return Results.Bytes(result.Value, "application/json");
+        var result = Revisions.GetValue(run.World, _ => new(new(() => Build(runner, run, true)), new(() => Build(runner, run, false))));
+        return Results.Bytes((map ? result.Map : result.Details).Value, "application/json");
     }
 
-    private static byte[] Build(WorldRunner runner, RunState run)
+    private static byte[] Build(WorldRunner runner, RunState run, bool map)
     {
         using var sample = BackendMetrics.Time("rankings");
         var world = run.World;
@@ -33,7 +37,7 @@ internal static class RankingViews
         long Residents(RegionDefinition r) => Math.Max(0, r.Population + presence.GetValueOrDefault(r.Id));
         var regions = world.Regions.ToDictionary(r => r.Id);
         var authority = (world.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
-        var openingOwners = runner.Scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Owner: c.Id)))
+        var openingOwners = map ? null : runner.Scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Owner: c.Id)))
             .ToDictionary(r => r.Id, r => r.Owner);
         var territories = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
             (Owner: authority.GetValueOrDefault(r.Id, c.Id), Region: r, c.CurrencyId))).ToLookup(t => t.Owner);
@@ -41,7 +45,8 @@ internal static class RankingViews
         var membership = unions.SelectMany(f => f.Members.Select(m => (m, f))).ToDictionary(t => t.m, t => t.f);
         var byId = world.Countries.ToDictionary(c => c.Id);
         var domesticRates = scenario.Countries.ToDictionary(c => c.Id, c => currencies[c.CurrencyId].UnitsPerDollar);
-        var military = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
+        var military = map ? null : (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
+        DateOnly? published = null;
         var rows = new List<object>(world.Countries.Length);
         for (var index = 0; index < world.Countries.Length; index++)
         {
@@ -50,26 +55,12 @@ internal static class RankingViews
             var federation = membership.GetValueOrDefault(c.Id);
             if (federation != null && federation.Chair != c.Id) continue;
             var members = federation?.Members ?? [c.Id];
-            var air = members.Select(member =>
-            {
-                var force = military.GetValueOrDefault(member);
-                var branch = force?.Composition?.Services.FirstOrDefault(b => b.Plan.Branch == MilitaryBranch.Air);
-                return (Aircraft: SecurityViews.AircraftCount(scenario.Security, force, world.Date),
-                    Personnel: branch?.Plan.Personnel,
-                    Spending: branch?.Spent / currencies[scenario.Countries.First(x => x.Id == member).CurrencyId].UnitsPerDollar);
-            }).ToArray();
-            int? aircraft = air.All(a => a.Aircraft.HasValue) ? air.Sum(a => a.Aircraft) : null;
-            int? airPersonnel = air.All(a => a.Personnel.HasValue) ? air.Sum(a => a.Personnel) : null;
-            double? airSpending = air.All(a => a.Spending.HasValue) ? air.Sum(a => a.Spending) : null;
             var since = ComparableSince(world, members, federation?.Since ?? default);
             var d = c.Development;
             var observed = d?.Observation;
             var economy = c.EconomyReport;
             var rate = currencies[def.CurrencyId].UnitsPerDollar;
             var territory = members.SelectMany(m => territories[m]).ToArray();
-            var openingTerritories = territory.Select(t => openingOwners.GetValueOrDefault(t.Region.Id, t.Owner))
-                .Distinct(StringComparer.Ordinal).ToArray();
-            var area = territory.Sum(t => t.Region.AreaKm2);
             var people = territory.Sum(t => Residents(t.Region));
             var monetary = c.Institutions?.UsesMoney != false;
             var state = c.Institutions?.HasState != false;
@@ -86,10 +77,37 @@ internal static class RankingViews
                     DebtUsd = g.Sum(o => o.DebtUsd)
                 }).ToArray();
             var prior = series.FirstOrDefault(row => row.Published == first);
-            var lastYear = series.Where(row => row.Published > first).ToArray();
+            published ??= series.LastOrDefault()?.Published;
             var current = federation == null && since < month && observed != null ? observed.NominalOutputUsd : territory.Sum(t => regions[t.Region.Id].NominalOutput / currencies[t.CurrencyId].UnitsPerDollar);
             var volume = federation == null && since < month && observed != null ? observed.RealOutputUsd : territory.Sum(t => regions[t.Region.Id].RealOutput / reference[t.CurrencyId].UnitsPerDollar);
             var annualized = current * 12;
+            var joint = federation is null ? [] : members.Select(m => byId[m]).ToArray();
+            double? Average(Func<CountryState, double?> selector) => joint.Any(m => selector(m) == null)
+                ? null : Ratio(joint.Sum(m => selector(m)!.Value * (m.Development?.Observation.Population ?? 0)), people);
+            var growth = monetary || federation != null ? Change(volume, prior?.RealOutputUsd) : null;
+            var stability = federation is null ? c.Politics?.Power.Stability : Average(m => m.Politics?.Power.Stability);
+            if (map)
+            {
+                rows.Add(new { Id = federation?.Id ?? c.Id, Members = federation?.Members,
+                    Gdp = monetary || federation != null ? (double?)annualized : null, Growth = growth, Stability = stability });
+                continue;
+            }
+
+            var air = members.Select(member =>
+            {
+                var force = military!.GetValueOrDefault(member);
+                var branch = force?.Composition?.Services.FirstOrDefault(b => b.Plan.Branch == MilitaryBranch.Air);
+                return (Aircraft: SecurityViews.AircraftCount(scenario.Security, force, world.Date),
+                    Personnel: branch?.Plan.Personnel,
+                    Spending: branch?.Spent / domesticRates[member]);
+            }).ToArray();
+            int? aircraft = air.All(a => a.Aircraft.HasValue) ? air.Sum(a => a.Aircraft) : null;
+            int? airPersonnel = air.All(a => a.Personnel.HasValue) ? air.Sum(a => a.Personnel) : null;
+            double? airSpending = air.All(a => a.Spending.HasValue) ? air.Sum(a => a.Spending) : null;
+            var openingTerritories = territory.Select(t => openingOwners!.GetValueOrDefault(t.Region.Id, t.Owner))
+                .Distinct(StringComparer.Ordinal).ToArray();
+            var area = territory.Sum(t => t.Region.AreaKm2);
+            var lastYear = series.Where(row => row.Published > first).ToArray();
             // Group public services and distribution with other services. Product taxes
             // are excluded from the composition of gross value added.
             var accounts = territory.Select(t => (Production: regions[t.Region.Id].Accounts?.Production,
@@ -127,9 +145,6 @@ internal static class RankingViews
             var debt = observed?.DebtUsd ?? c.Debt / rate;
             if (federation != null)
             {
-                var joint = members.Select(m => byId[m]).ToArray();
-                double? Average(Func<CountryState, double?> selector) => joint.Any(m => selector(m) == null)
-                    ? null : Ratio(joint.Sum(m => selector(m)!.Value * (m.Development?.Observation.Population ?? 0)), people);
                 debt = joint.Sum(m => m.Debt / domesticRates[m.Id]);
                 var basis = joint.All(m => m.EconomyReport?.Treasury.AnnualNominal != null)
                     ? joint.Sum(m => m.EconomyReport!.Treasury.AnnualNominal!.Value / domesticRates[m.Id])
@@ -154,7 +169,7 @@ internal static class RankingViews
                     AnnualGdp = annual,
                     PerCapita = Ratio(annualized * 1e6, people),
                     RealGdp = volume * 12,
-                    Growth = Change(volume, prior?.RealOutputUsd),
+                    Growth = growth,
                     Inflation = Average(m => m.EconomyReport?.Inflation),
                     Debt = debt,
                     DebtRatio = Ratio(debt, basis),
@@ -168,7 +183,7 @@ internal static class RankingViews
                     Education = Mean(r => r.EducationCoverage),
                     Satisfaction = Mean(r => r.Satisfaction),
                     Support = Average(m => m.GovernmentSupport),
-                    Stability = Average(m => m.Politics?.Power.Stability),
+                    Stability = stability,
                     Corruption = Average(m => m.Politics?.Power.Corruption),
                     Administration = Average(m => m.Society?.Administration),
                     LivingStandard = Average(m => m.Society?.LivingStandard),
@@ -219,7 +234,7 @@ internal static class RankingViews
                 AnnualGdp = monetary ? annual : null,
                 PerCapita = monetary ? Ratio(annualized * 1e6, people) : null,
                 RealGdp = monetary ? (double?)volume * 12 : null,
-                Growth = monetary ? Change(volume, prior?.RealOutputUsd) : null,
+                Growth = growth,
                 Inflation = economy?.Inflation,
                 Debt = monetary && state ? (double?)debt : null,
                 DebtRatio = monetary && state ? economy?.Treasury.DebtRatio ?? Ratio(debt, annual ?? annualized) : null,
@@ -232,7 +247,7 @@ internal static class RankingViews
                 Education = d?.Education ?? Mean(r => r.EducationCoverage),
                 Satisfaction = Mean(r => r.Satisfaction),
                 Support = state ? (double?)c.GovernmentSupport : null,
-                Stability = support?.Stability,
+                Stability = stability,
                 Corruption = support?.Corruption,
                 Administration = social?.Administration,
                 LivingStandard = social?.LivingStandard,
@@ -263,6 +278,8 @@ internal static class RankingViews
                 History = series
             });
         }
+        if (map)
+            return JsonSerializer.SerializeToUtf8Bytes(new { world.Date, world.Revision, run.BranchId, Rows = rows, Published = published }, JsonSerializerOptions.Web);
         // Count each regional labour force once, even when the tax authority changes.
         double workers = 0, employed = 0;
         foreach (var c in scenario.Countries)

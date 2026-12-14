@@ -49,28 +49,45 @@ public sealed partial class SqliteRunStore
         }
     };
 
-    // Only the two large monthly tables benefit enough to justify a second
-    // codec. The manifest, smaller sections and standalone archives stay JSON.
+    // Codecs belong to individual blocks. Reused pages and recovery manifests
+    // can span a change of writer without a rewrite of the database.
     private const string PackedRows = "msgpack-v1";
+    private const string PackedPage = "msgpack-gzip-v2";
+    private const string ZstdPage = "msgpack-zstd-v1";
     private static readonly MessagePackSerializerOptions PageOptions =
         ContractlessStandardResolver.Options.WithSecurity(MessagePackSecurity.UntrustedData);
 
-    private static byte[] PackRows<T>(T[] rows)
+    private string? Codec(string kind) => _format switch
     {
+        null => null,
+        SnapshotFormat.LargeTables => kind is "countries" or "regions" ? PackedRows : null,
+        // Keep the private section envelope and the migration ledger's
+        // immutable admission-limit dictionary on the original JSON reader.
+        _ when kind is "security" or "migration" => null,
+        SnapshotFormat.Packed => PackedPage,
+        _ => ZstdPage
+    };
+
+    private static byte[] Pack<T>(T value, string? codec)
+    {
+        if (codec == null) return Compress(value);
         using var buffer = new MemoryStream();
-        using (var gzip = new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
-            MessagePackSerializer.Serialize(gzip, rows, PageOptions);
+        using (Stream encoder = codec == ZstdPage
+            ? new ZstandardStream(buffer, CompressionLevel.Fastest, leaveOpen: true)
+            : new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
+            MessagePackSerializer.Serialize(encoder, value, PageOptions);
         return buffer.ToArray();
     }
 
-    private static T[] ReadRows<T>(Block block, byte[] payload)
+    private static T Unpack<T>(Block block, byte[] payload)
     {
-        if (block.Codec == null) return Deserialize<T[]>(payload);
-        if (block.Codec != PackedRows || block.Kind is not ("countries" or "regions"))
+        if (block.Codec == null) return Deserialize<T>(payload);
+        if (block.Codec is not (ZstdPage or PackedPage) &&
+            (block.Codec != PackedRows || block.Kind is not ("countries" or "regions")))
             throw new SnapshotIntegrityException("Unknown page format.");
         try
         {
-            return MessagePackSerializer.Deserialize<T[]>(payload, PageOptions)
+            return MessagePackSerializer.Deserialize<T>(payload, PageOptions)
                 ?? throw new SnapshotIntegrityException("Empty page.");
         }
         catch (MessagePackSerializationException error)
@@ -97,7 +114,11 @@ public sealed partial class SqliteRunStore
         {
             if (value is null) return;
             if (same && basis?.Index.Blocks.FirstOrDefault(b => b.Kind == kind) is { } saved) blocks.Add(saved);
-            else pending.Add((kind, null, null, () => Compress(value)));
+            else
+            {
+                var codec = Codec(kind);
+                pending.Add((kind, null, codec, () => Pack(value, codec)));
+            }
         }
 
         // A page packs only changed rows. A later update can replace just one
@@ -125,11 +146,11 @@ public sealed partial class SqliteRunStore
                     if (slots.Any(i => i >= 0)) blocks.Add(b with { Slots = slots });
                 }
             }
-            var codec = _packLargeTables && kind is ("countries" or "regions") ? PackedRows : null;
+            var codec = Codec(kind);
             byte[] Encode(int[] slots)
             {
                 var values = slots.Select(i => rows[i]).ToArray();
-                return codec == null ? Compress(values) : PackRows(values);
+                return Pack(values, codec);
             }
             foreach (var slots in changed.Chunk(pageSize))
                 pending.Add((kind, slots, codec, () => Encode(slots)));
@@ -179,15 +200,15 @@ public sealed partial class SqliteRunStore
         }
 
         var encoded = new (Block Block, byte[] Value)[pending.Count];
-        void Pack(int i)
+        void EncodeBlock(int i)
         {
             var item = pending[i];
             var bytes = item.Encode();
             encoded[i] = (new(item.Kind, Convert.ToHexString(SHA256.HashData(bytes)), item.Slots, item.Codec), bytes);
         }
         if (pending.Count > 8)
-            Parallel.For(0, pending.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) }, Pack);
-        else for (int i = 0; i < pending.Count; i++) Pack(i);
+            Parallel.For(0, pending.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) }, EncodeBlock);
+        else for (int i = 0; i < pending.Count; i++) EncodeBlock(i);
         var known = basis?.Index.Blocks.Select(b => b.Hash).ToHashSet();
         var writes = new Dictionary<string, byte[]>();
         foreach (var (block, bytes) in encoded)
@@ -253,17 +274,17 @@ public sealed partial class SqliteRunStore
         byte[] Read(Block block)
         {
             hash.Value = block.Hash;
-            return ReadPayload(read) ?? throw new SnapshotIntegrityException("Missing world block.");
+            return ReadPayload(read, block.Codec == ZstdPage) ?? throw new SnapshotIntegrityException("Missing world block.");
         }
         var sections = index.Blocks.Where(b => b.Slots == null).ToDictionary(b => b.Kind);
-        T? Section<T>(string kind) where T : class => sections.TryGetValue(kind, out var b) ? Deserialize<T>(Read(b)) : null;
+        T? Section<T>(string kind) where T : class => sections.TryGetValue(kind, out var b) ? Unpack<T>(b, Read(b)) : null;
         ImmutableArray<T> Rows<T>(string kind, int count) where T : class
         {
             var rows = new T[count];
             foreach (var block in index.Blocks.Where(b => b.Kind == kind))
             {
                 var slots = block.Slots!;
-                var data = ReadRows<T>(block, Read(block));
+                var data = Unpack<T[]>(block, Read(block));
                 if (data.Length != slots.Length) throw new SnapshotIntegrityException("Invalid page length.");
                 for (int i = 0; i < data.Length; i++)
                 {
@@ -305,8 +326,8 @@ public sealed partial class SqliteRunStore
             {
                 Date = index.Date,
                 Revision = index.Revision,
-                Events = Deserialize<ImmutableArray<WorldEvent>>(Read(news)),
-                EnergyFlows = Deserialize<ImmutableArray<double>>(Read(flows)),
+                Events = Unpack<ImmutableArray<WorldEvent>>(news, Read(news)),
+                EnergyFlows = Unpack<ImmutableArray<double>>(flows, Read(flows)),
                 Constitution = Section<ConstitutionalState>("constitution"),
                 Security = Security(),
                 Power = Section<PowerSystem>("power"),

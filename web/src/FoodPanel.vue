@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { percentLabel, language, numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
+import { t } from './observer/locale'
 import type { FoodAccounts, FoodMarket, Region } from './api'
 import { formatMoney } from './money'
 
@@ -7,15 +9,18 @@ const props = defineProps<{
   region: Region | undefined
   market: FoodMarket | null
   marketRegions: Region[]
+  domestic: Region[]
   partialMarket: boolean
   currency: string
   unitsPerDollar: number
+  period?: string
   stock: number
 }>()
 const emit = defineEmits<{ cause: [id: string] }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const numbers = numberFormat({ maximumFractionDigits: 2 })
 const food = computed(() => props.region?.accounts?.food)
 const regionIds = computed(() => new Set(props.marketRegions.map(item => item.id)))
+const boundary = computed(() => props.region ? regionIds.value : new Set(props.domestic.map(item => item.id)))
 const hasMarket = computed(() => regionIds.value.size > 0)
 function balance(item: FoodAccounts) {
   const loss = item.storageLoss ?? 0
@@ -34,16 +39,50 @@ const shortages = computed(() => props.marketRegions.flatMap(r => {
     closing: account.closingStock }] : []
 }).sort((a, b) => b.share - a.share))
 const routes = computed(() => props.market?.routes.filter(route =>
-  regionIds.value.has(route.from.id) || regionIds.value.has(route.to.id)) ?? [])
-function percent(value: number) {
-  return numbers.format(value * 100) + '%'
+  boundary.value.has(route.from.id) || boundary.value.has(route.to.id)) ?? [])
+// Sum regional gaps after accounting for local affordability. A surplus in
+// one region does not make a shortfall elsewhere disappear.
+const national = computed(() => {
+  if (props.region || !props.market || !hasMarket.value) return null
+  const totals = { demand:0, consumed:0, harvest:0, missing:0, pricedOut:0, imports:0, exports:0 }
+  for (const region of props.marketRegions) {
+    const row = region.localFood ?? region.accounts?.food
+    if (!row) return null
+    const { missing, pricedOut } = balance(row)
+    totals.missing += missing
+    totals.pricedOut += pricedOut
+    totals.demand += row.demand
+    totals.consumed += row.consumed
+    totals.harvest += row.harvest
+  }
+  for (const route of routes.value) {
+    const from = boundary.value.has(route.from.id)
+    const to = boundary.value.has(route.to.id)
+    if (from && !to) totals.exports += route.delivered
+    if (to && !from) totals.imports += route.delivered
+  }
+  return totals
+})
+const routeGroups = computed(() => {
+  const internal = (r:FoodMarket['routes'][number]) => boundary.value.has(r.from.id) && boundary.value.has(r.to.id)
+  return [
+    { label: props.region ? 'Trade routes' : 'External trade routes', rows: routes.value.filter(r=>!internal(r)) },
+    { label: 'Domestic transfers', rows: routes.value.filter(internal) },
+  ].filter(g=>g.rows.length)
+})
+const percent = percentLabel
+function units(value: number) {
+  const count = Math.round(value * 100) / 100
+  const label = language.value === 'cs' && (!Number.isInteger(count) || count >= 2 && count <= 4)
+    ? 'jednotky jídla' : t(count === 1 ? 'food unit' : 'food units')
+  return numbers.format(count) + ' ' + label
 }
-function units(value: number) { return numbers.format(value) + (value === 1 ? ' food unit' : ' food units') }
 </script>
 
 <template>
   <section :aria-label="hasMarket ? 'Food market' : 'Food accounts'">
     <h3>{{ hasMarket ? 'Food market' : 'Food accounts' }}</h3>
+    <p v-if="period" class="scope-note">{{ periodLabel(period) }} · Settled</p>
     <template v-if="food && local">
       <dl>
         <div><dt>Opening food stock</dt><dd>{{ units(local.opening) }}</dd></div>
@@ -68,6 +107,18 @@ function units(value: number) { return numbers.format(value) + (value === 1 ? ' 
     </template>
     <template v-else>
       <dl><div><dt>{{ partialMarket ? 'Stock in market regions' : 'Food stock' }}</dt><dd>{{ units(stock) }}</dd></div></dl>
+      <p v-if="partialMarket" class="scope-note">Totals cover participating regions only.</p>
+      <dl v-if="national && market">
+        <div><dt>Food production</dt><dd>{{ units(national.harvest) }}</dd></div>
+        <div v-if="national.demand"><dt>Domestic demand served</dt><dd>{{ percent(national.consumed / national.demand) }}</dd></div>
+        <div><dt>Food consumed</dt><dd>{{ units(national.consumed) }}</dd></div>
+        <div><dt>Unavailable locally</dt><dd>{{ units(national.missing) }}</dd></div>
+        <div><dt>Unaffordable food</dt><dd>{{ units(national.pricedOut) }}</dd></div>
+        <div><dt>Imports</dt><dd>{{ units(national.imports) }}</dd></div>
+        <div><dt>Exports</dt><dd>{{ units(national.exports) }}</dd></div>
+        <div><dt>Market price per food unit</dt><dd>{{ formatMoney(market.unitPriceUsd, 'USD', 1) }}</dd></div>
+      </dl>
+      <p v-else-if="!region" class="comparison-note">{{ period ? 'Regional accounts are incomplete.' : 'Detailed food accounts become available after the first month.' }}</p>
       <details v-if="!region && shortages.length" open>
         <summary>Regional food shortages</summary>
         <div v-for="row in shortages" :key="row.id">
@@ -81,14 +132,15 @@ function units(value: number) { return numbers.format(value) + (value === 1 ? ' 
       </details>
       <p v-if="region" class="comparison-note">Detailed food accounts become available after the first month.</p>
     </template>
-    <template v-if="routes.length">
-      <h3>Trade routes</h3>
+    <details v-for="group in routeGroups" :key="group.label" :open="!!region">
+      <summary>{{ group.label }} · {{ group.rows.length }}</summary>
+      <p class="scope-note">Delivered / capacity</p>
       <dl>
-        <div v-for="route in routes" :key="route.from.id + '/' + route.to.id">
+        <div v-for="route in group.rows" :key="route.from.id + '/' + route.to.id">
           <dt>{{ route.from.name }} → {{ route.to.name }}</dt>
           <dd>{{ numbers.format(route.delivered) }} / {{ units(route.capacity) }}</dd>
         </div>
       </dl>
-    </template>
+    </details>
   </section>
 </template>

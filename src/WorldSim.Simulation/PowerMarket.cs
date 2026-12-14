@@ -12,7 +12,7 @@ internal sealed partial class PowerMarket
     private readonly Dictionary<string, int> _regions;
     private readonly Dictionary<string, int> _currency;
     private readonly Dictionary<string, HashSet<string>> _borders;
-    private readonly Dictionary<string, string[]> _suppliers;
+    private readonly int[][] _supplierRank;
     private readonly Dictionary<(string, string), int> _links = [];
     private static readonly double[] Conversion = [.37, .45, .34];
     private static readonly double[] Life = [43, 32, 35, 54, 80, 24, 28, 35];
@@ -51,11 +51,21 @@ internal sealed partial class PowerMarket
         }
         BuildPaths();
         var sites = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!);
-        _suppliers = sites.ToDictionary(x => x.Key, x => sites.Keys.Where(id => id != x.Key)
-            .OrderBy(id => _borders[x.Key].Contains(id) ? -2 : _links.ContainsKey((id, x.Key)) ? -1 :
-                Math.Abs(x.Value.Latitude - sites[id].Latitude) +
-                Math.Abs(Math.IEEERemainder(x.Value.Longitude - sites[id].Longitude, 360)))
-            .ThenBy(id => id, StringComparer.Ordinal).ToArray());
+        // The shipping fee needs the position in this ordering for every quote.
+        // Books use the same country indices throughout the simulation.
+        var index = scenario.Countries.Select((c, i) => (c.Id, i)).ToDictionary();
+        _supplierRank = new int[sites.Count][];
+        foreach (var (buyer, site) in sites)
+        {
+            var ranks = _supplierRank[index[buyer]] = new int[sites.Count];
+            ranks[index[buyer]] = -1;
+            var ordered = sites.Keys.Where(id => id != buyer)
+                .OrderBy(id => _borders[buyer].Contains(id) ? -2 : _links.ContainsKey((id, buyer)) ? -1 :
+                    Math.Abs(site.Latitude - sites[id].Latitude) +
+                    Math.Abs(Math.IEEERemainder(site.Longitude - sites[id].Longitude, 360)))
+                .ThenBy(id => id, StringComparer.Ordinal);
+            foreach (var (position, id) in ordered.Index()) ranks[index[id]] = position;
+        }
     }
 
     internal static PowerAccount Partition(PowerAccount b, HashSet<string> ids, bool child, double share)
@@ -130,6 +140,11 @@ internal sealed partial class PowerMarket
         internal readonly List<EnergyContract> Contracts = [];
         internal readonly List<EnergyLine> Lines = [];
         internal double Paid, Earned, Receive, Liquefy, Wholesale, IslandShare;
+        internal RegionalPower? Profile;
+        internal double[]? GenerationWeights, LoadWeights;
+        internal double IslandGenerationShare;
+        internal double GridOutput => Output[4] * (1 - IslandGenerationShare);
+        internal double GridDemand => Need[4] * (1 - IslandShare);
         internal double Lng, Sent, AtSea, Fees, Quota, Compliance, Temperature, Runoff, Fx, Efficiency,
             Welfare, Green, Finance, Gdp, Investment, Industry, Wealth, Technology, Weather, BaseOil;
         internal string? Accident;
@@ -240,6 +255,10 @@ internal sealed partial class PowerMarket
         var baseLoad = demand / 12 * scale * normalisation;
         b.IslandShare = d.Regions.Where(r => Atlas.Islands.Contains(r.Id)).Sum(r =>
             .48 * r.Population / population + .52 * r.MonthlyOutputMillions / output);
+        // After a partition the original state totals no longer describe the country.
+        if (Atlas.Regional.TryGetValue(b.Id, out var profile) &&
+            d.Regions.Count(r => profile.Mix.ContainsKey(r.Id)) == profile.Mix.Count)
+            b.Profile = profile.MonthlyDemand is { } monthly ? profile with { Demand = monthly[month.Month - 1] } : profile;
         var industry = Math.Clamp(.22 + .55 * b.Industry, .2, .60);
         b.Sectors[0] = baseLoad * industry * Math.Pow(income, .15);
         b.Sectors[1] = baseLoad * .035 * (1 + .18 * (1 - b.Runoff));
@@ -313,7 +332,8 @@ internal sealed partial class PowerMarket
             b.Opening[k] = old?.Fuels[k].Closing ?? b.Target[k];
             if (k == 3) break;
             var baseline = opening.Extraction[k] / 12;
-            var reserves = old?.Fuels[k].Deposit ?? baseline * (k == 2 ? 1320 : 480) * (.6 + Draw("geology-" + k));
+            var observed = k switch { 0 => opening.OilReserves, 1 => opening.GasReserves, _ => null };
+            var reserves = old?.Fuels[k].Deposit ?? observed ?? baseline * (k == 2 ? 1320 : 480) * (.6 + Draw("geology-" + k));
             var effort = b.Finance * Math.Min(2, prices[k]);
             b.Discovery[k] = Draw("exploration-" + k) < .024 * effort ? baseline * 18 * Draw("field-" + k) : 0;
             var project = k == 0 && state.Progress?.Industry is { Sector: "Oil" } field ? field : null;

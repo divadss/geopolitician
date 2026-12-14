@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { EquipmentCategory } from './api'
+import type { EquipmentCategory, EquipmentType } from './api'
 
-defineProps<{ category: EquipmentCategory | 'AirDefense'; model: string | null }>()
+defineProps<{ category: EquipmentCategory | 'AirDefense'; model: string | null; type?: EquipmentType | null }>()
 </script>
 
 <template>
@@ -32,6 +32,10 @@ defineProps<{ category: EquipmentCategory | 'AirDefense'; model: string | null }
       v-else-if="category === 'Aircraft'"
       d="M16 1c1.4 2.2 2.1 4.5 2.1 7.3v1.3L29 16v2l-11-3v3.5l4 2.3v1.5l-6-1-6 1v-1.5l4-2.3V15L3 18v-2l10.9-6.4V8.3C13.9 5.5 14.6 3.2 16 1Z"
     />
+    <g v-else-if="category === 'SurfaceShips' && type === 'PatrolAndSupportShips'">
+      <path d="M2 14h18l10-3-6 8H6ZM6 13l2-6h8l4 6h-3l-2-4h-2v4h-2V9H9l-1 4Z" />
+      <path d="M10 7V3h1v4ZM4 21h20v1H4Z" />
+    </g>
     <g v-else-if="category === 'SurfaceShips'">
       <path d="M2 15h23l6-3-5 8H7Z" />
       <path d="M8 14v-3h4V8h4V3h2v5h3v3h4v3Z" />

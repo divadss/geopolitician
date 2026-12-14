@@ -1,0 +1,2782 @@
+[
+  {
+    "geo": "AT11",
+    "regions": [
+      "AT-1"
+    ],
+    "carsPerThousand": 543,
+    "motorwayKm": 55
+  },
+  {
+    "geo": "AT12",
+    "regions": [
+      "AT-3"
+    ],
+    "carsPerThousand": 550,
+    "motorwayKm": 329
+  },
+  {
+    "geo": "AT13",
+    "regions": [
+      "AT-9"
+    ],
+    "carsPerThousand": 406,
+    "motorwayKm": 41
+  },
+  {
+    "geo": "AT21",
+    "regions": [
+      "AT-2"
+    ],
+    "carsPerThousand": 543,
+    "motorwayKm": 231
+  },
+  {
+    "geo": "AT22",
+    "regions": [
+      "AT-6"
+    ],
+    "carsPerThousand": 541,
+    "motorwayKm": 309
+  },
+  {
+    "geo": "AT31",
+    "regions": [
+      "AT-4"
+    ],
+    "carsPerThousand": 522,
+    "motorwayKm": 264
+  },
+  {
+    "geo": "AT32",
+    "regions": [
+      "AT-5"
+    ],
+    "carsPerThousand": 472,
+    "motorwayKm": 140
+  },
+  {
+    "geo": "AT33",
+    "regions": [
+      "AT-7"
+    ],
+    "carsPerThousand": 480,
+    "motorwayKm": 182
+  },
+  {
+    "geo": "AT34",
+    "regions": [
+      "AT-8"
+    ],
+    "carsPerThousand": 471,
+    "motorwayKm": 63
+  },
+  {
+    "geo": "BE10",
+    "regions": [
+      "BE-BRU"
+    ],
+    "carsPerThousand": 499,
+    "motorwayKm": 11
+  },
+  {
+    "geo": "BE21",
+    "regions": [
+      "BE-VAN"
+    ],
+    "carsPerThousand": 453
+  },
+  {
+    "geo": "BE22",
+    "regions": [
+      "BE-VLI"
+    ],
+    "carsPerThousand": 454
+  },
+  {
+    "geo": "BE23",
+    "regions": [
+      "BE-VOV"
+    ],
+    "carsPerThousand": 431
+  },
+  {
+    "geo": "BE24",
+    "regions": [
+      "BE-VBR"
+    ],
+    "carsPerThousand": 519
+  },
+  {
+    "geo": "BE25",
+    "regions": [
+      "BE-VWV"
+    ],
+    "carsPerThousand": 432
+  },
+  {
+    "geo": "BE31",
+    "regions": [
+      "BE-WBR"
+    ],
+    "carsPerThousand": 458
+  },
+  {
+    "geo": "BE32",
+    "regions": [
+      "BE-WHT"
+    ],
+    "carsPerThousand": 408
+  },
+  {
+    "geo": "BE33",
+    "regions": [
+      "BE-WLG"
+    ],
+    "carsPerThousand": 418
+  },
+  {
+    "geo": "BE34",
+    "regions": [
+      "BE-WLX"
+    ],
+    "carsPerThousand": 431
+  },
+  {
+    "geo": "BE35",
+    "regions": [
+      "BE-WNA"
+    ],
+    "carsPerThousand": 413
+  },
+  {
+    "geo": "BG",
+    "regions": [
+      "BG-01",
+      "BG-02",
+      "BG-08",
+      "BG-07",
+      "BG-26",
+      "BG-09",
+      "BG-10",
+      "BG-11",
+      "BG-12",
+      "BG-13",
+      "BG-14",
+      "BG-15",
+      "BG-16",
+      "BG-17",
+      "BG-18",
+      "BG-27",
+      "BG-19",
+      "BG-20",
+      "BG-21",
+      "BG-23",
+      "BG-22",
+      "BG-24",
+      "BG-25",
+      "BG-03",
+      "BG-04",
+      "BG-05",
+      "BG-06",
+      "BG-28"
+    ],
+    "carsPerThousand": 233
+  },
+  {
+    "geo": "CH01",
+    "regions": [
+      "CH-VD",
+      "CH-VS",
+      "CH-GE"
+    ],
+    "carsPerThousand": 522
+  },
+  {
+    "geo": "CH02",
+    "regions": [
+      "CH-BE",
+      "CH-FR",
+      "CH-SO",
+      "CH-NE",
+      "CH-JU"
+    ],
+    "carsPerThousand": 468
+  },
+  {
+    "geo": "CH03",
+    "regions": [
+      "CH-BS",
+      "CH-BL",
+      "CH-AG"
+    ],
+    "carsPerThousand": 465
+  },
+  {
+    "geo": "CH04",
+    "regions": [
+      "CH-ZH"
+    ],
+    "carsPerThousand": 482,
+    "motorwayKm": 105
+  },
+  {
+    "geo": "CH05",
+    "regions": [
+      "CH-GL",
+      "CH-SH",
+      "CH-AR",
+      "CH-AI",
+      "CH-SG",
+      "CH-GR",
+      "CH-TG"
+    ],
+    "carsPerThousand": 459
+  },
+  {
+    "geo": "CH06",
+    "regions": [
+      "CH-LU",
+      "CH-UR",
+      "CH-SZ",
+      "CH-OW",
+      "CH-NW",
+      "CH-ZG"
+    ],
+    "carsPerThousand": 472
+  },
+  {
+    "geo": "CH07",
+    "regions": [
+      "CH-TI"
+    ],
+    "carsPerThousand": 582,
+    "motorwayKm": 109
+  },
+  {
+    "geo": "CZ01",
+    "regions": [
+      "CZ-10"
+    ],
+    "carsPerThousand": 451,
+    "motorwayKm": 10,
+    "railwayKm": 184
+  },
+  {
+    "geo": "CZ02",
+    "regions": [
+      "CZ-20"
+    ],
+    "carsPerThousand": 370,
+    "motorwayKm": 166,
+    "railwayKm": 1390
+  },
+  {
+    "geo": "CZ03",
+    "regions": [
+      "CZ-31",
+      "CZ-32"
+    ],
+    "carsPerThousand": 374
+  },
+  {
+    "geo": "CZ04",
+    "regions": [
+      "CZ-41",
+      "CZ-42"
+    ],
+    "carsPerThousand": 312
+  },
+  {
+    "geo": "CZ05",
+    "regions": [
+      "CZ-51",
+      "CZ-52",
+      "CZ-53"
+    ],
+    "carsPerThousand": 333,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "CZ06",
+    "regions": [
+      "CZ-63",
+      "CZ-64"
+    ],
+    "carsPerThousand": 311
+  },
+  {
+    "geo": "CZ07",
+    "regions": [
+      "CZ-71",
+      "CZ-72"
+    ],
+    "carsPerThousand": 275,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "CZ08",
+    "regions": [
+      "CZ-80"
+    ],
+    "carsPerThousand": 271,
+    "motorwayKm": 0,
+    "railwayKm": 669
+  },
+  {
+    "geo": "DE1",
+    "regions": [
+      "DE-BW"
+    ],
+    "carsPerThousand": 538,
+    "motorwayKm": 1025
+  },
+  {
+    "geo": "DE2",
+    "regions": [
+      "DE-BY"
+    ],
+    "carsPerThousand": 551,
+    "motorwayKm": 2241
+  },
+  {
+    "geo": "DE3",
+    "regions": [
+      "DE-BE"
+    ],
+    "carsPerThousand": 353,
+    "motorwayKm": 61
+  },
+  {
+    "geo": "DE4",
+    "regions": [
+      "DE-BB"
+    ],
+    "carsPerThousand": 506,
+    "motorwayKm": 766
+  },
+  {
+    "geo": "DE5",
+    "regions": [
+      "DE-HB"
+    ],
+    "carsPerThousand": 430,
+    "motorwayKm": 48
+  },
+  {
+    "geo": "DE6",
+    "regions": [
+      "DE-HH"
+    ],
+    "carsPerThousand": 439,
+    "motorwayKm": 81
+  },
+  {
+    "geo": "DE7",
+    "regions": [
+      "DE-HE"
+    ],
+    "carsPerThousand": 555,
+    "motorwayKm": 956
+  },
+  {
+    "geo": "DE8",
+    "regions": [
+      "DE-MV"
+    ],
+    "carsPerThousand": 478,
+    "motorwayKm": 262
+  },
+  {
+    "geo": "DE9",
+    "regions": [
+      "DE-NI"
+    ],
+    "carsPerThousand": 531,
+    "motorwayKm": 1347
+  },
+  {
+    "geo": "DEA",
+    "regions": [
+      "DE-NW"
+    ],
+    "carsPerThousand": 504,
+    "motorwayKm": 2177
+  },
+  {
+    "geo": "DEB",
+    "regions": [
+      "DE-RP"
+    ],
+    "carsPerThousand": 549,
+    "motorwayKm": 839
+  },
+  {
+    "geo": "DEC",
+    "regions": [
+      "DE-SL"
+    ],
+    "carsPerThousand": 559,
+    "motorwayKm": 236
+  },
+  {
+    "geo": "DED",
+    "regions": [
+      "DE-SN"
+    ],
+    "carsPerThousand": 494,
+    "motorwayKm": 447
+  },
+  {
+    "geo": "DEE",
+    "regions": [
+      "DE-ST"
+    ],
+    "carsPerThousand": 481,
+    "motorwayKm": 260
+  },
+  {
+    "geo": "DEF",
+    "regions": [
+      "DE-SH"
+    ],
+    "carsPerThousand": 525,
+    "motorwayKm": 481
+  },
+  {
+    "geo": "DEG",
+    "regions": [
+      "DE-TH"
+    ],
+    "carsPerThousand": 500,
+    "motorwayKm": 287
+  },
+  {
+    "geo": "DK",
+    "regions": [
+      "DK-82",
+      "DK-84",
+      "DK-81",
+      "DK-83",
+      "DK-85"
+    ],
+    "carsPerThousand": 346
+  },
+  {
+    "geo": "EE",
+    "regions": [
+      "EE-37",
+      "EE-39",
+      "EE-44",
+      "EE-51",
+      "EE-49",
+      "EE-57",
+      "EE-59",
+      "EE-67",
+      "EE-65",
+      "EE-70",
+      "EE-74",
+      "EE-78",
+      "EE-82",
+      "EE-84",
+      "EE-86"
+    ],
+    "carsPerThousand": 327
+  },
+  {
+    "geo": "EL30",
+    "regions": [
+      "GR-A1"
+    ],
+    "carsPerThousand": 401,
+    "railwayKm": 138
+  },
+  {
+    "geo": "EL41",
+    "regions": [
+      "GR-K"
+    ],
+    "carsPerThousand": 195,
+    "railwayKm": 0
+  },
+  {
+    "geo": "EL42",
+    "regions": [
+      "GR-L"
+    ],
+    "carsPerThousand": 191,
+    "railwayKm": 0
+  },
+  {
+    "geo": "EL43",
+    "regions": [
+      "GR-M"
+    ],
+    "carsPerThousand": 239,
+    "railwayKm": 0
+  },
+  {
+    "geo": "EL51",
+    "regions": [
+      "GR-A"
+    ],
+    "carsPerThousand": 201,
+    "railwayKm": 419
+  },
+  {
+    "geo": "EL52",
+    "regions": [
+      "GR-B",
+      "GR-69"
+    ],
+    "carsPerThousand": 241
+  },
+  {
+    "geo": "EL53",
+    "regions": [
+      "GR-C"
+    ],
+    "carsPerThousand": 201,
+    "railwayKm": 125
+  },
+  {
+    "geo": "EL54",
+    "regions": [
+      "GR-D"
+    ],
+    "carsPerThousand": 172,
+    "railwayKm": 0
+  },
+  {
+    "geo": "EL61",
+    "regions": [
+      "GR-E"
+    ],
+    "carsPerThousand": 187,
+    "railwayKm": 332
+  },
+  {
+    "geo": "EL62",
+    "regions": [
+      "GR-F"
+    ],
+    "carsPerThousand": 226,
+    "railwayKm": 0
+  },
+  {
+    "geo": "EL63",
+    "regions": [
+      "GR-G"
+    ],
+    "carsPerThousand": 169,
+    "railwayKm": 373
+  },
+  {
+    "geo": "EL64",
+    "regions": [
+      "GR-H"
+    ],
+    "carsPerThousand": 149,
+    "railwayKm": 283
+  },
+  {
+    "geo": "EL65",
+    "regions": [
+      "GR-J"
+    ],
+    "carsPerThousand": 142,
+    "railwayKm": 391
+  },
+  {
+    "geo": "ES11",
+    "regions": [
+      "ES-C",
+      "ES-LU",
+      "ES-OR",
+      "ES-PO"
+    ],
+    "carsPerThousand": 411
+  },
+  {
+    "geo": "ES12",
+    "regions": [
+      "ES-O"
+    ],
+    "carsPerThousand": 366,
+    "motorwayKm": 166,
+    "railwayKm": 232
+  },
+  {
+    "geo": "ES13",
+    "regions": [
+      "ES-S"
+    ],
+    "carsPerThousand": 381,
+    "motorwayKm": 121,
+    "railwayKm": 122
+  },
+  {
+    "geo": "ES21",
+    "regions": [
+      "ES-VI",
+      "ES-BI",
+      "ES-SS"
+    ],
+    "carsPerThousand": 384
+  },
+  {
+    "geo": "ES22",
+    "regions": [
+      "ES-NA"
+    ],
+    "carsPerThousand": 407,
+    "motorwayKm": 224,
+    "railwayKm": 259
+  },
+  {
+    "geo": "ES23",
+    "regions": [
+      "ES-LO"
+    ],
+    "carsPerThousand": 362,
+    "motorwayKm": 127,
+    "railwayKm": 113
+  },
+  {
+    "geo": "ES24",
+    "regions": [
+      "ES-HU",
+      "ES-TE",
+      "ES-Z"
+    ],
+    "carsPerThousand": 372
+  },
+  {
+    "geo": "ES30",
+    "regions": [
+      "ES-M"
+    ],
+    "carsPerThousand": 503,
+    "motorwayKm": 484,
+    "railwayKm": 602
+  },
+  {
+    "geo": "ES41",
+    "regions": [
+      "ES-AV",
+      "ES-BU",
+      "ES-LE",
+      "ES-P",
+      "ES-SA",
+      "ES-SG",
+      "ES-SO",
+      "ES-VA",
+      "ES-ZA"
+    ],
+    "carsPerThousand": 380
+  },
+  {
+    "geo": "ES42",
+    "regions": [
+      "ES-AB",
+      "ES-CR",
+      "ES-CU",
+      "ES-GU",
+      "ES-TO"
+    ],
+    "carsPerThousand": 348
+  },
+  {
+    "geo": "ES43",
+    "regions": [
+      "ES-BA",
+      "ES-CC"
+    ],
+    "carsPerThousand": 346
+  },
+  {
+    "geo": "ES51",
+    "regions": [
+      "ES-B",
+      "ES-GI",
+      "ES-L",
+      "ES-T"
+    ],
+    "carsPerThousand": 443
+  },
+  {
+    "geo": "ES52",
+    "regions": [
+      "ES-A",
+      "ES-CS",
+      "ES-V"
+    ],
+    "carsPerThousand": 438
+  },
+  {
+    "geo": "ES53",
+    "regions": [
+      "ES-PM"
+    ],
+    "carsPerThousand": 636,
+    "motorwayKm": 59,
+    "railwayKm": 0
+  },
+  {
+    "geo": "ES61",
+    "regions": [
+      "ES-AL",
+      "ES-CA",
+      "ES-CO",
+      "ES-GR",
+      "ES-H",
+      "ES-J",
+      "ES-MA",
+      "ES-SE"
+    ],
+    "carsPerThousand": 350
+  },
+  {
+    "geo": "ES62",
+    "regions": [
+      "ES-MU"
+    ],
+    "carsPerThousand": 399,
+    "motorwayKm": 251,
+    "railwayKm": 260
+  },
+  {
+    "geo": "ES63",
+    "regions": [
+      "ES-CE"
+    ],
+    "carsPerThousand": 536,
+    "motorwayKm": 0,
+    "railwayKm": 0
+  },
+  {
+    "geo": "ES64",
+    "regions": [
+      "ES-ML"
+    ],
+    "carsPerThousand": 385,
+    "motorwayKm": 0,
+    "railwayKm": 0
+  },
+  {
+    "geo": "ES70",
+    "regions": [
+      "ES-GC",
+      "ES-TF"
+    ],
+    "carsPerThousand": 473,
+    "railwayKm": 0
+  },
+  {
+    "geo": "FI19",
+    "regions": [
+      "FI-08",
+      "FI-03",
+      "FI-12",
+      "FI-11",
+      "FI-17"
+    ],
+    "carsPerThousand": 422
+  },
+  {
+    "geo": "FI1B",
+    "regions": [
+      "FI-18"
+    ],
+    "carsPerThousand": 378,
+    "motorwayKm": 224
+  },
+  {
+    "geo": "FI1C",
+    "regions": [
+      "FI-19",
+      "FI-06",
+      "FI-16",
+      "FI-09",
+      "FI-02"
+    ],
+    "carsPerThousand": 420
+  },
+  {
+    "geo": "FI1D",
+    "regions": [
+      "FI-04",
+      "FI-15",
+      "FI-13",
+      "FI-07",
+      "FI-14",
+      "FI-05",
+      "FI-10"
+    ],
+    "carsPerThousand": 392
+  },
+  {
+    "geo": "FI20",
+    "regions": [
+      "ALD"
+    ],
+    "carsPerThousand": 526,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "FR10",
+    "regions": [
+      "FR-77",
+      "FR-78",
+      "FR-91",
+      "FR-93",
+      "FR-95"
+    ],
+    "carsPerThousand": 460
+  },
+  {
+    "geo": "FRB0",
+    "regions": [
+      "FR-18",
+      "FR-28",
+      "FR-36",
+      "FR-37",
+      "FR-41",
+      "FR-45"
+    ],
+    "carsPerThousand": 506
+  },
+  {
+    "geo": "FRC1",
+    "regions": [
+      "FR-21",
+      "FR-58",
+      "FR-71",
+      "FR-89"
+    ],
+    "carsPerThousand": 507
+  },
+  {
+    "geo": "FRC2",
+    "regions": [
+      "FR-25",
+      "FR-39",
+      "FR-70",
+      "FR-90"
+    ],
+    "carsPerThousand": 520
+  },
+  {
+    "geo": "FRD1",
+    "regions": [
+      "FR-14",
+      "FR-50",
+      "FR-61"
+    ],
+    "carsPerThousand": 480
+  },
+  {
+    "geo": "FRD2",
+    "regions": [
+      "FR-27",
+      "FR-76"
+    ],
+    "carsPerThousand": 470
+  },
+  {
+    "geo": "FRE1",
+    "regions": [
+      "FR-59",
+      "FR-62"
+    ],
+    "carsPerThousand": 437
+  },
+  {
+    "geo": "FRE2",
+    "regions": [
+      "FR-02",
+      "FR-60",
+      "FR-80"
+    ],
+    "carsPerThousand": 480
+  },
+  {
+    "geo": "FRF1",
+    "regions": [
+      "FR-67",
+      "FR-68"
+    ],
+    "carsPerThousand": 521
+  },
+  {
+    "geo": "FRF2",
+    "regions": [
+      "FR-08",
+      "FR-10",
+      "FR-51",
+      "FR-52"
+    ],
+    "carsPerThousand": 594
+  },
+  {
+    "geo": "FRF3",
+    "regions": [
+      "FR-54",
+      "FR-55",
+      "FR-57",
+      "FR-88"
+    ],
+    "carsPerThousand": 502
+  },
+  {
+    "geo": "FRG0",
+    "regions": [
+      "FR-44",
+      "FR-49",
+      "FR-53",
+      "FR-72",
+      "FR-85"
+    ],
+    "carsPerThousand": 486
+  },
+  {
+    "geo": "FRH0",
+    "regions": [
+      "FR-22",
+      "FR-29",
+      "FR-35",
+      "FR-56"
+    ],
+    "carsPerThousand": 512
+  },
+  {
+    "geo": "FRI1",
+    "regions": [
+      "FR-24",
+      "FR-33",
+      "FR-40",
+      "FR-47",
+      "FR-64"
+    ],
+    "carsPerThousand": 528
+  },
+  {
+    "geo": "FRI2",
+    "regions": [
+      "FR-19",
+      "FR-23",
+      "FR-87"
+    ],
+    "carsPerThousand": 520
+  },
+  {
+    "geo": "FRI3",
+    "regions": [
+      "FR-16",
+      "FR-17",
+      "FR-79",
+      "FR-86"
+    ],
+    "carsPerThousand": 507
+  },
+  {
+    "geo": "FRJ1",
+    "regions": [
+      "FR-11",
+      "FR-30",
+      "FR-34",
+      "FR-48",
+      "FR-66"
+    ],
+    "carsPerThousand": 510
+  },
+  {
+    "geo": "FRJ2",
+    "regions": [
+      "FR-09",
+      "FR-12",
+      "FR-31",
+      "FR-32",
+      "FR-46",
+      "FR-65",
+      "FR-81",
+      "FR-82"
+    ],
+    "carsPerThousand": 518
+  },
+  {
+    "geo": "FRK1",
+    "regions": [
+      "FR-03",
+      "FR-15",
+      "FR-43",
+      "FR-63"
+    ],
+    "carsPerThousand": 512
+  },
+  {
+    "geo": "FRK2",
+    "regions": [
+      "FR-01",
+      "FR-07",
+      "FR-26",
+      "FR-38",
+      "FR-42",
+      "FR-69",
+      "FR-73",
+      "FR-74"
+    ],
+    "carsPerThousand": 513
+  },
+  {
+    "geo": "FRL0",
+    "regions": [
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-13",
+      "FR-83",
+      "FR-84"
+    ],
+    "carsPerThousand": 530
+  },
+  {
+    "geo": "FRM0",
+    "regions": [
+      "FR-2A",
+      "FR-2B"
+    ],
+    "carsPerThousand": 673,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "FRY2",
+    "regions": [
+      "FR-MQ"
+    ],
+    "motorwayKm": 7,
+    "railwayKm": 0
+  },
+  {
+    "geo": "FRY3",
+    "regions": [
+      "FR-GF"
+    ],
+    "motorwayKm": 0,
+    "railwayKm": 0
+  },
+  {
+    "geo": "FRY4",
+    "regions": [
+      "FR-RE"
+    ],
+    "motorwayKm": 0,
+    "railwayKm": 0
+  },
+  {
+    "geo": "HR",
+    "regions": [
+      "HR-07",
+      "HRV-1602",
+      "HR-19",
+      "HR-18",
+      "HR-04",
+      "HR-06",
+      "HR-02",
+      "HR-09",
+      "HR-20",
+      "HR-14",
+      "HRV-1604",
+      "HR-08",
+      "HR-15",
+      "HR-03",
+      "HR-17",
+      "HR-05",
+      "HR-10",
+      "HR-16",
+      "HR-13",
+      "HR-01",
+      "HR-21"
+    ],
+    "carsPerThousand": 237
+  },
+  {
+    "geo": "HU1",
+    "regions": [
+      "HU-BU",
+      "HU-PE",
+      "HU-ED"
+    ],
+    "carsPerThousand": 274
+  },
+  {
+    "geo": "HU21",
+    "regions": [
+      "HU-FE",
+      "HU-DU",
+      "HU-SF",
+      "HU-KE",
+      "HU-TB",
+      "HU-VE",
+      "HU-VM"
+    ],
+    "carsPerThousand": 219
+  },
+  {
+    "geo": "HU22",
+    "regions": [
+      "HU-GS",
+      "HU-GY",
+      "HU-SN",
+      "HU-VA",
+      "HU-SH",
+      "HU-ZA",
+      "HU-NK",
+      "HU-ZE"
+    ],
+    "carsPerThousand": 232
+  },
+  {
+    "geo": "HU23",
+    "regions": [
+      "HU-BA",
+      "HU-PS",
+      "HU-SO",
+      "HU-KV",
+      "HU-TO",
+      "HU-SS"
+    ],
+    "carsPerThousand": 215,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "HU31",
+    "regions": [
+      "HU-BZ",
+      "HU-MI",
+      "HU-HE",
+      "HU-EG",
+      "HU-NO",
+      "HU-ST"
+    ],
+    "carsPerThousand": 171
+  },
+  {
+    "geo": "HU32",
+    "regions": [
+      "HU-HB",
+      "HU-DE",
+      "HU-JN",
+      "HU-SK",
+      "HU-SZ",
+      "HU-NY"
+    ],
+    "carsPerThousand": 170,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "HU33",
+    "regions": [
+      "HU-BK",
+      "HU-KM",
+      "HU-BE",
+      "HU-BC",
+      "HU-CS",
+      "HU-HV",
+      "HU-SD"
+    ],
+    "carsPerThousand": 211
+  },
+  {
+    "geo": "IE",
+    "regions": [
+      "IE-CW",
+      "IE-CN",
+      "IE-CE",
+      "IRL-78",
+      "IE-DL",
+      "IRL-713",
+      "IE-KY",
+      "IE-KE",
+      "IE-KK",
+      "IE-LS",
+      "IE-LM",
+      "IRL-726",
+      "IE-LD",
+      "IE-LH",
+      "IE-MO",
+      "IE-MH",
+      "IE-MN",
+      "IE-OY",
+      "IE-RN",
+      "IE-SO",
+      "IRL-724",
+      "IRL-5572",
+      "IRL-1444",
+      "IE-WH",
+      "IE-WX",
+      "IE-WW",
+      "IRL-5569",
+      "IRL-5574",
+      "IRL-5568",
+      "IRL-5570",
+      "IRL-5571"
+    ],
+    "carsPerThousand": 336
+  },
+  {
+    "geo": "IS",
+    "regions": [
+      "IS-7",
+      "IS-1",
+      "IS-6",
+      "IS-5",
+      "IS-0",
+      "IS-8",
+      "IS-2",
+      "IS-3",
+      "IS-4"
+    ],
+    "carsPerThousand": 541
+  },
+  {
+    "geo": "ITC1",
+    "regions": [
+      "IT-TO",
+      "IT-VC",
+      "IT-NO",
+      "IT-CN",
+      "IT-AT",
+      "IT-AL",
+      "IT-BI",
+      "IT-VB"
+    ],
+    "carsPerThousand": 620
+  },
+  {
+    "geo": "ITC2",
+    "regions": [
+      "IT-AO"
+    ],
+    "motorwayKm": 100,
+    "railwayKm": 83
+  },
+  {
+    "geo": "ITC3",
+    "regions": [
+      "IT-IM",
+      "IT-SV",
+      "IT-GE",
+      "IT-SP"
+    ],
+    "carsPerThousand": 517
+  },
+  {
+    "geo": "ITC4",
+    "regions": [
+      "IT-VA",
+      "IT-CO",
+      "IT-SO",
+      "IT-MI",
+      "IT-BG",
+      "IT-BS",
+      "IT-PV",
+      "IT-CR",
+      "IT-MN",
+      "IT-LC",
+      "IT-LO",
+      "IT-MB"
+    ],
+    "carsPerThousand": 584
+  },
+  {
+    "geo": "ITF1",
+    "regions": [
+      "IT-AQ",
+      "IT-TE",
+      "IT-PE",
+      "IT-CH"
+    ],
+    "carsPerThousand": 546
+  },
+  {
+    "geo": "ITF2",
+    "regions": [
+      "IT-CB",
+      "IT-IS"
+    ],
+    "carsPerThousand": 479
+  },
+  {
+    "geo": "ITF3",
+    "regions": [
+      "IT-CE",
+      "IT-BN",
+      "IT-NA",
+      "IT-AV",
+      "IT-SA"
+    ],
+    "carsPerThousand": 510
+  },
+  {
+    "geo": "ITF4",
+    "regions": [
+      "IT-FG",
+      "IT-BA",
+      "IT-TA",
+      "IT-BR",
+      "IT-LE",
+      "IT-BT"
+    ],
+    "carsPerThousand": 464
+  },
+  {
+    "geo": "ITF5",
+    "regions": [
+      "IT-PZ",
+      "IT-MT"
+    ],
+    "carsPerThousand": 457
+  },
+  {
+    "geo": "ITF6",
+    "regions": [
+      "IT-CS",
+      "IT-CZ",
+      "IT-RC",
+      "IT-KR",
+      "IT-VV"
+    ],
+    "carsPerThousand": 466
+  },
+  {
+    "geo": "ITG1",
+    "regions": [
+      "IT-TP",
+      "IT-PA",
+      "IT-ME",
+      "IT-AG",
+      "IT-CL",
+      "IT-EN",
+      "IT-CT",
+      "IT-RG",
+      "IT-SR"
+    ],
+    "carsPerThousand": 521
+  },
+  {
+    "geo": "ITG2",
+    "regions": [
+      "IT-SS",
+      "IT-NU",
+      "IT-CA",
+      "IT-OR",
+      "IT-OT",
+      "IT-OG",
+      "IT-VS",
+      "IT-CI"
+    ],
+    "carsPerThousand": 504
+  },
+  {
+    "geo": "ITH1",
+    "regions": [
+      "IT-BZ"
+    ],
+    "carsPerThousand": 509,
+    "motorwayKm": 207,
+    "railwayKm": 223
+  },
+  {
+    "geo": "ITH2",
+    "regions": [
+      "IT-TN"
+    ],
+    "carsPerThousand": 552,
+    "railwayKm": 153
+  },
+  {
+    "geo": "ITH3",
+    "regions": [
+      "IT-VR",
+      "IT-VI",
+      "IT-BL",
+      "IT-TV",
+      "IT-VE",
+      "IT-PD",
+      "IT-RO"
+    ],
+    "carsPerThousand": 574
+  },
+  {
+    "geo": "ITH4",
+    "regions": [
+      "IT-UD",
+      "IT-GO",
+      "IT-TS",
+      "IT-PN"
+    ],
+    "carsPerThousand": 593
+  },
+  {
+    "geo": "ITH5",
+    "regions": [
+      "IT-PC",
+      "IT-PR",
+      "IT-RE",
+      "IT-MO",
+      "IT-BO",
+      "IT-FE",
+      "IT-RA",
+      "IT-FC",
+      "IT-RN"
+    ],
+    "cars": 2426679
+  },
+  {
+    "geo": "ITI1",
+    "regions": [
+      "IT-MS",
+      "IT-LU",
+      "IT-PT",
+      "IT-FI",
+      "IT-LI",
+      "IT-PI",
+      "IT-AR",
+      "IT-SI",
+      "IT-GR",
+      "IT-PO"
+    ],
+    "carsPerThousand": 602
+  },
+  {
+    "geo": "ITI2",
+    "regions": [
+      "IT-PG",
+      "IT-TR"
+    ],
+    "carsPerThousand": 631
+  },
+  {
+    "geo": "ITI3",
+    "regions": [
+      "IT-PU",
+      "IT-AN",
+      "IT-MC",
+      "IT-AP",
+      "IT-FM"
+    ],
+    "cars": 862039
+  },
+  {
+    "geo": "ITI4",
+    "regions": [
+      "IT-VT",
+      "IT-RI",
+      "IT-RM",
+      "IT-LT",
+      "IT-FR"
+    ],
+    "carsPerThousand": 634
+  },
+  {
+    "geo": "LI",
+    "regions": [
+      "LI-09",
+      "LI-07",
+      "LI-10"
+    ],
+    "carsPerThousand": 648
+  },
+  {
+    "geo": "LT",
+    "regions": [
+      "LT-AL",
+      "LT-KU",
+      "LT-KL",
+      "LT-MR",
+      "LT-PN",
+      "LT-SA",
+      "LT-TA",
+      "LT-TE",
+      "LT-UT",
+      "LT-VL"
+    ],
+    "carsPerThousand": 310
+  },
+  {
+    "geo": "LU",
+    "regions": [
+      "LU-D",
+      "LU-G",
+      "LU-L"
+    ],
+    "carsPerThousand": 608
+  },
+  {
+    "geo": "LV",
+    "regions": [
+      "LV006",
+      "LV007",
+      "LV003",
+      "LV005",
+      "LV008",
+      "LV009"
+    ],
+    "carsPerThousand": 221
+  },
+  {
+    "geo": "MT",
+    "regions": [
+      "MT-46",
+      "MT-51",
+      "MT-68",
+      "MT-61"
+    ],
+    "carsPerThousand": 469
+  },
+  {
+    "geo": "NL11",
+    "regions": [
+      "NL-GR"
+    ],
+    "carsPerThousand": 375,
+    "motorwayKm": 80
+  },
+  {
+    "geo": "NL12",
+    "regions": [
+      "NL-FR"
+    ],
+    "carsPerThousand": 376,
+    "motorwayKm": 163
+  },
+  {
+    "geo": "NL13",
+    "regions": [
+      "NL-DR"
+    ],
+    "carsPerThousand": 416,
+    "motorwayKm": 87
+  },
+  {
+    "geo": "NL21",
+    "regions": [
+      "NL-OV"
+    ],
+    "carsPerThousand": 393,
+    "motorwayKm": 122
+  },
+  {
+    "geo": "NL22",
+    "regions": [
+      "NL-GE"
+    ],
+    "carsPerThousand": 409,
+    "motorwayKm": 389
+  },
+  {
+    "geo": "NL23",
+    "regions": [
+      "NL-FL"
+    ],
+    "carsPerThousand": 377,
+    "motorwayKm": 94
+  },
+  {
+    "geo": "NL31",
+    "regions": [
+      "NL-UT"
+    ],
+    "carsPerThousand": 419,
+    "motorwayKm": 151
+  },
+  {
+    "geo": "NL32",
+    "regions": [
+      "NL-NH"
+    ],
+    "carsPerThousand": 384,
+    "motorwayKm": 260
+  },
+  {
+    "geo": "NL33",
+    "regions": [
+      "NL-ZH"
+    ],
+    "carsPerThousand": 377,
+    "motorwayKm": 295
+  },
+  {
+    "geo": "NL34",
+    "regions": [
+      "NL-ZE"
+    ],
+    "carsPerThousand": 407,
+    "motorwayKm": 52
+  },
+  {
+    "geo": "NL41",
+    "regions": [
+      "NL-NB"
+    ],
+    "carsPerThousand": 441,
+    "motorwayKm": 432
+  },
+  {
+    "geo": "NL42",
+    "regions": [
+      "NL-LI"
+    ],
+    "carsPerThousand": 411,
+    "motorwayKm": 166
+  },
+  {
+    "geo": "NO",
+    "regions": [
+      "NO-02",
+      "NO-09",
+      "NO-06",
+      "NO-20",
+      "NO-04",
+      "NO-12",
+      "NO-15",
+      "NO-17",
+      "NO-18",
+      "NO-05",
+      "NO-03",
+      "NO-01",
+      "NO-11",
+      "NO-14",
+      "NO-16",
+      "NO-08",
+      "NO-19",
+      "NO-10",
+      "NO-07"
+    ],
+    "carsPerThousand": 405
+  },
+  {
+    "geo": "PL21",
+    "regions": [
+      "PL-MA"
+    ],
+    "carsPerThousand": 246,
+    "motorwayKm": 52,
+    "railwayKm": 1141
+  },
+  {
+    "geo": "PL22",
+    "regions": [
+      "PL-SL"
+    ],
+    "carsPerThousand": 255,
+    "motorwayKm": 25,
+    "railwayKm": 2054
+  },
+  {
+    "geo": "PL41",
+    "regions": [
+      "PL-WP"
+    ],
+    "carsPerThousand": 306,
+    "motorwayKm": 48,
+    "railwayKm": 2542
+  },
+  {
+    "geo": "PL42",
+    "regions": [
+      "PL-ZP"
+    ],
+    "carsPerThousand": 213,
+    "motorwayKm": 12,
+    "railwayKm": 1526
+  },
+  {
+    "geo": "PL43",
+    "regions": [
+      "PL-LB"
+    ],
+    "carsPerThousand": 231,
+    "motorwayKm": 0,
+    "railwayKm": 1245
+  },
+  {
+    "geo": "PL51",
+    "regions": [
+      "PL-DS"
+    ],
+    "carsPerThousand": 187,
+    "motorwayKm": 111,
+    "railwayKm": 2042
+  },
+  {
+    "geo": "PL52",
+    "regions": [
+      "PL-OP"
+    ],
+    "carsPerThousand": 241,
+    "motorwayKm": 51,
+    "railwayKm": 896
+  },
+  {
+    "geo": "PL61",
+    "regions": [
+      "PL-KP"
+    ],
+    "carsPerThousand": 237,
+    "motorwayKm": 0,
+    "railwayKm": 1581
+  },
+  {
+    "geo": "PL62",
+    "regions": [
+      "PL-WN"
+    ],
+    "carsPerThousand": 144,
+    "motorwayKm": 0,
+    "railwayKm": 1509
+  },
+  {
+    "geo": "PL63",
+    "regions": [
+      "PL-PM"
+    ],
+    "carsPerThousand": 247,
+    "motorwayKm": 0,
+    "railwayKm": 1511
+  },
+  {
+    "geo": "PL71",
+    "regions": [
+      "PL-LD"
+    ],
+    "cars": 631400,
+    "motorwayKm": 18,
+    "railwayKm": 1148
+  },
+  {
+    "geo": "PL72",
+    "regions": [
+      "PL-SK"
+    ],
+    "cars": 312800,
+    "motorwayKm": 0,
+    "railwayKm": 752
+  },
+  {
+    "geo": "PL81",
+    "regions": [
+      "PL-LU"
+    ],
+    "cars": 495700,
+    "motorwayKm": 0,
+    "railwayKm": 1105
+  },
+  {
+    "geo": "PL82",
+    "regions": [
+      "PL-PK"
+    ],
+    "cars": 466100,
+    "motorwayKm": 0,
+    "railwayKm": 1038
+  },
+  {
+    "geo": "PL84",
+    "regions": [
+      "PL-PD"
+    ],
+    "cars": 232000,
+    "motorwayKm": 0,
+    "railwayKm": 854
+  },
+  {
+    "geo": "PL9",
+    "regions": [
+      "PL-MZ"
+    ],
+    "cars": 1486400,
+    "motorwayKm": 0,
+    "railwayKm": 1947
+  },
+  {
+    "geo": "PT20",
+    "regions": [
+      "PT-20"
+    ],
+    "motorwayKm": 0
+  },
+  {
+    "geo": "PT30",
+    "regions": [
+      "PT-30"
+    ],
+    "motorwayKm": 0
+  },
+  {
+    "geo": "RO",
+    "regions": [
+      "RO-AB",
+      "RO-AR",
+      "RO-AG",
+      "RO-BC",
+      "RO-BH",
+      "RO-BN",
+      "RO-BT",
+      "RO-BR",
+      "RO-BV",
+      "RO-B",
+      "RO-BZ",
+      "RO-CL",
+      "RO-CS",
+      "RO-CJ",
+      "RO-CT",
+      "RO-CV",
+      "RO-DB",
+      "RO-DJ",
+      "RO-GL",
+      "RO-GR",
+      "RO-GJ",
+      "RO-HR",
+      "RO-HD",
+      "RO-IL",
+      "RO-IS",
+      "RO-IF",
+      "RO-MM",
+      "RO-MH",
+      "RO-MS",
+      "RO-NT",
+      "RO-OT",
+      "RO-PH",
+      "RO-SJ",
+      "RO-SM",
+      "RO-SB",
+      "RO-SV",
+      "RO-TR",
+      "RO-TM",
+      "RO-TL",
+      "RO-VL",
+      "RO-VS",
+      "RO-VN"
+    ],
+    "carsPerThousand": 120
+  },
+  {
+    "geo": "SE11",
+    "regions": [
+      "SE-AB"
+    ],
+    "carsPerThousand": 377,
+    "motorwayKm": 244
+  },
+  {
+    "geo": "SE12",
+    "regions": [
+      "SE-C",
+      "SE-D",
+      "SE-E",
+      "SE-T",
+      "SE-U"
+    ],
+    "carsPerThousand": 435
+  },
+  {
+    "geo": "SE21",
+    "regions": [
+      "SE-F",
+      "SE-G",
+      "SE-H",
+      "SE-I"
+    ],
+    "carsPerThousand": 466
+  },
+  {
+    "geo": "SE22",
+    "regions": [
+      "SE-K",
+      "SE-M"
+    ],
+    "carsPerThousand": 444
+  },
+  {
+    "geo": "SE23",
+    "regions": [
+      "SE-N",
+      "SE-O"
+    ],
+    "carsPerThousand": 445
+  },
+  {
+    "geo": "SE31",
+    "regions": [
+      "SE-S",
+      "SE-W",
+      "SE-X"
+    ],
+    "carsPerThousand": 489
+  },
+  {
+    "geo": "SE32",
+    "regions": [
+      "SE-Y",
+      "SE-Z"
+    ],
+    "carsPerThousand": 486
+  },
+  {
+    "geo": "SE33",
+    "regions": [
+      "SE-BD",
+      "SE-AC"
+    ],
+    "carsPerThousand": 473
+  },
+  {
+    "geo": "SI",
+    "regions": [
+      "SI-CENTRAL",
+      "SI-NORTHWEST",
+      "SI-COAST",
+      "SI-SOUTHEAST",
+      "SI-SAVINJA",
+      "SI-DRAVA"
+    ],
+    "carsPerThousand": 426
+  },
+  {
+    "geo": "SK01",
+    "regions": [
+      "SK-BL"
+    ],
+    "carsPerThousand": 352,
+    "motorwayKm": 95
+  },
+  {
+    "geo": "SK02",
+    "regions": [
+      "SK-TA",
+      "SK-TC",
+      "SK-NI"
+    ],
+    "carsPerThousand": 231
+  },
+  {
+    "geo": "SK03",
+    "regions": [
+      "SK-ZI",
+      "SK-BC"
+    ],
+    "carsPerThousand": 203
+  },
+  {
+    "geo": "SK04",
+    "regions": [
+      "SK-PV",
+      "SK-KI"
+    ],
+    "carsPerThousand": 200
+  },
+  {
+    "geo": "TR10",
+    "regions": [
+      "TR-34"
+    ],
+    "cars": 973300,
+    "motorwayKm": 315,
+    "railwayKm": 210
+  },
+  {
+    "geo": "TR21",
+    "regions": [
+      "TR-59",
+      "TR-22",
+      "TR-39"
+    ],
+    "cars": 70400
+  },
+  {
+    "geo": "TR22",
+    "regions": [
+      "TR-10",
+      "TR-17"
+    ],
+    "cars": 115500,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR31",
+    "regions": [
+      "TR-35"
+    ],
+    "cars": 305400,
+    "motorwayKm": 191,
+    "railwayKm": 299
+  },
+  {
+    "geo": "TR32",
+    "regions": [
+      "TR-09",
+      "TR-20",
+      "TR-48"
+    ],
+    "cars": 192700
+  },
+  {
+    "geo": "TR33",
+    "regions": [
+      "TR-45",
+      "TR-03",
+      "TR-43",
+      "TR-64"
+    ],
+    "cars": 159500,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR41",
+    "regions": [
+      "TR-16",
+      "TR-26",
+      "TR-11"
+    ],
+    "cars": 226600,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR42",
+    "regions": [
+      "TR-41",
+      "TR-54",
+      "TR-81",
+      "TR-14",
+      "TR-77"
+    ],
+    "cars": 141200
+  },
+  {
+    "geo": "TR51",
+    "regions": [
+      "TR-06"
+    ],
+    "cars": 580200,
+    "motorwayKm": 218,
+    "railwayKm": 310
+  },
+  {
+    "geo": "TR52",
+    "regions": [
+      "TR-42",
+      "TR-70"
+    ],
+    "cars": 112600,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR61",
+    "regions": [
+      "TR-07",
+      "TR-32",
+      "TR-15"
+    ],
+    "cars": 184700,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR62",
+    "regions": [
+      "TR-01",
+      "TR-33"
+    ],
+    "cars": 208700
+  },
+  {
+    "geo": "TR63",
+    "regions": [
+      "TR-31",
+      "TR-46",
+      "TR-80"
+    ],
+    "cars": 94300
+  },
+  {
+    "geo": "TR71",
+    "regions": [
+      "TR-71",
+      "TR-68",
+      "TR-51",
+      "TR-50",
+      "TR-40"
+    ],
+    "cars": 62600,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR72",
+    "regions": [
+      "TR-38",
+      "TR-58",
+      "TR-66"
+    ],
+    "cars": 101900,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR81",
+    "regions": [
+      "TR-67",
+      "TR-78",
+      "TR-74"
+    ],
+    "cars": 62300,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR82",
+    "regions": [
+      "TR-37",
+      "TR-18",
+      "TR-57"
+    ],
+    "cars": 33500,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR83",
+    "regions": [
+      "TR-55",
+      "TR-60",
+      "TR-19",
+      "TR-05"
+    ],
+    "cars": 123300,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TR90",
+    "regions": [
+      "TR-61",
+      "TR-52",
+      "TR-28",
+      "TR-53",
+      "TR-08",
+      "TR-29"
+    ],
+    "cars": 88300,
+    "motorwayKm": 0,
+    "railwayKm": 0
+  },
+  {
+    "geo": "TRA1",
+    "regions": [
+      "TR-25",
+      "TR-24",
+      "TR-69"
+    ],
+    "cars": 31200,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TRA2",
+    "regions": [
+      "TR-04",
+      "TR-36",
+      "TR-76",
+      "TR-75"
+    ],
+    "cars": 12700,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TRB1",
+    "regions": [
+      "TR-44",
+      "TR-23",
+      "TR-12",
+      "TR-62"
+    ],
+    "cars": 46700,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TRB2",
+    "regions": [
+      "TR-65",
+      "TR-49",
+      "TR-13",
+      "TR-30"
+    ],
+    "cars": 20900,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TRC1",
+    "regions": [
+      "TR-27",
+      "TR-02",
+      "TR-79"
+    ],
+    "cars": 66200
+  },
+  {
+    "geo": "TRC2",
+    "regions": [
+      "TR-63",
+      "TR-21"
+    ],
+    "cars": 42300,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "TRC3",
+    "regions": [
+      "TR-47",
+      "TR-72",
+      "TR-73",
+      "TR-56"
+    ],
+    "cars": 15500,
+    "motorwayKm": 0
+  },
+  {
+    "geo": "UKD1",
+    "regions": [
+      "GB-CMA"
+    ],
+    "carsPerThousand": 436
+  },
+  {
+    "geo": "UKE1",
+    "regions": [
+      "GB-ERY",
+      "GB-KHL",
+      "GB-NLN",
+      "GB-NEL"
+    ],
+    "carsPerThousand": 368
+  },
+  {
+    "geo": "UKI",
+    "regions": [
+      "GB-LONDON"
+    ],
+    "carsPerThousand": 334,
+    "motorwayKm": 71
+  },
+  {
+    "geo": "US-AL",
+    "regions": [
+      "US-AL"
+    ],
+    "cars": 1918032,
+    "annualCarKm": 52120474126.88387,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1490.2525440000002
+  },
+  {
+    "geo": "US-AK",
+    "regions": [
+      "US-AK"
+    ],
+    "cars": 238202,
+    "annualCarKm": 4213949020.9699383,
+    "litresPerCarKm": 0.10965867219028307
+  },
+  {
+    "geo": "US-AZ",
+    "regions": [
+      "US-AZ"
+    ],
+    "cars": 2037370,
+    "annualCarKm": 44101115273.92441,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2053.5229440000003
+  },
+  {
+    "geo": "US-AR",
+    "regions": [
+      "US-AR"
+    ],
+    "cars": 945871,
+    "annualCarKm": 26788569157.725494,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1070.21376
+  },
+  {
+    "geo": "US-CA",
+    "regions": [
+      "US-CA"
+    ],
+    "cars": 16657441,
+    "annualCarKm": 286890397563.98724,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 6165.396864
+  },
+  {
+    "geo": "US-CO",
+    "regions": [
+      "US-CO"
+    ],
+    "cars": 2053579,
+    "annualCarKm": 38211447171.17621,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1897.416576
+  },
+  {
+    "geo": "US-CT",
+    "regions": [
+      "US-CT"
+    ],
+    "cars": 1994380,
+    "annualCarKm": 28470298995.125206,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 873.8737920000001
+  },
+  {
+    "geo": "US-DE",
+    "regions": [
+      "US-DE"
+    ],
+    "cars": 401917,
+    "annualCarKm": 8003076342.891027,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 83.685888
+  },
+  {
+    "geo": "US-DC",
+    "regions": [
+      "US-DC"
+    ],
+    "cars": 197070,
+    "annualCarKm": 3369621502.2075176,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 51.499008
+  },
+  {
+    "geo": "US-FL",
+    "regions": [
+      "US-FL"
+    ],
+    "cars": 7304601,
+    "annualCarKm": 134812379987.29083,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 3052.925568
+  },
+  {
+    "geo": "US-GA",
+    "regions": [
+      "US-GA"
+    ],
+    "cars": 4011725,
+    "annualCarKm": 92428358220.04236,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2267.565696
+  },
+  {
+    "geo": "US-HI",
+    "regions": [
+      "US-HI"
+    ],
+    "cars": 454341,
+    "annualCarKm": 7684888392.387028,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 143.231616
+  },
+  {
+    "geo": "US-ID",
+    "regions": [
+      "US-ID"
+    ],
+    "cars": 494220,
+    "annualCarKm": 12809323198.213057,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 983.3091840000001
+  },
+  {
+    "geo": "US-IL",
+    "regions": [
+      "US-IL"
+    ],
+    "cars": 6307479,
+    "annualCarKm": 96899869046.04395,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 3619.4146560000004
+  },
+  {
+    "geo": "US-IN",
+    "regions": [
+      "US-IN"
+    ],
+    "cars": 3224493,
+    "annualCarKm": 64992558830.65324,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2101.803264
+  },
+  {
+    "geo": "US-IA",
+    "regions": [
+      "US-IA"
+    ],
+    "cars": 1723848,
+    "annualCarKm": 26703958966.701885,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1258.507008
+  },
+  {
+    "geo": "US-KS",
+    "regions": [
+      "US-KS"
+    ],
+    "cars": 1187320,
+    "annualCarKm": 25671190736.30773,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1620.609408
+  },
+  {
+    "geo": "US-KY",
+    "regions": [
+      "US-KY"
+    ],
+    "cars": 1592519,
+    "annualCarKm": 44112534954.35659,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1372.770432
+  },
+  {
+    "geo": "US-LA",
+    "regions": [
+      "US-LA"
+    ],
+    "cars": 1964922,
+    "annualCarKm": 38098814364.02126,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1512.7833600000001
+  },
+  {
+    "geo": "US-ME",
+    "regions": [
+      "US-ME"
+    ],
+    "cars": 550537,
+    "annualCarKm": 12841476432.881021,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 619.59744
+  },
+  {
+    "geo": "US-MD",
+    "regions": [
+      "US-MD"
+    ],
+    "cars": 2665572,
+    "annualCarKm": 46446086039.24233,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1152.290304
+  },
+  {
+    "geo": "US-MA",
+    "regions": [
+      "US-MA"
+    ],
+    "cars": 3822524,
+    "annualCarKm": 49667113321.127625,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1231.1481600000002
+  },
+  {
+    "geo": "US-MI",
+    "regions": [
+      "US-MI"
+    ],
+    "cars": 5069808,
+    "annualCarKm": 89817614303.82907,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2357.68896
+  },
+  {
+    "geo": "US-MN",
+    "regions": [
+      "US-MN"
+    ],
+    "cars": 2265392,
+    "annualCarKm": 47822795218.983284,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1702.685952
+  },
+  {
+    "geo": "US-MS",
+    "regions": [
+      "US-MS"
+    ],
+    "cars": 1299441,
+    "annualCarKm": 31818650524.921776,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1168.383744
+  },
+  {
+    "geo": "US-MO",
+    "regions": [
+      "US-MO"
+    ],
+    "cars": 2601830,
+    "annualCarKm": 62287497091.85422,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2410.797312
+  },
+  {
+    "geo": "US-MT",
+    "regions": [
+      "US-MT"
+    ],
+    "cars": 455430,
+    "annualCarKm": 8900547205.450012,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1916.728704
+  },
+  {
+    "geo": "US-NE",
+    "regions": [
+      "US-NE"
+    ],
+    "cars": 833415,
+    "annualCarKm": 16538107689.246407,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 803.0626560000001
+  },
+  {
+    "geo": "US-NV",
+    "regions": [
+      "US-NV"
+    ],
+    "cars": 620131,
+    "annualCarKm": 16383460399.05274,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 970.434432
+  },
+  {
+    "geo": "US-NH",
+    "regions": [
+      "US-NH"
+    ],
+    "cars": 678497,
+    "annualCarKm": 10957292394.189919,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 426.47616000000005
+  },
+  {
+    "geo": "US-NJ",
+    "regions": [
+      "US-NJ"
+    ],
+    "cars": 4341182,
+    "annualCarKm": 62658661530.43713,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1178.039808
+  },
+  {
+    "geo": "US-NM",
+    "regions": [
+      "US-NM"
+    ],
+    "cars": 761012,
+    "annualCarKm": 20522922732.94974,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1614.1720320000002
+  },
+  {
+    "geo": "US-NY",
+    "regions": [
+      "US-NY"
+    ],
+    "cars": 7892118,
+    "annualCarKm": 119884822614.73541,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 3957.376896
+  },
+  {
+    "geo": "US-NC",
+    "regions": [
+      "US-NC"
+    ],
+    "cars": 3423588,
+    "annualCarKm": 81570179523.54123,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2074.4444160000003
+  },
+  {
+    "geo": "US-ND",
+    "regions": [
+      "US-ND"
+    ],
+    "cars": 342786,
+    "annualCarKm": 6587237309.013165,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 920.5447680000001
+  },
+  {
+    "geo": "US-OH",
+    "regions": [
+      "US-OH"
+    ],
+    "cars": 6651554,
+    "annualCarKm": 99003348538.90404,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 3151.095552
+  },
+  {
+    "geo": "US-OK",
+    "regions": [
+      "US-OK"
+    ],
+    "cars": 1524424,
+    "annualCarKm": 39550001761.35872,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1712.342016
+  },
+  {
+    "geo": "US-OR",
+    "regions": [
+      "US-OR"
+    ],
+    "cars": 1559972,
+    "annualCarKm": 32126189987.806324,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1258.507008
+  },
+  {
+    "geo": "US-PA",
+    "regions": [
+      "US-PA"
+    ],
+    "cars": 6071724,
+    "annualCarKm": 95259606455.24998,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 3609.758592
+  },
+  {
+    "geo": "US-RI",
+    "regions": [
+      "US-RI"
+    ],
+    "cars": 535034,
+    "annualCarKm": 7964474384.951848,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 223.69881600000002
+  },
+  {
+    "geo": "US-SC",
+    "regions": [
+      "US-SC"
+    ],
+    "cars": 1872502,
+    "annualCarKm": 40505015067.52786,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1441.972224
+  },
+  {
+    "geo": "US-SD",
+    "regions": [
+      "US-SD"
+    ],
+    "cars": 379168,
+    "annualCarKm": 7460556463.419523,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1091.135232
+  },
+  {
+    "geo": "US-TN",
+    "regions": [
+      "US-TN"
+    ],
+    "cars": 2621508,
+    "annualCarKm": 60424951250.53246,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1931.2128000000002
+  },
+  {
+    "geo": "US-TX",
+    "regions": [
+      "US-TX"
+    ],
+    "cars": 7738292,
+    "annualCarKm": 199026039459.82092,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 7137.440640000001
+  },
+  {
+    "geo": "US-UT",
+    "regions": [
+      "US-UT"
+    ],
+    "cars": 856699,
+    "annualCarKm": 20719323673.734512,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1522.4394240000001
+  },
+  {
+    "geo": "US-VT",
+    "regions": [
+      "US-VT"
+    ],
+    "cars": 301914,
+    "annualCarKm": 6279066873.712537,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 545.567616
+  },
+  {
+    "geo": "US-VA",
+    "regions": [
+      "US-VA"
+    ],
+    "cars": 3769276,
+    "annualCarKm": 69161243736.6537,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 2148.47424
+  },
+  {
+    "geo": "US-WA",
+    "regions": [
+      "US-WA"
+    ],
+    "cars": 2741257,
+    "annualCarKm": 49814584833.258804,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1733.263488
+  },
+  {
+    "geo": "US-WV",
+    "regions": [
+      "US-WV"
+    ],
+    "cars": 759648,
+    "annualCarKm": 17307150830.936344,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 898.013952
+  },
+  {
+    "geo": "US-WI",
+    "regions": [
+      "US-WI"
+    ],
+    "cars": 2520717,
+    "annualCarKm": 52726476708.512886,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1480.5964800000002
+  },
+  {
+    "geo": "US-WY",
+    "regions": [
+      "US-WY"
+    ],
+    "cars": 195762,
+    "annualCarKm": 7079938671.25571,
+    "litresPerCarKm": 0.10965867219028307,
+    "motorwayKm": 1474.159104
+  },
+  {
+    "geo": "PRI",
+    "regions": [
+      "PRI"
+    ],
+    "cars": 2048388
+  }
+]

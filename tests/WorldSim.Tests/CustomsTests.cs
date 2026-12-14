@@ -32,7 +32,11 @@ public sealed class CustomsTests
         Assert.Equal(0, month.Quote(Id("DEU"), Id("FRA")).Rates.Average);
         Assert.Equal(0, month.Primary(Id("CZE"), Id("SVK"), false));
         Assert.Equal(0, month.Primary(Id("DEU"), Id("FRA"), true));
-        Assert.Equal(.0452, month.Quote(Id("CZE"), Id("DEU")).Rates.Average, 8);
+        Assert.Equal("Europe Agreement", month.Quote(Id("CZE"), Id("DEU")).Agreement);
+        Assert.Equal(.0452 * .10, month.Quote(Id("CZE"), Id("DEU")).Rates.Average, 8);
+        Assert.Equal(.0452, month.Quote(Id("CZE"), Id("USA")).Rates.Average, 8);
+        Assert.Equal(0, month.Quote(Id("DEU"), Id("CZE")).Rates.Average);
+        Assert.True(month.Primary(Id("DEU"), Id("CZE"), false) > 0);
         var usa = month.Quote(Id("USA"), Id("CAN"));
         var mex = month.Quote(Id("MEX"), Id("CAN"));
         Assert.Equal("NAFTA", usa.Agreement);

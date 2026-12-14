@@ -21,9 +21,926 @@
       "title": "Vital Statistics of Japan, 2000, final figures",
       "coverage": "Published rates for Japanese nationals in Japan, using the October population. The simulation applies the prefectural rates to all residents.",
       "packet": "data/research/inbox/m4-local-demography/jpn-prefecture-vital-rates-1999-2001/packet.json"
+    },
+    "uzis-sr-rocenka-2000": {
+      "publisher": "Ústav zdravotníckych informácií a štatistiky, Bratislava",
+      "url": "https://www.nczisk.sk/Documents/rocenky/rocenka_2000.pdf",
+      "title": "Zdravotnícka ročenka Slovenskej republiky 2000",
+      "coverage": "Yearbook table 1.2, live births and deaths divided by the population on 1 July 2000, by kraj.",
+      "packet": "data/research/inbox/m4-local-demography/svk-original-regional-and-district-vital-events-1999-2001/packet.json"
+    },
+    "eurostat-vital-2000": {
+      "publisher": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_gind3?lang=en&freq=A&time=2000",
+      "title": "Population change - Demographic balance and crude rates at regional level (NUTS 3)",
+      "coverage": "Published annual crude rates per 1,000 average residents, NUTS 2 for Austria and NUTS 3 elsewhere.",
+      "packet": "data/research/inbox/m4-local-demography/eurostat-regional-birth-and-death-rates-2000/packet.json"
+    },
+    "nchs-series": {
+      "publisher": "National Center for Health Statistics",
+      "url": "https://www.cdc.gov/nchs/products/nvsr.htm",
+      "title": "National Vital Statistics Reports, final resident births and deaths for 2000",
+      "coverage": "Final resident births and deaths in NVSR 50(5), table 10 and 50(15), table 33, divided by Census 2000 residents on April 1. Five territories are separate from the 50 states and DC.",
+      "packet": "data/research/inbox/m4-local-demography/usa-esp-fra-nld-resident-vital-statistics-2000/packet.json"
+    },
+    "ine-idb": {
+      "publisher": "Instituto Nacional de Estadística",
+      "url": "https://ine.es/metodologia/t20/metodologia_idb.pdf",
+      "title": "Indicadores Demográficos Básicos, metodología",
+      "coverage": "INE tables 1470 and 1482, annual crude rates per 1,000 average residents, 50 provinces and two autonomous cities.",
+      "packet": "data/research/inbox/m4-local-demography/usa-esp-fra-nld-resident-vital-statistics-2000/packet.json"
+    },
+    "eurostat-regional-resident-rates": {
+      "publisher": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_gind3?lang=en&freq=A&time=2000",
+      "title": "Population change - Demographic balance and crude rates at regional level (NUTS 3)",
+      "coverage": "Published annual crude rates per 1,000 average residents, NUTS 2 for the European Netherlands and NUTS 3 for individually matched French departments.",
+      "packet": "data/research/inbox/m4-local-demography/usa-esp-fra-nld-resident-vital-statistics-2000/packet.json"
+    },
+    "istat-movimento-2000": {
+      "publisher": "Istituto Nazionale di Statistica",
+      "url": "https://ebiblio.istat.it/digibib/Demografia/Movimentostatocivile/IST0005035Pop_mov_ana_com_2000.pdf",
+      "title": "Popolazione e movimento anagrafico dei comuni, anno 2000",
+      "coverage": "ISTAT tables 1.6 and 1.7, resident births and deaths divided by the recorded average of the opening and closing populations of each province.",
+      "packet": "data/research/inbox/m4-local-demography/ita-can-aus-regional-birth-and-death-rates-2000/packet.json"
+    },
+    "statcan-91-213": {
+      "publisher": "Statistics Canada",
+      "url": "https://www150.statcan.gc.ca/n1/pub/91-213-x/91-213-x2005000-eng.pdf#page=241",
+      "title": "Annual Demographic Statistics 2005",
+      "coverage": "Statistics Canada tables 1.1, 6.1 and 6.2, calendar-year rates by residence checked against the July 1 population estimates.",
+      "packet": "data/research/inbox/m4-local-demography/ita-can-aus-regional-birth-and-death-rates-2000/packet.json"
+    },
+    "abs-deaths": {
+      "publisher": "Australian Bureau of Statistics",
+      "url": "https://data.api.abs.gov.au/rest/data/ABS,DEATHS_SUMMARY/all?startPeriod=2000&endPeriod=2000&format=csvfilewithlabels",
+      "title": "Deaths, Year of registration, Summary data, Sex, States, Territories and Australia",
+      "coverage": "ABS BIRTHS_SUMMARY and DEATHS_SUMMARY. Rates by usual residence and year of registration, checked against estimated June 30 residents.",
+      "packet": "data/research/inbox/m4-local-demography/ita-can-aus-regional-birth-and-death-rates-2000/packet.json"
+    },
+    "deis-2000": {
+      "publisher": "Ministerio de Salud de la Nación, Dirección de Estadísticas e Información de Salud",
+      "url": "https://www.argentina.gob.ar/sites/default/files/serie5nro44.pdf#page=14",
+      "title": "Estadísticas vitales. Información básica – Año 2000, tabla 1",
+      "coverage": "DEIS series 5 no. 44, table 1. Rates by residence with the INDEC population. Births registered in 2000 include births in 1999 and 2000.",
+      "packet": "data/research/inbox/m4-local-demography/arg-bgr-col-isl-kor-ltu-regional-vital-statistics-2000/packet.json"
+    },
+    "nsi-866": {
+      "publisher": "National Statistical Institute, Bulgaria",
+      "url": "https://www.nsi.bg/en/infostat/866",
+      "title": "Births by statistical regions, districts and status of birth (live births, still-births)",
+      "coverage": "NSI INFOSTAT 107 and 83 per 1,000 average residents (362). District totals in 866 separate live births from stillbirths. Deaths in 1034 cover all ages.",
+      "packet": "data/research/inbox/m4-local-demography/arg-bgr-col-isl-kor-ltu-regional-vital-statistics-2000/packet.json"
+    },
+    "oecd-demography-2000": {
+      "publisher": "OECD Centre for Entrepreneurship, SMEs, Regions and Cities",
+      "url": "https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_DEMO%40DF_DEMO&df%5Bvs%5D=2.4",
+      "title": "Regional demography",
+      "coverage": "OECD Regional demography 2.4. Rates per 1,000 residents, TL2 for Colombia and TL3 for Iceland, Korea and Lithuania. Areas split in the atlas enter the national checks only.",
+      "packet": "data/research/inbox/m4-local-demography/arg-bgr-col-isl-kor-ltu-regional-vital-statistics-2000/packet.json"
     }
   },
   "regions": {
+    "ALD": {
+      "name": "Åland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 9.6
+    },
+    "AR-A": {
+      "name": "Salta",
+      "source": "deis-2000",
+      "birthsPerThousand": 24,
+      "deathsPerThousand": 5.2
+    },
+    "AR-B": {
+      "name": "Buenos Aires",
+      "source": "deis-2000",
+      "birthsPerThousand": 17.5,
+      "deathsPerThousand": 7.9
+    },
+    "AR-C": {
+      "name": "Buenos Aires",
+      "source": "deis-2000",
+      "birthsPerThousand": 14.3,
+      "deathsPerThousand": 11
+    },
+    "AR-D": {
+      "name": "San Luis",
+      "source": "deis-2000",
+      "birthsPerThousand": 22.3,
+      "deathsPerThousand": 6.3
+    },
+    "AR-E": {
+      "name": "Entre Ríos",
+      "source": "deis-2000",
+      "birthsPerThousand": 21.3,
+      "deathsPerThousand": 7.9
+    },
+    "AR-F": {
+      "name": "La Rioja",
+      "source": "deis-2000",
+      "birthsPerThousand": 22.6,
+      "deathsPerThousand": 5.5
+    },
+    "AR-G": {
+      "name": "Santiago del Estero",
+      "source": "deis-2000",
+      "birthsPerThousand": 21.6,
+      "deathsPerThousand": 6
+    },
+    "AR-H": {
+      "name": "Chaco",
+      "source": "deis-2000",
+      "birthsPerThousand": 25.8,
+      "deathsPerThousand": 6.2
+    },
+    "AR-J": {
+      "name": "San Juan",
+      "source": "deis-2000",
+      "birthsPerThousand": 22.7,
+      "deathsPerThousand": 6.9
+    },
+    "AR-K": {
+      "name": "Catamarca",
+      "source": "deis-2000",
+      "birthsPerThousand": 25.8,
+      "deathsPerThousand": 5.8
+    },
+    "AR-L": {
+      "name": "La Pampa",
+      "source": "deis-2000",
+      "birthsPerThousand": 18.1,
+      "deathsPerThousand": 7.1
+    },
+    "AR-M": {
+      "name": "Mendoza",
+      "source": "deis-2000",
+      "birthsPerThousand": 19.2,
+      "deathsPerThousand": 6.8
+    },
+    "AR-N": {
+      "name": "Misiones",
+      "source": "deis-2000",
+      "birthsPerThousand": 25.8,
+      "deathsPerThousand": 5.1
+    },
+    "AR-P": {
+      "name": "Formosa",
+      "source": "deis-2000",
+      "birthsPerThousand": 25.7,
+      "deathsPerThousand": 5.3
+    },
+    "AR-Q": {
+      "name": "Neuquén",
+      "source": "deis-2000",
+      "birthsPerThousand": 17.9,
+      "deathsPerThousand": 3.5
+    },
+    "AR-R": {
+      "name": "Río Negro",
+      "source": "deis-2000",
+      "birthsPerThousand": 18.9,
+      "deathsPerThousand": 4.8
+    },
+    "AR-S": {
+      "name": "Santa Fe",
+      "source": "deis-2000",
+      "birthsPerThousand": 16.9,
+      "deathsPerThousand": 8.3
+    },
+    "AR-T": {
+      "name": "Tucumán",
+      "source": "deis-2000",
+      "birthsPerThousand": 22.6,
+      "deathsPerThousand": 6.4
+    },
+    "AR-U": {
+      "name": "Chubut",
+      "source": "deis-2000",
+      "birthsPerThousand": 19.4,
+      "deathsPerThousand": 5.2
+    },
+    "AR-V": {
+      "name": "Tierra del Fuego",
+      "source": "deis-2000",
+      "birthsPerThousand": 19.9,
+      "deathsPerThousand": 2.6
+    },
+    "AR-W": {
+      "name": "Corrientes",
+      "source": "deis-2000",
+      "birthsPerThousand": 22.7,
+      "deathsPerThousand": 6.6
+    },
+    "AR-X": {
+      "name": "Córdoba",
+      "source": "deis-2000",
+      "birthsPerThousand": 17.2,
+      "deathsPerThousand": 7.4
+    },
+    "AR-Y": {
+      "name": "Jujuy",
+      "source": "deis-2000",
+      "birthsPerThousand": 22.6,
+      "deathsPerThousand": 5.3
+    },
+    "AR-Z": {
+      "name": "Santa Cruz",
+      "source": "deis-2000",
+      "birthsPerThousand": 19.6,
+      "deathsPerThousand": 4.6
+    },
+    "ASM": {
+      "name": "American Samoa",
+      "source": "nchs-series",
+      "birthsPerThousand": 30.214169764884538,
+      "deathsPerThousand": 3.822589935591978
+    },
+    "AT-1": {
+      "name": "Burgenland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8,
+      "deathsPerThousand": 10.5
+    },
+    "AT-2": {
+      "name": "Carinthia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 9.5
+    },
+    "AT-3": {
+      "name": "Lower Austria",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 10.3
+    },
+    "AT-4": {
+      "name": "Upper Austria",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.3,
+      "deathsPerThousand": 8.7
+    },
+    "AT-5": {
+      "name": "Salzburg",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.5,
+      "deathsPerThousand": 8.2
+    },
+    "AT-6": {
+      "name": "Styria",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 9.8
+    },
+    "AT-7": {
+      "name": "Tyrol",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.6,
+      "deathsPerThousand": 7.6
+    },
+    "AT-8": {
+      "name": "Vorarlberg",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 6.9
+    },
+    "AT-9": {
+      "name": "Vienna",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 11.3
+    },
+    "AU-ACT": {
+      "name": "Australian Capital Territory",
+      "source": "abs-deaths",
+      "birthsPerThousand": 12.8,
+      "deathsPerThousand": 4.1
+    },
+    "AU-NT": {
+      "name": "Northern Territory",
+      "source": "abs-deaths",
+      "birthsPerThousand": 18.5,
+      "deathsPerThousand": 4.6
+    },
+    "AU-QLD": {
+      "name": "Queensland",
+      "source": "abs-deaths",
+      "birthsPerThousand": 13.5,
+      "deathsPerThousand": 6.4
+    },
+    "AU-SA": {
+      "name": "South Australia",
+      "source": "abs-deaths",
+      "birthsPerThousand": 11.9,
+      "deathsPerThousand": 7.9
+    },
+    "AU-VIC": {
+      "name": "Victoria",
+      "source": "abs-deaths",
+      "birthsPerThousand": 12.6,
+      "deathsPerThousand": 6.8
+    },
+    "AU-WA": {
+      "name": "Western Australia",
+      "source": "abs-deaths",
+      "birthsPerThousand": 13.4,
+      "deathsPerThousand": 5.7
+    },
+    "BG-01": {
+      "name": "Blagoevgrad",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 10.4
+    },
+    "BG-02": {
+      "name": "Burgas",
+      "source": "nsi-866",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 13.3
+    },
+    "BG-03": {
+      "name": "Varna",
+      "source": "nsi-866",
+      "birthsPerThousand": 10.7,
+      "deathsPerThousand": 13.1
+    },
+    "BG-04": {
+      "name": "Veliko Tarnovo",
+      "source": "nsi-866",
+      "birthsPerThousand": 7.7,
+      "deathsPerThousand": 17
+    },
+    "BG-05": {
+      "name": "Vidin",
+      "source": "nsi-866",
+      "birthsPerThousand": 7.4,
+      "deathsPerThousand": 21
+    },
+    "BG-06": {
+      "name": "Vratsa",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.4,
+      "deathsPerThousand": 16.8
+    },
+    "BG-07": {
+      "name": "Gabrovo",
+      "source": "nsi-866",
+      "birthsPerThousand": 7.1,
+      "deathsPerThousand": 15.8
+    },
+    "BG-08": {
+      "name": "Dobrich",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 13.3
+    },
+    "BG-09": {
+      "name": "Kardzhali",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 8.7
+    },
+    "BG-10": {
+      "name": "Kyustendil",
+      "source": "nsi-866",
+      "birthsPerThousand": 7.4,
+      "deathsPerThousand": 16.7
+    },
+    "BG-11": {
+      "name": "Lovech",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 17.6
+    },
+    "BG-12": {
+      "name": "Montana",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.3,
+      "deathsPerThousand": 19.2
+    },
+    "BG-13": {
+      "name": "Pazardzhik",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 13.1
+    },
+    "BG-14": {
+      "name": "Pernik",
+      "source": "nsi-866",
+      "birthsPerThousand": 6.9,
+      "deathsPerThousand": 16.2
+    },
+    "BG-15": {
+      "name": "Pleven",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 16.9
+    },
+    "BG-16": {
+      "name": "Plovdiv",
+      "source": "nsi-866",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 13.3
+    },
+    "BG-17": {
+      "name": "Razgrad",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 14
+    },
+    "BG-18": {
+      "name": "Ruse",
+      "source": "nsi-866",
+      "birthsPerThousand": 7.8,
+      "deathsPerThousand": 15
+    },
+    "BG-19": {
+      "name": "Silistra",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.3,
+      "deathsPerThousand": 14.2
+    },
+    "BG-20": {
+      "name": "Sliven",
+      "source": "nsi-866",
+      "birthsPerThousand": 11.5,
+      "deathsPerThousand": 12.8
+    },
+    "BG-21": {
+      "name": "Smolyan",
+      "source": "nsi-866",
+      "birthsPerThousand": 7.7,
+      "deathsPerThousand": 10.6
+    },
+    "BG-22": {
+      "name": "Sofia",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 12.1
+    },
+    "BG-23": {
+      "name": "Sofia",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.7,
+      "deathsPerThousand": 16.6
+    },
+    "BG-24": {
+      "name": "Stara Zagora",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 14.2
+    },
+    "BG-25": {
+      "name": "Targovishte",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 15.1
+    },
+    "BG-26": {
+      "name": "Haskovo",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 15
+    },
+    "BG-27": {
+      "name": "Shumen",
+      "source": "nsi-866",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 13.3
+    },
+    "BG-28": {
+      "name": "Yambol",
+      "source": "nsi-866",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 15
+    },
+    "CA-AB": {
+      "name": "Alberta",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 5.7
+    },
+    "CA-BC": {
+      "name": "British Columbia",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 6.8
+    },
+    "CA-MB": {
+      "name": "Manitoba",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 8.6
+    },
+    "CA-NB": {
+      "name": "New Brunswick",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 8.1
+    },
+    "CA-NL": {
+      "name": "Newfoundland and Labrador",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 8.2
+    },
+    "CA-NS": {
+      "name": "Nova Scotia",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 8.4
+    },
+    "CA-NT": {
+      "name": "Northwest Territories",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 16.6,
+      "deathsPerThousand": 3.9
+    },
+    "CA-NU": {
+      "name": "Nunavut",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 26.4,
+      "deathsPerThousand": 4.7
+    },
+    "CA-ON": {
+      "name": "Ontario",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 10.9,
+      "deathsPerThousand": 7
+    },
+    "CA-PE": {
+      "name": "Prince Edward Island",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 10.6,
+      "deathsPerThousand": 9
+    },
+    "CA-QC": {
+      "name": "Quebec",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 7.2
+    },
+    "CA-SK": {
+      "name": "Saskatchewan",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 12,
+      "deathsPerThousand": 8.9
+    },
+    "CA-YT": {
+      "name": "Yukon",
+      "source": "statcan-91-213",
+      "birthsPerThousand": 12.2,
+      "deathsPerThousand": 5.1
+    },
+    "CH-AG": {
+      "name": "Aargau",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.6,
+      "deathsPerThousand": 7.5
+    },
+    "CH-AI": {
+      "name": "Appenzell Innerrhoden",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12,
+      "deathsPerThousand": 10
+    },
+    "CH-AR": {
+      "name": "Appenzell Ausserrhoden",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 9.3
+    },
+    "CH-BE": {
+      "name": "Bern",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 9.8
+    },
+    "CH-BL": {
+      "name": "Basel-Landschaft",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 7.6
+    },
+    "CH-BS": {
+      "name": "Basel-Stadt",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 12.9
+    },
+    "CH-FR": {
+      "name": "Fribourg",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12.4,
+      "deathsPerThousand": 8.1
+    },
+    "CH-GE": {
+      "name": "Geneva",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.9,
+      "deathsPerThousand": 7.5
+    },
+    "CH-GL": {
+      "name": "Glarus",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 9.4
+    },
+    "CH-GR": {
+      "name": "Grisons",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 8.6
+    },
+    "CH-JU": {
+      "name": "Jura",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 9.7
+    },
+    "CH-LU": {
+      "name": "Lucerne",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 8
+    },
+    "CH-NE": {
+      "name": "Neuchâtel",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.7,
+      "deathsPerThousand": 9.9
+    },
+    "CH-NW": {
+      "name": "Nidwalden",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.1,
+      "deathsPerThousand": 6.4
+    },
+    "CH-OW": {
+      "name": "Obwalden",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.8,
+      "deathsPerThousand": 8.1
+    },
+    "CH-SG": {
+      "name": "St. Gallen",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.4,
+      "deathsPerThousand": 8.3
+    },
+    "CH-SH": {
+      "name": "Schaffhausen",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 10.4
+    },
+    "CH-SO": {
+      "name": "Solothurn",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 9
+    },
+    "CH-SZ": {
+      "name": "Schwyz",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 7.7
+    },
+    "CH-TG": {
+      "name": "Thurgau",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 8.2
+    },
+    "CH-TI": {
+      "name": "Ticino",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 9.1
+    },
+    "CH-UR": {
+      "name": "Uri",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 7.9
+    },
+    "CH-VD": {
+      "name": "Vaud",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 8.7
+    },
+    "CH-VS": {
+      "name": "Valais",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 8
+    },
+    "CH-ZG": {
+      "name": "Zug",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12.4,
+      "deathsPerThousand": 7.1
+    },
+    "CH-ZH": {
+      "name": "Zürich",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11,
+      "deathsPerThousand": 8.9
+    },
+    "CO-AMA": {
+      "name": "Amazonas",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 24.104,
+      "deathsPerThousand": 2.662
+    },
+    "CO-ANT": {
+      "name": "Antioquia",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.136,
+      "deathsPerThousand": 5.991
+    },
+    "CO-ARA": {
+      "name": "Arauca",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 24.831,
+      "deathsPerThousand": 3.98
+    },
+    "CO-ATL": {
+      "name": "Atlántico",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 22.216,
+      "deathsPerThousand": 4.003
+    },
+    "CO-BOL": {
+      "name": "Bolívar",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 19.632,
+      "deathsPerThousand": 3.518
+    },
+    "CO-BOY": {
+      "name": "Boyacá",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.536,
+      "deathsPerThousand": 5.44
+    },
+    "CO-CAL": {
+      "name": "Caldas",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 16.009,
+      "deathsPerThousand": 6.187
+    },
+    "CO-CAQ": {
+      "name": "Caquetá",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 19.743,
+      "deathsPerThousand": 5.35
+    },
+    "CO-CAS": {
+      "name": "Casanare",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.066,
+      "deathsPerThousand": 2.964
+    },
+    "CO-CAU": {
+      "name": "Cauca",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.008,
+      "deathsPerThousand": 4.363
+    },
+    "CO-CES": {
+      "name": "Cesar",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.3,
+      "deathsPerThousand": 3.244
+    },
+    "CO-CHO": {
+      "name": "Chocó",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.373,
+      "deathsPerThousand": 3.233
+    },
+    "CO-COR": {
+      "name": "Córdoba",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 17.609,
+      "deathsPerThousand": 2.903
+    },
+    "CO-GUA": {
+      "name": "Guainía",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 24.433,
+      "deathsPerThousand": 3.868
+    },
+    "CO-GUV": {
+      "name": "Guaviare",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 21.834,
+      "deathsPerThousand": 4.633
+    },
+    "CO-HUI": {
+      "name": "Huila",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 24.748,
+      "deathsPerThousand": 4.901
+    },
+    "CO-LAG": {
+      "name": "La Guajira",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 16.809,
+      "deathsPerThousand": 2.432
+    },
+    "CO-MAG": {
+      "name": "Magdalena",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 17.96,
+      "deathsPerThousand": 3.674
+    },
+    "CO-MET": {
+      "name": "Meta",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 21.098,
+      "deathsPerThousand": 4.654
+    },
+    "CO-NAR": {
+      "name": "Nariño",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 14.225,
+      "deathsPerThousand": 3.512
+    },
+    "CO-NSA": {
+      "name": "Norte de Santander",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.052,
+      "deathsPerThousand": 5.15
+    },
+    "CO-PUT": {
+      "name": "Putumayo",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 19.266,
+      "deathsPerThousand": 4.452
+    },
+    "CO-QUI": {
+      "name": "Quindío",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 19.342,
+      "deathsPerThousand": 6.343
+    },
+    "CO-RIS": {
+      "name": "Risaralda",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 18.579,
+      "deathsPerThousand": 5.859
+    },
+    "CO-SAN": {
+      "name": "Santander",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.612,
+      "deathsPerThousand": 5.213
+    },
+    "CO-SAP": {
+      "name": "Archipelago of Saint Andréws",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 17.061,
+      "deathsPerThousand": 3.435
+    },
+    "CO-SUC": {
+      "name": "Sucre",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 17.875,
+      "deathsPerThousand": 3.55
+    },
+    "CO-TOL": {
+      "name": "Tolima",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.901,
+      "deathsPerThousand": 5.655
+    },
+    "CO-VAU": {
+      "name": "Vaupés",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 31.296,
+      "deathsPerThousand": 5.283
+    },
+    "CO-VID": {
+      "name": "Vichada",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.679,
+      "deathsPerThousand": 3.633
+    },
+    "COL-1398": {
+      "name": "Cundinamarca",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 20.865,
+      "deathsPerThousand": 4.941
+    },
+    "COL-1399": {
+      "name": "Bogotá",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 19.865,
+      "deathsPerThousand": 4.024
+    },
     "CZ-10": {
       "name": "Prague",
       "source": "czso-2001-yearbook",
@@ -203,6 +1120,1602 @@
       "source": "eurode1",
       "birthsPerThousand": 7.2,
       "deathsPerThousand": 10.7
+    },
+    "ES-A": {
+      "name": "Alicante",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.09,
+      "deathsPerThousand": 8.32
+    },
+    "ES-AB": {
+      "name": "Albacete",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.12,
+      "deathsPerThousand": 8.68
+    },
+    "ES-AL": {
+      "name": "Almería",
+      "source": "ine-idb",
+      "birthsPerThousand": 11.55,
+      "deathsPerThousand": 7.53
+    },
+    "ES-AV": {
+      "name": "Ávila",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.03,
+      "deathsPerThousand": 11.74
+    },
+    "ES-B": {
+      "name": "Barcelona",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.15,
+      "deathsPerThousand": 8.68
+    },
+    "ES-BA": {
+      "name": "Badajoz",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.91,
+      "deathsPerThousand": 9.63
+    },
+    "ES-BI": {
+      "name": "Biscay",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.83,
+      "deathsPerThousand": 9.07
+    },
+    "ES-BU": {
+      "name": "Burgos",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.96,
+      "deathsPerThousand": 9.74
+    },
+    "ES-C": {
+      "name": "A Coruña",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.25,
+      "deathsPerThousand": 10.07
+    },
+    "ES-CA": {
+      "name": "Cádiz",
+      "source": "ine-idb",
+      "birthsPerThousand": 11.47,
+      "deathsPerThousand": 7.58
+    },
+    "ES-CC": {
+      "name": "Cáceres",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.02,
+      "deathsPerThousand": 10.03
+    },
+    "ES-CE": {
+      "name": "Ceuta",
+      "source": "ine-idb",
+      "birthsPerThousand": 14.03,
+      "deathsPerThousand": 6.35
+    },
+    "ES-CO": {
+      "name": "Córdoba",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.5,
+      "deathsPerThousand": 8.87
+    },
+    "ES-CR": {
+      "name": "Ciudad Real",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.35,
+      "deathsPerThousand": 9.91
+    },
+    "ES-CS": {
+      "name": "Castellón",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.69,
+      "deathsPerThousand": 9.68
+    },
+    "ES-CU": {
+      "name": "Cuenca",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.07,
+      "deathsPerThousand": 10.86
+    },
+    "ES-GC": {
+      "name": "Las Palmas",
+      "source": "ine-idb",
+      "birthsPerThousand": 12.17,
+      "deathsPerThousand": 6.9
+    },
+    "ES-GI": {
+      "name": "Girona",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.49,
+      "deathsPerThousand": 9.03
+    },
+    "ES-GR": {
+      "name": "Granada",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.78,
+      "deathsPerThousand": 8.73
+    },
+    "ES-GU": {
+      "name": "Guadalajara",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.39,
+      "deathsPerThousand": 9.23
+    },
+    "ES-H": {
+      "name": "Huelva",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.51,
+      "deathsPerThousand": 9.2
+    },
+    "ES-HU": {
+      "name": "Huesca",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.62,
+      "deathsPerThousand": 11.38
+    },
+    "ES-J": {
+      "name": "Jaén",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.51,
+      "deathsPerThousand": 9.08
+    },
+    "ES-L": {
+      "name": "Lleida",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.16,
+      "deathsPerThousand": 10.67
+    },
+    "ES-LE": {
+      "name": "León",
+      "source": "ine-idb",
+      "birthsPerThousand": 6.48,
+      "deathsPerThousand": 10.65
+    },
+    "ES-LO": {
+      "name": "La Rioja",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.55,
+      "deathsPerThousand": 9.27
+    },
+    "ES-LU": {
+      "name": "Lugo",
+      "source": "ine-idb",
+      "birthsPerThousand": 5.77,
+      "deathsPerThousand": 13.92
+    },
+    "ES-M": {
+      "name": "Community of Madrid",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.58,
+      "deathsPerThousand": 7.07
+    },
+    "ES-MA": {
+      "name": "Málaga",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.91,
+      "deathsPerThousand": 8.06
+    },
+    "ES-ML": {
+      "name": "Melilla",
+      "source": "ine-idb",
+      "birthsPerThousand": 16.91,
+      "deathsPerThousand": 6.51
+    },
+    "ES-MU": {
+      "name": "Murcia",
+      "source": "ine-idb",
+      "birthsPerThousand": 12.07,
+      "deathsPerThousand": 7.83
+    },
+    "ES-NA": {
+      "name": "Navarre",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.57,
+      "deathsPerThousand": 8.97
+    },
+    "ES-O": {
+      "name": "Asturias",
+      "source": "ine-idb",
+      "birthsPerThousand": 6.31,
+      "deathsPerThousand": 11.62
+    },
+    "ES-OR": {
+      "name": "Ourense",
+      "source": "ine-idb",
+      "birthsPerThousand": 5.4,
+      "deathsPerThousand": 13.36
+    },
+    "ES-P": {
+      "name": "Palencia",
+      "source": "ine-idb",
+      "birthsPerThousand": 6.57,
+      "deathsPerThousand": 11.34
+    },
+    "ES-PM": {
+      "name": "Balearic Islands",
+      "source": "ine-idb",
+      "birthsPerThousand": 11.54,
+      "deathsPerThousand": 8.88
+    },
+    "ES-PO": {
+      "name": "Pontevedra",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.38,
+      "deathsPerThousand": 9.16
+    },
+    "ES-S": {
+      "name": "Cantabria",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.14,
+      "deathsPerThousand": 10
+    },
+    "ES-SA": {
+      "name": "Salamanca",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.36,
+      "deathsPerThousand": 10.65
+    },
+    "ES-SE": {
+      "name": "Seville",
+      "source": "ine-idb",
+      "birthsPerThousand": 11.39,
+      "deathsPerThousand": 8.05
+    },
+    "ES-SG": {
+      "name": "Segovia",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.09,
+      "deathsPerThousand": 10.24
+    },
+    "ES-SO": {
+      "name": "Soria",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.94,
+      "deathsPerThousand": 12.39
+    },
+    "ES-SS": {
+      "name": "Gipuzkoa",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.93,
+      "deathsPerThousand": 8.67
+    },
+    "ES-T": {
+      "name": "Tarragona",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.27,
+      "deathsPerThousand": 9.29
+    },
+    "ES-TE": {
+      "name": "Teruel",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.83,
+      "deathsPerThousand": 12.28
+    },
+    "ES-TF": {
+      "name": "Santa Cruz de Tenerife",
+      "source": "ine-idb",
+      "birthsPerThousand": 10.52,
+      "deathsPerThousand": 7.56
+    },
+    "ES-TO": {
+      "name": "Toledo",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.71,
+      "deathsPerThousand": 9.56
+    },
+    "ES-V": {
+      "name": "Valencia",
+      "source": "ine-idb",
+      "birthsPerThousand": 9.82,
+      "deathsPerThousand": 9.07
+    },
+    "ES-VA": {
+      "name": "Valladolid",
+      "source": "ine-idb",
+      "birthsPerThousand": 7.8,
+      "deathsPerThousand": 8.57
+    },
+    "ES-VI": {
+      "name": "Araba / Álava",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.74,
+      "deathsPerThousand": 7.71
+    },
+    "ES-Z": {
+      "name": "Zaragoza",
+      "source": "ine-idb",
+      "birthsPerThousand": 8.49,
+      "deathsPerThousand": 9.97
+    },
+    "ES-ZA": {
+      "name": "Zamora",
+      "source": "ine-idb",
+      "birthsPerThousand": 6.13,
+      "deathsPerThousand": 12.37
+    },
+    "FI-02": {
+      "name": "South Karelia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 11
+    },
+    "FI-03": {
+      "name": "Southern Ostrobothnia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.5,
+      "deathsPerThousand": 10.6
+    },
+    "FI-04": {
+      "name": "Southern Savonia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 11.8
+    },
+    "FI-05": {
+      "name": "Kainuu",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 10.8
+    },
+    "FI-06": {
+      "name": "Tavastia Proper",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 10.6
+    },
+    "FI-07": {
+      "name": "Central Ostrobothnia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.3,
+      "deathsPerThousand": 8.4
+    },
+    "FI-08": {
+      "name": "Central Finland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.5,
+      "deathsPerThousand": 9.8
+    },
+    "FI-09": {
+      "name": "Kymenlaakso",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 12.1
+    },
+    "FI-10": {
+      "name": "Lapland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 9.3
+    },
+    "FI-11": {
+      "name": "Pirkanmaa",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.7,
+      "deathsPerThousand": 9.9
+    },
+    "FI-12": {
+      "name": "Ostrobothnia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11,
+      "deathsPerThousand": 10
+    },
+    "FI-13": {
+      "name": "North Karelia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 10.9
+    },
+    "FI-14": {
+      "name": "Northern Ostrobothnia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 13.6,
+      "deathsPerThousand": 8.3
+    },
+    "FI-15": {
+      "name": "Northern Savonia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 10.7
+    },
+    "FI-16": {
+      "name": "Päijänne Tavastia",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 9.8
+    },
+    "FI-17": {
+      "name": "Satakunta",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 10.5
+    },
+    "FI-18": {
+      "name": "Uusimaa",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 7.8
+    },
+    "FI-19": {
+      "name": "Finland Proper",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 10.3
+    },
+    "FR-01": {
+      "name": "Ain",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.8,
+      "deathsPerThousand": 8
+    },
+    "FR-02": {
+      "name": "Aisne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.6,
+      "deathsPerThousand": 10.1
+    },
+    "FR-03": {
+      "name": "Allier",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 12.8
+    },
+    "FR-04": {
+      "name": "Alpes-de-Haute-Provence",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 10.5
+    },
+    "FR-05": {
+      "name": "Hautes-Alpes",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.4,
+      "deathsPerThousand": 8.9
+    },
+    "FR-06": {
+      "name": "Alpes-Maritimes",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 11.3
+    },
+    "FR-07": {
+      "name": "Ardèche",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.4,
+      "deathsPerThousand": 11
+    },
+    "FR-08": {
+      "name": "Ardennes",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.1,
+      "deathsPerThousand": 9.7
+    },
+    "FR-09": {
+      "name": "Ariège",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 13
+    },
+    "FR-10": {
+      "name": "Aube",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 9.9
+    },
+    "FR-11": {
+      "name": "Aude",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.5,
+      "deathsPerThousand": 11.7
+    },
+    "FR-12": {
+      "name": "Aveyron",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.2,
+      "deathsPerThousand": 12
+    },
+    "FR-13": {
+      "name": "Bouches-du-Rhône",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.8,
+      "deathsPerThousand": 9
+    },
+    "FR-14": {
+      "name": "Calvados",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13,
+      "deathsPerThousand": 8.7
+    },
+    "FR-15": {
+      "name": "Cantal",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 12.6
+    },
+    "FR-16": {
+      "name": "Charente",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 10.8
+    },
+    "FR-17": {
+      "name": "Charente-Maritime",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 11.3
+    },
+    "FR-18": {
+      "name": "Cher",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 11.8
+    },
+    "FR-19": {
+      "name": "Corrèze",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 13.2
+    },
+    "FR-21": {
+      "name": "Côte-d’Or",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.2,
+      "deathsPerThousand": 8.8
+    },
+    "FR-22": {
+      "name": "Côtes-d'Armor",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.7,
+      "deathsPerThousand": 12.1
+    },
+    "FR-23": {
+      "name": "Creuse",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 16.1
+    },
+    "FR-24": {
+      "name": "Dordogne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 12.8
+    },
+    "FR-25": {
+      "name": "Doubs",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.3,
+      "deathsPerThousand": 8
+    },
+    "FR-26": {
+      "name": "Drôme",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.6,
+      "deathsPerThousand": 9
+    },
+    "FR-27": {
+      "name": "Eure",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.5,
+      "deathsPerThousand": 8.8
+    },
+    "FR-28": {
+      "name": "Eure-et-Loir",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.2,
+      "deathsPerThousand": 9
+    },
+    "FR-29": {
+      "name": "Finistère",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.1,
+      "deathsPerThousand": 11.1
+    },
+    "FR-2A": {
+      "name": "Corse-du-Sud",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.5,
+      "deathsPerThousand": 9.8
+    },
+    "FR-2B": {
+      "name": "Haute-Corse",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.3,
+      "deathsPerThousand": 10.3
+    },
+    "FR-30": {
+      "name": "Gard",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.8,
+      "deathsPerThousand": 9.9
+    },
+    "FR-31": {
+      "name": "Haute-Garonne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.9,
+      "deathsPerThousand": 7.6
+    },
+    "FR-32": {
+      "name": "Gers",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 12.6
+    },
+    "FR-33": {
+      "name": "Gironde",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.1,
+      "deathsPerThousand": 9
+    },
+    "FR-34": {
+      "name": "Hérault",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 9.7
+    },
+    "FR-35": {
+      "name": "Ille-et-Vilaine",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.7,
+      "deathsPerThousand": 7.9
+    },
+    "FR-36": {
+      "name": "Indre",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 13.4
+    },
+    "FR-37": {
+      "name": "Indre-et-Loire",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.2,
+      "deathsPerThousand": 8.9
+    },
+    "FR-38": {
+      "name": "Isère",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.4,
+      "deathsPerThousand": 7.2
+    },
+    "FR-39": {
+      "name": "Jura",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 9.9
+    },
+    "FR-40": {
+      "name": "Landes",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 11.1
+    },
+    "FR-41": {
+      "name": "Loir-et-Cher",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.7,
+      "deathsPerThousand": 11.4
+    },
+    "FR-42": {
+      "name": "Loire",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 9.7
+    },
+    "FR-43": {
+      "name": "Haute-Loire",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.8,
+      "deathsPerThousand": 11.8
+    },
+    "FR-44": {
+      "name": "Loire-Atlantique",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.8,
+      "deathsPerThousand": 8.2
+    },
+    "FR-45": {
+      "name": "Loiret",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.2,
+      "deathsPerThousand": 8.7
+    },
+    "FR-46": {
+      "name": "Lot",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 12.3
+    },
+    "FR-47": {
+      "name": "Lot-et-Garonne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 11.3
+    },
+    "FR-48": {
+      "name": "Lozère",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 12.1
+    },
+    "FR-49": {
+      "name": "Maine-et-Loire",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.1,
+      "deathsPerThousand": 8.7
+    },
+    "FR-50": {
+      "name": "Manche",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12,
+      "deathsPerThousand": 10.3
+    },
+    "FR-51": {
+      "name": "Marne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.4,
+      "deathsPerThousand": 8.5
+    },
+    "FR-52": {
+      "name": "Haute-Marne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.4,
+      "deathsPerThousand": 10.9
+    },
+    "FR-53": {
+      "name": "Mayenne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.6,
+      "deathsPerThousand": 9
+    },
+    "FR-54": {
+      "name": "Meurthe-et-Moselle",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 8.8
+    },
+    "FR-55": {
+      "name": "Meuse",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.4,
+      "deathsPerThousand": 10.4
+    },
+    "FR-56": {
+      "name": "Morbihan",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.1,
+      "deathsPerThousand": 10.6
+    },
+    "FR-57": {
+      "name": "Moselle",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.9,
+      "deathsPerThousand": 8.7
+    },
+    "FR-58": {
+      "name": "Nièvre",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 13.3
+    },
+    "FR-59": {
+      "name": "Nord",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.7,
+      "deathsPerThousand": 8.8
+    },
+    "FR-60": {
+      "name": "Oise",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.3,
+      "deathsPerThousand": 7.8
+    },
+    "FR-61": {
+      "name": "Orne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 10.2
+    },
+    "FR-62": {
+      "name": "Pas-de-Calais",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.9,
+      "deathsPerThousand": 9.8
+    },
+    "FR-63": {
+      "name": "Puy-de-Dôme",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.9,
+      "deathsPerThousand": 9.9
+    },
+    "FR-64": {
+      "name": "Pyrenees-Atlantics",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.9,
+      "deathsPerThousand": 10.4
+    },
+    "FR-65": {
+      "name": "Hautes-Pyrénées",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.3,
+      "deathsPerThousand": 12.5
+    },
+    "FR-66": {
+      "name": "Pyrénées-Orientales",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 11.8
+    },
+    "FR-67": {
+      "name": "Bas-Rhin",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.2,
+      "deathsPerThousand": 7.9
+    },
+    "FR-68": {
+      "name": "Haut-Rhin",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.9,
+      "deathsPerThousand": 8.5
+    },
+    "FR-69": {
+      "name": "Rhône",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.5,
+      "deathsPerThousand": 7.5
+    },
+    "FR-70": {
+      "name": "Haute-Saône",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.6,
+      "deathsPerThousand": 10
+    },
+    "FR-71": {
+      "name": "Saône-et-Loire",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11,
+      "deathsPerThousand": 11.2
+    },
+    "FR-72": {
+      "name": "Sarthe",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.9,
+      "deathsPerThousand": 9.4
+    },
+    "FR-73": {
+      "name": "Savoie",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.7,
+      "deathsPerThousand": 8.7
+    },
+    "FR-74": {
+      "name": "Haute-Savoie",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.8,
+      "deathsPerThousand": 6.8
+    },
+    "FR-76": {
+      "name": "Seine-Maritime",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.5,
+      "deathsPerThousand": 8.9
+    },
+    "FR-77": {
+      "name": "Seine-et-Marne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.8,
+      "deathsPerThousand": 6.9
+    },
+    "FR-78": {
+      "name": "Yvelines",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.9,
+      "deathsPerThousand": 6.2
+    },
+    "FR-79": {
+      "name": "Deux-Sèvres",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.8,
+      "deathsPerThousand": 10.1
+    },
+    "FR-80": {
+      "name": "Somme",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.3,
+      "deathsPerThousand": 9.7
+    },
+    "FR-81": {
+      "name": "Tarn",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.7,
+      "deathsPerThousand": 11.2
+    },
+    "FR-82": {
+      "name": "Tarn-et-Garonne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.4,
+      "deathsPerThousand": 11
+    },
+    "FR-83": {
+      "name": "Var",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.4,
+      "deathsPerThousand": 10.4
+    },
+    "FR-84": {
+      "name": "Vaucluse",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.4,
+      "deathsPerThousand": 9.3
+    },
+    "FR-85": {
+      "name": "Vendée",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.2,
+      "deathsPerThousand": 10
+    },
+    "FR-86": {
+      "name": "Vienne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 9.7
+    },
+    "FR-87": {
+      "name": "Haute-Vienne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 11.2
+    },
+    "FR-88": {
+      "name": "Vosges",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.1,
+      "deathsPerThousand": 10.5
+    },
+    "FR-89": {
+      "name": "Yonne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12,
+      "deathsPerThousand": 12
+    },
+    "FR-90": {
+      "name": "Territoire de Belfort",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.7,
+      "deathsPerThousand": 8.7
+    },
+    "FR-91": {
+      "name": "Essonne",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 15,
+      "deathsPerThousand": 6.2
+    },
+    "FR-95": {
+      "name": "Val-d'Oise",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 15.6,
+      "deathsPerThousand": 6.1
+    },
+    "FR-GF": {
+      "name": "French Guiana",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 30.9,
+      "deathsPerThousand": 3.6
+    },
+    "FR-MQ": {
+      "name": "Martinique",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 15.3,
+      "deathsPerThousand": 6.8
+    },
+    "FR-RE": {
+      "name": "Réunion",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 20.5,
+      "deathsPerThousand": 5.1
+    },
+    "GUM": {
+      "name": "Guam",
+      "source": "nchs-series",
+      "birthsPerThousand": 24.327379606601855,
+      "deathsPerThousand": 4.185911307774297
+    },
+    "IS-2": {
+      "name": "Southern Peninsula",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 14.901,
+      "deathsPerThousand": 5.588
+    },
+    "IS-3": {
+      "name": "Western",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.872,
+      "deathsPerThousand": 6.258
+    },
+    "IS-4": {
+      "name": "Westfjords",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.756,
+      "deathsPerThousand": 6.498
+    },
+    "IS-5": {
+      "name": "Northwestern",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 13.989,
+      "deathsPerThousand": 7.736
+    },
+    "IS-6": {
+      "name": "Northeastern",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.203,
+      "deathsPerThousand": 7.317
+    },
+    "IS-7": {
+      "name": "Austurland",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 10.651,
+      "deathsPerThousand": 5.367
+    },
+    "IS-8": {
+      "name": "Southern",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.68,
+      "deathsPerThousand": 8.008
+    },
+    "IT-AG": {
+      "name": "Agrigento",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.561183057656965,
+      "deathsPerThousand": 9.439244347565927
+    },
+    "IT-AL": {
+      "name": "Alessandria",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 6.5939580942113505,
+      "deathsPerThousand": 14.900300654748904
+    },
+    "IT-AN": {
+      "name": "Ancona",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.192763508065875,
+      "deathsPerThousand": 10.746264634346275
+    },
+    "IT-AO": {
+      "name": "Aosta",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.72058506134511,
+      "deathsPerThousand": 11.040459548752345
+    },
+    "IT-AQ": {
+      "name": "L'Aquila",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.705555573849847,
+      "deathsPerThousand": 10.71203943663827
+    },
+    "IT-AR": {
+      "name": "Arezzo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.824895874652915,
+      "deathsPerThousand": 11.484777865926219
+    },
+    "IT-AT": {
+      "name": "Asti",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.887821868273375,
+      "deathsPerThousand": 13.33326997733439
+    },
+    "IT-AV": {
+      "name": "Avellino",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.22921099784031,
+      "deathsPerThousand": 10.02632051069512
+    },
+    "IT-BG": {
+      "name": "Bergamo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.543835027393348,
+      "deathsPerThousand": 8.801137599882857
+    },
+    "IT-BI": {
+      "name": "Biella",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.100543908750065,
+      "deathsPerThousand": 13.159423351111581
+    },
+    "IT-BL": {
+      "name": "Belluno",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.86507180660782,
+      "deathsPerThousand": 11.987510246241465
+    },
+    "IT-BN": {
+      "name": "Benevento",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.445869606746173,
+      "deathsPerThousand": 10.568184919357039
+    },
+    "IT-BO": {
+      "name": "Bologna",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.494751002980939,
+      "deathsPerThousand": 11.92484249746332
+    },
+    "IT-BR": {
+      "name": "Brindisi",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.708076935233294,
+      "deathsPerThousand": 8.086417201749544
+    },
+    "IT-BS": {
+      "name": "Brescia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.080909588396779,
+      "deathsPerThousand": 8.690657633496299
+    },
+    "IT-BZ": {
+      "name": "Trentino-South Tyrol",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 11.6964106720586,
+      "deathsPerThousand": 7.874491003507199
+    },
+    "IT-CB": {
+      "name": "Campobasso",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.38122503949213,
+      "deathsPerThousand": 10.426769099155948
+    },
+    "IT-CE": {
+      "name": "Caserta",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 11.636407802139026,
+      "deathsPerThousand": 7.908646490976062
+    },
+    "IT-CH": {
+      "name": "Chieti",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.362133676290123,
+      "deathsPerThousand": 10.35531382339604
+    },
+    "IT-CL": {
+      "name": "Caltanissetta",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.879304177836959,
+      "deathsPerThousand": 9.561888437552016
+    },
+    "IT-CN": {
+      "name": "Cuneo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.224936890968735,
+      "deathsPerThousand": 11.964289873351953
+    },
+    "IT-CO": {
+      "name": "Como",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.437397304076047,
+      "deathsPerThousand": 9.265505813813792
+    },
+    "IT-CR": {
+      "name": "Cremona",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.301269518132349,
+      "deathsPerThousand": 11.014629457716062
+    },
+    "IT-CS": {
+      "name": "Cosenza",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.815865332281522,
+      "deathsPerThousand": 8.525586839633227
+    },
+    "IT-CT": {
+      "name": "Catania",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.988382231134748,
+      "deathsPerThousand": 8.373657671796213
+    },
+    "IT-CZ": {
+      "name": "Catanzaro",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.307552661153215,
+      "deathsPerThousand": 8.471890038325217
+    },
+    "IT-EN": {
+      "name": "Enna",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.232213793598788,
+      "deathsPerThousand": 10.364812676453202
+    },
+    "IT-FC": {
+      "name": "Forlì-Cesena",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.43498536042054,
+      "deathsPerThousand": 10.628812829953057
+    },
+    "IT-FE": {
+      "name": "Ferrara",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 6.135233647275767,
+      "deathsPerThousand": 12.773119863967853
+    },
+    "IT-FI": {
+      "name": "Florence",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.618767410527814,
+      "deathsPerThousand": 11.105050976664527
+    },
+    "IT-FR": {
+      "name": "Frosinone",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.590126514654816,
+      "deathsPerThousand": 9.185061071853525
+    },
+    "IT-GE": {
+      "name": "Liguria",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 6.904716676900785,
+      "deathsPerThousand": 13.469277765752075
+    },
+    "IT-GO": {
+      "name": "Gorizia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.844297549288457,
+      "deathsPerThousand": 12.419536414282828
+    },
+    "IT-GR": {
+      "name": "Grosseto",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 6.542316258351893,
+      "deathsPerThousand": 12.680957683741648
+    },
+    "IT-IM": {
+      "name": "Imperia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.172135882399154,
+      "deathsPerThousand": 12.90245063380054
+    },
+    "IT-IS": {
+      "name": "Isernia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.5661491362344195,
+      "deathsPerThousand": 11.863109556090095
+    },
+    "IT-KR": {
+      "name": "Crotone",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 11.061016968671009,
+      "deathsPerThousand": 7.571700840084526
+    },
+    "IT-LC": {
+      "name": "Lecco",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.778510459496617,
+      "deathsPerThousand": 8.957463318511554
+    },
+    "IT-LE": {
+      "name": "Lecce",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.559066893854885,
+      "deathsPerThousand": 8.138323301911077
+    },
+    "IT-LI": {
+      "name": "Livorno",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.266610999877294,
+      "deathsPerThousand": 11.663090225091356
+    },
+    "IT-LO": {
+      "name": "Lodi",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.849602556664937,
+      "deathsPerThousand": 10.635807558038941
+    },
+    "IT-LT": {
+      "name": "Latina",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.830395873226777,
+      "deathsPerThousand": 8.071827738481378
+    },
+    "IT-LU": {
+      "name": "Lucca",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.664253993963435,
+      "deathsPerThousand": 12.03583578196969
+    },
+    "IT-MC": {
+      "name": "Macerata",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.384867044672069,
+      "deathsPerThousand": 11.07329592815042
+    },
+    "IT-ME": {
+      "name": "Messina",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.805472776018558,
+      "deathsPerThousand": 9.844719899213755
+    },
+    "IT-MN": {
+      "name": "Mantua",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.3818542453132,
+      "deathsPerThousand": 10.850555591102012
+    },
+    "IT-MO": {
+      "name": "Modena",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.427904818212449,
+      "deathsPerThousand": 10.19872980756394
+    },
+    "IT-MS": {
+      "name": "Massa-Carrara",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.024140783635406,
+      "deathsPerThousand": 12.473991627184077
+    },
+    "IT-MT": {
+      "name": "Matera",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.97359787229912,
+      "deathsPerThousand": 8.590398167381725
+    },
+    "IT-NA": {
+      "name": "Naples",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 12.622809131550344,
+      "deathsPerThousand": 7.688989675209307
+    },
+    "IT-NO": {
+      "name": "Novara",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.586458608679992,
+      "deathsPerThousand": 11.13683433886302
+    },
+    "IT-PA": {
+      "name": "Palermo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 11.109987337316886,
+      "deathsPerThousand": 9.211798546016514
+    },
+    "IT-PC": {
+      "name": "Piacenza",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.796320196896479,
+      "deathsPerThousand": 12.921331452411682
+    },
+    "IT-PD": {
+      "name": "Padua",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.397809683196806,
+      "deathsPerThousand": 8.87871047300273
+    },
+    "IT-PE": {
+      "name": "Pescara",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.078475359151273,
+      "deathsPerThousand": 9.825116323268388
+    },
+    "IT-PG": {
+      "name": "Perugia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.269932146231133,
+      "deathsPerThousand": 10.39351283498022
+    },
+    "IT-PI": {
+      "name": "Pisa",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.064787036391028,
+      "deathsPerThousand": 11.643681636007038
+    },
+    "IT-PN": {
+      "name": "Pordenone",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.938718108983466,
+      "deathsPerThousand": 10.028978919256776
+    },
+    "IT-PO": {
+      "name": "Prato",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.467796403109976,
+      "deathsPerThousand": 9.20165097426679
+    },
+    "IT-PR": {
+      "name": "Parma",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.114638717917192,
+      "deathsPerThousand": 11.99129821673663
+    },
+    "IT-PT": {
+      "name": "Pistoia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.379050152060127,
+      "deathsPerThousand": 11.786975059175653
+    },
+    "IT-PV": {
+      "name": "Pavia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.508236587705112,
+      "deathsPerThousand": 12.80533562339231
+    },
+    "IT-PZ": {
+      "name": "Potenza",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.029870923164736,
+      "deathsPerThousand": 9.422909385858626
+    },
+    "IT-RA": {
+      "name": "Ravenna",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.69983723921283,
+      "deathsPerThousand": 12.3094958968347
+    },
+    "IT-RC": {
+      "name": "Reggio Calabria",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.875635606199841,
+      "deathsPerThousand": 9.41703643412888
+    },
+    "IT-RE": {
+      "name": "Reggio Emilia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.970307791553628,
+      "deathsPerThousand": 10.719240727812586
+    },
+    "IT-RG": {
+      "name": "Ragusa",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.510753843965908,
+      "deathsPerThousand": 9.148126221651887
+    },
+    "IT-RI": {
+      "name": "Rieti",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.832223437034092,
+      "deathsPerThousand": 11.39051784116887
+    },
+    "IT-RM": {
+      "name": "Rome",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.422926922163875,
+      "deathsPerThousand": 8.870401819837165
+    },
+    "IT-RO": {
+      "name": "Rovigo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.119791623871228,
+      "deathsPerThousand": 11.02684403835567
+    },
+    "IT-SA": {
+      "name": "Salerno",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.307522715370276,
+      "deathsPerThousand": 8.577089429524671
+    },
+    "IT-SI": {
+      "name": "Siena",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.7296706505312915,
+      "deathsPerThousand": 12.788087074207205
+    },
+    "IT-SO": {
+      "name": "Sondrio",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.623999143531693,
+      "deathsPerThousand": 9.48313264552918
+    },
+    "IT-SP": {
+      "name": "La Spezia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 6.783893549215908,
+      "deathsPerThousand": 13.103507340578501
+    },
+    "IT-SR": {
+      "name": "Syracuse",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.740662921404125,
+      "deathsPerThousand": 8.983166187332667
+    },
+    "IT-SV": {
+      "name": "Savona",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.20684650417897,
+      "deathsPerThousand": 13.566459565158329
+    },
+    "IT-TA": {
+      "name": "Taranto",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.780021858221177,
+      "deathsPerThousand": 7.825719840251131
+    },
+    "IT-TE": {
+      "name": "Teramo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.930011081035648,
+      "deathsPerThousand": 9.557822079049295
+    },
+    "IT-TN": {
+      "name": "Trentino",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.794746388615074,
+      "deathsPerThousand": 9.443301309199285
+    },
+    "IT-TO": {
+      "name": "Turin",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.595652142501066,
+      "deathsPerThousand": 9.993642215687833
+    },
+    "IT-TP": {
+      "name": "Trapani",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.169170894208786,
+      "deathsPerThousand": 9.763142292262156
+    },
+    "IT-TR": {
+      "name": "Terni",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.623762820254096,
+      "deathsPerThousand": 12.09487548601488
+    },
+    "IT-TS": {
+      "name": "Trieste",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.053995645381919,
+      "deathsPerThousand": 15.172363553951127
+    },
+    "IT-TV": {
+      "name": "Treviso",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.405587171513437,
+      "deathsPerThousand": 8.870357387802086
+    },
+    "IT-UD": {
+      "name": "Udine",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.138404841860153,
+      "deathsPerThousand": 11.196320494193039
+    },
+    "IT-VA": {
+      "name": "Varese",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.0246510065064,
+      "deathsPerThousand": 9.267800959159361
+    },
+    "IT-VB": {
+      "name": "Verbano-Cusio-Ossola",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.27562176052964,
+      "deathsPerThousand": 11.243645504719593
+    },
+    "IT-VC": {
+      "name": "Vercelli",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.589723149485992,
+      "deathsPerThousand": 13.092410830440825
+    },
+    "IT-VE": {
+      "name": "Venice",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 8.496612521827483,
+      "deathsPerThousand": 9.648882764172372
+    },
+    "IT-VI": {
+      "name": "Vicenza",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 10.594122859465124,
+      "deathsPerThousand": 8.59310907990024
+    },
+    "IT-VR": {
+      "name": "Verona",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.908761865076096,
+      "deathsPerThousand": 9.220720698894773
+    },
+    "IT-VT": {
+      "name": "Viterbo",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 7.866518323356563,
+      "deathsPerThousand": 10.641129775369095
+    },
+    "IT-VV": {
+      "name": "Vibo Valentia",
+      "source": "istat-movimento-2000",
+      "birthsPerThousand": 9.9114501388739,
+      "deathsPerThousand": 8.65618911842053
     },
     "JP-01": {
       "name": "Hokkaidō",
@@ -485,6 +2998,972 @@
       "source": "mhlw-vital-2000",
       "birthsPerThousand": 12.8,
       "deathsPerThousand": 6.1
+    },
+    "KR-11": {
+      "name": "Seoul",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 13.212,
+      "deathsPerThousand": 3.899
+    },
+    "KR-26": {
+      "name": "Busan",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 11.044,
+      "deathsPerThousand": 4.908
+    },
+    "KR-27": {
+      "name": "Daegu",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.843,
+      "deathsPerThousand": 4.544
+    },
+    "KR-28": {
+      "name": "Incheon",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 13.651,
+      "deathsPerThousand": 4.262
+    },
+    "KR-29": {
+      "name": "Gwangju",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.298,
+      "deathsPerThousand": 4.243
+    },
+    "KR-30": {
+      "name": "Daejeon",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 14.01,
+      "deathsPerThousand": 4.152
+    },
+    "KR-31": {
+      "name": "Ulsan",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.271,
+      "deathsPerThousand": 3.758
+    },
+    "KR-41": {
+      "name": "Gyeonggi",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 15.493,
+      "deathsPerThousand": 4.263
+    },
+    "KR-42": {
+      "name": "Gangwon",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.854,
+      "deathsPerThousand": 7.247
+    },
+    "KR-45": {
+      "name": "North Jeolla",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 13.063,
+      "deathsPerThousand": 7.526
+    },
+    "KR-46": {
+      "name": "South Jeolla",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.799,
+      "deathsPerThousand": 8.968
+    },
+    "KR-47": {
+      "name": "North Gyeongsang",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 12.689,
+      "deathsPerThousand": 7.925
+    },
+    "KR-48": {
+      "name": "South Gyeongsang",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 13.731,
+      "deathsPerThousand": 6.673
+    },
+    "KR-49": {
+      "name": "Jeju",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 16.469,
+      "deathsPerThousand": 5.817
+    },
+    "LT-AL": {
+      "name": "Alytus",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 10.071,
+      "deathsPerThousand": 11.845
+    },
+    "LT-KL": {
+      "name": "Klaipėda",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 10.015,
+      "deathsPerThousand": 9.484
+    },
+    "LT-KU": {
+      "name": "Kaunas",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 9.531,
+      "deathsPerThousand": 11.075
+    },
+    "LT-MR": {
+      "name": "Marijampolė",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 10.985,
+      "deathsPerThousand": 12.086
+    },
+    "LT-PN": {
+      "name": "Panevėžys",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 9.669,
+      "deathsPerThousand": 11.947
+    },
+    "LT-SA": {
+      "name": "Šiauliai",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 9.788,
+      "deathsPerThousand": 11.459
+    },
+    "LT-TA": {
+      "name": "Tauragė",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 10.828,
+      "deathsPerThousand": 11.421
+    },
+    "LT-TE": {
+      "name": "Telšiai",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 11.175,
+      "deathsPerThousand": 10.903
+    },
+    "LT-UT": {
+      "name": "Utena",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 8.737,
+      "deathsPerThousand": 13.371
+    },
+    "LT-VL": {
+      "name": "Vilnius",
+      "source": "oecd-demography-2000",
+      "birthsPerThousand": 9.122,
+      "deathsPerThousand": 10.428
+    },
+    "MNP": {
+      "name": "Northern Mariana Islands",
+      "source": "nchs-series",
+      "birthsPerThousand": 20.67291717831294,
+      "deathsPerThousand": 1.9647216885049335
+    },
+    "NL-DR": {
+      "name": "Drenthe",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 9.5
+    },
+    "NL-FL": {
+      "name": "Flevoland",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 15.8,
+      "deathsPerThousand": 5.3
+    },
+    "NL-FR": {
+      "name": "Friesland",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.7,
+      "deathsPerThousand": 9.2
+    },
+    "NL-GE": {
+      "name": "Gelderland",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.2,
+      "deathsPerThousand": 8.8
+    },
+    "NL-GR": {
+      "name": "Groningen",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 11.5,
+      "deathsPerThousand": 9.7
+    },
+    "NL-LI": {
+      "name": "Limburg",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 10.7,
+      "deathsPerThousand": 9.4
+    },
+    "NL-NB": {
+      "name": "North Brabant",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.9,
+      "deathsPerThousand": 8.1
+    },
+    "NL-NH": {
+      "name": "North Holland",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.3,
+      "deathsPerThousand": 8.9
+    },
+    "NL-OV": {
+      "name": "Overijssel",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 13.8,
+      "deathsPerThousand": 9.1
+    },
+    "NL-UT": {
+      "name": "Utrecht",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 14.5,
+      "deathsPerThousand": 8.2
+    },
+    "NL-ZE": {
+      "name": "Zeeland",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.1,
+      "deathsPerThousand": 9.9
+    },
+    "NL-ZH": {
+      "name": "South Holland",
+      "source": "eurostat-regional-resident-rates",
+      "birthsPerThousand": 12.9,
+      "deathsPerThousand": 9.1
+    },
+    "PRI": {
+      "name": "Puerto Rico",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.57864942853167,
+      "deathsPerThousand": 7.4475989928084
+    },
+    "RO-AB": {
+      "name": "Alba",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 11.7
+    },
+    "RO-AG": {
+      "name": "Argeș",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 11
+    },
+    "RO-AR": {
+      "name": "Arad",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 13.8
+    },
+    "RO-B": {
+      "name": "Bucharest",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 7.7,
+      "deathsPerThousand": 10.9
+    },
+    "RO-BC": {
+      "name": "Bacău",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.9,
+      "deathsPerThousand": 10.1
+    },
+    "RO-BH": {
+      "name": "Bihor",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.9,
+      "deathsPerThousand": 13.1
+    },
+    "RO-BN": {
+      "name": "Bistrița-Năsăud",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12.3,
+      "deathsPerThousand": 10
+    },
+    "RO-BR": {
+      "name": "Brăila",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 11.9
+    },
+    "RO-BT": {
+      "name": "Botoșani",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 13.7,
+      "deathsPerThousand": 12.6
+    },
+    "RO-BV": {
+      "name": "Brașov",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 9.1
+    },
+    "RO-BZ": {
+      "name": "Buzău",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.2,
+      "deathsPerThousand": 12.4
+    },
+    "RO-CJ": {
+      "name": "Cluj",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 11.7
+    },
+    "RO-CL": {
+      "name": "Călărași",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 12.7
+    },
+    "RO-CS": {
+      "name": "Caraș-Severin",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 12.8
+    },
+    "RO-CT": {
+      "name": "Constanța",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.3,
+      "deathsPerThousand": 9.6
+    },
+    "RO-CV": {
+      "name": "Covasna",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 10.4
+    },
+    "RO-DB": {
+      "name": "Dâmbovița",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 11.5
+    },
+    "RO-DJ": {
+      "name": "Dolj",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 12.8
+    },
+    "RO-GJ": {
+      "name": "Gorj",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.7,
+      "deathsPerThousand": 10.8
+    },
+    "RO-GL": {
+      "name": "Galați",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.1,
+      "deathsPerThousand": 9.7
+    },
+    "RO-GR": {
+      "name": "Giurgiu",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 14.7
+    },
+    "RO-HD": {
+      "name": "Hunedoara",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 11.4
+    },
+    "RO-HR": {
+      "name": "Harghita",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.9,
+      "deathsPerThousand": 10.9
+    },
+    "RO-IF": {
+      "name": "Ilfov",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 11.8
+    },
+    "RO-IL": {
+      "name": "Ialomița",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.3,
+      "deathsPerThousand": 12.1
+    },
+    "RO-IS": {
+      "name": "Iași",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 13.6,
+      "deathsPerThousand": 9.5
+    },
+    "RO-MH": {
+      "name": "Mehedinți",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 13
+    },
+    "RO-MM": {
+      "name": "Maramureș",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 10.9
+    },
+    "RO-MS": {
+      "name": "Mureș",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 11.5
+    },
+    "RO-NT": {
+      "name": "Neamț",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.6,
+      "deathsPerThousand": 10.5
+    },
+    "RO-OT": {
+      "name": "Olt",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 12.6
+    },
+    "RO-PH": {
+      "name": "Prahova",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 11.4
+    },
+    "RO-SB": {
+      "name": "Sibiu",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 9.9
+    },
+    "RO-SJ": {
+      "name": "Sălaj",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.5,
+      "deathsPerThousand": 13
+    },
+    "RO-SM": {
+      "name": "Satu Mare",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.9,
+      "deathsPerThousand": 12.8
+    },
+    "RO-SV": {
+      "name": "Suceava",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 13.3,
+      "deathsPerThousand": 10.2
+    },
+    "RO-TL": {
+      "name": "Tulcea",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.3,
+      "deathsPerThousand": 11.8
+    },
+    "RO-TM": {
+      "name": "Timiș",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 11
+    },
+    "RO-TR": {
+      "name": "Teleorman",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 15.6
+    },
+    "RO-VL": {
+      "name": "Vâlcea",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 11.5
+    },
+    "RO-VN": {
+      "name": "Vrancea",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 11.2,
+      "deathsPerThousand": 11.7
+    },
+    "RO-VS": {
+      "name": "Vaslui",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 14.8,
+      "deathsPerThousand": 11.2
+    },
+    "SE-AB": {
+      "name": "Stockholm",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 12,
+      "deathsPerThousand": 8.7
+    },
+    "SE-AC": {
+      "name": "Västerbotten",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 10.4
+    },
+    "SE-BD": {
+      "name": "Norrbotten",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 10.8
+    },
+    "SE-C": {
+      "name": "Uppsala",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.5,
+      "deathsPerThousand": 8.3
+    },
+    "SE-D": {
+      "name": "Södermanland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 11.2
+    },
+    "SE-E": {
+      "name": "Östergötland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 10.7
+    },
+    "SE-F": {
+      "name": "Jönköping",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 11.1
+    },
+    "SE-G": {
+      "name": "Kronoberg",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 11.1
+    },
+    "SE-H": {
+      "name": "Kalmar",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.7,
+      "deathsPerThousand": 12.2
+    },
+    "SE-I": {
+      "name": "Gotland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 11.6
+    },
+    "SE-K": {
+      "name": "Blekinge",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 11.5
+    },
+    "SE-M": {
+      "name": "Skåne",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.2,
+      "deathsPerThousand": 10.7
+    },
+    "SE-N": {
+      "name": "Halland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 10.1
+    },
+    "SE-O": {
+      "name": "Västra Götaland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.4,
+      "deathsPerThousand": 10.4
+    },
+    "SE-S": {
+      "name": "Värmland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 12.7
+    },
+    "SE-T": {
+      "name": "Örebro",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 11.9
+    },
+    "SE-U": {
+      "name": "Västmanland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 10.8
+    },
+    "SE-W": {
+      "name": "Dalarna",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 12.2
+    },
+    "SE-X": {
+      "name": "Gävleborg",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 12.7
+    },
+    "SE-Y": {
+      "name": "Västernorrland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 12.7
+    },
+    "SE-Z": {
+      "name": "Jämtland",
+      "source": "eurostat-vital-2000",
+      "birthsPerThousand": 8.5,
+      "deathsPerThousand": 12.6
+    },
+    "SK-BC": {
+      "name": "Banská Bystrica",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 9.583805829406142,
+      "deathsPerThousand": 11.0228111792445
+    },
+    "SK-BL": {
+      "name": "Bratislava",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 7.931891063294708,
+      "deathsPerThousand": 9.461555039546028
+    },
+    "SK-KI": {
+      "name": "Košice",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 11.908630461819952,
+      "deathsPerThousand": 9.588241972930541
+    },
+    "SK-NI": {
+      "name": "Nitra",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 8.81610329911839,
+      "deathsPerThousand": 11.25570054887443
+    },
+    "SK-PV": {
+      "name": "Prešov",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 13.033057788158427,
+      "deathsPerThousand": 8.324873613051123
+    },
+    "SK-TA": {
+      "name": "Trnava",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 9.04414325516601,
+      "deathsPerThousand": 10.045420246110982
+    },
+    "SK-TC": {
+      "name": "Trenčín",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 8.974912607075831,
+      "deathsPerThousand": 9.452720797463511
+    },
+    "SK-ZI": {
+      "name": "Žilina",
+      "source": "uzis-sr-rocenka-2000",
+      "birthsPerThousand": 11.22234257206688,
+      "deathsPerThousand": 9.155562350273815
+    },
+    "US-AK": {
+      "name": "Alaska",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.909221414762685,
+      "deathsPerThousand": 4.64803200347087
+    },
+    "US-AL": {
+      "name": "Alabama",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.233770322232466,
+      "deathsPerThousand": 10.132895594882058
+    },
+    "US-AR": {
+      "name": "Arkansas",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.132939328196304,
+      "deathsPerThousand": 10.55472432108925
+    },
+    "US-AZ": {
+      "name": "Arizona",
+      "source": "nchs-series",
+      "birthsPerThousand": 16.620369576301712,
+      "deathsPerThousand": 7.8937643549566605
+    },
+    "US-CA": {
+      "name": "California",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.705140771420393,
+      "deathsPerThousand": 6.7770838903380195
+    },
+    "US-CO": {
+      "name": "Colorado",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.213678035348238,
+      "deathsPerThousand": 6.344186042186234
+    },
+    "US-CT": {
+      "name": "Connecticut",
+      "source": "nchs-series",
+      "birthsPerThousand": 12.634026952943197,
+      "deathsPerThousand": 8.84699014700938
+    },
+    "US-DC": {
+      "name": "Washington",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.400715660447611,
+      "deathsPerThousand": 10.490176712541889
+    },
+    "US-DE": {
+      "name": "Delaware",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.102858601327208,
+      "deathsPerThousand": 8.773608984175599
+    },
+    "US-FL": {
+      "name": "Florida",
+      "source": "nchs-series",
+      "birthsPerThousand": 12.771879128375014,
+      "deathsPerThousand": 10.286016261159634
+    },
+    "US-GA": {
+      "name": "Georgia",
+      "source": "nchs-series",
+      "birthsPerThousand": 16.20286588098655,
+      "deathsPerThousand": 7.80191372258535
+    },
+    "US-HI": {
+      "name": "Hawaii",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.486557158386413,
+      "deathsPerThousand": 6.842547937041956
+    },
+    "US-IA": {
+      "name": "Iowa",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.076474101979139,
+      "deathsPerThousand": 9.588822016974197
+    },
+    "US-ID": {
+      "name": "Idaho",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.739366112988648,
+      "deathsPerThousand": 7.390531186217737
+    },
+    "US-IL": {
+      "name": "Illinois",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.899076783195307,
+      "deathsPerThousand": 8.586157038085823
+    },
+    "US-IN": {
+      "name": "Indiana",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.423027110501875,
+      "deathsPerThousand": 9.122463092993405
+    },
+    "US-KS": {
+      "name": "Kansas",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.75440203123175,
+      "deathsPerThousand": 9.193882796499652
+    },
+    "US-KY": {
+      "name": "Kentucky",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.862494368183832,
+      "deathsPerThousand": 9.773938094928235
+    },
+    "US-LA": {
+      "name": "Louisiana",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.193189670295835,
+      "deathsPerThousand": 9.205240753138973
+    },
+    "US-MA": {
+      "name": "Massachusetts",
+      "source": "nchs-series",
+      "birthsPerThousand": 12.854426385358423,
+      "deathsPerThousand": 8.927411252340294
+    },
+    "US-MD": {
+      "name": "Maryland",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.031189735987219,
+      "deathsPerThousand": 8.260760058650208
+    },
+    "US-ME": {
+      "name": "Maine",
+      "source": "nchs-series",
+      "birthsPerThousand": 10.669663971863399,
+      "deathsPerThousand": 9.689996964522564
+    },
+    "US-MI": {
+      "name": "Michigan",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.701440587681532,
+      "deathsPerThousand": 8.749156306560664
+    },
+    "US-MN": {
+      "name": "Minnesota",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.74210561728183,
+      "deathsPerThousand": 7.661380402274306
+    },
+    "US-MO": {
+      "name": "Missouri",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.665793836908028,
+      "deathsPerThousand": 9.8057070591261
+    },
+    "US-MS": {
+      "name": "Mississippi",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.493953930490063,
+      "deathsPerThousand": 10.072915619382014
+    },
+    "US-MT": {
+      "name": "Montana",
+      "source": "nchs-series",
+      "birthsPerThousand": 12.14482456675109,
+      "deathsPerThousand": 8.97366977205593
+    },
+    "US-NC": {
+      "name": "North Carolina",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.946741417559487,
+      "deathsPerThousand": 8.936787524599925
+    },
+    "US-ND": {
+      "name": "North Dakota",
+      "source": "nchs-series",
+      "birthsPerThousand": 11.95266272189349,
+      "deathsPerThousand": 9.1186546247275
+    },
+    "US-NE": {
+      "name": "Nebraska",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.40222806196359,
+      "deathsPerThousand": 8.760780780043746
+    },
+    "US-NH": {
+      "name": "New Hampshire",
+      "source": "nchs-series",
+      "birthsPerThousand": 11.821626074417415,
+      "deathsPerThousand": 7.8468278488346686
+    },
+    "US-NJ": {
+      "name": "New Jersey",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.7422379625283,
+      "deathsPerThousand": 8.889575546536571
+    },
+    "US-NM": {
+      "name": "New Mexico",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.965536880320784,
+      "deathsPerThousand": 7.380242170896173
+    },
+    "US-NV": {
+      "name": "Nevada",
+      "source": "nchs-series",
+      "birthsPerThousand": 15.427945454463565,
+      "deathsPerThousand": 7.637155781263371
+    },
+    "US-NY": {
+      "name": "New York",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.634631585864527,
+      "deathsPerThousand": 8.33680386175354
+    },
+    "US-OH": {
+      "name": "Ohio",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.69418504484222,
+      "deathsPerThousand": 9.52379694075824
+    },
+    "US-OK": {
+      "name": "Oklahoma",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.426830392151748,
+      "deathsPerThousand": 10.165898986105242
+    },
+    "US-OR": {
+      "name": "Oregon",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.387506104958819,
+      "deathsPerThousand": 8.637402419302747
+    },
+    "US-PA": {
+      "name": "Pennsylvania",
+      "source": "nchs-series",
+      "birthsPerThousand": 11.911111212441538,
+      "deathsPerThousand": 10.65161019567213
+    },
+    "US-RI": {
+      "name": "Rhode Island",
+      "source": "nchs-series",
+      "birthsPerThousand": 11.928620963657055,
+      "deathsPerThousand": 9.564836657544125
+    },
+    "US-SC": {
+      "name": "South Carolina",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.986498544869756,
+      "deathsPerThousand": 9.209344338950133
+    },
+    "US-SD": {
+      "name": "South Dakota",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.704818479049976,
+      "deathsPerThousand": 9.301259598009654
+    },
+    "US-TN": {
+      "name": "Tennessee",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.993151685370547,
+      "deathsPerThousand": 9.71053821720593
+    },
+    "US-TX": {
+      "name": "Texas",
+      "source": "nchs-series",
+      "birthsPerThousand": 17.42840672900495,
+      "deathsPerThousand": 7.190691268196254
+    },
+    "US-UT": {
+      "name": "Utah",
+      "source": "nchs-series",
+      "birthsPerThousand": 21.204396084667124,
+      "deathsPerThousand": 5.536526792195306
+    },
+    "US-VA": {
+      "name": "Virginia",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.977225449123157,
+      "deathsPerThousand": 7.951102738356845
+    },
+    "US-VT": {
+      "name": "Vermont",
+      "source": "nchs-series",
+      "birthsPerThousand": 10.67626764253228,
+      "deathsPerThousand": 8.421111415886616
+    },
+    "US-WA": {
+      "name": "Washington",
+      "source": "nchs-series",
+      "birthsPerThousand": 13.748614933422642,
+      "deathsPerThousand": 7.455055639339607
+    },
+    "US-WI": {
+      "name": "Wisconsin",
+      "source": "nchs-series",
+      "birthsPerThousand": 12.92509333619207,
+      "deathsPerThousand": 8.66215794208262
+    },
+    "US-WV": {
+      "name": "West Virginia",
+      "source": "nchs-series",
+      "birthsPerThousand": 11.538180788611017,
+      "deathsPerThousand": 11.675875828935203
+    },
+    "US-WY": {
+      "name": "Wyoming",
+      "source": "nchs-series",
+      "birthsPerThousand": 12.663483075527257,
+      "deathsPerThousand": 7.938725996492379
+    },
+    "VIR": {
+      "name": "United States Virgin Islands",
+      "source": "nchs-series",
+      "birthsPerThousand": 14.399882149302103,
+      "deathsPerThousand": 5.901741980628292
     }
   }
 }

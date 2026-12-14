@@ -1,25 +1,28 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, onMounted } from 'vue'
-import { type AtlasCountry, type World, type WorldEvent, type HistoricalInfrastructure } from '../api'
+import { type AtlasCountry, type World, type WorldEvent, type Scenario, type HistoricalInfrastructure } from '../api'
 import { loadPlaces, loadInfrastructure, type Place } from './geography-data'
-import { metrics, type Metric } from '../map-metrics'
+import { localPlace, czechPlaces, localLocation } from './place-names'
+import { metricAvailable, metrics, type Metric } from '../map-metrics'
 import { organizations } from './geography'
 import { czechName, displayCountry, fold } from './preferences'
 import { t } from './locale'
 
-const props = defineProps<{ world: World; directory?: {id:string;names:string[]}[]; atlas: AtlasCountry[]; news: WorldEvent[]; earth: boolean; worldId: string; infrastructure: boolean }>()
+const props = defineProps<{ scenario:Scenario; world: World; directory?: {id:string;names:string[]}[]; atlas: AtlasCountry[]; news: WorldEvent[]; earth: boolean; worldId: string; infrastructure: boolean }>()
 const emit = defineEmits<{ inspect: [id:string, politics?:boolean]; story:[item:WorldEvent]; metric:[key:Metric]; site:[site:HistoricalInfrastructure['sites'][number], all:HistoricalInfrastructure['sites']]; place:[x:number,y:number]; organization:[id:string] }>()
 const input = ref<HTMLInputElement>()
 const query = ref('')
 const error = ref(false)
+const pending = ref(props.earth ? (props.infrastructure ? 2 : 1) : 0)
+function done() { pending.value-- }
 const cities = shallowRef<Place[]>([])
 const sites = shallowRef<HistoricalInfrastructure['sites']>([])
 onMounted(() => {
   input.value?.focus()
   if (!props.earth) return
   const failed = () => { error.value = true }
-  void loadPlaces().then(value => { cities.value = value }, failed)
-  if (props.infrastructure) void loadInfrastructure(props.worldId).then(value => { sites.value = value.sites }, failed)
+  void loadPlaces().then(value => { cities.value = value }, failed).finally(done)
+  if (props.infrastructure) void loadInfrastructure(props.worldId).then(value => { sites.value = value.sites }, failed).finally(done)
 })
 function entry(name: string, hint: string, go: () => void, aliases = '') {
   const key = fold(name)
@@ -28,27 +31,33 @@ function entry(name: string, hint: string, go: () => void, aliases = '') {
 const primary = computed(() => {
   const list = props.atlas.map(c => {
     const alt = czechName(c.id)
-    return entry(displayCountry(c), [c.id,displayCountry(c)===c.name ? alt : c.name].filter(Boolean).join(' · '),
+    return entry(displayCountry(c), [t('Country'),c.id,displayCountry(c)===c.name ? alt : c.name].filter(Boolean).join(' · '),
       () => emit('inspect',c.id),[c.id,c.name, alt,...(c.aliases ?? [])].join(' '))
   })
   for (const [k,v] of Object.entries(metrics))
-    if (k !== 'thematic' && k !== 'none') list.push(entry(t(v.label), t('Map indicator'), () => emit('metric',k as Metric),v.label))
+    if (k !== 'thematic' && k !== 'none' && metricAvailable(k as Metric,props.scenario)) list.push(entry(t(v.label), t('Map indicator'), () => emit('metric',k as Metric),v.label))
   return list
 })
 const regions = computed(() => props.atlas.flatMap(c => c.regions.map(r =>
-  entry(r.name, displayCountry(c), () => emit('inspect',r.id), [r.id,...(r.aliases ?? [])].join(' ')))))
+  entry(localPlace(r.name), t('Region') + ' · ' + displayCountry(c), () => emit('inspect',r.id),
+    [r.name,czechPlaces[r.name],r.id,...(r.aliases ?? [])].join(' ')))))
 const parties = computed(() => {
-  const names = new Map(props.world.countries.map(c => [c.id, c.name]))
+  const names = new Map(props.world.countries.map(c => [c.id, displayCountry(c)]))
   return (props.directory ?? []).flatMap(p => p.names.map(name =>
-    entry(name,names.get(p.id) ?? p.id,()=>emit('inspect',p.id,true))))
+    entry(name,t('Party')+' · '+(names.get(p.id) ?? p.id),()=>emit('inspect',p.id,true))))
 })
 const groups = computed(() => [
   ...(props.world.constitution?.federations ?? []).map(f => entry(f.name,f.id,()=>emit('inspect',f.chair))),
   ...(props.worldId === 'world-2000' ? Object.keys(organizations).map(org => entry(org,t('Opening membership'),()=>emit('organization',org))) : []),
 ])
 const news = computed(() => props.news.map(e => entry(e.title,e.date,()=>emit('story',e),e.explanation)))
-const places = computed(() => cities.value.map(p => entry(p.properties.name,p.properties.territory,()=>emit('place',...p.geometry.coordinates))))
-const locations = computed(() => sites.value.map(s => entry(s.name,s.location,()=>emit('site',s,sites.value))))
+const places = computed(() => cities.value.map(({properties:p,geometry}) =>
+  entry(localPlace(p.name),t('City')+' · '+localPlace(p.territory),()=>emit('place',...geometry.coordinates),
+    [p.name,czechPlaces[p.name],p.territory].join(' '))))
+const siteTypes = { airport:'Airport', rail:'Rail infrastructure', canal:'Canal', port:'Seaport' }
+const locations = computed(() => sites.value.map(s =>
+  entry(localPlace(s.name),t(siteTypes[s.kind])+' · '+localLocation(s.location, props.atlas),()=>emit('site',s,sites.value),
+    [s.name,czechPlaces[s.name],s.location].join(' '))))
 const results = computed(() => {
   const q = fold(query.value)
   if (!q) return primary.value.slice(0,40)
@@ -70,6 +79,7 @@ const results = computed(() => {
 <template>
   <input ref="input" v-model="query" type="search" class="finder" aria-label="Search atlas" placeholder="Country, city, party, event or indicator…" @keydown.enter="results[0]?.go()">
   <p v-if="error">Some geographic records are unavailable.</p>
-  <p v-if="!results.length">No matches</p>
+  <p v-if="pending" role="status">Loading places…</p>
+  <p v-else-if="!results.length">No matches</p>
   <button v-for="(r,i) in results" :key="i" class="desk-row" @click="r.go"><strong>{{ r.name }}</strong><small>{{ r.hint }}</small></button>
 </template>

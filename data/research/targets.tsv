@@ -49,22 +49,22 @@ m3-money	government	TLS	East Timor	Chybí historická klasifikace kurzu s uveden
 m3-money	government	TUV	Tuvalu	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
 m3-money	government	TWN	Taiwan	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
 m3-money	government	VAT	Vatican City	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
-m3-physical	region	ATC	Ashmore and Cartier Islands	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	ATC	Ashmore and Cartier Islands	Ověřit místní klima, zapojen odhad NASA POWER 1981–2000	data/catalogs/physical-atlas-2000.json
 m3-physical	region	ATC	Ashmore and Cartier Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	BVT+00?	Bouvet Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	CLP	Clipperton Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	COL+99?	Malpelo Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	CSI	Coral Sea Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
-m3-physical	region	MEX+99?	Alacranes Reef	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	MEX+99?	Alacranes Reef	Ověřit místní klima, zapojen odhad NASA POWER 1981–2000	data/catalogs/physical-atlas-2000.json
 m3-physical	region	MEX+99?	Alacranes Reef	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	NZL-5472	Tokelau	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	NZL-5477	Antipodes Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	NZL-5480	Snares Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	PFA+00?	Paracel Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
-m3-physical	region	PGA	Lawak Island	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	PGA	Lawak Island	Ověřit místní klima, zapojen odhad NASA POWER 1981–2000	data/catalogs/physical-atlas-2000.json
 m3-physical	region	PGA	Lawak Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-physical	region	TUV+00?	Tuvalu	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
-m3-physical	region	VEN+99?	Aves Island	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	VEN+99?	Aves Island	Ověřit místní klima, zapojen odhad NASA POWER 1981–2000	data/catalogs/physical-atlas-2000.json
 m3-physical	region	VEN+99?	Aves Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
 m3-transport	transport-site	airport-prague-ruzyne	Prague-Ruzyně Airport	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json
 m3-transport	transport-site	airport-waw	Warsaw Chopin Airport	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json

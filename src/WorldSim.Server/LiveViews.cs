@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Caching.Memory;
 using WorldSim.Application;
@@ -20,7 +21,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
     private readonly ConcurrentDictionary<Key, Lazy<Frame>> _building = new();
     private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview);
     private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
-    private readonly ConcurrentDictionary<(Guid, Guid), Lazy<byte[]>> _patches = new();
+    private readonly ConcurrentDictionary<(Guid, Guid, bool), Lazy<byte[]>> _patches = new();
     private sealed record Frame(Guid Token, WorldView View)
     {
         public Lazy<byte[]> Body { get; } = new(() => JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web));
@@ -85,6 +86,25 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         finally { _building.TryRemove(new KeyValuePair<Key, Lazy<Frame>>(key, pending)); }
     }
 
+    private Frame Project(WorldRunner runner, RunState run, double achieved, Key key) => Get(key, () =>
+    {
+        var s = key.Scope;
+        var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric);
+        return s.Overview && s.Layers.HasFlag(Layers.Forces) ? Overview(view, s.Territory) : view;
+    });
+
+    // Strictly the public, live, unfiltered opening view. Reuse the same cache
+    // tokens and patch representation as HTTP, including after a reconnect.
+    public (Guid Token, byte[]? Patch) OverviewUpdate(WorldRunner runner, RunState run, double achieved, Guid previous)
+    {
+        var scope = new Scope(run.BranchId, null, null, Layers.Forces, null, true);
+        var current = Project(runner, run, achieved, new(scope, run.World.Revision, run.Paused, run.Speed));
+        if (current.Token == previous || !_cache.TryGetValue(previous, out Key? old) || old!.Scope != scope ||
+            !_cache.TryGetValue(old, out Frame? basis) || basis!.Token != previous)
+            return (current.Token, null);
+        return (current.Token, Patch(basis, current, countryFields: true));
+    }
+
     public IResult Read(HttpResponse response, WorldRunner runner, RunState run, DateOnly? archive, double achieved,
         string? territory, int flags, string? metric, Guid? since, Guid? fromView, bool overview)
     {
@@ -101,11 +121,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
             (fromView.HasValue || previousKey.Scope == scope) &&
             _cache.TryGetValue(previousKey, out Frame? previous) && previous!.Token == token)
             basis = previous;
-        var current = Get(key, () =>
-        {
-            var view = WorldViews.Create(runner, run, archive != null, achieved, territory, false, layers, metric);
-            return overview && layers.HasFlag(Layers.Forces) ? Overview(view, territory) : view;
-        });
+        var current = Project(runner, run, achieved, key);
         response.Headers.CacheControl = "no-store";
         response.Headers["X-View"] = current.Token.ToString();
         response.Headers["X-Clock"] = FormattableString.Invariant($"{(double)run.ClockRemainder / SimulationClock.Day},{achieved}");
@@ -116,26 +132,29 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         }
         if (basis is { } old)
         {
-            var pair = (old.Token, current.Token);
-            if (!_cache.TryGetValue(pair, out byte[]? diff))
-            {
-                var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
-                {
-                    var bytes = Diff(old, current);
-                    return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
-                        .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
-                }));
-                try { diff = pending.Value; }
-                finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid), Lazy<byte[]>>(pair, pending)); }
-            }
-            if (!current.Body.IsValueCreated || diff!.Length < current.Body.Value.Length)
+            var diff = Patch(old, current, response.HttpContext.Request.Headers["X-Country-Fields"] == "1");
+            if (!current.Body.IsValueCreated || diff.Length < current.Body.Value.Length)
             {
                 Interlocked.Increment(ref BackendMetrics.Patches);
-                return Json(response, diff!);
+                return Json(response, diff);
             }
         }
         Interlocked.Increment(ref BackendMetrics.Full);
         return Json(response, current.Body.Value);
+    }
+
+    private byte[] Patch(Frame old, Frame current, bool countryFields)
+    {
+        var pair = (old.Token, current.Token, countryFields);
+        if (_cache.TryGetValue(pair, out byte[]? diff)) return diff!;
+        var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
+        {
+            var bytes = Diff(old, current, countryFields);
+            return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
+                .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
+        }));
+        try { return pending.Value; }
+        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool), Lazy<byte[]>>(pair, pending)); }
     }
 
     private static WorldView Overview(WorldView view, string? territory)
@@ -151,10 +170,15 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         return view with { MilitaryMarkers = [.. totals, .. detail] };
     }
 
-    private sealed record Rows(int Length, int Tail, Dictionary<int, object> Items);
+    private sealed record CountryDelta(Dictionary<string, object?> Set,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Remove);
+    private sealed record Rows(int Length, int Tail, Dictionary<int, object> Items,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<int, CountryDelta>? Fields = null);
     private static readonly JsonSerializerOptions Web = JsonSerializerOptions.Web;
     private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] Fields =
         [.. Web.GetTypeInfo<WorldView>().Properties.Where(p => p.Get != null && p.Name is not ("countries" or "militaryMarkers"))];
+    private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] CountryFields =
+        [.. Web.GetTypeInfo<CountryView>().Properties.Where(p => p.Get != null)];
 
     // Compare the public projection directly. Records with the same nested
     // references take the fast path. Rebuilt collections compare by value.
@@ -197,14 +221,42 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         return changes.Count == 0 && rows.Count == old.Count ? null : new(rows.Count, tail, changes);
     }
 
-    private static byte[] Diff(Frame previous, Frame current)
+    private static Rows? ChangedCountries(IReadOnlyList<CountryView> old, IReadOnlyList<CountryView> rows)
+    {
+        if (ReferenceEquals(old, rows)) return null;
+        if (old.Count != rows.Count) return ChangedRows(old, rows);
+        Dictionary<int, CountryDelta>? fields = null;
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var before = old[i];
+            var after = rows[i];
+            if (before.Id != after.Id) return ChangedRows(old, rows);
+            if (before == after) continue;
+            Dictionary<string, object?>? set = null;
+            List<string>? remove = null;
+            foreach (var field in CountryFields)
+            {
+                var value = field.Get!(after);
+                if (Same(field.Get(before), value)) continue;
+                // An omitted property must disappear when leaving a detailed view.
+                // Explicit nulls, on the other hand, are part of the JSON contract.
+                if (field.ShouldSerialize?.Invoke(after, value) == false) (remove ??= []).Add(field.Name);
+                else (set ??= new())[field.Name] = value;
+            }
+            if (set != null || remove != null) (fields ??= new())[i] = new(set ?? new(), remove);
+        }
+        return fields == null ? null : new(rows.Count, 0, new(), fields);
+    }
+
+    private static byte[] Diff(Frame previous, Frame current, bool countryFields)
     {
         using var sample = BackendMetrics.Time("patch");
         var before = previous.View;
         var after = current.View;
         var changes = new Dictionary<string, object?>();
         var rows = new Dictionary<string, Rows>();
-        if (ChangedRows(before.Countries, after.Countries) is { } countries) rows.Add("countries", countries);
+        var countries = countryFields ? ChangedCountries(before.Countries, after.Countries) : ChangedRows(before.Countries, after.Countries);
+        if (countries != null) rows.Add("countries", countries);
         if (ChangedRows(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers) rows.Add("militaryMarkers", markers);
         foreach (var field in Fields)
         {

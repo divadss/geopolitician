@@ -11,6 +11,84 @@ public sealed class EnergySystemTests
     private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
 
     [Fact]
+    public void OpeningBalancesPreserveObservedZeroesAndConvertReportedUnitsToTWh()
+    {
+        var energy = Load().EnergyOrigins;
+        Assert.Equal(106, energy.Values.Count(e => e.FuelSource == "EIA" && !e.EstimatedFuels));
+        Assert.Equal("OWID", energy["AGO"].Source);
+        Assert.Equal(84858.37848588165 / 3600, energy["AGO"].Use[0], 10);
+        Assert.Equal(22235.976116397946 / 3600, energy["AGO"].Use[1], 10);
+        Assert.Equal(0, energy["AGO"].Use[2]);
+        Assert.Equal(0, energy["PRK"].Use[1]);
+        Assert.Equal("EIA + Nautilus", energy["PRK"].FuelSource);
+        Assert.Equal(338806 / 3600d, energy["PRK"].Use[2], 10);
+        Assert.Equal(336168 / 3600d, energy["PRK"].Extraction[2], 10);
+        Assert.Equal((11952 - 9314) / 3600d, energy["PRK"].Use[2] - energy["PRK"].Extraction[2], 10);
+        Assert.Equal("EIA", energy["PSX"].Source);
+        Assert.Equal(.032, energy["PSX"].Generation[2], 9);
+        Assert.Equal(2.263, energy["PSX"].Demand + .28 - energy["PSX"].Generation.Sum(), 9);
+        Assert.Equal(.0028, energy["NIU"].Demand);
+        Assert.True(energy["SAH"].EstimatedFuels);
+        Assert.Equal(.0744 * 25000 / 265456, energy["SAH"].Demand, 12);
+        Assert.Equal("AVW", energy["LIE"].Source);
+        Assert.Equal(.076585, energy["LIE"].Generation[4], 9);
+        Assert.Equal(.220983, energy["LIE"].Demand - energy["LIE"].Generation.Sum(), 9);
+        Assert.Equal(.565118, energy["LIE"].Use[0], 9);
+        Assert.Equal("OWID", energy["KOS"].Source);
+        Assert.Equal(2.89, energy["KOS"].Generation[0], 9);
+        Assert.Equal(3.33, energy["KOS"].Demand);
+        Assert.Equal(929.688 * 41.868 / 3600, energy["KOS"].Extraction[2], 9);
+        Assert.Equal(34.96 + 3.8, energy["SRB"].Demand, 9);
+        Assert.Equal(8644.973 * 41.868 / 3600 + (12723 + 1097) / 3600d, energy["SRB"].Use[2], 9);
+    }
+
+    [Fact]
+    public void SmallGridBalancesKeepPartialCoverageAndFuelEstimatesExplicit()
+    {
+        var energy = Load().EnergyOrigins;
+        Assert.Equal(10, energy.Values.Count(e => e.EstimatedFuels));
+        Assert.Equal(.085884, energy["AND"].Generation[4], 9);
+        Assert.Equal(.01061, energy["MCO"].Generation[7], 9);
+        Assert.Equal(.289031, energy["MCO"].Use[0], 9);
+        Assert.Equal(0, energy["SMR"].Generation.Sum());
+        Assert.Equal(.184440115, energy["SMR"].Demand, 9);
+        Assert.Equal(38560 * .041868 / 3600, energy["SMR"].Use[1], 9);
+        Assert.Equal(.076727497, energy["PLW"].Demand, 9);
+        Assert.Equal(.961461425, energy["PLW"].Use[0], 9);
+        Assert.Equal(.326834674, energy["MHL"].Use[0], 9);
+        Assert.Equal(.027987214, energy["TUV"].Use[0], 9);
+        Assert.Equal(.526005041, energy["FSM"].Use[0], 9);
+        Assert.True(energy["FSM"].EstimatedFuels);
+        Assert.Equal("Estimated", energy["TLS"].Source);
+        Assert.Equal(.06392, energy["TLS"].Generation[2], 9);
+        Assert.Equal("Estimated", energy["VAT"].Source);
+        Assert.Equal(0, energy["VAT"].Generation.Sum());
+        Assert.True(energy["VAT"].Demand > 0);
+    }
+
+    [Fact]
+    public void ProvenReservesUseYearEndVolumesAndRetainUnreportedCarriers()
+    {
+        var energy = Load().EnergyOrigins;
+        Assert.Equal(91, energy.Values.Count(e => e.OilReserves.HasValue || e.GasReserves.HasValue));
+        Assert.Equal(73, energy.Values.Count(e => e.OilReserves.HasValue));
+        Assert.Equal(89, energy.Values.Count(e => e.GasReserves.HasValue));
+        Assert.Equal(262784 * 1.7, energy["SAU"].OilReserves);
+        Assert.Equal(21765 * 1.7, energy["USA"].OilReserves);
+        Assert.Equal(50386.525657, energy["USA"].GasReserves!.Value, 6);
+        Assert.Equal(1177.113595, energy["POL"].GasReserves!.Value, 6);
+        Assert.Equal(170, energy["POL"].OilReserves);
+        Assert.Equal(82620, energy["RUS"].OilReserves);
+        Assert.True(energy["RUS"].GasReserves > 450000);
+        Assert.Null(energy["SVK"].OilReserves);
+        Assert.Null(energy["COD"].GasReserves);
+        Assert.Null(energy["VAT"].OilReserves);
+        var part = energy["USA"].Portion(.25);
+        Assert.Equal(energy["USA"].OilReserves * .25, part.OilReserves);
+        Assert.Equal(energy["USA"].GasReserves * .25, part.GasReserves);
+    }
+
+    [Fact]
     public void MonthlyClosureConservesCarriersStorageAndShipmentsThroughReload()
     {
         var scenario = Load();
@@ -22,6 +100,56 @@ public sealed class EnergySystemTests
         while (world.Date < scenario.Start.AddMonths(1)) world = engine.Advance(world, true);
         var first = Assert.IsType<PowerSystem>(world.Power);
         Check(first, null);
+        foreach (var (id, origin) in scenario.EnergyOrigins)
+        {
+            var fuels = first.Countries[id].Fuels;
+            if (origin.OilReserves is double oil)
+                Assert.Equal(oil + fuels[0].Discovery, fuels[0].Deposit + fuels[0].Production, 6);
+            if (origin.GasReserves is double gas)
+                Assert.Equal(gas + fuels[1].Discovery, fuels[1].Deposit + fuels[1].Production, 6);
+        }
+        Assert.True(first.Countries["AGO"].Fuels[1].Demand > 0);
+        Assert.Equal(0, first.Countries["PRK"].Fuels[1].Demand);
+        Assert.True(first.Countries["LIE"].Plants[4].Output > 0);
+        Assert.True(first.Countries["PSX"].Demand > first.Countries["PSX"].Generation);
+        Assert.True(first.Countries["KOS"].Fuels[2].Production > 0);
+        Assert.True(first.Countries["YEM"].Fuels[1].Deposit > 0);
+        Assert.Equal(0, first.Countries["YEM"].Fuels[1].Production);
+        Assert.True(first.Countries["SMR"].Imports > 0);
+        Assert.True(first.Countries["SMR"].Fuels[1].Demand > 0);
+        Assert.True(first.Countries["MCO"].Fuels[1].Demand > 0);
+        var vatican = first.Countries["VAT"];
+        // Italy is the physical point of entry, even when a foreign producer sells the power.
+        Assert.Contains(vatican.Lines!, l => l.A == "ITA" && l.B == "VAT" && l.Carrier == 4 && l.Used > 0);
+        Assert.Contains(vatican.Lines!, l => l.A == "ITA" && l.B == "VAT" && l.Carrier == 1 && l.Used > 0);
+        var us = first.Countries["USA"];
+        Assert.Equal("US-TX", us.Plants[1].Region);
+        Assert.Equal("US-IL", us.Plants[3].Region);
+        Assert.Equal("US-WA", us.Plants[4].Region);
+        Assert.Equal(0, us.Regions.Single(r => r.Region == "US-HI").NetIn);
+        var states = us.Regions.Where(r => r.Region.StartsWith("US-", StringComparison.Ordinal));
+        var dc = us.Regions.Single(r => r.Region == "US-DC");
+        Assert.Equal(10615521d / 318262529, dc.Demand / us.Regions.Single(r => r.Region == "US-TX").Demand, 1e-10);
+        Assert.Equal(144374d / (111220965 + 4793914) * us.Plants[2].Output / us.Generation,
+            dc.Generation / states.Sum(r => r.Generation), 1e-10);
+        var norway = first.Countries["NOR"].Regions.ToDictionary(r => r.Region);
+        Assert.Equal(79894d / 1040826, norway["NO-03"].Generation / norway["NO-02"].Generation, 1e-10);
+        Assert.Equal(8758d / 6409, norway["NO-03"].Demand / norway["NO-02"].Demand, 1e-10);
+        Assert.Equal(0, norway["NO-21"].NetIn);
+        var canada = first.Countries["CAN"];
+        var provinces = canada.Regions.ToDictionary(r => r.Region);
+        Assert.Equal(13, provinces.Count);
+        Assert.Equal(20453309d / 14183778, provinces["CA-QC"].Demand / provinces["CA-ON"].Demand, 1e-10);
+        var nuclear = canada.Plants[3].Output;
+        var hydro = canada.Plants[4].Output;
+        var other = canada.Generation - nuclear - hydro;
+        Assert.Equal(hydro * 37851680 / 353302367 + nuclear * 59829405 / 68678620
+            + other * (152928031 - 37851680 - 59829405) / (583373353 - 353302367 - 68678620),
+            provinces["CA-ON"].Generation, 1e-10);
+        foreach (var territory in new[] { "CA-YT", "CA-NT", "CA-NU" })
+            Assert.Equal(0, provinces[territory].NetIn);
+        Assert.Contains(canada.Purchases, f => f.Supplier == "USA" && f.Carrier == 4 && f.Volume > 0);
+        Assert.Contains(us.Purchases, f => f.Supplier == "CAN" && f.Carrier == 4 && f.Volume > 0);
         Assert.DoesNotContain(first.Countries["BRA"].Purchases, f => f.Supplier == "FRA" && f.Carrier == 4);
         Assert.DoesNotContain(first.Countries["KOR"].Purchases, f => f.Supplier == "RUS" && f.Mode == "pipeline");
         Assert.Equal(0, first.Countries["RUS"].LngSent);
@@ -50,6 +178,9 @@ public sealed class EnergySystemTests
         while (world.Date < scenario.Start.AddMonths(2)) world = engine.Advance(world, true);
         var next = Assert.IsType<PowerSystem>(world.Power);
         Check(next, first);
+        var february = next.Countries["CAN"].Regions.ToDictionary(r => r.Region);
+        Assert.Equal(18313754d / 13010611, february["CA-QC"].Demand / february["CA-ON"].Demand, 1e-10);
+        Assert.Equal(next.Countries["CAN"].Demand, february.Values.Sum(r => r.Demand), 9);
         Assert.Equal(saved, JsonSerializer.Serialize(first));
         Assert.Contains(next.Countries.Values, b => b.Purchases.Any(f => f.ContractMonths == 23));
         Assert.Equal(next.Prices[0], world.Commodities!.Markets[0].Price);
@@ -103,16 +234,16 @@ public sealed class EnergySystemTests
             var old = prior?.Countries[id];
             foreach (var (k, f) in b.Fuels.Index())
             {
-                Assert.Equal(f.Opening + f.Production + f.Imports - f.Exports, f.Used + f.Closing, 7);
+                Assert.Equal(f.Opening + f.Production + f.Imports - f.Exports, f.Used + f.Closing, 1e-10);
                 Assert.InRange(f.Used, 0, f.Demand);
                 if (old is null) continue;
                 Assert.Equal(old.Fuels[k].Closing, f.Opening);
-                if (k < 3) Assert.Equal(old.Fuels[k].Deposit + f.Discovery, f.Deposit + f.Production, 6);
+                if (k < 3) Assert.Equal(old.Fuels[k].Deposit + f.Discovery, f.Deposit + f.Production, 1e-9);
             }
             Assert.Equal(b.Generation + b.Imports + b.Storage.Sum(s => s.Discharge),
-                b.Used + b.Lost + b.Spill + b.Exports + b.Storage.Sum(s => s.Charge), 7);
-            Assert.Equal(b.Generation, b.Plants.Sum(p => p.Output), 7);
-            Assert.Equal(b.Generation, b.Regions.Sum(r => r.Generation), 7);
+                b.Used + b.Lost + b.Spill + b.Exports + b.Storage.Sum(s => s.Charge), 1e-10);
+            Assert.Equal(b.Generation, b.Plants.Sum(p => p.Output), 1e-10);
+            Assert.Equal(b.Generation, b.Regions.Sum(r => r.Generation), 1e-10);
             Assert.Equal(0, b.Regions.Sum(r => r.NetIn), 7);
             foreach (var s in b.Storage)
             {
@@ -126,7 +257,7 @@ public sealed class EnergySystemTests
             }
             Assert.InRange(b.AtSea, 0, b.LngCapacity + 1e-10);
             Assert.InRange(b.LngSent, 0, b.LngCapacity + 1e-10);
-            Assert.Equal(b.Used + b.Unserved, b.Demand, 7);
+            Assert.Equal(b.Used + b.Unserved, b.Demand, 1e-10);
             Assert.Equal(b.AtSea, b.Purchases.Where(f => f.Mode == "LNG").Sum(f => f.Volume), 7);
             var p = b.History[^1];
             Assert.Equal(p.Price, 1 + p.Fuel + p.Weather + p.Currency + p.Grid + p.Regulation, 8);

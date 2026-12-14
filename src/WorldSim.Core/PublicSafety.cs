@@ -3,7 +3,8 @@ using System.Collections.Immutable;
 namespace WorldSim.Core;
 
 public sealed record SafetyCalibration(double Property, double Violence, double Fraud, double Corruption,
-    double Reporting, double Recording, double PoliceFtePer100k, double CourtCasesPer100k);
+    double Reporting, double Recording, double PoliceFtePer100k, double CourtCasesPer100k,
+    double? IntentionalHomicideVictimsPer100k = null);
 
 public sealed record CrimeMonth(string Category, long Incidents, long Reports, long Recorded, double Risk);
 
@@ -14,7 +15,7 @@ public sealed record SafetyMonth(DateOnly Month, DateOnly Published, ImmutableAr
     long CourtClosed, long CourtOpen, double PoliceTrust, double CourtTrust, double SenseOfSafety,
     double Reporting, double Recording, long? CohortIntake, long? CohortCleared, double Funding,
     long CourtOtherIntake = 0, long CourtCapacity = 0, long CourtConvictions = 0, long CourtAcceptedReferrals = 0,
-    long? Population = null);
+    long? Population = null, long? IntentionalHomicideVictims = null);
 
 public sealed record SafetyState(double PoliceFte, double PoliceTrust, double CourtTrust, double SenseOfSafety,
     double Reporting, long OlderPoliceCases, long OpenCourtCases, long PendingReferrals,

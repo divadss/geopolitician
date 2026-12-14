@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "japan-wfp-north-korea-emergency-food-2000",
+  "state": "ready",
+  "summary": "Japonský příspěvek WFP pro KLDR z března 2000, země nákupu, průběžné předání a skutečné rozpětí přepravy. Odhad měsíčního limitu pomoci v jediné jednotce jídla. Samostatně evidovaný jihokorejský úvěr na náklad z Číny a Thajska se do daru nezahrnuje.",
+  "sources": [
+    {
+      "id": "mofa-march",
+      "publisher": "Ministry of Foreign Affairs of Japan",
+      "title": "Press Conference by the Press Secretary, 17 March 2000",
+      "url": "https://www.mofa.go.jp/announce/press/2000/3/317.html",
+      "accessed_on": "2026-12-14",
+      "edition": "17 March 2000"
+    },
+    {
+      "id": "mofa-august",
+      "publisher": "Ministry of Foreign Affairs of Japan",
+      "title": "事務次官会見記録（平成12年8月）",
+      "url": "https://www.mofa.go.jp/mofaj/press/kaiken/jikan/j_0008.html",
+      "accessed_on": "2026-12-14",
+      "edition": "7 August 2000"
+    },
+    {
+      "id": "mofa-october",
+      "publisher": "Ministry of Foreign Affairs of Japan",
+      "title": "Press Conference by the Press Secretary, 6 October 2000",
+      "url": "https://www.mofa.go.jp/announce/press/2000/10/1006.html",
+      "accessed_on": "2026-12-14",
+      "edition": "6 October 2000"
+    },
+    {
+      "id": "mofa-bluebook",
+      "publisher": "Ministry of Foreign Affairs of Japan",
+      "title": "Diplomatic Bluebook 2002, Chapter 1, Korean Peninsula",
+      "url": "https://www.mofa.go.jp/mofaj/gaiko/bluebook/2002/gaikou/html/honpen/chap01_03_04.html",
+      "accessed_on": "2026-12-14",
+      "edition": "2002"
+    },
+    {
+      "id": "wfp-unhcr",
+      "publisher": "World Food Programme and UNHCR",
+      "title": "Guidelines for Estimating Food and Nutritional Needs in Emergencies",
+      "url": "https://www.unhcr.org/us/sites/en-us/files/legacy-pdf/3b9cbef7a.pdf#page=11",
+      "accessed_on": "2026-12-14",
+      "edition": "Annex III, p. 10 (PDF p. 11)"
+    },
+    {
+      "id": "usda-ks0107",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Food Aid to the North Korea, GAIN KS0107",
+      "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Food+Aid+to+the+North+Korea_Seoul_Korea+-+Republic+of_10-02-2000.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2 October 2000"
+    },
+    {
+      "id": "usda-ks6034",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Korea Grain and Feed Annual, GAIN KS6034",
+      "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Grain+and+Feed+Annual_Seoul_Korea+-+Republic+of_03-31-2006.pdf#page=31",
+      "accessed_on": "2026-12-14",
+      "edition": "31 March 2006, p. 31"
+    },
+    {
+      "id": "fao-wfp-dprk",
+      "publisher": "FAO and World Food Programme",
+      "title": "FAO/WFP Crop and Food Supply Assessment Mission to the Democratic People’s Republic of Korea",
+      "url": "https://www.fao.org/4/y1418e/y1418e00.htm",
+      "accessed_on": "2026-12-14",
+      "edition": "26 July 2001"
+    }
+  ],
+  "records": [
+    {
+      "id": "jpn-prk-grant-recipient-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-recipient",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-17",
+        "end": "2000-03-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "PRK",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "mofa-march",
+          "locator": "Japanese food aid to North Korea. Decision announced on 7 March and WFP financing approved on 17 March. Procurement in Japan for North Korea."
+        }
+      ],
+      "notes": "Příjemcem je KLDR. WFP organizoval nákup a distribuci."
+    },
+    {
+      "id": "jpn-prk-grant-origin-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-origin",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-17",
+        "end": "2000-03-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "JPN",
+      "unit": "government_code",
+      "citations": [
+        {
+          "source_id": "mofa-march",
+          "locator": "Japanese food aid to North Korea. Decision announced on 7 March and WFP financing approved on 17 March. Procurement in Japan for North Korea."
+        },
+        {
+          "source_id": "mofa-august",
+          "locator": "7 August, monitoring mission to North Korea. Question on the transfer of the entire 100,000 t, answer gives 90,000 t as of 7 August. Government stocks."
+        }
+      ],
+      "notes": "Potraviny ze státních zásob Japonska. Plátce a země výdeje se v tomto případě shodují."
+    },
+    {
+      "id": "jpn-prk-grant-budget-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-financing",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-17",
+        "end": "2000-03-17",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3840,
+      "unit": "million_jpy",
+      "citations": [
+        {
+          "source_id": "mofa-march",
+          "locator": "Japanese food aid to North Korea. Decision announced on 7 March and WFP financing approved on 17 March. Procurement in Japan for North Korea."
+        }
+      ],
+      "notes": "Přibližný příspěvek WFP. Nevstupuje do simulace jako další dar či kupní cena za náklad."
+    },
+    {
+      "id": "jpn-prk-grant-volume-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-volume",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-17",
+        "end": "2000-03-17",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 100000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "mofa-march",
+          "locator": "Japanese food aid to North Korea. Decision announced on 7 March and WFP financing approved on 17 March. Procurement in Japan for North Korea."
+        },
+        {
+          "source_id": "mofa-october",
+          "locator": "Item 9, Questions on food aid to North Korea. Preparation time for the March decision, first shipment May and last shipment completed in August 2000."
+        }
+      ],
+      "notes": "Přibližně 100 000 tun rýže podle březnového rozhodnutí. Přeprava proběhla od května do srpna."
+    },
+    {
+      "id": "jpn-prk-grant-handover-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-handed-over",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-07",
+        "end": "2000-08-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 90000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "mofa-august",
+          "locator": "7 August, monitoring mission to North Korea. Question on the transfer of the entire 100,000 t, answer gives 90,000 t as of 7 August. Government stocks."
+        }
+      ],
+      "notes": "Průběžný kumulativní součet předaného nákladu k 7. srpnu. Část březnového závazku, nepřičítá se znovu."
+    },
+    {
+      "id": "jpn-prk-grant-energy-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-energy-density",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 360,
+      "unit": "kcal_per_100g",
+      "citations": [
+        {
+          "source_id": "wfp-unhcr",
+          "locator": "Annex III, Nutritional Value of commonly used food aid commodities in Emergencies, Rice row, energy per 100 g."
+        }
+      ],
+      "notes": "Standard WFP a UNHCR pro přepočet hmotnosti tohoto nákladu. Složení konkrétní zásilky nebylo změřeno. Období odpovídá použití koeficientu."
+    },
+    {
+      "id": "jpn-prk-grant-monthly-2000",
+      "record_set": "jpn-wfp-prk-march-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-monthly-ceiling",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 25.714285714285715,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "mofa-march",
+          "locator": "Japanese food aid to North Korea. Decision announced on 7 March and WFP financing approved on 17 March. Procurement in Japan for North Korea."
+        },
+        {
+          "source_id": "mofa-august",
+          "locator": "7 August, monitoring mission to North Korea. Question on the transfer of the entire 100,000 t, answer gives 90,000 t as of 7 August. Government stocks."
+        },
+        {
+          "source_id": "mofa-october",
+          "locator": "Item 9, Questions on food aid to North Korea. Preparation time for the March decision, first shipment May and last shipment completed in August 2000."
+        },
+        {
+          "source_id": "wfp-unhcr",
+          "locator": "Annex III, Nutritional Value of commonly used food aid commodities in Emergencies, Rice row, energy per 100 g."
+        }
+      ],
+      "notes": "Pouze pro deficit po komerčním trhu a dřívější pomoci. Nevyužitá část měsíčního stropu propadá.",
+      "estimation": {
+        "search": "Japonské ministerstvo zahraničí uvádí objem, interval a stav předání k 7. srpnu. Přesné měsíční zásilky chybějí.",
+        "method": "100 000 t × 10 000 porcí po 100 g na tunu × 360 kcal / 3 500 000 000 kcal na jednotku jídla / 4 měsíce = 25,7142857143 jednotky za měsíc.",
+        "assumptions": [
+          "Stejný strop pro každý měsíc od května do srpna 2000. Průběžný součet k 7. srpnu naznačuje nerovnoměrné skutečné dodávky.",
+          "Jediná stávající námořní trasa mezi zeměmi. Distribuce na stejné pevnině podle podílů schodků. Výdej vyžaduje volné domácí zásoby, prostor na trase, v přístavech a na lodích.",
+          "Ocenění společnou referenční cenou jídla. Náklady organizace a přímé finanční toky WFP zvlášť nemodelujeme."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "jpn-prk-other-grant-2001",
+      "record_set": "jpn-wfp-prk-october-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.grant-separate-delivery",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 500000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "mofa-bluebook",
+          "locator": "Korean Peninsula, paragraph mentioning WFP food assistance of 500,000 tonnes of rice in 2001."
+        }
+      ],
+      "notes": "Samostatné japonské dodávky v roce 2001 jsou mimo tento pilot."
+    },
+    {
+      "id": "kor-prk-credit-chn-2000",
+      "record_set": "kor-prk-credit-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.credit-volume-chn",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "usda-ks0107",
+          "locator": "Highlights and contract details. Direct cargoes from China and Thailand financed on credit by South Korea. October–December dates are plans. A separate WFP grant is also mentioned."
+        },
+        {
+          "source_id": "usda-ks6034",
+          "locator": "p. 31. Grain Aid on Long-Term Credit by South Korean Government, calendar 2000, origin and quantities. Source Ministry of Unification."
+        }
+      ],
+      "notes": "Úvěr Jižní Koreje z roku 2000, původ nákladu Čína. Skutečné měsíce dodávek nejsou přebírány z plánu."
+    },
+    {
+      "id": "kor-prk-credit-tha-2000",
+      "record_set": "kor-prk-credit-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.credit-volume-tha",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "usda-ks0107",
+          "locator": "Highlights and contract details. Direct cargoes from China and Thailand financed on credit by South Korea. October–December dates are plans. A separate WFP grant is also mentioned."
+        },
+        {
+          "source_id": "usda-ks6034",
+          "locator": "p. 31. Grain Aid on Long-Term Credit by South Korean Government, calendar 2000, origin and quantities. Source Ministry of Unification."
+        }
+      ],
+      "notes": "Úvěr Jižní Koreje z roku 2000, původ nákladu Thajsko. Obě úvěrové položky zůstávají mimo grant a bilanci jihokorejské sklizně."
+    },
+    {
+      "id": "kor-prk-credit-control-2001",
+      "record_set": "kor-prk-credit-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.credit-imports-reported",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 500000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fao-wfp-dprk",
+          "locator": "Concessional imports and humanitarian assistance for marketing year November 2000 to October 2001, progress at June 2001."
+        }
+      ],
+      "notes": "Kontrolní součet zvýhodněných dovozů spojovaných s republikou Korea za probíhající hospodářský rok. Nepřičítá se k objemům podle země původu."
+    }
+  ],
+  "open_questions": [
+    "Japonská pomoc z března 2000 má doložené krajní měsíce přepravy a jeden průběžný součet. Ověřit podrobné měsíční výkazy, přístavy, distribuční síť a přepravní ztráty.",
+    "Úvěr Jižní Koreje je samostatný závazek. Ověřit skutečnou měsíční přepravu z Číny a Thajska, evidenci splátek a překryv s již modelovaným obchodem. Zapojení vyžaduje oddělit fyzický původ od financování.",
+    "Samostatných 500 tisíc tun japonské pomoci z dalšího rozhodnutí bylo realizováno v roce 2001. Nepřičítat k dávce z března 2000. Ověřit měsíční rozpis roku 2001."
+  ]
+}

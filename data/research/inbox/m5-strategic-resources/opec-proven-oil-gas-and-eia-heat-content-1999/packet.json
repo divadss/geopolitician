@@ -1,0 +1,3359 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-strategic-resources",
+  "batch_id": "opec-proven-oil-gas-and-eia-heat-content-1999",
+  "state": "ready",
+  "summary": "Národní prokázané zásoby ropy a plynu ke konci roku 1999 v ročence OPEC 2000. Údaj o společném území bývalého SSSR a souhrnné řádky nejsou přerozdělovány. Dvě jednotky řady EIA pro těžbu suchého plynu umožňují odhad energie v jednotce plynu v příslušné zemi. Jde o dvě vyjádření téže těžby.",
+  "sources": [
+    {
+      "id": "opec-asb",
+      "publisher": "Organization of the Petroleum Exporting Countries",
+      "title": "Annual Statistical Bulletin 2000, Oil and gas data, tables 33 and 34",
+      "url": "https://www.opec.org/assets/assetdb/asb-2000.pdf",
+      "edition": "2000",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "eia-intl",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "International Energy Statistics, INTL",
+      "url": "https://api.eia.gov/bulk/INTL.zip",
+      "edition": "INTL.txt, SHA-256 archivu 2a79be689b8d93787745b129630b1a5a97365ecb4528381d02da490264628857",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "record_set": "can-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "id": "can-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 8726.3,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Canada, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "usa-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "id": "usa-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 21034,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, United States, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "arg-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "id": "arg-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2753.4,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Argentina, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "bra-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "id": "bra-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 7357.5,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Brazil, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "col-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "id": "col-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2577.2,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Colombia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ecu-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "id": "ecu-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3040,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Ecuador, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "mex-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "id": "mex-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 28399,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Mexico, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ven-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela",
+        "mapping": "exact"
+      },
+      "id": "ven-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 76848.1,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Venezuela, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "dnk-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "id": "dnk-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1069.3,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Denmark, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ita-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "id": "ita-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 621.8,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Italy, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "nor-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "id": "nor-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 13485,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Norway, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "gbr-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "id": "gbr-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5153.3,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, United Kingdom, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "irn-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "IR Iran",
+        "mapping": "exact"
+      },
+      "id": "irn-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 93100,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, IR Iran, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "irq-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "IRQ",
+        "source_label": "Iraq",
+        "mapping": "exact"
+      },
+      "id": "irq-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 112500,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Iraq, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "kwt-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "id": "kwt-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 96500,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Kuwait, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "omn-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "id": "omn-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5700,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Oman, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "qat-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "id": "qat-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3700,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Qatar, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "sau-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "id": "sau-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 262784,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Saudi Arabia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "syr-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syrian Arab Republic",
+        "mapping": "exact"
+      },
+      "id": "syr-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2500,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Syrian Arab Republic, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "are-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "ARE",
+        "source_label": "United Arab Emirates",
+        "mapping": "exact"
+      },
+      "id": "are-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 97800,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, United Arab Emirates, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "dza-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "id": "dza-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 11314,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Algeria, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ago-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "id": "ago-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5412,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Angola, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "egy-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "id": "egy-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2947.6,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Egypt, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "gab-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "id": "gab-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2499,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Gabon, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "lby-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "SP Libyan AJ",
+        "mapping": "exact"
+      },
+      "id": "lby-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 29500,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, SP Libyan AJ, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "nga-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "id": "nga-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 29000,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Nigeria, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "aus-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "id": "aus-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2895,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Australia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "brn-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei",
+        "mapping": "exact"
+      },
+      "id": "brn-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1350,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Brunei, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "chn-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "id": "chn-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 24000,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, China, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ind-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "id": "ind-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5018,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, India, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "idn-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "id": "idn-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5201,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Indonesia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "mys-1999-oil",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "id": "mys-1999-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3900,
+      "unit": "million_barrels",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 33, p. 34, Malaysia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "can-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "id": "can-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1809,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Canada, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "can-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "id": "can-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6762205.913026012,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CAN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "can-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "id": "can-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 177.4116743386314,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CAN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "usa-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "id": "usa-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4645,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, United States, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "usa-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "id": "usa-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20405521.515170142,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-WP27-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "usa-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "id": "usa-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 533.2694351002108,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-WP27-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "arg-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "id": "arg-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 720,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Argentina, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "arg-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "id": "arg-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1346016.338392653,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ARG-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "arg-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "id": "arg-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 34.57032626056303,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ARG-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "col-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "id": "col-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 193,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Colombia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "col-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "id": "col-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 179299.9363039805,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-COL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "col-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "id": "col-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.18004888717722,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-COL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "mex-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "id": "mex-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 861,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Mexico, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "mex-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "id": "mex-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1410214.4804666068,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MEX-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "mex-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "id": "mex-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 35.74033730264746,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MEX-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tto-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad & Tobago",
+        "mapping": "exact"
+      },
+      "id": "tto-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 602,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Trinidad & Tobago, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "tto-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad & Tobago",
+        "mapping": "exact"
+      },
+      "id": "tto-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 456718.87906698935,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TTO-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tto-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad & Tobago",
+        "mapping": "exact"
+      },
+      "id": "tto-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.73011070397467,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TTO-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ven-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela",
+        "mapping": "exact"
+      },
+      "id": "ven-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4152.4,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Venezuela, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ven-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela",
+        "mapping": "exact"
+      },
+      "id": "ven-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1188384.546512157,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-OPSA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ven-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "VEN",
+        "source_label": "Venezuela",
+        "mapping": "exact"
+      },
+      "id": "ven-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26.78025274104362,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-OPSA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "hun-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "id": "hun-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 81.3,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Hungary, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "hun-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "id": "hun-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 122030.27236600856,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-HUN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "hun-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "id": "hun-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.401032097546279,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-HUN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "pol-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "id": "pol-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 146,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Poland, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "pol-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "id": "pol-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 144370.31370014322,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-POL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "pol-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "id": "pol-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.974046943015346,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-POL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "rou-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "id": "rou-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 348,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Romania, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "rou-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "id": "rou-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 526436.6134630047,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ROU-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "rou-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "id": "rou-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.2001340150418,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ROU-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "dnk-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "id": "dnk-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 142,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Denmark, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "dnk-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "id": "dnk-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 327140.35741146066,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-DNK-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "dnk-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "id": "dnk-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.77007333076583,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-DNK-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "deu-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "id": "deu-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 340,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Germany, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "deu-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "id": "deu-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 777486.965134582,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-DEU-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "deu-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "id": "deu-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23.315220039485887,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-DEU-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ita-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "id": "ita-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 208,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Italy, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ita-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "id": "ita-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 666119.7820643851,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ITA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ita-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "id": "ita-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.476164932878206,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ITA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nld-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "id": "nld-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1714,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Netherlands, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "nld-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "id": "nld-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2515323.8265435696,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NLD-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nld-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "id": "nld-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 75.51371266745433,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NLD-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nor-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "id": "nor-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3808,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Norway, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "nor-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "id": "nor-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2009031.750313326,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NOR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nor-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "id": "nor-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 49.88047075142852,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NOR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gbr-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "id": "gbr-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 755,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, United Kingdom, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "gbr-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "id": "gbr-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3894859.2995763505,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-GBR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gbr-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "id": "gbr-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 98.71093159329409,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-GBR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "irn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "IR Iran",
+        "mapping": "exact"
+      },
+      "id": "irn-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 22370,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, IR Iran, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "irn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "IR Iran",
+        "mapping": "exact"
+      },
+      "id": "irn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2274188.2856974113,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IRN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "irn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "IR Iran",
+        "mapping": "exact"
+      },
+      "id": "irn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 57.8005454978462,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IRN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "irq-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRQ",
+        "source_label": "Iraq",
+        "mapping": "exact"
+      },
+      "id": "irq-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3285,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Iraq, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "irq-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRQ",
+        "source_label": "Iraq",
+        "mapping": "exact"
+      },
+      "id": "irq-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 124053.3404388517,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IRQ-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "irq-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRQ",
+        "source_label": "Iraq",
+        "mapping": "exact"
+      },
+      "id": "irq-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.18003001181922,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IRQ-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "kwt-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "id": "kwt-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1482,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Kuwait, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "kwt-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "id": "kwt-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 337050.5853432952,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-KWT-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "kwt-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "id": "kwt-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.64008154154656,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-KWT-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "qat-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "id": "qat-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 11157,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Qatar, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "qat-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "id": "qat-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 860181.1813448679,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-QAT-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "qat-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "QAT",
+        "source_label": "Qatar",
+        "mapping": "exact"
+      },
+      "id": "qat-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22.05020810082195,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-QAT-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "sau-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "id": "sau-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 6146,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Saudi Arabia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "sau-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "id": "sau-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1802284.3799606757,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-SAU-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "sau-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "id": "sau-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 46.2004360207698,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-SAU-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "are-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ARE",
+        "source_label": "United Arab Emirates",
+        "mapping": "exact"
+      },
+      "id": "are-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5936,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, United Arab Emirates, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "are-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ARE",
+        "source_label": "United Arab Emirates",
+        "mapping": "exact"
+      },
+      "id": "are-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1483958.8271364523,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ARE-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "are-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ARE",
+        "source_label": "United Arab Emirates",
+        "mapping": "exact"
+      },
+      "id": "are-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 38.04035900930916,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ARE-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "dza-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "id": "dza-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4523,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Algeria, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "dza-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "id": "dza-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3419345.713104085,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-DZA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "dza-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "DZA",
+        "source_label": "Algeria",
+        "mapping": "exact"
+      },
+      "id": "dza-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 81.43076851020098,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-DZA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "egy-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "id": "egy-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1250,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Egypt, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "egy-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "id": "egy-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 572283.8063641366,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-EGY-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "egy-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "id": "egy-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.67013845075093,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-EGY-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "lby-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "SP Libyan AJ",
+        "mapping": "exact"
+      },
+      "id": "lby-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1315,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, SP Libyan AJ, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "lby-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "SP Libyan AJ",
+        "mapping": "exact"
+      },
+      "id": "lby-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 202854.51895661285,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-LBY-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "lby-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "LBY",
+        "source_label": "SP Libyan AJ",
+        "mapping": "exact"
+      },
+      "id": "lby-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.2000490759308,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-LBY-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nga-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "id": "nga-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3568,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Nigeria, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "nga-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "id": "nga-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 271122.86668239604,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NGA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nga-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NGA",
+        "source_label": "Nigeria",
+        "mapping": "exact"
+      },
+      "id": "nga-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.95006559186905,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NGA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "aus-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "id": "aus-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3500,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Australia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "aus-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "id": "aus-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1270930.5452372453,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AUS-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "aus-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "id": "aus-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 31.613298353346227,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AUS-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "chn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "id": "chn-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1375,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, China, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "chn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "id": "chn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1090305.631057169,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CHN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "chn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "id": "chn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25.183237669070255,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CHN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ind-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "id": "ind-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 650,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, India, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "ind-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "id": "ind-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 820606.2185739903,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IND-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ind-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "id": "ind-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.3002010225627,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IND-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "idn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "id": "idn-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3770,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Indonesia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "idn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "id": "idn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2881872.5231477777,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IDN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "idn-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "id": "idn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70.96066969770185,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IDN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "mys-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "id": "mys-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2413,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Malaysia, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "mys-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "id": "mys-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1483439.0599372303,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MYS-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "mys-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "id": "mys-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 37.81035683864299,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MYS-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "pak-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "id": "pak-1999-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 649,
+      "unit": "billion_standard_cubic_metres",
+      "citations": [
+        {
+          "source_id": "opec-asb",
+          "locator": "Table 34, p. 36, Pakistan, 1999, year-end"
+        }
+      ]
+    },
+    {
+      "record_set": "pak-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "id": "pak-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 772564.0804609463,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PAK-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "pak-1999-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "id": "pak-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22.2002095164738,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PAK-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Porovnat s původními národními účty zásob a odlišit kondenzáty, kapaliny ze zemního plynu a metodiky výhřevnosti. Pro USA se ročenka liší od národního výkazu EIA.",
+    "Doplnit nečlenské země vykázané v souhrnu a samostatné země bývalého SSSR."
+  ]
+}

@@ -1,7 +1,8 @@
+import { numberFormat, language } from './format'
 export const indicators = {
   gdp: ['GDP', 'millions of USD · monthly rate × 12', 'money'],
   annualGdp: ['GDP · last 12 months', 'millions of USD · 12 settled months', 'money'],
-  perCapita: ['GDP per capita', 'USD per resident · monthly rate × 12', 'usd'],
+  perCapita: ['Nominal GDP per capita', 'USD per resident · monthly rate × 12', 'usd'],
   realGdp: ['Real GDP', 'millions of opening USD · monthly rate × 12', 'money'],
   growth: ['Real GDP growth', 'same month a year earlier', 'change'],
   inflation: ['Inflation', 'consumer prices · year over year', 'change'],
@@ -64,18 +65,18 @@ export type RankedCountry = Record<Indicator, number | null> & {
   history: { published: string; employment?: number | null; support?: number | null; debtUsd?: number; population: number; nominalOutputUsd: number; realOutputUsd: number }[]
 }
 
-const numeric = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const decimal = new Intl.NumberFormat('en', { maximumFractionDigits: 4 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
-const change = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2, signDisplay: 'exceptZero' })
-const cash = new Intl.NumberFormat('en', { maximumFractionDigits: 2, style: 'currency', currency: 'USD' })
+const numeric = numberFormat({ maximumFractionDigits: 2 })
+const decimal = numberFormat({ maximumFractionDigits: 4 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
+const change = numberFormat({ style: 'percent', maximumFractionDigits: 2, signDisplay: 'exceptZero' })
+const cash = numberFormat({ maximumFractionDigits: 2, style: 'currency', currency: 'USD' })
 
 export function formatValue(row: Partial<RankedCountry>, key: Indicator) {
   const value = row[key]
   if (value == null) return '—'
   if (key === 'debtRatio' && row.debtRatioEstimated) return '≈ ' + percent.format(value)
   switch (indicators[key][2]) {
-    case 'money': return '$' + numeric.format(value) + 'M'
+    case 'money': return language.value === 'cs' ? numeric.format(value) + ' mil. USD' : '$' + numeric.format(value) + 'M'
     case 'usd': return cash.format(value)
     case 'change': return change.format(value)
     case 'share': return percent.format(value)

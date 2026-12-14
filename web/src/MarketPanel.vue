@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 import { computed, ref } from 'vue'
 import { formatMoney } from './money'
 import type { CommodityExchange, Country, EconomicReport, HousingMarket } from './api'
@@ -14,10 +15,10 @@ const props = defineProps<{
   isState: boolean
   countries: Country[]
 }>()
-const compact = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const whole = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
-const delta = new Intl.NumberFormat('en', { signDisplay: 'exceptZero', maximumFractionDigits: 2 })
+const compact = numberFormat({ maximumFractionDigits: 2 })
+const whole = numberFormat({ maximumFractionDigits: 0 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
+const delta = numberFormat({ signDisplay: 'exceptZero', maximumFractionDigits: 2 })
 const fmt = (v: number) => compact.format(v)
 const pct = (v: number | null) => v == null ? '—' : percent.format(v)
 const count = (v: number) => whole.format(v)
@@ -39,7 +40,7 @@ const fifth = ref(2)
 const group = computed(() => living.value.groups[fifth.value])
 const deliveries = computed(() => props.report.suppliers.reduce((sum, item) => sum + item.deliveredUsd, 0))
 const customs = computed(() => props.report.customs)
-const rate = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 }).format
+const rate = numberFormat({ style: 'percent', maximumFractionDigits: 2 }).format
 const partner = (id: string) => props.countries.find(country => country.id === id)?.name ?? id
 const series = computed(() => props.report.history)
 const maximum = computed(() => Math.max(.001, ...series.value.map(p => p.real)))
@@ -64,28 +65,29 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     <p v-if="report.annualGrowth == null">Annual comparisons appear after 13 monthly reports.</p>
     <div class="chart">
       <header><span>Real GDP · {{ month(point.month) }}</span><b>{{ usd(point.real) }}</b></header>
-      <div class="bars" role="group" aria-label="Monthly real GDP at opening exchange rates" @mouseleave="focus = null" @focusout="focus = null">
+      <div v-if="series.length > 1" class="bars" role="group" aria-label="Monthly real GDP at opening exchange rates" @mouseleave="focus = null" @focusout="focus = null">
         <button
           v-for="(sample, i) in series" :key="sample.month" type="button"
           :aria-label="month(sample.month) + ' · ' + usd(sample.real)" :class="{ active: sample === point }"
           @focus="focus = i" @mouseenter="focus = i" @click="focus = i"
         >
-          <span :style="{ height: pct(sample.real / maximum) }" />
+          <span :style="{ height: (100 * sample.real / maximum) + '%' }" />
         </button>
       </div>
-      <header><span>{{ month(series[0]?.month ?? report.month) }}</span><span>Opening USD</span><span>{{ month(report.month) }}</span></header>
+      <small v-if="series.length < 2">Opening USD</small>
+      <header v-else><span>{{ month(series[0]?.month ?? report.month) }}</span><span>Opening USD</span><span>{{ month(report.month) }}</span></header>
     </div>
     <p>Estimated breakdowns use model assumptions. Changes are measured over settled months.</p>
     <details v-if="contributions.length" open>
       <summary>Monthly real GDP change · {{ delta.format(change) }}%</summary>
       <div v-for="row in contributions" :key="row.name" class="bridge">
         <span>{{ row.name }}</span>
-        <span class="track"><i :class="{ negative: row.points < 0 }" :style="{ width: pct(.5 * Math.abs(row.points) / scale) }" /></span>
+        <span class="track"><i :class="{ negative: row.points < 0 }" :style="{ width: (50 * Math.abs(row.points) / scale) + '%' }" /></span>
         <b>{{ delta.format(row.points) }} pp</b>
       </div>
       <p>Contributions in percentage points. Values may differ by rounding.</p>
     </details>
-    <details>
+    <details data-account="households">
       <summary>Households and living standards</summary>
       <dl>
         <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
@@ -111,7 +113,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Debt service</dt><dd>{{ money(group.debtService) }}</dd></div>
       </dl>
     </details>
-    <details>
+    <details data-account="production">
       <summary>Industries and businesses · {{ report.industries.length }}</summary>
       <select v-model="selected" aria-label="Industry breakdown">
         <option v-for="(item, i) in report.industries" :key="item.name" :value="i">{{ item.name }}</option>
@@ -182,7 +184,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         </template>
       </dl>
     </details>
-    <details>
+    <details data-account="trade">
       <summary>Trade and suppliers · {{ report.suppliers.length }}</summary>
       <dl>
         <div><dt>Exports / imports</dt><dd>{{ usd(foreign.exportsUsd) }} / {{ usd(foreign.importsUsd) }}</dd></div>
@@ -248,7 +250,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Domestic electricity</dt><dd>{{ fmt(100 * foreign.electricity) }}</dd></div>
       </dl>
     </details>
-    <details>
+    <details data-account="currency">
       <summary>Currency and financial stability</summary>
       <dl v-if="crisis">
         <div><dt>Banking stress</dt><dd>{{ pct(crisis.bankingStress) }}</dd></div>
@@ -329,7 +331,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
 .markets p { margin-block: .45rem; }
 .markets header strong { color: var(--gold); }
 .readings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); border-radius: 7px; overflow: hidden; margin: .75rem 0; }
-.readings div { padding: .65rem; background: var(--raised); color: #b7c8d0; font-size: 12px; overflow-wrap: anywhere; }
+.readings div { padding: .65rem; background: var(--raised); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .readings strong { display: block; color: var(--text); font-size: 1.12rem; margin-top: .25rem; }
 .chart { margin: 1rem 0; }
 .bars { display: flex; height: 80px; gap: 3px; margin-block: .6rem .3rem; border-bottom: 1px solid var(--line); }

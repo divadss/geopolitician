@@ -23,6 +23,7 @@ public sealed class WorldProgressTests
             var prior = world;
             while (world.Date < scenario.Start.AddMonths(month)) world = engine.Advance(world, true);
             var countries = world.Countries;
+            if (month == 12) CheckBusinessResearch(scenario, world);
             var reports = countries.Select(c => c.Progress!).ToArray();
             Assert.All(countries, c =>
             {
@@ -85,6 +86,23 @@ public sealed class WorldProgressTests
         Assert.All(world.Records.Value, x => Assert.True(x.Achieved <= world.Date));
         var json = JsonSerializer.Serialize(chile, ScenarioLoader.JsonOptions);
         Assert.Equal(json, JsonSerializer.Serialize(JsonSerializer.Deserialize<CountryProgress>(json, ScenarioLoader.JsonOptions), ScenarioLoader.JsonOptions));
+    }
+
+    private static void CheckBusinessResearch(Scenario scenario, WorldState world)
+    {
+        var regions = world.Regions.ToDictionary(r => r.Id);
+        foreach (var (id, business) in new[] { ("CZE", .66 / 1.10), ("DEU", 1.67 / 2.39), ("NOR", .90 / 1.62) })
+        {
+            var results = world.Technology!.Countries.Single(c => c.CountryId == id);
+            Assert.True(results.LastResearchShare > 0);
+            var output = scenario.Countries.Single(c => c.Id == id).Regions.Select(r => regions[r.Id].Accounts!).ToArray();
+            var industrial = output.Sum(a => a.Production.Industry.RealOutput) / output.Sum(a => a.RealGdp);
+            var expected = Math.Clamp(.5 + business * (industrial - .5), 0, 1);
+            var industryGain = results.FinancedResults.Industry / results.Knowledge.Industry - 1;
+            var serviceGain = results.FinancedResults.Services / results.Knowledge.Services - 1;
+            Assert.True(industryGain > 0 && serviceGain > 0);
+            Assert.Equal(expected, 2 * industryGain / (industryGain + serviceGain) - .65, 8);
+        }
     }
 
     [Fact]

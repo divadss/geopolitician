@@ -18,21 +18,24 @@ internal static class InterventionEndpoints
             var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
             return run == null ? Results.NotFound() : Results.Ok(db.PlayerEvents(run.BranchId, country, run.World.Date, offset ?? 0, run.World.Revision));
         });
-        group.MapGet("", (string id, string country, Worlds worlds, SqliteRunStore db, ClaimsPrincipal user) =>
+        group.MapGet("", (string id, string country, string? region, Worlds worlds, SqliteRunStore db, ClaimsPrincipal user) =>
         {
             if (!Account(user, out var account)) return Results.Unauthorized();
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             var run = runner.Current;
             if (run.World.Countries.FirstOrDefault(c => c.Id == country) is not { } nation) return Results.NotFound();
+            var scenario = runner.Scenario.At(run.World);
+            var policy = db.Rules(id);
             return Results.Ok(new
             {
                 run.BranchId,
                 run.Paused,
                 AccountId = account,
-                Policy = db.Rules(id),
+                Policy = policy,
+                RegionalPrices = region == null ? null : InterventionMarket.RegionalPrices(scenario, run.World, country, region, policy),
                 Metrics = InterventionMarket.Catalog.Values.OrderBy(m => m.Group).ThenBy(m => m.Label),
                 Parties = nation.Politics?.Parties.Select(p => new { p.Id, p.Name }) ?? [],
-                Partners = runner.Scenario.At(run.World).Countries.Where(c => c.Id != country)
+                Partners = scenario.Countries.Where(c => c.Id != country)
                     .Select(c => new { c.Id, c.Name }).OrderBy(c => c.Name)
             });
         }).RequireAuthorization();

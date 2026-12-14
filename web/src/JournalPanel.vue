@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { t } from './observer/locale'
+import { durationLabel, numberFormat } from './format'
 import { chartMetric, federalMetric, metrics, type Metric } from './observer/trend-metrics'
 import { displayCountry } from './observer/preferences'
 import MigrationReports from './observer/MigrationReports.vue'
 import Spark from './observer/AtlasSpark.vue'
 import { rankingKey } from './observer/atlas'
-import { computed, inject, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, inject, defineAsyncComponent, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { request, type Country, type WorldRecord, type WorldEvent } from './api'
 
 import type { Indicator } from './rankings'
@@ -14,7 +16,7 @@ const loadRankings = () => import('./CountryRankings.vue')
 const CountryRankings = defineAsyncComponent(loadRankings)
 const WorldChronicle = defineAsyncComponent(() => import('./WorldChronicle.vue'))
 const SocietyPanel = defineAsyncComponent(() => import('./SocietyPanel.vue'))
-const { data: rankings, failed: rankingError, refresh } = inject(rankingKey)!
+const { data: rankings, failed: rankingError, refresh, tableOpen: rankingsOpen } = inject(rankingKey)!
 
 const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string; period: string; records?: WorldRecord[] | null }>()
 const emit = defineEmits<{ open: [entry: WorldEvent]; inspect: [id: string]; map:[key:Indicator] }>()
@@ -40,7 +42,11 @@ interface Edition {
 }
 const dialog = ref<HTMLDialogElement>()
 const active = ref(false)
-watch(() => active.value && tab.value === 'ranks', open => { if (open) refresh(true) })
+watch(() => active.value && tab.value === 'ranks', open => {
+  rankingsOpen.value = open
+  if (open) refresh(true)
+})
+onUnmounted(() => { rankingsOpen.value = false })
 type Tab = 'news' | 'compare' | 'ranks' | 'chronicle' | 'society'
 const primary = ref('')
 const partner = ref('')
@@ -99,17 +105,17 @@ function name(id: string) {
 }
 const organization = ref('')
 function ranks(org:string) { show('ranks'); organization.value=org }
-function trend(key: Indicator) { show('compare'); comparePair(primary.value,'',key) }
+function trend(key: Indicator) { show('compare'); comparePair(props.selected || primary.value,'',key) }
 async function chainOf(id:string) { show('news'); await nextTick(); trace(id) }
 defineExpose({ show, ranks, trend, chainOf })
+const mounted = ref(false)
 function show(start: Tab) {
+  mounted.value = true
   organization.value=''
   tab.value = start
-  primary.value = props.selected || props.countries.find(c => c.id === 'CZE')?.id || sorted.value[0]?.id || ''
+  if (!primary.value || start !== 'ranks' && !partner.value) primary.value = props.selected || props.countries.find(c => c.id === 'CZE')?.id || sorted.value[0]?.id || ''
   if (primary.value === partner.value) partner.value = ''
-  through.value = ''
-  page.value = 0
-  edition.value = undefined
+  if (start === 'compare' && !partner.value) through.value = ''
   active.value = true
   dialog.value?.showModal()
 }
@@ -141,8 +147,8 @@ function openEntry(entry: WorldEvent) {
   dialog.value?.close()
   emit('open', entry)
 }
-const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
+const number = numberFormat({ maximumFractionDigits: 2 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const profiles = computed(() => [edition.value?.primary, edition.value?.comparison].filter((x): x is Profile => !!x))
 const partyLines = computed(()=>{
   const rows=edition.value?.primary.history.slice(-months.value) ?? []
@@ -241,7 +247,7 @@ function toggleTable(event: Event) {
 function format(n?: number) {
   if (n === undefined) return '—'
   if (indexed.value) return number.format(n)
-  if (metric.value === 'support') return number.format(n) + '%'
+  if (metric.value === 'support') return percent.format(n/100)
   if (['shortfall', 'energyCoverage', 'employment', 'growth', 'populationGrowth', 'inflation'].includes(metric.value)) return percent.format(n)
   return number.format(n)
 }
@@ -252,7 +258,7 @@ function format(n?: number) {
   <button aria-haspopup="dialog" @pointerenter="preload(loadRankings)" @focus="preload(loadRankings)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="show('ranks')">Rankings</button>
   <Teleport to="body">
     <dialog ref="dialog" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @close="active = !!dialog?.open">
-      <template v-if="active">
+      <template v-if="mounted">
         <header>
           <div><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small><h2 id="journal-title">World journal</h2></div>
           <button aria-label="Close journal" @click="dialog?.close()">Close</button>
@@ -284,11 +290,11 @@ function format(n?: number) {
         </section>
         <KeepAlive>
           <CountryRankings
-            v-if="tab === 'ranks'" :selected="selected" :data="rankings" :failed="rankingError"
+            v-if="active && tab === 'ranks'" :selected="selected" :data="rankings" :failed="rankingError"
             :records="records" :organization="organization" @map="dialog?.close();emit('map',$event)" @refresh="refresh()" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
           />
         </KeepAlive>
-        <template v-if="tab !== 'ranks'">
+        <template v-if="active && tab !== 'ranks'">
           <div v-if="failed" role="alert">Could not load this edition. <button @click="through = ''; revision++">Retry</button></div>
           <div v-else-if="!edition" role="status">Loading the journal…</div>
           <WorldChronicle
@@ -304,7 +310,7 @@ function format(n?: number) {
               <select v-model="days" aria-label="Edition length">
                 <option :value="1">Daily</option><option :value="7">Weekly</option><option :value="31">31 days</option>
               </select>
-              <label>Ending <input
+              <label>Edition ending <input
                 type="date" :value="through || edition.date" :min="edition.opening" :max="edition.date"
                 @change="through = ($event.target as HTMLInputElement).value"
               ></label>
@@ -319,7 +325,7 @@ function format(n?: number) {
             </div>
             <article v-for="story in edition.items" :key="story.id">
               <small>{{ name(story.countryId) }} · {{ story.date }}</small>
-              <MigrationReports v-if="story.reports" :reports="story.reports" @story="openEntry" @trace="trace" />
+              <MigrationReports v-if="story.reports" :location-name="id=>countries.flatMap(c=>c.regions).find(r=>r.id===id)?.name ?? name(id)" :reports="story.reports" @story="openEntry" @trace="trace" />
               <template v-else>
                 <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
                 <p>{{ story.explanation }}</p>
@@ -358,7 +364,7 @@ function format(n?: number) {
                   <span>{{ k==='seniors'?'65+':k==='workingAge'?'15–64':'0–14' }} · {{ number.format(edition.primary.report[k]) }}</span>
                 </div>
               </div>
-              <div v-for="p in partyLines" :key="p.id" class="party-line">{{ p.name }}<Spark :values="p.values" :label="p.name" /><b>{{ p.support.toFixed(1) }}%</b></div>
+              <div v-for="p in partyLines" :key="p.id" class="party-line">{{ p.name }}<Spark :values="p.values" :label="p.name" /><b>{{ percent.format(p.support/100) }}</b></div>
             </details>
             <p v-if="!chart.dates.length">Monthly figures appear after the first month closes.</p>
             <p v-else-if="!chart.available">No comparable values yet. Annual comparisons require a full year of history and indexing requires a positive starting value.</p>
@@ -367,33 +373,36 @@ function format(n?: number) {
                 <div class="legend">
                   <strong v-for="line in chart.lines" :key="line.name">{{ line.name }} · {{ format(line.values[point]) }}</strong>
                 </div>
-                <small>{{ format(chart.high) }}</small>
-                <svg viewBox="0 0 640 180" role="img" :aria-label="metrics[metric] + ' by publication date'">
-                  <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="#ecbb74" cy="170" @click="trace(e.id)">
-                    <title>{{ e.title }}</title>
-                  </circle>
-                  <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="#a8d7c6" @click="trace(e.id)">
-                    <title>{{ e.date }} · {{ e.title }}</title>
-                  </circle>
-                  <path d="M8 10H632M8 90H632M8 170H632" stroke="#394a54" />
-                  <path
-                    v-for="line in chart.lines" :key="line.name" v-memo="[line.path]" :d="line.path" fill="none" stroke="currentColor"
-                    stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
-                  />
-                  <line
-                    v-if="chart.dates.length > 1" :x1="8 + point * 624 / (chart.dates.length - 1)" :x2="8 + point * 624 / (chart.dates.length - 1)"
-                    y1="8" y2="172" stroke="#92a7b3" stroke-dasharray="4 4"
-                  />
-                </svg>
-                <small>{{ format(chart.low) }} · {{ chart.dates[point] }}</small>
-                <input
-                  v-if="chart.dates.length > 1" type="range" min="0" :max="chart.dates.length - 1" :value="point"
-                  aria-label="Chart date" :aria-valuetext="chart.dates[point]" @input="cursor = Number(($event.target as HTMLInputElement).value)"
-                >
-                <div class="legend">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
+                <small v-if="chart.dates.length === 1">{{ chart.dates[0] }}</small>
+                <template v-else>
+                  <small>{{ format(chart.high) }}</small>
+                  <svg viewBox="0 0 640 180" role="img" :aria-label="t(metrics[metric]) + ' · ' + t('By publication date')">
+                    <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="#ecbb74" cy="170" @click="trace(e.id)">
+                      <title>{{ e.title }}</title>
+                    </circle>
+                    <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="#a8d7c6" @click="trace(e.id)">
+                      <title>{{ e.date }} · {{ e.title }}</title>
+                    </circle>
+                    <path d="M8 10H632M8 90H632M8 170H632" stroke="#394a54" />
+                    <path
+                      v-for="line in chart.lines" :key="line.name" v-memo="[line.path]" :d="line.path" fill="none" stroke="currentColor"
+                      stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
+                    />
+                    <line
+                      v-if="chart.dates.length > 1" :x1="8 + point * 624 / (chart.dates.length - 1)" :x2="8 + point * 624 / (chart.dates.length - 1)"
+                      y1="8" y2="172" stroke="#92a7b3" stroke-dasharray="4 4"
+                    />
+                  </svg>
+                  <small>{{ format(chart.low) }} · {{ chart.dates[point] }}</small>
+                  <input
+                    v-if="chart.dates.length > 1" type="range" min="0" :max="chart.dates.length - 1" :value="point"
+                    aria-label="Chart date" :aria-valuetext="chart.dates[point]" @input="cursor = Number(($event.target as HTMLInputElement).value)"
+                  >
+                  <div class="legend">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
+                </template>
               </div>
               <details v-if="markers.length">
-                <summary>● Zásahy hráčů ve zobrazených měsících (z posledních 50)</summary>
+                <summary>● Player interventions in the selected months (latest 50)</summary>
                 <p v-for="e in markers" :key="e.id">
                   <button class="text-button" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
                 </p>
@@ -424,7 +433,7 @@ function format(n?: number) {
                 <template v-if="p.report">
                   <strong>{{ p.report.priority }}</strong> · since {{ p.report.since }}
                   <p>{{ p.report.reason }}</p>
-                  <p v-if="p.report.pressure" class="pressure">{{ p.report.pressure.stage }} · {{ p.report.pressure.months }} months</p>
+                  <p v-if="p.report.pressure" class="pressure">{{ p.report.pressure.stage }} · {{ durationLabel(p.report.pressure.months, 'month') }}</p>
                   <p v-if="p.report.interest">{{ p.report.interest.goal }} · {{ name(p.report.interest.partner) }}
                     <span v-if="p.report.interest.dependence"> · {{ percent.format(p.report.interest.dependence) }} of imports at review</span>
                   </p>

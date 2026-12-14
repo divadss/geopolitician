@@ -1,5 +1,6 @@
-import { addProtocol, type VectorSourceSpecification } from 'maplibre-gl'
+import { addProtocol, type LayerSpecification, type VectorSourceSpecification } from 'maplibre-gl'
 import { mapAsset } from './map-assets'
+import { detailZoom } from './atlas-tile'
 
 declare const __TILED__: boolean
 declare const __COUNTRY_COLORS__: Record<string,string>
@@ -14,7 +15,7 @@ addProtocol('atlas',async (request, controller) => {
   const [z=0,x=0,y=0] = pathname.slice(1).split('/').map(Number)
   const root = 'tiles/'+layer+'/'
   const signal = controller.signal
-  if (z <= 5) {
+  if (z <= detailZoom) {
     const result = await fetch(mapAsset(root+[z,x,y].join('-')+'.pbf'),{signal})
     if (!result.ok) throw Error('Map tile unavailable')
     return {data:await result.arrayBuffer()}
@@ -29,9 +30,11 @@ addProtocol('atlas',async (request, controller) => {
     }
   }
   const id = ++next
-  const url = mapAsset(root+'detail-'+(x >> (z-3))+'-'+(y >> (z-3))+'.json')
   return new Promise<{data:ArrayBuffer}>((resolve,reject)=>{
-    const cancel = ()=>{pending.delete(id);reject(new DOMException('Aborted','AbortError'))}
+    const cancel = ()=>{
+      if (pending.delete(id)) worker?.postMessage({cancel:id})
+      reject(new DOMException('Aborted','AbortError'))
+    }
     if (signal.aborted) return cancel()
     signal.addEventListener('abort',cancel,{once:true})
     pending.set(id,({bytes,error})=>{
@@ -40,10 +43,38 @@ addProtocol('atlas',async (request, controller) => {
       if (error) reject(Error(error))
       else resolve({data:bytes.buffer as ArrayBuffer})
     })
-    worker!.postMessage({id,url,layer,z,x,y})
+    worker!.postMessage({id,z,x,y})
   })
 })
 
 export function vector(layer:string): VectorSourceSpecification {
-  return {type:'vector',tiles:['atlas://'+layer+'/{z}/{x}/{y}'],maxzoom:13}
+  return {type:'vector',tiles:['atlas://'+layer+'/{z}/{x}/{y}'],maxzoom:layer === 'countries' ? 13 : detailZoom - 1}
+}
+
+// In the regional view, MapLibre can reuse the same tile clipping mask
+// across fills, borders and water without changing their stacking order.
+const detailSources = new Set(['regions', 'neutral', 'lakes', 'regional-lakes', 'rivers'])
+export function detailLayers(layers: LayerSpecification[], ids: Map<string, string>) {
+  const result: LayerSpecification[] = []
+  // Keep each run of detail layers together. Even a hidden layer can
+  // trigger a mask switch if its source is visible at the current zoom.
+  const group: LayerSpecification[] = []
+  for (const layer of layers) {
+    if ((layer.type !== 'fill' && layer.type !== 'line') || !detailSources.has(layer.source)) {
+      result.push(...group, layer)
+      group.length = 0
+      continue
+    }
+    const detail = { ...layer, source: 'countries', 'source-layer': layer.source }
+    if ((layer.minzoom ?? 0) >= detailZoom) {
+      group.push(detail)
+    } else {
+      const id = layer.id + '-detail'
+      ids.set(layer.id, id)
+      result.push({ ...layer, maxzoom: detailZoom })
+      group.push({ ...detail, id, minzoom: detailZoom })
+    }
+  }
+  result.push(...group)
+  return result
 }

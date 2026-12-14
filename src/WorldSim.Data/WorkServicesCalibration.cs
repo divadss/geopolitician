@@ -7,7 +7,9 @@ internal sealed class WorkServicesCalibration(IReadOnlyDictionary<string, WorkSe
 {
     internal sealed record Observation(string RegionId, double? IndustrialJobShare = null, double? MonthlyHoursPerJob = null,
         double? MonthlyWageIndex = null, int? AnnualSchoolEntrants = null, int? AnnualSchoolPlaces = null,
-        double? IntakeTeachers = null, double? CurativeBeds = null, long AirportPassengers = 0, long PortCargoTonnes = 0);
+        double? IntakeTeachers = null, double? CurativeBeds = null, long AirportPassengers = 0, long PortCargoTonnes = 0,
+        ServiceCapacityDefinition? Healthcare = null, int? InsuredAdmissions = null, int? InstitutionalBeds = null,
+        double? InpatientPhysicians = null);
 
     public static WorkServicesCalibration Load(string? file, string scenarioPath)
     {
@@ -20,7 +22,10 @@ internal sealed class WorkServicesCalibration(IReadOnlyDictionary<string, WorkSe
         if (rows.Any(row => string.IsNullOrWhiteSpace(row.RegionId) || row.IndustrialJobShare is < 0 or > 1 ||
                 row.MonthlyHoursPerJob is <= 0 or > 240 || row.MonthlyWageIndex is <= 0 || row.CurativeBeds is < 0 ||
                 row.AnnualSchoolEntrants is < 0 || row.AnnualSchoolPlaces is < 0 || row.IntakeTeachers is < 0 ||
-                row.AirportPassengers < 0 || row.PortCargoTonnes < 0))
+                row.AirportPassengers < 0 || row.PortCargoTonnes < 0 ||
+                row.InsuredAdmissions is <= 0 || row.InstitutionalBeds is <= 0 || row.InpatientPhysicians is <= 0 ||
+                row.Healthcare is { } care && (care.Demand <= 0 || care.FundedUnits <= 0 || care.PhysicalUnits <= 0 ||
+                    care.StaffFte <= 0 || care.UnitsPerFte <= 0 || care.PublicBudgetShare is < 0 or > 1)))
             throw new InvalidDataException("Invalid work and services observation.");
         return new(rows.ToDictionary(item => item.RegionId, StringComparer.Ordinal));
     }
@@ -59,15 +64,7 @@ internal sealed class WorkServicesCalibration(IReadOnlyDictionary<string, WorkSe
 
     public double? CurativeBeds(string id) => regions.GetValueOrDefault(id)?.CurativeBeds;
 
-    public ServiceCapacityDefinition? Hospital(string id, long inhabitants, double coverage, double stayDays, int? estimatedBeds)
-    {
-        if ((CurativeBeds(id) ?? estimatedBeds) is not { } beds) return null;
-        // Estimate completed inpatient stays from the bed stock and typical occupancy and length of stay.
-        var physical = (int)Math.Round(beds * (365d / 12) * 0.85 / stayDays);
-        var demand = (int)Math.Round(inhabitants * 0.013);
-        var funded = (int)Math.Round(demand * Math.Clamp(coverage, 0.15, 1));
-        return new(demand, funded, physical, physical / 10d, 10, 0.1);
-    }
+    public Observation? Hospital(string id) => regions.GetValueOrDefault(id);
 
     public long AirportPassengers(string id) => regions.GetValueOrDefault(id)?.AirportPassengers ?? 0;
 

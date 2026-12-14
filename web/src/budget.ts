@@ -1,0 +1,9 @@
+import type { BudgetAccounts } from './api'
+
+// Same recognition rules as BudgetAccounts.Balance. Financing and purchases
+// of financial assets do not enter the current month's balance.
+export function budgetTotals(b: BudgetAccounts) {
+  const income = b.revenue + (b.europeanGrants ?? 0)
+  const spending = b.publicConsumption + b.publicInvestment + b.transfers + b.interest + (b.europeanContribution ?? 0)
+  return { income, spending, balance: b.primaryBalance - b.interest }
+}

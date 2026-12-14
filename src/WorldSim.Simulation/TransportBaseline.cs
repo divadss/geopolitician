@@ -15,7 +15,8 @@ internal static class TransportBaseline
         ["Yangtze"] = "CN-SC CN-CQ CN-HB CN-HN CN-JX CN-AH CN-JS CN-SH"
     }.SelectMany(pair => pair.Value.Split(' ').Select(id => (id, pair.Key))).ToDictionary();
 
-    internal static RegionalTransport Estimate(string country, RegionDefinition r, double income)
+    internal static RegionalTransport Estimate(string country, RegionDefinition r, double income,
+        LandTransportReference? observation = null)
     {
         var urban = r.OpeningUrban ?? .5;
         var density = Math.Min(1, Math.Sqrt(r.Population / Math.Max(1, r.AreaKm2) / 220));
@@ -48,12 +49,38 @@ internal static class TransportBaseline
                 "CZ-42" or "CZ-52" => 25,
                 _ => 0
             };
-        var motorway = Math.Min(100, roadBase * access);
-        var rail = Math.Min(100, railBase * access);
+        // Approximate the area within reach of a line, allowing for overlapping corridors.
+        // The distances are assumptions. Absence of a reported length retains the estimate.
+        double Reach(double length, double radius) => 100 * (1 - Math.Exp(-2 * radius * length / Math.Max(1, r.AreaKm2)));
+        var motorway = observation?.MotorwayKm is { } roadKm ? Reach(roadKm, 20) : Math.Min(100, roadBase * access);
+        var rail = observation?.RailwayKm is { } railKm ? Reach(railKm, 5) : Math.Min(100, railBase * access);
         var quality = 18 + 65 * wealth + 14 * urban;
         var basis = new RegionalTransport(motorway, motorway > 0 ? quality : 0,
             rail, rail > 0 ? Math.Min(100, quality * .82 + .16 * railBase) : 0, 0, Rivers.GetValueOrDefault(r.Id));
         return basis with { CarsPerThousand = Cars(country, income, basis) };
+    }
+
+    // Apply each observed rate once. For wider areas keep the model's ordering
+    // and move rates proportionately towards 0 or 800 until the weighted mean matches.
+    internal static void ApplyCarStocks(IReadOnlyList<RegionDefinition> regions, RegionalTransport[] networks,
+        IReadOnlyDictionary<string, LandTransportReference> observations)
+    {
+        var groups = Enumerable.Range(0, regions.Count).GroupBy(i => observations.GetValueOrDefault(regions[i].Id));
+        foreach (var group in groups)
+        {
+            if (group.Key is not { } entry || entry.CarsPerThousand == null && entry.Cars == null) continue;
+            var population = group.Sum(i => regions[i].Population);
+            if (population <= 0) continue;
+            var target = entry.CarsPerThousand ?? 1000d * entry.Cars!.Value / population;
+            if (target is <= 0 or > 800) throw new InvalidDataException($"Invalid motorisation for {entry.Geo}.");
+            var mean = group.Sum(i => regions[i].Population * networks[i].CarsPerThousand) / population;
+            var weight = target == mean ? 1 : target < mean ? target / mean : (800 - target) / (800 - mean);
+            foreach (var i in group)
+            {
+                var rate = entry.Regions.Length == 1 ? target : target + weight * (networks[i].CarsPerThousand - mean);
+                networks[i] = networks[i] with { CarsPerThousand = Math.Clamp(rate, 0, 800) };
+            }
+        }
     }
 
     internal static double Cars(string country, double income, RegionalTransport network)

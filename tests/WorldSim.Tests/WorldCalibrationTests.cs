@@ -8,6 +8,53 @@ namespace WorldSim.Tests;
 public sealed class WorldCalibrationTests
 {
     [Fact]
+    public void CivilAreasChangeOnEffectiveDatesAndOnlyForTheWestBank()
+    {
+        var scenario = Load();
+        var cases = scenario.History!.OpeningAdministration!.Cases;
+        var administration = Assert.Single(cases, item => item.CivilAreas != null);
+        Assert.Contains("PS-WBK", administration.DisplayFor);
+        Assert.DoesNotContain("PS-GZZ", administration.DisplayFor);
+        var areas = administration.CivilAreas!;
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        Assert.Equal(new CivilAreaShares(9.9m, 29.1m, null), areas.At(world.Date));
+        while (world.Date < new DateOnly(2000, 1, 19)) world = engine.Advance(world, true);
+        Assert.Null(areas.At(world.Date).LastTransfer);
+        world = engine.Advance(world, true);
+        var january = new CivilAreaShares(11.9m, 30.1m, new(2000, 1, 20));
+        Assert.Equal(january, areas.At(world.Date));
+        Assert.Equal(january, areas.At(new(2000, 3, 20)));
+        Assert.Equal(new CivilAreaShares(18m, 25m, new(2000, 3, 21)), areas.At(new(2000, 3, 21)));
+        var timor = cases.Single(c => c.Id == "east-timor");
+        Assert.Equal(7, timor.DisplayFor.Count);
+        Assert.Contains(timor.Evidence, e => e.Detail.Contains("Oecussi", StringComparison.Ordinal) &&
+            e.Detail.Contains("64 subdistricts", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CzechFlagEvidenceOnlyTakesEffectOnItsDocumentedDate()
+    {
+        var scenario = Load();
+        var territories = scenario.History!.Territories;
+        var czech = scenario.Countries.Single(c => c.Id == "CZE").Regions.Select(r => territories[r.Id]).ToArray();
+        Assert.Equal(14, czech.Length);
+        Assert.All(czech, region =>
+        {
+            var change = Assert.IsType<RegionalFlagChange>(region.RegionalFlagChange);
+            Assert.EndsWith("(estimated)", region.FlagStatusAt(scenario.Start));
+            Assert.Equal(region.FlagStatus, region.FlagStatusAt(change.On.AddDays(-1)));
+            Assert.Equal(change.Status, region.FlagStatusAt(change.On));
+            Assert.NotNull(region.FlagEvidence);
+        });
+        Assert.Equal("Municipal flag, yellow and red", territories["CZ-10"].FlagStatusAt(new(2000, 7, 10)));
+        Assert.Equal("Regional flag reported in use", territories["CZ-63"].FlagStatusAt(new(2002, 3, 28)));
+        Assert.Equal("Regional flag reported in use", territories["CZ-80"].FlagStatusAt(new(2003, 1, 9)));
+        Assert.Equal("Regional flag granted", territories["CZ-64"].FlagStatusAt(new(2004, 3, 5)));
+        Assert.Null(territories["SK-BL"].RegionalFlagChange);
+    }
+
+    [Fact]
     public void OpeningAccountsUseHistoricalUnitsAndTheWholePopulationExactlyOnce()
     {
         var scenario = Load();
@@ -102,6 +149,22 @@ public sealed class WorldCalibrationTests
 
         while (state.Date < scenario.Start.AddMonths(1)) state = engine.Advance(state, true);
 
+        CheckDefenseExpenditure(scenario, state);
+        CheckOpeningServices(scenario, state);
+        CheckOpeningFinance(scenario, state);
+        var victimRates = scenario.Countries.Where(c => c.Safety?.IntentionalHomicideVictimsPer100k != null)
+            .ToDictionary(c => c.Id, c => c.Safety!.IntentionalHomicideVictimsPer100k!.Value);
+        Assert.Equal(13, victimRates.Count);
+        Assert.Equal(22.8511433291645, victimRates["BHS"]);
+        Assert.Equal(3.05558101873071, victimRates["LIE"]);
+        Assert.Equal((10.1641510392844 + 2.91923924625243) / 2, victimRates["DMA"]);
+        foreach (var country in state.Countries)
+        {
+            var report = Assert.Single(country.Safety!.Months);
+            Assert.Equal(victimRates.ContainsKey(country.Id), report.IntentionalHomicideVictims.HasValue);
+            if (report.IntentionalHomicideVictims is { } victims)
+                Assert.InRange(victims, 0, report.Crime.Single(c => c.Category == "Violence").Incidents);
+        }
         Assert.All(state.Countries, country =>
         {
             Assert.NotNull(country.Budget!.Pensions);
@@ -117,7 +180,8 @@ public sealed class WorldCalibrationTests
         });
         var tiny = scenario.Countries.SelectMany(country => country.Regions).Single(region => region.Id == "HMD");
         var food = state.Regions.Single(region => region.Id == tiny.Id).Accounts!.Food!;
-        Assert.Equal(tiny.Population / 40_000d, food.Demand, 10);
+        var australia = scenario.Countries.Single(country => country.Id == "AUS");
+        Assert.Equal(6022.953 / 12 * tiny.Population / australia.Regions.Sum(region => region.Population), food.Demand, 10);
         Assert.Equal(0, food.UnmetDemand, 10);
         Assert.Contains(state.Regions, region => region.Accounts!.PublicServiceWages > 0);
         Assert.Equal(8, scenario.IndustrialTrade.Count);
@@ -127,6 +191,24 @@ public sealed class WorldCalibrationTests
             Assert.True(state.Regions.Single(region => region.Id == route.ToRegionId).Accounts!.IndustrialImports > 0);
         }
         Assert.Contains("JP-13", scenario.SeismicRegions!);
+        var physical = scenario.History!.PhysicalAtlas!.Regions;
+        foreach (var (id, climate) in new Dictionary<string, string>
+                 { ["ATC"] = "Tropical", ["PGA"] = "Tropical", ["VEN+99?"] = "Arid", ["MEX+99?"] = "Arid" })
+        {
+            var profile = physical[id].Climate!;
+            Assert.StartsWith("NASA POWER 1981–2000", profile.Quality);
+            Assert.Equal(1, profile.Shares[climate]);
+            Assert.Null(physical[id].LandCover);
+            var climateMonth = state.Regions.Single(r => r.Id == id).Community!;
+            Assert.InRange(climateMonth.Rainfall, .22, 1.65);
+            Assert.InRange(climateMonth.Water, 0, 1);
+        }
+        Assert.Contains("NZ-WGN", scenario.SeismicRegions!);
+        Assert.Contains("TR-31", scenario.SeismicRegions!);
+        Assert.Contains("US-CA", scenario.SeismicRegions!);
+        Assert.Contains("PT-20", scenario.SeismicRegions!);
+        Assert.DoesNotContain("GRL", scenario.SeismicRegions!);
+        Assert.DoesNotContain("SK-BL", scenario.SeismicRegions!);
         Assert.DoesNotContain("CZ-10", scenario.SeismicRegions!);
         Assert.Contains("JP-13", scenario.VolcanicRegions!);
         Assert.DoesNotContain("CZ-10", scenario.VolcanicRegions!);
@@ -151,6 +233,87 @@ public sealed class WorldCalibrationTests
         Assert.Contains(scenario.Security.Disputes, item => item.Modeled);
         Assert.True(scenario.Security.AutomaticAirRaids);
         Assert.Contains(scenario.Security.TransportRestrictions!.Value, item => item.ScenarioTemplate && item.IssuerCountryId is not null);
+    }
+
+    private static void CheckOpeningServices(Scenario scenario, WorldState state)
+    {
+        var profiles = scenario.PublicServices!.Regions.ToDictionary(r => r.RegionId);
+        var reports = state.Regions.ToDictionary(r => r.Id, r => r.PublicServices!);
+        RegionalServiceDefinition[] Services(string country) =>
+            [.. scenario.Countries.Single(c => c.Id == country).Regions.Select(r => profiles[r.Id])];
+
+        var schools = Services("ZAF");
+        Assert.Equal(Math.Round(7_444_802 / .925673980712891 / 7), schools.Sum(s => s.Education!.Demand));
+        Assert.Equal(213_300 / 7d, schools.Sum(s => s.Education!.StaffFte), 7);
+        Assert.All(schools, s =>
+        {
+            var intake = Assert.IsType<SchoolIntake>(reports[s.RegionId].Education);
+            Assert.Equal(scenario.Start, intake.IntakeMonth);
+            Assert.Equal(35, intake.Capacity.UnitsPerFte);
+            Assert.Equal(Math.Min(intake.Capacity.Demand, intake.Capacity.UsableUnits), intake.Admitted);
+        });
+        Assert.Equal(17_602 / 4d, Services("SVK").Sum(r => r.Education!.StaffFte), 8);
+        Assert.Equal(374, profiles["SK-BL"].Education!.StaffFte);
+        Assert.Equal(15_400, profiles["SK-BL"].Healthcare!.Demand);
+        Assert.Equal(Math.Round(943_143 / 12d), Services("SVK").Sum(r => r.Healthcare!.Demand));
+        var belgium = Services("BEL");
+        Assert.Equal(Math.Round(1_728_008 / 12d), belgium.Sum(r => r.Healthcare!.Demand));
+        Assert.InRange(Math.Abs(belgium.Sum(r => r.Healthcare!.PhysicalUnits) - 63_510 * (365d / 12) * .85 / 8.2),
+            0, belgium.Length * .5);
+        Assert.All(belgium, r =>
+        {
+            var care = Assert.IsType<HealthcareMonth>(reports[r.RegionId].Healthcare);
+            Assert.Equal(scenario.Start, care.Month);
+            Assert.InRange(care.CareProvided, 0, care.Capacity.UsableUnits);
+        });
+    }
+
+    private static void CheckOpeningFinance(Scenario scenario, WorldState state)
+    {
+        var definitions = scenario.Banking!.Value.ToDictionary(b => b.CountryId);
+        Assert.Equal(200_000, definitions["CZE"].Opening.NonperformingLoans);
+        Assert.Equal(68_112.7, definitions["SVK"].Opening.NonperformingLoans);
+        var india = definitions["IND"].Opening;
+        Assert.Equal(.058, india.CapitalRatio, 10);
+        Assert.Equal(.147, india.NonperformingShare, 10);
+        var bank = state.Countries.Single(c => c.Id == "IND").Banking!;
+        var flows = Assert.IsType<BankingFlows>(bank.Flows);
+        Assert.Equal(india.NonperformingLoans + flows.NewNonperforming - flows.CuredLoans -
+            flows.WrittenOff - flows.ImpairedLoansTransferred, bank.Balance.NonperformingLoans, 6);
+        Assert.Equal(.0075699, scenario.Countries.Single(c => c.Id == "IND").ResearchOutputShare);
+        var technology = state.Technology!.Countries.Single(c => c.CountryId == "IND");
+        Assert.True(technology.FundedResearch > 0 && technology.ResearchOutput > 0);
+    }
+
+    private static void CheckDefenseExpenditure(Scenario scenario, WorldState state)
+    {
+        var costs = scenario.Security!.Defense.Where(d => d.Composition?.NationalExpenditure != null)
+            .ToDictionary(d => d.CountryId, d => d.Composition!.NationalExpenditure!);
+        Assert.Equal(29, costs.Count);
+        Assert.Equal(new DefenseExpenditure(1999, 39219, 25779, 7370, "estat-gf02-1999"), costs["CZE"]);
+        Assert.Equal(new DefenseExpenditure(1999, 23053, 13322, 3849, "estat-gf02-1999"), costs["DEU"]);
+        Assert.Equal(new DefenseExpenditure(1999, 9486, 6565, 285, "estat-gf02-1999"), costs["POL"]);
+        Assert.Equal(new DefenseExpenditure(2000, 15048144, 4453885, 300000, "svk-budget-act-2000"), costs["SVK"]);
+        Assert.DoesNotContain("ISL", costs.Keys);
+        foreach (var (id, account) in costs)
+        {
+            var force = state.Security!.Defense.Single(d => d.CountryId == id);
+            Assert.Equal(scenario.Start, force.SettledMonth);
+            var spent = force.LastMonthlySpending!.Value;
+            Assert.True(spent > 0, id);
+            var services = force.Composition!.Services;
+            Assert.Equal(account.Compensation / account.Total, force.LastPayroll!.Value / spent, 10);
+            var transferredToOperations = force.Navy?.AgeCost ?? 0;
+            Assert.Equal(account.Investment / account.Total,
+                (services.Sum(s => s.Investment!.Value) + transferredToOperations) / spent, 10);
+            Assert.Equal(1, services.Sum(s => (s.Payroll + s.Operations + s.Investment)!.Value) / spent, 10);
+            Assert.All(services, service =>
+            {
+                Assert.Equal(account.Compensation / account.Total, service.Plan.PayrollShare, 10);
+                Assert.Equal(account.Investment / account.Total, service.Plan.InvestmentShare, 10);
+                Assert.True(service.Operations >= 0);
+            });
+        }
     }
 
     [Fact]

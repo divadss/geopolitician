@@ -53,6 +53,8 @@ internal sealed partial class WorldCalibration
             var to = Gateway(b);
             routes[index] = link with { Shipping = new(from, to) };
         }
+        RegionalFoodTrade(market, routes);
+        CalibrateFoodImports(market, routes, sites, Gateway, (from, to) => existing.Contains(("food", from, to)));
         // A shared land mass has one storm season, irrespective of political borders.
         // Exclude continental masses and disconnected inland areas without a port.
         var served = ports.Keys.Select(k => k.Land).ToHashSet();
@@ -70,6 +72,8 @@ internal sealed partial class WorldCalibration
         return (market with
         {
             Links = routes.ToImmutable(),
+            MaritimeGrants = [.. FoodGrants(routes)],
+            ReliefProgrammes = [.. FoodReliefProgrammes(routes, (from, to) => existing.Contains(("food", from, to)))],
             Regions = [.. market.Regions.Select(r => r with { Island = islands.GetValueOrDefault(_land[r.RegionId]) })]
         }, transport with
         {

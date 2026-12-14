@@ -1,0 +1,859 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "poland-and-belarus-regional-populations-1999-2000",
+  "state": "ready",
+  "summary": "Ověřené podíly 16 polských vojvodství k závěru roku 2000 a sedmi běloruských regionů při sčítání v únoru 1999. Přepočet pro leden 2000 zachovává populaci obou států ve hře. Polská tabulka je v tisících na jedno desetinné místo. Ve Slezském vojvodství používáme přesný stav z katovického úřadu ověřený Eurostatem a pro výpočet podílu jej zaokrouhlujeme na stejné stovky jako ostatní vojvodství. Rozporná hodnota je jen kontrolní záznam.",
+  "sources": [
+    {
+      "id": "population-gus",
+      "publisher": "Główny Urząd Statystyczny",
+      "title": "Ludność. Stan i struktura ludności oraz ruch naturalny w przekroju terytorialnym w 2014 r.",
+      "url": "https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5468/6/17/1/ludnosc_stan_i_struk_lud_oraz_ruch_natur_w_przekroju_teryt_w_2014_stan_31_xii.pdf#page=136",
+      "edition": "Stan 31 XII 2014, tabela 1, kolumna 2000, s. 135",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "population-kat",
+      "publisher": "Urząd Statystyczny w Katowicach",
+      "title": "Przemiany demograficzne w województwie śląskim w latach 2000–2006",
+      "url": "https://stat.gov.pl/cps/rde/xbcr/katow/ASSETS_demografia2000-2006.pdf#page=10",
+      "edition": "Katowice, lipiec 2007. Ludność ogółem, stan w dniu 31 XII, strona PDF 10",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "population-national",
+      "publisher": "Główny Urząd Statystyczny",
+      "title": "Demographic Yearbook of Poland 2015",
+      "url": "https://stat.gov.pl/files/gfx/portalinformacyjny/en/defaultaktualnosci/3328/3/9/1/demographic_yearbook_of_poland_2015.pdf#page=80",
+      "edition": "Population balances as of 31 December, 1999 and 2000",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "population-eu",
+      "publisher": "Eurostat",
+      "title": "Population change. Demographic balance and crude rates at regional level (NUTS 3)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_gind3?lang=en&time=2001&indic_de=JAN",
+      "edition": "demo_r_gind3, JAN, 1 January 2001, updated 2026-07-21",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "population-by",
+      "publisher": "Национальный статистический комитет Республики Беларусь",
+      "title": "Общая численность населения Республики Беларусь. Статистический бюллетень",
+      "url": "https://new.cisstat.org/documents/20143/415623/%D0%9E%D0%B1%D1%89%D0%B0%D1%8F%2B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2B%D0%BD%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%2C%2B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2B%D0%BD%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%2B%D0%BF%D0%BE%2B%D0%B2%D0%BE%D0%B7%D1%80%D0%B0%D1%81%D1%82%D1%83%2B%D0%B8%2B%D0%BF%D0%BE%D0%BB%D1%83%2C%2B%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D1%8E%2B%D0%B2%2B%D0%B1%D1%80%D0%B0%D0%BA%D0%B5%2C%2B%D1%83%D1%80%D0%BE%D0%B2%D0%BD%D1%8E%2B%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%2C%2B%D0%BD%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8F%D0%BC%2C%2B%D1%8F%D0%B7%D1%8B%D0%BA%D1%83%2C%2B%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0%D0%BC%2B%D1%81%D1%80%D0%B5%D0%B4%D1%81%D1%82%D0%B2%2B%D0%BA%2B%D1%81%D1%83%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8E%2B%D0%BF%D0%BE%2B%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B5%2B%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C.pdf/75d056cb-7389-c82f-ddd1-170f207ee919?t=1615536965480#page=5",
+      "edition": "Минск, 2020, динамика численности по областям и г. Минску, с. 5–6",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "population-un",
+      "publisher": "United Nations Statistics Division",
+      "title": "Population and housing census dates",
+      "url": "https://unstats.un.org/unsd/demographic-social/census/censusdates/",
+      "edition": "2000 census round, Belarus",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "blr-1999-02-16-blr",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Республика Беларусь",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10045237,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Республика Беларусь."
+        },
+        {
+          "source_id": "population-un",
+          "locator": "Belarus, 2000 round, 16 February 1999."
+        }
+      ],
+      "notes": "Rozložení stálých obyvatel v únoru 1999 přebíráme pro leden 2000. Město Minsk (BY-HM) je oddělené od Minské oblasti (BY-MI)."
+    },
+    {
+      "id": "blr-1999-02-16-by-br",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-BR",
+        "source_label": "Брестская область",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1485095,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Брестская область."
+        }
+      ]
+    },
+    {
+      "id": "blr-1999-02-16-by-vi",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-VI",
+        "source_label": "Витебская область",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1377161,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Витебская область."
+        }
+      ]
+    },
+    {
+      "id": "blr-1999-02-16-by-ho",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-HO",
+        "source_label": "Гомельская область",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1545083,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Гомельская область."
+        }
+      ]
+    },
+    {
+      "id": "blr-1999-02-16-by-hr",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-HR",
+        "source_label": "Гродненская область",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1185178,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Гродненская область."
+        }
+      ]
+    },
+    {
+      "id": "blr-1999-02-16-by-hm",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-HM",
+        "source_label": "г. Минск",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1680567,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, г. Минск."
+        }
+      ]
+    },
+    {
+      "id": "blr-1999-02-16-by-mi",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-MI",
+        "source_label": "Минская область",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1558632,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Минская область."
+        }
+      ]
+    },
+    {
+      "id": "blr-1999-02-16-by-ma",
+      "record_set": "blr-1999-02-16",
+      "subject": {
+        "kind": "region",
+        "id": "BY-MA",
+        "source_label": "Могилевская область",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-02-16",
+        "end": "1999-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1213521,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-by",
+          "locator": "Динамика численности населения по Республике Беларусь, областям и г.Минску, с. 5–6, все население, 1999, Могилевская область."
+        }
+      ]
+    },
+    {
+      "id": "pol-2000-12-31-pol",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polska",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38254000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Polska, tys. osób."
+        }
+      ],
+      "notes": "Publikovaný úhrn 38 254,0 tisíce odpovídá 38 253 955 osobám po zaokrouhlení na stovku. Pro leden 2000 používáme stejné rozložení obyvatel jako na konci roku."
+    },
+    {
+      "id": "pol-2000-12-31-pl-yearbook",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "other",
+        "id": "PL-YEARBOOK",
+        "source_label": "Polska",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38253955,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-national",
+          "locator": "Population as of 31 December, 2000, row 30, total."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL."
+        }
+      ],
+      "notes": "Přesný celostátní stav k 31. prosinci odpovídá počátku následujícího dne."
+    },
+    {
+      "id": "pol-1999-12-31-pl-opening",
+      "record_set": "pol-1999-12-31",
+      "subject": {
+        "kind": "other",
+        "id": "PL-OPENING",
+        "source_label": "Polska",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38263303,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-national",
+          "locator": "Population as of 31 December, 1999, row 29, total."
+        }
+      ],
+      "notes": "Kontrolní stav před začátkem hry. Herní součet 38 258 629 zůstává zachovaný."
+    },
+    {
+      "id": "pol-2000-12-31-pl-sl-gus",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "other",
+        "id": "PL-SL-GUS",
+        "source_label": "Śląskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4768700,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Śląskie, tys. osób."
+        }
+      ],
+      "notes": "Hodnota 4 768,7 tisíce z celostátní tabulky zvyšuje součet vojvodství o 3 000 osob. Nezapočítává se. Obě ověřovací řady uvádějí 4 765 657 osob."
+    },
+    {
+      "id": "pol-2000-12-31-pl-ds",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-DS",
+        "source_label": "Dolnośląskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2912200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Dolnośląskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL51."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-kp",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-KP",
+        "source_label": "Kujawsko-pomorskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2067800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Kujawsko-pomorskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL61."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-lu",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-LU",
+        "source_label": "Lubelskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2206200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Lubelskie, tys. osób."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-lb",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-LB",
+        "source_label": "Lubuskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1008500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Lubuskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL43."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-ld",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-LD",
+        "source_label": "Łódzkie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2627800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Łódzkie, tys. osób."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-ma",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-MA",
+        "source_label": "Małopolskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3222400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Małopolskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL21."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-mz",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-MZ",
+        "source_label": "Mazowieckie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5115000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Mazowieckie, tys. osób."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-op",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-OP",
+        "source_label": "Opolskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1070600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Opolskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL52."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-pk",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-PK",
+        "source_label": "Podkarpackie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2101400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Podkarpackie, tys. osób."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-pd",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-PD",
+        "source_label": "Podlaskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1210700,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Podlaskie, tys. osób."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-pm",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-PM",
+        "source_label": "Pomorskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2172300,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Pomorskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL63."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-sl",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-SL",
+        "source_label": "Śląskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4765657,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-kat",
+          "locator": "Ludność ogółem (stan w dniu 31 XII), 2000, 4 765 657 osób, PDF p. 10."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL22."
+        }
+      ],
+      "notes": "Katovický statistický úřad a Eurostat PL22 uvádějí stejný přesný stav. Pro podíl se zaokrouhluje na 4 765 700 osob, stejně jako ostatní vojvodství."
+    },
+    {
+      "id": "pol-2000-12-31-pl-sk",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-SK",
+        "source_label": "Świętokrzyskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1302700,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Świętokrzyskie, tys. osób."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-wn",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-WN",
+        "source_label": "Warmińsko-mazurskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1427500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Warmińsko-mazurskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL62."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-wp",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-WP",
+        "source_label": "Wielkopolskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3345300,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Wielkopolskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL41."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    },
+    {
+      "id": "pol-2000-12-31-pl-zp",
+      "record_set": "pol-2000-12-31",
+      "subject": {
+        "kind": "region",
+        "id": "PL-ZP",
+        "source_label": "Zachodniopomorskie",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.resident",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1697900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "population-gus",
+          "locator": "Tabela 1, Ludność według województw, 31.12.2000, Zachodniopomorskie, tys. osób."
+        },
+        {
+          "source_id": "population-eu",
+          "locator": "freq=A, time=2001, indic_de=JAN, geo=PL42."
+        }
+      ],
+      "notes": "Převod tisíců na osoby při zachování přesnosti zdroje na stovky."
+    }
+  ],
+  "open_questions": [
+    "Lze doložit všech šestnáct polských vojvodství v jednotkách osob přesně k 1. lednu 2000?"
+  ]
+}

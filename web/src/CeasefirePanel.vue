@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from './format'
 import { ref } from 'vue'
 import { request } from './api'
 import type { CeasefireCase } from './api'
@@ -50,7 +51,7 @@ async function submit(kind: Action, item: CeasefireCase, offerId?: string) {
         <label>
           Duration
           <select :value="durations[item.id] ?? 7" @change="durations[item.id] = Number(($event.target as HTMLSelectElement).value)">
-            <option v-for="days in [7, 14, 30]" :key="days" :value="days">{{ days }} days</option>
+            <option v-for="days in [7, 14, 30]" :key="days" :value="days">{{ durationLabel(days, 'day') }}</option>
           </select>
         </label>
         <label>
@@ -65,7 +66,7 @@ async function submit(kind: Action, item: CeasefireCase, offerId?: string) {
         <dl>
           <div><dt>Proposal</dt><dd>{{ entry.proposer }} to {{ entry.recipient }} · {{ entry.offer.proposedOn }}</dd></div>
           <div><dt>Applies to</dt><dd>{{ entry.scope }}</dd></div>
-          <div><dt>Duration</dt><dd>{{ entry.offer.days }} days</dd></div>
+          <div><dt>Duration</dt><dd>{{ durationLabel(entry.offer.days, 'day') }}</dd></div>
           <div><dt>Status</dt><dd>{{ entry.status }}</dd></div>
           <div v-if="entry.status === 'Awaiting response'"><dt>Respond before</dt><dd>{{ entry.offer.respondBy }}</dd></div>
           <div v-if="entry.offer.startsOn"><dt>Start</dt><dd>{{ entry.offer.startsOn }}</dd></div>

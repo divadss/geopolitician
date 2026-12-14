@@ -63,12 +63,52 @@ function observations() {
   return JSON.parse(readFileSync(new URL('../data/catalogs/transport-observations-1999.json', import.meta.url), 'utf8'))
 }
 
+// The port-wide series includes transshipment. Never add TEU, bunker sales or vessel GT to cargo tonnes.
+function singaporeCargo(year) {
+  const file = new URL('../data/research/inbox/m3-port-capacity/singapore-mpa-cargo-containers-and-port-activity-1999-2001/packet.json', import.meta.url)
+  const data = JSON.parse(readFileSync(file, 'utf8'))
+  const rows = new Map(data.records.map(r => [r.id, r]))
+  function amount(date, key, unit = 'metric_tonne') {
+    const row = rows.get(`sgp-mpa-${date}-${key}`)
+    if (row?.subject.id !== 'port-singapore' || row.status !== 'documented' || row.unit !== unit ||
+        !Number.isSafeInteger(row.value) || row.value <= 0) throw new Error('Invalid MPA observation ' + date + ' ' + key)
+    return row.value
+  }
+  for (const y of [1999, 2000, 2001]) {
+    const dates = Array.from({ length: 12 }, (_, i) => y + '-' + String(i + 1).padStart(2, '0'))
+    for (const key of ['cargo-throughput-total', 'general-cargo-throughput-total', 'bulk-throughput-total',
+      'containers-throughput', 'bunkers-sales']) {
+      const unit = key === 'containers-throughput' ? 'TEU' : 'metric_tonne'
+      const total = dates.reduce((sum, date) => sum + amount(date, key, unit), 0)
+      if (Math.abs(total - amount(y, key, unit)) > 200) throw new Error(`MPA monthly discrepancy: ${key} ${y}`)
+    }
+    for (const date of dates) {
+      const total = amount(date, 'cargo-throughput-total')
+      const byType = amount(date, 'general-cargo-throughput-total') + amount(date, 'bulk-throughput-total')
+      const byOil = amount(date, 'oil-in-bulk-throughput-total') + amount(date, 'non-oil-throughput-total')
+      if (Math.max(Math.abs(byType - total), Math.abs(byOil - total)) > 100)
+        throw new Error('MPA cargo components disagree in ' + date)
+    }
+  }
+  const source = data.sources.find(s => s.id === 'mpa-annual')
+  const sha256 = source.edition.match(/[a-f0-9]{64}$/)?.[0]
+  if (data.state !== 'ready' || !sha256 || year !== 1999) throw new Error('Missing opening MPA source')
+  return {
+    observation: { value: amount(year, 'cargo-throughput-total'), source: 'mpa1999', record: 'M650381 Total Cargo 1999' },
+    source: { name: source.title, url: source.url,
+      definition: 'Singapore port cargo throughput, including transshipment. Thousand tonnes converted to tonnes.', sha256 },
+  }
+}
+
 export function withTransportObservations(baseline) {
   const { year, sources, records, anchors } = observations()
+  const singapore = singaporeCargo(year)
+  records['port-singapore'] = { ...records['port-singapore'], cargoTonnes: singapore.observation }
   const measurementSources = {
     icao1999: { ...catalog.source, definition: 'Reported passenger traffic and aircraft movements' },
     unctad1999: { ...portCatalog.source, definition: 'Calendar-year container throughput in twenty-foot equivalent units' },
     ...sources,
+    mpa1999: singapore.source,
   }
   const { sites: originalSites } = baseline
   const extraSites = []

@@ -2,24 +2,18 @@
 import { panels } from './panels'
 import { preload, cancelPreload } from './preload'
 import { computed, ref, onBeforeUnmount } from 'vue'
-import { territoryTabLabels } from './territory-tabs'
+import { primary, groups, mainTab, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 
-const props = defineProps<{ active: TerritoryTab; available: TerritoryTab[] }>()
+const props = defineProps<{ active: TerritoryTab; available: TerritoryTab[]; origin?: TerritoryTab }>()
 const emit = defineEmits<{ select: [tab: TerritoryTab] }>()
 
-const primary: TerritoryTab[] = ['overview', 'economy', 'politics', 'diplomacy', 'military']
-const groups: { name: string; tabs: TerritoryTab[] }[] = [
-  { name: 'People and places', tabs: ['profile', 'development', 'services', 'safety'] },
-  { name: 'Economy and resources', tabs: ['tax', 'energy', 'food'] },
-  { name: 'Transport and travel', tabs: ['transport', 'terminals', 'tourism'] },
-]
 const menu = ref<HTMLDetailsElement>()
 const visiblePrimary = computed(() => primary.filter(tab => props.available.includes(tab)))
 const visibleGroups = computed(() => groups.map(group => ({
   ...group, tabs: group.tabs.filter(tab => props.available.includes(tab)),
 })).filter(group => group.tabs.length))
-const activeView = computed(() => props.active === 'battle' ? 'diplomacy' : props.active)
+const activeView = computed(() => mainTab(props.active, props.origin))
 const moreActive = computed(() => visibleGroups.value.some(group => group.tabs.includes(activeView.value)))
 
 function closeMenu(restoreFocus: boolean) {
@@ -39,6 +33,17 @@ function choose(tab: TerritoryTab) {
   emit('select', tab)
 }
 
+function move(event: KeyboardEvent) {
+  const target = event.target as HTMLElement
+  const row = target.closest('.territory-menu-panel') ?? target.closest('.territory-navigation')
+  if (!row) return
+  const buttons = Array.from(row.querySelectorAll<HTMLButtonElement>(':scope > button, :scope > section > button'))
+  const index = buttons.indexOf(target as HTMLButtonElement)
+  if (index < 0) return
+  const next = buttons[index + (event.key === 'ArrowRight' ? 1 : -1)]
+  if (next) { event.preventDefault(); next.focus() }
+}
+
 function blurMenu(event: FocusEvent) {
   if (!(event.relatedTarget instanceof Node) || !menu.value?.contains(event.relatedTarget)) closeMenu(false)
 }
@@ -51,7 +56,7 @@ function escape(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="territory-navigation" role="group" aria-label="Territory view" @keydown.esc="escape">
+  <div class="territory-navigation" role="group" aria-label="Territory view" @keydown.esc="escape" @keydown.left="move" @keydown.right="move">
     <button
       v-for="tab in visiblePrimary" :key="tab" type="button" class="territory-tab"
       :aria-pressed="activeView === tab" @pointerenter="warm(tab)" @focus="warm(tab)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="choose(tab)"

@@ -4,8 +4,11 @@ import { distributePopulation, formatScenario } from './region-aggregation.mjs'
 import { writeOpeningProfile } from './opening-profile.mjs'
 import { applyOpeningRegionalTotals, openingRegionalTotals } from './opening-regional-totals.mjs'
 import { createTransportAccess } from './transport-access.mjs'
+import { applyCensusLabor } from './opening-census-labor.mjs'
 
-const [gridPath, scenarioPath = 'data/scenarios/00-world.json', mapDirectory = 'web/public/maps'] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const [gridPath, scenarioPath = 'data/scenarios/00-world.json', mapDirectory = 'web/public/maps'] =
+  args.filter(arg => arg !== '--keep-save-generation')
 if (!gridPath) throw new Error('Provide the extracted GHS-POP comparison or --refresh-references.')
 const refresh = gridPath === '--refresh-references'
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -112,8 +115,9 @@ let changed = false
 for (const country of world.countries) {
   const reference = references[country.id]
   if (refresh && !reference) continue
-  const home = country.regions.filter(region => !region.opening)
-  const dependents = country.regions.filter(region => region.opening)
+  const isDependent = region => region.opening && !Object.hasOwn(reference?.regions ?? {}, region.id)
+  const home = country.regions.filter(region => !isDependent(region))
+  const dependents = country.regions.filter(isDependent)
   const originalOutput = sum(country.regions, 'monthlyOutputMillions')
   const fixed = home.filter(region => populationReference(region.id) != null)
   const estimated = home.filter(region => populationReference(region.id) == null)
@@ -123,7 +127,8 @@ for (const country of world.countries) {
       counts.some(count => !Number.isSafeInteger(count) || count < 1) ||
       estimated.some(region => !Object.hasOwn(reference.regions, region.id)) ||
       counts.reduce((total, count) => total + count, 0) !== reference.total ||
-      !/^(1999-12-31|2000-\d\d-\d\d)$/.test(reference.date) ||
+      !/^(1999|2000)-\d\d-\d\d$/.test(reference.date) ||
+      (reference.kind !== 'census' && reference.date < '1999-12-31') ||
       new Date(reference.date).toJSON()?.slice(0, 10) !== reference.date ||
       !allocations.has(reference.kind) || !reference.source || !reference.basis) {
       throw new Error('Invalid opening population reference for ' + country.id)
@@ -194,9 +199,13 @@ for (const country of world.countries) {
     override(region)
     record(region, evidence.regions[region.id]?.basis ?? 'Separate opening territorial estimate')
   }
-  country.openingDebtMillions *= sum(country.regions, 'monthlyOutputMillions') / originalOutput
+  const outputRatio = sum(country.regions, 'monthlyOutputMillions') / originalOutput
+  if (Math.abs(outputRatio - 1) > 1e-12) country.openingDebtMillions *= outputRatio
 }
 if (pendingReferences.size) throw new Error('Unknown opening population reference governments: ' + [...pendingReferences].join(', '))
+for (const country of world.countries) {
+  if (applyCensusLabor(country, evidence.nationalLabor?.[country.id] ?? references[country.id])) changed = true
+}
 if (Object.values(audited).some(row => row.referenceDate && !references[row.government]))
   throw new Error('Rebuild from the uncalibrated scenario to remove a regional reference.')
 if (refresh && !changed && grid.regionalReferences) {
@@ -217,8 +226,14 @@ for (const country of refresh ? [] : atlas.countries) {
 
 world.regionalCalibration = catalogName
 world.securityCatalog = 'security-2000.json'
-if (!refresh || changed) world.saveGeneration = Math.max(13, world.saveGeneration + 1)
-const scenario = formatScenario(world)
+if (!refresh || (changed && !args.includes('--keep-save-generation')))
+  world.saveGeneration = Math.max(13, world.saveGeneration + 1)
+let scenario = formatScenario(world)
+// A numeric refresh can keep the hand-formatted catalog and policy declarations intact.
+if (refresh && args.includes('--keep-save-generation')) {
+  const marker = '\n  "countries": ['
+  if (scenarioText.includes(marker)) scenario = scenarioText.slice(0, scenarioText.indexOf(marker)) + scenario.slice(scenario.indexOf(marker))
+}
 writeFileSync(scenarioPath, scenario)
 if (!refresh) {
   write(regionPath, geography)

@@ -100,9 +100,11 @@ internal sealed class TourismMarket
                 demandFactor *= 1 - (world.Security?.NuclearAffairs?.MarketShock ?? 0);
             var from = _regions[route.From].CountryId;
             var to = _regions[route.To].CountryId;
+            var openBorder = from != to && world.Europe?.OpenBorder(from, to) == true;
+            if (openBorder) demandFactor *= 1.04;
             if (from != to && (controls.ContainsKey(from) || controls.ContainsKey(to)))
                 demandFactor *= AccessModel.Permission(controls.GetValueOrDefault(from), controls.GetValueOrDefault(to),
-                    false, AccessModel.Affinity(_scenario, world, from, to));
+                    false, AccessModel.Affinity(_scenario, world, from, to), openBorder: openBorder);
             var overnight = link.AnnualOvernightDemand * demandFactor;
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;

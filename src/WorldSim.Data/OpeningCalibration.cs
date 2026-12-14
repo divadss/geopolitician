@@ -21,6 +21,15 @@ internal sealed record OpeningCalibration(
     public IReadOnlyDictionary<string, EnergyOrigin> EnergyOrigins { get; init; } = new Dictionary<string, EnergyOrigin>();
 
     [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, FoodSupplyCalibration> FoodSupply { get; init; } = new Dictionary<string, FoodSupplyCalibration>();
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, VisitorAccommodation> Accommodation { get; init; } = new Dictionary<string, VisitorAccommodation>();
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, double> PeakGroundAcceleration { get; init; } = new Dictionary<string, double>();
+
+    [System.Text.Json.Serialization.JsonIgnore]
     public MigrantStock[] Migrants { get; init; } = [];
 
     public static OpeningCalibration Load(string? file, string scenarioPath, DateOnly start)
@@ -48,8 +57,14 @@ internal sealed record OpeningCalibration(
                 !OptionalRange(country.CerealTonnes, 0, 1_000_000_000) ||
                 !OptionalRange(country.DefenseSpendingShare, 0, 1) ||
                 !OptionalRange(country.BankCapitalShare, 0.001, 0.3) ||
+                !OptionalRange(country.NonperformingShare, 0, 1) ||
                 !OptionalRange(country.AverageHospitalStay, 0.1, 365) ||
-                country.CurativeBeds is <= 0 ||
+                country.CurativeBeds is <= 0 || country.AnnualDischarges is <= 0 ||
+                country.PrimarySchool is { } primary && (primary.Year < start.Year - 1 || primary.Year > start.Year ||
+                    primary.Duration is < 1 or > 12 || primary.Teachers is <= 0 || primary.Enrolled is <= 0 ||
+                    (primary.Enrolled is null) != (primary.GrossPercent is null) ||
+                    primary.Teachers is null && primary.Enrolled is null ||
+                    !OptionalRange(primary.GrossPercent, 0.1, 500) || primary.AnnualCohort > int.MaxValue) ||
                 country.PupilsPerTeacher is < 1 or > 100 || country.SchoolAdmissionMonth is < 1 or > 12 ||
                 country.Defense is { } defense && (!Uri.TryCreate(defense.Source, UriKind.Absolute, out var source) ||
                     source.Scheme != Uri.UriSchemeHttps || defense.NoStandingForce && defense.ReserveCallups != null ||
@@ -82,9 +97,54 @@ internal sealed record OpeningCalibration(
             var origins = JsonSerializer.Deserialize<Dictionary<string, EnergyOrigin>>(File.ReadAllText(energy), ScenarioLoader.JsonOptions);
             if (origins is null || origins.Values.Any(x => x is null || !Positive(x.Demand) || x.Generation is not { Length: 8 } ||
                 x.Use is not { Length: 3 } || x.Extraction is not { Length: 3 } ||
+                  !OptionalRange(x.OilReserves, 0, double.MaxValue) || !OptionalRange(x.GasReserves, 0, double.MaxValue) ||
                 x.Generation.Concat(x.Use).Concat(x.Extraction).Any(v => v < 0 || !double.IsFinite(v))))
                 throw new InvalidDataException("Invalid energy calibration.");
             result = result with { EnergyOrigins = origins };
+        }
+        var foodSupply = Path.Combine(Path.GetDirectoryName(catalog)!, "food-supply-2000.json");
+        if (file == "opening-calibration-2000.json" && File.Exists(foodSupply))
+        {
+            var supply = JsonSerializer.Deserialize<Dictionary<string, FoodSupplyCalibration>>(File.ReadAllText(foodSupply), ScenarioLoader.JsonOptions);
+            if (supply is null || supply.Any(row => row.Key.Length != 3 || row.Value is not { } item ||
+                item.AnnualDemand is null && item.CerealTonnes is null ||
+                item.AnnualDemand is { } demand && !Positive(demand) ||
+                item.SelfSufficiency is { } share && (item.AnnualDemand is null || !Positive(share)) ||
+                item.Imports is { } imports && (item.SelfSufficiency is not { } domestic || !Positive(imports.Share) ||
+                    Math.Abs(domestic + imports.Share - 1) > 1e-8 || imports.Suppliers is not { Length: > 0 } ||
+                    imports.Suppliers.Any(s => s is null || s == row.Key || !supply.ContainsKey(s)) ||
+                    imports.Suppliers.Distinct().Count() != imports.Suppliers.Length) ||
+                item.Relief is { } relief && (relief.People <= 0 ||
+                    relief.MonthlyUnits is { } monthly && !Positive(monthly)) ||
+                item.AnnualShipments is { } shipments && shipments.Any(route => route.Key == row.Key ||
+                    !supply.ContainsKey(route.Key) || !Positive(route.Value)) ||
+                item.RegionalHarvest is { } groups && (groups.Length == 0 || groups.Any(group =>
+                    group is null || !Positive(group.Weight) || group.Regions is not { Length: > 0 } ||
+                    group.Regions.Any(string.IsNullOrEmpty))) ||
+                item.Grant is { } grant && (grant.Recipient is null || grant.Recipient == row.Key ||
+                    !result.Countries.ContainsKey(grant.Recipient) || !Positive(grant.MonthlyUnits) ||
+                    grant.FirstMonth < start || grant.FirstMonth.Day != 1 || grant.FinalMonth.Day != 1 ||
+                    grant.FinalMonth < grant.FirstMonth) ||
+                !OptionalRange(item.CerealTonnes, 0, 1_000_000_000)))
+                throw new InvalidDataException("Invalid aggregate food supply calibration.");
+            result = result with { FoodSupply = supply };
+        }
+        var shaking = Path.Combine(Path.GetDirectoryName(catalog)!, "seismic-hazard-1999.json");
+        if (file == "opening-calibration-2000.json" && File.Exists(shaking))
+        {
+            var data = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(shaking), ScenarioLoader.JsonOptions);
+            if (data is not { Count: > 0 } || data.Values.Any(pga => !double.IsFinite(pga) || pga is < 0 or > 9.78))
+                throw new InvalidDataException("Invalid 1999 GSHAP peak ground acceleration.");
+            result = result with { PeakGroundAcceleration = data };
+        }
+        var stays = Path.Combine(Path.GetDirectoryName(catalog)!, "visitor-accommodation-2000.json");
+        if (file == "opening-calibration-2000.json" && File.Exists(stays))
+        {
+            var data = JsonSerializer.Deserialize<Dictionary<string, VisitorAccommodation>>(File.ReadAllText(stays), ScenarioLoader.JsonOptions);
+            if (data is not { Count: > 0 } || data.Values.Any(s => s is null || s.Beds <= 0 ||
+                s.ForeignNights is < 1 or > 365 || s.DomesticNights is < 1 or > 365))
+                throw new InvalidDataException("Invalid visitor accommodation capacity or stay length.");
+            result = result with { Accommodation = data };
         }
         var migrants = Path.Combine(Path.GetDirectoryName(catalog)!, "migrant-stock-2000.json");
         if (file == "opening-calibration-2000.json" && File.Exists(migrants))
@@ -124,10 +184,30 @@ internal sealed record CountryCalibration(double? Productivity = null, double? M
     IReadOnlyList<double>? TourismNights = null, IReadOnlyList<double>? ElectricityUse = null,
     double? ConsumptionShare = null, double? InvestmentShare = null, double? PrivateCreditShare = null,
     double? CerealTonnes = null, double? DefenseSpendingShare = null, double? PreOpeningGrowth = null, double? OpeningGrowth = null, double? GrossSavingShare = null,
-    IReadOnlyList<HistoricalYearCalibration>? Historical = null, OpeningDefenseCalibration? Defense = null);
+    IReadOnlyList<HistoricalYearCalibration>? Historical = null, OpeningDefenseCalibration? Defense = null,
+    DefenseExpenditure? DefenseCosts = null, double? NonperformingShare = null,
+    PrimarySchoolCalibration? PrimarySchool = null, int? AnnualDischarges = null,
+    IReadOnlyList<string>? TourismExcludedRegions = null);
+
+internal sealed record PrimarySchoolCalibration(int Year, int Duration, int? Teachers, int? Enrolled, double? GrossPercent)
+{
+    // Gross enrolment divides all pupils, including repeaters, by the official school-age population.
+    public double? AnnualCohort => Enrolled * 100d / GrossPercent / Duration;
+    public double? IntakeTeachers => Teachers / (double)Duration;
+}
 
 internal sealed record RegionCalibration(double? Unemployment = null, int? IncomePerResident = null);
+internal sealed record VisitorAccommodation(int Beds, int? ForeignNights = null, int? DomesticNights = null);
 internal sealed record FoodCalibration(double AnnualDemand, double AnnualHarvest, double OpeningStock, int HarvestMonth);
+internal sealed record FoodSupplyCalibration(double? AnnualDemand = null, double? SelfSufficiency = null, double? CerealTonnes = null,
+    FoodImportsCalibration? Imports = null, FoodGrantCalibration? Grant = null,
+    RegionalHarvestCalibration[]? RegionalHarvest = null, Dictionary<string, double>? AnnualShipments = null,
+    FoodReliefCalibration? Relief = null);
+internal sealed record RegionalHarvestCalibration(string[] Regions, double Weight);
+internal sealed record FoodReliefCalibration(int People, double? MonthlyUnits = null);
+internal sealed record FoodGrantCalibration(string Recipient, DateOnly FirstMonth, DateOnly FinalMonth, double MonthlyUnits);
+internal sealed record FoodImportsCalibration(double Share, string[] Suppliers, bool SeaTradeOnly = false,
+    bool EstimatedSuppliers = false);
 internal sealed record MigrationCalibration(string FromRegionId, string ToRegionId, int AnnualRegisteredMoves);
 
 internal sealed record IndustrialTradeCalibration(string FromCountryId, string ToCountryId, double MonthlyValueUsdMillions);

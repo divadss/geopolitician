@@ -1,0 +1,2047 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-real-economy",
+  "batch_id": "world-research-and-development-gdp-shares-1999-2000",
+  "state": "ready",
+  "summary": "Hrubé domácí výdaje na výzkum a vývoj vůči HDP za rok 2000, při chybějícím údaji za 1999. Údaje samostatného Srbska a Súdánu nebyly přeneseny na větší dobové celky.",
+  "sources": [
+    {
+      "id": "rdev",
+      "publisher": "World Bank, World Development Indicators / UNESCO Institute for Statistics",
+      "title": "GB.XPD.RSDV.GD.ZS — Research and development expenditure (% of GDP)",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/GB.XPD.RSDV.GD.ZS?date=1999:2000&format=json&per_page=1000",
+      "accessed_on": "2026-12-14",
+      "edition": "Aktualizace 2026-11-11, SHA-256 cf97452a9e28c8a3c0844013be4bafebbcaeaeecd18f81dde1be8b85d10d9088"
+    }
+  ],
+  "records": [
+    {
+      "id": "arg-2000-rdev-share-gdp",
+      "record_set": "arg-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ARG",
+        "source_label": "Argentina",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.43884,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ARG / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "arm-2000-rdev-share-gdp",
+      "record_set": "arm-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.19106,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ARM / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "aus-2000-rdev-share-gdp",
+      "record_set": "aus-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.57198,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / AUS / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "aut-2000-rdev-share-gdp",
+      "record_set": "aut-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.89667,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / AUT / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "aze-2000-rdev-share-gdp",
+      "record_set": "aze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.336,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / AZE / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "bel-2000-rdev-share-gdp",
+      "record_set": "bel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.9362,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / BEL / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "bgr-2000-rdev-share-gdp",
+      "record_set": "bgr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.49517,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / BGR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "blr-2000-rdev-share-gdp",
+      "record_set": "blr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BLR",
+        "source_label": "Belarus",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.7221,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / BLR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "bol-2000-rdev-share-gdp",
+      "record_set": "bol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.28744,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / BOL / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "bra-2000-rdev-share-gdp",
+      "record_set": "bra-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.04752,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / BRA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "can-2000-rdev-share-gdp",
+      "record_set": "can-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.85849,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CAN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "che-2000-rdev-share-gdp",
+      "record_set": "che-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.26386,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CHE / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "chn-2000-rdev-share-gdp",
+      "record_set": "chn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.88409,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CHN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "col-2000-rdev-share-gdp",
+      "record_set": "col-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COL",
+        "source_label": "Colombia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.13106,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / COL / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "cri-2000-rdev-share-gdp",
+      "record_set": "cri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.41135,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CRI / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "cub-2000-rdev-share-gdp",
+      "record_set": "cub-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.47865,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CUB / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "cyp-2000-rdev-share-gdp",
+      "record_set": "cyp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.2269,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CYP / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "cze-2000-rdev-share-gdp",
+      "record_set": "cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.10377,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / CZE / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "deu-2000-rdev-share-gdp",
+      "record_set": "deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.38654,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / DEU / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "dnk-2000-rdev-share-gdp",
+      "record_set": "dnk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.18774,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / DNK / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "egy-2000-rdev-share-gdp",
+      "record_set": "egy-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt, Arab Rep.",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.19247,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / EGY / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "esp-2000-rdev-share-gdp",
+      "record_set": "esp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.88315,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ESP / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "est-2000-rdev-share-gdp",
+      "record_set": "est-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.6,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / EST / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "fin-2000-rdev-share-gdp",
+      "record_set": "fin-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.24271,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / FIN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "fra-2000-rdev-share-gdp",
+      "record_set": "fra-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.10066,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / FRA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "gbr-2000-rdev-share-gdp",
+      "record_set": "gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.60963,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / GBR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "geo-2000-rdev-share-gdp",
+      "record_set": "geo-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GEO",
+        "source_label": "Georgia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.2153,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / GEO / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "grc-1999-rdev-share-gdp",
+      "record_set": "grc-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.59085,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / GRC / 1999"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "hnd-2000-rdev-share-gdp",
+      "record_set": "hnd-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "Honduras",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.04453,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / HND / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "hrv-2000-rdev-share-gdp",
+      "record_set": "hrv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.04221,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / HRV / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "hun-2000-rdev-share-gdp",
+      "record_set": "hun-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.78999,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / HUN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "idn-2000-rdev-share-gdp",
+      "record_set": "idn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonesia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.06769,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / IDN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "ind-2000-rdev-share-gdp",
+      "record_set": "ind-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.75699,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / IND / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "irl-2000-rdev-share-gdp",
+      "record_set": "irl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.08383,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / IRL / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "isl-2000-rdev-share-gdp",
+      "record_set": "isl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.57201,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ISL / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "isr-2000-rdev-share-gdp",
+      "record_set": "isr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.81316,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ISR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "ita-2000-rdev-share-gdp",
+      "record_set": "ita-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.00104,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ITA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "jpn-2000-rdev-share-gdp",
+      "record_set": "jpn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.85841,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / JPN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "kaz-2000-rdev-share-gdp",
+      "record_set": "kaz-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.18104,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / KAZ / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "kgz-2000-rdev-share-gdp",
+      "record_set": "kgz-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KGZ",
+        "source_label": "Kyrgyz Republic",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.15637,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / KGZ / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "kor-2000-rdev-share-gdp",
+      "record_set": "kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, Rep.",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.0494,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / KOR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "kwt-2000-rdev-share-gdp",
+      "record_set": "kwt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KWT",
+        "source_label": "Kuwait",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.12542,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / KWT / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "lca-1999-rdev-share-gdp",
+      "record_set": "lca-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "St. Lucia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.27374,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / LCA / 1999"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "lka-2000-rdev-share-gdp",
+      "record_set": "lka-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LKA",
+        "source_label": "Sri Lanka",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.14392,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / LKA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "ltu-2000-rdev-share-gdp",
+      "record_set": "ltu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.58422,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / LTU / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "lux-2000-rdev-share-gdp",
+      "record_set": "lux-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.58314,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / LUX / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "lva-2000-rdev-share-gdp",
+      "record_set": "lva-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.4459,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / LVA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mdg-2000-rdev-share-gdp",
+      "record_set": "mdg-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MDG",
+        "source_label": "Madagascar",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.10032,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MDG / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mex-2000-rdev-share-gdp",
+      "record_set": "mex-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexico",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.29205,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MEX / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mkd-2000-rdev-share-gdp",
+      "record_set": "mkd-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.41888,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MKD / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mmr-2000-rdev-share-gdp",
+      "record_set": "mmr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.11306,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MMR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mng-2000-rdev-share-gdp",
+      "record_set": "mng-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MNG",
+        "source_label": "Mongolia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.18757,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MNG / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mus-2000-rdev-share-gdp",
+      "record_set": "mus-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MUS",
+        "source_label": "Mauritius",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.28025,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MUS / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "mys-2000-rdev-share-gdp",
+      "record_set": "mys-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malaysia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.46899,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / MYS / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "nld-2000-rdev-share-gdp",
+      "record_set": "nld-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.78907,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / NLD / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "nor-1999-rdev-share-gdp",
+      "record_set": "nor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.60437,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / NOR / 1999"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "nzl-1999-rdev-share-gdp",
+      "record_set": "nzl-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.96387,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / NZL / 1999"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "pak-2000-rdev-share-gdp",
+      "record_set": "pak-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.09536,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / PAK / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "pan-2000-rdev-share-gdp",
+      "record_set": "pan-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.37287,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / PAN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "per-2000-rdev-share-gdp",
+      "record_set": "per-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.11266,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / PER / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "pol-2000-rdev-share-gdp",
+      "record_set": "pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.63806,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / POL / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "prt-2000-rdev-share-gdp",
+      "record_set": "prt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.72156,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / PRT / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "rou-2000-rdev-share-gdp",
+      "record_set": "rou-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.36626,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / ROU / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "rus-2000-rdev-share-gdp",
+      "record_set": "rus-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.04983,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / RUS / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "sgp-2000-rdev-share-gdp",
+      "record_set": "sgp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.81699,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / SGP / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "svk-2000-rdev-share-gdp",
+      "record_set": "svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.63865,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / SVK / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "svn-2000-rdev-share-gdp",
+      "record_set": "svn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.36862,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / SVN / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "swe-1999-rdev-share-gdp",
+      "record_set": "swe-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.37825,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / SWE / 1999"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "tha-2000-rdev-share-gdp",
+      "record_set": "tha-2000",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.24471,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / THA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "tto-2000-rdev-share-gdp",
+      "record_set": "tto-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.108,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / TTO / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "tur-2000-rdev-share-gdp",
+      "record_set": "tur-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkiye",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.46558,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / TUR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "ukr-2000-rdev-share-gdp",
+      "record_set": "ukr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.92904,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / UKR / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "ury-2000-rdev-share-gdp",
+      "record_set": "ury-2000",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.20925,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / URY / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "usa-2000-rdev-share-gdp",
+      "record_set": "usa-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.61982,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / USA / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    },
+    {
+      "id": "uzb-2000-rdev-share-gdp",
+      "record_set": "uzb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "metric": "research.gross-domestic-expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.36063,
+      "unit": "percent_of_gdp",
+      "citations": [
+        {
+          "source_id": "rdev",
+          "locator": "GB.XPD.RSDV.GD.ZS / UZB / 2000"
+        }
+      ],
+      "notes": "Všechny domácí institucionální sektory. Používá se jako vodítko pro výši celkového financování."
+    }
+  ],
+  "open_questions": [
+    "Doplnit územní pokrytí pro dobové soustátí a rozlišení veřejných, firemních a zahraničních výdajů."
+  ]
+}

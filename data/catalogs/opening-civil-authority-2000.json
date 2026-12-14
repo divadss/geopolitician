@@ -85,6 +85,13 @@
           "detail": "UNTAET set up district administrations during the transition. The territory had thirteen districts, including the Oecussi enclave.",
           "source": "timorDistricts",
           "locator": "civil administration and Oecussi"
+        },
+        {
+          "title": "Districts in the initial relief programme",
+          "detail": "Dili, Baucau, Manatuto, Lautém, Viqueque, Ainaro, Manufahi, Covalima, Oecussi, Bobonaro, Liquiçá, Ermera and Aileu. The first distribution reached 64 subdistricts. Six district names match separate regions on this map. The map does not establish their historical boundaries.",
+          "source": "timorDistricts",
+          "locator": "paragraphs 34–36, district names from the 1999 Joint Assessment Mission, Health and Education, Annex 1, Table 1",
+          "on": "2000-01-01"
         }
       ]
     },
@@ -104,6 +111,13 @@
           "source": "palestinianAgreement",
           "locator": "Articles I, XI and XVII",
           "on": "1995-09-28"
+        },
+        {
+          "title": "Southern passage",
+          "detail": "The southern passage between Gaza and the West Bank opened in October 1999.",
+          "source": "escwa",
+          "locator": "paragraph 50",
+          "on": "1999-10-25"
         }
       ]
     },
@@ -127,8 +141,34 @@
           "detail": "The Council held the transferred civil powers that did not concern territory. Israel retained territorial powers where they had not been transferred.",
           "source": "palestinianAgreement",
           "locator": "Articles XI(2)(c) and XVII(2)(d), (4)"
+        },
+        {
+          "title": "Land coverage at the start",
+          "detail": "Areas A and B are estimated to cover 9.9% and 29.1% of the West Bank respectively. Different territorial bases prevent a consistent estimate for Area C.",
+          "source": "unrwa",
+          "locator": "paragraph 11, estimates reconstructed from the changes in ESCWA paragraph 4",
+          "on": "2000-01-01"
         }
-      ]
+      ],
+      "civilAreas": {
+        "areaA": 9.9,
+        "areaB": 29.1,
+        "source": "escwa",
+        "transfers": [
+          {
+            "on": "2000-01-20",
+            "fromCToB": 3,
+            "fromBToA": 2,
+            "fromCToA": 0
+          },
+          {
+            "on": "2000-03-21",
+            "fromCToB": 0,
+            "fromBToA": 5.1,
+            "fromCToA": 1
+          }
+        ]
+      }
     },
     {
       "id": "gaza",
@@ -286,6 +326,18 @@
       "url": "https://www.peaceagreements.org/agreements/1967/",
       "version": "15 December 1999",
       "license": "Agreement text archived by PA-X"
+    },
+    "escwa": {
+      "name": "UN ESCWA report A/55/84–E/2000/16",
+      "url": "https://digitallibrary.un.org/record/418467/files/A_55_84_E_2000_16-EN.pdf",
+      "version": "14 June 2000",
+      "license": "UN document"
+    },
+    "unrwa": {
+      "name": "UNRWA annual report A/55/13",
+      "url": "https://digitallibrary.un.org/record/424945/files/A_55_13-EN.pdf",
+      "version": "July 1999 to June 2000",
+      "license": "UN document"
     }
   }
 }

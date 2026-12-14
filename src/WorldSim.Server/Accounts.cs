@@ -168,10 +168,13 @@ internal sealed class Accounts
         directory.MapGet("/{accountId:guid}/spending", Spending);
     }
 
+    private bool IsLocalDevelopment(HttpContext http) =>
+        _development && http.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip);
+
     private IResult SignIn(string provider, HttpContext http)
     {
         if (!_providers.ContainsKey(provider)) return Results.NotFound();
-        if (!http.Request.IsHttps && !(_development && http.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip)))
+        if (!http.Request.IsHttps && !IsLocalDevelopment(http))
             return Results.Problem("Sign-in requires HTTPS.", statusCode: StatusCodes.Status400BadRequest);
         return Results.Challenge(new AuthenticationProperties { RedirectUri = "/", IsPersistent = true }, [provider]);
     }
@@ -188,6 +191,7 @@ internal sealed class Accounts
         return Results.Ok(new
         {
             Providers = _providers.Select(item => new { Id = item.Key, Name = item.Value }),
+            LocalSignInSetup = _providers.Count == 0 && IsLocalDevelopment(http),
             Account = account,
             IsAdministrator = account is not null && IsAdministrator(http.User),
             CsrfToken = csrf,

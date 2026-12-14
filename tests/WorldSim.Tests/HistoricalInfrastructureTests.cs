@@ -26,6 +26,10 @@ public sealed class HistoricalInfrastructureTests
 
         var singapore = Assert.Single(catalog.Sites, site => site.Id == "port-singapore");
         Assert.Equal(11286, singapore.ContainerVesselCalls);
+        Assert.True(singapore.CargoThroughput is { Year: 1999, CargoTonnes: 325_902_200, Evidence.Source: "mpa1999" });
+        var singaporePort = Assert.Single(earth.CivilTransport.Terminals, t => t.RegionId == "SG-01" && t.Mode == "port");
+        var centralPopulation = earth.Countries.Single(c => c.Id == "SGP").Regions.Single(r => r.Id == "SG-01").Population;
+        Assert.True(singaporePort.MonthlyCapacity.Food >= centralPopulation / 40_000d * 2.5);
         Assert.Contains(catalog.Sites, site => site.Id == "airport-hong-kong-chek-lap-kok");
         Assert.DoesNotContain(catalog.Sites, site => site.Id is "airport-kai-tak" or "port-tuas" or "airport-ber" or "airport-pkx");
         Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "airport"));

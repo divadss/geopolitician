@@ -122,7 +122,11 @@ internal sealed partial class WorldCalibration
             BudgetShare = budget,
             OpeningReadiness = readiness,
             Mobilization = mobilization,
-            Composition = composition with { Services = [.. services] },
+            Composition = composition with
+            {
+                Services = [.. services],
+                NationalExpenditure = composition.NationalExpenditure ?? (anyAllocation ? null : historical?.DefenseCosts)
+            },
             ReadinessPolicy = known.ReadinessPolicy ?? (hasForce ? new(4) : null),
             Governance = known.Governance ?? new(DefenseApprover.Executive, "Defense staff", AllowTemporaryAdministration: hasForce,
                 MinimumGovernmentSupport: 35, CrisisCivilianControl: 15, RestoredCivilianControl: 45),

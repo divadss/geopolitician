@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { dateFormat, percentLabel as pct } from './format'
 import type { Country, CountryProgress, Region } from './api'
 import { displayCountry, prefs } from './observer/preferences'
 import { formatMoney } from './money'
@@ -9,7 +10,8 @@ const names = computed(()=>new Map(props.countries.map(c=>[c.id,displayCountry(c
 const area = computed(()=>props.region?.district ?? props.report)
 const money = (x:number)=>formatMoney(x,'USD',1)
 const num = (x:number,digits=1)=>x.toLocaleString(prefs.language,{maximumFractionDigits:digits})
-const pct = (x:number)=>num(x*100,2)+'%'
+const date = dateFormat({dateStyle:'medium',timeZone:'UTC'})
+const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy'] }>()
 const tonnes = (x:number)=>x.toLocaleString(prefs.language,{maximumSignificantDigits:5})+' t'
 const ages = computed(() => {
   const values = props.country.ageBands ?? []
@@ -23,7 +25,7 @@ const recovery = computed(()=>props.report.reconstruction)
 
 <template>
   <section class="development" aria-label="Population and development">
-    <p class="note">Model estimates · {{ report.published }}</p>
+    <p class="note">Model estimates · {{ date.format(new Date(report.published)) }}</p>
     <div class="stats">
       <div>People per home<strong>{{ num(area.householdSize,2) }}</strong></div>
       <div>Life expectancy (years)<strong>{{ num(area.lifeExpectancy) }}</strong></div>
@@ -33,7 +35,7 @@ const recovery = computed(()=>props.report.reconstruction)
     <template v-if="region?.district">
       <p>Regional identity <b>{{ num(region.district.identity) }} / 100</b></p>
       <p>Capacity restored <b>{{ pct(region.district.rebuilt) }}</b></p>
-      <h4>{{ country.name }}</h4>
+      <h4>{{ displayCountry(country) }}</h4>
     </template>
     <details>
       <summary>Age and social mobility</summary>
@@ -93,6 +95,7 @@ const recovery = computed(()=>props.report.reconstruction)
     </details>
     <details>
       <summary>Industrial supply chains</summary>
+      <button class="overview-link" @click="emit('select','economy')">Open economy</button>
       <article v-for="chain in report.chains" :key="chain.sector">
         <p><strong>{{ chain.sector }}</strong><b>{{ pct(chain.capacity) }}</b></p>
         <p>Materials / components <b>{{ pct(chain.materialCoverage) }} / {{ pct(chain.supplierCoverage) }}</b></p>
@@ -100,6 +103,7 @@ const recovery = computed(()=>props.report.reconstruction)
     </details>
     <details>
       <summary>Investment and financial exposure</summary>
+      <button class="overview-link" @click="emit('select','economy')">Open economy</button>
       <p>Foreign capital <b>{{ money(flows.capitalUsd) }}</b></p>
       <p>Investment appeal <b>{{ pct(flows.investmentAppeal) }}</b></p>
       <p>Imported financial stress <b>{{ pct(flows.contagion) }}</b></p>
@@ -128,6 +132,7 @@ const recovery = computed(()=>props.report.reconstruction)
     </details>
     <details>
       <summary>Reputation and political memory</summary>
+      <button class="overview-link" @click="emit('select','diplomacy')">Open diplomacy</button>
       <p>International reputation <b>{{ num(report.reputation) }} / 100</b></p>
       <p>Memory of crises <b>{{ pct(report.crisisMemory) }}</b></p>
       <article v-for="bloc in country.blocs" :key="bloc.id">

@@ -1,0 +1,4867 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-strategic-resources",
+  "batch_id": "eia-international-energy-annual-reserves-2000",
+  "state": "ready",
+  "summary": "Doplnění prokázaných zásob k 1. lednu 2000, které nejsou jednotlivě vyčísleny v tabulkách OPEC 33 a 34. Používáme výhradně dvojici sloupců Oil and Gas Journal z tabulky 8.1. Druhý odhad ze stejné tabulky se nepřičítá. Malé hodnoty pod rozlišovací schopností statistiky, chybějící údaje a zaokrouhlené nuly zůstávají mimo dávku.",
+  "sources": [
+    {
+      "id": "eia-annual",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "International Energy Annual 1999, table 8.1, World Crude Oil and Natural Gas Reserves, January 1, 2000",
+      "url": "https://rosap.ntl.bts.gov/view/dot/4879/dot_4879_DS1.pdf#page=110",
+      "edition": "Oil & Gas Journal columns, 1 January 2000",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "eia-intl",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "International Energy Statistics, INTL",
+      "url": "https://api.eia.gov/bulk/INTL.zip",
+      "edition": "INTL.txt, SHA-256 archivu 2a79be689b8d93787745b129630b1a5a97365ecb4528381d02da490264628857",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "record_set": "irl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "id": "irl-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.7,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Ireland, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "irl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "id": "irl-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 51303.36989895875,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IRL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "irl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "id": "irl-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.366012891869514,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-IRL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nld-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "id": "nld-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Netherlands, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "srb-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia and Montenegro",
+        "mapping": "source-broader"
+      },
+      "id": "srb-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Serbia and Montenegro, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "srb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia and Montenegro",
+        "mapping": "source-broader"
+      },
+      "id": "srb-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.7,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Serbia and Montenegro, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "esp-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "id": "esp-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Spain, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "esp-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "id": "esp-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6084.666826965068,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ESP-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "esp-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "id": "esp-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.143001349588097,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ESP-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tur-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "id": "tur-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Turkey, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tur-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "id": "tur-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Turkey, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tur-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "id": "tur-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 27999.16972509146,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TUR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tur-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turkey",
+        "mapping": "exact"
+      },
+      "id": "tur-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.731006898943349,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TUR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "alb-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "id": "alb-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Albania, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "alb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "id": "alb-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Albania, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "alb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "id": "alb-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 777.9741304485483,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ALB-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "alb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Albania",
+        "mapping": "exact"
+      },
+      "id": "alb-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.02000018875358,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ALB-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bgr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "id": "bgr-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bulgaria, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bgr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "id": "bgr-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 742.9503908593895,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BGR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bgr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "id": "bgr-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.02000018875358,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BGR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "cze-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "id": "cze-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Czech Republic, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cze-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "id": "cze-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8149.726128017766,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CZE-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "cze-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "id": "cze-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.23000217066617,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CZE-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "svk-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "id": "svk-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Slovakia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "svk-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "id": "svk-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7618.781139565093,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-SVK-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "svk-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "id": "svk-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.213002010225627,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-SVK-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "hun-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "id": "hun-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Hungary, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "pol-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "id": "pol-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Poland, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "rou-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "id": "rou-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Romania, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "aze-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "id": "aze-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.2,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Azerbaijan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "aze-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "id": "aze-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4.4,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Azerbaijan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "aze-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "id": "aze-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 234062.90648839943,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AZE-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "aze-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AZE",
+        "source_label": "Azerbaijan",
+        "mapping": "exact"
+      },
+      "id": "aze-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.000056626074,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AZE-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "kaz-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "id": "kaz-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5.4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Kazakhstan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "kaz-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "id": "kaz-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 65,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Kazakhstan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "kaz-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "id": "kaz-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 179448.2283077729,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-KAZ-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "kaz-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Kazakhstan",
+        "mapping": "exact"
+      },
+      "id": "kaz-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.6000434133234,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-KAZ-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "rus-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "id": "rus-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 48.6,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Russia, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "rus-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "id": "rus-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1700,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Russia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "rus-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "id": "rus-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20857501.341044553,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-WP25-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "rus-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "id": "rus-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 554.8052360243092,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-WP25-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tkm-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "id": "tkm-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.5,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Turkmenistan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tkm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "id": "tkm-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 101,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Turkmenistan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tkm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "id": "tkm-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 869933.8024485513,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TKM-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tkm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TKM",
+        "source_label": "Turkmenistan",
+        "mapping": "exact"
+      },
+      "id": "tkm-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22.3002104602417,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TKM-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ukr-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "id": "ukr-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Ukraine, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "ukr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "id": "ukr-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 39.6,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Ukraine, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "ukr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "id": "ukr-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 698287.671023725,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-UKR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ukr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "id": "ukr-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.9001689344541,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-UKR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "uzb-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "id": "uzb-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.6,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Uzbekistan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "uzb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "id": "uzb-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 66.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Uzbekistan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "uzb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "id": "uzb-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2106834.425337129,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-UZB-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "uzb-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "UZB",
+        "source_label": "Uzbekistan",
+        "mapping": "exact"
+      },
+      "id": "uzb-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 55.6005247349524,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-UZB-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bhr-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "id": "bhr-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bahrain, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bhr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "id": "bhr-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3.9,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bahrain, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bhr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "id": "bhr-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 328078.17392790655,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BHR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bhr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BHR",
+        "source_label": "Bahrain",
+        "mapping": "exact"
+      },
+      "id": "bhr-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.41007937088039,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BHR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "jor-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "id": "jor-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Jordan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "jor-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "id": "jor-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10922.935636125307,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-JOR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "jor-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "JOR",
+        "source_label": "Jordan",
+        "mapping": "exact"
+      },
+      "id": "jor-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.28000264255012,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-JOR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "omn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "id": "omn-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 28.4,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Oman, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "omn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "id": "omn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 218068.6078783588,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-OMN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "omn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "OMN",
+        "source_label": "Oman",
+        "mapping": "exact"
+      },
+      "id": "omn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.59005275662561,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-OMN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "syr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syria",
+        "mapping": "exact"
+      },
+      "id": "syr-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 8.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Syria, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "syr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syria",
+        "mapping": "exact"
+      },
+      "id": "syr-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 216494.40256171842,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-SYR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "syr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Syria",
+        "mapping": "exact"
+      },
+      "id": "syr-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.04005700358116,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-SYR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "yem-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Yemen",
+        "mapping": "exact"
+      },
+      "id": "yem-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Yemen, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "yem-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Yemen",
+        "mapping": "exact"
+      },
+      "id": "yem-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 16.9,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Yemen, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "ago-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "id": "ago-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.6,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Angola, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "ago-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "id": "ago-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21845.871272250613,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AGO-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ago-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "id": "ago-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.56000528510024,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AGO-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "cmr-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "CMR",
+        "source_label": "Cameroon",
+        "mapping": "exact"
+      },
+      "id": "cmr-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Cameroon, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cmr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CMR",
+        "source_label": "Cameroon",
+        "mapping": "exact"
+      },
+      "id": "cmr-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3.9,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Cameroon, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cog-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "COG",
+        "source_label": "Congo (Brazzaville)",
+        "mapping": "exact"
+      },
+      "id": "cog-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.5,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Congo (Brazzaville), Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cog-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "COG",
+        "source_label": "Congo (Brazzaville)",
+        "mapping": "exact"
+      },
+      "id": "cog-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Congo (Brazzaville), Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cod-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Congo (Kinshasa)",
+        "mapping": "exact"
+      },
+      "id": "cod-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Congo (Kinshasa), Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "civ-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Cote d'Ivoire (Ivory Coast)",
+        "mapping": "exact"
+      },
+      "id": "civ-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Cote d'Ivoire (Ivory Coast), Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "civ-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Cote d'Ivoire (Ivory Coast)",
+        "mapping": "exact"
+      },
+      "id": "civ-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Cote d'Ivoire (Ivory Coast), Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "civ-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Cote d'Ivoire (Ivory Coast)",
+        "mapping": "exact"
+      },
+      "id": "civ-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 52274.04911574254,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CIV-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "civ-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CIV",
+        "source_label": "Cote d'Ivoire (Ivory Coast)",
+        "mapping": "exact"
+      },
+      "id": "civ-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.34001264648986,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CIV-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gnq-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "id": "gnq-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.3,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Equatorial Guinea, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "gnq-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "id": "gnq-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 780.2096882946648,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-GNQ-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gnq-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GNQ",
+        "source_label": "Equatorial Guinea",
+        "mapping": "exact"
+      },
+      "id": "gnq-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.02000018875358,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-GNQ-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "eth-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "id": "eth-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.9,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Ethiopia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "gab-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "id": "gab-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Gabon, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "gab-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "id": "gab-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3901.0484414733237,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-GAB-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gab-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GAB",
+        "source_label": "Gabon",
+        "mapping": "exact"
+      },
+      "id": "gab-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.1000009437679,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-GAB-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gha-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GHA",
+        "source_label": "Ghana",
+        "mapping": "exact"
+      },
+      "id": "gha-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Ghana, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "mdg-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MDG",
+        "source_label": "Madagascar",
+        "mapping": "exact"
+      },
+      "id": "mdg-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Madagascar, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "moz-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MOZ",
+        "source_label": "Mozambique",
+        "mapping": "exact"
+      },
+      "id": "moz-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Mozambique, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "moz-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MOZ",
+        "source_label": "Mozambique",
+        "mapping": "exact"
+      },
+      "id": "moz-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2340.6290648839945,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MOZ-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "moz-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MOZ",
+        "source_label": "Mozambique",
+        "mapping": "exact"
+      },
+      "id": "moz-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.06000056626074,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MOZ-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nam-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NAM",
+        "source_label": "Namibia",
+        "mapping": "exact"
+      },
+      "id": "nam-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Namibia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "rwa-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "RWA",
+        "source_label": "Rwanda",
+        "mapping": "exact"
+      },
+      "id": "rwa-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Rwanda, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "som-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "id": "som-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Somalia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "zaf-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "id": "zaf-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, South Africa, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "zaf-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "id": "zaf-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 54614.678180626535,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ZAF-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "zaf-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "id": "zaf-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.4000132127506,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ZAF-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "sdn-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "Sudan",
+        "mapping": "exact"
+      },
+      "id": "sdn-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Sudan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "sdn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "SDN",
+        "source_label": "Sudan",
+        "mapping": "exact"
+      },
+      "id": "sdn-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Sudan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tza-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TZA",
+        "source_label": "Tanzania",
+        "mapping": "exact"
+      },
+      "id": "tza-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Tanzania, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tun-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "id": "tun-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Tunisia, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tun-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "id": "tun-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2.8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Tunisia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tun-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "id": "tun-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 83110.58885912508,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TUN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tun-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TUN",
+        "source_label": "Tunisia",
+        "mapping": "exact"
+      },
+      "id": "tun-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.9000179315901,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TUN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bol-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "id": "bol-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bolivia, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bol-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "id": "bol-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4.3,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bolivia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bol-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "id": "bol-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 96171.83557506085,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BOL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bol-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BOL",
+        "source_label": "Bolivia",
+        "mapping": "exact"
+      },
+      "id": "bol-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.47002331106713,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BOL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bra-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "id": "bra-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Brazil, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bra-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "id": "bra-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 239085.45978267456,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BRA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bra-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazil",
+        "mapping": "exact"
+      },
+      "id": "bra-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 6.17005823047943,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BRA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "chl-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "id": "chl-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Chile, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "chl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "id": "chl-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Chile, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "chl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "id": "chl-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 46946.71476844688,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CHL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "chl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "id": "chl-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.2000113252148,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CHL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "cub-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "id": "cub-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Cuba, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cub-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "id": "cub-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.6,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Cuba, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "cub-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "id": "cub-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19505.24220736662,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CUB-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "cub-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "id": "cub-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.5000047188395,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-CUB-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ecu-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "id": "ecu-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3.7,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Ecuador, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "ecu-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "id": "ecu-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4843.708666585789,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ECU-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "ecu-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "ECU",
+        "source_label": "Ecuador",
+        "mapping": "exact"
+      },
+      "id": "ecu-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.1000009437679,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-ECU-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "gtm-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "GTM",
+        "source_label": "Guatemala",
+        "mapping": "exact"
+      },
+      "id": "gtm-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.5,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Guatemala, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "gtm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "GTM",
+        "source_label": "Guatemala",
+        "mapping": "exact"
+      },
+      "id": "gtm-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Guatemala, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "per-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "id": "per-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Peru, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "per-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "id": "per-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 9,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Peru, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "per-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "id": "per-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14191.69380012201,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PER-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "per-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "Peru",
+        "mapping": "exact"
+      },
+      "id": "per-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.41000386944839,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PER-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "sur-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "SUR",
+        "source_label": "Suriname",
+        "mapping": "exact"
+      },
+      "id": "sur-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Suriname, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tto-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "TTO",
+        "source_label": "Trinidad and Tobago",
+        "mapping": "exact"
+      },
+      "id": "tto-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.6,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Trinidad and Tobago, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "aut-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "id": "aut-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Austria, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "aut-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "id": "aut-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.9,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Austria, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "aut-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "id": "aut-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 65155.33342506592,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AUT-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "aut-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "id": "aut-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.74001642156146,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AUT-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "hrv-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "id": "hrv-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Croatia, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "hrv-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "id": "hrv-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.2,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Croatia, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "hrv-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "id": "hrv-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 60466.25084283652,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-HRV-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "hrv-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "id": "hrv-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.55001462840245,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-HRV-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "fra-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "id": "fra-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, France, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "fra-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "id": "fra-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, France, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "fra-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "id": "fra-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 77631.08754110376,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-FRA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "fra-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "id": "fra-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.067019507682493,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-FRA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "deu-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "id": "deu-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.4,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Germany, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "afg-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "id": "afg-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Afghanistan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "afg-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "id": "afg-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8972.411415388646,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AFG-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "afg-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "id": "afg-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.23000217066617,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-AFG-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bgd-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "id": "bgd-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bangladesh, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bgd-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "id": "bgd-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 10.6,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Bangladesh, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "bgd-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "id": "bgd-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 330115.5123116674,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BGD-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "bgd-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BGD",
+        "source_label": "Bangladesh",
+        "mapping": "exact"
+      },
+      "id": "bgd-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.05008541099495,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BGD-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "brn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei",
+        "mapping": "exact"
+      },
+      "id": "brn-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 13.8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Brunei, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "brn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei",
+        "mapping": "exact"
+      },
+      "id": "brn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 368649.0777192291,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BRN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "brn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei",
+        "mapping": "exact"
+      },
+      "id": "brn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.45008918606655,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-BRN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "mmr-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Burma",
+        "mapping": "exact"
+      },
+      "id": "mmr-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Burma, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "mmr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Burma",
+        "mapping": "exact"
+      },
+      "id": "mmr-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Burma, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "mmr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Burma",
+        "mapping": "exact"
+      },
+      "id": "mmr-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 57292.87648027412,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MMR-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "mmr-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Burma",
+        "mapping": "exact"
+      },
+      "id": "mmr-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.72001623280788,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-MMR-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "jpn-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "id": "jpn-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Japan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "jpn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "id": "jpn-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1.4,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Japan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "jpn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "id": "jpn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 104004.11248893006,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-JPN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "jpn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "id": "jpn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.44002302793676,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-JPN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nzl-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "id": "nzl-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, New Zealand, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "nzl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "id": "nzl-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, New Zealand, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "nzl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "id": "nzl-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 223835.82549117532,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NZL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "nzl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "NZL",
+        "source_label": "New Zealand",
+        "mapping": "exact"
+      },
+      "id": "nzl-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.716053945773164,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-NZL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "pak-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "id": "pak-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Pakistan, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "png-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "id": "png-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Papua New Guinea, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "png-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "id": "png-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5.4,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Papua New Guinea, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "png-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "id": "png-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4291.153285620656,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PNG-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "png-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PNG",
+        "source_label": "Papua New Guinea",
+        "mapping": "exact"
+      },
+      "id": "png-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.11000103814469,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PNG-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "phl-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "id": "phl-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Philippines, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "phl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "id": "phl-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2.8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Philippines, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "phl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "id": "phl-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 364.0233359426397,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PHL-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "phl-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Philippines",
+        "mapping": "exact"
+      },
+      "id": "phl-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.01000009437679,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-PHL-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "twn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "id": "twn-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2.7,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Taiwan, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "twn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "id": "twn-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 33160.77471739502,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TWN-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "twn-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "id": "twn-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 0.89000839953431,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-TWN-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tha-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "id": "tha-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.3,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Thailand, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tha-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "id": "tha-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 12.5,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Thailand, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "tha-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "id": "tha-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 644685.3279544149,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-THA-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "tha-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thailand",
+        "mapping": "exact"
+      },
+      "id": "tha-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17.71016714129509,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-THA-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "vnm-2000-oil",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "id": "vnm-2000-oil-reserves",
+      "metric": "resources.crude-oil.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 0.6,
+      "unit": "billion_barrels",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Vietnam, Oil and Gas Journal, crude oil, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "vnm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "id": "vnm-2000-gas-reserves",
+      "metric": "resources.natural-gas.reserves.proved",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 6.8,
+      "unit": "trillion_cubic_feet",
+      "citations": [
+        {
+          "source_id": "eia-annual",
+          "locator": "Table 8.1, Vietnam, Oil and Gas Journal, natural gas, 1 January 2000"
+        }
+      ]
+    },
+    {
+      "record_set": "vnm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "id": "vnm-1999-gas-production-tj",
+      "metric": "resources.dry-gas.production.energy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 38600.63214294521,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-VNM-TJ.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    },
+    {
+      "record_set": "vnm-2000-gas",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "id": "vnm-1999-gas-production-bcm",
+      "metric": "resources.dry-gas.production.volume",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.000009437679,
+      "unit": "billion_cubic_metres",
+      "citations": [
+        {
+          "source_id": "eia-intl",
+          "locator": "INTL.txt, INTL.26-1-VNM-BCM.A, 1999, 2026-11-19T14:18:37-05:00"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Ověřit národní výkazy zásob, zejména u údajů označených (s) pod 50 milionů barelů nebo 50 miliard kubických stop. Ověřit míru vytěžitelnosti a použité výhřevnosti.",
+    "Přesněji oddělit území Kosova od tehdejší jugoslávské statistiky. U zemí bez doložené domácí těžby prověřit podmínky budoucí dostupnosti."
+  ]
+}

@@ -1,3 +1,4 @@
+import { language } from '../format'
 import { regionCodes } from './region-codes'
 import { reactive, watch, watchEffect } from 'vue'
 import type { WorldEvent } from '../api'
@@ -27,6 +28,7 @@ watch(prefs, () => {
 })
 watchEffect(() => {
   const root = document.documentElement
+  language.value = prefs.language
   root.lang = prefs.language
   root.dataset.theme = prefs.theme
   root.dataset.density = prefs.density

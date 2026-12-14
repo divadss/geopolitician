@@ -38,6 +38,11 @@ public sealed partial class WorldEngine
         var repairs = new RepairFunding(world.Security, events, world.Date);
         var programs = links.SelectMany(x => x.Programs).ToLookup(p => p.Recipient);
         var blocs = ReviewBlocs(opening, world, events);
+        var europe = world.Europe;
+        if (europe != null && blocs.FirstOrDefault(b => b.Id == "EFTA") is { Former.IsEmpty: false } efta &&
+            efta.Former.Any(id => europe.Countries.GetValueOrDefault(id)?.EeaPartner == true))
+            europe = europe with { Countries = europe.Countries.ToDictionary(p => p.Key,
+                p => efta.Former.Contains(p.Key) ? p.Value with { EeaPartner = false } : p.Value) };
         var records = (opening.Records ?? []).ToDictionary(r => r.Metric);
 
         foreach (var (i, c) in world.Countries.Index())
@@ -51,7 +56,8 @@ public sealed partial class WorldEngine
             var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
             var prior = c.Progress;
             var people = Math.Max(1L, o.Population);
-            var chains = MaterialMarket.Chains(c, minerals[i], partners);
+            var chains = MaterialMarket.Chains(c, minerals[i], partners,
+                _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(c.Id) : null);
             var help = programs[c.Id];
             // These are transfers already settled in the external accounts. Use the
             // humanitarian share first, then the earmarked part of development aid.
@@ -64,6 +70,11 @@ public sealed partial class WorldEngine
                 * (grants > 0 ? 1 - earmarked / grants : 0);
             var school = Math.Max(0, grants - earmarked - health);
             var income = Math.Max(.001, o.NominalOutputUsd);
+            var eu = world.Europe?.Settlement?.Accounts.GetValueOrDefault(c.Id);
+            // Cohesion and pre-accession projects favour less productive districts. Match them
+            // against local delivery capacity, without booking the same grant a second time.
+            double Need(int j) => population[j] * Math.Clamp(1 - (opening.Regions[j].District?.Divergence ?? 0), .25, 2);
+            var needs = eu == null ? 0 : ids.Sum(Need);
             var finance = Math.Clamp(help.Sum(p => p.DisbursedUsd) / income, 0, .05);
             var foreign = Math.Clamp(links[i].CapitalUsd / (12 * income), 0, 1);
             double Weighted(Func<DistrictProfile, double> read) =>
@@ -87,15 +98,20 @@ public sealed partial class WorldEngine
                 var identity = Math.Clamp(.985 * (before?.Identity ?? identityBase) + .015 *
                     (identityBase - (autonomyTerms.Contains(r.Id) ? 12 : 0) + 12 * Math.Abs(gap) + .2 * (60 - r.Satisfaction) - .08 *
                     ((c.Institutions?.Practice.Axes.Decentralization ?? 50) - 50)), 0, 100);
-                var size = before?.HouseholdSize ?? PopulationDynamics.HouseholdSize(def, c, usd);
-                var target = PopulationDynamics.HouseholdSize(def, c, usd) + .55 * (d.Ages.Children / (double)people -
+                var openingSize = PopulationDynamics.HouseholdSize(def, c, usd);
+                var size = before?.HouseholdSize ?? openingSize;
+                var target = openingSize + .55 * (d.Ages.Children / (double)people -
                     d.Ages.InitialChildShare) + .3 * (rent - .23) - .3 * (urban - (def.OpeningUrban ?? urban));
-                size = Math.Clamp(size + .006 * (target - size), 1.6, 7);
+                size = Math.Clamp(size + .006 * (target - size), 1.6, Math.Max(7, openingSize));
                 var shock = shocks[r.Id].MaxBy(x => Damage(x.Type));
                 var loss = Damage(shock?.Type) * (1.2 - .4 * (r.Community?.Delivery ?? .5));
                 var priorDamage = before?.Damage ?? 0;
+                var delivery = r.Community?.Delivery ?? .5;
+                var districtAid = needs > 0 ? (eu!.Regional + eu.PreAccession) * Need(j) / needs : 0;
+                var localOutput = Math.Max(.001, r.NominalOutput / world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
+                var works = Math.Min(.04, districtAid / localOutput) * delivery;
                 var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare + .0007 * d.Health +
-                    .025 * finance) * Math.Clamp(r.EnergyCoverage, .2, 1));
+                    .025 * finance + (eu?.Disaster ?? 0) / income * delivery) * Math.Clamp(r.EnergyCoverage, .2, 1));
                 var damage = Math.Min(.5, priorDamage - rebuilt + loss);
                 var capacity = Math.Clamp(r.HealthCoverage + 2 * health / income, 0, 1);
                 var onset = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "health-pressure", r.Id) <
@@ -116,18 +132,23 @@ public sealed partial class WorldEngine
                 var fertility = Math.Clamp(1 + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
                 var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
-                var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003, -.12, .12);
+                var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003 +
+                    .08 * (eu?.Research ?? 0) / income * delivery, -.12, .12);
                 var output = Math.Clamp(1 + .15 * concentration - .10 * (strain?.Informality ?? 0) - .025 * (strain?.Trauma ?? 0) + .016 * gap + .022 * foreign + .22 * finance +
-                    .2 * knowhow - .20 * burden - .55 * damage, .60, 1.09);
+                    .2 * knowhow + .35 * works - .20 * burden - .55 * damage, .60, 1.09);
                 var network = r.Transport;
-                if (network != null && (loss > 0 || rebuilt > 0))
+                if (network != null && (loss > 0 || rebuilt > 0 || works > 0))
                 {
-                    double Repair(double quality) => quality <= 0 ? 0 : Math.Clamp(quality + (rebuilt - loss) * 55, 1, 100);
+                    double Repair(double quality) => quality <= 0 ? 0 : Math.Clamp(quality + (rebuilt - loss) * 55 + 3 * works, 1, 100);
                     network = network with { MotorwayQuality = Repair(network.MotorwayQuality), RailQuality = Repair(network.RailQuality) };
                 }
                 regions[j] = r with
                 {
                     Transport = network,
+                    Community = eu is { Agriculture: > 0 } && r.Community is { } community ? community with
+                    {
+                        HarvestFactor = community.HarvestFactor * (1 + Math.Min(.025, eu.Agriculture / income * delivery))
+                    } : r.Community,
                     District = new(size, life, fertility, 1, burden, damage, rebuilt,
                     identity, gap, output, knowhow, assistance)
                 };
@@ -192,6 +213,7 @@ public sealed partial class WorldEngine
             Events = events.ToImmutable(),
             Security = repairs.Settle(),
             Blocs = blocs,
+            Europe = europe,
             Records = [.. records.Values.OrderBy(r => r.Metric, StringComparer.Ordinal)]
         };
     }

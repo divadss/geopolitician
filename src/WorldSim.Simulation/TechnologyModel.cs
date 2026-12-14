@@ -65,7 +65,12 @@ internal sealed class TechnologyModel
                 * (1 + .08 * world.Countries[treasury].Effect("Education")));
             record.Output += output;
             record.Education += region.EducationCoverage * accounts.RealGdp / quote;
-            record.IndustrialShare += accounts.Production.Industry.RealOutput / quote;
+            var business = _scenario.Id == "world-2000" ? IndustrialAccounts.BusinessShare(world.Countries[treasury].Id) : null;
+            var industrial = accounts.Production.Industry.RealOutput / quote;
+            // BERD records the performer, not who paid. Preserve funding and
+            // allocate only the business part by the local industrial mix.
+            record.IndustrialShare += business is { } share
+                ? industrial * share + output * (1 - share) / 2 : industrial;
         }
         var annual = month.Month == 12;
         for (var index = 0; index < energyFlows.Length; index++)

@@ -92,6 +92,10 @@ internal static class SimulationAudit
             }
             if (world.Date.Day != 1) continue;
             months++;
+            if (world.Europe?.Settlement is { } eu)
+                Check(eu.Month == world.Date.AddMonths(-1) && eu.Paid <= eu.Ceiling + 1e-8 &&
+                    Balanced(eu.Paid, eu.Accounts.Values.Sum(a => a.Contribution)) &&
+                    Balanced(eu.Paid, eu.Accounts.Values.Sum(a => a.Received)), "EU", "European budget");
             if (world.Power is { } system)
             {
                 var books = system.Countries;
@@ -365,8 +369,8 @@ internal static class SimulationAudit
                     Check(Balanced(bank.Assets, bank.LiabilitiesAndEquity), country.Id, "bank balance");
                 if (country.Budget is { } budget && prior.Institutions?.HasState != false)
                 {
-                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.NewBorrowing + budget.PaymentArrears;
-                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.Transfers + budget.Interest +
+                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
+                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.EuropeanContribution + budget.Transfers + budget.Interest +
                         budget.BankEquityPurchase + budget.PrincipalRepaid + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
                     Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing +
                         (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt + budget.PrincipalRepaid + budget.DebtRelief),

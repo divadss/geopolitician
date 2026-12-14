@@ -1,7 +1,7 @@
 {
   "AFG": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -19,14 +19,16 @@
       0.006
     ],
     "use": [
-      3.4167412741928884,
-      0.9797669299071157,
-      0.14749179589999592
-    ]
+      2.382407175328173,
+      2.4923365042746237,
+      0.006105840683061131
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 1073.9589363426965
   },
   "AGO": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -44,14 +46,17 @@
       0.0
     ],
     "use": [
-      28.37974720145694,
-      0.07706482192842726,
-      0.01918797661463034
-    ]
+      23.57177180163379,
+      6.176660032332762,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 9200.4,
+    "gasReserves": 490.95265661380415
   },
   "ALB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -69,35 +74,39 @@
       0.082
     ],
     "use": [
-      7.625415093972712,
-      0.7680036525091261,
-      0.36958125351815735
-    ]
+      13.411282693275043,
+      0.32415588768689513,
+      0.3217363835547505
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 340.0,
+    "gasReserves": 30.596619717335933
   },
   "AND": {
-    "source": "Estimated",
+    "source": "BUR4",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.05902452135593078,
       0.0,
       0.0,
+      0.085884,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.39349680903953854,
+    "demand": 0.437107,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      1.1175913208143413,
-      0.09439897874145452,
-      0.04719948937072726
-    ]
+      2.046813888888889,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "BTR"
   },
   "ARE": {
     "source": "OWID",
@@ -122,7 +131,9 @@
       229.339,
       306.443,
       0.0
-    ]
+    ],
+    "oilReserves": 166260.0,
+    "gasReserves": 64323.34723852337
   },
   "ARG": {
     "source": "OWID",
@@ -147,11 +158,13 @@
       269.796,
       322.967,
       7.513
-    ]
+    ],
+    "oilReserves": 4680.78,
+    "gasReserves": 7787.119671636741
   },
   "ARM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       2.69,
@@ -169,14 +182,15 @@
       0.0
     ],
     "use": [
-      8.14580217288597,
-      10.87390771846973,
-      0.40729010864429843
-    ]
+      4.438313545653503,
+      15.279106395770519,
+      0.017469839946503793
+    ],
+    "fuelSource": "EIA"
   },
   "ATG": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -194,10 +208,11 @@
       0.0
     ],
     "use": [
-      1.9149360613810742,
-      0.14737595907928389,
-      0.07368797953964194
-    ]
+      2.136283576047757,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "AUS": {
     "source": "OWID",
@@ -222,7 +237,9 @@
       455.982,
       205.551,
       591.662
-    ]
+    ],
+    "oilReserves": 4921.5,
+    "gasReserves": 39085.66911208952
   },
   "AUT": {
     "source": "OWID",
@@ -247,7 +264,9 @@
       145.702,
       78.205,
       42.47
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 265.0827828958845
   },
   "AZE": {
     "source": "OWID",
@@ -272,11 +291,13 @@
       74.691,
       52.829,
       0.0
-    ]
+    ],
+    "oilReserves": 2040.0,
+    "gasReserves": 1350.1198056879614
   },
   "BDI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -294,10 +315,11 @@
       0.0
     ],
     "use": [
-      1.0582608695652174,
-      0.10582608695652172,
-      0.05291304347826086
-    ]
+      1.3293648821493445,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "BEL": {
     "source": "OWID",
@@ -326,7 +348,7 @@
   },
   "BEN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -344,14 +366,15 @@
       0.0
     ],
     "use": [
-      6.000255754475703,
-      0.5764961636828644,
-      0.2882480818414322
-    ]
+      6.488842560061985,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "BFA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -369,10 +392,11 @@
       0.0
     ],
     "use": [
-      3.438209718670077,
-      0.25852685421994887,
-      0.12926342710997443
-    ]
+      3.9691213024427734,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "BGD": {
     "source": "OWID",
@@ -397,7 +421,9 @@
       39.488,
       90.582,
       3.836
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 3041.315722745994
   },
   "BGR": {
     "source": "OWID",
@@ -422,11 +448,12 @@
       50.755,
       34.068,
       73.194
-    ]
+    ],
+    "gasReserves": 58.43837137583127
   },
   "BHR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       13.86,
@@ -444,14 +471,17 @@
       0.0
     ],
     "use": [
-      42.277551510738064,
-      67.95467134617786,
-      1.6447771430840639
-    ]
+      19.010415948219748,
+      92.86662539840663,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 170.0,
+    "gasReserves": 1196.6971004961476
   },
   "BHS": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -469,14 +499,15 @@
       0.0
     ],
     "use": [
-      14.96782608695652,
-      0.9967826086956524,
-      0.4983913043478262
-    ]
+      16.462983087986522,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "BIH": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       5.29,
       0.0,
@@ -494,10 +525,11 @@
       31.639
     ],
     "use": [
-      14.632984753165063,
-      1.448592592963565,
-      26.24742265387137
-    ]
+      14.220753408620475,
+      3.0801019213160914,
+      33.2652884818997
+    ],
+    "fuelSource": "EIA"
   },
   "BLR": {
     "source": "OWID",
@@ -526,7 +558,7 @@
   },
   "BLZ": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -544,14 +576,15 @@
       0.0
     ],
     "use": [
-      1.7205626598465475,
-      0.1602915601023018,
-      0.0801457800511509
-    ]
+      2.0840125362502406,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "BOL": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       1.85,
@@ -569,10 +602,13 @@
       0.0
     ],
     "use": [
-      23.942865611122414,
-      10.518018164915908,
-      0.4411162239616782
-    ]
+      23.943547762633777,
+      13.627588036951941,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 170.0,
+    "gasReserves": 1316.9148534468293
   },
   "BRA": {
     "source": "OWID",
@@ -597,11 +633,13 @@
       1098.586,
       97.045,
       151.181
-    ]
+    ],
+    "oilReserves": 12507.75,
+    "gasReserves": 2438.3513031440125
   },
   "BRB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.03,
@@ -619,14 +657,15 @@
       0.0
     ],
     "use": [
-      6.117792325979733,
-      0.6530827636036333,
-      0.19412491041663368
-    ]
+      6.55459178978521,
+      0.41082591249735384,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "BRN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       2.52,
@@ -644,14 +683,17 @@
       0.0
     ],
     "use": [
-      12.474151859894157,
-      7.167716017658643,
-      0.0221321224472029
-    ]
+      7.7439625631592985,
+      11.919870237835156,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 2295.0,
+    "gasReserves": 4234.46666329406
   },
   "BTN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -669,14 +711,15 @@
       0.243
     ],
     "use": [
-      0.04974550468202447,
-      0.004974550468202446,
-      0.006779944849773079
-    ]
+      0.640024845040808,
+      0.0,
+      0.3536337066123783
+    ],
+    "fuelSource": "EIA"
   },
   "BWA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       1.1099999999999999,
       0.0,
@@ -694,14 +737,15 @@
       6.14
     ],
     "use": [
-      6.507195002332374,
-      0.6418959708214727,
-      7.181909026846151
-    ]
+      7.251339123727479,
+      0.0,
+      6.11169236556901
+    ],
+    "fuelSource": "EIA"
   },
   "CAF": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -719,10 +763,11 @@
       0.0
     ],
     "use": [
-      0.9546291560102301,
-      0.08958056265984654,
-      0.04479028132992327
-    ]
+      1.1980927345775017,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "CAN": {
     "source": "OWID",
@@ -747,7 +792,9 @@
       1109.182,
       892.207,
       355.188
-    ]
+    ],
+    "oilReserves": 14834.71,
+    "gasReserves": 19153.24052919811
   },
   "CHE": {
     "source": "OWID",
@@ -797,7 +844,9 @@
       139.075,
       70.141,
       37.364
-    ]
+    ],
+    "oilReserves": 340.0,
+    "gasReserves": 1077.0361825786354
   },
   "CHN": {
     "source": "OWID",
@@ -822,11 +871,13 @@
       2626.896,
       246.957,
       8211.406
-    ]
+    ],
+    "oilReserves": 40800.0,
+    "gasReserves": 16536.244624345567
   },
   "CIV": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       3.04,
@@ -844,14 +895,17 @@
       0.0
     ],
     "use": [
-      12.730421870596288,
-      15.773953048543166,
-      0.580625080860544
-    ]
+      18.14793175532585,
+      14.628931655524966,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 170.0,
+    "gasReserves": 337.52995142199035
   },
   "CMR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -869,14 +923,17 @@
       0.0
     ],
     "use": [
-      8.731905263525165,
-      0.054063157649889684,
-      0.027031578824944842
-    ]
+      13.589342667847387,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 680.0,
+    "gasReserves": 1196.697100496147
   },
   "COD": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -894,14 +951,16 @@
       0.008
     ],
     "use": [
-      0.6885496151199085,
-      0.007944545041243357,
-      0.004005839838848122
-    ]
+      4.800513812489159,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 340.0
   },
   "COG": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -919,14 +978,17 @@
       0.0
     ],
     "use": [
-      2.5703970681269417,
-      0.001068621248705749,
-      0.0005343106243528745
-    ]
+      2.714043163161031,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 2550.0,
+    "gasReserves": 981.905313227608
   },
   "COK": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -944,10 +1006,11 @@
       0.0
     ],
     "use": [
-      0.24976982097186703,
-      0.016153452685421996,
-      0.008076726342710998
-    ]
+      0.27354918416570945,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "COL": {
     "source": "OWID",
@@ -972,11 +1035,13 @@
       132.678,
       57.358,
       31.438
-    ]
+    ],
+    "oilReserves": 4381.24,
+    "gasReserves": 1855.6714457276091
   },
   "COM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -994,14 +1059,15 @@
       0.0
     ],
     "use": [
-      0.38890025575447573,
-      0.030066496163682867,
-      0.015033248081841434
-    ]
+      0.43239541280339294,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "CPV": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1019,14 +1085,15 @@
       0.0
     ],
     "use": [
-      1.206751918158568,
-      0.07949872122762151,
-      0.03974936061381076
-    ]
+      1.3423746879466805,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "CRI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1044,14 +1111,15 @@
       0.0
     ],
     "use": [
-      11.12997442455243,
-      1.0953503836317136,
-      0.5476751918158568
-    ]
+      22.73940433494156,
+      0.0,
+      6.555729042336051e-06
+    ],
+    "fuelSource": "EIA"
   },
   "CUB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       1.31,
@@ -1069,10 +1137,13 @@
       0.0
     ],
     "use": [
-      93.83978489718842,
-      11.115105349548905,
-      2.1651097532626826
-    ]
+      99.86018166805023,
+      6.501747402455539,
+      0.16286106860720825
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 510.0,
+    "gasReserves": 184.10724623017651
   },
   "CYP": {
     "source": "OWID",
@@ -1122,7 +1193,8 @@
       94.429,
       87.227,
       246.717
-    ]
+    ],
+    "gasReserves": 27.87105876550428
   },
   "DEU": {
     "source": "Eurostat",
@@ -1147,11 +1219,13 @@
       1570.435,
       829.246,
       992.096
-    ]
+    ],
+    "oilReserves": 680.0,
+    "gasReserves": 3149.4158905888635
   },
   "DJI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1169,14 +1243,15 @@
       0.0
     ],
     "use": [
-      3.142097186700767,
-      0.2612685421994885,
-      0.13063427109974424
-    ]
+      3.533748808353726,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "DMA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1194,10 +1269,11 @@
       0.0
     ],
     "use": [
-      0.3617902813299233,
-      0.021473145780051155,
-      0.010736572890025577
-    ]
+      0.43361346892382113,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "DNK": {
     "source": "OWID",
@@ -1222,11 +1298,13 @@
       122.535,
       51.019,
       46.183
-    ]
+    ],
+    "oilReserves": 1817.81,
+    "gasReserves": 1660.7140118432105
   },
   "DOM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1244,10 +1322,11 @@
       0.0
     ],
     "use": [
-      76.62455242966752,
-      4.103631713554988,
-      2.051815856777494
-    ]
+      83.07765851092701,
+      0.0,
+      0.6363103556832963
+    ],
+    "fuelSource": "EIA"
   },
   "DZA": {
     "source": "OWID",
@@ -1272,7 +1351,9 @@
       103.132,
       191.013,
       5.641
-    ]
+    ],
+    "oilReserves": 19233.8,
+    "gasReserves": 52756.81465140116
   },
   "ECU": {
     "source": "OWID",
@@ -1297,7 +1378,9 @@
       78.338,
       3.268,
       0.016
-    ]
+    ],
+    "oilReserves": 5168.0,
+    "gasReserves": 1409.6718471301322
   },
   "EGY": {
     "source": "OWID",
@@ -1322,11 +1405,13 @@
       323.759,
       192.5,
       10.111
-    ]
+    ],
+    "oilReserves": 5010.92,
+    "gasReserves": 13545.179253395252
   },
   "ERI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1344,10 +1429,11 @@
       0.0
     ],
     "use": [
-      2.3388235294117647,
-      0.17211764705882354,
-      0.08605882352941177
-    ]
+      2.5962500307699927,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "ESP": {
     "source": "OWID",
@@ -1372,7 +1458,8 @@
       822.153,
       176.964,
       243.486
-    ]
+    ],
+    "gasReserves": 33.46871620421229
   },
   "EST": {
     "source": "OWID",
@@ -1401,7 +1488,7 @@
   },
   "ETH": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1419,10 +1506,12 @@
       0.0
     ],
     "use": [
-      10.472890025575449,
-      1.0414066496163683,
-      0.5207033248081842
-    ]
+      14.28502324955291,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 276.1608693452647
   },
   "FIN": {
     "source": "OWID",
@@ -1451,7 +1540,7 @@
   },
   "FJI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1469,10 +1558,11 @@
       0.0
     ],
     "use": [
-      5.072736572890025,
-      0.44550895140664964,
-      0.22275447570332482
-    ]
+      6.14196727225191,
+      0.0,
+      0.09185193324085567
+    ],
+    "fuelSource": "EIA"
   },
   "FRA": {
     "source": "OWID",
@@ -1497,36 +1587,39 @@
       1143.182,
       415.964,
       171.161
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 147.70781932506998
   },
   "FSM": {
-    "source": "Estimated",
+    "source": "FSM Statistics",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.08982118112488799,
+      0.08870100000000002,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.0955544480052,
+    "demand": 0.0778334767369727,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.4918495579762998,
-      0.022766961349133502,
-      0.011383480674566751
-    ]
+      0.526005041108064,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "GAB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.23,
@@ -1544,10 +1637,13 @@
       0.0
     ],
     "use": [
-      7.41560500347204,
-      0.5323178010826942,
-      0.004077195445267069
-    ]
+      8.212840064357671,
+      0.8668996536607387,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 4248.3,
+    "gasReserves": 368.2144924603529
   },
   "GBR": {
     "source": "OWID",
@@ -1572,11 +1668,13 @@
       951.954,
       1013.417,
       427.148
-    ]
+    ],
+    "oilReserves": 8760.61,
+    "gasReserves": 8275.056615973948
   },
   "GEO": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       1.35,
@@ -1594,14 +1692,15 @@
       0.036
     ],
     "use": [
-      8.570249378577103,
-      5.7591244548364635,
-      0.40262616658643485
-    ]
+      9.302738843255337,
+      13.11185726161867,
+      0.10038945289453695
+    ],
+    "fuelSource": "EIA"
   },
   "GHA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1619,14 +1718,16 @@
       0.0
     ],
     "use": [
-      11.443938618925833,
-      0.9620409207161126,
-      0.4810204603580563
-    ]
+      21.81344745331185,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 245.476328306902
   },
   "GIN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1644,14 +1745,15 @@
       0.0
     ],
     "use": [
-      5.360409207161126,
-      0.4183938618925831,
-      0.20919693094629155
-    ]
+      6.5664732092203515,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "GMB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1669,14 +1771,15 @@
       0.0
     ],
     "use": [
-      1.1507416879795396,
-      0.07683887468030691,
-      0.038419437340153455
-    ]
+      1.2656064267886962,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "GNB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1694,14 +1797,15 @@
       0.0
     ],
     "use": [
-      0.87846547314578,
-      0.07902301790281328,
-      0.03951150895140664
-    ]
+      0.9968139781120472,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "GNQ": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.03,
@@ -1719,10 +1823,12 @@
       0.0
     ],
     "use": [
-      3.128880779470405,
-      0.07260962343489422,
-      0.00150959709470012
-    ]
+      2.8876118752924445,
+      0.325087370122777,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 398.8990334987159
   },
   "GRC": {
     "source": "OWID",
@@ -1751,7 +1857,7 @@
   },
   "GRD": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1769,14 +1875,15 @@
       0.0
     ],
     "use": [
-      0.800306905370844,
-      0.041795396419437345,
-      0.020897698209718672
-    ]
+      0.8628607999548429,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "GTM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.54,
       0.0,
@@ -1794,14 +1901,17 @@
       0.0
     ],
     "use": [
-      29.894644215490146,
-      1.4050654089480115,
-      3.0622903755618367
-    ]
+      36.89763970382798,
+      0.0,
+      1.6227093812765072
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 850.0,
+    "gasReserves": 30.68454103836275
   },
   "GUY": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1819,14 +1929,15 @@
       0.0
     ],
     "use": [
-      6.261432225063938,
-      0.3643785166240409,
-      0.18218925831202046
-    ]
+      6.80852832456996,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "HND": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1844,10 +1955,11 @@
       0.0
     ],
     "use": [
-      13.15846547314578,
-      0.9070230179028131,
-      0.4535115089514066
-    ]
+      17.37763128127942,
+      0.0,
+      0.0003092656436551563
+    ],
+    "fuelSource": "EIA"
   },
   "HRV": {
     "source": "OWID",
@@ -1872,11 +1984,13 @@
       46.749,
       25.695,
       5.021
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 368.2144924603529
   },
   "HTI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -1894,10 +2008,11 @@
       0.0
     ],
     "use": [
-      5.1093094629156015,
-      0.43446035805626604,
-      0.21723017902813302
-    ]
+      6.152725562788149,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "HUN": {
     "source": "OWID",
@@ -1922,7 +2037,9 @@
       82.531,
       112.308,
       44.993
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 810.2982384633394
   },
   "IDN": {
     "source": "OWID",
@@ -1947,7 +2064,9 @@
       637.634,
       330.052,
       153.069
-    ]
+    ],
+    "oilReserves": 8841.699999999999,
+    "gasReserves": 42530.05165690705
   },
   "IND": {
     "source": "OWID",
@@ -1972,7 +2091,9 @@
       1277.51,
       253.627,
       1911.166
-    ]
+    ],
+    "oilReserves": 8530.6,
+    "gasReserves": 6956.038186213524
   },
   "IRL": {
     "source": "OWID",
@@ -1997,7 +2118,8 @@
       99.361,
       40.042,
       30.419
-    ]
+    ],
+    "gasReserves": 206.79094705509797
   },
   "IRN": {
     "source": "OWID",
@@ -2022,7 +2144,9 @@
       775.711,
       594.409,
       15.16
-    ]
+    ],
+    "oilReserves": 158270.0,
+    "gasReserves": 244488.23446247564
   },
   "IRQ": {
     "source": "OWID",
@@ -2047,7 +2171,9 @@
       283.236,
       29.925,
       0.0
-    ]
+    ],
+    "oilReserves": 191250.0,
+    "gasReserves": 35596.73107792271
   },
   "ISL": {
     "source": "OWID",
@@ -2122,11 +2248,13 @@
       1125.498,
       678.785,
       145.58
-    ]
+    ],
+    "oilReserves": 1057.06,
+    "gasReserves": 2202.2520895927064
   },
   "JAM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2144,14 +2272,15 @@
       0.0
     ],
     "use": [
-      39.47478260869565,
-      2.0474782608695654,
-      1.0237391304347827
-    ]
+      42.06681401990146,
+      0.0,
+      0.49585710995371246
+    ],
+    "fuelSource": "EIA"
   },
   "JOR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.74,
@@ -2169,10 +2298,12 @@
       0.0
     ],
     "use": [
-      56.08861612804502,
-      8.236070712611564,
-      1.8353131593434275
-    ]
+      62.64022193028582,
+      3.1425112445201773,
+      0.0005664959415061995
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 61.36908207672552
   },
   "JPN": {
     "source": "OWID",
@@ -2197,7 +2328,9 @@
       3179.205,
       756.65,
       1110.603
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 469.38262585522233
   },
   "KAZ": {
     "source": "OWID",
@@ -2222,11 +2355,13 @@
       92.215,
       47.8,
       207.464
-    ]
+    ],
+    "oilReserves": 9180.0,
+    "gasReserves": 19944.951674935794
   },
   "KEN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2244,14 +2379,15 @@
       0.0
     ],
     "use": [
-      33.34854219948849,
-      2.578971867007673,
-      1.2894859335038364
-    ]
+      38.64513268674084,
+      0.0,
+      0.8071993152102167
+    ],
+    "fuelSource": "EIA"
   },
   "KGZ": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.8299999999999998,
       1.4699999999999998,
@@ -2269,14 +2405,15 @@
       1.958
     ],
     "use": [
-      3.4370894241460253,
-      4.203706509185386,
-      2.825204066668591
-    ]
+      5.7267443889681315,
+      20.72973796816241,
+      5.794636573316419
+    ],
+    "fuelSource": "EIA"
   },
   "KHM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2294,14 +2431,15 @@
       0.0
     ],
     "use": [
-      7.821329923273658,
-      0.6497800511508953,
-      0.32489002557544766
-    ]
+      8.819208533971095,
+      0.0,
+      0.0016251497506807235
+    ],
+    "fuelSource": "EIA"
   },
   "KIR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2319,14 +2457,15 @@
       0.0
     ],
     "use": [
-      0.12992327365728898,
-      0.010051150895140665,
-      0.005025575447570332
-    ]
+      0.1454293579675076,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "KNA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2344,10 +2483,11 @@
       0.0
     ],
     "use": [
-      0.7279795396419437,
-      0.02868030690537085,
-      0.014340153452685425
-    ]
+      0.7712412900596987,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "KOR": {
     "source": "OWID",
@@ -2375,29 +2515,30 @@
     ]
   },
   "KOS": {
-    "source": "Estimated",
-    "estimatedFuels": true,
+    "source": "OWID",
+    "estimatedFuels": false,
     "generation": [
-      0.8771327999999999,
+      2.8900000000000006,
       0.0,
+      0.02,
       0.0,
-      0.0,
-      0.036547199999999995,
+      0.049999999999999996,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.972,
+    "demand": 3.33,
     "extraction": [
       0.0,
       0.0,
-      0.0
+      10.81227144
     ],
     "use": [
-      0.2547099729729732,
-      0.025470997297297324,
-      2.74250574972973
-    ]
+      3.84064468,
+      0.0,
+      11.268307
+    ],
+    "fuelSource": "Eurostat"
   },
   "KWT": {
     "source": "OWID",
@@ -2422,11 +2563,13 @@
       126.962,
       91.2,
       0.0
-    ]
+    ],
+    "oilReserves": 164050.0,
+    "gasReserves": 16059.164522825406
   },
   "LAO": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2444,14 +2587,15 @@
       1.117
     ],
     "use": [
-      1.2119584580039335,
-      0.012372316388628651,
-      0.019904519725084828
-    ]
+      4.257031535504652,
+      0.0,
+      0.115688459083934
+    ],
+    "fuelSource": "EIA"
   },
   "LBN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2469,14 +2613,15 @@
       0.0
     ],
     "use": [
-      54.65877237851663,
-      2.668818414322251,
-      1.3344092071611255
-    ]
+      56.80594109521598,
+      0.0,
+      1.069793342200657
+    ],
+    "fuelSource": "EIA"
   },
   "LBR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2494,14 +2639,15 @@
       0.0
     ],
     "use": [
-      1.721074168797954,
-      0.11328388746803067,
-      0.056641943734015335
-    ]
+      1.8909329546456322,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "LBY": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       3.4,
@@ -2519,14 +2665,17 @@
       0.0
     ],
     "use": [
-      202.2208643182537,
-      10.286126492724195,
-      0.43900918902214076
-    ]
+      156.5977941931137,
+      56.34847748794802,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 50150.0,
+    "gasReserves": 14249.528574571805
   },
   "LCA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2544,35 +2693,37 @@
       0.0
     ],
     "use": [
-      1.3813299232736573,
-      0.05578005115089514,
-      0.02789002557544757
-    ]
-  },
-  "LIE": {
-    "source": "Estimated",
-    "estimatedFuels": true,
-    "generation": [
-      0.0,
-      0.0,
-      0.041622375,
-      0.0,
-      0.0,
-      0.0,
+      1.464998396026887,
       0.0,
       0.0
     ],
-    "demand": 0.2774825,
+    "fuelSource": "EIA"
+  },
+  "LIE": {
+    "source": "AVW",
+    "estimatedFuels": false,
+    "generation": [
+      0.0,
+      0.00296,
+      0.0,
+      0.0,
+      0.076585,
+      0.0,
+      6.6e-05,
+      0.001424
+    ],
+    "demand": 0.302018,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.7880928804347828,
-      0.06656741304347827,
-      0.033283706521739134
-    ]
+      0.565118,
+      0.296992,
+      0.000195
+    ],
+    "fuelSource": "AVW"
   },
   "LKA": {
     "source": "OWID",
@@ -2601,7 +2752,7 @@
   },
   "LSO": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2619,10 +2770,11 @@
       0.0
     ],
     "use": [
-      1.0434782608695652,
-      0.10434782608695653,
-      0.052173913043478265
-    ]
+      1.6089328170610988,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "LTU": {
     "source": "OWID",
@@ -2725,33 +2877,34 @@
     ]
   },
   "MCO": {
-    "source": "Estimated",
+    "source": "IMSEE",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.041380125,
       0.0,
       0.0,
       0.0,
       0.0,
-      0.0
+      0.0,
+      0.01061
     ],
-    "demand": 0.2758675,
+    "demand": 0.470715,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.7835060326086958,
-      0.06617997826086956,
-      0.03308998913043478
-    ]
+      0.289031,
+      0.0587,
+      0.0
+    ],
+    "fuelSource": "IMSEE"
   },
   "MDA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       5.03,
@@ -2769,14 +2922,15 @@
       0.0
     ],
     "use": [
-      10.41507203381662,
-      20.28758612919843,
-      0.5163418369849485
-    ]
+      5.627917590981186,
+      23.45596971208698,
+      0.8425783777165462
+    ],
+    "fuelSource": "EIA"
   },
   "MDG": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2794,14 +2948,16 @@
       0.0
     ],
     "use": [
-      6.391969309462916,
-      0.5480204603580563,
-      0.27401023017902815
-    ]
+      7.94705698859751,
+      0.0,
+      0.0257140519798388
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 30.68454103836275
   },
   "MDV": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2819,10 +2975,11 @@
       0.0
     ],
     "use": [
-      2.546240409207161,
-      0.2105063938618926,
-      0.1052531969309463
-    ]
+      2.861852982652506,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "MEX": {
     "source": "OWID",
@@ -2847,32 +3004,35 @@
       1120.538,
       359.133,
       76.187
-    ]
+    ],
+    "oilReserves": 48278.299999999996,
+    "gasReserves": 9436.852644176912
   },
   "MHL": {
-    "source": "Estimated",
+    "source": "RMI UNFCCC",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.0433188942,
+      0.08796999999999999,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.04608393,
+    "demand": 0.07719203784119107,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.1448520459590793,
-      0.001744353360613812,
-      0.000872176680306906
-    ]
+      0.3268346744444444,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "RMI UNFCCC + PIREP"
   },
   "MKD": {
     "source": "OWID",
@@ -2901,7 +3061,7 @@
   },
   "MLI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2919,14 +3079,15 @@
       0.0
     ],
     "use": [
-      3.2757544757033243,
-      0.09816368286445011,
-      0.049081841432225055
-    ]
+      3.7063812671828202,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "MLT": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -2944,14 +3105,15 @@
       0.0
     ],
     "use": [
-      16.836572890025575,
-      1.1189514066496162,
-      0.5594757033248081
-    ]
+      18.513257954093685,
+      0.0,
+      0.0014154541252794455
+    ],
+    "fuelSource": "EIA"
   },
   "MMR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       2.54,
@@ -2969,14 +3131,17 @@
       3.446
     ],
     "use": [
-      19.392765412336274,
-      18.899088714842314,
-      1.5431458728214076
-    ]
+      23.901721314105213,
+      17.21006948535366,
+      1.331103277086644
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 170.0,
+    "gasReserves": 2620.0553665994553
   },
   "MNG": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       2.85,
       0.0,
@@ -2994,14 +3159,15 @@
       27.437
     ],
     "use": [
-      3.417779839517327,
-      0.3270721015987915,
-      13.24914805888388
-    ]
+      5.581048856563084,
+      0.0,
+      11.253423601132024
+    ],
+    "fuelSource": "EIA"
   },
   "MOZ": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3019,14 +3185,16 @@
       0.194
     ],
     "use": [
-      0.41721547731907926,
-      0.05112682161887012,
-      0.023069465767932937
-    ]
+      6.510547087002182,
+      0.650174740245554,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 613.6908207672551
   },
   "MRT": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3044,14 +3212,15 @@
       0.0
     ],
     "use": [
-      4.419181585677749,
-      0.32721227621483384,
-      0.16360613810741692
-    ]
+      4.948386969131098,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "MUS": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.36,
       0.0,
@@ -3069,14 +3238,15 @@
       0.0
     ],
     "use": [
-      11.410394307100406,
-      0.8792747248276876,
-      2.405330968071906
-    ]
+      12.650891926906548,
+      0.0,
+      1.9085942188393754
+    ],
+    "fuelSource": "EIA"
   },
   "MWI": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3094,10 +3264,11 @@
       0.576
     ],
     "use": [
-      1.9234991515548838,
-      0.15705579750842952,
-      0.17144505093668744
-    ]
+      3.139102168564167,
+      0.0,
+      0.5030450987592712
+    ],
+    "fuelSource": "EIA"
   },
   "MYS": {
     "source": "OWID",
@@ -3122,11 +3293,13 @@
       273.374,
       287.54,
       28.893
-    ]
+    ],
+    "oilReserves": 6630.0,
+    "gasReserves": 26297.45709110235
   },
   "NAM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.01,
       0.0,
@@ -3144,14 +3317,16 @@
       0.0
     ],
     "use": [
-      5.829394401247755,
-      0.5741159107130108,
-      0.3424896880392326
-    ]
+      7.989736303826448,
+      0.0,
+      0.03395396585135687
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 920.5362311508824
   },
   "NER": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.13999999999999999,
       0.0,
@@ -3169,14 +3344,15 @@
       0.939
     ],
     "use": [
-      2.024583239612265,
-      0.18187008866710885,
-      1.1105466717206265
-    ]
+      2.265090345301678,
+      0.0,
+      0.8483723224326203
+    ],
+    "fuelSource": "EIA"
   },
   "NGA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       9.1,
@@ -3194,14 +3370,17 @@
       0.023
     ],
     "use": [
-      177.76673225697834,
-      23.752979657898038,
-      0.3092880851236104
-    ]
+      134.51424382049717,
+      72.92793336420964,
+      2.278242901539491
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 49300.0,
+    "gasReserves": 38663.35966089141
   },
   "NIC": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3219,35 +3398,37 @@
       0.0
     ],
     "use": [
-      13.557135549872124,
-      0.8292429667519182,
-      0.4146214833759591
-    ]
+      15.061951540864698,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "NIU": {
-    "source": "Estimated",
-    "estimatedFuels": true,
+    "source": "EIA",
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
-      0.00242896,
+      0.003,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.002584,
+    "demand": 0.0028,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.025279652173913043,
-      0.0018135652173913042,
-      0.0009067826086956521
-    ]
+      0.028383922302550147,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "NLD": {
     "source": "OWID",
@@ -3272,7 +3453,9 @@
       486.182,
       409.917,
       90.278
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 15859.021885650882
   },
   "NOR": {
     "source": "Eurostat",
@@ -3297,11 +3480,13 @@
       108.985,
       42.368,
       11.545
-    ]
+    ],
+    "oilReserves": 22924.5,
+    "gasReserves": 42604.03136372903
   },
   "NPL": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3319,14 +3504,15 @@
       0.082
     ],
     "use": [
-      6.607813491638441,
-      0.6519578197520794,
-      0.34922868860947914
-    ]
+      8.93256524116189,
+      0.0,
+      0.8477356742148286
+    ],
+    "fuelSource": "EIA"
   },
   "NRU": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3344,10 +3530,11 @@
       0.0
     ],
     "use": [
-      0.4097698209718671,
-      0.032153452685421996,
-      0.016076726342710998
-    ]
+      0.45777971665498907,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "NZL": {
     "source": "OWID",
@@ -3372,7 +3559,9 @@
       74.423,
       58.753,
       12.86
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 770.0442366599631
   },
   "OMN": {
     "source": "OWID",
@@ -3397,7 +3586,9 @@
       34.205,
       76.752,
       0.003
-    ]
+    ],
+    "oilReserves": 9690.0,
+    "gasReserves": 8714.40965489502
   },
   "PAK": {
     "source": "OWID",
@@ -3422,11 +3613,13 @@
       223.082,
       179.525,
       23.586
-    ]
+    ],
+    "oilReserves": 340.0,
+    "gasReserves": 6273.640593935881
   },
   "PAN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3444,10 +3637,11 @@
       0.0
     ],
     "use": [
-      45.81539641943734,
-      4.1550690537084405,
-      2.0775345268542202
-    ]
+      56.34556286417408,
+      0.0,
+      0.3516262026694369
+    ],
+    "fuelSource": "EIA"
   },
   "PER": {
     "source": "OWID",
@@ -3472,7 +3666,9 @@
       88.371,
       3.325,
       7.324
-    ]
+    ],
+    "oilReserves": 680.0,
+    "gasReserves": 2450.367217017679
   },
   "PHL": {
     "source": "OWID",
@@ -3497,36 +3693,39 @@
       197.784,
       0.102,
       53.777
-    ]
+    ],
+    "oilReserves": 510.0,
+    "gasReserves": 801.7252193366298
   },
   "PLW": {
-    "source": "Estimated",
+    "source": "Palau Statistics",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.04231912517944144,
+      0.100860973,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.045020345935576,
+    "demand": 0.076727497,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.1415089645903399,
-      0.0017040949356688627,
-      0.0008520474678344313
-    ]
+      0.9614614251666668,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "PIREP"
   },
   "PNG": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.5,
@@ -3544,10 +3743,13 @@
       0.0
     ],
     "use": [
-      9.76068513783535,
-      1.2695586571775082,
-      0.023756204987140855
-    ]
+      11.148900819306803,
+      1.1919870237835155,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 510.0,
+    "gasReserves": 1656.9652160715884
   },
   "POL": {
     "source": "Eurostat",
@@ -3572,11 +3774,13 @@
       240.631,
       115.831,
       654.114
-    ]
+    ],
+    "oilReserves": 170.0,
+    "gasReserves": 1177.1135948085237
   },
   "PRK": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       8.4,
       0.0,
@@ -3591,13 +3795,14 @@
     "extraction": [
       0.0,
       0.0,
-      167.155
+      93.38
     ],
     "use": [
-      10.5,
+      12.83439384389058,
       0.0,
-      153.0
-    ]
+      94.11277777777778
+    ],
+    "fuelSource": "EIA + Nautilus"
   },
   "PRT": {
     "source": "OWID",
@@ -3626,7 +3831,7 @@
   },
   "PRY": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3644,35 +3849,37 @@
       0.0
     ],
     "use": [
-      0.7995652173913043,
-      0.07995652173913043,
-      0.03997826086956521
-    ]
+      13.728023270006988,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "PSX": {
-    "source": "Estimated",
-    "estimatedFuels": true,
+    "source": "EIA",
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
-      0.3084937440112026,
+      0.032,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 2.056624960074684,
+    "demand": 2.015,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      5.841130481235132,
-      0.4933795940025713,
-      0.24668979700128565
-    ]
+      3.5014146962732573,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "QAT": {
     "source": "OWID",
@@ -3697,7 +3904,9 @@
       21.872,
       112.972,
       0.0
-    ]
+    ],
+    "oilReserves": 6290.0,
+    "gasReserves": 120898.85194410462
   },
   "ROU": {
     "source": "OWID",
@@ -3722,7 +3931,9 @@
       116.519,
       159.097,
       85.536
-    ]
+    ],
+    "oilReserves": 2380.0,
+    "gasReserves": 3583.6896032707846
   },
   "RUS": {
     "source": "OWID",
@@ -3747,11 +3958,13 @@
       1465.806,
       3661.913,
       1230.057
-    ]
+    ],
+    "oilReserves": 82620.0,
+    "gasReserves": 502704.80652438995
   },
   "RWA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3769,35 +3982,38 @@
       0.0
     ],
     "use": [
-      2.142148337595908,
-      0.1965677749360614,
-      0.0982838874680307
-    ]
+      2.476377707834314,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 613.6908207672549
   },
   "SAH": {
-    "source": "Estimated",
+    "source": "EIA (estimated share)",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.01363,
+      0.007534205292025797,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.0145,
+    "demand": 0.007006810921583991,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.045576726342710996,
-      0.0005488491048593353,
-      0.00027442455242966766
-    ]
+      0.10066908844665622,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SAU": {
     "source": "OWID",
@@ -3822,11 +4038,13 @@
       861.685,
       473.195,
       0.0
-    ]
+    ],
+    "oilReserves": 446732.8,
+    "gasReserves": 66598.93735309377
   },
   "SDN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3844,14 +4062,17 @@
       0.0
     ],
     "use": [
-      25.539114891063793,
-      0.12192340595747315,
-      0.06096170297873658
-    ]
+      27.29964224798671,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 510.0,
+    "gasReserves": 920.5362311508824
   },
   "SEN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3869,10 +4090,11 @@
       0.0
     ],
     "use": [
-      17.61879689002814,
-      1.4950279713528039,
-      0.6691751386190541
-    ]
+      19.283759403776408,
+      0.4652237276987847,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SGP": {
     "source": "OWID",
@@ -3901,7 +4123,7 @@
   },
   "SLB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3919,14 +4141,15 @@
       0.0
     ],
     "use": [
-      0.9412787723785165,
-      0.07648081841432224,
-      0.03824040920716112
-    ]
+      1.056266326991843,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SLE": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3944,14 +4167,15 @@
       0.0
     ],
     "use": [
-      1.6150383631713559,
-      0.13797442455242967,
-      0.06898721227621483
-    ]
+      1.8312674237768654,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SLV": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -3969,39 +4193,41 @@
       0.0
     ],
     "use": [
-      19.31764705882353,
-      1.4582352941176469,
-      0.7291176470588234
-    ]
+      22.720784061354657,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SMR": {
-    "source": "Estimated",
+    "source": "PEN",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.034168725,
+      0.0,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.2277915,
+    "demand": 0.184440115,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.6469628152173914,
-      0.05464665652173913,
-      0.027323328260869566
-    ]
+      0.36194886000000004,
+      0.44845280000000004,
+      0.0
+    ],
+    "fuelSource": "PEN"
   },
   "SOM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4019,39 +4245,44 @@
       0.0
     ],
     "use": [
-      2.6750383631713555,
-      0.19397442455242966,
-      0.09698721227621483
-    ]
+      2.9661889141729265,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 61.3690820767255
   },
   "SRB": {
-    "source": "OWID",
-    "estimatedFuels": true,
+    "source": "OWID + UNECE",
+    "estimatedFuels": false,
     "generation": [
-      21.43,
+      22.43,
       0.39,
       0.31,
       0.0,
-      9.82,
+      11.32,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 34.96,
+    "demand": 38.76,
     "extraction": [
-      10.936,
-      5.889,
-      96.452
+      11.612938790000001,
+      7.25074676,
+      100.66075095666666
     ],
     "use": [
-      11.988348408868234,
-      2.458935475093333,
-      73.85671611603844
-    ]
+      20.876526043333335,
+      17.829255200000002,
+      104.37992487888889
+    ],
+    "fuelSource": "Eurostat + Montenegro",
+    "oilReserves": 170.0,
+    "gasReserves": 521.6371976521667
   },
   "STP": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4069,14 +4300,15 @@
       0.0
     ],
     "use": [
-      0.22332480818414324,
-      0.016450127877237854,
-      0.008225063938618927
-    ]
+      0.262171909077509,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SUR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4094,10 +4326,12 @@
       0.0
     ],
     "use": [
-      5.111539756026795,
-      0.08964016264880392,
-      0.04482008132440196
-    ]
+      6.240342226995013,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 170.0
   },
   "SVK": {
     "source": "Eurostat",
@@ -4122,7 +4356,8 @@
       40.865,
       67.18,
       49.754
-    ]
+    ],
+    "gasReserves": 140.6741136429238
   },
   "SVN": {
     "source": "OWID",
@@ -4176,7 +4411,7 @@
   },
   "SWZ": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.01,
       0.0,
@@ -4194,14 +4429,15 @@
       2.632
     ],
     "use": [
-      3.8407998090550723,
-      0.3840799809055072,
-      0.9931202100394194
-    ]
+      2.7418098679985836,
+      0.0,
+      1.8344291206071457
+    ],
+    "fuelSource": "EIA"
   },
   "SYC": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4219,14 +4455,15 @@
       0.0
     ],
     "use": [
-      3.347161125319693,
-      0.27589258312020465,
-      0.13794629156010232
-    ]
+      3.7609556038668766,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "SYR": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       9.36,
@@ -4244,14 +4481,17 @@
       0.0
     ],
     "use": [
-      173.99360703925944,
-      28.74086898164498,
-      0.8855239790955692
-    ]
+      147.33872685670585,
+      60.73472478046737,
+      0.0003569937079376637
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 4250.0,
+    "gasReserves": 2396.4421401212244
   },
   "TCD": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4269,14 +4509,15 @@
       0.0
     ],
     "use": [
-      0.9319181585677749,
-      0.06672122762148337,
-      0.033360613810741686
-    ]
+      1.0321126725245608,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "TGO": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4294,10 +4535,11 @@
       0.0
     ],
     "use": [
-      3.7332992327365733,
-      0.3498005115089514,
-      0.1749002557544757
-    ]
+      4.0221672649089015,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "THA": {
     "source": "OWID",
@@ -4322,11 +4564,13 @@
       418.939,
       211.954,
       91.696
-    ]
+    ],
+    "oilReserves": 510.0,
+    "gasReserves": 3579.1304434670974
   },
   "TJK": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.22,
@@ -4344,10 +4588,11 @@
       0.144
     ],
     "use": [
-      1.955963458788572,
-      0.766162011939646,
-      0.10226341816067142
-    ]
+      2.442073268399861,
+      13.545307088449041,
+      0.19125891691956284
+    ],
+    "fuelSource": "EIA"
   },
   "TKM": {
     "source": "OWID",
@@ -4372,7 +4617,9 @@
       58.659,
       71.61,
       0.0
-    ]
+    ],
+    "oilReserves": 850.0,
+    "gasReserves": 30991.386448746383
   },
   "TLS": {
     "source": "Estimated",
@@ -4380,28 +4627,28 @@
     "generation": [
       0.0,
       0.0,
-      0.31379876931999995,
+      0.06392,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.333828478,
+    "demand": 0.05551,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      1.049297185324808,
-      0.012635962850127889,
-      0.006317981425063944
+      0.20238608695652177,
+      0.0014386086956521766,
+      0.0007193043478260883
     ]
   },
   "TON": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4419,10 +4666,11 @@
       0.0
     ],
     "use": [
-      0.3962148337595909,
-      0.027856777493606138,
-      0.013928388746803069
-    ]
+      0.4381675043862225,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "TTO": {
     "source": "OWID",
@@ -4447,11 +4695,13 @@
       17.416,
       101.562,
       0.0
-    ]
+    ],
+    "oilReserves": 1020.0,
+    "gasReserves": 6510.897281007387
   },
   "TUN": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       9.28,
@@ -4469,10 +4719,13 @@
       0.0
     ],
     "use": [
-      51.942272453354725,
-      35.763923050190414,
-      1.008804496454856
-    ]
+      51.45541797449727,
+      36.43586696195571,
+      0.0009048970889151895
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 510.0,
+    "gasReserves": 963.3832215979564
   },
   "TUR": {
     "source": "OWID",
@@ -4497,32 +4750,35 @@
       370.699,
       139.469,
       261.221
-    ]
+    ],
+    "oilReserves": 510.0,
+    "gasReserves": 90.38311801557853
   },
   "TUV": {
-    "source": "Estimated",
+    "source": "PIREP (Funafuti)",
     "estimatedFuels": true,
     "generation": [
       0.0,
       0.0,
-      0.006507801109558262,
+      0.003224,
       0.0,
       0.0,
       0.0,
       0.0,
       0.0
     ],
-    "demand": 0.006923192669742832,
+    "demand": 0.002829,
     "extraction": [
       0.0,
       0.0,
       0.0
     ],
     "use": [
-      0.021761135015636677,
-      0.0002620543516935907,
-      0.00013102717584679535
-    ]
+      0.02798721388888889,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "PIREP"
   },
   "TWN": {
     "source": "OWID",
@@ -4547,11 +4803,12 @@
       500.493,
       67.674,
       326.856
-    ]
+    ],
+    "gasReserves": 791.2918892414464
   },
   "TZA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.07,
       0.0,
@@ -4569,14 +4826,16 @@
       0.598
     ],
     "use": [
-      6.81389679555518,
-      0.6019779148496355,
-      0.7821252895951858
-    ]
+      10.566623981826984,
+      0.0,
+      0.5287523394678483
+    ],
+    "fuelSource": "EIA",
+    "gasReserves": 306.84541038362744
   },
   "UGA": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4594,10 +4853,11 @@
       0.0
     ],
     "use": [
-      3.0247058823529414,
-      0.2995294117647059,
-      0.14976470588235294
-    ]
+      5.7890220212073595,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "UKR": {
     "source": "OWID",
@@ -4622,11 +4882,13 @@
       142.378,
       741.986,
       448.281
-    ]
+    ],
+    "oilReserves": 680.0,
+    "gasReserves": 12151.078251191648
   },
   "URY": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4644,10 +4906,11 @@
       0.0
     ],
     "use": [
-      15.17964194373402,
-      1.3709053708439902,
-      0.6854526854219951
-    ]
+      26.276757486960427,
+      0.43344982683036937,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "USA": {
     "source": "OWID",
@@ -4672,7 +4935,9 @@
       10654.942,
       6283.907,
       6286.536
-    ]
+    ],
+    "oilReserves": 37000.5,
+    "gasReserves": 50386.52565705528
   },
   "UZB": {
     "source": "OWID",
@@ -4697,20 +4962,22 @@
       79.69,
       486.736,
       11.004
-    ]
+    ],
+    "oilReserves": 1020.0,
+    "gasReserves": 19731.127022198543
   },
   "VAT": {
     "source": "Estimated",
     "estimatedFuels": true,
     "generation": [
+      0,
+      0,
       0.0,
-      0.0,
-      0.0010125191069144564,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
+      0,
+      0,
+      0,
+      0,
+      0
     ],
     "demand": 0.006750127379429709,
     "extraction": [
@@ -4719,14 +4986,14 @@
       0.0
     ],
     "use": [
-      0.019171397582753692,
-      0.001619340020947588,
-      0.000809670010473794
+      0.01878296314276093,
+      0.0018782963142760932,
+      0.0009391481571380466
     ]
   },
   "VCT": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4744,10 +5011,11 @@
       0.0
     ],
     "use": [
-      0.5303324808184143,
-      0.032445012787723784,
-      0.016222506393861892
-    ]
+      0.6263303586964163,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "VEN": {
     "source": "OWID",
@@ -4772,7 +5040,9 @@
       274.566,
       309.956,
       1.537
-    ]
+    ],
+    "oilReserves": 130641.77,
+    "gasReserves": 51184.56372658792
   },
   "VNM": {
     "source": "OWID",
@@ -4797,11 +5067,13 @@
       101.146,
       15.44,
       54.536
-    ]
+    ],
+    "oilReserves": 1020.0,
+    "gasReserves": 2064.627074565978
   },
   "VUT": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4819,14 +5091,15 @@
       0.0
     ],
     "use": [
-      0.3513554987212276,
-      0.02042966751918158,
-      0.01021483375959079
-    ]
+      0.3819225431171125,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "WSM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4844,14 +5117,15 @@
       0.0
     ],
     "use": [
-      0.6796930946291561,
-      0.05620460358056266,
-      0.02810230179028133
-    ]
+      0.8248545085802617,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA"
   },
   "YEM": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
@@ -4869,10 +5143,13 @@
       0.0
     ],
     "use": [
-      59.76849899731341,
-      0.2456673351243933,
-      0.12283366756219664
-    ]
+      60.13737275410159,
+      0.0,
+      0.0
+    ],
+    "fuelSource": "EIA",
+    "oilReserves": 6800.0,
+    "gasReserves": 5185.6874354833035
   },
   "ZAF": {
     "source": "OWID",
@@ -4897,11 +5174,12 @@
       264.298,
       11.396,
       867.965
-    ]
+    ],
+    "gasReserves": 245.47632830690208
   },
   "ZMB": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       0.01,
       0.0,
@@ -4919,14 +5197,15 @@
       1.629
     ],
     "use": [
-      0.8749159136237166,
-      0.07866806195060695,
-      0.1156783455703506
-    ]
+      6.5355376445511775,
+      0.0,
+      0.9268587486384109
+    ],
+    "fuelSource": "EIA"
   },
   "ZWE": {
     "source": "OWID",
-    "estimatedFuels": true,
+    "estimatedFuels": false,
     "generation": [
       3.73,
       0.0,
@@ -4944,9 +5223,10 @@
       33.071
     ],
     "use": [
-      18.692096374640116,
-      1.848621402169894,
-      23.57028222319
-    ]
+      13.290702311330357,
+      0.0,
+      31.96763770832994
+    ],
+    "fuelSource": "EIA"
   }
 }

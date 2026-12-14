@@ -40,9 +40,52 @@ export interface AtlasDirectory {
   territories: AtlasRegion[]
 }
 
+export interface EuropeanDecision {
+  on: string
+  outcome: string
+  councilYes: number
+  councilTotal: number
+  parliamentYes: number
+  parliamentTotal: number
+  objections: string[]
+  ratified: number
+  ratificationTotal: number
+}
+
+export interface EuropeanProfile {
+  stage: 'Partner' | 'Candidate' | 'Invited' | 'Negotiating' | 'Suspended' | 'Ratification' | 'Member' | 'ExitVote' | 'Withdrawing' | 'Former'
+  since: string
+  member: boolean
+  singleMarket: boolean
+  schengen: boolean
+  euro: boolean
+  euroSince: string | null
+  customs: string | null
+  alignment: number
+  support: number | null
+  members: string[]
+  cohesion: number
+  dissolved: string | null
+  population: number | null
+  monthlyOutputUsd: number | null
+  councilVotes: number
+  councilTotal: number
+  parliamentSeats: number
+  parliamentTotal: number
+  parliamentElected: string | null
+  decision: EuropeanDecision | null
+  tradeVote: EuropeanDecision | null
+  month: string | null
+  totalPaid: number | null
+  funds: { contribution: number; agriculture: number; regional: number; research: number; disaster: number
+    preAccession: number; eligible: number; received: number; net: number } | null
+}
+
 export interface TerritoryProfile {
+  europe?: EuropeanProfile | null
   identity: { status: string; administration: string | null; flagStatus: string }
   openingAdministration: { opening: string; cases: { id: string; title: string; geographicScope: string;
+    civilAreas?: { areaA: number; areaB: number; lastTransfer: string | null } | null
     evidence: { title: string; detail: string; on: string | null; locator: string; source: string; sourceUrl: string }[] }[] } | null
   terrain?: {
     meanElevation: number; highlandShare: number; ruggedShare: number; transportAccess: number; surfaceCapacity: number
@@ -304,6 +347,8 @@ export interface BankingEvidence {
 }
 
 export interface BudgetAccounts {
+  europeanGrants?: number
+  europeanContribution?: number
   revenue: number
   publicConsumption: number
   publicInvestment: number
@@ -1102,6 +1147,7 @@ export interface PowerFlow {
 }
 export interface EnergyOrigin {
   source:string;estimatedFuels:boolean;generation:number[];demand:number;extraction:number[];use:number[]
+  fuelSource?:string|null;oilReserves?:number|null;gasReserves?:number|null
 }
 export interface PowerAccount {
   trade?: { purchasesUsd:number; salesUsd:number; transitUsd:number; netUsd:number }
@@ -1120,8 +1166,6 @@ export interface PowerAccount {
   temperatureAnomaly:number;runoff:number;accident?:string
 }
 export interface EnergyRoute {
-  infrastructure?:boolean
-  mode?:string
   from: RouteEndpoint
   to: RouteEndpoint
   contracted: number
@@ -1226,15 +1270,6 @@ export interface ArmyEquipment {
   type?: EquipmentType | null; observedOn?: string | null; evidence?: string | null; source?: string | null; levelSource?: string | null
   purchased?: boolean
 }
-export type CrewSource = 'Infantry' | 'Unallocated'
-export interface ArmyProcurement {
-  canOrder: boolean; currencyId: string; unitsPerDollar: number; availableBudget: number; lastSpending: number
-  infantry: number; unallocated: number
-  offers: { type: EquipmentType; crewPerUnit: number; basePrice: number }[]
-  orders: { region: string; order: { id: string; regionId: string; type: EquipmentType; quantity: number; techPower: number; crewPerUnit: number;
-    costMillions: number; crewSource: CrewSource; orderedOn: string; status: 'Pending' | 'Delivered' | 'Cancelled';
-    settledOn: string | null; reason: string | null } }[]
-}
 export interface RegionalAirDefense {
   systems: number; level: number; missileDefenseSystems: number; missileDefenseLevel: number
 }
@@ -1251,7 +1286,6 @@ export interface RegionalArmy {
   nationalEquipment: ArmyEquipment[]
   equipment: ArmyEquipment[]
   airDefense: RegionalAirDefense | null
-  procurement: ArmyProcurement
   formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
     equipmentCrew: boolean; fatigue: number; resting: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
@@ -1343,6 +1377,7 @@ export interface Site {
 }
 export interface ConflictEpisode {
   participants?: string[]
+  onNationalTerritory: boolean
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
   fronts:{id:string; regionId:string; status:string; activeDays:number; outcome?:string; pauseReason?:string}[]
   chronicle?:{
@@ -1409,7 +1444,7 @@ export interface SecurityProfile {
   fledAbroad?:number
   sheltered?:number
   burden?:{trauma:number; protests:number; informality:number; recovery:number; missing:number; captive:number; disabled:number
-    indirectDeaths:number; aidUsd:number; reparationsUsd:number; hostFeesUsd:number; emergencyDebtUsd:number}
+    indirectDeaths:number; aidUsd:number; reparationsUsd:number; hostFeesUsd:number; emergencyDebtUsd:number} | null
   nuclearAffairs: NuclearAffairs | null
   peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
     readiness: number; spendingShare: number | null; weariness: number | null }[]
@@ -1552,6 +1587,7 @@ export interface PlayerAccount {
 export interface AccountSession {
   account: (PlayerAccount & { providerSubject: string }) | null
   providers: { id: string; name: string }[]
+  localSignInSetup: boolean
   isAdministrator: boolean
   csrfToken: string | null
   dailyCredits: number

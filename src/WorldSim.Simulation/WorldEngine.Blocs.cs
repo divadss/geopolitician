@@ -14,9 +14,14 @@ public sealed partial class WorldEngine
         foreach (var treaty in _scenario.History?.Organizations ?? [])
         {
             if (treaty.Id is not ("EU" or "EFTA" or "MERCOSUR" or "ASEAN" or "GCC" or "SAARC" or "APEC")) continue;
+            if (treaty.Id == "EU" && world.Europe is { } europe)
+            {
+                result.Add(europe.Bloc());
+                continue;
+            }
             var old = previous.Blocs?.FirstOrDefault(b => b.Id == treaty.Id) ??
                 new EconomicBloc(treaty.Id, [.. treaty.Members.Where(states.ContainsKey)], [], 70, 0, null);
-            if (old.Dissolved != null || world.Date.Month != 1)
+            if (old.Dissolved != null || world.Date.Month != 1 || world.Date == _scenario.Start)
             {
                 result.Add(old);
                 continue;

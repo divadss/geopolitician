@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>WorldSim.Server-8a4febd6-8325-4d0c-8f53-e78c968bdaac</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" />
     <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
     <ProjectReference Include="../WorldSim.Application/WorldSim.Application.csproj" />
     <ProjectReference Include="../WorldSim.Data/WorldSim.Data.csproj" />

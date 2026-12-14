@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { durationLabel, numberFormat } from './format'
 import type { Journey } from './api'
 import { formatMoney } from './money'
 
 defineProps<{ items: Journey[]; active?: string }>()
 defineEmits<{ follow: [item: Journey] }>()
-const number = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
-const percent = new Intl.NumberFormat('en', { style: 'percent' })
+const number = numberFormat({ maximumFractionDigits: 0 })
+const percent = numberFormat({ style: 'percent' })
 </script>
 
 <template>
@@ -25,7 +26,7 @@ const percent = new Intl.NumberFormat('en', { style: 'percent' })
         <small>{{ item.mode }} · {{ percent.format(item.legProgress) }} to {{ item.path[item.legIndex + 1]?.name }}</small>
       </template>
       <small>
-        {{ item.elapsedDays }} days · {{ number.format(item.distanceKm) }} km · Fatigue {{ number.format(item.fatigue) }} / 100
+        {{ durationLabel(item.elapsedDays, 'day') }} · {{ number.format(item.distanceKm) }} km · Fatigue {{ number.format(item.fatigue) }} / 100
       </small>
       <details>
         <summary>Route and costs · {{ formatMoney(item.costs.total, item.currencyId, item.unitsPerDollar) }}</summary>

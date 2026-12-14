@@ -60,6 +60,12 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
             crime.Add(new(Categories[index], occurs, reports, recorded, risk));
         }
 
+        // One victim per selected violent incident. Sampling separately keeps
+        // reports, case intake and the demographic all-cause death count intact.
+        long? homicideVictims = _calibration.IntentionalHomicideVictimsPer100k is { } rate && _calibration.Violence > 0
+            ? Binomial(new Random(unchecked(seed * 31 + Categories.Length)), crime[1].Incidents,
+                Math.Clamp(rate / _calibration.Violence, 0, 1))
+            : null;
         var recordedCount = crime.Sum(category => category.Recorded);
         var cohorts = state.PoliceCohorts.Add(new(month, recordedCount, recordedCount, 0)).ToBuilder();
         var olderClosed = Math.Min(capacity, state.OlderPoliceCases);
@@ -103,7 +109,8 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
             Math.Clamp((policeTrust + courtTrust) * 0.5 - victimRisk * 100, 0, 100), 0.25) + safetyChange, 0, 100);
         var report = new SafetyMonth(month, closedOn, crime.MoveToImmutable(), fte, capacity, closedByPolice, cleared,
             policeOpen, pendingReferrals, courtClosed, courtOpen, policeTrust, courtTrust, safety, reporting, recording,
-            mature?.Intake, mature?.Cleared, funding, otherCourtIntake, courtCapacity, Whole(courtClosed * 0.52), state.PendingReferrals, population);
+            mature?.Intake, mature?.Cleared, funding, otherCourtIntake, courtCapacity, Whole(courtClosed * 0.52), state.PendingReferrals,
+            population, homicideVictims);
         var months = (state.Months.Length == CoverageMonths ? state.Months.RemoveAt(0) : state.Months).Add(report);
         var issues = state.Issues;
         if (cause?.RegionId is { } region)

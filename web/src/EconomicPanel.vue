@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, InfrastructureRecovery, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
+import { numberFormat, dateFormat, periodLabel } from './format'
+import { budgetTotals } from './budget'
+import { computed, onMounted, ref } from 'vue'
+import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, EuropeanProfile, InfrastructureRecovery, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
 import { formatMoney } from './money'
 
 const props = defineProps<{
+  europe?: EuropeanProfile | null
   currency: string
   unitsPerDollar: number
   referenceUnitsPerDollar: number
@@ -11,6 +14,8 @@ const props = defineProps<{
   infrastructure?: InfrastructureRecovery
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
+  month?: string
+  openBudget?: boolean
   banking: BankingState | null
   authorityFacility: AuthorityFacility | null
   bankingEvidence: BankingEvidence[] | null
@@ -20,10 +25,21 @@ const props = defineProps<{
   nationalOutput: number
   technology: TechnologyProgress | null
 }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
-const damagePercent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 4 })
-const months = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long', timeZone: 'UTC' })
+const sections = { production:'Production', households:'Living standards', budget:'Monthly budget accounts', trade:'Trade and suppliers', currency:'Currency and banking' }
+const links = ref<HTMLElement>()
+function goToSection(name: string) {
+  const panel = links.value?.closest('.territory-body')
+  const target = panel?.querySelector<HTMLElement>('[data-account="' + name + '"]')
+  if (!target) return
+  panel?.querySelectorAll<HTMLDetailsElement>('details[data-account]').forEach(item => { item.open = item === target })
+  target.scrollIntoView({ block:'start' })
+  target.querySelector<HTMLElement>('summary, h3')?.focus({ preventScroll:true })
+}
+onMounted(() => { if (props.openBudget) goToSection('budget') })
+const numbers = numberFormat({ maximumFractionDigits: 2 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
+const damagePercent = numberFormat({ style: 'percent', maximumFractionDigits: 4 })
+const months = dateFormat({ year: 'numeric', month: 'long', timeZone: 'UTC' })
 const projectUnits: Record<PublicProject['kind'], string> = {
   Education: 'school places', Healthcare: 'treatments per month', Passengers: 'passenger trips per month',
   Energy: 'energy units per month', Food: 'food units per month',
@@ -55,20 +71,33 @@ const expenditure = computed(() => {
 })
 const fiscal = computed(() => {
   const account = props.budget
-  return account ? [
+  if (!account) return []
+  const totals = budgetTotals(account)
+  return [
     ['Revenue', account.revenue],
+    ...(account.europeanGrants ? [['EU grants received', account.europeanGrants] as const] : []),
+    ['Total revenue', totals.income],
+    ...(account.europeanContribution ? [['EU budget contribution', account.europeanContribution] as const] : []),
     ['Public-service purchases', account.publicConsumption],
+    ...(account.publicInvestment ? [['Public construction spending', account.publicInvestment] as const] : []),
     ['Household transfers', account.transfers],
     ['Debt interest', account.interest],
+    ['Total spending', totals.spending],
     ['Primary balance', account.primaryBalance],
+    ['Budget balance', totals.balance],
     ['New borrowing', account.newBorrowing],
     ['Principal repaid', account.principalRepaid],
     ['Closing cash reserve', account.cash],
-  ] as const : []
+  ] as const
 })
 </script>
 
 <template>
+  <nav v-if="!regional && month" ref="links" class="section-links accounts-links" aria-label="Economic sections">
+    <template v-for="(label, name) in sections" :key="name">
+      <button v-if="name !== 'budget' || budget" @click="goToSection(name)">{{ label }}</button>
+    </template>
+  </nav>
   <dl v-if="!regional" aria-label="National economic output">
     <div><dt>Monthly GDP</dt><dd>{{ money(nationalOutput) }}</dd></div>
     <div v-if="damageShare">
@@ -113,7 +142,7 @@ const fiscal = computed(() => {
         <tr v-for="sector in sectors" :key="sector.name">
           <th scope="row">{{ sector.name }}</th>
           <td>{{ numbers.format(Math.round(sector.jobs)) }}</td>
-          <td>{{ sector.availableHours ? numbers.format(sector.workedHours * 100 / sector.availableHours) + '%' : '—' }}</td>
+          <td>{{ sector.availableHours ? percent.format(sector.workedHours / sector.availableHours) : '—' }}</td>
           <td>{{ money(sector.valueAdded) }}</td>
         </tr>
       </tbody>
@@ -153,8 +182,9 @@ const fiscal = computed(() => {
       </dl>
     </details>
   </section>
-  <section v-else-if="budget && !regional" aria-label="National budget accounts">
-    <h3>Monthly budget accounts</h3>
+  <section v-else-if="budget && !regional" class="budget-accounts" data-account="budget" aria-label="National budget accounts">
+    <h3 tabindex="-1">Monthly budget accounts</h3>
+    <p v-if="month" class="comparison-note">{{ periodLabel(month) }}</p>
     <dl>
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
       <div v-if="budget.payrollContributions != null"><dt>Payroll contributions within revenue</dt><dd>{{ money(budget.payrollContributions) }}</dd></div>
@@ -167,10 +197,22 @@ const fiscal = computed(() => {
         <div><dt>Pension recipients</dt><dd>{{ numbers.format(budget.pensions.beneficiaries) }}</dd></div>
       </template>
       <div v-if="budget.publicMaintenance != null"><dt>Maintenance within public-service purchases</dt><dd>{{ money(budget.publicMaintenance) }}</dd></div>
-      <div v-if="budget.publicInvestment > 0"><dt>Public construction spending</dt><dd>{{ money(budget.publicInvestment) }}</dd></div>
       <div v-if="budget.bankEquityPurchase > 0"><dt>Bank equity purchased this month</dt><dd>{{ money(budget.bankEquityPurchase) }}</dd></div>
       <div v-if="budget.publicBankEquityCost > 0"><dt>Public bank equity at cost</dt><dd>{{ money(budget.publicBankEquityCost) }}</dd></div>
     </dl>
+    <details v-if="europe?.funds && europe.month">
+      <summary>EU payments · {{ europe.month.slice(0, 7) }}</summary>
+      <dl>
+        <div><dt>Eligible funding</dt><dd>{{ formatMoney(europe.funds.eligible, 'USD', 1) }}</dd></div>
+        <div v-if="europe.funds.preAccession"><dt>Pre-accession assistance</dt><dd>{{ formatMoney(europe.funds.preAccession, 'USD', 1) }}</dd></div>
+        <div v-if="europe.funds.agriculture"><dt>Agricultural support</dt><dd>{{ formatMoney(europe.funds.agriculture, 'USD', 1) }}</dd></div>
+        <div v-if="europe.funds.regional"><dt>Regional investment</dt><dd>{{ formatMoney(europe.funds.regional, 'USD', 1) }}</dd></div>
+        <div v-if="europe.funds.research"><dt>Research and innovation</dt><dd>{{ formatMoney(europe.funds.research, 'USD', 1) }}</dd></div>
+        <div v-if="europe.funds.disaster"><dt>Disaster assistance</dt><dd>{{ formatMoney(europe.funds.disaster, 'USD', 1) }}</dd></div>
+        <div><dt>Net EU transfers</dt><dd>{{ formatMoney(europe.funds.net, 'USD', 1) }}</dd></div>
+        <div v-if="europe.totalPaid != null"><dt>Total paid across the EU budget</dt><dd>{{ formatMoney(europe.totalPaid, 'USD', 1) }}</dd></div>
+      </dl>
+    </details>
   </section>
   <p v-else-if="regional || !banking" class="comparison-note">Detailed accounts become available after the first month.</p>
   <slot name="jurisdiction" />

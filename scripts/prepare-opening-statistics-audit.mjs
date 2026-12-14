@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { openingRegionalTotals } from './opening-regional-totals.mjs'
+import { readCensusLabor } from './opening-census-labor.mjs'
 
 const [input, output = 'data/catalogs/opening-statistics-audit-2000.json'] = process.argv.slice(2)
 if (!input) throw new Error('Provide the World Bank comparison inputs.')
@@ -64,6 +65,7 @@ const history = read('data/catalogs/world-2000-profile.json')
 const baseRates = new Map(world.currencies.map(currency => [currency.id, currency.unitsPerDollar]))
 const roster = new Map(world.countries.map(country => [country.id, country]))
 const totals = openingRegionalTotals(world, history)
+const { nationalLabor, regionalReferences } = read('data/catalogs/opening-regional-evidence-2000.json')
 
 const aliases = { PSX: 'PSE', KOS: 'XKX' }
 const flagCodes = { PSX: 'ps', KOS: 'xk', COK: 'ck', NIU: 'nu' }
@@ -91,6 +93,8 @@ for (const id of Object.keys(history.nuclearPolicies).sort()) {
   const value = field => values[field].get(code)
   const ref = (field, transform = number => number) => value(field) === undefined ? undefined : [field, transform(value(field))]
   const model = totals.get(id)
+  const census = readCensusLabor(id, nationalLabor?.[id] ?? regionalReferences[id])
+  if (census) sources[census.sourceId] = census.source
   const debtReference = publicDebt[code]?.[year]
   const employment = number => clamp(1 - number / 100, 0.05, 1)
   const rate = number => clamp(number / 100, 0, 1)
@@ -105,9 +109,10 @@ for (const id of Object.keys(history.nuclearPolicies).sort()) {
     population: compare(model.population, ref('population') ?? (id === 'TWN' ? ['taiwan', 22_277_000] : undefined), 'Sum of modeled regions'),
     areaKm2: compare(model.areaKm2, ref('area'), 'Sum of modeled land areas'),
     annualOutputUsd: compare(model.annualOutputUsd, accounts[id] ? ['unsd', accounts[id].gdp] : ref('gdp') ?? (id === 'TWN' ? ['taiwan', 330_725_000_000] : undefined), 'Annualized opening output at scenario exchange rates'),
-    employment: compare(model.employment, ref('unemployment', employment) ?? ref('nationalUnemployment', employment) ??
+    employment: compare(model.employment, census?.employment !== undefined ? [census.sourceId, census.employment] :
+      ref('unemployment', employment) ?? ref('nationalUnemployment', employment) ??
       (id === 'TWN' ? ['taiwan', employment(2.99)] : undefined), 'Total employed divided by the combined labor force'),
-    laborForceShare: compare(model.laborForceShare, value('population') > 0 ?
+    laborForceShare: compare(model.laborForceShare, census ? [census.sourceId, census.laborForceShare] : value('population') > 0 ?
       ref('laborForce', number => clamp(number / value('population'), 0.05, 0.85)) :
       id === 'TWN' ? ['taiwan', clamp(9_784_000 / 22_277_000, 0.05, 0.85)] : undefined, 'Labor force divided by population'),
     purchasingPower: compare(model.purchasingPower, ref('consumption', number => 100 * number / worldConsumption),

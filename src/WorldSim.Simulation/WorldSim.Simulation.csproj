@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../data/catalogs/age-profiles-2000.json" LogicalName="age-profiles-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/household-size-2000.json" LogicalName="household-size-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/energy-network-2000.json" LogicalName="energy-network-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/livelihoods-2000.json" LogicalName="livelihoods-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/industrial-accounts-2000.json" LogicalName="industrial-accounts-2000.json" />
     <InternalsVisibleTo Include="WorldSim.Tests" />
     <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
   </ItemGroup>

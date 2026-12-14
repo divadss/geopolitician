@@ -30,6 +30,13 @@ public static class InstitutionProfiles
             "MCO" => ("Principality", "Dynastic succession"),
             "TON" => ("Monarchy", "Royal appointment of the prime minister"),
             "FSM" => ("Federal republic", "Presidential election by Congress"),
+            "AND" => ("Co-principality", "Election by the General Council and appointment by the co-princes"),
+            "ATG" or "BHS" or "LCA" or "VCT" or "KNA" =>
+                ("Constitutional monarchy", "Prime minister appointed by the Governor-General with parliamentary confidence"),
+            "MHL" => ("Republic", "Presidential election by a majority of all members of the Nitijela"),
+            "NRU" => ("Republic", "Presidential election by Parliament"),
+            "KIR" => ("Republic", "Popular presidential election after nomination by the Maneaba"),
+            "TUV" => ("Constitutional monarchy", "Prime minister elected by Parliament"),
             "VAT" => ("Elective monarchy", "Papal conclave"),
             "PSX" => ("Interim self-government", "Election under interim arrangements"),
             _ => (form, succession)

@@ -16,7 +16,8 @@ internal static partial class HistoricalCoverage
     private static readonly JsonSerializerOptions Options = new(ScenarioLoader.JsonOptions) { WriteIndented = true };
     private static readonly string[] PhysicalLayers = ["climate", "land-cover"];
     private static readonly string[] CrimeanRegions = ["UA-43", "UA-40"];
-    private static readonly string[] OpeningRegionalGdpCountries = ["CZE", "SVK"];
+    private static readonly string[] OpeningRegionalGdpCountries =
+        ["AUT", "BGR", "BRA", "CAN", "CZE", "DEU", "ESP", "FIN", "HRV", "JPN", "LTU", "POL", "ROU", "SVK", "SWE", "TUR", "USA"];
     private static readonly string[] AdditionalMonetaryChanges = ["GRC", "AND", "MCO", "KOS", "SMR", "VAT", "TLS"];
     private static readonly string[] OpeningAdministrationAreas = ["KOS", "TLS", "PSX", "PS-WBK", "PS-GZZ", "SAH", "SDS"];
     private const string CensusAllocation = "Census regional share reconciled to national population";
@@ -195,33 +196,71 @@ internal static partial class HistoricalCoverage
 
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
+        var land = history.LandTransport ?? [];
+        var landRegions = land.SelectMany(group => group.Regions).ToHashSet(StringComparer.Ordinal);
+        var motorisation = land.Where(group => group.CarsPerThousand != null || group.Cars != null).ToArray();
+        var openingTransport = state.Regions.ToDictionary(region => region.Id, region => region.Transport, StringComparer.Ordinal);
+        var residents = scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id, r => r.Population, StringComparer.Ordinal);
+        foreach (var group in motorisation)
+        {
+            var actual = group.Regions.Sum(id => residents[id] * (openingTransport[id]?.CarsPerThousand ?? double.NaN) / 1000);
+            var expected = group.Cars ?? group.Regions.Sum(id => residents[id]) * group.CarsPerThousand!.Value / 1000;
+            if (!double.IsFinite(actual) || Math.Abs(actual - expected) > 1e-5)
+                issues.Add($"Opening car stock differs from the land transport reference for {group.Geo}.");
+        }
         var originalRegionalOutput = scenario.OriginalRegionalOutput;
         var openingOutput = state.Regions.ToDictionary(region => region.Id, region => region.NominalOutput, StringComparer.Ordinal);
         var calibratedOutputCountries = countries.Values.Where(country =>
             country.Regions.Any(region => originalRegionalOutput?.ContainsKey(region.Id) == true)).ToArray();
+        static bool Covered(string country, string region) => country != "USA" ||
+            region is not ("ASM" or "GUM" or "MNP" or "PRI" or "UMI" or "VIR");
         if (!OpeningRegionalGdpCountries.All(id => calibratedOutputCountries.Any(country => country.Id == id)) ||
             calibratedOutputCountries.Any(country =>
-                country.Regions.Any(region => !originalRegionalOutput!.ContainsKey(region.Id) ||
+                country.Regions.Any(region => originalRegionalOutput!.ContainsKey(region.Id) != Covered(country.Id, region.Id) ||
                     openingOutput[region.Id] != region.MonthlyOutputMillions) ||
-                Math.Abs(country.Regions.Sum(region => originalRegionalOutput![region.Id]) -
+                Math.Abs(country.Regions.Sum(region => originalRegionalOutput!.GetValueOrDefault(region.Id, region.MonthlyOutputMillions)) -
                     country.Regions.Sum(region => openingOutput[region.Id])) > 0.000001))
-            issues.Add("Regional GDP must calibrate the Czech and Slovak opening economies and preserve the national totals.");
+            issues.Add("Regional GDP must cover the reported statistical territory and preserve national totals.");
         while (state.Date < scenario.Start.AddMonths(1)) state = engine.Advance(state, shockEnabled: false);
         var settledRegions = state.Regions.Count(region => region.Accounts is { } accounts &&
             double.IsFinite(region.RealOutput) && accounts.Month == scenario.Start);
         var settledGovernments = state.Countries.Count(country => country.Budget is not null && double.IsFinite(country.Debt));
         var vitalRates = (scenario.Security?.VitalRates ?? []).Where(item => item.Evidence is not null).ToArray();
         var settledVitalRegions = (state.Security?.VitalBalances ?? []).Count(item => item.Month == scenario.Start);
-        var localVitalRegions = vitalRates.Where(item => item.Evidence!.Regional)
+        // Scenario estimates can be regional too. Only rates imported from a
+        // regional publication count as historical local coverage.
+        var localVitalRegions = vitalRates.Where(item => item.Evidence is { Regional: true, Publication.Length: > 0 })
             .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
         if (scenario.Security?.VitalRatesCatalog is not null &&
             (vitalRates.Length != regionOwners.Count || settledVitalRegions != regionOwners.Count))
             issues.Add("Historical birth and death rates must cover all regions and settle in the opening month.");
         if (scenario.Security?.VitalRatesCatalog is not null && regionOwners.Any(item =>
-            (item.Value is "CZE" or "DEU" or "JPN") && !localVitalRegions.Contains(item.Key)))
-            issues.Add("World 2000 requires local birth and death rates for all Czech, German and Japanese regions.");
+            (item.Value is "ARG" or "AUT" or "BGR" or "CAN" or "CHE" or "CZE" or "DEU" or "ESP" or "FIN" or
+                "JPN" or "LTU" or "ROU" or "SVK" or "SWE")
+            && !localVitalRegions.Contains(item.Key)))
+            issues.Add("Regional demographic publications must cover every region in the selected countries.");
+        if (scenario.Security?.VitalRatesCatalog is not null)
+        {
+            foreach (var (country, expected) in new[] { ("AUS", 6), ("COL", 32), ("FRA", 95), ("ISL", 7),
+                ("ITA", 93), ("KOR", 14), ("NLD", 12), ("USA", 56) })
+                if (regionOwners.Count(item => item.Value == country && localVitalRegions.Contains(item.Key)) < expected)
+                    issues.Add($"Regional demographic publications must cover at least {expected} matched areas in {country}.");
+        }
         if (settledRegions != regionOwners.Count || settledGovernments != countries.Count)
             issues.Add("The first global accounting month must settle every economy.");
+        var settledTransport = state.Regions.Count(r => r.Transport?.Activity is { } a &&
+            a.Month == scenario.Start && double.IsFinite(a.FuelLitres) && a.FuelLitres >= 0 &&
+            double.IsFinite(a.CarKm) && a.CarKm >= 0 && (r.Transport.RailAccess > 0 || a.RailTonneKm == 0));
+        if (scenario.GlobalCalibration && (landRegions.Count == 0 || settledTransport != regionOwners.Count))
+            issues.Add("The land transport reference must load and every region must settle traffic and fuel.");
+        var funding = history.Europe?.Budget?.Countries;
+        var contributions = funding?.Values.Count(f => f.ContributionRate > 0) ?? 0;
+        var eu = state.Europe?.Settlement;
+        if (scenario.GlobalCalibration && (contributions != 15 || eu == null || eu.Month != scenario.Start ||
+            !double.IsFinite(eu.Paid) || eu.Paid <= 0 || eu.Paid > eu.Ceiling ||
+            Math.Abs(eu.Paid - eu.Accounts.Values.Sum(a => a.Contribution)) > 1e-6 ||
+            Math.Abs(eu.Paid - eu.Accounts.Values.Sum(a => a.Received)) > 1e-6))
+            issues.Add("The opening EU settlement must reconcile national contributions and programme payments.");
 
         string[] historicalGaps =
         [
@@ -256,6 +295,9 @@ internal static partial class HistoricalCoverage
                 LandCoverProfiles = history.PhysicalAtlas?.Regions.Values.Count(region => region.LandCover is not null) ?? 0,
                 LocalLandCoverProfiles = history.Terrain.Values.Count(terrain => terrain.LandCover is not null),
                 ClimateProfiles = history.PhysicalAtlas?.Regions.Values.Count(region => region.Climate is not null) ?? 0,
+                EstimatedIslandClimateProfiles = history.PhysicalAtlas?.Regions.Values.Count(region =>
+                    region.Climate?.Quality.StartsWith("NASA POWER ", StringComparison.Ordinal) == true) ?? 0,
+                SeismicExposureRegions = scenario.SeismicRegions?.Count ?? 0,
                 PhysicalTiles = tiles,
                 TransportSites = infrastructure.Sites.Count,
                 ObservedAirportTraffic = infrastructure.Sites.Count(site => site.Traffic is not null),
@@ -264,10 +306,24 @@ internal static partial class HistoricalCoverage
                 ObservedPortVesselCalls = infrastructure.Sites.Count(site => site.ContainerVesselCalls is not null),
                 ObservedPortThroughput = infrastructure.Sites.Count(site => site.ContainerThroughput is not null),
                 ObservedPortCargoTonnes = infrastructure.Sites.Count(site => site.CargoThroughput is not null),
+                LandTransportReferenceRegions = landRegions.Count,
+                LandTransportReferenceGovernments = landRegions.Select(id => regionOwners[id]).Distinct().Count(),
+                RegionalCarRates = motorisation.Count(group => group.Regions.Length == 1 && group.CarsPerThousand != null),
+                RegionalCarCounts = motorisation.Count(group => group.Regions.Length == 1 && group.Cars != null),
+                CarRegionsCalibratedFromWiderAreas = motorisation.Where(group => group.Regions.Length > 1).Sum(group => group.Regions.Length),
+                CarRegionsWithoutReference = regionOwners.Count - motorisation.Sum(group => group.Regions.Length),
+                MotorwayLengthReferenceRegions = land.Where(group => group.MotorwayKm != null).Sum(group => group.Regions.Length),
+                RailwayLengthReferenceRegions = land.Where(group => group.RailwayKm != null).Sum(group => group.Regions.Length),
+                EstimatedPassengerMileageRegions = land.Count(group => group.AnnualCarKm != null),
+                SettledTransportRegions = settledTransport,
+                EuropeanContributionReferences = contributions,
+                EuropeanPreAccessionRecipients = funding?.Values.Count(f => f.PreAccessionPerOutput > 0) ?? 0,
+                EuropeanSettledContributors = eu?.Accounts.Values.Count(a => a.Contribution > 0) ?? 0,
                 SettledGovernments = settledGovernments,
                 SettledRegions = settledRegions,
                 DemographicRateRegions = vitalRates.Length,
                 LocalDemographicRateRegions = localVitalRegions.Count,
+                EstimatedDemographicRateRegions = vitalRates.Length - localVitalRegions.Count,
                 DemographicSourceAreas = vitalRates.Select(item => item.Evidence!.AreaId).Distinct(StringComparer.Ordinal).Count(),
                 SettledVitalRegions = settledVitalRegions,
                 ActiveCurrencies = scenario.Currencies.Length,
@@ -404,7 +460,8 @@ internal static partial class HistoricalCoverage
         if (rows.Length == 0 || rows.Length != reference.GetProperty("regionCount").GetInt32() || total <= 0 ||
             allocation is null || string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(description) ||
             !DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var referenceDate) ||
-            referenceDate < new DateOnly(1999, 12, 31) || referenceDate > new DateOnly(2000, 12, 31) ||
+            referenceDate < (allocation == CensusAllocation ? new DateOnly(1999, 1, 1) : new DateOnly(1999, 12, 31)) ||
+            referenceDate > new DateOnly(2000, 12, 31) ||
             rows.Any(row => !row.TryGetProperty("referencePopulation", out var count) || count.GetInt64() <= 0 ||
                 row.GetProperty("basis").GetString() != allocation ||
                 row.GetProperty("referenceDate").GetString() != date || row.GetProperty("reference").GetString() != source ||

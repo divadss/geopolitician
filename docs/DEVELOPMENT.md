@@ -19,7 +19,7 @@ Po první měsíční uzávěrce najdete u vybrané země kartu **Rozvoj**. Při
 ## Politika a historie
 
 - **46–48.** Následky recese, finanční tísně a nedostatku postupně slábnou. Regionální identita vychází také z místní podpory autonomie a ovlivňuje ústavní proces při zachování souhlasu jeho účastníků. U vnitřně obsazovaných funkcí v režimech s nízkou soutěží může před výměnou vedení probíhat tříměsíční soupeření skupin.
-- **53–54.** Pověst se vyvíjí podle dohod, pomoci a prodlení. Simulované členství v EU, EFTA, MERCOSUR, ASEAN, GCC, SAARC a APEC se vyhodnocuje každý rok odděleně od historických seznamů. Dlouhodobá ztráta soudržnosti a odchody mohou vést k rozpadu. Odchod ruší odpovídající celní preference tam, kde existují. Samostatně se vyhodnocují vzniklá fóra spolupráce.
+- **53–54.** Pověst se vyvíjí podle dohod, pomoci a prodlení. Simulované členství v [EU](EU.md), EFTA, MERCOSUR, ASEAN, GCC, SAARC a APEC se vyhodnocuje každý rok odděleně od historických seznamů. Dlouhodobá ztráta soudržnosti a odchody mohou vést k rozpadu. Odchod ruší odpovídající celní preference tam, kde existují. Samostatně se vyhodnocují vzniklá fóra spolupráce.
 - **61.** Rekordy zahrnují populaci, meziroční růst a pokles reálného HDP, počet po sobě jdoucích měsíců s kladným meziročním růstem, meziroční inflaci a měsíční přírůstek podílu městského obyvatelstva. Meziroční rekord vyžaduje srovnatelnou historii.
 
 ## Historické vstupy a meze

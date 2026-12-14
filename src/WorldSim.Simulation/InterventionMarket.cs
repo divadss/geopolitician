@@ -103,6 +103,35 @@ public sealed partial class InterventionMarket
     private ImmutableArray<CurrencyState> _currencies;
     private bool _war;
 
+    private static (RegionDefinition Region, string CurrencyId, string Owner)[] Territories(Scenario scenario, WorldState world)
+    {
+        var owners = (world.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
+        return [.. scenario.Countries.SelectMany(c => c.Regions.Select(r => (r, c.CurrencyId, owners.GetValueOrDefault(r.Id, c.Id))))];
+    }
+
+    // Both the editor and settlement use fixed opening weights, including after a change of authority.
+    private static double Price(InterventionMetric metric, InterventionPolicy policy, double populationShare, double outputShare)
+    {
+        var share = metric.Id is "gdp" or "realGdp" or "productivity" ? outputShare : populationShare;
+        var price = policy.Prices.GetValueOrDefault(metric.Id, metric.Price);
+        if (price <= 0 || !double.IsFinite(share) || share <= 0) throw Invalid();
+        return Math.Max(price * share, Math.Min(price, 100));
+    }
+
+    public static Dictionary<string, double> RegionalPrices(Scenario scenario, WorldState world, string country,
+        string region, InterventionPolicy policy)
+    {
+        var rows = Territories(scenario, world).Where(r => r.Owner == country).ToArray();
+        var local = rows.FirstOrDefault(r => r.Region.Id == region);
+        if (local.Region == null || local.Region.Population <= 0) return [];
+        var baseline = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        var people = local.Region.Population / rows.Sum(r => (double)r.Region.Population);
+        var output = local.Region.MonthlyOutputMillions / baseline[local.CurrencyId] /
+            rows.Sum(r => r.Region.MonthlyOutputMillions / baseline[r.CurrencyId]);
+        return Catalog.Values.Where(m => m.Regional && (output > 0 || m.Id is not ("gdp" or "realGdp" or "productivity")))
+            .ToDictionary(m => m.Id, m => Price(m, policy, people, output));
+    }
+
     internal InterventionMarket(Scenario scenario, WorldState world, InterventionOrder order, InterventionPolicy policy)
     {
         if (!policy.Enabled || policy.Version != order.Version || !scenario.GlobalCalibration || world.Security == null)
@@ -128,26 +157,18 @@ public sealed partial class InterventionMarket
         _index = world.Countries.IndexOf(_country);
         _regions = world.Regions.ToBuilder();
         _presence = DisplacementLedger.PresenceChanges(_security, world.Migration);
-        var owners = (_security.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
         var fx = world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var baseline = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
-        var rows = scenario.Countries.SelectMany(c => c.Regions.Select(r => (Region: r, c.CurrencyId,
-            Owner: owners.GetValueOrDefault(r.Id, c.Id)))).ToArray();
+        var rows = Territories(scenario, world);
         _definitions = [.. rows.Select(r => r.Region)];
         _rates = [.. rows.Select(r => fx[r.CurrencyId])];
         _reference = [.. rows.Select(r => baseline[r.CurrencyId])];
         _all = [.. rows.Index().Where(x => x.Item.Owner == order.Country).Select(x => x.Index)];
         _targets = order.Region == null ? _all : [.. _all.Where(i => _definitions[i].Id == order.Region)];
-        if (_targets.Length == 0) throw Invalid();
-        // Fixed opening weights prevent splitting purchases or changing their own price.
-        double Weight(int i) => order.Metric is "gdp" or "realGdp" or "productivity"
-            ? _definitions[i].MonthlyOutputMillions / _reference[i] : _definitions[i].Population;
-        var share = order.Region == null ? 1 : _targets.Sum(Weight) / _all.Sum(Weight);
-        var price = policy.Prices.GetValueOrDefault(metric.Id, metric.Price);
-        if (price <= 0 || !double.IsFinite(share) || share <= 0 || _targets.Sum(People) <= 0) throw Invalid();
-        // Avoid an extreme multiplier in tiny regions. At default prices one
-        // daily grant buys at most one point or a tenth of the +10% step.
-        var regionalPrice = Math.Max(price * share, Math.Min(price, 100));
+        if (_targets.Length == 0 || _targets.Sum(People) <= 0) throw Invalid();
+        double Share(Func<int, double> weight) => order.Region == null ? 1 : _targets.Sum(weight) / _all.Sum(weight);
+        var regionalPrice = Price(metric, policy, Share(i => _definitions[i].Population),
+            Share(i => _definitions[i].MonthlyOutputMillions / _reference[i]));
         _delta = order.Direction * (double)order.Credits / regionalPrice;
         _factor = metric.Mode == "factor" ? Math.Pow(1.1, _delta / 10) : 1;
         if (!double.IsFinite(_factor) || _factor is < .001 or > 1000 || _factor == 1 && metric.Mode == "factor") throw Invalid();

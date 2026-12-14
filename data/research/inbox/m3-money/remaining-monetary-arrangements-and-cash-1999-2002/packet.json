@@ -1,0 +1,1255 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-money",
+  "batch_id": "remaining-monetary-arrangements-and-cash-1999-2002",
+  "state": "ready",
+  "summary": "Doplnění výchozích měnových profilů mimo 180 položek tabulky II.18 výroční zprávy MMF. Vedle měnových režimů rozlišujeme emitenta, platební orgán, vymezení platidel a regionální pozorování oběhu. Slovní popisy shrnují doložené uspořádání k závěru roku 1999. Zdroje mají rozdílné metodiky. Úřední a souběžné kurzy se nepřenášejí na účetní přepočty ostatních měn.",
+  "sources": [
+    {
+      "id": "cbc-fx-regime",
+      "publisher": "Central Bank of the Republic of China (Taiwan)",
+      "title": "Changes in the foreign exchange regime",
+      "url": "https://www.cbc.gov.tw/en/dl-3279-e7bc4c7d8b8c452391e0aefa8c627c1f.html#page=9",
+      "accessed_on": "2026-12-14",
+      "edition": "Historical review of the managed floating regime from 1979"
+    },
+    {
+      "id": "cbc-fx-1999",
+      "publisher": "Central Bank of China",
+      "title": "Annual Report 1999, Foreign Exchange Management",
+      "url": "https://www.cbc.gov.tw/public/data/publications/year1999/83-85.pdf#page=1",
+      "accessed_on": "2026-12-14",
+      "edition": "1999, chapter 13, page 83"
+    },
+    {
+      "id": "cbc-annual",
+      "publisher": "Central Bank of the Republic of China (Taiwan)",
+      "title": "Annual exchange rates of the NT dollar against the US dollar",
+      "url": "https://www.cbc.gov.tw/en/cp-480-1879-66035-2.html",
+      "accessed_on": "2026-12-14",
+      "edition": "Interbank market closing rates, annual averages"
+    },
+    {
+      "id": "cbc-cash",
+      "publisher": "Central Bank of the Republic of China (Taiwan)",
+      "title": "Digital museum of banknotes and coins, Republic of China era",
+      "url": "https://museum.cbc.gov.tw/web/en/history/develop/roc",
+      "accessed_on": "2026-12-14",
+      "edition": "Currency issuance from 1961 until 2000"
+    },
+    {
+      "id": "cbc-change",
+      "publisher": "Central Bank of the Republic of China (Taiwan)",
+      "title": "New Taiwan dollar period, Central Bank",
+      "url": "https://museum.cbc.gov.tw/web/en/history/introduce/ntd/centralBank",
+      "accessed_on": "2026-12-14",
+      "edition": "Change of issuer, 1 July 2000"
+    },
+    {
+      "id": "ecb-monetary-areas",
+      "publisher": "European Central Bank",
+      "title": "Official dollarisation/euroisation, motives, features and policy implications of current cases",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpops/ecbocp11.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "Occasional Paper 11, 2004, Table 3.1 and section 3"
+    },
+    {
+      "id": "irr-regime",
+      "publisher": "Ethan Ilzetzki, Carmen M. Reinhart and Kenneth S. Rogoff",
+      "title": "Exchange rate regime classification, monthly",
+      "url": "https://www.ilzetzki.com/_files/ugd/b3763a_3ca6759e41694e34a7c8d2be1f03f6d2.xlsx?dn=ERA_Classification_Monthly_1940-2025.xlsx",
+      "accessed_on": "2026-12-14",
+      "edition": "IRR database, 2026 edition, Fine and Classification sheets"
+    },
+    {
+      "id": "unmik-payments",
+      "publisher": "United Nations Interim Administration Mission in Kosovo",
+      "title": "Administrative Direction 1999/2 on the currency permitted to be used in Kosovo",
+      "url": "https://unmik.unmissions.org/sites/default/files/regulations/02english/E1999ads/ADE1999_02.htm",
+      "accessed_on": "2026-12-14",
+      "edition": "UNMIK/DIR/1999/2, 4 October 1999, sections 1–2"
+    },
+    {
+      "id": "imf-currency-reform",
+      "publisher": "International Monetary Fund",
+      "title": "Implementing Official Dollarization",
+      "url": "https://www.imf.org/external/pubs/ft/wp/2010/wp10106.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "Working Paper 10/106, 2010, Kosovo and Timor-Leste"
+    },
+    {
+      "id": "imf-yugoslavia",
+      "publisher": "International Monetary Fund",
+      "title": "Federal Republic of Yugoslavia, Membership and Request for Emergency Postconflict Assistance",
+      "url": "https://www.imf.org/external/pubs/ft/scr/2001/cr0107.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "Country Report 01/7, January 2001"
+    },
+    {
+      "id": "montenegro-mark",
+      "publisher": "Central Bank of Montenegro",
+      "title": "Decision on the use of the Deutsche Mark as a means of payment for the protection of economic interests of Montenegro",
+      "url": "https://www.cbcg.me/slike_i_fajlovi/eng/fajlovi/fajlovi_brzi_linkovi/propisi/mon_instrum/odl_upo_njem_marke_sred_ekon_en.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "Official Gazette of the Republic of Montenegro 41/99, November 1999"
+    },
+    {
+      "id": "imf-timor",
+      "publisher": "International Monetary Fund",
+      "title": "East Timor, Establishing the Foundations of Sound Macroeconomic Management",
+      "url": "https://www.imf.org/external/pubs/ft/etimor/timor.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "August 2000, currency and payments"
+    },
+    {
+      "id": "timor-legal-tender",
+      "publisher": "United Nations Transitional Administration in East Timor",
+      "title": "Regulation 2001/14 on the official currency and legal tender of East Timor",
+      "url": "https://peacekeeping.un.org/mission/past/etimor/untaetR/2001-14.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "UNTAET/REG/2001/14, 20 July 2001"
+    },
+    {
+      "id": "timor-banking",
+      "publisher": "United Nations Transitional Administration in East Timor",
+      "title": "Regulation 2001/30 on the Banking and Payments Authority of East Timor",
+      "url": "https://peacekeeping.un.org/en/mission/past/etimor/untaetR/2001-30.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "UNTAET/REG/2001/30, 30 November 2001"
+    },
+    {
+      "id": "timor-campaign",
+      "publisher": "United Nations Transitional Administration in East Timor",
+      "title": "Bishop inaugurates dollarisation campaign in Baucau",
+      "url": "https://peacekeeping.un.org/sites/default/files/past/etimor/DB/db040202.htm",
+      "accessed_on": "2026-12-14",
+      "edition": "Daily briefing, 4 February 2002"
+    },
+    {
+      "id": "imf-timor-2003",
+      "publisher": "International Monetary Fund",
+      "title": "Democratic Republic of Timor-Leste, Selected Issues and Statistical Appendix",
+      "url": "https://www.elibrary.imf.org/view/journals/002/2003/228/article-A001-en.xml",
+      "accessed_on": "2026-12-14",
+      "edition": "Country Report 03/228, July 2003"
+    },
+    {
+      "id": "imf-palestine",
+      "publisher": "International Monetary Fund",
+      "title": "West Bank and Gaza Strip, Economic Developments in the Five Years Since Oslo",
+      "url": "https://www.elibrary.imf.org/display/book/9781557758279/ch04.xml",
+      "accessed_on": "2026-12-14",
+      "edition": "1999, chapter 4"
+    },
+    {
+      "id": "eclac-cuba-rates",
+      "publisher": "Comisión Económica para América Latina y el Caribe",
+      "title": "Cuba, evolución económica durante 2003 y perspectivas para 2004",
+      "url": "https://repositorio.cepal.org/bitstreams/d34a0cb2-5fe5-41a5-a39f-dcc26f461a56/download#page=41",
+      "accessed_on": "2026-12-14",
+      "edition": "LC/MEX/L.622, 13 August 2004, table 21"
+    },
+    {
+      "id": "eclac-cuba-cash",
+      "publisher": "Comisión Económica para América Latina y el Caribe",
+      "title": "La reforma monetaria en Cuba",
+      "url": "https://repositorio.cepal.org/bitstream/handle/11362/4953/1/S0505308_es.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2005, introduction of the convertible peso and annex on Resolution 80/2004"
+    },
+    {
+      "id": "kiep-prk",
+      "publisher": "Korea Institute for International Economic Policy",
+      "title": "North Korea Development Report 2002/03",
+      "url": "https://www.kiep.go.kr/galleryDownload.es?bid=0001&list_no=647&seq=1#page=376",
+      "accessed_on": "2026-12-14",
+      "edition": "2002/03, chapter XIV, pages 381–382"
+    },
+    {
+      "id": "loc-prk",
+      "publisher": "Library of Congress",
+      "title": "North Korea, a country study",
+      "url": "https://tile.loc.gov/storage-services/master/frd/frdcstdy/no/northkoreacountr00word/northkoreacountr00word.pdf#page=204",
+      "accessed_on": "2026-12-14",
+      "edition": "Federal Research Division, 2008 edition, exchange rates"
+    },
+    {
+      "id": "undp-somalia",
+      "publisher": "United Nations Development Programme",
+      "title": "Somalia Human Development Report 2001",
+      "url": "https://somalia.un.org/sites/default/files/2020-02/somalia_2001_en.pdf#page=115",
+      "accessed_on": "2026-12-14",
+      "edition": "2001, Currencies, pages 112–113, figure 1.14"
+    },
+    {
+      "id": "sah-circulation",
+      "publisher": "Journal of Central and Eastern European African Studies",
+      "title": "On the Issue of Monetary Circulation in the Sahrawi Arab Democratic Republic",
+      "url": "https://jceeas.bdi.uni-obuda.hu/index.php/jceeas/article/download/82/version/82/63/333#page=5",
+      "accessed_on": "2026-12-14",
+      "edition": "Anton Andreev, page 157, notes 15–17"
+    }
+  ],
+  "records": [
+    {
+      "id": "twn-exchange-arrangement",
+      "record_set": "twn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Managed float",
+      "citations": [
+        {
+          "source_id": "cbc-fx-regime",
+          "locator": "Vývoj od přechodu na řízený plovoucí kurz roku 1979."
+        },
+        {
+          "source_id": "cbc-fx-1999",
+          "locator": "Kapitola 13, bod 1, str. 83."
+        }
+      ],
+      "notes": "Kurz určuje trh, centrální banka na trhu intervenuje. Průběh v roce 1999 potvrzuje dobová výroční zpráva."
+    },
+    {
+      "id": "twn-cash-banknotes-issuer",
+      "record_set": "twn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.banknotes-issuer",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Bank of Taiwan",
+      "citations": [
+        {
+          "source_id": "cbc-cash",
+          "locator": "Pověření Bank of Taiwan po obnovení činnosti centrální banky v červenci 1961."
+        },
+        {
+          "source_id": "cbc-change",
+          "locator": "Změna emitenta na bankovkách od 1. července 2000."
+        }
+      ],
+      "notes": "Na začátku scénáře emisi bankovek zajišťovala Bank of Taiwan. Měnovou politiku řídila centrální banka."
+    },
+    {
+      "id": "twn-cash-issuer-change",
+      "record_set": "twn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.issuer-change",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Central Bank of China",
+      "citations": [
+        {
+          "source_id": "cbc-change",
+          "locator": "Zahájení přímé emise centrální bankou k 1. červenci 2000."
+        }
+      ],
+      "notes": "Výchozí emitent ve hře popisuje stav k 1. lednu."
+    },
+    {
+      "id": "twn-exchange-closing-rate",
+      "record_set": "twn-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.closing-rate",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 31.395,
+      "unit": "TWD/USD",
+      "citations": [
+        {
+          "source_id": "cbc-fx-1999",
+          "locator": "Kapitola 13, bod 1, hodnota na konci roku 1999."
+        }
+      ],
+      "notes": "Závěrečný kurz roku je poslední dostupná kotace. Roční průměr použitý pro výkaznictví má samostatný záznam."
+    },
+    {
+      "id": "twn-exchange-annual-average",
+      "record_set": "twn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.annual-average",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31.225,
+      "unit": "TWD/USD",
+      "citations": [
+        {
+          "source_id": "cbc-annual",
+          "locator": "Interbank Spot Market Closing Rates, Period Average, řádek 2000."
+        }
+      ],
+      "notes": "Výchozí účetní přepočet World 2000 používá hodnotu 31,23 po zaokrouhlení na dvě desetinná místa."
+    },
+    {
+      "id": "cok-exchange-arrangement",
+      "record_set": "cok-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "New Zealand dollar in circulation",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Tabulka 3.1, Cook Islands (NZD), str. 19."
+        }
+      ],
+      "notes": "Historické používání NZD jako měnového základu. Místní mince nebo doplňková platidla tento údaj nevylučuje."
+    },
+    {
+      "id": "niu-exchange-arrangement",
+      "record_set": "niu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "New Zealand dollar in circulation",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Tabulka 3.1, Niue (NZD), str. 19."
+        }
+      ],
+      "notes": "Historické používání NZD jako měnového základu. Místní mince nebo doplňková platidla tento údaj nevylučuje."
+    },
+    {
+      "id": "nru-exchange-arrangement",
+      "record_set": "nru-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Australian dollar in circulation",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Tabulka 3.1, Nauru (AUD), str. 19."
+        }
+      ],
+      "notes": "Historické používání AUD jako měnového základu. Místní mince nebo doplňková platidla tento údaj nevylučuje."
+    },
+    {
+      "id": "tuv-exchange-arrangement",
+      "record_set": "tuv-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Australian dollar in circulation",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Tabulka 3.1, Tuvalu (AUD), str. 19."
+        }
+      ],
+      "notes": "Historické používání AUD jako měnového základu. Místní mince nebo doplňková platidla tento údaj nevylučuje."
+    },
+    {
+      "id": "lie-exchange-arrangement",
+      "record_set": "lie-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Swiss monetary area",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Strana 21, poznámka 47 k měnové dohodě se Švýcarskem z roku 1981."
+        }
+      ],
+      "notes": "Pro území platí švýcarská pravidla měnové politiky."
+    },
+    {
+      "id": "mco-exchange-arrangement",
+      "record_set": "mco-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official euroisation",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Strana 21, zavedení eura ve třech evropských státech od 1. ledna 1999."
+        }
+      ],
+      "notes": "Euro je zde měnovou jednotkou. V oběhu byly nadále francouzské franky."
+    },
+    {
+      "id": "vat-exchange-arrangement",
+      "record_set": "vat-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Vatican City",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official euroisation",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Strana 21, zavedení eura ve třech evropských státech od 1. ledna 1999."
+        }
+      ],
+      "notes": "Euro je zde měnovou jednotkou. V oběhu byly nadále liry."
+    },
+    {
+      "id": "and-exchange-arrangement",
+      "record_set": "and-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "French franc and Spanish peseta in parallel",
+      "citations": [
+        {
+          "source_id": "ecb-monetary-areas",
+          "locator": "Strana 21, pasáž o souběžném používání měn Francie a Španělska v Andoře."
+        }
+      ],
+      "notes": "Andorra neměla k používání obou měn smlouvu s emitenty. Zákon o euru následoval až v říjnu 2000."
+    },
+    {
+      "id": "afg-exchange-arrangement",
+      "record_set": "afg-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": "Dual market with incomplete parallel rate data",
+      "citations": [
+        {
+          "source_id": "irr-regime",
+          "locator": "List Fine, C727 pro prosinec 1999, kód 15. Vysvětlení kódu na listu Classification."
+        }
+      ],
+      "notes": "Převod údaje dávky irr-exchange-rate-regimes-and-reference-currencies-1999-2001. Kód 15 rozlišuje dvojí trh s chybějícími údaji o paralelním trhu. Analytická referenční měna INR není doložený pevný kurz."
+    },
+    {
+      "id": "kos-exchange-arrangement",
+      "record_set": "kos-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "German mark for public accounts, dinar around Mitrovica",
+      "citations": [
+        {
+          "source_id": "unmik-payments",
+          "locator": "Čl. 1 a 2.1–2.2, veřejné rozpočty a povinné platby."
+        },
+        {
+          "source_id": "imf-currency-reform",
+          "locator": "Kosovo, odstavec o okolí Mitrovice."
+        }
+      ],
+      "notes": "DEM pro veřejné účty. Předpis umožňoval povinné platby v dinárech s přirážkou. Regionální oběh dináru se nesmí zobecnit na celé Kosovo."
+    },
+    {
+      "id": "kos-cash-public-payment-fee",
+      "record_set": "kos-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.public-payment-fee",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unmik-payments",
+          "locator": "Čl. 2.2, platba v dinárech."
+        }
+      ],
+      "notes": "Správní přirážka k povinným platbám v dinárech. Mimo rozsah běžných soukromých směn."
+    },
+    {
+      "id": "kos-cash-regional",
+      "record_set": "kos-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Mitrovica area",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.cash.regional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "YUM",
+      "citations": [
+        {
+          "source_id": "imf-currency-reform",
+          "locator": "Kosovo, odstavec o Mitrovici."
+        }
+      ],
+      "notes": "V okolí Mitrovice se nadále používala srbská měna. Údaj je omezen na severní část území."
+    },
+    {
+      "id": "srb-exchange-arrangement",
+      "record_set": "srb-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Federal Republic of Yugoslavia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official and parallel dinar rates, mark also used in Montenegro",
+      "citations": [
+        {
+          "source_id": "imf-yugoslavia",
+          "locator": "Graf vývoje cen a kurzů 1994 až listopad 2000, text k oficiálnímu kurzu před květnem 2000."
+        },
+        {
+          "source_id": "montenegro-mark",
+          "locator": "Čl. 1, souběžná platnost dináru a německé marky."
+        }
+      ],
+      "notes": "Herní kód SRB označuje v roce 2000 Svazovou republiku Jugoslávii. Souběžné používání německé marky dokládá předpis pro Černou Horu."
+    },
+    {
+      "id": "srb-exchange-official-rate",
+      "record_set": "srb-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Federal Republic of Yugoslavia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.official-rate",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "YUM/DEM",
+      "citations": [
+        {
+          "source_id": "imf-yugoslavia",
+          "locator": "Pasáž o efektivní devalvaci z 6 na 20 dinárů za DEM zavedením prémie koncem května 2000."
+        }
+      ],
+      "notes": "Předchozí úřední kurz vůči marce slouží ke kontrole. Není srovnatelný s ročním průměrem tržního kurzu vůči dolaru."
+    },
+    {
+      "id": "srb-cash-regional",
+      "record_set": "srb-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Republic of Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.cash.regional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "DEM",
+      "citations": [
+        {
+          "source_id": "montenegro-mark",
+          "locator": "Čl. 1, měny pro platby."
+        }
+      ],
+      "notes": "Pouze území Černé Hory, souběh s dinárem."
+    },
+    {
+      "id": "tls-exchange-arrangement",
+      "record_set": "tls-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Multiple currencies, chiefly Indonesian rupiah",
+      "citations": [
+        {
+          "source_id": "imf-timor",
+          "locator": "Po září 1999 před stanovením amerického dolaru úřední měnou."
+        },
+        {
+          "source_id": "imf-currency-reform",
+          "locator": "Timor-Leste, indonéské rupie mezi místními obyvateli, australské dolary u zahraničních pracovníků."
+        }
+      ],
+      "notes": "Vedle domácího oběhu rupií se používaly americké a australské dolary. Úřední status USD od 24. ledna 2000 eviduje samostatný kalendář."
+    },
+    {
+      "id": "tls-cash-usd",
+      "record_set": "tls-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.additional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USD",
+      "citations": [
+        {
+          "source_id": "imf-timor",
+          "locator": "Pasáž o oběhu rupií, amerických a australských dolarů po září 1999."
+        }
+      ],
+      "notes": "Doložený fyzický oběh vedle IDR, bez předpokladu převahy nebo úřední platnosti."
+    },
+    {
+      "id": "tls-cash-aud",
+      "record_set": "tls-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.additional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "AUD",
+      "citations": [
+        {
+          "source_id": "imf-timor",
+          "locator": "Pasáž o oběhu rupií, amerických a australských dolarů po září 1999."
+        }
+      ],
+      "notes": "Doložený fyzický oběh vedle IDR, bez předpokladu převahy nebo úřední platnosti."
+    },
+    {
+      "id": "tls-cash-legal-tender",
+      "record_set": "tls-2001",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.legal-tender",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-20",
+        "end": "2001-07-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USD",
+      "citations": [
+        {
+          "source_id": "timor-legal-tender",
+          "locator": "Čl. 2–4 a 14."
+        },
+        {
+          "source_id": "imf-timor-2003",
+          "locator": "Odstavec o kampani měnového úřadu, přechod byl z velké části dokončen v polovině roku 2002."
+        }
+      ],
+      "notes": "Platby v USD s výjimkou dřívějších závazků. Přechod v praxi pokračoval i v roce 2002."
+    },
+    {
+      "id": "tls-cash-payments-authority",
+      "record_set": "tls-2001",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.payments-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-11-30",
+        "end": "2001-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Banking and Payments Authority of East Timor",
+      "citations": [
+        {
+          "source_id": "timor-banking",
+          "locator": "Čl. 1 a 70, vznik nástupnického úřadu a účinnost."
+        }
+      ],
+      "notes": "Úřad nahradil Central Payments Office of East Timor."
+    },
+    {
+      "id": "tls-usd-dili",
+      "record_set": "tls-2002",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Dili",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.cash.usd-transactions",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-02-04",
+        "end": "2002-02-04",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "timor-campaign",
+          "locator": "Příspěvek k zahájení dolarizační kampaně v Baucau, podíl transakcí v USD."
+        }
+      ],
+      "notes": "Dobový odhad k datu tiskové zprávy. Neznámá skladba vzorku, vztahuje se pouze na uvedené místo."
+    },
+    {
+      "id": "tls-usd-baucau",
+      "record_set": "tls-2002",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Baucau",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.cash.usd-transactions",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-02-04",
+        "end": "2002-02-04",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 60,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "timor-campaign",
+          "locator": "Příspěvek k zahájení dolarizační kampaně v Baucau, podíl transakcí v USD."
+        }
+      ],
+      "notes": "Dobový odhad k datu tiskové zprávy. Neznámá skladba vzorku, vztahuje se pouze na uvedené místo."
+    },
+    {
+      "id": "psx-exchange-arrangement",
+      "record_set": "psx-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Multiple foreign currencies in circulation",
+      "citations": [
+        {
+          "source_id": "imf-palestine",
+          "locator": "Kapitola 4, oběh a měny používané v bankovní soustavě."
+        }
+      ],
+      "notes": "Izraelský šekel, jordánský dinár a americký dolar. Měnový úřad zde nevydával samostatné národní oběživo."
+    },
+    {
+      "id": "cub-exchange-arrangement",
+      "record_set": "cub-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official and parallel exchange rates",
+      "citations": [
+        {
+          "source_id": "eclac-cuba-rates",
+          "locator": "Tabulka 21, sloupec 1999."
+        },
+        {
+          "source_id": "eclac-cuba-cash",
+          "locator": "Měnová reforma a zavedení konvertibilního pesa v roce 1994."
+        }
+      ],
+      "notes": "Kurz pro úřední přepočty se podstatně lišil od kurzu pro obyvatelstvo. V oběhu byly CUP, CUC a USD."
+    },
+    {
+      "id": "cub-exchange-official-rate",
+      "record_set": "cub-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.official-rate",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "CUP/USD",
+      "citations": [
+        {
+          "source_id": "eclac-cuba-rates",
+          "locator": "Tabulka 21, typ kurzu oficiální, sloupec 1999."
+        }
+      ],
+      "notes": "Kurz v kubánských pesech za americký dolar. Herní účetnictví používá oficiální přepočet."
+    },
+    {
+      "id": "cub-exchange-parallel-rate",
+      "record_set": "cub-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parallel-rate",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20.2,
+      "unit": "CUP/USD",
+      "citations": [
+        {
+          "source_id": "eclac-cuba-rates",
+          "locator": "Tabulka 21, typ kurzu neoficiální na konci roku, sloupec 1999."
+        }
+      ],
+      "notes": "Kurz v kubánských pesech za americký dolar. Herní účetnictví používá oficiální přepočet."
+    },
+    {
+      "id": "cub-cash-cuc",
+      "record_set": "cub-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.additional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "CUC",
+      "citations": [
+        {
+          "source_id": "eclac-cuba-cash",
+          "locator": "Souběh amerického dolaru a konvertibilního pesa po zavedení CUC v roce 1994."
+        }
+      ],
+      "notes": "Mezi způsoby plateb vedle běžného kubánského pesa."
+    },
+    {
+      "id": "cub-cash-usd",
+      "record_set": "cub-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.additional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USD",
+      "citations": [
+        {
+          "source_id": "eclac-cuba-cash",
+          "locator": "Souběh amerického dolaru a konvertibilního pesa po zavedení CUC v roce 1994."
+        }
+      ],
+      "notes": "Mezi způsoby plateb vedle běžného kubánského pesa."
+    },
+    {
+      "id": "prk-exchange-arrangement",
+      "record_set": "prk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Fixed official rate and separate market rates",
+      "citations": [
+        {
+          "source_id": "kiep-prk",
+          "locator": "Kapitola XIV, s. 381–382, situace před reformou v červenci 2002."
+        },
+        {
+          "source_id": "loc-prk",
+          "locator": "Historický přehled oficiálního kurzu v 90. letech."
+        }
+      ],
+      "notes": "Rozlišení pevného úředního přepočtu a mimobankovních kurzů. Samostatnou vazbu na dolar z pozorování nevyvozujeme."
+    },
+    {
+      "id": "prk-exchange-official-rate",
+      "record_set": "prk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.official-rate",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2.15,
+      "unit": "KPW/USD",
+      "citations": [
+        {
+          "source_id": "loc-prk",
+          "locator": "Přibližný úřední kurz pro 90. léta."
+        }
+      ],
+      "notes": "Řádový dobový údaj uplatněný na konec desetiletí, bez samostatného denního kotování."
+    },
+    {
+      "id": "som-exchange-arrangement",
+      "record_set": "som-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": "Multiple market rates without a national monetary authority",
+      "citations": [
+        {
+          "source_id": "undp-somalia",
+          "locator": "Oddíl Currencies, graf 1.14, vývoj kurzů 1995 až 2001."
+        }
+      ],
+      "notes": "Mezi místními trhy se lišily kurzy i oběživo. Převládaly somálské šilinky, na západě Somalilandu místní šilink. Velké obchody často probíhaly v USD."
+    },
+    {
+      "id": "sah-exchange-arrangement",
+      "record_set": "sah-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Western Sahara",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": "Currency use varies by administration (MAD and DZD)",
+      "citations": [
+        {
+          "source_id": "sah-circulation",
+          "locator": "S. 157, měny v oblastech spravovaných Marokem a frontou Polisario od roku 1976."
+        }
+      ],
+      "notes": "Zpětný odborný popis místně odlišného oběhu. Nelze doložit jednotného emitenta ani váhy měn pro celé území. Herní účetní jednotka vychází z dirhamu."
+    },
+    {
+      "id": "sah-cash-mad",
+      "record_set": "sah-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Southern Provinces of Morocco",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.cash.regional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": "MAD",
+      "citations": [
+        {
+          "source_id": "sah-circulation",
+          "locator": "S. 157 a poznámka 15, místně odlišný oběh."
+        }
+      ],
+      "notes": "Oblast pod marockou správou."
+    },
+    {
+      "id": "sah-cash-dzd",
+      "record_set": "sah-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Territory administered by the Polisario Front",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.cash.regional",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": "DZD",
+      "citations": [
+        {
+          "source_id": "sah-circulation",
+          "locator": "S. 157 a poznámka 15, místně odlišný oběh."
+        }
+      ],
+      "notes": "Území spravované frontou Polisario. Údaj o používání dináru se vztahuje i na tábory v Alžírsku, které se do území ve hře nezapočítávají."
+    }
+  ],
+  "open_questions": [
+    "Jaké dobové prameny určují rozsah měnové správy a oběhu hotovosti v jednotlivých částech Západní Sahary k 1. lednu 2000?",
+    "Jaké podíly měly jednotlivé měny na hotovostních platbách ve Východním Timoru mimo Dili a Baucau a ve kterých dnech se přestaly přijímat rupie?",
+    "Které tržní kurzy lze přímo doložit k poslednímu obchodnímu dni roku 1999 pro oblastní trhy v Afghánistánu, Somálsku a Severní Koreji?"
+  ]
+}

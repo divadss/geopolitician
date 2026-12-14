@@ -96,6 +96,13 @@
       "formsGovernment": false,
       "termIsEstimated": true
     },
+    "legislative-4-palau": {
+      "termYears": 4,
+      "formsGovernment": false,
+      "pollingMonth": 11,
+      "pollingWeekday": 2,
+      "pollingWeek": 1
+    },
     "legislative-4": {
       "termYears": 4,
       "formsGovernment": false
@@ -195,11 +202,11 @@
       "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
     },
     "ATG": {
-      "schedule": "cabinet-5-estimate",
+      "schedule": "cabinet-5-maximum",
       "chamber": "House of Representatives",
       "previousPoll": "1999-03-09",
       "firstPoll": "2004-03-23",
-      "termSource": "https://data.ipu.org/parliament/AG/AG-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Antigua_and_Barbuda_1981",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2009_04.htm"
     },
     "AUS": {
@@ -267,11 +274,11 @@
       "electionSource": "https://data.ipu.org/election-summary/HTML/2045_01.htm"
     },
     "BHS": {
-      "schedule": "cabinet-5-maximum-estimate",
+      "schedule": "cabinet-5-maximum",
       "chamber": "House of Assembly",
       "previousPoll": "1997-03-14",
       "firstPoll": "2002-05-02",
-      "termSource": "https://data.ipu.org/parliament/BS/BS-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Bahamas_1973",
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
     },
     "BIH": {
@@ -727,19 +734,19 @@
       "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
     },
     "KIR": {
-      "schedule": "cabinet-4-estimate",
+      "schedule": "cabinet-4-maximum",
       "chamber": "House of Assembly",
       "previousPoll": "1998-09-23",
       "firstPoll": "2002-11-29",
-      "termSource": "https://data.ipu.org/parliament/KI/KI-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Kiribati_1995",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2169_02.htm"
     },
     "KNA": {
-      "schedule": "cabinet-5-estimate",
+      "schedule": "cabinet-5-maximum",
       "chamber": "National Assembly",
       "previousPoll": "1995-07-03",
       "firstPoll": "2000-03-06",
-      "termSource": "https://data.ipu.org/parliament/KN/KN-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/St_Kitts_and_Nevis_1983",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2267_00.htm"
     },
     "KOR": {
@@ -775,11 +782,11 @@
       "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
     },
     "LCA": {
-      "schedule": "cabinet-5-estimate",
+      "schedule": "cabinet-5-maximum",
       "chamber": "House of Assembly",
       "previousPoll": "1997-05-22",
       "firstPoll": "2001-12-03",
-      "termSource": "https://data.ipu.org/parliament/LC/LC-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/St_Lucia_1978",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2269_01.htm"
     },
     "LIE": {
@@ -846,11 +853,11 @@
       "electionSource": "https://data.ipu.org/election-summary/HTML/2199_09.htm"
     },
     "MHL": {
-      "schedule": "cabinet-4-estimate",
+      "schedule": "cabinet-4",
       "chamber": "Parliament",
       "previousPoll": "1999-11-22",
       "firstPoll": "2003-11-17",
-      "termSource": "https://data.ipu.org/parliament/MH/MH-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Marshall_Islands_1995",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2205_03.htm"
     },
     "MKD": {
@@ -980,11 +987,11 @@
       "electionSource": "https://data.ipu.org/election-summary/HTML/2386_08.htm"
     },
     "NRU": {
-      "schedule": "cabinet-3-estimate",
+      "schedule": "cabinet-3-maximum",
       "chamber": "Parliament",
       "previousPoll": "1997-02-08",
       "firstPoll": "2000-04-08",
-      "termSource": "https://data.ipu.org/parliament/NR/NR-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Nauru_1968",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2227_00.htm"
     },
     "NZL": {
@@ -1028,11 +1035,11 @@
       "electionSource": "https://data.ipu.org/election-summary/HTML/2253_01.htm"
     },
     "PLW": {
-      "schedule": "cabinet-4-estimate",
+      "schedule": "legislative-4-palau",
       "chamber": "House of Delegates",
       "previousPoll": "1996-11-05",
       "firstPoll": "2000-11-07",
-      "termSource": "https://data.ipu.org/parliament/PW/PW-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Palau_1992",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2243_00.htm"
     },
     "PNG": {
@@ -1256,11 +1263,11 @@
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
     },
     "TUV": {
-      "schedule": "cabinet-4-estimate",
+      "schedule": "cabinet-4-maximum",
       "chamber": "Parliament of Tuvalu",
       "previousPoll": "1998-03-26",
       "firstPoll": "2002-07-25",
-      "termSource": "https://data.ipu.org/parliament/TV/TV-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/Tuvalu_1986",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2327_02.htm"
     },
     "TZA": {
@@ -1304,11 +1311,11 @@
       "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
     },
     "VCT": {
-      "schedule": "cabinet-5-estimate",
+      "schedule": "cabinet-5-maximum",
       "chamber": "House of Assembly",
       "previousPoll": "1998-06-15",
       "firstPoll": "2001-03-28",
-      "termSource": "https://data.ipu.org/parliament/VC/VC-LC01/",
+      "termSource": "https://www.constituteproject.org/constitution/St_Vincent_and_the_Grenadines_1979",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2271_01.htm"
     },
     "VEN": {
@@ -1687,6 +1694,25 @@
       "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
       "projectByAnniversary": true,
       "lifetimeLimit": true
+    },
+    "PLW": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1996-11-05",
+      "firstElection": "2000-11-07",
+      "firstInauguration": "2001-01-19",
+      "pollingWeekday": 2,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Kuniwo Nakamura",
+        "termStarted": "1997-01-01",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://www.constituteproject.org/constitution/Palau_1992",
+      "pollingSource": "https://www.idea.int/answer/ans9376574681337",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2243_00.htm",
+      "officeholderSource": "https://palaunationalmuseum.pw/presidents-exhibit/"
     },
     "PRT": {
       "office": "President",

@@ -1,0 +1,2060 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-energy-balances",
+  "batch_id": "microstates-energy-2000",
+  "state": "ready",
+  "summary": "Roční podklady pro výchozí elektřinu a spotřebu paliv menších zemí. Bilance zachovávají vykázané jednotky, územní pokrytí i účetní období. Za Kosovo je přiložena kontrola přiřazení řádku OWID bez kódu ISO. Chybějící údaje o jiných zdrojích, ztrátách nebo dalších ostrovech nejsou nuly.",
+  "sources": [
+    {
+      "id": "and-bur4",
+      "publisher": "Govern d’Andorra",
+      "title": "Cuarto Informe Bianual de Actualización de Andorra ante la Convención Marco de las Naciones Unidas sobre el Cambio Climático",
+      "url": "https://unfccc.int/sites/default/files/resource/BUR4%20final.pdf#page=164",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "and-btr1",
+      "publisher": "Govern d’Andorra",
+      "title": "Primer Informe Bienal de Transparencia de Andorra",
+      "url": "https://unfccc.int/sites/default/files/resource/1st%2520BTR%2520ANDORRA%2520%25281%2529.pdf#page=196",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "mco-environnement",
+      "publisher": "Principauté de Monaco, Direction de l’Environnement",
+      "title": "L’Environnement en Principauté de Monaco, Recueil de données 2018",
+      "url": "https://www.imsee.mc/content/download/449108/5095930/file/Recueil%20de%20donn%C3%A9es2018.pdf#page=22",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "smr-pen",
+      "publisher": "Repubblica di San Marino, Segreteria di Stato per l’Industria, l’Artigianato, il Commercio, la Ricerca e i Rapporti con l’A.A.S.S.",
+      "title": "PEN – Relazione tecnica, Piano energetico della Repubblica di San Marino",
+      "url": "https://www.autoritaenergia.sm/on-line/home/autorita/mission/pen/documento36042355.html#page=45",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "owid-energy",
+      "publisher": "Our World in Data",
+      "title": "Energy Data, owid-energy-data.csv",
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+      "accessed_on": "2026-12-14",
+      "edition": "SHA-256 266f2e2baad7975351bc9bb4aa061d22b1da9fe4c47d51d2ac6071e01e171f76"
+    },
+    {
+      "id": "plw-yearbook",
+      "publisher": "Republic of Palau, Bureau of Budget and Planning",
+      "title": "Palau Statistical Yearbook 2002/2003",
+      "url": "https://www.palaugov.pw/wp-content/uploads/2013/10/2002-2003-Statistical-Yearbook.pdf#page=162",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "plw-fiscal",
+      "publisher": "International Monetary Fund",
+      "title": "Republic of Palau, selected economic and financial indicators, 1996/97–2000/01",
+      "url": "https://www.imf.org/external/pubs/ft/scr/2002/cr0269.pdf",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "plw-pirep",
+      "publisher": "Secretariat of the Pacific Regional Environment Programme (SPREP), UNDP",
+      "title": "Pacific Islands Renewable Energy Project, Palau national report",
+      "url": "https://www.sprep.org/att/publication/000486_PIREP_PalauNatRep.pdf#page=31",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fsm-yearbook",
+      "publisher": "FSM Department of Economic Affairs, Statistics Unit",
+      "title": "2007 FSM Statistical Yearbook",
+      "url": "https://www.comfsm.fm/dev/irpo/researchdocs/2007%20FSM%20Statistical%20Yearbook.pdf#page=108",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "mhl-snc",
+      "publisher": "Republic of the Marshall Islands",
+      "title": "Second National Communication to the UNFCCC",
+      "url": "https://rmi-data.sprep.org/index.php/system/files/RMI_secondcommunication_report_UNFCCC.pdf#page=57",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "tuv-pirep",
+      "publisher": "Secretariat of the Pacific Regional Environment Programme (SPREP), UNDP",
+      "title": "Pacific Islands Renewable Energy Project, Tuvalu national report",
+      "url": "https://www.sprep.org/att/publication/000492_PIREP_Tuvalu_NatRept.pdf#page=34",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "mhl-pirep",
+      "publisher": "Secretariat of the Pacific Regional Environment Programme (SPREP), UNDP",
+      "title": "Pacific Islands Renewable Energy Project, Marshall Islands national report",
+      "url": "https://library.sprep.org/sites/default/files/000483_PIREP_Marshall_NatiRpt.pdf#page=6",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "tls-wb",
+      "publisher": "World Bank, East Asia and Pacific Region",
+      "title": "East Timor, Policy Challenges for a New Nation",
+      "url": "https://documents1.worldbank.org/curated/en/454971468261551473/pdf/455350WP0box0327425B0101PUBLIC1.pdf#page=43",
+      "accessed_on": "2026-12-14",
+      "edition": "May 2002, report 45535"
+    },
+    {
+      "id": "tls-adb",
+      "publisher": "Asian Development Bank",
+      "title": "Power Sector Development Plan for Timor-Leste",
+      "url": "https://www.adb.org/sites/default/files/publication/29761/power-sector-plan-timor-leste.pdf#page=14",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "tls-saldanha",
+      "publisher": "Massey University, Estanislau De Sousa Saldanha",
+      "title": "The Application of Cogeneration Systems to the Cooling of Food and Buildings in East Timor",
+      "url": "https://mro.massey.ac.nz/server/api/core/bitstreams/8a18d88d-3f2f-4730-aa1d-4f89c6d2ce04/content#page=12",
+      "accessed_on": "2026-12-14",
+      "edition": "Master of Technology, 2001"
+    }
+  ],
+  "records": [
+    {
+      "id": "and-2000-electricity-generation-all",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 85884,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "and-bur4",
+          "locator": "Tabulka 29, rok 2000, sloupec MWh, řádek Andorra."
+        }
+      ],
+      "notes": "Výroba na území Andorry. Tabulka pro rok 2000 nerozděluje domácí výrobu podle technologií."
+    },
+    {
+      "id": "and-2000-electricity-imports-esp",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.imports.esp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 270337,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "and-bur4",
+          "locator": "Tabulka 29, rok 2000, sloupec MWh, řádek España."
+        }
+      ]
+    },
+    {
+      "id": "and-2000-electricity-imports-fra",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.imports.fra",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 80886,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "and-bur4",
+          "locator": "Tabulka 29, rok 2000, sloupec MWh, řádek Francia."
+        }
+      ]
+    },
+    {
+      "id": "and-2000-electricity-consumption",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 437107,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "and-bur4",
+          "locator": "Tabulka 29, rok 2000, sloupec MWh, řádek Consumo total."
+        }
+      ],
+      "notes": "Součet národní výroby a obou dovozů před samostatným odečtem případných ztrát."
+    },
+    {
+      "id": "and-2000-oil-imports-petrol",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1883.93,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "and-btr1",
+          "locator": "Příloha o energetice, tabulka 1, rok 2000, řádek Gasolinas."
+        }
+      ],
+      "notes": "Dovoz jako vodítko pro tuzemský prodej včetně prodeje návštěvníkům."
+    },
+    {
+      "id": "and-2000-oil-imports-diesel",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5352.88,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "and-btr1",
+          "locator": "Příloha o energetice, tabulka 1, rok 2000, řádek Gasóleo."
+        }
+      ],
+      "notes": "Souhrn motorové nafty a topných olejů v této řadě."
+    },
+    {
+      "id": "and-2000-oil-imports-lpg",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.lpg",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 125.31,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "and-btr1",
+          "locator": "Příloha o energetice, tabulka 1, rok 2000, řádek Gases (butano y propano)."
+        }
+      ],
+      "notes": "Zkapalněné ropné plyny patří k ropným produktům."
+    },
+    {
+      "id": "and-2000-oil-imports-jet",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.jet",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.41,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "and-btr1",
+          "locator": "Příloha o energetice, tabulka 1, rok 2000, řádek Carburactores."
+        }
+      ]
+    },
+    {
+      "id": "and-2000-gas-imports",
+      "record_set": "and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "energy.gas.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "and-btr1",
+          "locator": "Příloha o energetice, tabulka 1, rok 2000, řádek Gas Natural."
+        }
+      ],
+      "notes": "Nula je ve zdroji výslovně uvedena. Dřevěné uhlí spadá pod biomasu."
+    },
+    {
+      "id": "mco-2000-electricity-consumption",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 470715,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.6, rok 2000."
+        }
+      ],
+      "notes": "Roční spotřeba elektřiny. Tabulka neodděluje ztráty v síti."
+    },
+    {
+      "id": "mco-2000-electricity-generation-other",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.other",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17325,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.11, UIRUI, rok 2000, výroba."
+        }
+      ],
+      "notes": "Výroba elektřiny ve spalovně včetně vlastní spotřeby."
+    },
+    {
+      "id": "mco-2000-electricity-own-use",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.own-use",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6715,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.11, UIRUI, rok 2000, vlastní spotřeba spalovny."
+        }
+      ]
+    },
+    {
+      "id": "mco-2000-electricity-delivered",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.delivered",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10610,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.11, UIRUI, rok 2000, prodej SMEG."
+        }
+      ],
+      "notes": "Čistá dodávka ze spalovny do sítě, není totožná s hrubou výrobou."
+    },
+    {
+      "id": "mco-2000-gas-consumption",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.gas.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58700,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.7, rok 2000, gaz naturel."
+        }
+      ]
+    },
+    {
+      "id": "mco-2000-oil-heating",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.heating",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 96421,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.7, rok 2000, fioul."
+        }
+      ],
+      "notes": "Dílčí spotřeba topného oleje. Pohonné hmoty jsou v energetické bilanci vedeny zvlášť."
+    },
+    {
+      "id": "smr-2000-electricity-imports",
+      "record_set": "smr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 192125120,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "smr-pen",
+          "locator": "Tabulka 14, rok 2000, Fatturato A.A.S.S., oddíl 2.1, dodávky ENEL."
+        }
+      ],
+      "notes": "Fakturovaný odběr veřejné sítě ze zahraničí. Energetický plán dokládá dodávky z Itálie a pro rok 2006 uvádí zanedbatelnou vlastní výrobu. Soukromá výroba v roce 2000 není samostatně vykázána."
+    },
+    {
+      "id": "smr-2000-electricity-consumption",
+      "record_set": "smr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 184440115,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "smr-pen",
+          "locator": "Tabulka 14, rok 2000, Fatturato utenti."
+        }
+      ],
+      "notes": "Fakturované dodávky odběratelům po distribučních ztrátách."
+    },
+    {
+      "id": "smr-2000-electricity-losses",
+      "record_set": "smr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.losses",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7685005,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "smr-pen",
+          "locator": "Tabulka 14, rok 2000, Perdite distribuzione."
+        }
+      ]
+    },
+    {
+      "id": "smr-2000-gas-consumption",
+      "record_set": "smr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "energy.gas.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38560,
+      "unit": "toe",
+      "citations": [
+        {
+          "source_id": "smr-pen",
+          "locator": "Tabulka 19, strana 48, rok 2000, Metano (tep)."
+        }
+      ],
+      "notes": "Zemní plyn v tunách ropného ekvivalentu."
+    },
+    {
+      "id": "smr-2000-oil-consumption",
+      "record_set": "smr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31122,
+      "unit": "toe",
+      "citations": [
+        {
+          "source_id": "smr-pen",
+          "locator": "Tabulka 19, strana 48, rok 2000, Combustibili fossili (tep). Skladbu uvedenou v tabulce 15 tvoří ropné produkty."
+        }
+      ],
+      "notes": "Kapalná paliva v tunách ropného ekvivalentu. Zemní plyn je ve zvláštním sloupci."
+    },
+    {
+      "id": "kos-2000-electricity-generation-all",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.96,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "owid-energy",
+          "locator": "country = Kosovo, year = 2000, iso_code prázdný, sloupec electricity_generation."
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-electricity-generation-coal",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.coal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.89,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "owid-energy",
+          "locator": "country = Kosovo, year = 2000, iso_code prázdný, sloupec coal_electricity."
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-electricity-generation-oil",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.oil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.02,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "owid-energy",
+          "locator": "country = Kosovo, year = 2000, iso_code prázdný, sloupec oil_electricity."
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-electricity-generation-hydro",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.hydro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.05,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "owid-energy",
+          "locator": "country = Kosovo, year = 2000, iso_code prázdný, sloupec hydro_electricity."
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-electricity-net-imports",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.net-imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.37,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "owid-energy",
+          "locator": "country = Kosovo, year = 2000, iso_code prázdný, sloupec net_elec_imports."
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-electricity-consumption",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.33,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "owid-energy",
+          "locator": "country = Kosovo, year = 2000, iso_code prázdný, sloupec electricity_demand."
+        }
+      ],
+      "notes": "Poptávka zahrnuje síťové ztráty. Území je přiřazeno podle názvu v angličtině."
+    },
+    {
+      "id": "plw-fy2000-electricity-generation-all",
+      "record_set": "plw-fy2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100860973,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "plw-yearbook",
+          "locator": "Tabulka 19.4, FY 2000, Total."
+        },
+        {
+          "source_id": "plw-fiscal",
+          "locator": "Selected Economic and Financial Indicators, poznámka 1 k účetnímu roku se začátkem 1. října."
+        }
+      ],
+      "notes": "Celková výroba elektráren PPUC v účetním roce."
+    },
+    {
+      "id": "plw-fy2000-electricity-consumption",
+      "record_set": "plw-fy2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 76727497,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "plw-yearbook",
+          "locator": "Tabulka 19.3, FY 2000, Total."
+        },
+        {
+          "source_id": "plw-fiscal",
+          "locator": "Selected Economic and Financial Indicators, poznámka 1 k účetnímu roku se začátkem 1. října."
+        }
+      ],
+      "notes": "Odběr domácností, firem a veřejné správy. Rozdíl oproti výrobě zahrnuje i jiné příčiny než technické ztráty."
+    },
+    {
+      "id": "plw-2000-oil-imports-petrol",
+      "record_set": "plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25135717,
+      "unit": "L",
+      "citations": [
+        {
+          "source_id": "plw-pirep",
+          "locator": "Tabulka 2.4, dovoz pro domácí použití, 2000, litry, Petrol."
+        }
+      ],
+      "notes": "Přímá náhrada roční spotřeby dovozem zanedbává změny zásob."
+    },
+    {
+      "id": "plw-2000-oil-imports-diesel",
+      "record_set": "plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58779057,
+      "unit": "L",
+      "citations": [
+        {
+          "source_id": "plw-pirep",
+          "locator": "Tabulka 2.4, dovoz pro domácí použití, 2000, litry, ADO."
+        }
+      ],
+      "notes": "Včetně paliva na výrobu elektřiny a pro místní plavidla."
+    },
+    {
+      "id": "plw-2000-oil-imports-avgas",
+      "record_set": "plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.avgas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10083273,
+      "unit": "L",
+      "citations": [
+        {
+          "source_id": "plw-pirep",
+          "locator": "Tabulka 2.4, dovoz pro domácí použití, 2000, litry, Av Gas."
+        }
+      ],
+      "notes": "Letecký benzín. Reexportované palivo pro proudová letadla je vykázané zvlášť."
+    },
+    {
+      "id": "plw-2000-oil-mj-per-litre-petrol",
+      "record_set": "plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-litre.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34.2,
+      "unit": "MJ/L",
+      "citations": [
+        {
+          "source_id": "plw-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/litr, Gasoline (unleaded)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000. Volba bezolovnatého benzínu pro nerozlišený objem dovozu je odhad."
+    },
+    {
+      "id": "plw-2000-oil-mj-per-litre-diesel",
+      "record_set": "plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-litre.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38.6,
+      "unit": "MJ/L",
+      "citations": [
+        {
+          "source_id": "plw-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/litr, Automotive diesel (ADO)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "plw-2000-oil-mj-per-litre-avgas",
+      "record_set": "plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-litre.avgas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33,
+      "unit": "MJ/L",
+      "citations": [
+        {
+          "source_id": "plw-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/litr, Aviation gasoline (Avgas)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "fsm-2000-electricity-generation-all",
+      "record_set": "fsm-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 88701,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook",
+          "locator": "Kapitola 10, tabulka 10.1, rok 2000, FSM, Electricity Produced (000 KWH)."
+        }
+      ],
+      "notes": "Původní jednotka 1 000 kWh se rovná 1 MWh. Použit zveřejněný součet za čtyři státy, jednotlivé zaokrouhlené položky se liší o 1 MWh."
+    },
+    {
+      "id": "fsm-2000-oil-diesel-generation",
+      "record_set": "fsm-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.diesel.generation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5893,
+      "unit": "1000 US gal",
+      "citations": [
+        {
+          "source_id": "fsm-yearbook",
+          "locator": "Kapitola 10, tabulka 10.1, rok 2000, FSM, Diesel Fuel Required (000 Gals)."
+        }
+      ],
+      "notes": "Objem nafty na výrobu elektřiny nelze přičíst k celkové spotřebě podruhé. Zdroj uvádí tisíce galonů, pro území Mikronésie se předpokládá americký galon."
+    },
+    {
+      "id": "mhl-2000-electricity-generation-all",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Majuro, Ebeye, Bikini/Kili",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 87.97,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulka 14, výroba v jednotlivých soustavách, rok 2000, Gross Generation, Total."
+        }
+      ],
+      "notes": "Součet sítí Majuro, Ebeye a Bikini/Kili. Výroba na Jaluitu není vyčíslena. Zdroj uvádí prodej pouze za Majuro, proto z tohoto údaje nelze určit celostátní ztráty."
+    },
+    {
+      "id": "mhl-2000-electricity-generation-majuro",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Majuro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.generation.majuro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 69.24,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulka 14, výroba v jednotlivých soustavách, rok 2000, Gross Generation, Majuro."
+        }
+      ]
+    },
+    {
+      "id": "mhl-2000-electricity-generation-ebeye",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Ebeye",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.generation.ebeye",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.99,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulka 14, výroba v jednotlivých soustavách, rok 2000, Gross Generation, Ebeye."
+        }
+      ]
+    },
+    {
+      "id": "mhl-2000-electricity-generation-bikini-kili",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Bikini/Kili",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.generation.bikini-kili",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.74,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulka 14, výroba v jednotlivých soustavách, rok 2000, Gross Generation, Bikini/Kili."
+        }
+      ]
+    },
+    {
+      "id": "mhl-2000-electricity-consumption-majuro",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Majuro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.consumption.majuro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36.81,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulka 14, výroba v jednotlivých soustavách, rok 2000, Sales, Majuro."
+        }
+      ],
+      "notes": "Prodej odběratelům sítě Majuro. Výkaz za další sítě není vyplněn."
+    },
+    {
+      "id": "tuv-2000-electricity-generation-funafuti",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Funafuti",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.generation.funafuti",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3224,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.7, TEC Funafuti Statistics, 1999–2003, rok 2000, Generated MWh."
+        }
+      ],
+      "notes": "Přednost má delší řada se spotřebou a výrobou v jedné tabulce. Kratší tabulka 2.4 připisuje 3 555 MWh roku 2000, avšak v tabulce 2.7 je to hodnota roku 2001."
+    },
+    {
+      "id": "tuv-2000-electricity-consumption-funafuti",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Funafuti",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.consumption.funafuti",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2829,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.7, TEC Funafuti Statistics, 1999–2003, rok 2000, Total MWh sold."
+        }
+      ],
+      "notes": "Prodej odběratelům po odečtení vlastní spotřeby a ztrát."
+    },
+    {
+      "id": "tuv-2000-electricity-own-use-funafuti",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Funafuti",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.electricity.own-use.funafuti",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119.8,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.7, TEC Funafuti Statistics, 1999–2003, rok 2000, Station Use."
+        }
+      ],
+      "notes": "Vlastní odběr elektrárny je součástí rozdílu mezi výrobou a prodejem."
+    },
+    {
+      "id": "mhl-2000-oil-consumption-diesel",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.consumption.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20526,
+      "unit": "t",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulky 6 a 29, rok 2000, metrické tuny, ADO."
+        }
+      ],
+      "notes": "Včetně výroby elektřiny a vnitrostátního dopravního užití. Zdroj na stranách 44–45 upozorňuje na nesrovnalosti mezi jednotlivými dovozci v roce 2000."
+    },
+    {
+      "id": "mhl-2000-oil-consumption-petrol",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.consumption.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4195,
+      "unit": "t",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulky 6 a 29, rok 2000, metrické tuny, Motor Gasoline."
+        }
+      ]
+    },
+    {
+      "id": "mhl-2000-oil-consumption-lpg",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.consumption.lpg",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 348,
+      "unit": "t",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulky 6 a 29, rok 2000, metrické tuny, LPG."
+        }
+      ],
+      "notes": "Zkapalněné ropné plyny vedené mezi ropnými produkty."
+    },
+    {
+      "id": "mhl-2000-oil-consumption-kerosene",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.consumption.kerosene",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 432.77,
+      "unit": "t",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulka 16, rok 2000, DPK, Residential. Metodika na stranách 44–45."
+        }
+      ],
+      "notes": "Spotřebu v domácnostech odhaduje národní zpráva. Z celkového množství petroleje nelze vyčlenit podíl vnitrostátních letů."
+    },
+    {
+      "id": "mhl-2000-oil-deliveries-dpk",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.deliveries.dpk",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23520,
+      "unit": "t",
+      "citations": [
+        {
+          "source_id": "mhl-snc",
+          "locator": "Tabulky 6 a 29, rok 2000, metrické tuny, Jet Fuel (DPK)."
+        }
+      ],
+      "notes": "Pro kontrolu rozsahu. Zahrnuje letecké palivo bez rozlišení zahraniční a domácí letecké dopravy i petrolej pro domácnosti. Nepřičítat ke spotřebě petroleje v domácnostech."
+    },
+    {
+      "id": "mhl-2000-oil-mj-per-kg-petrol",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-kg.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46.5,
+      "unit": "MJ/kg",
+      "citations": [
+        {
+          "source_id": "mhl-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/kg, Gasoline (super, unleaded)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "mhl-2000-oil-mj-per-kg-diesel",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-kg.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46,
+      "unit": "MJ/kg",
+      "citations": [
+        {
+          "source_id": "mhl-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/kg, Automotive diesel (ADO)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "mhl-2000-oil-mj-per-kg-lpg",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-kg.lpg",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49.6,
+      "unit": "MJ/kg",
+      "citations": [
+        {
+          "source_id": "mhl-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/kg, LPG."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "mhl-2000-oil-mj-per-kg-kerosene",
+      "record_set": "mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-kg.kerosene",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46.4,
+      "unit": "MJ/kg",
+      "citations": [
+        {
+          "source_id": "mhl-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/kg, Lighting Kerosene."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "tuv-2000-oil-imports-diesel",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1888,
+      "unit": "kL",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.2, ADO, 2000."
+        }
+      ],
+      "notes": "Dovoz pro výrobu elektřiny a dopravu. Přepočet na spotřebu nezohledňuje vývoj zásob."
+    },
+    {
+      "id": "tuv-2000-oil-imports-kerosene",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.kerosene",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 193.4,
+      "unit": "kL",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.2, Jet Fuel / Kerosene, 2000."
+        }
+      ],
+      "notes": "Dovoz pro domácnosti a letectví. Množství spotřebovaná v jednotlivých odvětvích nebyla zveřejněna."
+    },
+    {
+      "id": "tuv-2000-oil-mj-per-litre-petrol",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-litre.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34.2,
+      "unit": "MJ/L",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/litr, Gasoline (unleaded)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000. Volba bezolovnatého benzínu pro nerozlišený objem dovozu je odhad."
+    },
+    {
+      "id": "tuv-2000-oil-mj-per-litre-diesel",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-litre.diesel",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38.6,
+      "unit": "MJ/L",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/litr, Automotive diesel (ADO)."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000."
+    },
+    {
+      "id": "tuv-2000-oil-mj-per-litre-kerosene",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.mj-per-litre.kerosene",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36.6,
+      "unit": "MJ/L",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Úvodní tabulka Energy Conversions, CO₂ Emissions and Measurements, MJ/litr, Lighting Kerosene."
+        }
+      ],
+      "notes": "Obecný publikovaný převod použitý pro rok 2000. Pro společnou kategorii s leteckým petrolejem je použit nižší z publikovaných přepočtů."
+    },
+    {
+      "id": "tuv-1999-oil-imports-petrol",
+      "record_set": "tuv-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 514.3,
+      "unit": "kL",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.2, Petrol, 1999."
+        }
+      ]
+    },
+    {
+      "id": "tuv-2001-oil-imports-petrol",
+      "record_set": "tuv-2001",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 702,
+      "unit": "kL",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.2, Petrol, 2001."
+        }
+      ]
+    },
+    {
+      "id": "tuv-2000-oil-imports-petrol",
+      "record_set": "tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.imports.petrol",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 608.15,
+      "unit": "kL",
+      "citations": [
+        {
+          "source_id": "tuv-pirep",
+          "locator": "Tabulka 2.2, Petrol, roky 1999, 2000 a 2001."
+        }
+      ],
+      "notes": "Odhad pro rok 2000 vychází z obou sousedních let.",
+      "estimation": {
+        "search": "Ve zprávě PIREP je dovoz benzínu za rok 2000 výslovně nevyčíslen. Roční údaj se nepodařilo doložit z tuvalských zpráv o spotřebě paliv.",
+        "method": "Lineární interpolace mezi 514,3 kL v roce 1999 a 702 kL v roce 2001. Interval ukazuje rozptyl mezi oběma pozorováními.",
+        "assumptions": [
+          "Dovozy benzínu v sousedních letech přibližně vystihují poptávku v roce 2000. Jednotlivé zásilky se mohou výrazně lišit objemem a dodáním."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 514.3,
+          "upper": 702
+        }
+      }
+    },
+    {
+      "id": "mco-2000-total-consumption",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.total.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1010553,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.4, rok 2000. Vymezení v části 2.2."
+        }
+      ],
+      "notes": "Veškerá spotřeba energie včetně pohonných hmot, vytápění a chlazení."
+    },
+    {
+      "id": "mco-2000-total-production",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.total.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 209432,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulka 1.8, rok 2000. Vymezení v části 2.3."
+        }
+      ],
+      "notes": "Veškerá výroba energie včetně tepla, chlazení a výroby elektřiny ve spalovně."
+    },
+    {
+      "id": "mco-2000-oil-consumption",
+      "record_set": "mco-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "energy.oil.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 289031,
+      "unit": "MWh",
+      "citations": [
+        {
+          "source_id": "mco-environnement",
+          "locator": "Tabulky 1.4, 1.6, 1.7, 1.8 a 1.11, rok 2000. Kontrolní rozklad podle tabulky 1.5 za rok 2015."
+        }
+      ],
+      "notes": "Odhad součtu motorových paliv a lehkého i těžkého topného oleje. Topný olej z tabulky 1.7 se již nepřičítá.",
+      "estimation": {
+        "search": "Monacká ročenka rozepisuje celkovou spotřebu energie podle nosičů pro rok 2015. Pro rok 2000 samostatně uvádí elektřinu, plyn a topný olej. Úplný rozklad pohonných hmot chybí.",
+        "method": "Od celkové spotřeby odečítáme elektřinu, zemní plyn a místní výrobu po odečtu elektřiny spalovny. V MWh jde o 1 010 553 − 470 715 − 58 700 − (209 432 − 17 325). Analogicky vychází z řad pro rok 2015 součet 246 021 MWh oproti 246 066 MWh ze součtu tří položek v tabulce 1.5.",
+        "assumptions": [
+          "Tepelná čerpadla a místní síť vytápění a chlazení zásobují výhradně Monako. Jejich vykázaná výroba v souhrnné bilanci odpovídá spotřebě.",
+          "Vymezení místní výroby a spotřeby v časových řadách je srovnatelné. Menší rozdíly v přepočtech a změny zásob nejsou samostatně modelovány."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "tls-1998-electricity-baseline-generation",
+      "record_set": "tls-1998",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.baseline.generation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 77,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "tls-saldanha",
+          "locator": "Oddíl 1.3, Power Sector, roční výroba v roce 1998 podle PLN Dili a ADB."
+        }
+      ]
+    },
+    {
+      "id": "tls-1998-electricity-baseline-capacity",
+      "record_set": "tls-1998",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.baseline.capacity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26.5,
+      "unit": "MW",
+      "citations": [
+        {
+          "source_id": "tls-saldanha",
+          "locator": "Oddíl 1.3, Power Sector, provozuschopný výkon v roce 1998."
+        }
+      ]
+    },
+    {
+      "id": "tls-1998-electricity-baseline-sales",
+      "record_set": "tls-1998",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.baseline.sales",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 66.87,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "tls-adb",
+          "locator": "Oddíl 2.1, Current Supply and Demand for Power, prodej v roce 1998."
+        }
+      ],
+      "notes": "Prodej je použit jako vodítko k dodávkám koncovým odběratelům. Stejná řada v souhrnech starších podkladů uvádí přibližně 68 GWh."
+    },
+    {
+      "id": "tls-2000-electricity-capacity-operable",
+      "record_set": "tls-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.capacity.operable",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22,
+      "unit": "MW",
+      "citations": [
+        {
+          "source_id": "tls-wb",
+          "locator": "Oddíl 3.2, provozuschopná kapacita koncem roku 2000."
+        }
+      ],
+      "notes": "Stav po obnově části elektráren. Jde o výkon na konci roku. Datum 31. prosince zastupuje konec roku se zdrojovou přesností na rok."
+    },
+    {
+      "id": "tls-2000-electricity-generation-all",
+      "record_set": "tls-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 63.92,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "tls-wb",
+          "locator": "Oddíly 3.2 a 3.14, obnova kapacity a způsob výroby elektřiny."
+        },
+        {
+          "source_id": "tls-saldanha",
+          "locator": "Oddíl 1.3, provozuschopná kapacita a výroba v roce 1998."
+        },
+        {
+          "source_id": "tls-adb",
+          "locator": "Oddíl 2.1, výchozí dodávky z roku 1998 a omezení evidence odběru."
+        }
+      ],
+      "notes": "Odhad roční výroby při obnovené kapacitě z konce roku 2000. Veřejná výroba vychází z dieselových zdrojů. Soukromé záložní generátory nelze odděleně vyčíslit.",
+      "estimation": {
+        "search": "Ve zprávách Světové banky a ADB chybí ucelené měření roční výroby a odběru za rok 2000. K dispozici je provozuschopný výkon koncem roku a srovnatelné údaje před poškozením sítí v roce 1999.",
+        "method": "Roční výrobu 77 GWh z roku 1998 násobíme podílem obnoveného výkonu 22 MW k původním 26,5 MW a zaokrouhlujeme na dvě desetinná místa.",
+        "assumptions": [
+          "Pro výchozí roční profil předpokládáme využití zdrojů, dostupnost sítě a podíl konečného odběru podobné roku 1998.",
+          "Provozuschopný výkon na konci roku slouží jako náhrada chybějícího ročního průměru. Při postupné obnově může tento postup nadhodnocovat skutečnou výrobu i odběr."
+        ],
+        "confidence": "low"
+      }
+    },
+    {
+      "id": "tls-2000-electricity-consumption",
+      "record_set": "tls-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 55.51,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "tls-wb",
+          "locator": "Oddíl 3.2, obnova kapacity, a oddíl 3.14, rozšíření měření a fakturace."
+        },
+        {
+          "source_id": "tls-saldanha",
+          "locator": "Oddíl 1.3, provozuschopná kapacita a výroba v roce 1998."
+        },
+        {
+          "source_id": "tls-adb",
+          "locator": "Oddíl 2.1, výchozí dodávky z roku 1998 a omezení evidence odběru."
+        }
+      ],
+      "notes": "Odhad roční dodávky koncovým odběratelům veřejných sítí při obnovené kapacitě z konce roku 2000.",
+      "estimation": {
+        "search": "Ve zprávách Světové banky a ADB chybí ucelené měření roční výroby a odběru za rok 2000. K dispozici je provozuschopný výkon koncem roku a srovnatelné údaje před poškozením sítí v roce 1999.",
+        "method": "Roční prodej 66,87 GWh z roku 1998 násobíme podílem obnoveného výkonu 22 MW k původním 26,5 MW a zaokrouhlujeme na dvě desetinná místa.",
+        "assumptions": [
+          "Pro výchozí roční profil předpokládáme využití zdrojů, dostupnost sítě a podíl konečného odběru podobné roku 1998.",
+          "Provozuschopný výkon na konci roku slouží jako náhrada chybějícího ročního průměru. Při postupné obnově může tento postup nadhodnocovat skutečnou výrobu i odběr."
+        ],
+        "confidence": "low"
+      }
+    }
+  ],
+  "open_questions": [
+    "Ověřit členění domácí výroby v Andoře v roce 2000 a vlastní výrobu odběratelů v San Marinu. U Monaka dohledat oddělené distribuční ztráty a spotřebu motorových paliv.",
+    "Najít celoroční odběr a technické ztráty Mikronésie a dalších sítí Marshallových ostrovů. Pro Tuvalu ověřit datování výroby v původním výkazu elektrárenské společnosti a doplnit zbylé ostrovy. U Palau porovnat dovoz ropných produktů s pohybem zásob.",
+    "Prověřit u Marshallových ostrovů odběr leteckého petroleje na vnitrostátních letech. U Tuvalu dohledat přímý záznam dovozu benzínu v roce 2000.",
+    "Pro Východní Timor dohledat časový průběh obnovy zdrojů v roce 2000, roční výrobu veřejných i soukromých elektráren a skutečné koncové dodávky.",
+    "U Vatikánu stále chybí výroba a spotřeba v roce 2000. Dobový přehled uvádí dodávky z Itálie bez ročního objemu (https://user.iiasa.ac.at/~marek/fbook/02/fields/2043.html) a neznámou spotřebu (https://user.iiasa.ac.at/~marek/fbook/02/fields/2042.html). Italské rozhodnutí 301/01 (https://www.arera.it/atti-e-provvedimenti/dettaglio/01/301-01) vymezuje maximální rezervaci přenosu od roku 2002. Vatikánská zpráva pro UNFCCC (https://unfccc.int/sites/default/files/resource/Vatican%20City%20State%20BTR%20-%20December%202024.pdf#page=19) obsahuje spotřebu od roku 2011. Pro rok 2000 je ještě potřeba získat roční výkaz odběrných míst."
+  ]
+}

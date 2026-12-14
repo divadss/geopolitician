@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "maff-food-self-sufficiency-2000",
+  "state": "ready",
+  "summary": "Podíl domácí produkce na celkové potravinové energii v roce 2000 podle japonského ministerstva zemědělství. Třináct srovnatelných řad a dva metodicky odlišné údaje pro orientaci.",
+  "sources": [
+    {
+      "id": "maff",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "Food self-sufficiency ratios on a calorie basis, 1961–2023, table ⑤",
+      "url": "https://www.maff.go.jp/j/press/kanbo/anpo/attach/pdf/240808-4.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2024-08-08, PDF page 16"
+    },
+    {
+      "id": "maff-method",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "食料需給表の概要",
+      "url": "https://www.maff.go.jp/j/tokei/kouhyou/zyukyu/gaiyou/",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "usa-food-self-sufficiency-2000",
+      "record_set": "usa-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "アメリカ",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 125,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row アメリカ, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "can-food-self-sufficiency-2000",
+      "record_set": "can-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "カナダ",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 161,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row カナダ, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "deu-food-self-sufficiency-2000",
+      "record_set": "deu-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "ドイツ",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 96,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row ドイツ, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "esp-food-self-sufficiency-2000",
+      "record_set": "esp-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "スペイン",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 96,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row スペイン, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "fra-food-self-sufficiency-2000",
+      "record_set": "fra-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "フランス",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 132,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row フランス, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "ita-food-self-sufficiency-2000",
+      "record_set": "ita-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "イタリア",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 73,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row イタリア, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "nld-food-self-sufficiency-2000",
+      "record_set": "nld-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "オランダ",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row オランダ, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "swe-food-self-sufficiency-2000",
+      "record_set": "swe-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "スウェーデン",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 89,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row スウェーデン, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "gbr-food-self-sufficiency-2000",
+      "record_set": "gbr-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "イギリス",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row イギリス, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "che-food-self-sufficiency-2000",
+      "record_set": "che-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "スイス",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 59,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row スイス, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "aus-food-self-sufficiency-2000",
+      "record_set": "aus-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "オーストラリア",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 280,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row オーストラリア, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "kor-food-self-sufficiency-2000",
+      "record_set": "kor-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "韓国",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 51,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row 韓国, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Ukazatel upravuje živočišné a zpracované výrobky o dovážená krmiva a suroviny."
+    },
+    {
+      "id": "jpn-food-self-sufficiency-2000",
+      "record_set": "jpn-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "日本",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-04-01",
+        "end": "2001-03-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 40,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row 日本, column 2000 (平成12), percent. See notes 1 and 2."
+        },
+        {
+          "source_id": "maff-method",
+          "locator": "計測期間, reporting period from 1 April to 31 March."
+        }
+      ],
+      "notes": "Japonský fiskální rok počínající dubnem 2000."
+    },
+    {
+      "id": "nor-food-self-sufficiency-2000",
+      "record_set": "nor-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "ノルウェー",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 50,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row ノルウェー, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Referenční řada bez účinku dovážených krmiv a vývozu."
+    },
+    {
+      "id": "twn-food-self-sufficiency-2000",
+      "record_set": "twn-food-self-sufficiency",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "台湾",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.calorie-self-sufficiency",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 35,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "maff",
+          "locator": "PDF p. 16, table ⑤, 1997–2014 block, row 台湾, column 2000 (平成12), percent. See notes 1 and 2."
+        }
+      ],
+      "notes": "Referenční řada bez účinku dovážených krmiv."
+    }
+  ],
+  "open_questions": [
+    "Hodnoty nad 100 % vyjadřují přebytek. Rozsah dovozu, vývozu, výchozích zásob, skladových ztrát nebo kapacitu konkrétního spojení z ukazatele určit nelze.",
+    "Převod na roční sklizeň násobí odhad poptávky v jednotkách jídla podílem domácí produkce. Zdroje FAO a MAFF se liší pokrytím nápojů a u některých vlád i závislých území. Rozložení mezi regiony a měsíce je předpokladem simulace.",
+    "Před zavedením dalších zemí ověřit, zda možnosti zásobování v modelu odpovídají historické závislosti na dovozu a odbytu přebytků. Norsko a Tchaj-wan mají odlišné účetní vymezení."
+  ]
+}

@@ -149,10 +149,11 @@ public sealed class DevelopmentTests
     public void FullJournalHistoryExtendsBeyondFiftyYearsAndStopsAtSelectedDate()
     {
         var directory = Directory.CreateTempSubdirectory("journal-");
+        var path = Path.Combine(directory.FullName, "test.db");
         try
         {
             var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
-            using var store = new SqliteRunStore(Path.Combine(directory.FullName, "test.db"));
+            using var store = new SqliteRunStore(path);
             var runner = new WorldRunner(scenario, store, TimeProvider.System);
             var observations = Enumerable.Range(0, 602).Select(i => Data with { Published = Date.AddMonths(i) }).ToArray();
             store.Commit(runner.Current, [], [], observations: observations);
@@ -160,19 +161,20 @@ public sealed class DevelopmentTests
             Assert.Equal(600, runner.Observations("A", through).Count);
             Assert.Equal(observations[..^1], runner.Observations("A", through, fullHistory: true));
         }
-        finally { directory.Delete(true); }
+        finally { TestDatabase.Remove(directory, path); }
     }
 
     [Fact]
     public void PublishedSeriesSurvivesRestartAndRespectsObservationDate()
     {
         var directory = Directory.CreateTempSubdirectory("journal-");
+        var path = Path.Combine(directory.FullName, "test.db");
         try
         {
             var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"))
                 with
             { GlobalCalibration = true };
-            using var store = new SqliteRunStore(Path.Combine(directory.FullName, "test.db"));
+            using var store = new SqliteRunStore(path);
             var runner = new WorldRunner(scenario, store, TimeProvider.System);
             var first = runner.Execute(new(Guid.NewGuid(), "month", null));
             var second = runner.Execute(new(Guid.NewGuid(), "month", null));
@@ -185,6 +187,6 @@ public sealed class DevelopmentTests
             Assert.Equal(country.Development!.Observation, history[^1]);
             Assert.All(reloaded.Edition(first.Date, first.Date), item => Assert.Equal(first.Date, item.Date));
         }
-        finally { directory.Delete(true); }
+        finally { TestDatabase.Remove(directory, path); }
     }
 }

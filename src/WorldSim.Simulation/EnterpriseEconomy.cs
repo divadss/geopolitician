@@ -12,7 +12,8 @@ internal static class EnterpriseEconomy
 
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
         double industry, double services, double tourism, double jobs, double payroll, double capital, double inventory,
-        double investment, CommodityExchange commodities, double foreignInvestment, double transitValueAdded = 0)
+        double investment, CommodityExchange commodities, double foreignInvestment, double transitValueAdded = 0,
+        NationalIndustry? survey = null)
     {
         var practice = country.Institutions?.Practice;
         var freedom = (practice?.Axes.Economic.BusinessEntry ?? 60) / 100;
@@ -29,8 +30,6 @@ internal static class EnterpriseEconomy
         var demand = new double[Names.Length];
         for (var i = 0; i < Names.Length; i++)
         {
-            var sector = country.Progress?.Chains.FirstOrDefault(b => b.Sector == Names[i]);
-            var capacity = sector?.Capacity ?? 1;
             var specialization = (country.Id, Names[i]) switch
             {
                 ("DEU" or "JPN" or "CZE" or "SVK" or "MEX", "Vehicles") => 1.65,
@@ -39,7 +38,20 @@ internal static class EnterpriseEconomy
                 ("USA" or "CHE" or "BEL", "Chemicals") => 1.4,
                 _ => 1
             };
-            weights[i] *= capacity * specialization;
+            weights[i] *= specialization;
+        }
+        // The observed part replaces the opening estimates. Retain the model
+        // mix for unclassified manufacturing and let current conditions move it.
+        var valueWeights = survey?.Value.Allocate(Names, weights);
+        var payrollWeights = survey?.Payroll.Allocate(Names, weights);
+        var jobWeights = survey?.Employment?.Allocate(Names, weights);
+        var investmentWeights = survey?.Investment?.Allocate(Names, weights);
+        for (var i = 0; i < Names.Length; i++)
+        {
+            var sector = country.Progress?.Chains.FirstOrDefault(b => b.Sector == Names[i]);
+            var capacity = sector?.Capacity ?? 1;
+            if (valueWeights != null && IndustryWeights.Industrial(i)) weights[i] = valueWeights[i];
+            weights[i] *= capacity;
             var inputs = i switch
             {
                 2 or 3 => commodities.Markets[3].Price,
@@ -100,6 +112,17 @@ internal static class EnterpriseEconomy
         }).ToArray();
         var labor = value.Select((v, i) => Math.Max(0, v) / costs[i]).ToArray();
         var positive = Math.Max(1e-8, value.Sum(v => Math.Max(0, v)));
+        double[]? wageShares = null, investmentShares = null;
+        if (valueWeights != null)
+        {
+            var activity = new double[Names.Length];
+            for (var i = 0; i < activity.Length; i++)
+                if (valueWeights[i] > 0) activity[i] = weights[i] / valueWeights[i];
+            var shares = value.Select(v => Math.Max(0, v) / positive).ToArray();
+            wageShares = NationalIndustry.Redistribute(shares, payrollWeights!, activity);
+            if (jobWeights != null) labor = NationalIndustry.Redistribute(labor, jobWeights, activity);
+            if (investmentWeights != null) investmentShares = NationalIndustry.Redistribute(shares, investmentWeights, activity);
+        }
         var totalLabor = Math.Max(1e-8, labor.Sum());
         var result = ImmutableArray.CreateBuilder<IndustryBranch>();
         for (var i = 0; i < Names.Length; i++)
@@ -107,7 +130,7 @@ internal static class EnterpriseEconomy
             var old = previous != null && previous.Industries.Length > i ? previous.Industries[i] : null;
             var share = Math.Max(0, value[i]) / positive;
             var workers = jobs * labor[i] / totalLabor;
-            var wages = payroll * share;
+            var wages = payroll * (wageShares?[i] ?? share);
             var ownership = i < 9 || i == 14 ? practice?.Ownership.Industry : practice?.Ownership.Services;
             var owned = ownership is null ? .18 : ownership.Public / Math.Max(.001, ownership.Total);
             var profit = value[i] - wages - share * capital * (.005 + (country.Banking?.NewLoanRate ?? 0) / 120);
@@ -129,7 +152,8 @@ internal static class EnterpriseEconomy
             var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 1 / Math.Sqrt(count));
             result.Add(new(Names[i], value[i], wages, workers, capital * share, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
-                count - medium - large, medium, large, opened, closed, investment * share, entries - opened, exits - closed));
+                count - medium - large, medium, large, opened, closed, investment * (investmentShares?[i] ?? share),
+                entries - opened, exits - closed));
         }
         return result.ToImmutable();
     }

@@ -106,10 +106,10 @@ while (args.Length >= 5 && (args[^2] == "--calibration" ||
 }
 var seed = 0;
 var seededAudit = args.Length == 4 && args[0] is ("audit" or "audit-all") && int.TryParse(args[3], CultureInfo.InvariantCulture, out seed);
-if (!ScenarioCalibration.IsValid(calibration) || args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "audit" or "audit-all")
+if (!ScenarioCalibration.IsValid(calibration) || args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "profile" or "audit" or "audit-all")
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
-    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|audit|audit-all] <scenario.json> <days> [audit-seed] [--calibration historical|free|no-migration|no-vitals] [--food-report new.csv]");
+    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|profile|audit|audit-all] <scenario.json> <days> [audit-seed] [--calibration historical|free|no-migration|no-vitals] [--food-report new.csv]");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
     Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html|--refresh-comparisons]");
     return 2;
@@ -124,6 +124,11 @@ if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
 }
 
 var engine = new WorldEngine(scenario);
+if (args[0] == "profile")
+{
+    SimulationProfile.Run(engine, days);
+    return 0;
+}
 if (args[0] is "audit" or "audit-all")
 {
     try
@@ -147,11 +152,11 @@ Run(Math.Min(days, 365), printEvents: false);
 Console.WriteLine("sample,days,seconds,days_per_second,allocated_bytes_per_day");
 for (var sample = 1; sample <= 5; sample++)
 {
-    var before = GC.GetAllocatedBytesForCurrentThread();
+    var before = GC.GetTotalAllocatedBytes(precise: true);
     var start = Stopwatch.GetTimestamp();
     Run(days, printEvents: false);
     var seconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = GC.GetTotalAllocatedBytes(precise: true) - before;
     Console.WriteLine(FormattableString.Invariant($"{sample},{days},{seconds:F4},{days / seconds:F0},{(double)allocated / days:F1}"));
 }
 return 0;

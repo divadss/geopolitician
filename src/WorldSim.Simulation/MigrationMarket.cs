@@ -120,6 +120,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var attractiveness = Math.Clamp(target.Employment - origin.Employment + pay * 0.25 + safety + .35 * pull, 0, 1);
             var from = Owner(origin.Id);
             var to = Owner(target.Id);
+            var freeMovement = from != to && world.Europe?.LabourAccess(from, to) == true;
             if (from != to)
             {
                 var diaspora = networks.GetValueOrDefault(from)?.GetValueOrDefault(to)?.Residents ?? 0;
@@ -128,6 +129,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var returning = Math.Min(.12, (returningGroup?.Residents ?? 0) * .0015 / Math.Max(1, route.MonthlyCapacity))
                     + Math.Min(.5, (returningGroup?.PendingReturns ?? 0) / (double)Math.Max(1, route.MonthlyCapacity));
                 attractiveness = Math.Min(1, attractiveness + ties + returning);
+                if (freeMovement) attractiveness += .10 * (1 - attractiveness);
             }
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
@@ -135,7 +137,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var host = controls.GetValueOrDefault(to);
             if (home == null && host == null) return new Offer(route, from, to, requested, requested);
             var affinity = from == to ? 0 : AccessModel.Affinity(scenario, world, from, to);
-            var permits = AccessModel.Permission(home, host, from == to, affinity);
+            var permits = AccessModel.Permission(home, host, from == to, affinity, freeMovement);
             var allowed = (int)Math.Floor(requested * permits);
             // Political departures and ordinary moves compete for the same route,
             // housing and admission slots and enter the population ledger only once.
@@ -217,7 +219,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         foreach (var group in sheltered)
             available[group.Key] = Math.Min(available[group.Key], AvailableForOrdinaryMoves(group.Key) +
                 group.Sum(c => (long)camps[(c.Origin, c.Shelter)].Returned));
-        var estimates = SettlePooledMigration(month, date, events, flows, available, housing, admission, Owner, networks, controls);
+        var estimates = SettlePooledMigration(month, date, events, flows, available, housing, admission, Owner, networks, controls, world.Europe);
         flows = flows.AddRange(estimates);
         ImmutableArray<RefugeeGroup>? refugees = null;
         ImmutableDictionary<string, int>? returnLimits = null;
@@ -289,7 +291,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     private IEnumerable<MigrationFlow> SettlePooledMigration(DateOnly month, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
         ImmutableArray<MigrationFlow> local, Dictionary<string, long> available, Dictionary<string, long> housing,
         IReadOnlyDictionary<string, long> admissions, Func<string, string> owner,
-        Dictionary<string, Dictionary<string, MigrationCommunity>> networks, Dictionary<string, AccessState> controls)
+        Dictionary<string, Dictionary<string, MigrationCommunity>> networks, Dictionary<string, AccessState> controls,
+        EuropeanUnion? europe)
     {
         var targets = scenario.Countries.Select(country =>
                 (country.Id, Net: NetTarget(country, month.Year), Observed: HasObservation(country, month.Year)))
@@ -369,7 +372,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var ties = Math.Min(1, abroad * 100d / Math.Max(1L, openingPopulation[origin]));
             var pending = networks.GetValueOrDefault(host)?.GetValueOrDefault(origin)?.PendingReturns ?? 0;
             var returns = Math.Min(2, pending * 1_000d / Math.Max(1L, openingPopulation[origin]));
-            return DistanceSquared(_countryLocations[origin], _countryLocations[host]) / (1 + ties + returns);
+            var movement = europe?.LabourAccess(origin, host) == true ? .25 : 0;
+            return DistanceSquared(_countryLocations[origin], _countryLocations[host]) / (1 + ties + returns + movement);
         }
         var hosts = entries.ToDictionary(p => p.Key, p => p.Value.Sum(s => s.Remaining));
         var sources = exits.Where(s => s.Remaining > 0).GroupBy(s => s.Country)

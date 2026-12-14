@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { brotliCompressSync, constants } from 'node:zlib'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
@@ -20,12 +21,30 @@ for (const directory of ['maps', 'flags']) {
 const countries = JSON.parse(readFileSync(new URL('./public/maps/countries.geojson',import.meta.url),'utf8'))
 const colors = Object.fromEntries(countries.features.map(({properties:p})=>[p.id,p.color]))
 export default defineConfig(({command})=>({
-  plugins: [localize, vue(), {name:'atlas-vector-tiles', apply:'build', writeBundle(options){
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/maplibre-gl/')) return 'maplibre'
+        },
+      },
+    },
+  },
+  plugins: [localize, vue(), { name: 'precompress-assets', apply: 'build', writeBundle(options, bundle) {
+    for (const name of Object.keys(bundle)) {
+      if (!/^assets\/.+\.(js|css)$/.test(name)) continue
+      const path = join(options.dir!, name)
+      const bytes = readFileSync(path)
+      if (bytes.length < 4096) continue
+      const compressed = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 7 } })
+      if (compressed.length < bytes.length) writeFileSync(path + '.br', compressed)
+    }
+  } }, {name:'atlas-vector-tiles', apply:'build', writeBundle(options){
     buildFlags(join(options.dir!, 'flags'))
     buildTiles(join(options.dir!, 'maps'))
   }}],
   define: {
-    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v1').digest('hex').slice(0, 16)),
+    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v4').digest('hex').slice(0, 16)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

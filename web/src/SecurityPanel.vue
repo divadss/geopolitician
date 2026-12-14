@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { t } from './observer/locale'
+import { durationLabel, numberFormat } from './format'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
-import StationsPanel from './StationsPanel.vue'
+import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
+import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
 import type { Journey, BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
@@ -17,24 +20,42 @@ import CeasefirePanel from './CeasefirePanel.vue'
 import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 
+export type SecurityFilters = {
+  battleId: string
+  stations?: StationFilters
+  search: string
+  limit: number
+  bilateralOpen: boolean
+}
 const props = defineProps<{
   location:(id:string)=>string
   journeys: Journey[]
-  editableOpinion?: boolean
+  intervention?: InterventionContext
   worldId: string; territoryId: string; archiveDate: string; currentDate: string; countryName: string
   mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean; canControl: boolean
+  returnMode?: 'diplomacy' | 'military'
+  restore?: SecurityFilters
 }>()
-const emit = defineEmits<{ opinion: [partner: string]; follow: [item: Journey]; battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
+const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: string, regionId?: string, filters?: SecurityFilters]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; military: [id: string, name: string];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
 const national = computed(() => profile.value?.countryId === props.territoryId)
 const localArmies = computed(() => [...new Map((profile.value?.presence ?? []).filter(item => item.personnel > 0)
   .map(item => [item.countryId, item])).values()])
-const relations = computed(() => (profile.value?.relations ?? []).filter(item =>
-  !item.modeled || item.warSince || item.peaceOn || item.lastConsultation || item.battles.length).sort((a, b) =>
+const relations = computed(() => (profile.value?.relations ?? []).filter(item => item.battles.length ||
+  national.value && (!item.modeled || item.warSince || item.peaceOn || item.lastConsultation)).sort((a, b) =>
   Number(!!b.warSince && !b.peaceOn) - Number(!!a.warSince && !a.peaceOn) || a.partner.localeCompare(b.partner)))
+const hasLocalRecords = computed(() => {
+  const p = profile.value
+  return p && (relations.value.length || p.occupations.length || p.territorialOffers.length || p.administration.length ||
+    p.coalitionInvolvement.length || p.transportRestrictions.length || p.reconstructionGrants.length)
+})
+const panel = ref<HTMLElement>()
+const bilateral = ref<HTMLDetailsElement>()
 const relationshipFilter = ref('')
+const editing = ref<InlineStatistic>()
+watch([() => !!props.intervention, () => props.territoryId, () => props.mode, relationshipFilter], () => { editing.value = undefined })
 const relationshipPageSize = 12
 const relationshipLimit = ref(relationshipPageSize)
 const relationships = computed(() => {
@@ -43,10 +64,28 @@ const relationships = computed(() => {
     item.country.toLocaleLowerCase().includes(search) || item.countryId.toLowerCase().includes(search))
     .sort((a, b) => a.country.localeCompare(b.country))
 })
-const score = new Intl.NumberFormat('en', { signDisplay: 'exceptZero', maximumFractionDigits: 0 })
-watch(relationshipFilter, () => { relationshipLimit.value = relationshipPageSize })
+const score = numberFormat({ signDisplay: 'exceptZero', maximumFractionDigits: 0 })
+watch(relationshipFilter, () => { relationshipLimit.value = relationshipPageSize }, { flush: 'sync' })
+function inspectBattle(id: string, regionId: string, stations?: StationFilters) {
+  emit('battle', id, regionId, {
+    battleId: id, stations, search: relationshipFilter.value, limit: relationshipLimit.value, bilateralOpen: !!bilateral.value?.open,
+  })
+}
+watch(profile, (current, previous) => {
+  if (!current || previous || !props.restore) return
+  const button = panel.value?.querySelector<HTMLButtonElement>(`[data-battle="${CSS.escape(props.restore.battleId)}"]`)
+  button?.focus({ preventScroll: true })
+  button?.scrollIntoView({ block: 'nearest' })
+}, { flush: 'post' })
 const navy = computed(() => profile.value?.defense?.composition?.services.find(service => service.plan.branch === 'Navy'))
 const fleet = computed(() => profile.value?.navalInventory.at(-1))
+const noNavy = computed(() => {
+  const plan = navy.value?.plan
+  const inventory = fleet.value
+  return plan?.personnel === 0 && (inventory ? inventory.surfaceFleet : plan.surfaceFleet) === 0 &&
+    (inventory ? inventory.submarines : plan.submarines) === 0 && !inventory?.aircraftCarriers &&
+    !profile.value?.defense?.navy?.fleets.length && (profile.value?.navalInventory.length ?? 0) <= 1
+})
 const interceptorLabels = { AirDefense: 'Air defense', Fighters: 'Fighters', MissileDefense: 'Missile defense' } as const
 const battle = shallowRef<BattleDetail>()
 const history = shallowRef<BattleDay[]>([])
@@ -64,8 +103,8 @@ const termLabel: Record<TerritorialTerm, string> = {
   Cede: 'Cede to the occupying state',
   CivilAdministration: 'Transfer civil administration only',
 }
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
+const numbers = numberFormat({ maximumFractionDigits: 2 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const militaryAuthorities = {
   Civilian: 'Civilian authority', Caretaker: 'Caretaker authority', MilitaryAdministration: 'Temporary military administration',
   Transition: 'Transition to civilian authority', NoAuthority: 'No state authority',
@@ -90,8 +129,8 @@ watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentD
     onCleanup(() => controller.abort())
     if (!previous || keys.some((value, index) => index !== 3 && index !== 6 && value !== previous[index])) {
       profile.value = undefined
-      relationshipFilter.value = ''
-      relationshipLimit.value = relationshipPageSize
+      relationshipFilter.value = props.restore?.search ?? ''
+      relationshipLimit.value = props.restore?.limit ?? relationshipPageSize
       peaceError.value = ''
       territorialTerms.value = {}
       battle.value = undefined
@@ -202,10 +241,12 @@ async function showDay(date: string) {
 </script>
 
 <template>
-  <section :aria-label="mode === 'military' ? 'Military' : mode === 'battle' ? 'Battle detail' : 'Diplomacy'" class="security-panel">
+  <section ref="panel" :aria-label="mode === 'military' ? 'Military' : mode === 'battle' ? 'Battle detail' : 'Diplomacy'" class="security-panel">
+    <button v-if="mode === 'battle'" type="button" class="text-button" @click="emit('back')">
+      {{ returnMode === 'military' ? '← Military' : returnMode === 'diplomacy' ? '← Diplomacy' : '← Map' }}
+    </button>
     <p v-if="error" role="status">{{ error }}</p>
     <template v-else-if="mode === 'battle'">
-      <button type="button" class="text-button" @click="emit('back')">← Diplomacy</button>
       <template v-if="battle">
         <p v-if="replayDate && !replay" role="status">Loading {{ replayDate }}…</p>
         <button v-if="replayDate" type="button" class="text-button" @click="showDay('')">Return to {{ battle.date }}</button>
@@ -351,8 +392,13 @@ async function showDay(date: string) {
     </template>
     <p v-else-if="!profile" role="status">Loading security data…</p>
     <template v-else-if="mode === 'military'">
-      <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
-      <StationsPanel v-if="profile.stations" :profile="profile" :location="location" @inspect="(id, region) => emit('battle', id, region)" />
+      <button v-if="national && profile.intelligence" class="overview-link" @click="emit('diplomat',profile.countryId,countryName)">
+        Intelligence service · {{ profile.intelligence.reports.length }} →
+      </button>
+      <StationsPanel
+        v-if="profile.stations || profile.episodes?.length || profile.burden || profile.sheltered || profile.fledAbroad"
+        :profile="profile" :location="location" :territory-id="territoryId" :restore="restore?.stations" @inspect="inspectBattle"
+      />
       <template v-if="!national">
         <h3>Forces in this region</h3>
         <button
@@ -433,7 +479,7 @@ async function showDay(date: string) {
           <div><dt>Reserves</dt><dd>{{ count(profile.defense.reserves) }}</dd></div>
           <div><dt>Readiness</dt><dd>{{ numbers.format(profile.defense.readiness) }} / 100</dd></div>
           <div v-if="profile.defense.serviceSystem"><dt>Service system</dt><dd>{{ profile.defense.serviceSystem }}</dd></div>
-          <div v-if="profile.defense.commitmentMonths"><dt>Minimum commitment</dt><dd>{{ profile.defense.commitmentMonths }} months</dd></div>
+          <div v-if="profile.defense.commitmentMonths"><dt>Minimum commitment</dt><dd>{{ durationLabel(profile.defense.commitmentMonths, 'month') }}</dd></div>
           <div v-if="profile.defense.serviceSystem"><dt>Mobilized reserves</dt><dd>{{ numbers.format(profile.defense.mobilizedPersonnel) }}</dd></div>
           <div v-if="profile.defense.serviceSystem && profile.defense.settledMonth"><dt>Call-ups / releases</dt><dd>{{ numbers.format(profile.defense.lastCallups) }} / {{ numbers.format(profile.defense.lastReleases) }}</dd></div>
           <div v-if="profile.civilianControl != null"><dt>Civilian control</dt><dd>{{ numbers.format(profile.civilianControl) }} / 100</dd></div>
@@ -488,7 +534,8 @@ async function showDay(date: string) {
           <h3>National equipment inventory</h3>
           <EquipmentTable :equipment="profile.equipment" />
         </section>
-        <section v-if="navy || fleet" aria-label="Naval fleet">
+        <p v-if="noNavy" class="scope-note">No active navy</p>
+        <section v-else-if="navy || fleet" aria-label="Naval fleet">
           <h3>Navy</h3>
           <FleetAccounts
             v-if="navy && profile.defense?.navy" :service="navy" :ledger="profile.defense.navy" :positions="profile.navalPositions"
@@ -516,7 +563,7 @@ async function showDay(date: string) {
         </section>
         <template v-if="profile.defense?.composition">
           <h3>Service branches</h3>
-          <details v-for="service in profile.defense.composition.services" :key="service.plan.branch" class="security-relation">
+          <details v-for="service in profile.defense.composition.services.filter(s=>!noNavy || s.plan.branch!=='Navy')" :key="service.plan.branch" class="security-relation">
             <summary>{{ service.plan.branch }} · {{ count(service.plan.personnel, service.plan.personnelEvidence) }}</summary>
             <dl>
               <div><dt>Reserves</dt><dd>{{ count(service.plan.reserves) }}</dd></div>
@@ -646,6 +693,7 @@ async function showDay(date: string) {
     </template>
     <template v-else>
       <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
+      <slot name="treaties" />
       <template v-if="national && profile.defensePacts?.length">
         <h3>Defense pacts</h3>
         <details
@@ -678,8 +726,9 @@ async function showDay(date: string) {
         </details>
       </template>
       <h3 v-if="relations.length">Disputes and conflicts</h3>
-      <p v-if="profile.crisisInvestmentRisk > 0">Crisis risk reduced planned industrial investment orders by {{ percent.format(profile.crisisInvestmentRisk) }} in the last settlement.</p>
-      <p v-if="!profile.defensePacts?.length && !profile.relationships?.length && !relations.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.administration.length && !profile.occupations.length && !profile.territorialOffers.length && !profile.mediationChannels.length && !profile.coalitionInvolvement.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length && !profile.transportRestrictions.length">No active diplomatic records.</p>
+      <p v-if="national && profile.crisisInvestmentRisk > 0">Crisis risk reduced planned industrial investment orders by {{ percent.format(profile.crisisInvestmentRisk) }} in the last settlement.</p>
+      <p v-if="!national && !hasLocalRecords" class="comparison-note">No diplomatic records for this region.</p>
+      <p v-if="national && !hasLocalRecords && !profile.defensePacts?.length && !profile.relationships?.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.mediationChannels.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
       <details v-for="relation in relations" :key="relation.id" class="security-relation" :open="!!relation.warSince || relation.battles.length > 0">
         <summary>{{ relation.partner }} · {{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Relations' }}</summary>
         <p>{{ relation.name }}</p>
@@ -747,7 +796,7 @@ async function showDay(date: string) {
           </table>
         </details>
         <div v-for="item in relation.battles" :key="item.id">
-          <button type="button" @click="emit('battle', item.id, item.regionId)">{{ item.region }} · {{ item.status }} · {{ item.openedOn }}</button>
+          <button type="button" :data-battle="item.id" @click="inspectBattle(item.id, item.regionId)">{{ item.region }} · {{ item.status }} · {{ item.openedOn }}</button>
           <p>{{ item.activeDays }} active days<span v-if="item.pauseReason"> · {{ item.pauseReason }}</span></p>
         </div>
       </details>
@@ -757,8 +806,13 @@ async function showDay(date: string) {
         :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
       />
-      <section v-if="profile.relationships?.length" aria-label="Bilateral relations" class="bilateral-relations">
-        <h3>{{ countryName }} · Bilateral relations</h3>
+      <component
+        :is="national ? 'section' : 'details'" v-if="profile.relationships?.length" ref="bilateral"
+        aria-label="Bilateral relations" class="bilateral-relations" :class="{ 'security-relation': !national }"
+        :open="!national && restore?.bilateralOpen"
+      >
+        <h3 v-if="national">{{ countryName }} · Bilateral relations</h3>
+        <summary v-else>{{ countryName }} · Bilateral relations</summary>
         <label class="relationship-search">
           Find a country
           <input v-model="relationshipFilter" type="search" placeholder="Name or code">
@@ -770,13 +824,19 @@ async function showDay(date: string) {
             <tbody>
               <tr v-for="item in relationships.slice(0, relationshipLimit)" :key="item.countryId">
                 <th scope="row">{{ item.country }}</th>
-                <td>{{ score.format(item.towardPartner) }}
-                  <button
-                    v-if="editableOpinion" type="button" class="text-button" style="color:var(--gold)"
-                    :aria-label="'Změnit mínění o ' + item.country" @click="emit('opinion', item.countryId)"
-                  >±</button>
+                <td v-if="intervention && editing?.partner === item.countryId" colspan="2">
+                  <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
                 </td>
-                <td>{{ score.format(item.fromPartner) }}</td>
+                <template v-else>
+                  <td>{{ score.format(item.towardPartner) }}
+                    <button
+                      v-if="intervention" type="button" class="text-button" style="color:var(--gold)"
+                      :aria-label="t('Change opinion of') + ' ' + t(item.country)"
+                      @click="editing = { metric: 'opinion', partner: item.countryId, value: item.towardPartner }"
+                    >±</button>
+                  </td>
+                  <td>{{ score.format(item.fromPartner) }}</td>
+                </template>
               </tr>
             </tbody>
           </table>
@@ -784,7 +844,7 @@ async function showDay(date: string) {
             Show more countries · {{ numbers.format(relationships.length - relationshipLimit) }} remaining
           </button>
         </template>
-      </section>
+      </component>
       <template v-if="profile.occupations.length">
         <h3>Military occupation</h3>
         <dl>
@@ -812,7 +872,7 @@ async function showDay(date: string) {
           </div>
         </dl>
       </template>
-      <template v-if="profile.mediationChannels.length">
+      <template v-if="national && profile.mediationChannels.length">
         <h3>Mediation channels</h3>
         <dl>
           <div v-for="item in profile.mediationChannels" :key="item.channel.id">
@@ -867,8 +927,7 @@ async function showDay(date: string) {
         v-if="profile.nuclearAffairs && national" :affairs="profile.nuclearAffairs"
         :currency="profile.currencyId" :rate="profile.unitsPerDollar"
       />
-      <slot name="treaties" />
-      <template v-if="profile.memberships.length">
+      <template v-if="national && profile.memberships.length">
         <h3>Organization membership</h3>
         <dl>
           <div v-for="item in profile.memberships" :key="item.record.id">
@@ -884,10 +943,10 @@ async function showDay(date: string) {
           <h4>{{ item.war }}</h4>
           <p>{{ item.ally }} · {{ item.joinedOn }}<template v-if="item.leftOn"> – {{ item.leftOn }}</template></p>
           <p>{{ item.reason }}</p>
-          <button type="button" @click="emit('battle', item.battleId, item.regionId)">{{ item.region }} · {{ item.status }}</button>
+          <button type="button" :data-battle="item.battleId" @click="inspectBattle(item.battleId, item.regionId)">{{ item.region }} · {{ item.status }}</button>
         </section>
       </template>
-      <template v-if="profile.guarantees.length">
+      <template v-if="national && profile.guarantees.length">
         <h3>Explicit deterrence guarantees</h3>
         <dl>
           <div v-for="item in profile.guarantees" :key="[item.title, item.provider, item.recipient, item.since].join('/')">
@@ -897,7 +956,7 @@ async function showDay(date: string) {
           </div>
         </dl>
       </template>
-      <template v-if="profile.proposals.length">
+      <template v-if="national && profile.proposals.length">
         <h3>International proposals</h3>
         <details v-for="proposal in profile.proposals" :key="proposal.id" class="security-relation">
           <summary>{{ proposal.title }} · {{ proposal.status }}</summary>
@@ -920,7 +979,7 @@ async function showDay(date: string) {
         </details>
       </template>
       <TradePanel
-        v-if="profile.trade && (profile.trade.forums.length || profile.trade.cases.length || profile.trade.archive.length)"
+        v-if="national && profile.trade && (profile.trade.forums.length || profile.trade.cases.length || profile.trade.archive.length)"
         :key="profile.countryId" :docket="profile.trade" :country-id="profile.countryId" :world-id="worldId"
         :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
@@ -941,7 +1000,7 @@ async function showDay(date: string) {
           </div>
         </dl>
       </section>
-      <template v-if="profile.foodAid.length">
+      <template v-if="national && profile.foodAid.length">
         <h3>Humanitarian food aid</h3>
         <details v-for="program in profile.foodAid" :key="program.id" class="security-relation">
           <summary>{{ program.donor }} → {{ program.recipient }} · {{ program.status }}</summary>
@@ -960,7 +1019,7 @@ async function showDay(date: string) {
           </ul>
         </details>
       </template>
-      <template v-if="profile.sanctions.length">
+      <template v-if="national && profile.sanctions.length">
         <h3>Economic sanctions</h3>
         <details v-for="item in profile.sanctions" :key="item.record.id" class="security-relation">
           <summary>{{ item.issuer }} → {{ item.target }} · {{ item.record.endedOn ? 'Ended' : item.record.implementedOn ? 'In effect' : 'Approved' }}</summary>
@@ -988,6 +1047,9 @@ async function showDay(date: string) {
           </div>
         </dl>
       </template>
+      <button v-if="!national" type="button" class="overview-link" @click="emit('diplomat', profile.countryId, countryName)">
+        {{ countryName }} · <span>Diplomacy</span> →
+      </button>
       <details v-if="profile.periodEvidence.length" class="security-relation">
         <summary>Historical events</summary>
         <ul>

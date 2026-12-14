@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from './observer/locale'
 import { chartMetric } from './observer/trend-metrics'
 import { continents, organizations } from './observer/geography'
 import { czechName, displayCountry, prefs } from './observer/preferences'
@@ -30,6 +31,11 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 const all = computed(()=>data.value?.rows ?? [])
 const continent = ref('')
 const org = ref(props.organization || '')
+watch(() => props.organization, value => { org.value=value || '' })
+const starred = computed(() => all.value.filter(c=>prefs.stars.includes(c.id) || c.members?.some(id=>prefs.stars.includes(id))))
+function pinWatched() {
+  pins.value = [...new Set([...pins.value, ...starred.value.map(c=>c.id)])].slice(0,5)
+}
 const replay = ref('')
 const visibleRecords = computed(() => (props.records ?? []).filter(r => r.achieved <= (data.value?.date ?? '')))
 const playing = ref(false)
@@ -196,7 +202,7 @@ function spark(row: RankedCountry) {
         <button :disabled="!!replay" @click="emit('map',metric)">Map this indicator</button>
         <template v-if="historical && dates.length>1">
           <button @click="play">{{ playing?'Stop replay':'Replay ranks' }}</button>
-          <select :value="replay" aria-label="Ranking date" @change="stop();replay=($event.target as HTMLSelectElement).value">
+          <span>Table only</span><select :value="replay" aria-label="Ranking date" @change="stop();replay=($event.target as HTMLSelectElement).value">
             <option value="">Current edition</option><option v-for="d in dates" :key="d">{{ d }}</option>
           </select>
         </template>
@@ -207,7 +213,8 @@ function spark(row: RankedCountry) {
         <span v-if="focused?.rank"><b>#{{ focused.rank }}</b> {{ displayCountry(focused.row) }} · {{ formatValue(focused.row, metric) }}</span>
       </div>
       <div class="pinned">
-        <button v-for="c in pinned" :key="c.id" :aria-label="'Remove ' + c.name" @click="toggle(c.id)">{{ displayCountry(c) }} ×</button>
+        <button v-if="starred.length" :disabled="pins.length>=5 || starred.every(c=>pins.includes(c.id))" @click="pinWatched">Add watched countries</button>
+        <button v-for="c in pinned" :key="c.id" :aria-label="t('Remove') + ' · ' + displayCountry(c)" @click="toggle(c.id)">{{ displayCountry(c) }} ×</button>
         <span v-if="pinned.length < 2">Select 2–5 countries to compare.</span>
         <template v-else>
           <button :disabled="!!replay" :aria-expanded="compareOpen" @click="compareOpen = !compareOpen">{{ compareOpen ? 'Back to list' : 'Compare selected' }}</button>
@@ -257,11 +264,11 @@ function spark(row: RankedCountry) {
               <th scope="row">
                 <div class="country">
                   <input
-                    type="checkbox" :aria-label="'Compare ' + row.name" :checked="pins.includes(row.id)"
+                    type="checkbox" :aria-label="t('Compare') + ' ' + displayCountry(row)" :checked="pins.includes(row.id)"
                     :disabled="pins.length >= 5 && !pins.includes(row.id)" @change="toggle(row.id)"
                   >
                   <svg viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(row.flag)" width="100%" height="100%" /></svg>
-                  <button :title="'Show ' + row.name + ' on map'" @click="emit('inspect', row.chair ?? row.id)">{{ displayCountry(row) }}</button>
+                  <button :title="t('Show on map') + ' · ' + displayCountry(row)" @click="emit('inspect', row.chair ?? row.id)">{{ displayCountry(row) }}</button>
                 </div>
               </th>
               <td v-for="key in columns" :key="key" :class="{ activeMetric: key === metric }">
@@ -271,7 +278,7 @@ function spark(row: RankedCountry) {
                 </div>
                 <svg
                   v-if="key === metric && ['gdp','perCapita','realGdp','population'].includes(key) && row.history.length > 1"
-                  class="spark" viewBox="0 0 76 26" role="img" :aria-label="row.name + ' monthly trend'"
+                  class="spark" viewBox="0 0 76 26" role="img" :aria-label="displayCountry(row) + ' · ' + t('Monthly trend')"
                 >
                   <polyline :points="spark(row)" fill="none" stroke="currentColor" stroke-width="2" />
                 </svg>

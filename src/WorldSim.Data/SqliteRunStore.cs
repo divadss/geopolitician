@@ -8,17 +8,20 @@ using WorldSim.Core;
 
 namespace WorldSim.Data;
 
+public enum SnapshotFormat { LargeTables, Packed, Zstandard }
+
 public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDisposable
 {
     private readonly string _connectionString;
     private readonly FileStream _lease;
     private readonly int? _retainedCheckpoints;
 
-    private readonly bool _packLargeTables;
+    private readonly SnapshotFormat? _format;
 
-    public SqliteRunStore(string path, int? retainedCheckpoints = null, bool packLargeTables = true)
+    public SqliteRunStore(string path, int? retainedCheckpoints = null, bool packLargeTables = true,
+        SnapshotFormat format = SnapshotFormat.Zstandard)
     {
-        _packLargeTables = packLargeTables;
+        _format = packLargeTables ? format : null;
         ArgumentOutOfRangeException.ThrowIfLessThan(retainedCheckpoints ?? 1, 1, nameof(retainedCheckpoints));
         _retainedCheckpoints = retainedCheckpoints;
         path = Path.GetFullPath(path);
@@ -520,7 +523,7 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         }
     }
 
-    private static byte[]? ReadPayload(SqliteCommand query)
+    private static byte[]? ReadPayload(SqliteCommand query, bool zstandard = false)
     {
         using var reader = query.ExecuteReader();
         if (!reader.Read())
@@ -532,20 +535,22 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         {
             throw new SnapshotIntegrityException("A stored world snapshot failed its integrity check.");
         }
-        if (payload.Length < 2 || payload[0] != 0x1f || payload[1] != 0x8b) return payload;
+        if (!zstandard && (payload.Length < 2 || payload[0] != 0x1f || payload[1] != 0x8b)) return payload;
 
         using var compressed = new MemoryStream(payload);
-        using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
-        using var json = new MemoryStream();
+        using var decoded = new MemoryStream();
         try
         {
-            gzip.CopyTo(json);
+            using Stream decoder = zstandard
+                ? new ZstandardStream(compressed, CompressionMode.Decompress)
+                : new GZipStream(compressed, CompressionMode.Decompress);
+            decoder.CopyTo(decoded);
         }
         catch (InvalidDataException failure)
         {
             throw new SnapshotIntegrityException("A stored world snapshot failed decompression.", failure);
         }
-        return json.ToArray();
+        return decoded.ToArray();
     }
 
     private static byte[] SerializeState(RunState state)

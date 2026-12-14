@@ -44,7 +44,8 @@ public sealed partial class WorldEngine
                 var weight = people / (double)basis;
                 var council = councils?.GetValueOrDefault(region.Id);
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
-                    administration, axes.Decentralization, council, e);
+                    administration, axes.Decentralization, council, e,
+                    _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id));
                 regions[j] = region with { Community = community };
                 urban += community.Urban * weight;
                 stress += community.Stress * weight;
@@ -62,10 +63,15 @@ public sealed partial class WorldEngine
                 16 * pollution - 8 * stress - 20 * d.Observation.Shortfall -
                 (c.Access is { } controls ? 14 * controls.Malnutrition + 10 * controls.PowerShortage +
                     7 * controls.Exit + 8 * controls.Rationing : 0));
+            // JGSS measures current happiness and specific domains separately
+            // from life satisfaction. Use it only after the fieldwork closed.
+            var survey = _scenario.Civil?.Household(c.Id, date);
+            if (survey != null) standard = .9 * standard + 5 * (survey.Nonfinancial + survey.Happiness);
             var strata = Strata(c, e, standard, mobility);
             var consumer = Ease(prior?.HouseholdConfidence, Score(50 + 85 * (e.AnnualWageGrowth ?? 0)
                 - 65 * Math.Max(0, (e.Inflation ?? 0) - .03) - 20 * (living.ConsumptionPressure - .2)
                 + .24 * (strata.Sum(g => g.Share * g.Approval) - 55)), .18);
+            if (survey != null) consumer = .9 * consumer + 10 * survey.Finances;
             var firms = e.Industries.Sum(b => b.Small + b.Medium + b.Large);
             var entries = e.Industries.Sum(b => b.Opened - b.Closed) / Math.Max(1d, firms);
             var enterprise = Ease(prior?.BusinessConfidence, Score(50 + 85 * ((e.AnnualGrowth ?? .025) - .025)
@@ -137,7 +143,7 @@ public sealed partial class WorldEngine
     }
 
     private Community CloseCommunity(RegionDefinition def, RegionState r, Community? old, DateOnly date, long residents,
-        double administration, double delegation, Constituency? council, EconomicReport report)
+        double administration, double delegation, Constituency? council, EconomicReport report, WaterServices? networks)
     {
         var a = r.Accounts!;
         var physical = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id);
@@ -172,8 +178,13 @@ public sealed partial class WorldEngine
             - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
         var use = .32 + .15 * industry + .12 * urban + .07 * seasonal + .04 * warming;
+        var services = (r.HealthCoverage + r.EducationCoverage) / 2;
+        // Network connections inform service access, independently of
+        // rainfall and surface water. Unknown components retain the proxy.
+        var connected = (services * 2 + (networks?.PublicSupply?.Share ?? services) +
+            (networks?.Collection?.Share ?? services)) / 4;
         var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
-            .2 * (r.HealthCoverage + r.EducationCoverage) / 2), .09);
+            .2 * connected), .09);
         var delegated = Unit(delegation / 100) * .48;
         var operating = old == null ? 0 : delivery * Unit(old.LocalBudget / Math.Max(.001, a.Production.PublicServices));
         var waterEffort = old?.Priority == "Water" ? operating : 0;
@@ -182,7 +193,12 @@ public sealed partial class WorldEngine
         var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) + .055 * waterEffort);
         var stress = Unit(Math.Max(0, (.58 - water) * 1.8) + .4 * residual);
         var resources = Math.Max(0, (old?.Resources ?? 1) - (.00065 * extraction + .00008 * industry));
-        var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + .22 * urban - .17 * delivery), .03);
+        // Total treatment includes independent systems. Urban treatment alone
+        // is a lower bound where no all-systems figure is available.
+        var treated = networks?.Treated?.Share ?? networks?.UrbanTreatment?.Share ?? 0;
+        var advanced = Math.Min(treated, networks?.Tertiary?.Share ?? 0);
+        var urbanLoad = .22 * urban * (1 - .5 * treated - .25 * advanced);
+        var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + urbanLoad - .17 * delivery), .03);
         var priority = stress > .32 || drought > .45 ? "Water" : r.HealthCoverage < .75 ? "Health" :
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
         // Delegated part of already settled public services, in local currency millions.

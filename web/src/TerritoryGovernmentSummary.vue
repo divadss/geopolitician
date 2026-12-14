@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { durationLabel, numberFormat, dateFormat } from './format'
 import type { Country } from './api'
 
 defineProps<{ country: Country }>()
 const emit = defineEmits<{ politics: [] }>()
-const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
-const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+const numbers = numberFormat({ maximumFractionDigits: 1 })
+const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
 
 function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
 </script>
@@ -21,14 +22,14 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
       <div><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
       <div><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
       <div v-if="country.leader">
-        <dt>{{ country.leader.title }}</dt><dd>{{ country.leader.affiliation }}</dd>
+        <dt><span>{{ country.leader.title }}</span> <small>· Affiliation</small></dt><dd>{{ country.leader.affiliation }}</dd>
       </div>
       <template v-if="country.parliamentary">
         <div
           v-for="office in [country.parliamentary.headOfGovernment, country.parliamentary.headOfState]"
           :key="office.title"
         >
-          <dt>{{ office.title }}</dt>
+          <dt><span>{{ office.title }}</span> <small>· Affiliation</small></dt>
           <dd>
             {{ office.affiliation }}
             <time class="office-date" :datetime="office.inOfficeSince">
@@ -41,8 +42,8 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         </div>
       </template>
     </dl>
-    <div v-if="country.election || country.executive || country.assemblyOpening" class="overview-subsection">
-      <h4>Elections and mandates</h4>
+    <details v-if="country.election || country.executive || country.assemblyOpening" class="overview-disclosure">
+      <summary>Elections and mandates</summary>
       <dl class="overview-facts">
         <div v-if="country.assemblyOpening">
           <dt>{{ country.assemblyOpening.chamber }} convenes</dt>
@@ -51,7 +52,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         <template v-if="country.election">
           <div>
             <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
-            <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
+            <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ durationLabel(country.election.termYears, 'year') }}</dd>
           </div>
           <div v-if="country.election.nextElection">
             <dt>{{ country.election.rerun ? 'Legislative election rerun' : country.election.earlyElection ? 'Early legislative election' : 'Next legislative election' }}</dt>
@@ -64,14 +65,14 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
             <dt>Government takes office</dt><dd>{{ displayDate(country.assembly.appointment) }}</dd>
           </div>
           <div v-if="!country.parliamentary && !country.leader && !country.executive && !country.assembly && country.election.formsGovernment && country.election.winner">
-            <dt>Head of government</dt><dd>{{ country.election.winner.affiliation }}</dd>
+            <dt>Head of government · Affiliation</dt><dd>{{ country.election.winner.affiliation }}</dd>
           </div>
         </template>
         <template v-if="country.executive">
-          <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.affiliation }}</dd></div>
-          <div><dt>Presidential term</dt><dd>{{ country.executive.termYears }} years</dd></div>
+          <div><dt><span>{{ country.executive.office }}</span> <small>· Affiliation</small></dt><dd>{{ country.executive.affiliation }}</dd></div>
+          <div><dt>Presidential term</dt><dd>{{ durationLabel(country.executive.termYears, 'year') }}</dd></div>
           <div v-if="country.executive.nextTermYears != null">
-            <dt>Next presidential term</dt><dd>{{ country.executive.nextTermYears }} years</dd>
+            <dt>Next presidential term</dt><dd>{{ durationLabel(country.executive.nextTermYears, 'year') }}</dd>
           </div>
           <div v-if="country.executive.maximumTerms != null">
             <dt>{{ country.executive.lifetimeLimit ? 'Lifetime term limit' : 'Consecutive term limit' }}</dt>
@@ -91,7 +92,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
           </div>
         </template>
       </dl>
-    </div>
+    </details>
     <details v-if="country.assembly" class="ballot assembly overview-disclosure">
       <summary>{{ country.assembly.chamber }} seats</summary>
       <p class="assembly-summary">

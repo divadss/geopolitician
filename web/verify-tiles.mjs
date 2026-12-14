@@ -1,5 +1,5 @@
-// Compare with the pre-tiling MapLibre GeoJSON source in tile coordinates.
-// A byte comparison checks geometry, winding, feature order, tags and buffer.
+// Check the overview against the original coordinates, then compare the
+// tile encodings including geometry, winding, feature order, tags and buffer.
 import { readFileSync } from 'node:fs'
 import { GeoJSONVT } from '@maplibre/geojson-vt'
 import { fromGeojsonVt } from '@maplibre/vt-pbf'
@@ -7,6 +7,8 @@ import assert from 'node:assert/strict'
 
 import { flagFiles, sprites } from './flags.mjs'
 import { openingRegionalTotals } from '../scripts/opening-regional-totals.mjs'
+import { overviewGeometry } from './overview-geometry.mjs'
+import { encodeTile } from './src/atlas-tile.ts'
 
 // Check the published atlas against the scenario before launching the browser suite.
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -29,30 +31,106 @@ for (const sprite of sprites) {
 }
 const fixtures = [[14.43,50.08],[14.25,50],[179,-17.5],[-179.99,-16.5],[16.65,58.4],
   [12,47],[138,36],[0,0],[0,51.5],[180-1e-8,66],[105,10],[-52,-3],[-122,47],[4.4,51.6]]
-const encode = tile => tile?.features.length
-  ? Buffer.from(fromGeojsonVt({atlas:tile},{version:2,extent:8192})) : Buffer.alloc(0)
+const encode = (tile, name = 'atlas') => tile?.features.length
+  ? Buffer.from(fromGeojsonVt({[name]:tile},{version:2,extent:8192})) : Buffer.alloc(0)
 let checked=0
-for (const name of ['countries','regions','rivers']) {
-  const options = {buffer:2048,extent:8192,maxZoom:18,tolerance:name==='rivers'?8:0,updateable:true}
-  const index = new GeoJSONVT(JSON.parse(readFileSync('public/maps/'+name+'.geojson')),options)
-  const root='dist/maps/tiles/'+name+'/'
-  const compare=(z,x,y,actual)=>{
-    assert.ok(encode(index.getTile(z,x,y)).equals(actual), 'Geometry changed in '+[name,z,x,y].join('/'))
-    checked++
-  }
-  for(let z=0;z<=5;z++) for(let x=0;x<2**z;x++) for(let y=0;y<2**z;y++)
-    compare(z,x,y,readFileSync(root+[z,x,y].join('-')+'.pbf'))
-  for (const [lng,lat] of fixtures) {
-    const cache=new Map()
-    for (let z=6;z<=13;z++) {
-      const col=Math.floor((lng/360+.5)*2**z)
-      const row=Math.floor((.5-Math.asinh(Math.tan(Math.PI*lat/180))/(2*Math.PI))*2**z)
-      for (const x of [col,(col+1)%2**z]) for (const y of [row,row+1]) {
-        const path=root+'detail-'+(x>>(z-3))+'-'+(y>>(z-3))+'.json'
-        if (!cache.has(path)) cache.set(path,new GeoJSONVT(JSON.parse(readFileSync(path)),options))
-        compare(z,x,y,encode(cache.get(path).getTile(z,x,y)))
+const land = ['countries','regions'].map(name => read('public/maps/'+name+'.geojson'))
+const overview = overviewGeometry(land)
+const rings = geometry => geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
+function project([lon,lat]) {
+  return [lon*512/360, Math.asinh(Math.tan(Math.max(-85.051129, Math.min(85.051129,lat))*Math.PI/180))*256/Math.PI]
+}
+function checkLevel(layers, z) {
+  const kept = new Set()
+  for (const [i, layer] of layers.entries()) {
+    assert.equal(layer.features.length, land[i].features.length)
+    for (const [j, feature] of layer.features.entries()) {
+      const source = land[i].features[j]
+      assert.deepEqual(feature.properties, source.properties)
+      const original = rings(source.geometry)
+      const reduced = rings(feature.geometry)
+      assert.equal(original.length, reduced.length)
+      for (const [n, line] of reduced.entries()) {
+        assert.ok(line.length >= 4)
+        assert.deepEqual(line[0], line.at(-1))
+        for (const point of line) kept.add(point.join(','))
+        let from = 0
+        for (let k=1; k<line.length; k++) {
+          let to = from+1
+          while (to < original[n].length && (original[n][to][0] !== line[k][0] || original[n][to][1] !== line[k][1])) to++
+          assert.ok(to < original[n].length)
+          if (to > from+1) {
+            const [a,b] = project(line[k-1]), [c,d] = project(line[k])
+            const dx = c-a, dy = d-b
+            for(let s=from+1; s<to; s++) {
+              const [x,y] = project(original[n][s])
+              const t = Math.max(0, Math.min(1, ((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy || 1)))
+              assert.ok(Math.hypot(x-a-t*dx, y-b-t*dy) * 2**z <= 0.250001, 'Excessive error in '+source.properties.id)
+            }
+          }
+          from = to
+        }
+        assert.equal(from, original[n].length-1)
       }
     }
   }
+  // Every use of a shared vertex must make the same keep/drop decision.
+  for (const [i, layer] of land.entries()) for (const [j, feature] of layer.features.entries()) {
+    const reduced = rings(layers[i].features[j].geometry)
+    for (const [n, line] of rings(feature.geometry).entries()) {
+      assert.deepEqual(line.filter(point => kept.has(point.join(','))), reduced[n])
+    }
+  }
+  return layers
 }
-console.log(checked+' vector tiles matched the original geometry.')
+const levels = Array.from({length:4}, (_,z) => checkLevel(overview(z),z))
+console.log('Overview rings, shared vertices and subpixel error checked at zooms 0–3.')
+const prebuilt = {}
+const originalIndexes = {}
+const optionsFor = tolerance => ({buffer:2048,extent:8192,maxZoom:18,tolerance,updateable:true})
+for (const [i,name] of ['countries','regions','rivers'].entries()) {
+  const options = optionsFor(name==='rivers'?8:0)
+  const original = land[i] ?? read('public/maps/'+name+'.geojson')
+  const key = name === 'countries' ? 'atlas' : name
+  originalIndexes[key] = new GeoJSONVT(original, options)
+  prebuilt[key] = land[i] ? new GeoJSONVT(original, {...options,buffer:256}) : originalIndexes[key]
+  const root='dist/maps/tiles/'+name+'/'
+  for(let z=0;z<5;z++) {
+    const reference = land[i] && levels[z] ? new GeoJSONVT(levels[z][i],{...options,buffer:256}) : prebuilt[key]
+    for(let x=0;x<2**z;x++) for(let y=0;y<2**z;y++) {
+      const actual = readFileSync(root+[z,x,y].join('-')+'.pbf')
+      assert.ok(encode(reference.getTile(z,x,y)).equals(actual), 'Geometry changed in '+[name,z,x,y].join('/'))
+      checked++
+    }
+  }
+}
+for (const [name, tolerance] of [['neutral', 0], ['lakes', 8], ['regional-lakes', 6]]) {
+  prebuilt[name] = originalIndexes[name] = new GeoJSONVT(read('public/maps/'+name+'.geojson'), optionsFor(tolerance))
+}
+// A vector tile is a sequence of named protobuf layers. Compare the packed
+// bytes against independent encodings of each original layer, including empty tiles.
+function comparePacked(z, x, y, actual, sources) {
+  const layers = Object.entries(sources).map(([name, index]) => encode(index.getTile(z,x,y), name))
+  assert.ok(Buffer.concat(layers).equals(actual), 'Geometry changed in '+[z,x,y].join('/'))
+  checked += layers.length
+}
+for (let x=0;x<32;x++) for (let y=0;y<32;y++) {
+  comparePacked(5,x,y,readFileSync('dist/maps/tiles/countries/5-'+x+'-'+y+'.pbf'),prebuilt)
+}
+for (const [lng,lat] of fixtures) {
+  const cache = new Map()
+  for (let z=6;z<=13;z++) {
+    const col=Math.floor((lng/360+.5)*2**z)
+    const row=Math.floor((.5-Math.asinh(Math.tan(Math.PI*lat/180))/(2*Math.PI))*2**z)
+    for (const x of [col,(col+1)%2**z]) for (const y of [row,row+1]) {
+      const local = { ...originalIndexes }
+      for (const name of ['countries','regions','rivers']) {
+        const path='dist/maps/tiles/'+name+'/detail-'+(x>>(z-3))+'-'+(y>>(z-3))+'.json'
+        if (!cache.has(path)) cache.set(path,new GeoJSONVT(read(path),optionsFor(name==='rivers'?8:0)))
+        local[name === 'countries' ? 'atlas' : name] = cache.get(path)
+      }
+      comparePacked(z,x,y,encodeTile(local,z,x,y),originalIndexes)
+    }
+  }
+}
+console.log(checked+' vector tile layers matched the reference geometry at their zoom level.')

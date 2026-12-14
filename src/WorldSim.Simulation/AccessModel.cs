@@ -64,7 +64,8 @@ internal static class AccessModel
         return Math.Min(current.FromFirst, current.FromSecond);
     }
 
-    internal static double Permission(AccessState? origin, AccessState? target, bool domestic, double affinity)
+    internal static double Permission(AccessState? origin, AccessState? target, bool domestic, double affinity,
+        bool freeMovement = false, bool openBorder = false)
     {
         if (domestic) return 1 - .85 * (origin?.Residence ?? 0);
         if (origin == null && target == null) return 1;
@@ -72,6 +73,10 @@ internal static class AccessModel
         var arrival = 1 - (target?.Entry ?? 0);
         var restrictions = Math.Max(origin?.Exit ?? 0, target?.Entry ?? 0);
         if (affinity < -35 && restrictions > .9) return 0;
-        return departure * (.1 + .9 * departure) * arrival * Math.Clamp(1 + Math.Min(0, affinity) / 100, 0, 1);
+        var permission = departure * (.1 + .9 * departure) * arrival * Math.Clamp(1 + Math.Min(0, affinity) / 100, 0, 1);
+        if (restrictions >= .9 || affinity < -35) return permission;
+        if (freeMovement) permission += .8 * (1 - permission);
+        if (openBorder) permission += .5 * (1 - permission);
+        return permission;
     }
 }

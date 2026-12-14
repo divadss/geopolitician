@@ -1,0 +1,2727 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "eurostat-defense-costs-europe-1999",
+  "state": "ready",
+  "summary": "Výdaje sektoru vládních institucí na obranu v roce 1999 podle ESA 2010. Ve 29 zemích je k dispozici celé členění TE, D1 a P51G ve stejné jednotce. Poměry slouží jako odhad nákladové struktury. Island nemá stálou armádu. Slovenskou mezeru řeší samostatná rozpočtová dávka.",
+  "sources": [
+    {
+      "id": "estat-gf02-1999",
+      "publisher": "Eurostat",
+      "title": "General government expenditure by function (COFOG) (gov_10a_exp)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_exp?lang=en&freq=A&sector=S13&unit=MIO_NAC&cofog99=GF02&na_item=TE&na_item=D1&na_item=P51G&time=1999",
+      "accessed_on": "2026-12-14",
+      "edition": "Výřez JSON-stat, aktualizace 2026-10-21T23:00:00+0200, SHA-256 dd950962517926106a2657c8f88072a7e3ebb7af1eb7a2ed3c6498f368d06a3a"
+    },
+    {
+      "id": "estat-cofog-method",
+      "publisher": "Eurostat",
+      "title": "General government expenditure by function (COFOG) — metadata",
+      "url": "https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_exp_esms.htm",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "cofog-1999-be-total",
+      "record_set": "cofog-1999-be",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3096.7,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / BE / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-be-compensation",
+      "record_set": "cofog-1999-be",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2118.9,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / BE / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-be-fixed-investment",
+      "record_set": "cofog-1999-be",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 386.9,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / BE / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-bg-total",
+      "record_set": "cofog-1999-bg",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 376.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / BG / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-bg-compensation",
+      "record_set": "cofog-1999-bg",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 196.2,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / BG / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-bg-fixed-investment",
+      "record_set": "cofog-1999-bg",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 83.5,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / BG / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-cz-total",
+      "record_set": "cofog-1999-cz",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 39219,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / CZ / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-cz-compensation",
+      "record_set": "cofog-1999-cz",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25779,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / CZ / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-cz-fixed-investment",
+      "record_set": "cofog-1999-cz",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7370,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / CZ / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-dk-total",
+      "record_set": "cofog-1999-dk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19567.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / DK / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-dk-compensation",
+      "record_set": "cofog-1999-dk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9929.1,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / DK / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-dk-fixed-investment",
+      "record_set": "cofog-1999-dk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4359.2,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / DK / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-de-total",
+      "record_set": "cofog-1999-de",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23053,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / DE / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-de-compensation",
+      "record_set": "cofog-1999-de",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13322,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / DE / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-de-fixed-investment",
+      "record_set": "cofog-1999-de",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3849,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / DE / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ee-total",
+      "record_set": "cofog-1999-ee",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61.4,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / EE / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ee-compensation",
+      "record_set": "cofog-1999-ee",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19.6,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / EE / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ee-fixed-investment",
+      "record_set": "cofog-1999-ee",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.5,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / EE / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ie-total",
+      "record_set": "cofog-1999-ie",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 513.9,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / IE / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ie-compensation",
+      "record_set": "cofog-1999-ie",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 390,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / IE / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ie-fixed-investment",
+      "record_set": "cofog-1999-ie",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41.5,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / IE / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-el-total",
+      "record_set": "cofog-1999-el",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4480,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / EL / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-el-compensation",
+      "record_set": "cofog-1999-el",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1615,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / EL / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-el-fixed-investment",
+      "record_set": "cofog-1999-el",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1506,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / EL / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-es-total",
+      "record_set": "cofog-1999-es",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6635,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / ES / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-es-compensation",
+      "record_set": "cofog-1999-es",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4186,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / ES / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-es-fixed-investment",
+      "record_set": "cofog-1999-es",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1540,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / ES / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-fr-total",
+      "record_set": "cofog-1999-fr",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27641.3,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / FR / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-fr-compensation",
+      "record_set": "cofog-1999-fr",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14608.7,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / FR / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-fr-fixed-investment",
+      "record_set": "cofog-1999-fr",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4994,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / FR / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-hr-total",
+      "record_set": "cofog-1999-hr",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 511,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / HR / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-hr-compensation",
+      "record_set": "cofog-1999-hr",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 347.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / HR / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-hr-fixed-investment",
+      "record_set": "cofog-1999-hr",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.2,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / HR / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-it-total",
+      "record_set": "cofog-1999-it",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12623,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / IT / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-it-compensation",
+      "record_set": "cofog-1999-it",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8693,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / IT / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-it-fixed-investment",
+      "record_set": "cofog-1999-it",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2519,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / IT / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-cy-total",
+      "record_set": "cofog-1999-cy",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 191,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / CY / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-cy-compensation",
+      "record_set": "cofog-1999-cy",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 80.5,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / CY / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-cy-fixed-investment",
+      "record_set": "cofog-1999-cy",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61.3,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / CY / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lv-total",
+      "record_set": "cofog-1999-lv",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / LV / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lv-compensation",
+      "record_set": "cofog-1999-lv",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / LV / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lv-fixed-investment",
+      "record_set": "cofog-1999-lv",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / LV / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lt-total",
+      "record_set": "cofog-1999-lt",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 144.3,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / LT / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lt-compensation",
+      "record_set": "cofog-1999-lt",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / LT / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lt-fixed-investment",
+      "record_set": "cofog-1999-lt",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / LT / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lu-total",
+      "record_set": "cofog-1999-lu",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51.2,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / LU / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lu-compensation",
+      "record_set": "cofog-1999-lu",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / LU / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-lu-fixed-investment",
+      "record_set": "cofog-1999-lu",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.5,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / LU / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-hu-total",
+      "record_set": "cofog-1999-hu",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 149048,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / HU / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-hu-compensation",
+      "record_set": "cofog-1999-hu",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64812,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / HU / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-hu-fixed-investment",
+      "record_set": "cofog-1999-hu",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 52461,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / HU / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-mt-total",
+      "record_set": "cofog-1999-mt",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 28.4,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / MT / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-mt-compensation",
+      "record_set": "cofog-1999-mt",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24.1,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / MT / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-mt-fixed-investment",
+      "record_set": "cofog-1999-mt",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / MT / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-nl-total",
+      "record_set": "cofog-1999-nl",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6809,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / NL / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-nl-compensation",
+      "record_set": "cofog-1999-nl",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3593,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / NL / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-nl-fixed-investment",
+      "record_set": "cofog-1999-nl",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1563,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / NL / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-at-total",
+      "record_set": "cofog-1999-at",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1742.1,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / AT / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-at-compensation",
+      "record_set": "cofog-1999-at",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1120.4,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / AT / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-at-fixed-investment",
+      "record_set": "cofog-1999-at",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 294.9,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / AT / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-pl-total",
+      "record_set": "cofog-1999-pl",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9486,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / PL / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-pl-compensation",
+      "record_set": "cofog-1999-pl",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6565,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / PL / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-pl-fixed-investment",
+      "record_set": "cofog-1999-pl",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 285,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / PL / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-pt-total",
+      "record_set": "cofog-1999-pt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1735.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / PT / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-pt-compensation",
+      "record_set": "cofog-1999-pt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1092.6,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / PT / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-pt-fixed-investment",
+      "record_set": "cofog-1999-pt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 236.7,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / PT / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ro-total",
+      "record_set": "cofog-1999-ro",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1017.5,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / RO / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ro-compensation",
+      "record_set": "cofog-1999-ro",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 655,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / RO / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ro-fixed-investment",
+      "record_set": "cofog-1999-ro",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 139.2,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / RO / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-si-total",
+      "record_set": "cofog-1999-si",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 187.3,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / SI / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-si-compensation",
+      "record_set": "cofog-1999-si",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 98.3,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / SI / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-si-fixed-investment",
+      "record_set": "cofog-1999-si",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40.1,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / SI / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-fi-total",
+      "record_set": "cofog-1999-fi",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1918,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / FI / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-fi-compensation",
+      "record_set": "cofog-1999-fi",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 802,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / FI / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-fi-fixed-investment",
+      "record_set": "cofog-1999-fi",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 758,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / FI / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-se-total",
+      "record_set": "cofog-1999-se",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50915,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / SE / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-se-compensation",
+      "record_set": "cofog-1999-se",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11280,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / SE / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-se-fixed-investment",
+      "record_set": "cofog-1999-se",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17060,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / SE / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-is-total",
+      "record_set": "cofog-1999-is",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 87.3,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / IS / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-is-compensation",
+      "record_set": "cofog-1999-is",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.8,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / IS / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-is-fixed-investment",
+      "record_set": "cofog-1999-is",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / IS / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-no-total",
+      "record_set": "cofog-1999-no",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27277,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / NO / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-no-compensation",
+      "record_set": "cofog-1999-no",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11462,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / NO / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-no-fixed-investment",
+      "record_set": "cofog-1999-no",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8624,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / NO / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ch-total",
+      "record_set": "cofog-1999-ch",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5387,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / TE / CH / 1999, Total general government expenditure."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ch-compensation",
+      "record_set": "cofog-1999-ch",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.compensation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1671.2,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / D1 / CH / 1999, Compensation of employees."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    },
+    {
+      "id": "cofog-1999-ch-fixed-investment",
+      "record_set": "cofog-1999-ch",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "defense.cofog.expenditure.fixed-investment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1673.6,
+      "unit": "million_NAC_current",
+      "citations": [
+        {
+          "source_id": "estat-gf02-1999",
+          "locator": "gov_10a_exp, A / MIO_NAC / S13 / GF02 / P51G / CH / 1999, Gross fixed capital formation."
+        },
+        {
+          "source_id": "estat-cofog-method",
+          "locator": "3.8, 3.9, 4. Unit of measure."
+        }
+      ],
+      "notes": "MIO_NAC v běžných cenách dané řady včetně pevného přepočtu na euro tam, kde jej použil Eurostat. Pro podíly se dělí pouze položky téže země."
+    }
+  ],
+  "open_questions": [
+    "Porovnat národní a funkční členění včetně odvodů, civilních složek a výdajů mimo ministerstvo. Zůstatek obsahuje i jiné výdaje než provoz.",
+    "Samostatné podíly podle složky nejsou v národním součtu. Slovensko nemá za rok 1999 srovnatelné buňky GF02."
+  ]
+}

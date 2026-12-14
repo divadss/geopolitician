@@ -22,8 +22,32 @@ internal sealed partial class WorldCalibration
         var recorded = (property + violence + fraud + corruption) * reporting * recording;
         var referrals = recorded * clearance * .55;
         var capacity = referrals * (.98 + .24 * courts + .10 * resources) / (.875 - .10);
-        return new(property, violence, fraud, corruption, reporting, recording, 55 + 95 * resources, capacity);
+        return new(property, violence, fraud, corruption, reporting, recording, 55 + 95 * resources, capacity,
+            IntentionalHomicideRate(nation.Country.Id));
     }
+
+    // WDI VC.IHR.PSRC.P5 (UNODC), m2-institutions-safety. Equal weight for each
+    // available year to damp annual noise in small populations. Missing is unknown.
+    private static double? IntentionalHomicideRate(string country) => country switch
+    {
+        // 1999 and 2000
+        "BRN" => (1.25230306360291 + 1.22540009313041) / 2,
+        "DMA" => (10.1641510392844 + 2.91923924625243) / 2,
+        "KNA" => (13.4526131701083 + 6.63020056356705) / 2,
+        "LCA" => (10.2104631721356 + 14.500428708327) / 2,
+        "PSX" => (1.76687000941022 + 1.33257503468264) / 2,
+        "VCT" => (12.3493816488189 + 17.614161786076) / 2,
+        // 1999 only
+        "LIE" => 3.05558101873071,
+        // 2000 only
+        "ATG" => 6.67449807774455,
+        "BHS" => 22.8511433291645,
+        "BLZ" => 17.026648781764,
+        "GRD" => 13.9598514671804,
+        "KIR" => 3.38550776974033,
+        "TON" => .973923206155195,
+        _ => null
+    };
 
     private CountryDefinition Politics(CountryDefinition country)
     {

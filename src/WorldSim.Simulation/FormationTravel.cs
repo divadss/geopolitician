@@ -35,7 +35,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
                 routes.Leg(group, path[i - 1], path[i], date) is { } stage && Open(path[i - 1], path[i], stage.Mode);
         if (!accessible)
         {
-            var alternative = permitted ? routes.Find(group, destination, stations, forward, date, transit.Allowed, Open) : null;
+            var alternative = permitted ? routes.Find(group, destination, stations, transit.Allowed, forward, date, Open) : null;
             if (alternative is not { Days: > 0 })
             {
                 var reason = permitted ? "No open route with transit permission" : "Destination access suspended";

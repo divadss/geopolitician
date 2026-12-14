@@ -117,10 +117,14 @@ public static class ArmyFormations
     }
 
     public static HashSet<string> Stationable(Scenario scenario, IReadOnlyDictionary<string, string> owners,
-        IReadOnlyDictionary<string, string> controllers, string country, DateOnly date)
+        IReadOnlyDictionary<string, string> controllers, string country, DateOnly date) =>
+        Stationable(scenario, owners, controllers, country, date,
+            owners.Where(item => controllers.GetValueOrDefault(item.Key, item.Value) == country).Select(item => item.Key));
+
+    public static HashSet<string> Stationable(Scenario scenario, IReadOnlyDictionary<string, string> owners,
+        IReadOnlyDictionary<string, string> controllers, string country, DateOnly date, IEnumerable<string> controlled)
     {
-        var regions = owners.Where(item => controllers.GetValueOrDefault(item.Key, item.Value) == country)
-            .Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+        var regions = controlled.ToHashSet(StringComparer.Ordinal);
         foreach (var permit in scenario.Security?.BasingPermits ?? [])
             if (permit.CountryId == country && permit.From <= date && date < permit.Until &&
                 controllers.GetValueOrDefault(permit.RegionId, owners[permit.RegionId]) == owners[permit.RegionId])

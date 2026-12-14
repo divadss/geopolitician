@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Microsoft.Data.Sqlite;
 using WorldSim.Application;
 using WorldSim.Core;
 using WorldSim.Data;
@@ -13,6 +14,14 @@ public sealed class InterventionTests
     private static InterventionPolicy Rules => new(true, 1, []);
     private static InterventionOrder Order(string metric, long credits = 100) =>
         new(Guid.NewGuid(), Guid.NewGuid(), "CZE", metric, credits, 1, 1);
+
+    private static void DeleteTestDatabase(DirectoryInfo directory)
+    {
+        var path = Path.Combine(directory.FullName, "test.db");
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+        SqliteConnection.ClearPool(connection);
+        directory.Delete(recursive: true);
+    }
 
     [Fact]
     public void OneDebitAndWorldUpdateSurviveRetriesAndRestart()
@@ -59,7 +68,7 @@ public sealed class InterventionTests
             db.ChangeRules(Source.Value.Id, Rules with { Enabled = false });
             Assert.Throws<InvalidOperationException>(() => runner.Intervene(b, order, true));
         }
-        finally { dir.Delete(true); }
+        finally { DeleteTestDatabase(dir); }
     }
 
     [Fact]
@@ -92,7 +101,7 @@ public sealed class InterventionTests
             Assert.Equal(0, accounts.Visit(id, day.AddDays(3))!.Credits);
             Assert.Throws<InvalidOperationException>(() => runner.Intervene(id, purchase with { Direction = -1 }, false));
         }
-        finally { dir.Delete(true); }
+        finally { DeleteTestDatabase(dir); }
     }
 
     [Fact]
@@ -181,6 +190,36 @@ public sealed class InterventionTests
         Assert.Single(plan.World.Regions.Where((r, i) => r != state.Regions[i]));
         Assert.Throws<InvalidOperationException>(() => engine.Intervene(state, order with { Version = 2 }, Rules));
         Assert.Throws<InvalidOperationException>(() => engine.Intervene(state, order with { Metric = "support" }, Rules));
+    }
+
+    [Fact]
+    public void RegionalEditorAndSettlementUseTheSameOpeningWeightsAndCustomPrices()
+    {
+        var scenario = Source.Value;
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        const string region = "CZ-10";
+        var rules = Rules;
+        rules.Prices["satisfaction"] = 75;
+        rules.Prices["employment"] = 12_345;
+        var prices = InterventionMarket.RegionalPrices(scenario, world, "CZE", region, rules);
+        Assert.Equal(75, prices["satisfaction"]);
+        Assert.Empty(InterventionMarket.RegionalPrices(scenario, world, "SVK", region, rules));
+        foreach (var metric in new[] { "satisfaction", "employment", "perCapita", "gdp" })
+        {
+            var order = Order(metric) with { Region = region, Direction = -1 };
+            var receipt = engine.Intervene(world, order, rules).Receipt;
+            var change = receipt.Changes.Single(c => c.Metric == metric);
+            var units = InterventionMarket.Catalog[metric].Mode switch
+            {
+                "factor" => 10 * Math.Log(change.After / change.Before) / Math.Log(1.1),
+                "pp" => (change.After - change.Before) * 100,
+                _ => change.After - change.Before
+            };
+            Assert.Equal(-100, units * prices[metric], 6);
+        }
+        var revised = engine.Intervene(world, Order("population") with { Region = region }, rules).World;
+        Assert.Equal(prices, InterventionMarket.RegionalPrices(scenario, revised, "CZE", region, rules));
     }
 
     [Fact]

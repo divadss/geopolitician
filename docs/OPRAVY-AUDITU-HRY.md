@@ -82,7 +82,7 @@ V desetiletém běhu, pětiletém běhu s jiným semenem i volném běhu uzavře
 | 34 | České názvy | Federace a nově vzniklé státy používají vlastní název a identifikátor nezávisle na vlajce. |
 | 35 | Jídlo | Regionální bilanční přehled a měsíční CSV oddělují fyzický nedostatek, neuspokojenou poptávku při dostupných zásobách a ztráty skladováním. |
 | 36 | Přehled událostí | Deník slučuje běžnou migraci po zemích a měsících před stránkováním. Rozbalením lze získat podrobnosti. |
-| 37 | Přírodní rizika | Sucho vyžaduje opakovaný nedostatek srážek a nízké zásoby vody. Seismická expozice vychází z USGS. Rozsah škod zohledňuje místní služby. |
+| 37 | Přírodní rizika | Sucho vyžaduje opakovaný nedostatek srážek a nízké zásoby vody. Seismická expozice vychází z USGS a GSHAP 1999. Rozsah škod zohledňuje místní služby. |
 | 38 | Technologie | První milník závisí na specializaci, závislosti na dovozu energie a obchodním partnerovi. Další kroky mají vlastní předpoklady. |
 | 39 | Dopad cel | Kontrolní přepočet mění obchodní omezení při shodných výchozích dopravních kapacitách a počtech obyvatel. |
 
@@ -93,7 +93,7 @@ V desetiletém běhu, pětiletém běhu s jiným semenem i volném běhu uzavře
 - **Energetika.** Ve World 2000 se energetické projekty financují z uskutečněné nestátní tvorby kapitálu do podílu 35 %. Izolovaný výpočet samotné energetiky bez rozpočtů má plné financování. Podrobnosti uvádí [popis energetiky](ENERGY.md).
 - **HDP.** Investice se porovnávají s výchozím podílem. Obnova nevyužité kapacity vyžaduje současně průměrný měsíční výstup za posledních dvanáct měsíců pod 94 % výchozí hodnoty a pokles proti stejnému měsíci předchozího roku. Závisí na zaměstnanosti, dostupné energii, vstupech a investicích. Její roční příspěvek má strop 5 %. Vstupní cyklus zohledňuje obnovený růst po propadu. Zvýšení těžební kapacity vyžaduje zásoby, financování a předchozí růst u čistého vývozce. Rozšíření nabíhá postupně během prvních dvanácti měsíců. Příspěvek k poptávce vychází z realizovaného dodatečného objemu. Koeficienty jsou odhady.
 - **Jídlo.** Zkontrolováno 416 400 regionálních měsíčních bilancí za deset let. Maximální fyzická odchylka byla pod 0,0000001 jednotky. Na Filipínách činil v roce 2004 při semeni 2000 podíl fyzicky chybějícího jídla 4,89 % a odhad cenově nedostupného jídla 0,00 %. [Metoda skladování a účtování](ECONOMY.md) zachovává společnou jednotku.
-- **Přírodní rizika a technologie.** [Pravidla M5](M5.md) uvádějí prahy a zdroj dat USGS. Seismická expozice představuje hrubý odhad. Seznam milníků v dříve uložených hrách se zachovává.
+- **Přírodní rizika a technologie.** [Pravidla M5](M5.md) uvádějí prahy a zdroje USGS a GSHAP. Seismická expozice představuje hrubý odhad. Seznam milníků v dříve uložených hrách se zachovává.
 
 ## Opakování měření
 

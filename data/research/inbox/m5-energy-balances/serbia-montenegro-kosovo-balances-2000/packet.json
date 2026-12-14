@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-energy-balances",
+  "batch_id": "serbia-montenegro-kosovo-balances-2000",
+  "state": "ready",
+  "summary": "Bilance pro Srbsko a Kosovo z Eurostatu, doplněná samostatnou statistikou Černé Hory pro hranice správy SRB v lednu 2000. Údaje z jednotlivých částí federace se sčítají až při přípravě herních vstupů. Kosovo má samostatnou bilanci.",
+  "sources": [
+    {
+      "id": "estat-bal",
+      "publisher": "Eurostat",
+      "title": "Complete energy balances (nrg_bal_c)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_bal_c?lang=en&freq=A&time=2000&geo=RS&geo=XK&geo=ME&unit=KTOE",
+      "edition": "2026-12-10T23:00:00+0100",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "mne-strategy",
+      "publisher": "Republic of Montenegro, Ministry of Economy",
+      "title": "Energy Efficiency Strategy for Montenegro",
+      "url": "https://www.questionnaire.eu.me/Annexes/Annex072.pdf#page=81",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "unece-mne",
+      "publisher": "United Nations Economic Commission for Europe",
+      "title": "Environmental Performance Reviews, Serbia and Montenegro",
+      "url": "https://digitallibrary.un.org/record/489273/files/serbia_and_montenegro.pdf#page=172",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "srb-2000-production-solid-fossil",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.production.solid-fossil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8351.383,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.PPRD.C0000X0350-0370.KTOE.RS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-production-solid-fossil",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.production.solid-fossil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 929.688,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.PPRD.C0000X0350-0370.KTOE.XK, 2000"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-production-gas",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.production.gas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 623.452,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.PPRD.G3000.KTOE.RS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-production-gas",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.production.gas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.PPRD.G3000.KTOE.XK, 2000"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-production-oil",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.production.oil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 998.533,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.PPRD.O4000XBIO.KTOE.RS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-production-oil",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.production.oil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.PPRD.O4000XBIO.KTOE.XK, 2000"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-consumption-solid-fossil",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.consumption.solid-fossil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8644.973,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.GIC.C0000X0350-0370.KTOE.RS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-consumption-solid-fossil",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.consumption.solid-fossil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 968.9,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.GIC.C0000X0350-0370.KTOE.XK, 2000"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-consumption-gas",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.consumption.gas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1533.04,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.GIC.G3000.KTOE.RS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-consumption-gas",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.consumption.gas",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.GIC.G3000.KTOE.XK, 2000"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-consumption-oil",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.consumption.oil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1486.517,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.GIC.O4000XBIO.KTOE.RS, 2000"
+        }
+      ]
+    },
+    {
+      "id": "kos-2000-consumption-oil",
+      "record_set": "kos-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "energy.consumption.oil",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 330.236,
+      "unit": "ktoe",
+      "citations": [
+        {
+          "source_id": "estat-bal",
+          "locator": "nrg_bal_c, A.GIC.O4000XBIO.KTOE.XK, 2000"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-coal-plant",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.coal.plant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12723,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.2, 2000, Coal, TPP"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-coal-other",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.coal.other",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1097,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.2, 2000, Coal, Other"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-oil-heavy",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.oil.heavy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4292,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.2, 2000, Heavy fuel oil"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-oil-heating",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.oil.heating",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 474,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.2, 2000, Heating oil"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-oil-motor",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.oil.motor",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8091,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.2, 2000, Motor fuels"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-oil-lpg",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.oil.lpg",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61,
+      "unit": "TJ",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.2, 2000, Liquid gas"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-electricity-consumption",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.electricity.consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3949.1,
+      "unit": "GWh",
+      "citations": [
+        {
+          "source_id": "mne-strategy",
+          "locator": "p. 81, Table B.1, 2000, Electricity"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-electricity-total",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.electricity.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.8,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "unece-mne",
+          "locator": "Table 11.9, 2000, Total"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-electricity-thermal",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.electricity.thermal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "unece-mne",
+          "locator": "Table 11.9, 2000, Thermal"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-electricity-hydro",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.electricity.hydro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.5,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "unece-mne",
+          "locator": "Table 11.9, 2000, Hydro"
+        }
+      ]
+    },
+    {
+      "id": "srb-2000-montenegro-electricity-import",
+      "record_set": "srb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "energy.montenegro.electricity.import",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.3,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "unece-mne",
+          "locator": "Table 11.9, 2000, Import"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Dohledat těžbu černohorského lignitu podle výhřevnosti, případnou spotřebu zemního plynu mimo síť a přesnější rozlišení hrubé a čisté výroby elektřiny v roce 2000.",
+    "Prověřit rozdíl spotřeby elektřiny Černé Hory ve strategii (3 949,1 GWh) a v zaokrouhlené bilanci EHK OSN (3,8 TWh)."
+  ]
+}

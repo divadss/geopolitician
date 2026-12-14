@@ -3,6 +3,39 @@ import { monetaryUnions, openingDate } from './world-2000-policy.mjs'
 
 const catalog = name => JSON.parse(readFileSync(new URL('../data/catalogs/' + name, import.meta.url), 'utf8'))
 
+// These sources describe the opening arrangements outside the classified IMF rows.
+// Regional observations, quoted rates and later changes do not define national pegs.
+function applyAdditionalEvidence(profile, date) {
+  const path = '../data/research/inbox/m3-money/remaining-monetary-arrangements-and-cash-1999-2002/packet.json'
+  const packet = JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+  const sources = new Map(packet.sources.map(source => [source.id, source]))
+  const seen = new Set()
+  for (const row of packet.records) {
+    const regime = row.metric === 'money.exchange.arrangement'
+    const additionalCash = row.metric === 'money.cash.additional'
+    if (!regime && !additionalCash && row.metric !== 'money.cash.banknotes-issuer') continue
+    const currency = profile.currencies[row.subject.id]
+    const source = sources.get(row.citations[0]?.source_id)
+    const key = row.subject.id + '/' + row.metric + (additionalCash ? '/' + row.value : '')
+    if (!currency || !source || seen.has(key) || row.subject.mapping !== 'exact' ||
+        row.period.kind !== 'as-of' || row.period.end !== date || typeof row.value !== 'string' || !row.value.trim() ||
+        !['documented', 'published-estimate'].includes(row.status))
+      throw new Error('Invalid opening monetary observation ' + key)
+    seen.add(key)
+    const sourceId = 'money-' + source.id
+    const previous = additionalCash ? currency.source : regime ? currency.historicalRegimeSource : currency.openingCashIssuer?.source
+    if (previous && previous !== sourceId) throw new Error('Conflicting opening monetary observation ' + key)
+    profile.sources[sourceId] = {
+      name: source.publisher + ' · ' + source.title, url: source.url,
+      version: source.edition, license: 'Public factual records',
+    }
+    if (additionalCash) {
+      if (!currency.cash.includes(row.value)) throw new Error('Missing opening cash currency ' + key)
+    } else if (regime) Object.assign(currency, { historicalRegime: row.value, historicalRegimeSource: sourceId })
+    else currency.openingCashIssuer = { name: row.value, source: sourceId }
+  }
+}
+
 export function applyMonetaryEvidence(profile) {
   const { date, source, arrangements, unavailable, excluded } = catalog('exchange-arrangements-1999.json')
   const { sources, issuersBySource, historicalUnits, historicalInstitutionsBySource } = catalog('monetary-authorities-2000.json')
@@ -62,4 +95,5 @@ export function applyMonetaryEvidence(profile) {
       }
     }
   }
+  applyAdditionalEvidence(profile, date)
 }

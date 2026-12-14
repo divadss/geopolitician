@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-energy-balances",
+  "batch_id": "vat-italian-power-and-gas-supply-1998-2000",
+  "state": "ready",
+  "summary": "Dodávky elektřiny a zemního plynu z Itálie do Vatikánu. Nulová běžná výroba je doložena k roku 1998 a odhadnuta pro rok 2000. Italgas zahrnuje Vatikán do fakturace v Římě bez územního rozpisu. Z regionálního součtu se do hry nepřenáší žádná spotřeba.",
+  "sources": [
+    {
+      "id": "factbook-2000",
+      "publisher": "Central Intelligence Agency",
+      "title": "The World Factbook 2000, Holy See (Vatican City)",
+      "url": "https://user.iiasa.ac.at/~marek/fbook/00/geos/vt.html",
+      "edition": "2000, archiv IIASA",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "vatican-final-accounts",
+      "publisher": "Sala Stampa della Santa Sede",
+      "title": "Bollettino N. 0455, Bilancio Consuntivo del Governatorato dello Stato della Città del Vaticano per il 2008",
+      "url": "https://press.vatican.va/content/salastampa/it/bollettino/pubblico/2009/07/04/0455.pdf#page=2",
+      "edition": "2009-07-04",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "rome-2001",
+      "publisher": "Comune di Roma, Italgas",
+      "title": "Annuario statistico 2001, tavola 11.2",
+      "url": "https://www.comune.roma.it/web-resources/cms/documents/Annuario_2001.pdf#page=152",
+      "edition": "2001",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "vatican-btr",
+      "publisher": "Vatican City State",
+      "title": "First Biennial Transparency Report",
+      "url": "https://unfccc.int/sites/default/files/resource/Vatican%20City%20State%20BTR%20-%20December%202024.pdf#page=19",
+      "edition": "December 2024",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "vat-1998-electricity-generation-all",
+      "record_set": "vat-1998",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "factbook-2000",
+          "locator": "Holy See (Vatican City), Economy, Electricity – production (1998), consumption and imports."
+        }
+      ],
+      "notes": "Výroba je explicitně nulová. U spotřeby a dovozu množství chybí, dodavatelem je Itálie."
+    },
+    {
+      "id": "vat-2000-electricity-generation-all",
+      "record_set": "vat-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "energy.electricity.generation.all",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "kWh",
+      "citations": [
+        {
+          "source_id": "factbook-2000",
+          "locator": "Holy See (Vatican City), Economy, Electricity – production (1998), consumption and imports."
+        },
+        {
+          "source_id": "vatican-final-accounts",
+          "locator": "Bilancio Consuntivo del Governatorato, s. 2, první fotovoltaické zařízení na střeše Auly Pavla VI."
+        }
+      ],
+      "notes": "Předpoklad pro běžný provoz. Nouzové zdroje nemají zveřejněnou roční bilanci.",
+      "estimation": {
+        "search": "Dobový profil výslovně uvádí italské zásobování, avšak roční výrobu pouze pro rok 1998. První fotovoltaiku dokládá výkaz až pro rok 2008.",
+        "method": "Pro rok 2000 zachováváme výchozí nulovou výrobu z roku 1998. Poptávka se počítá samostatně z modelu.",
+        "assumptions": [
+          "Běžné dodávky do sítě se v letech 1998 až 2000 zásadně nezměnily.",
+          "Krátkodobou vlastní výrobu při výpadcích zanedbáváme."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "vat-2000-gas-imports-capacity-annual-equivalent",
+      "record_set": "vat-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "energy.gas.imports.capacity-annual-equivalent",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.05,
+      "unit": "TWh",
+      "citations": [
+        {
+          "source_id": "rome-2001",
+          "locator": "Tavola 11.2, Consumi di gas metano ed utenze, 1997–2001, poznámka (a) o území včetně Vatikánu."
+        },
+        {
+          "source_id": "vatican-btr",
+          "locator": "Část Energy, s. 19–20, grafy 3 a 4, roční odběr plynu pro dálkové vytápění a muzea od roku 2011."
+        }
+      ],
+      "notes": "Modelové roční maximum dodávek z Itálie. Měrný odběr ani technická kapacita pro rok 2000 nebyly zjištěny.",
+      "estimation": {
+        "search": "Italgas uvádí území obsluhované v letech 1997–2001. Chybí samostatný tok do Vatikánu. Pozdější zpráva dokládá řád spotřeby tepláren.",
+        "method": "Pozdější roční odběr hlavního vytápění 1,22 milionu standardních m³ a přibližně půl milionu m³ muzeí dává při orientačních 10 kWh/m³ zhruba 17 GWh. Pro zimní špičku počítáme trojnásobek středního odběru a zaokrouhlujeme na 0,05 TWh ročně.",
+        "assumptions": [
+          "Přenáší se pouze řád dostupné kapacity. Historická poptávka plynu zůstává samostatným odhadem.",
+          "Výměna paliv a stav vytápění se v čase měnily. Rozsah zimního maxima nemáme doložen."
+        ],
+        "confidence": "low"
+      }
+    }
+  ],
+  "open_questions": [
+    "Dohledat samostatný měřený odběr a dovoz elektřiny a paliv v letech 1999–2001, provoz záložních zdrojů a fyzickou kapacitu plynové přípojky. Oddělit provozy mimo území státu."
+  ]
+}

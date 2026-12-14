@@ -39,19 +39,22 @@ Na kartě **Economy** ukazuje **Trade and suppliers → Sector tariffs** sazby k
 
 **Výchozí sazby.** [Katalog](../data/catalogs/tariffs-2000.json) používá poslední dostupné obchodem vážené sazby doložky nejvyšších výhod (MFN) z let 1995–2000. Podkladem jsou [průmyslové výrobky](https://data.worldbank.org/indicator/TM.TAX.MANF.WM.FN.ZS) a [primární produkty](https://data.worldbank.org/indicator/TM.TAX.TCOM.WM.FN.ZS) z WDI. [Rešerše](../data/research/inbox/m5-bilateral-trade/wdi-mfn-tariffs-1995-2000/packet.json) zachovává i vyřazenou hodnotu 534,76 % u primárních produktů Džibutska. U chybějících dat model odhaduje průmyslovou sazbu od 1,5 % do 17,5 % podle uzavřenosti obchodu a základ pro primární produkty o 15 % výše. Rozhraní uvádí rok nebo označení **Estimated**.
 
-**Odvětví a dohody.** Průmyslová objednávka obsahuje 40 % strojů, 32 % elektroniky, 6 % kovů a 22 % vozidel. Násobky sazby 0,90, 0,75, 1,35 a 1,45 zachovávají vážený průměr před přirážkami. Energie používá 0,55násobek sazby primárních produktů a jediná souhrnná jednotka jídla 1,45násobek. Členství vychází ze začátku scénáře. Pozdější rozšíření se nepředpokládají. Přesná odvětvová struktura, slevy a chování vlád jsou herní odhady.
+**Odvětví a dohody.** Průmyslová objednávka obsahuje 40 % strojů, 32 % elektroniky, 6 % kovů a 22 % vozidel. Násobky sazby 0,90, 0,75, 1,35 a 1,45 zachovávají vážený průměr před přirážkami. Energie používá 0,55násobek sazby primárních produktů a jediná souhrnná jednotka jídla 1,45násobek. Vstup do [Evropské unie](EU.md) i vystoupení mění celní režim od účinnosti rozhodnutí. Přesná odvětvová struktura, slevy a chování vlád jsou herní odhady.
 
 | Uspořádání | Snížení průmyslového cla uvnitř skupiny | Snížení cla na primární produkty | Vnější sazba |
 | --- | ---: | ---: | --- |
-| EU-15 | 100 % | 100 % | společná podle EUU |
-| Česko a Slovensko | 100 % | 100 % | společná podle CZE |
+| Členové EU | 100 % | 100 % | společná podle EUU |
+| Evropské dohody | 100 % do EU, 90 % z EU | 0 % | národní mimo EU |
+| EU a Turecko | 100 % | 0 % | národní mimo EU |
+| EU a bývalý člen s novou dohodou | 90 % | 0 % | národní mimo EU |
+| Česko a Slovensko do přistoupení jedné země k EU | 100 % | 100 % | společná podle CZE |
 | NAFTA | 92 % | 65 % | národní |
 | EFTA a EHP | 100 % | 20 % | podle vlastní celní politiky |
 | MERCOSUR | 90 % | 70 % | zjednodušeně národní |
 
 **Dopad na obchod.** Po první uzávěrce lze při nižším clu i součtu cla a dopravy převést až 60 % původní objednávky k jiným průmyslovým dodavatelům. Nový odběr u každého může vyrůst až o 35 %. Dále platí limity zásob, dopravy a rozpočtu. Přehled vykazuje jen dodanou část přesunutých objednávek. Vývozce snižuje fakturu o 15 % vyměřeného průmyslového cla. Vývoz i dovoz se vykazují ve stejné snížené hodnotě. Domácí výrobci mohou v dalším měsíci získat část poptávky. Do cen se postupně promítá 60 % vybraného cla. U jídla a energie se clo počítá z hodnoty dodaného přeshraničního obchodu.
 
-**Postup sporu.** V lednu a červenci mohou vlády základní sazby upravit až o jeden procentní bod. V celní unii mají vlády stejnou váhu. Rozhodnutí zohledňují program vládních stran, podporu vlády, nezaměstnanost, obchodní bilanci, inflaci a nedostatek vstupů. Čtvrtletně může začít spor s dodavatelem alespoň 15 % průmyslového dovozu. Pravděpodobnost závisí také na vzájemné důvěře a obchodních dohodách. Stát nebo celní unie může vést nejvýše dva aktivní spory současně.
+**Postup sporu.** V lednu a červenci mohou vlády základní sazby upravit až o jeden procentní bod. Návrh Komise v EU vyžaduje kvalifikovanou většinu vážených hlasů Rady. V ostatních celních uniích mají vlády stejnou váhu. Rozhodnutí zohledňují program vládních stran, podporu vlády, nezaměstnanost, obchodní bilanci, inflaci a nedostatek vstupů. Čtvrtletně může začít spor s dodavatelem alespoň 15 % průmyslového dovozu. Pravděpodobnost závisí také na vzájemné důvěře a obchodních dohodách. Stát nebo celní unie může vést nejvýše dva aktivní spory současně.
 
 První přirážka činí 10 procentních bodů v jednom odvětví. Po třech měsících může druhá strana odpovědět v jiném odvětví. Přirážky se mohou po dalších kolech zvýšit až na 50 bodů na každé straně. Spor pokračuje i po zániku původní smlouvy. S délkou sporu roste ochota jednat. Po dohodě se přirážky snižují o 15 bodů za čtvrtletí až na nulu. Další spor mezi stejnými stranami je možný po roce.
 

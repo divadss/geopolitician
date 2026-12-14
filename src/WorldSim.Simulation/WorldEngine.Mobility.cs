@@ -63,6 +63,10 @@ public sealed partial class WorldEngine
         var offered = new double[owners.Length];
         var interest = new double[pools.Length];
         var departures = new double[pools.Length];
+        var newCommuters = new List<(int From, int To, double Weight, double Spare)>();
+        var month = world.Date.AddMonths(-1);
+        var firstPermits = _scenario.Civil is { } data && month.Year is 2000 or 2001
+            ? data.Permits[month.Year - 1999] / 12d : 0;
         foreach (var edge in _scenario.Security?.FormationNetwork?.Links ?? [])
         {
             if (edge.SeaCrossing || edge.FleetOnly || !_regionIndex.TryGetValue(edge.From, out var from)
@@ -77,7 +81,9 @@ public sealed partial class WorldEngine
                 communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, destination.Id))) continue;
             var affinity = source.Access is null && destination.Access is null ? 0 :
                 AccessModel.Affinity(_scenario, world, source.Id, destination.Id);
-            var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity);
+            var labourAccess = opening.Europe?.LabourAccess(source.Id, destination.Id) == true;
+            var openBorder = opening.Europe?.OpenBorder(source.Id, destination.Id) == true;
+            var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity, labourAccess, openBorder);
             var attraction = Math.Clamp(1 - pools[home].Wage / pools[host].Wage, 0, .8);
             var origin = world.Regions[from].Accounts!;
             var target = world.Regions[to].Accounts!;
@@ -86,15 +92,34 @@ public sealed partial class WorldEngine
             // Small employment centres draw on much larger neighbouring populations.
             var hub = destination.Id is "LUX" or "LIE" or "MCO" or "SMR" or "VAT";
             var vacancies = Math.Clamp(world.Regions[to].Employment - .75, 0, .25) * 4;
-            var applicants = workers * (hub ? .09 : .009) * attraction;
+            var applicants = workers * (hub ? .09 : .009) * attraction *
+                (labourAccess ? 1.15 : 1) * (openBorder ? 1.10 : 1);
             var positions = jobs * (hub ? .24 : .012) * vacancies;
             var count = Math.Min(applicants, positions) * permission;
+            if (firstPermits > 0 && source.Id == "CZE" && destination.Id == "DEU" && !labourAccess &&
+                applicants > 0 && positions > applicants && permission > 0)
+                newCommuters.Add((from, to, applicants, (positions - applicants) * permission));
             if (count < 1) continue;
             demand.Add((from, to, count));
             requested[from] += count;
             offered[to] += count;
             interest[host] += count;
             departures[home] += count;
+        }
+
+        // The register counts first permits, not the existing commuter stock.
+        // Offer one month's new entrants across eligible land crossings, subject
+        // to the same job, wage and home labour limits as continuing workers.
+        var totalWeight = newCommuters.Sum(c => c.Weight);
+        foreach (var route in newCommuters)
+        {
+            var count = Math.Min(route.Spare, firstPermits * route.Weight / totalWeight);
+            if (count < 1) continue;
+            demand.Add((route.From, route.To, count));
+            requested[route.From] += count;
+            offered[route.To] += count;
+            interest[owners[route.To]] += count;
+            departures[owners[route.From]] += count;
         }
 
         static double Scale(double available, double wanted) => wanted <= 0 ? 1 : Math.Clamp(available / wanted, 0, 1);

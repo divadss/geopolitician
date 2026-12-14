@@ -150,7 +150,9 @@ public sealed partial class WorldEngine
             var seniors = _pensions[index].BeneficiariesPerResident;
             var ages = DevelopmentModel.Age(old?.Ages, pop, births, deaths, migration, birthRate,
                 seniors > 0 ? seniors : 0.21 - 5 * birthRate);
-            if (_scenario.Id == "world-2000") ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation);
+            var vitalProfile = _scenario.Civil?.Profile(country.Id, date.AddMonths(-1).Year);
+            if (_scenario.Id == "world-2000")
+                ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation, vitalProfile?.Mortality);
             var pressure = DevelopmentModel.Escalate(country, observation, triggers[country.Id].FirstOrDefault()?.Id, events);
             if (old?.Pressure?.Stage != pressure?.Stage)
             {
@@ -286,7 +288,8 @@ public sealed partial class WorldEngine
             var migrantEffect = Math.Clamp((emigration - .003) * 60, 0, .30) * Math.Clamp((elapsed - 5) / 5, 0, 1);
             var highMortality = Math.Clamp((baseline?.DeathRate ?? .008) / .008 - 1, 0, 1);
             healthGains += highMortality * .30 * health * Math.Clamp(elapsed / 15, 0, 1);
-            var fertility = Math.Clamp((1 - migrantEffect) * transition * ages.WorkingAge / (basis * ages.InitialWorkingShare) *
+            var exposure = PopulationDynamics.BirthExposure(country.Id, ages, basis, vitalProfile);
+            var fertility = Math.Clamp((1 - migrantEffect) * transition * exposure *
                 (1 - 0.15 * observation.Shortfall - .18 * malnutrition - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
             var mortality = Math.Clamp(1 + .85 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
                 - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall + .37 * malnutrition, 0.75, 1.5);

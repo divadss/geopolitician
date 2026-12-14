@@ -40,20 +40,22 @@ internal sealed partial class PowerMarket
         }
         var sellers = books.Values.Where(s => Available(s) > 1e-9).ToDictionary(s => s.Id);
         double Available(Book s) => k == 4
-            ? Math.Max(0, (s.Output[k] - s.Need[k]) * (1 - s.IslandShare) + s.Imports[k] - s.Exports[k])
+            ? Math.Max(0, s.GridOutput - s.GridDemand + s.Imports[k] - s.Exports[k])
             : s.Available(k);
         double Need(Book b) => k == 4
-            ? (b.Need[k] - b.Output[k]) * (1 - b.IslandShare) + b.Exports[k] - b.Imports[k]
+            ? b.GridDemand - b.GridOutput + b.Exports[k] - b.Imports[k]
             : b.Need[k] + b.Target[k] - b.Balance(k) - (k == 1 ? b.AtSea : 0);
 
         var observed = new HashSet<(string, string)>();
         Offer? Quote(Book b, Book s, Route route, EnergyContract? deal = null)
         {
-            if (route.Legs.Any(i => network[i] == null || network[i]!.Remaining <= 1e-10)) return null;
             // The measured opening profile is gross border traffic, including
             // transit. Do not book a second through-flow on the same border.
-            if (route.Via.Length > 0 && route.Legs.Any(i =>
-                observed.Contains((Atlas.Lines[i].A, Atlas.Lines[i].B)))) return null;
+            foreach (var i in route.Legs)
+            {
+                if (network[i] == null || network[i]!.Remaining <= 1e-10) return null;
+                if (route.Via.Length > 0 && observed.Contains((Atlas.Lines[i].A, Atlas.Lines[i].B))) return null;
+            }
             var access = Access(s.Id, b.Id);
             if (k == 0 && b.Id == "USA" && s.Id == "IRN") return null;
             var prior = s.Id;
@@ -96,7 +98,7 @@ internal sealed partial class PowerMarket
             };
             fee += .025 * route.Via.Length;
             if (route.Mode is "LNG" or "freight")
-                fee += .0006 * Array.IndexOf(_suppliers[b.Id], s.Id);
+                fee += .0006 * _supplierRank[b.Index][s.Index];
             if (route.Gateway != null) fee += .035;
             var rate = deal == null ? s.Prices[k] : .94 * deal.Price + .06 * s.Prices[k];
             var established = partners.Contains(b.Id + "-" + s.Id);
@@ -208,8 +210,8 @@ internal sealed partial class PowerMarket
                 Profile(a, y, paired, dealBA);
                 // A country with a net import can still export in some hours.
                 // Cap the historic profile by current production and available grid.
-                if (e.Volume > reverse) Profile(b, x, Math.Min(e.Volume - reverse, Math.Max(0, a.Output[4] * (1 - a.IslandShare) - a.Exports[4])), dealAB);
-                else Profile(a, y, Math.Min(reverse - e.Volume, Math.Max(0, b.Output[4] * (1 - b.IslandShare) - b.Exports[4])), dealBA);
+                if (e.Volume > reverse) Profile(b, x, Math.Min(e.Volume - reverse, Math.Max(0, a.GridOutput - a.Exports[4])), dealAB);
+                else Profile(a, y, Math.Min(reverse - e.Volume, Math.Max(0, b.GridOutput - b.Exports[4])), dealBA);
                 if (retention == 1)
                 {
                     observed.Add((a.Id, b.Id));
@@ -220,14 +222,24 @@ internal sealed partial class PowerMarket
 
         var orders = books.Values.OrderBy(b => k == 4 && b.Origin.Generation.Sum() < .4 * b.Origin.Demand ? 0 : 1)
             .ThenBy(b => RandomEventCalendar.Sample(_scenario.EventSeed, month, "power-trade", b.Id)).ToArray();
-        IEnumerable<Route> Routes(Book b)
+        // Port ownership is fixed throughout this clearing. Keep the same two
+        // first destinations for every seller, including the second land leg.
+        var ports = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        string[] Hubs(string id)
+        {
+            if (!ports.TryGetValue(id, out var hubs))
+                ports[id] = hubs = _borders[id].Where(shipping!.HasPort).Order(StringComparer.Ordinal).Take(2).ToArray();
+            return hubs;
+        }
+        IEnumerable<Route> Routes(Book b, Book? contracted = null)
         {
             if (k is 0 or 1 or 4)
                 foreach (var route in _paths[(k, b.Id)])
-                    if (sellers.ContainsKey(route.Supplier)) yield return route;
+                    if (contracted == null ? sellers.ContainsKey(route.Supplier) : route.Supplier == contracted.Id) yield return route;
             if (k == 4) yield break;
             foreach (var s in sellers.Values)
             {
+                if (contracted != null && contracted != s) continue;
                 if (s == b || Available(s) <= 1e-9) continue;
                 if (k != 1 && _borders[b.Id].Contains(s.Id))
                     yield return new(s.Id, [], [], "rail");
@@ -248,13 +260,13 @@ internal sealed partial class PowerMarket
                     }
                     if (k is 2 or 3 || k == 0 && _paths[(0, b.Id)].Length == 0)
                     {
-                        var hubs = _borders[b.Id].Where(shipping.HasPort).Order(StringComparer.Ordinal).Take(2).ToArray();
+                        var hubs = Hubs(b.Id);
                         foreach (var hub in hubs)
                             if (hub != s.Id) yield return new(s.Id, [hub], [], "freight", hub);
                         // Double-landlocked buyers need a second land leg after unloading.
                         if (hubs.Length == 0)
                             foreach (var via in _borders[b.Id].Order(StringComparer.Ordinal))
-                                foreach (var hub in _borders[via].Where(shipping.HasPort).Order(StringComparer.Ordinal).Take(2))
+                                foreach (var hub in Hubs(via))
                                     if (hub != s.Id) yield return new(s.Id, [hub, via], [], "freight", hub);
                     }
                     continue;
@@ -274,7 +286,7 @@ internal sealed partial class PowerMarket
                 var request = k == 4 ? Need(b) : Math.Max(Math.Min(Need(b), deal.Minimum / .65),
                     Math.Min(deal.Minimum, Need(b) + b.Need[k] * .35));
                 if (request <= 1e-9) continue;
-                var route = Routes(b).FirstOrDefault(r => r.Supplier == s.Id && r.Mode == deal.Mode &&
+                var route = Routes(b, s).FirstOrDefault(r => r.Mode == deal.Mode &&
                     r.Legs.All(i => network[i] is { Remaining: > 1e-9 }));
                 if (route != null && Quote(b, s, route, deal) is { } offer)
                     Deliver(b, offer, Math.Min(Available(s), request), deal);

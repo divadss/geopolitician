@@ -1,0 +1,163 @@
+{
+  "year": 2000,
+  "terminals": [
+    {
+      "id": "airport-waw",
+      "name": "Warszawa–Okęcie",
+      "mode": "airport",
+      "regionId": "PL-MZ",
+      "longitude": 20.96694,
+      "latitude": 52.16583,
+      "monthlyCapacity": {
+        "passengers": 400926,
+        "energy": 0,
+        "food": 0
+      },
+      "estimated": true
+    },
+    {
+      "id": "airport-frankfurt",
+      "name": "Frankfurt Airport",
+      "mode": "airport",
+      "regionId": "DE-HE",
+      "longitude": 8.572,
+      "latitude": 50.05,
+      "monthlyCapacity": {
+        "passengers": 4533629,
+        "energy": 0,
+        "food": 0
+      },
+      "estimated": true
+    },
+    {
+      "id": "airport-nrt",
+      "name": "New Tokyo International Airport (Narita)",
+      "mode": "airport",
+      "regionId": "JP-12",
+      "longitude": 140.393,
+      "latitude": 35.772,
+      "monthlyCapacity": {
+        "passengers": 2579218,
+        "energy": 0,
+        "food": 0
+      },
+      "estimated": true
+    },
+    {
+      "id": "airport-singapore-changi",
+      "name": "Singapore Changi Airport",
+      "mode": "airport",
+      "regionId": "SG-04",
+      "longitude": 103.989,
+      "latitude": 1.356,
+      "monthlyCapacity": {
+        "passengers": 3666667,
+        "energy": 0,
+        "food": 0
+      },
+      "estimated": false
+    }
+  ],
+  "links": [
+    {
+      "fromRegionId": "GB-LONDON",
+      "toRegionId": "CZ-10",
+      "mode": "air",
+      "monthlyCapacity": 25000,
+      "annualOvernightDemand": 48439,
+      "annualDayDemand": 278,
+      "nightsPerStay": 3,
+      "fareUsd": 92.2
+    },
+    {
+      "fromRegionId": "CZ-10",
+      "toRegionId": "GB-LONDON",
+      "mode": "air",
+      "monthlyCapacity": 25000,
+      "annualOvernightDemand": 32029,
+      "annualDayDemand": 982,
+      "nightsPerStay": 4,
+      "fareUsd": 92.2
+    },
+    {
+      "fromRegionId": "GB-LONDON",
+      "toRegionId": "PL-MZ",
+      "mode": "air",
+      "monthlyCapacity": 24000,
+      "annualOvernightDemand": 42492,
+      "annualDayDemand": 244,
+      "nightsPerStay": 2,
+      "fareUsd": 129.81
+    },
+    {
+      "fromRegionId": "PL-MZ",
+      "toRegionId": "GB-LONDON",
+      "mode": "air",
+      "monthlyCapacity": 24000,
+      "annualOvernightDemand": 28097,
+      "annualDayDemand": 862,
+      "nightsPerStay": 4,
+      "fareUsd": 129.81
+    },
+    {
+      "fromRegionId": "GB-LONDON",
+      "toRegionId": "DE-HE",
+      "mode": "air",
+      "monthlyCapacity": 95000,
+      "annualOvernightDemand": 57210,
+      "annualDayDemand": 3393,
+      "nightsPerStay": 2,
+      "fareUsd": 57.77
+    },
+    {
+      "fromRegionId": "DE-HE",
+      "toRegionId": "GB-LONDON",
+      "mode": "air",
+      "monthlyCapacity": 95000,
+      "annualOvernightDemand": 83670,
+      "annualDayDemand": 8121,
+      "nightsPerStay": 4,
+      "fareUsd": 57.77
+    },
+    {
+      "fromRegionId": "GB-LONDON",
+      "toRegionId": "JP-12",
+      "mode": "air",
+      "monthlyCapacity": 59000,
+      "annualOvernightDemand": 22528,
+      "annualDayDemand": 0,
+      "nightsPerStay": 9,
+      "fareUsd": 847.45
+    },
+    {
+      "fromRegionId": "JP-12",
+      "toRegionId": "GB-LONDON",
+      "mode": "air",
+      "monthlyCapacity": 59000,
+      "annualOvernightDemand": 149882,
+      "annualDayDemand": 0,
+      "nightsPerStay": 4,
+      "fareUsd": 847.45
+    },
+    {
+      "fromRegionId": "GB-LONDON",
+      "toRegionId": "SG-04",
+      "mode": "air",
+      "monthlyCapacity": 53000,
+      "annualOvernightDemand": 50210,
+      "annualDayDemand": 0,
+      "nightsPerStay": 9,
+      "fareUsd": 961.53
+    },
+    {
+      "fromRegionId": "SG-04",
+      "toRegionId": "GB-LONDON",
+      "mode": "air",
+      "monthlyCapacity": 53000,
+      "annualOvernightDemand": 39257,
+      "annualDayDemand": 0,
+      "nightsPerStay": 4,
+      "fareUsd": 961.53
+    }
+  ]
+}

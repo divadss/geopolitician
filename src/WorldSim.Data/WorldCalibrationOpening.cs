@@ -129,6 +129,21 @@ internal sealed partial class WorldCalibration
         })];
     }
 
+    private HashSet<string>? SeismicExposure()
+    {
+        var exposed = ExposedRegions(_opening.Epicentres);
+        if (_opening.PeakGroundAcceleration.Count == 0) return exposed;
+        exposed ??= new(StringComparer.Ordinal);
+        foreach (var (id, pga) in _opening.PeakGroundAcceleration)
+        {
+            if (!_regionById.ContainsKey(id)) throw new InvalidDataException($"Unknown GSHAP region {id}.");
+            // The GSHAP high-hazard class supplements the short earthquake record.
+            // PGA is in m/s². Its 475-year return level is not an event probability.
+            if (pga > 2.4) exposed.Add(id);
+        }
+        return exposed;
+    }
+
     private HashSet<string>? ExposedRegions(IReadOnlyList<HazardLocation>? locations)
     {
         if (locations is not { Count: > 0 }) return null;
@@ -149,14 +164,18 @@ internal sealed partial class WorldCalibration
             var reference = indicators?.Food;
             if (reference is null)
             {
-                var cerealPerResident = indicators?.CerealTonnes is { } tonnes ? tonnes / nation.Population : (double?)null;
-                var selfSupply = cerealPerResident is { } local ? Math.Clamp(local / 0.32, 0, 2) : 1;
+                var supply = _opening.FoodSupply.GetValueOrDefault(nation.Id);
+                var cereals = indicators?.CerealTonnes ?? supply?.CerealTonnes;
+                var grainIndex = cereals is { } tonnes ? Math.Clamp(tonnes / nation.Population / 0.32, 0, 2) : 1;
+                // A calorie-based balance supersedes the grain proxy, including where the harvest exceeds annual needs.
+                var monthsProduced = supply?.SelfSufficiency is { } share ? 12 * share : 12.35 + (grainIndex - 1) * 1.5;
+                var demandPerResident = supply?.AnnualDemand is { } annualDemand
+                    ? annualDemand / 12 / nation.Population : 1 / 40_000d;
                 foreach (var region in modeled)
                 {
-                    var demand = region.Population / 40_000d;
+                    var demand = region.Population * demandPerResident;
                     var month = HarvestMonth(region.Latitude);
-                    // Grain output is one component of the aggregate food unit. The remaining supply is estimated.
-                    yield return new(region.Id, demand, demand * (12.35 + (selfSupply - 1) * 1.5), month, demand * (month + 2.5));
+                    yield return new(region.Id, demand, demand * monthsProduced, month, demand * (month + 2.5));
                 }
                 continue;
             }
@@ -169,6 +188,8 @@ internal sealed partial class WorldCalibration
                 throw new InvalidDataException($"The food totals for {nation.Id} must cover its authored regional pilots.");
             var population = modeled.Sum(region => region.Population);
             var area = modeled.Sum(region => region.AreaKm2);
+            var weights = RegionalHarvestWeights(nation);
+            var harvestWeight = weights is null ? area : modeled.Sum(r => weights[r.Id]);
             var priority = nation.Country.Access?.PriorityRegion;
             // Allocate an extra buffer to priority districts without increasing
             // the national stock. Less populated districts still retain reserves.
@@ -177,8 +198,11 @@ internal sealed partial class WorldCalibration
             foreach (var region in modeled)
             {
                 var share = (double)region.Population / population;
-                yield return new(region.Id, demandLeft * share, harvestLeft * region.AreaKm2 / area,
-                    reference.HarvestMonth, stockLeft * (priority is null ? share : Weight(region) / totalWeight));
+                var production = (weights?[region.Id] ?? region.AreaKm2) / harvestWeight;
+                var stored = priority != null ? Weight(region) / totalWeight :
+                    weights is null ? share : (share + production) / 2;
+                yield return new(region.Id, demandLeft * share, harvestLeft * production,
+                    reference.HarvestMonth, stockLeft * stored);
             }
         }
     }
@@ -202,20 +226,72 @@ internal sealed partial class WorldCalibration
         }
     }
 
-    private Dictionary<string, int> EstimatedHospitalBeds()
+    private IEnumerable<RegionalServiceDefinition> OpeningServices(Nation nation,
+        IReadOnlyDictionary<string, RegionalServiceDefinition> prior)
     {
-        var result = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var nation in _nations)
+        var regions = nation.Country.Regions;
+        var calibration = _opening.Countries.GetValueOrDefault(nation.Id);
+        var primary = calibration?.PrimarySchool;
+        var pupilsPerTeacher = calibration?.PupilsPerTeacher ?? 18;
+        var schools = regions.Select(r => prior.GetValueOrDefault(r.Id)?.Education ??
+            _workServices.School(r.Id, pupilsPerTeacher)).ToArray();
+        var entrants = Allocate(primary?.AnnualCohort, i => schools[i]?.Demand);
+        var teachers = Allocate(primary?.IntakeTeachers, i => schools[i]?.StaffFte, whole: false);
+        var hospitals = regions.Select(r => _workServices.Hospital(r.Id)).ToArray();
+        var localCare = regions.Select((r, i) => prior.GetValueOrDefault(r.Id)?.Healthcare ?? hospitals[i]?.Healthcare).ToArray();
+        // Insurer cases and institutional beds cover a broader scope than curative
+        // care. Use their geographic shares to apportion the national residual.
+        var patients = Allocate(calibration?.AnnualDischarges / 12d, i => localCare[i]?.Demand,
+            weights: i => hospitals[i]?.InsuredAdmissions);
+        var beds = Allocate(calibration?.CurativeBeds, i => _workServices.CurativeBeds(regions[i].Id),
+            weights: i => hospitals[i]?.InstitutionalBeds);
+        for (var i = 0; i < regions.Length; i++)
         {
-            if (_opening.Countries.GetValueOrDefault(nation.Id)?.CurativeBeds is not { } beds) continue;
-            var missing = nation.Country.Regions.Where(region => _workServices.CurativeBeds(region.Id) is null).ToArray();
-            var known = nation.Country.Regions.Sum(region => _workServices.CurativeBeds(region.Id) ?? 0);
-            var available = Math.Max(0, beds - known);
-            var population = missing.Sum(region => region.Population);
-            foreach (var region in missing)
-                result.Add(region.Id, (int)Math.Round((double)available * region.Population / population));
+            var region = regions[i];
+            var known = prior.GetValueOrDefault(region.Id);
+            var opening = region.Opening ?? nation.Country.Opening ?? OpeningStatistics.Default;
+            var education = schools[i] ?? Capacity((int?)entrants[i] ?? Count(region.Population * .014),
+                opening.EducationCoverage, pupilsPerTeacher, .13, teachers[i]);
+            int? treatments = beds[i] is { } count
+                ? (int)Math.Round(count * (365d / 12) * .85 / (calibration?.AverageHospitalStay ?? 9.5)) : null;
+            var physicians = hospitals[i] is { InpatientPhysicians: { } staff, InstitutionalBeds: { } stock }
+                ? staff * beds[i] / stock : null;
+            var healthcare = localCare[i] ?? Capacity((int?)patients[i] ?? Count(region.Population * .013),
+                opening.HealthCoverage, 10, .1, physicians, treatments);
+            yield return new(region.Id, education, healthcare, known?.AdmissionMonth ?? calibration?.SchoolAdmissionMonth);
         }
-        return result;
+
+        static ServiceCapacityDefinition Capacity(int demand, double coverage, int unitsPerStaff, double budget,
+            double? staff = null, int? physical = null)
+        {
+            var funded = demand == 0 ? 0 : Count(demand * Math.Clamp(coverage, .15, 1));
+            return new(demand, funded, physical ?? Count(demand * 1.18), staff ?? (double)(physical ?? funded) / unitsPerStaff,
+                unitsPerStaff, budget);
+        }
+
+        // Deduct observed local values first. Cumulative rounding preserves the remaining national total.
+        double?[] Allocate(double? total, Func<int, double?> local, bool whole = true, Func<int, int?>? weights = null)
+        {
+            var values = Enumerable.Range(0, regions.Length).Select(local).ToArray();
+            if (total is null) return values;
+            var missing = Enumerable.Range(0, regions.Length).Where(i => values[i] is null).ToArray();
+            var observed = weights != null && missing.All(i => weights(i) > 0);
+            long Weight(int i) => observed ? weights!(i)!.Value : regions[i].Population;
+            var population = missing.Sum(Weight);
+            if (population == 0) return values;
+            var balance = Math.Max(0, total.Value - values.Sum(v => v ?? 0));
+            long people = 0;
+            var allocated = 0d;
+            foreach (var i in missing)
+            {
+                people += Weight(i);
+                var target = balance * people / population;
+                if (whole) target = Math.Round(target);
+                values[i] = target - allocated;
+                allocated = target;
+            }
+            return values;
+        }
     }
 
     private static double[] Normalize(IReadOnlyList<double> values, double total)

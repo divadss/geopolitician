@@ -44,7 +44,7 @@ internal sealed partial class WorldCalibration
             .ToDictionary(item => item.Id, item => item.nation, StringComparer.Ordinal);
     }
 
-    public static Scenario Apply(Scenario world, string path) => new WorldCalibration(world, path).Apply();
+    public static Scenario Apply(Scenario world, string path) => new WorldCalibration(CivilInputs(world, path), path).Apply();
 
     private Scenario Apply()
     {
@@ -82,7 +82,7 @@ internal sealed partial class WorldCalibration
             EnergyOrigins = _opening.EnergyOrigins,
             IndustrialTrade = IndustrialTrade(),
             VolcanicRegions = ExposedRegions(_opening.Volcanoes),
-            SeismicRegions = ExposedRegions(_opening.Epicentres),
+            SeismicRegions = SeismicExposure(),
             PublicServices = services,
             CivilTransport = transport,
             PublicInvestment = Investment(services, transport),
@@ -145,23 +145,30 @@ internal sealed partial class WorldCalibration
         var liquidity = 0.2 * assets;
         var deposits = 0.69 * assets;
         var observedCapital = published?.BankCapitalShare;
+        var observedImpaired = published?.NonperformingShare;
         var capital = observedCapital ?? (0.095 + 0.025 * share + 0.01 * Math.Min(1, loansToOutput));
         var equity = capital * assets;
         var policyRate = Math.Clamp(nation.Currency.ReferenceRate, 0, 0.35);
         // Deeper credit markets include more long-term loans. Approximate a mixed
         // amortization schedule of five to twenty years for estimated balance sheets.
         var repaymentMonths = 60 + 180 * Math.Min(1, loansToOutput);
-        return new(nation.Id, _world.Start, new(loans, loans * (0.1 - 0.068 * share), liquidity,
+        var evidence = ImmutableArray.CreateBuilder<BankingEvidence>();
+        if (observedCapital.HasValue)
+            evidence.Add(new(_world.Start, "Bank capital and reserves", "The 1999 capital and reserves ratio anchors the estimated opening equity share.",
+                "https://databank.worldbank.org/metadataglossary/global-financial-development/series/GFDD.SI.03"));
+        if (observedImpaired.HasValue)
+            evidence.Add(new(_world.Start, "Nonperforming loans", "The 1999 ratio of nonperforming to gross loans applies to the estimated opening loan stock.",
+                "https://databank.worldbank.org/metadataglossary/global-financial-development/series/GFDD.SI.02"));
+        if (evidence.Count == 0)
+            evidence.Add(new(_world.Start, "Scenario estimate", "The opening balance uses opening output and a broad income-dependent credit range.", BankSource));
+        return new(nation.Id, _world.Start, new(loans, loans * (observedImpaired ?? (0.1 - 0.068 * share)), liquidity,
             assets - loans - liquidity, deposits, assets - deposits - equity, equity), policyRate + 0.025,
             policyRate + 0.035, policyRate * 0.65, 0.18 + 0.27 * share,
             MinimumCapitalRatio: Math.Min(0.055 + 0.008 * (1 - share), capital * 0.68),
             MinimumLiquidityRatio: 0.08, MonthlyPrincipalShare: 1 / repaymentMonths,
             MonthlyDefaultShare: 0.0014 + 0.0018 * (1 - share), MonthlyWriteOffShare: 0.008, Source: BankSource,
             LiquidityFacility: new(_world.Start, new DateOnly(9998, 12, 1), assets * 0.12, 0.45, 0.018, 0.15),
-            Evidence: observedCapital is null
-                ? [new(_world.Start, "Scenario estimate", "The opening balance uses opening output and a broad income-dependent credit range.", BankSource)]
-                : [new(_world.Start, "Bank capital and reserves", "Year-end 1999 capital and reserves anchor the equity share of the estimated opening balance.",
-                    "https://data.worldbank.org/indicator/GFDD.SI.03")],
+            Evidence: evidence.ToImmutable(),
             AutomaticCapitalSupport: true, InterestBearingDepositShare: 0.58 + 0.16 * share);
     }
 
@@ -233,7 +240,11 @@ internal sealed partial class WorldCalibration
                 [.. nation.Country.Regions.Where(region => !assigned.Contains(region.Id)).Select(region => region.Id)]))
             .Where(item => !item.RegionIds.IsEmpty);
         var observed = _opening.Countries.Where(row => row.Value.Food is not null)
-            .Select(row => new ObservedHarvest(row.Key, new(_world.Start.Year, row.Value.Food!.HarvestMonth, 1)));
+            .Select(row => new ObservedHarvest(row.Key, new(_world.Start.Year, row.Value.Food!.HarvestMonth, 1)))
+            .Concat(_nations.Where(nation => _opening.FoodSupply.GetValueOrDefault(nation.Id)?.SelfSufficiency is not null &&
+                _opening.Countries.GetValueOrDefault(nation.Id)?.Food is null)
+                .SelectMany(nation => nation.Country.Regions.Select(region => HarvestMonth(region.Latitude)).Distinct()
+                    .Select(month => new ObservedHarvest(nation.Id, new(_world.Start.Year, month, 1)))));
         return original with
         {
             Areas = [.. original.Areas, .. areas],
@@ -244,8 +255,16 @@ internal sealed partial class WorldCalibration
     private TourismDefinition Tourism(IEnumerable<(string From, string To)> routes)
     {
         var original = _world.Tourism ?? new([], [], null);
+        if (_opening.Accommodation.Keys.Any(id => !_regionById.ContainsKey(id)))
+            throw new InvalidDataException("Visitor accommodation must refer to a region in the opening world.");
         var observedSeasons = _nations.Where(nation => _opening.Countries.GetValueOrDefault(nation.Id)?.TourismNights is not null)
             .ToDictionary(nation => nation.Id, nation => Normalize(_opening.Countries[nation.Id].TourismNights!, 1), StringComparer.Ordinal);
+        foreach (var (id, country) in _opening.Countries)
+        {
+            if (country.TourismExcludedRegions is { } excluded && (country.TourismNights is null ||
+                excluded.Any(region => region is null || _owners.GetValueOrDefault(region)?.Id != id)))
+                throw new InvalidDataException($"Invalid tourism region exclusions for {id}.");
+        }
         var capacity = Complete(original.Destinations, item => item.RegionId, _regions.Select(region =>
         {
             var nation = _owners[region.Id];
@@ -253,8 +272,11 @@ internal sealed partial class WorldCalibration
             var season = region.Latitude < -15
                 ? new[] { 1.15, 1.1, 1, 0.95, 0.9, 0.9, 0.9, 0.9, 0.95, 1, 1.05, 1.25 }
                 : new[] { 0.85, 0.85, 0.95, 1, 1.05, 1.1, 1.2, 1.2, 1.05, 1, 0.9, 0.85 };
-            return new TourismDestination(region.Id, Count(region.Population * (0.001 + 0.004 * share)), 3 + 15 * share,
-                1.5 + 6 * share, 0.012, [.. observedSeasons.GetValueOrDefault(nation.Id, Normalize(season, 1))]);
+            var beds = _opening.Accommodation.GetValueOrDefault(region.Id)?.Beds ?? Count(region.Population * (0.001 + 0.004 * share));
+            var weights = observedSeasons.TryGetValue(nation.Id, out var national) &&
+                _opening.Countries[nation.Id].TourismExcludedRegions?.Contains(region.Id) != true
+                ? national : Normalize(season, 1);
+            return new TourismDestination(region.Id, beds, 3 + 15 * share, 1.5 + 6 * share, 0.012, [.. weights]);
         }));
         var estimated = routes.Concat(AirRoutes())
             .Distinct().Select(route =>
@@ -265,10 +287,12 @@ internal sealed partial class WorldCalibration
                 var air = _owners[route.From].Id != _owners[route.To].Id;
                 var ferry = !air && Water(route.From, route.To);
                 var size = Math.Min(from.Population, to.Population);
+                var stays = _opening.Accommodation.GetValueOrDefault(to.Id);
+                var nights = air ? stays?.ForeignNights ?? 4 : stays?.DomesticNights ?? 2;
                 var priceLevel = 0.76 + 0.48 * (_owners[route.From].Prosperity + _owners[route.To].Prosperity) / 2;
                 return new PassengerLink(route.From, route.To, air ? "air" : ferry ? "sea" : "road",
                     Count(size * (air ? 0.012 : ferry ? .018 : 0.035)),
-                    size * (air ? 0.022 : 0.065), size * (air ? 0.009 : 0.14), air ? 4 : 2,
+                    size * (air ? 0.022 : 0.065), size * (air ? 0.009 : 0.14), nights,
                     (air ? 8 + 0.045 * distance : ferry ? 4 + .032 * distance : 0.6 + 0.018 * distance) * priceLevel);
             });
         return original with { Destinations = capacity, Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), estimated) };
@@ -386,7 +410,7 @@ internal sealed partial class WorldCalibration
             return Math.Clamp(.00025 - net / (12d * Math.Max(1L, n.Population)), .00055, .004);
         });
         var regions = Complete(original.Regions, item => item.RegionId, _regions.Select(region =>
-            new MigrationRegion(region.Id, region.Population + Math.Max(1, region.Population / 40),
+            new MigrationRegion(region.Id, region.Population + AvailablePlaces(region),
                 departureShares[_owners[region.Id].Id], 0.012, EstimatedCapacity: true)));
         var links = routes.Select(route =>
         {
@@ -399,7 +423,8 @@ internal sealed partial class WorldCalibration
             Regions = regions,
             OpeningCommunities = original.OpeningCommunities ??
                 [.. _opening.Migrants.Where(m => countries.Contains(m.Home) && countries.Contains(m.Host))],
-            Routes = Complete(original.Routes, item => (item.FromRegionId, item.ToRegionId), CalibratedMigration(original).Concat(links)),
+            Routes = Complete(original.Routes, item => (item.FromRegionId, item.ToRegionId),
+                CalibratedMigration(original).Concat(RegisteredRoutes(original)).Concat(links)),
         };
     }
 
@@ -407,21 +432,7 @@ internal sealed partial class WorldCalibration
     {
         var original = _world.PublicServices ?? new(9, [], [], null, null);
         var prior = original.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
-        var estimatedBeds = EstimatedHospitalBeds();
-        var regions = _regions.Select(region =>
-        {
-            var known = prior.GetValueOrDefault(region.Id);
-            var nation = _owners[region.Id];
-            var calibration = _opening.Countries.GetValueOrDefault(nation.Id);
-            var opening = region.Opening ?? nation.Country.Opening ?? OpeningStatistics.Default;
-            var pupilsPerTeacher = calibration?.PupilsPerTeacher ?? 18;
-            var education = known?.Education ?? _workServices.School(region.Id, pupilsPerTeacher) ??
-                Capacity(region.Population * 0.014, opening.EducationCoverage, pupilsPerTeacher, 0.13);
-            var healthcare = known?.Healthcare ?? _workServices.Hospital(region.Id, region.Population, opening.HealthCoverage,
-                    calibration?.AverageHospitalStay ?? 9.5, estimatedBeds.TryGetValue(region.Id, out var beds) ? beds : null) ??
-                Capacity(region.Population * 0.013, opening.HealthCoverage, 10, 0.1);
-            return new RegionalServiceDefinition(region.Id, education, healthcare, known?.AdmissionMonth ?? calibration?.SchoolAdmissionMonth);
-        }).ToImmutableArray();
+        var regions = _nations.SelectMany(nation => OpeningServices(nation, prior)).ToImmutableArray();
         var pilots = original.HealthcareLinks.SelectMany(item => new[] { item.ResidenceRegionId, item.ProviderRegionId })
             .ToHashSet(StringComparer.Ordinal);
         var referrals = _nations.SelectMany(nation =>
@@ -436,13 +447,6 @@ internal sealed partial class WorldCalibration
             Regions = regions,
             HealthcareLinks = Complete(original.HealthcareLinks, item => (item.ResidenceRegionId, item.ProviderRegionId), referrals)
         };
-
-        static ServiceCapacityDefinition Capacity(double need, double coverage, int unitsPerStaff, double budget)
-        {
-            var demand = Count(need);
-            var funded = Count(demand * Math.Clamp(coverage, 0.15, 1));
-            return new(demand, funded, Count(demand * 1.18), (double)funded / unitsPerStaff, unitsPerStaff, budget);
-        }
     }
 
     private PublicInvestmentDefinition Investment(PublicServicesDefinition services, CivilTransportDefinition transport)

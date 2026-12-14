@@ -653,6 +653,11 @@ internal static class SecurityData
         if (composition.Services.IsDefault || composition.Presence.IsDefault || string.IsNullOrWhiteSpace(composition.Source) ||
             !Enum.IsDefined(composition.Evidence))
             throw new InvalidDataException($"Missing military composition for {defense.CountryId}.");
+        if (composition.NationalExpenditure is { } costs &&
+            (costs.Year <= 0 || costs.Year > scenario.Start.Year || string.IsNullOrWhiteSpace(costs.Source) ||
+             !double.IsFinite(costs.Total) || costs.Total <= 0 || !Between(costs.Compensation, 0, costs.Total) ||
+             !Between(costs.Investment, 0, costs.Total - costs.Compensation)))
+            throw new InvalidDataException($"Invalid national defense expenditure for {defense.CountryId}.");
         var services = composition.Services;
         if (services.Select(item => item.Branch).Distinct().Count() != services.Length ||
             services.Sum(item => item.BudgetShare) > 1 || services.Sum(item => (long)(item.Personnel ?? 0)) > defense.ActivePersonnel ||

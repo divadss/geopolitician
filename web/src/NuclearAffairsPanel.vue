@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 import { computed } from 'vue'
 import type { NuclearAffairs } from './api'
 import { formatMoney } from './money'
@@ -6,9 +7,9 @@ import { formatMoney } from './money'
 const props = defineProps<{ affairs: NuclearAffairs; currency: string; rate: number }>()
 const position = computed(() => props.affairs.position)
 const changes = computed(() => position.value.treaties.filter(item => item.changedOn))
-const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
-const signed = new Intl.NumberFormat('en', { signDisplay: 'exceptZero', maximumFractionDigits: 2 })
-const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
+const number = numberFormat({ maximumFractionDigits: 1 })
+const signed = numberFormat({ signDisplay: 'exceptZero', maximumFractionDigits: 2 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 </script>
 
 <template>

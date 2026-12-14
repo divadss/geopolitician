@@ -78,7 +78,8 @@ public static class ScenarioLoader
                 (!Nonnegative(safety.Property) || !Nonnegative(safety.Violence) || !Nonnegative(safety.Fraud) ||
                  !Nonnegative(safety.Corruption) || !Nonnegative(safety.Reporting) || safety.Reporting > 1 ||
                  !Nonnegative(safety.Recording) || safety.Recording > 1 || !Nonnegative(safety.PoliceFtePer100k) ||
-                 !Nonnegative(safety.CourtCasesPer100k)))
+                 !Nonnegative(safety.CourtCasesPer100k) ||
+                 safety.IntentionalHomicideVictimsPer100k is { } victims && (!Nonnegative(victims) || victims > safety.Violence)))
             {
                 throw new InvalidDataException($"Invalid public safety calibration for {country.Id}.");
             }

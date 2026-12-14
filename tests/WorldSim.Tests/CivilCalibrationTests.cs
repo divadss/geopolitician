@@ -1,0 +1,81 @@
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class CivilCalibrationTests
+{
+    [Fact]
+    public void OpeningSurveysAndLocalServicesFeedTheJanuaryClose()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var evidence = Assert.IsType<CivilCalibration>(scenario.Civil);
+        var governments = scenario.Countries.ToDictionary(c => c.Id);
+        Assert.Equal(70.6, governments["CZE"].Opening!.Satisfaction, 8);
+        Assert.Equal(60.3, governments["SVK"].Opening!.Satisfaction, 8);
+        Assert.Equal(70.8, governments["DEU"].Opening!.Satisfaction, 8);
+        Assert.Equal(60.9, governments["JPN"].Opening!.Satisfaction, 8);
+        Assert.Null(evidence.Household("JPN", new(2000, 2, 1)));
+        Assert.Null(evidence.Household("DEU", new(2000, 12, 1)));
+        Assert.Equal(.498076923, evidence.Household("JPN", new(2000, 12, 1))!.Finances, 8);
+        Assert.Equal(.486962071, evidence.Household("JPN", new(2001, 12, 1))!.Finances, 8);
+        Assert.Null(evidence.Household("JPN", new(2002, 12, 1)));
+        Assert.Equal(32, evidence.WaterServices.Count);
+        Assert.Equal(.871, evidence.Networks("CZE", "CZ-10")!.PublicSupply!.Share, 8);
+        Assert.Equal(.664, evidence.Networks("CZE", "CZ-10")!.Treated!.Share, 8);
+        Assert.Null(evidence.Networks("DNK", "GRL"));
+        Assert.Null(evidence.Networks("NLD", "ABW"));
+        Assert.Null(evidence.Networks("SRB", "ME-01"));
+
+        var migration = scenario.Migration!;
+        var plzen = governments["CZE"].Regions.Single(r => r.Id == "CZ-32");
+        Assert.Equal(plzen.Population + 8551, migration.Regions.Single(r => r.RegionId == plzen.Id).HousingCapacity);
+        Assert.Equal(814185, migration.Regions.Single(r => r.RegionId == "CZ-42").HousingCapacity);
+        var routes = migration.Routes.Where(r => r.Id.StartsWith("registered-", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(236, routes.Where(r => r.FromRegionId.StartsWith("SK-", StringComparison.Ordinal)).Sum(r => r.BaseMonthlyDemand));
+        Assert.Equal(34, routes.Where(r => r.FromRegionId.StartsWith("CZ-", StringComparison.Ordinal)).Sum(r => r.BaseMonthlyDemand));
+        Assert.Equal(1675, evidence.Permits[1]);
+        var profiles = TransportMonth.Opening(scenario);
+        var ids = scenario.Countries.SelectMany(c => c.Regions.Select(r => r.Id)).ToList();
+        var prague = profiles[ids.IndexOf("CZ-10")];
+        Assert.Equal(1_033_170_000L, prague.Transit![0].AnnualTrips);
+        Assert.Equal(2_451d / 10_236, prague.Transit[0].FareCoverage, 8);
+        Assert.True(prague.SubstitutedMileage > 0);
+        Assert.Equal(0, profiles[ids.IndexOf("CZ-20")].SubstitutedMileage);
+
+        var services = scenario.PublicServices!.Regions.ToDictionary(r => r.RegionId);
+        Assert.Equal(10_576, services["SK-KI"].Education!.Demand);
+        Assert.Equal((17_602 / 4d - 374) * 679 / 3_884, services["SK-KI"].Education!.StaffFte, 8);
+        Assert.Equal(15_400, services["SK-BL"].Healthcare!.Demand);
+        Assert.Equal(78_595, governments["SVK"].Regions.Sum(r => services[r.Id].Healthcare!.Demand));
+        Assert.Equal(9_673, services["CZ-32"].Healthcare!.Demand);
+        Assert.Equal(854.30, services["CZ-32"].Healthcare!.StaffFte, 6);
+        Assert.Equal(26_330, services["CZ-10"].Healthcare!.FundedUnits);
+
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        Assert.Equal(70.6, opening.Regions.Single(r => r.Id == "CZ-32").Satisfaction, 8);
+        var settled = engine.Advance(opening with { Date = new(2000, 1, 31) }, true);
+        var regions = settled.Regions.ToDictionary(r => r.Id);
+        Assert.NotNull(regions["CZ-32"].Community);
+        Assert.True(regions["CZ-10"].Transport!.Activity!.CarKm > 0);
+        Assert.Equal(12_439, regions["CZ-32"].PublicServices!.Healthcare!.Capacity.PhysicalUnits);
+        Assert.True(regions["SK-KI"].PublicServices!.Healthcare!.TreatedLocally > 0);
+        Assert.Contains(settled.Migration!.Flows, f => f.FromCountryId == "SVK" && f.ToCountryId == "CZE" && f.Moved > 0);
+        Assert.Contains(settled.Migration.Flows, f => f.FromCountryId == "CZE" && f.ToCountryId == "SVK" && f.Moved > 0);
+        foreach (var id in new[] { "CZE", "DEU" })
+        {
+            var development = settled.Countries.Single(c => c.Id == id).Development!;
+            var ages = development.Ages;
+            var observation = development.Observation;
+            var profile = evidence.Profile(id, 2000)!;
+            var expected = PopulationDynamics.Advance(id, null, ages, observation, profile.Mortality);
+            var unweighted = PopulationDynamics.Advance(id, null, ages, observation);
+            Assert.Equal(observation.Population, ages.Children + ages.WorkingAge + ages.Seniors);
+            Assert.Equal(expected.Seniors, ages.Seniors);
+            Assert.NotEqual(unweighted.Seniors, ages.Seniors);
+            Assert.InRange(PopulationDynamics.BirthExposure(id, ages, observation.Population, profile), .95, 1.05);
+        }
+    }
+}

@@ -1,43 +1,44 @@
 <script setup lang="ts">
-import { defineAsyncComponent, computed, ref, watch, nextTick, onUnmounted } from 'vue'
+import { defineAsyncComponent, computed, inject, ref, watch, nextTick, onUnmounted } from 'vue'
 import type { World, WorldEvent, AtlasCountry, Scenario, HistoricalTransportSite } from '../api'
 import { type RankedCountry, formatValue } from '../rankings'
 import type { Metric } from '../map-metrics'
-import MigrationReports from './MigrationReports.vue'
 import { prefs, concerns, importance, priority, star, displayCountry } from './preferences'
-import { modes, type Mode, type AtlasSummary } from './atlas'
+import { rankingKey, type AtlasSummary } from './atlas'
 import { t } from './locale'
 const Finder = defineAsyncComponent(() => import('./AtlasFinder.vue'))
 const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
 import Spark from './AtlasSpark.vue'
 
-const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean }>()
-const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; preset:[m:Mode]; metric:[key:Metric]; ranks:[org:string]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
-const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map presets', watch:'Watchlist', news:'Newsroom', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
+const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean }>()
+const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[org:string]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
+const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map layers', watch:'Watchlist', news:'Events', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
 type Page = keyof typeof pages
 const page = ref<Page>('search')
 const dialog = ref<HTMLDialogElement>()
 const shown = ref(false)
 const watched = computed(() => props.rows.filter(c=>prefs.stars.includes(c.id) || c.members?.some(m=>prefs.stars.includes(m))))
-const subscribed = computed(()=>watched.value.flatMap(r=>r.members ?? [r.id]))
+const { deskOpen } = inject(rankingKey)!
+watch(() => shown.value && ['dashboard', 'watch', 'search'].includes(page.value), open => { deskOpen.value = open })
+onUnmounted(() => { deskOpen.value = false })
 const pauseAt = ref(5)
-const filter = ref(0)
-const local = ref(false)
+const trying = ref(false)
+const compactGuide = ref(false)
 const index = ref(0)
 const tour = ref(0)
-const guide = [
-  ['Explore the atlas','Use Ctrl + K to find a country, region, city or indicator. Hover over the map for a quick profile.','search'],
+const guideSteps = [
+  ['Explore the atlas','Use the magnifying glass or Ctrl + K to find a country, region, city or indicator.','search'],
   ['Follow a country','Select a country and use the star next to its name. The watchlist keeps your countries on this device.','watch'],
   ['Read the news','Open a report to locate it on the map or trace the decisions that led to it.','news'],
   ['Explore history','Choose an archived date without interrupting the shared simulation. Return to live at any time.','timeline'],
 ] as const
+const guide = computed(() => guideSteps.filter(step => step[2] !== 'watch' || world2000.value))
 const news = computed(()=>[...props.world.events].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date)))
-const filtered = computed(()=>news.value.filter(e=>priority(e)>=filter.value && (!local.value || concerns(e,subscribed.value))))
 const headlines = computed(()=>{
   const top = news.value.slice(0,6)
-  if (!prefs.alerts || !subscribed.value.length) return top
-  const alerts = news.value.filter(e=>priority(e)>=2 && concerns(e,subscribed.value)).slice(0,3)
+  if (!prefs.alerts || !props.subscribed.length) return top
+  const alerts = news.value.filter(e=>priority(e)>=2 && concerns(e,props.subscribed)).slice(0,3)
   return [...new Set([...alerts,...top])]
 })
 const cursor = ref(0)
@@ -69,6 +70,11 @@ watch(()=>props.world,(next,old)=>{
   if (next.events.some(e=>e.date>old.date && priority(e)>=pauseAt.value)) emit('pause')
 })
 function open(key:Page) {
+  compactGuide.value = matchMedia('(max-width:960px),(max-height:680px)').matches
+  if (compactGuide.value) prefs.collapsed = true
+  if (key === 'modes') { close(); emit('layers'); return }
+  if (key === 'news') { close(); emit('events',false); return }
+  if (key === 'help') trying.value = false
   page.value = key
   const at = dates.value.indexOf(props.snapshot)
   index.value = at<0 ? Math.max(0,dates.value.length-1) : at
@@ -80,23 +86,28 @@ function open(key:Page) {
 function close() { dialog.value?.close(); shown.value=false }
 function inspect(id:string,politics=false) { close(); emit('inspect',id,politics) }
 function story(e:WorldEvent){ close(); emit('story',e) }
-function preset(key:Mode){ close(); emit('preset',key) }
 function jump(to:string){ close(); emit('archive',to) }
-defineExpose({ open })
+const pauseLevel = computed(() => pauseAt.value === 5 ? '' : importance[pauseAt.value])
+function continueTour() {
+  if (tour.value < guide.value.length-1) tour.value++
+  open('help')
+}
+defineExpose({ open, pauseLevel })
 </script>
 <template>
   <div class="atlas-tools" :inert="blocked || undefined">
     <nav v-if="!immersive" class="rail" :class="{collapsed:prefs.collapsed}" aria-label="Atlas tools">
       <button class="rail-trigger" aria-label="Toggle tools" :aria-expanded="!prefs.collapsed" @click="prefs.collapsed=!prefs.collapsed"><Glyph name="menu" /></button>
+      <button v-if="trying" class="rail-continue" aria-label="Continue tour" @click="continueTour"><Glyph name="help" /><span>Continue tour</span></button>
       <template v-for="(label,key) of pages" :key="key">
-        <button v-if="world2000 || !['dashboard','watch'].includes(key)" :class="{ invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
+        <button v-if="key!=='news' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ 'rail-search': key==='search', invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
           <Glyph :name="key" /><span>{{ t(label) }}</span>
         </button>
       </template>
-      <button v-if="world2000" aria-label="Open ranking table" @click="emit('ranks','')"><Glyph name="rankings" /><span>Rankings</span></button>
       <button aria-label="Focus mode" @click="emit('expand')"><Glyph name="expand" /><span>Focus mode</span></button>
     </nav>
-    <button v-else class="leave-focus" aria-label="Exit focus mode" @click="emit('expand')"><Glyph name="expand" /></button>
+    <small v-if="immersive && snapshot" class="focus-date">{{ t('Snapshot') }} · {{ snapshot }}</small>
+    <button v-if="immersive" class="leave-focus" aria-label="Exit focus mode" @click="emit('expand')"><Glyph name="expand" /></button>
     <button v-if="headline && !immersive && prefs.ticker" ref="ticker" class="ticker" :class="'level-'+priority(headline)" @click="story(headline)">
       <b>{{ concerns(headline,subscribed) ? '★ ' : '' }}{{ t(importance[priority(headline)]!) }}</b>
       <time>{{ headline.date }}</time><span>{{ headline.title }}</span>
@@ -109,8 +120,10 @@ defineExpose({ open })
         <button aria-label="Close tools" @click="close">×</button>
       </header>
       <div v-if="shown" class="desk-content">
+        <button v-if="trying" @click="continueTour">← Continue tour</button>
         <Finder
-          v-if="page==='search'" :key="scenario.id" :world="world" :atlas="atlas" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
+          v-if="page==='search'"
+          :key="scenario.id" :scenario="scenario" :world="world" :atlas="atlas" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
           @inspect="inspect" @story="story" @metric="close();emit('metric',$event)" @organization="close();emit('ranks',$event)"
           @place="(x,y)=>{close();emit('place',x,y)}" @site="(s,all)=>{close();emit('site',s,all)}"
         />
@@ -124,39 +137,17 @@ defineExpose({ open })
               <button :aria-label="t('Unfollow')+' '+r.name" @click="star(prefs.stars.includes(r.id)?r.id:r.members!.find(m=>prefs.stars.includes(m))!)">★</button>
               <button class="desk-row" @click="inspect(r.chair ?? r.id)">{{ displayCountry(r) }} <Spark :label="r.name" :values="r.history.map(h=>h.realOutputUsd)" /><small>GDP {{ formatValue(r,'growth') }}</small></button>
             </div>
-            <button @click="local=true; open('news')">Watchlist reports</button>
+            <button @click="close();emit('events',true)">Watchlist reports</button>
           </template>
-        </template>
-        <div v-else-if="page==='modes'" class="tile-grid modes">
-          <button v-for="(label,k,i) of modes" :key="k" :disabled="!world2000 && ['climate','relations','borders','energy'].includes(k)" @click="preset(k)">
-            <small>{{ String(i+1).padStart(2,'0') }}</small><strong>{{ t(label) }}</strong>
-          </button>
-        </div>
-        <template v-else-if="page==='news'">
-          <div class="row-tools">
-            <select v-model="filter" aria-label="Minimum importance"><option v-for="(l,i) of importance" :key="l" :value="i">{{ t(l) }} +</option></select>
-            <label v-if="world2000"><input v-model="local" type="checkbox"> Watchlist only</label>
-            <button v-if="world2000" @click="close();emit('journal','news')">Open journal</button>
-          </div>
-          <p v-if="!filtered.length">No matching dispatches.</p>
-          <article v-for="e of filtered" :key="e.id" class="story" :class="'level-'+priority(e)">
-            <small>{{ t(importance[priority(e)]!) }} · {{ e.countryId }} · {{ e.date }}</small>
-            <MigrationReports v-if="e.reports" :reports="e.reports" @story="story" @trace="close(); emit('trace', $event)" />
-            <template v-else>
-              <h3>{{ e.title }}</h3><p>{{ e.explanation }}</p>
-              <button @click="story(e)">Show on map</button>
-              <button v-if="world2000 && e.causeId" @click="close();emit('trace',e.id)">Why did this happen?</button>
-            </template>
-          </article>
         </template>
         <template v-else-if="page==='timeline'">
           <p>Archived dates show the world as it was. The shared clock keeps its current setting.</p>
           <div v-if="dates.length" class="time-strip">
             <strong>{{ dates[index] }}</strong>
-            <input v-model.number="index" type="range" min="0" :max="dates.length-1" aria-label="Snapshot position">
+            <input v-if="dates.length>1" v-model.number="index" type="range" min="0" :max="dates.length-1" aria-label="Snapshot position">
             <div class="row-tools">
-              <button :disabled="!index" @click="index--">←</button><button @click="jump(dates[index]!)">View snapshot</button>
-              <button :disabled="index>=dates.length-1" @click="index++">→</button>
+              <button v-if="dates.length>1" :disabled="!index" @click="index--">←</button><button @click="jump(dates[index]!)">View snapshot</button>
+              <button v-if="dates.length>1" :disabled="index>=dates.length-1" @click="index++">→</button>
             </div>
           </div>
           <button v-if="snapshot" @click="jump('')">Back to live</button>
@@ -172,22 +163,26 @@ defineExpose({ open })
         <div v-else-if="page==='help'" class="tour">
           <small>{{ tour+1 }} / {{ guide.length }}</small>
           <h3>{{ t(guide[tour]![0]) }}</h3>
-          <p>{{ t(guide[tour]![1]) }}</p>
-          <button @click="open(guide[tour]![2])">Try it</button>
+          <p>{{ t(guide[tour]![2]==='search' && compactGuide ? 'Tap the magnifying glass to find a country, region, city or indicator.' : guide[tour]![1]) }}</p>
+          <button @click="trying=true; open(guide[tour]![2])">Try it</button>
           <button v-if="tour<guide.length-1" @click="tour++">Next</button>
           <button v-else @click="prefs.tourDone=true; tour=0; close()">Finish</button>
         </div>
         <div v-else class="desk-options">
+          <h3>Appearance</h3>
           <label>Language<select v-model="prefs.language"><option value="en">English</option><option value="cs">Čeština</option></select></label>
           <label>Theme<select v-model="prefs.theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
           <label>Layout<select v-model="prefs.density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
           <label>Text size · {{ prefs.scale }}%<input v-model.number="prefs.scale" type="range" min="95" max="125" step="5"></label>
           <label>Overview currency<select v-model="prefs.currency"><option v-for="code of ['USD','EUR','CZK','GBP','JPY']" :key="code" :disabled="code!=='USD' && !world.countries.some(c=>c.currency===code)">{{ code }}</option></select></label>
+          <h3>Map</h3>
           <label>Accessible map palette<input v-model="prefs.contrast" type="checkbox"></label>
           <label>Power saving mode<input v-model="prefs.saver" type="checkbox"></label>
           <label>Reduce motion<input v-model="prefs.reduced" type="checkbox"></label>
+          <h3>Notifications</h3>
           <label>News ticker<input v-model="prefs.ticker" type="checkbox"></label>
           <label>Prioritize watched countries<input v-model="prefs.alerts" type="checkbox"></label>
+          <h3 v-if="admin && !snapshot && !world.historical">Shared time</h3>
           <label v-if="admin && !snapshot && !world.historical">Pause on new reports<select v-model="pauseAt"><option :value="5">Off</option><option v-for="(l,i) of importance" :key="l" :value="i">{{ t(l) }} +</option></select></label>
           <p v-if="admin && !snapshot" class="note">Applies to the shared clock while this live tab is open.</p>
           <button @click="open('help')">Quick tour</button>

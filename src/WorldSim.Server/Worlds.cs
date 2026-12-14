@@ -14,7 +14,7 @@ internal sealed class Worlds(IEnumerable<WorldRunner> runners)
     public WorldRunner? Find(string id) => _runners.GetValueOrDefault(id);
 }
 
-internal sealed class WorldHub(Worlds worlds) : Hub
+internal sealed class WorldHub(Worlds worlds, SharedOverviews overviews) : Hub
 {
     public override Task OnConnectedAsync()
     {
@@ -24,19 +24,34 @@ internal sealed class WorldHub(Worlds worlds) : Hub
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
+        if (Context.Items.TryGetValue("overview", out var old) && old is string id) overviews.Leave(id);
         Interlocked.Decrement(ref BackendMetrics.Connected);
         return base.OnDisconnectedAsync(exception);
     }
 
-    public async Task Watch(string? id)
+    public Task Watch(string? id) => Join(id, false);
+    // Older clients can still follow the live clock via invalidation and HTTP.
+    public Task WatchOverview(string id) => Join(id, Context.GetHttpContext()?.Request.Query["fields"].ToString() == "1");
+
+    private async Task Join(string? id, bool overview)
     {
         if (id != null && worlds.Find(id) == null) throw new HubException("Unknown scenario.");
+        var group = overview && id != null ? SharedOverviews.Group(id) : id;
         Context.Items.TryGetValue("world", out var previous);
         var prior = previous as string;
-        if (prior == id) return;
+        if (prior == group) return;
         if (prior != null) await Groups.RemoveFromGroupAsync(Context.ConnectionId, prior);
-        if (id != null) await Groups.AddToGroupAsync(Context.ConnectionId, id);
-        Context.Items["world"] = id;
+        if (Context.Items.TryGetValue("overview", out var old) && old is string name) overviews.Leave(name);
+        Context.Items.Remove("overview");
+        Context.Items.Remove("world");
+        if (group == null) return;
+        await Groups.AddToGroupAsync(Context.ConnectionId, group);
+        Context.Items["world"] = group;
+        if (overview && id != null)
+        {
+            overviews.Join(id);
+            Context.Items["overview"] = id;
+        }
     }
 }
 
@@ -224,13 +239,25 @@ internal static class WorldViews
                 connection => (terminals![connection.FromTerminalId], terminals[connection.ToTerminalId]));
             return atlas;
         }
+
+        public (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
+        {
+            var origin = Territories[source];
+            var arrival = Territories[destination];
+            if (Routes?.TryGetValue((traffic, source, destination), out var terminalsForRoute) == true)
+            {
+                origin = origin with { Longitude = terminalsForRoute.From.Longitude, Latitude = terminalsForRoute.From.Latitude };
+                arrival = arrival with { Longitude = terminalsForRoute.To.Longitude, Latitude = terminalsForRoute.To.Latitude };
+            }
+            return (origin, arrival);
+        }
     }
 
-    private static AuthorityFacilityView? DescribeAuthorityFacility(CountryDefinition country, Scenario scenario, DateOnly date,
+    private static AuthorityFacilityView? DescribeAuthorityFacility(CountryDefinition country, Scenario scenario, WorldState world,
         CurrencyState currency, Dictionary<string, CurrencyState> currencies)
     {
-        var conversion = scenario.History?.MonetaryCalendar?.Countries.GetValueOrDefault(country.Id)?
-            .LastOrDefault(change => change.On <= date && change.Peg is not null)?.Peg;
+        var source = world.Constitution?.States.FirstOrDefault(s => s.Id == country.Id)?.Parent ?? country.Id;
+        var conversion = EuropeanUnion.Conversion(scenario.History, world, source);
         var authority = conversion is null ? currency : currencies[conversion.Anchor];
         return authority.LiquidityFacility is { } facility ? new(authority.Id, authority.UnitsPerDollar, facility) : null;
     }
@@ -372,52 +399,28 @@ internal static class WorldViews
     // The global projections have the same lifetime as the immutable revision.
     // Never share an inspected country's private detail or a filtered shipment.
     private static readonly ConditionalWeakTable<WorldState, Lazy<Projection>> Projections = new();
-    private sealed class Projection(WorldRunner runner, RunState run)
+    private sealed record RevisionData(Scenario Scenario, AtlasIndex Atlas,
+        ILookup<string, (PublicProjectAccount account, PublicProjectDefinition definition, string region)> Projects,
+        ILookup<string, PublicMaintenanceAccount>? Maintenance, Dictionary<string, double>? ForeignReceipts,
+        Dictionary<string, CurrencyState> Currencies, Dictionary<string, long> Presence,
+        Dictionary<string, RegionalMigration>? MigrationByRegion, ILookup<string, MigrationFlow> MigrationIn,
+        ILookup<string, MigrationFlow> MigrationOut);
+
+    private sealed record Projection(RevisionData Data, WorldView Summary, Lazy<WorldView> Regional,
+        Lazy<FoodMarketView?> Food, Lazy<PassengerRouteView[]> Passengers, Lazy<HealthcareRouteView[]> Healthcare,
+        Lazy<CivilTransportView?> Transport, Lazy<IReadOnlyList<MilitaryMarkerView>> Forces)
     {
-        public WorldView Regional { get; } = Build(runner, run, null, null);
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, double?>> _metrics = new();
-        public static Projection Create(WorldRunner runner, RunState run)
-        {
-            var result = new Projection(runner, run);
-            result.Summary = result.Regional with
-            {
-                Countries = result.Regional.Countries.Select(c => c with { Regions = [] }).ToArray()
-            };
-            return result;
-        }
-        public WorldView Summary { get; private set; } = null!;
-        public Dictionary<string, double?> Values(string metric) => _metrics.GetOrAdd(metric, key =>
-            Regional.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id, r => RegionalIndicators.Value(r, key), StringComparer.Ordinal));
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Dictionary<string, double?>>> _metrics = new();
+        public Dictionary<string, double?> Values(string metric) => _metrics.GetOrAdd(metric, key => new(() =>
+            Regional.Value.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id,
+                r => RegionalIndicators.Value(r, key), StringComparer.Ordinal))).Value;
     }
 
-    public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
-        string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null)
-    {
-        var projection = Projections.GetValue(run.World, _ => new(() => Projection.Create(runner, run))).Value;
-        var common = regionalMetrics ? projection.Regional : projection.Summary;
-        var view = territoryId == null ? common : Build(runner, run, territoryId, common, layers & Layers.Transport);
-        return view with
-        {
-            Historical = historical,
-            Paused = run.Paused,
-            Speed = run.Speed,
-            DayProgress = (double)run.ClockRemainder / SimulationClock.Day,
-            AchievedSpeed = achieved,
-            FoodMarket = layers.HasFlag(Layers.Food) ? common.FoodMarket : null,
-            PassengerRoutes = layers.HasFlag(Layers.Passengers) ? common.PassengerRoutes : [],
-            HealthcareRoutes = layers.HasFlag(Layers.Healthcare) ? common.HealthcareRoutes : [],
-            CivilTransport = layers.HasFlag(Layers.Transport) ? view.CivilTransport : null,
-            MilitaryMarkers = layers.HasFlag(Layers.Forces) ? common.MilitaryMarkers : [],
-            RegionValues = metric == null ? null : projection.Values(metric)
-        };
-    }
-
-    private static WorldView Build(WorldRunner runner, RunState run, string? territoryId, WorldView? common, Layers layers = Layers.All)
+    private static Projection Prepare(WorldRunner runner, RunState run)
     {
         var world = run.World;
         var scenario = runner.Scenario.At(world);
         var atlas = Indexes.GetValue(scenario, AtlasIndex.Build);
-        var foodRegions = atlas.FoodRegions;
         var terminals = atlas.Terminals;
         var projectDefinitions = atlas.Projects;
         var projects = (world.PublicProjects ?? []).Where(item => projectDefinitions.ContainsKey(item.ProjectId)).Select(account =>
@@ -434,20 +437,125 @@ internal static class WorldViews
             .GroupBy(flow => flow.ToRegionId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Sum(flow => flow.SpendingUsd), StringComparer.Ordinal);
         var currencies = world.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
-        var referenceRates = atlas.Rates;
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var migration = world.Migration;
         var migrationByRegion = migration?.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var crossBorder = (migration?.Flows ?? []).Where(item => item.FromCountryId != item.ToCountryId).ToArray();
         var migrationIn = crossBorder.ToLookup(item => item.ToCountryId, StringComparer.Ordinal);
         var migrationOut = crossBorder.ToLookup(item => item.FromCountryId, StringComparer.Ordinal);
+        var data = new RevisionData(scenario, atlas, projects, maintenance, foreignReceipts, currencies,
+            presence, migrationByRegion, migrationIn, migrationOut);
+        var summary = Build(runner, run, data, null, null);
+        var territories = atlas.Territories;
+        return new(data, summary, new(() => Build(runner, run, data, null, summary)),
+            new(() => world.FoodMarket is { } market
+                ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
+                    territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered)).ToArray())
+                : null),
+            new(() => world.Tourism?.Flows.Select(flow =>
+            {
+                var (from, to) = atlas.Endpoints("passengers", flow.FromRegionId, flow.ToRegionId);
+                return new PassengerRouteView(from, to, flow,
+                    flow.OperatorRegionId is { } region ? territories[region] : null);
+            }).ToArray() ?? []),
+            new(() => world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
+                territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
+                referral.TravelMinutes, referral.Treated)).ToArray() ?? []),
+            new(() => Transport(data, world)),
+            new(() => SecurityViews.Markers(scenario, world.Security, territories, world.Date)));
+    }
+
+    private static CivilTransportView? Transport(RevisionData data, WorldState world)
+    {
+        var scenario = data.Scenario;
+        if (scenario.CivilTransport is not { } definitions) return null;
+        var projects = data.Projects;
+        var activity = world.CivilTransport?.Terminals.ToDictionary(terminal => terminal.TerminalId, StringComparer.Ordinal);
+        var activeTransport = (world.Security?.Transport?.Actions ?? []).Where(item => item.Active)
+            .Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var restrictedTerminals = (scenario.Security?.TransportRestrictions ?? []).Where(rule => activeTransport.Contains(rule.Id))
+            .GroupBy(rule => rule.TerminalId, StringComparer.Ordinal).ToDictionary(group => group.Key,
+                group => group.Any(rule => rule.IssuerCountryId is not null) ? "blockade" : "conflict", StringComparer.Ordinal);
+        var openTerminals = definitions.Terminals.Select(terminal =>
+        {
+            var additions = projects[terminal.RegionId].Where(item => item.definition.TargetId == terminal.Id && item.account.CompletedOn is not null);
+            var capacity = terminal.MonthlyCapacity;
+            foreach (var item in additions)
+            {
+                var added = item.definition.AddedCapacity;
+                capacity = item.definition.Kind switch
+                {
+                    PublicCapacityKind.Passengers => capacity with { Passengers = capacity.Passengers + added },
+                    PublicCapacityKind.Energy => capacity with { Energy = capacity.Energy + added },
+                    PublicCapacityKind.Food => capacity with { Food = capacity.Food + added },
+                    _ => capacity,
+                };
+            }
+            return terminal with { MonthlyCapacity = capacity };
+        }).Where(terminal => terminal.MonthlyCapacity is { Passengers: > 0 } or { Energy: > 0 } or { Food: > 0 }).ToArray();
+        var openIds = openTerminals.Select(terminal => terminal.Id).ToHashSet(StringComparer.Ordinal);
+        var maritime = world.CivilTransport?.Maritime;
+        return new([.. openTerminals.Select(terminal => new CivilTerminalView(terminal,
+            activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))],
+            [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))],
+            maritime is null ? null : maritime with { Shipments = [] });
+    }
+
+    private static CivilTransportView? TransportFor(Projection projection, WorldState world, string? territoryId, WorldView view)
+    {
+        var transport = projection.Transport.Value;
+        if (territoryId is null || transport?.Maritime is null || world.CivilTransport?.Maritime is not { } maritime) return transport;
+        // Never put a selection's shipment list into the shared projection.
+        var country = view.Countries.FirstOrDefault(c => c.Id == territoryId);
+        var regions = country?.Regions.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var inspected = transport.Terminals.Select(t => t.Terminal)
+            .Where(t => t.Mode == "port" && (t.RegionId == territoryId || regions?.Contains(t.RegionId) == true))
+            .Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
+        return transport with { Maritime = maritime with
+        {
+            Shipments = [.. maritime.Shipments.Where(s => inspected.Contains(s.From) || inspected.Contains(s.To))]
+        } };
+    }
+
+    public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
+        string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null)
+    {
+        var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
+        var common = regionalMetrics ? projection.Regional.Value : projection.Summary;
+        var view = territoryId == null ? common : Build(runner, run, projection.Data, territoryId, common);
+        return view with
+        {
+            Historical = historical,
+            Paused = run.Paused,
+            Speed = run.Speed,
+            DayProgress = (double)run.ClockRemainder / SimulationClock.Day,
+            AchievedSpeed = achieved,
+            FoodMarket = layers.HasFlag(Layers.Food) ? projection.Food.Value : null,
+            PassengerRoutes = layers.HasFlag(Layers.Passengers) ? projection.Passengers.Value : [],
+            HealthcareRoutes = layers.HasFlag(Layers.Healthcare) ? projection.Healthcare.Value : [],
+            CivilTransport = layers.HasFlag(Layers.Transport) ? TransportFor(projection, run.World, territoryId, view) : null,
+            MilitaryMarkers = layers.HasFlag(Layers.Forces) ? projection.Forces.Value : [],
+            RegionValues = metric == null ? null : projection.Values(metric)
+        };
+    }
+
+    private static WorldView Build(WorldRunner runner, RunState run, RevisionData data, string? territoryId, WorldView? common)
+    {
+        var world = run.World;
+        var (scenario, atlas, projects, maintenance, foreignReceipts, currencies, presence,
+            migrationByRegion, migrationIn, migrationOut) = data;
+        var terminals = atlas.Terminals;
+        var foodRegions = atlas.FoodRegions;
+        var referenceRates = atlas.Rates;
+        var migration = world.Migration;
+        var workforceByCountry = new double[scenario.Countries.Length];
         var stateIndex = 0;
         CountryDefinition? inspectedCountry = null;
         var countries = new List<CountryView>(scenario.Countries.Length);
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
             var definition = scenario.Countries[index];
-            if (common != null && definition.Id != territoryId && !definition.Regions.Any(region => region.Id == territoryId))
+            if (common != null && territoryId != null && definition.Id != territoryId && !definition.Regions.Any(region => region.Id == territoryId))
             {
                 countries.Add(common.Countries[index]);
                 stateIndex += definition.Regions.Length;
@@ -473,8 +581,13 @@ internal static class WorldViews
             double? householdDemand = null;
             var householdUse = 0d;
             var opening = definition.Opening ?? OpeningStatistics.Default;
-            double damage = 0, capital = 0;
-            var regions = new List<RegionView>(definition.Regions.Length);
+            double damage = 0, capital = 0, area = 0, purchasingPower = 0, satisfaction = 0;
+            double realOutput = 0, nominalOutput = 0, foodStock = 0, energyStock = 0, imports = 0, exports = 0;
+            double industry = 0, servicesInUse = 0, receipts = 0, visitorValue = 0;
+            long people = 0, residents = 0, nights = 0, available = 0;
+            long schoolDemand = 0, careDemand = 0, admitted = 0, treated = 0;
+            bool hasTourism = false, missingSchool = false, missingCare = false, hasMigration = false;
+            var regions = new List<RegionView>(common is null ? 0 : definition.Regions.Length);
             foreach (var region in definition.Regions)
             {
                 var value = world.Regions[stateIndex++];
@@ -490,18 +603,56 @@ internal static class WorldViews
                     householdDemand = (householdDemand ?? 0) + energyDemand;
                     householdUse += energyAccounts.EnergyHouseholdUse;
                 }
-                var tourism = value.Accounts?.Tourism is { } visitors
-                    ? new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
-                        foreignReceipts?.GetValueOrDefault(value.Id) ?? 0, visitors.VisitorValueAdded,
-                        value.NominalOutput - value.Accounts.Production.ProductTaxes)
-                    : null;
                 damage += value.Accounts?.CapitalRecovery?.Unrestored ?? 0;
                 capital += value.Accounts?.ProductiveCapital ?? 0;
+                var imported = value.EnergyImports - Math.Max(0, domestic);
+                var exported = value.EnergyExports - Math.Max(0, -domestic);
+                var visitors = value.Accounts?.Tourism;
+                var foreign = visitors is null ? 0 : foreignReceipts?.GetValueOrDefault(value.Id) ?? 0;
+                var education = value.PublicServices?.Education;
+                var care = value.PublicServices?.Healthcare;
+                var settled = migrationByRegion?.GetValueOrDefault(region.Id);
+                checked
+                {
+                    people += region.Population;
+                    residents += present;
+                    schoolDemand += education?.Capacity.Demand ?? 0;
+                    careDemand += care?.Capacity.Demand ?? 0;
+                    admitted += education?.Admitted ?? 0;
+                    treated += care?.ResidentTreatments ?? 0;
+                    if (visitors is not null)
+                    {
+                        hasTourism = true;
+                        nights += visitors.BedNights;
+                        available += visitors.AvailableBedNights;
+                        receipts += foreign;
+                        visitorValue += visitors.VisitorValueAdded;
+                    }
+                }
+                missingSchool |= education is null;
+                missingCare |= care is null;
+                hasMigration |= settled is not null;
+                area += region.AreaKm2;
+                realOutput += value.RealOutput;
+                nominalOutput += value.NominalOutput;
+                foodStock += value.FoodStock;
+                purchasingPower += value.PurchasingPower * present;
+                satisfaction += value.Satisfaction * present;
+                energyStock += value.EnergyStock;
+                imports += imported;
+                exports += exported;
+                industry += (value.TechnologyAdoption?.InUse.Industry ?? value.Technology) * present;
+                servicesInUse += (value.TechnologyAdoption?.InUse.Services ?? value.Technology) * present;
+
+                // Only an inspected country or a regional map needs the regional objects.
+                if (common is null) continue;
+                var tourism = visitors is null ? null : new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
+                    foreign, visitors.VisitorValueAdded, value.NominalOutput - value.Accounts!.Production.ProductTaxes);
                 regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
                     value.Employment, value.PurchasingPower, value.Satisfaction,
                     value.RealOutput * 12_000_000 / referenceExchangeRate / present,
                     value.EnergyCoverage, value.EnergyStock,
-                    value.EnergyImports - Math.Max(0, domestic), value.EnergyExports - Math.Max(0, -domestic),
+                    imported, exported,
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
                     value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId,
                     region.Id == territoryId || tourism is not null || (scenario.Map == "fiction" && world.Tourism is not null)
@@ -514,7 +665,7 @@ internal static class WorldViews
                     frontier is not null && knowledge is not null ? new(value.TechnologyAdoption?.InUse ?? new(value.Technology, value.Technology),
                         knowledge.Knowledge, frontier, knowledge.LastResearchShare, value.TechnologyAdoption?.AdoptionRate,
                         value.TechnologyAdoption?.Limitation) : null,
-                    migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
+                    settled is not null
                         ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
                     InFoodMarket: foodRegions?.Contains(region.Id) == true, Housing: territoryId == region.Id ? value.Housing : null,
                     DamageShare: value.Infrastructure?.CapitalShare ?? 0,
@@ -552,38 +703,31 @@ internal static class WorldViews
                     } : null));
             }
 
-            var people = regions.Sum(region => region.Population);
-            var residents = regions.Sum(region => region.PresentPopulation);
-            var realOutput = regions.Sum(region => region.RealOutput);
-            var nominalOutput = regions.Sum(region => region.NominalOutput);
-            var foodStock = regions.Sum(region => region.FoodStock);
-            var report = regions.Where(region => region.Tourism is not null).Select(region => region.Tourism!).ToArray();
-            var nationalTourism = report.Length == 0 ? null : new TourismIndicators(report.Sum(item => item.BedNights),
-                report.Sum(item => item.AvailableBedNights), report.Sum(item => item.ForeignReceiptsUsd),
-                report.Sum(item => item.VisitorValueAdded), valueAdded);
-            var schoolDemand = regions.Sum(region => (long)(region.PublicServices?.Education?.Capacity.Demand ?? 0));
-            var careDemand = regions.Sum(region => (long)(region.PublicServices?.Healthcare?.Capacity.Demand ?? 0));
+            if (common != null && !selected)
+            {
+                countries.Add(common.Countries[index] with { Regions = regions });
+                continue;
+            }
+            workforceByCountry[index] = laborForce;
+            var nationalTourism = hasTourism ? new TourismIndicators(nights, available, receipts, visitorValue, valueAdded) : null;
             if (scenario.Map == "earth")
             {
-                if (regions.Any(region => region.PublicServices?.Education is null)) schoolDemand = 0;
-                if (regions.Any(region => region.PublicServices?.Healthcare is null)) careDemand = 0;
+                if (missingSchool) schoolDemand = 0;
+                if (missingCare) careDemand = 0;
             }
             var nationalServices = schoolDemand == 0 && careDemand == 0 ? null : new ServiceIndicators(
-                schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
-                careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
+                schoolDemand > 0 ? (double)admitted / schoolDemand : null, careDemand > 0 ? (double)treated / careDemand : null);
             var safety = SafetyViews.Summary(state.Safety, residents);
             countries.Add(new(state.Id, definition.Name, currency.Id, currency.UnitsPerDollar, referenceExchangeRate,
                 currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
-                regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
+                area, people, state.GovernmentSupport,
                 laborForce > 0 ? employment / laborForce : 0,
-                regions.Sum(r => r.PurchasingPower * r.PresentPopulation) / residents,
-                regions.Sum(r => r.Satisfaction * r.PresentPopulation) / residents,
+                purchasingPower / residents, satisfaction / residents,
                 realOutput * 12_000_000 / referenceExchangeRate / residents, realOutput, nominalOutput, foodStock,
                 state.IncomeTaxRate, definition.SalesTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
                 state.BudgetBalance, state.Debt, state.GovernmentTerm,
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
-                    regions.Sum(region => region.EnergyStock), regions.Sum(region => region.EnergyImports),
-                    regions.Sum(region => region.EnergyExports),
+                    energyStock, imports, exports,
                     householdDemand is { } demand ? new(demand, householdUse) : null,
                     selected ? scenario.EnergyOrigins.GetValueOrDefault(definition.Id) : null,
                     selected ? world.Power?.Countries.GetValueOrDefault(definition.Id) : null,
@@ -608,14 +752,14 @@ internal static class WorldViews
                 selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
                 selected && isState && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
-                safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety) : null,
+                safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety,
+                    territoryId == definition.Id ? null : territoryId) : null,
                 InstitutionViews.Scores(government?.Practice.Axes ?? institutions.Practice.Axes),
                 selected ? InstitutionViews.Describe(definition, state, institutions, government, world.Date) : null, isState, usesMoney, residents,
                 TechnologyProgress: frontier is not null && knowledge is not null ? new(
-                    new(regions.Sum(item => (item.TechnologyProgress?.InUse.Industry ?? 1) * item.PresentPopulation) / residents,
-                        regions.Sum(item => (item.TechnologyProgress?.InUse.Services ?? 1) * item.PresentPopulation) / residents),
+                    new(industry / residents, servicesInUse / residents),
                     knowledge.Knowledge, frontier, knowledge.LastResearchShare, null, null) : null,
-                Migration: migration is not null && (regions.Any(region => region.Migration is not null) ||
+                Migration: migration is not null && (hasMigration ||
                     migrationIn.Contains(state.Id) || migrationOut.Contains(state.Id))
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
@@ -628,7 +772,7 @@ internal static class WorldViews
                 Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
                 Succession: selected ? state.Politics?.Power.Contest : null,
                 Blocs: selected ? world.Blocs?.Where(b => b.Members.Contains(state.Id) || b.Former.Contains(state.Id)).ToArray() : null,
-                AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world.Date, currency, currencies) : null,
+                AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
                     ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null,
                 PublicProjects: selected ? regions.Where(region => territoryId == definition.Id || territoryId == region.Id)
@@ -647,70 +791,13 @@ internal static class WorldViews
                             }, account))).ToArray() : null));
         }
 
+        if (territoryId is null && common != null) return common with { Countries = countries };
         var territories = atlas.Territories;
-        var terminalRoutes = atlas.Routes;
         var routes = common?.EnergyRoutes ?? scenario.EnergyLinks.Select((link, index) =>
         {
-            var (from, to) = Endpoints("energy", link.FromRegionId, link.ToRegionId);
+            var (from, to) = atlas.Endpoints("energy", link.FromRegionId, link.ToRegionId);
             return new EnergyRouteView(from, to, link.MonthlyUnits, world.EnergyFlows[index]);
         }).ToArray();
-        var foodMarket = layers.HasFlag(Layers.Food) && world.FoodMarket is { } market
-            ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
-                territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered)).ToArray())
-            : null;
-        var passengerRoutes = !layers.HasFlag(Layers.Passengers) ? [] : world.Tourism?.Flows.Select(flow =>
-        {
-            var (from, to) = Endpoints("passengers", flow.FromRegionId, flow.ToRegionId);
-            return new PassengerRouteView(from, to, flow,
-                flow.OperatorRegionId is { } region ? territories[region] : null);
-        }).ToArray() ?? [];
-        var healthcareRoutes = !layers.HasFlag(Layers.Healthcare) ? [] : world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
-            territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
-            referral.TravelMinutes, referral.Treated)).ToArray() ?? [];
-        var activity = world.CivilTransport?.Terminals.ToDictionary(terminal => terminal.TerminalId, StringComparer.Ordinal);
-        var activeTransport = (world.Security?.Transport?.Actions ?? []).Where(item => item.Active)
-            .Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
-        var restrictedTerminals = (scenario.Security?.TransportRestrictions ?? []).Where(rule => activeTransport.Contains(rule.Id))
-            .GroupBy(rule => rule.TerminalId, StringComparer.Ordinal).ToDictionary(group => group.Key,
-                group => group.Any(rule => rule.IssuerCountryId is not null) ? "blockade" : "conflict", StringComparer.Ordinal);
-        CivilTransportView? civilTransport = null;
-        if (layers.HasFlag(Layers.Transport) && scenario.CivilTransport is { } definitions)
-        {
-            var openTerminals = definitions.Terminals.Select(terminal =>
-            {
-                var additions = projects[terminal.RegionId].Where(item => item.definition.TargetId == terminal.Id && item.account.CompletedOn is not null);
-                var capacity = terminal.MonthlyCapacity;
-                foreach (var item in additions)
-                {
-                    var added = item.definition.AddedCapacity;
-                    capacity = item.definition.Kind switch
-                    {
-                        PublicCapacityKind.Passengers => capacity with { Passengers = capacity.Passengers + added },
-                        PublicCapacityKind.Energy => capacity with { Energy = capacity.Energy + added },
-                        PublicCapacityKind.Food => capacity with { Food = capacity.Food + added },
-                        _ => capacity,
-                    };
-                }
-                return terminal with { MonthlyCapacity = capacity };
-            }).Where(terminal => terminal.MonthlyCapacity is { Passengers: > 0 } or { Energy: > 0 } or { Food: > 0 }).ToArray();
-            var openIds = openTerminals.Select(terminal => terminal.Id).ToHashSet(StringComparer.Ordinal);
-            var maritime = world.CivilTransport?.Maritime;
-            if (maritime != null)
-            {
-                // Keep the live map small. Only the inspected country needs route detail.
-                var inspected = openTerminals.Where(t => t.Mode == "port" && inspectedCountry != null &&
-                    (t.RegionId == territoryId || (inspectedCountry.Id == territoryId &&
-                        inspectedCountry.Regions.Any(r => r.Id == t.RegionId)))).Select(t => t.Id).ToHashSet();
-                maritime = maritime with
-                {
-                    Shipments = [.. maritime.Shipments.Where(s => inspected.Contains(s.From) || inspected.Contains(s.To))]
-                };
-            }
-            civilTransport = new([.. openTerminals.Select(terminal => new CivilTerminalView(terminal,
-                activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))],
-                [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))],
-                maritime);
-        }
         var civicMarkers = common?.CivicMarkers ?? world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
             .Where(issue => issue.Status != "Resolved" && !issue.Timeline.IsEmpty && territories.ContainsKey(issue.RegionId))
             .GroupBy(issue => issue.RegionId, StringComparer.Ordinal)
@@ -725,7 +812,6 @@ internal static class WorldViews
                     .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status)).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
-        var militaryMarkers = layers.HasFlag(Layers.Forces) ? SecurityViews.Markers(scenario, world.Security, territories, world.Date) : [];
         var administration = world.Security?.Administration ?? [];
         if (common != null)
         {
@@ -734,13 +820,12 @@ internal static class WorldViews
         }
         else if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
         {
-            var regionIndexes = world.Regions.Select((r, i) => (r.Id, i)).ToDictionary();
             var labourShares = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
                 (r.Id, (r.Opening ?? c.Opening ?? OpeningStatistics.Default).LaborForceShare))).ToDictionary();
-            var balances = countries.ToDictionary(item => item.Id, item =>
+            var balances = countries.Index().ToDictionary(pair => pair.Item.Id, pair =>
             {
-                var workforce = item.Regions.Sum(r => world.Regions[regionIndexes[r.Id]].Accounts?.LaborForce ??
-                    r.PresentPopulation * labourShares[r.Id]);
+                var item = pair.Item;
+                var workforce = workforceByCountry[pair.Index];
                 return new AccountingTerritoryView(item.PresentPopulation, item.NominalOutput, item.FoodStock,
                     item.RealOutput / referenceRates[item.Currency], item.Employment * workforce, workforce,
                     item.Satisfaction * item.PresentPopulation);
@@ -776,8 +861,8 @@ internal static class WorldViews
         }
         return new(run.RunId, run.BranchId, world.Date, world.Revision, false, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, 0, countries,
-            JournalViews.Recent(runner, scenario, world), routes, foodMarket,
-            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
+            common?.Events ?? JournalViews.Recent(runner, scenario, world), routes, null,
+            [], [], null, civicMarkers, battleMarkers, [], common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
             world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||
@@ -790,18 +875,6 @@ internal static class WorldViews
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
                     item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution, world.Records);
-
-        (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
-        {
-            var origin = territories[source];
-            var arrival = territories[destination];
-            if (terminalRoutes?.TryGetValue((traffic, source, destination), out var terminalsForRoute) == true)
-            {
-                origin = origin with { Longitude = terminalsForRoute.From.Longitude, Latitude = terminalsForRoute.From.Latitude };
-                arrival = arrival with { Longitude = terminalsForRoute.To.Longitude, Latitude = terminalsForRoute.To.Latitude };
-            }
-            return (origin, arrival);
-        }
     }
 
     public static EventView DescribeEvent(Scenario scenario, WorldEvent item)

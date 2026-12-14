@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { prefs } from './observer/preferences'
+import { t, creditUnit } from './observer/locale'
+import { numberFormat } from './format'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ApiError, request } from './api'
+import type { InlineStatistic, InterventionContext } from './interventions'
 
 type Place = { id: string; name: string }
 type Metric = { id: string; group: string; label: string; mode: 'factor' | 'pp' | 'points'; price: number; regional: boolean }
 type Policy = { enabled: boolean; version: number; prices: Record<string, number> }
-type Catalog = { accountId: string; branchId: string; policy: Policy; metrics: Metric[]; partners: Place[]; parties: Place[] }
+type Catalog = { accountId: string; branchId: string; policy: Policy; regionalPrices?: Record<string, number>; metrics: Metric[]; partners: Place[]; parties: Place[] }
 type Order = {
   id: string; branch: string; version: number; direction: number; credits: number; country: string
   metric: string; region?: string; partner?: string; party?: string; confirmWar: boolean
@@ -15,11 +19,8 @@ type Receipt = { eventId: string; date: string; order: Order; declaresWar: boole
 type News = { id: string; title: string; date: string; explanation: string; regionId?: string }
 type Tab = 'edit' | 'mine' | 'history' | 'admin'
 
-const props = defineProps<{
-  country: string; name: string; region?: Place; world: string; date: string
-  balance: number | null; admin: boolean; paused: boolean
-}>()
-const emit = defineEmits<{ applied: [] }>()
+const props = defineProps<InterventionContext & { inline?: InlineStatistic; accountTool?: 'mine'|'admin' }>()
+const emit = defineEmits<{ applied: []; close: [] }>()
 const base = '/' + encodeURIComponent(props.world) + '/interventions'
 const dialog = ref<HTMLDialogElement>()
 const visible = ref(false)
@@ -52,10 +53,10 @@ async function checkReceipt(scope: Catalog, order: Order, seq: number) {
   if (result.receipt) {
     paid.value = result.receipt
     resolved(scope, order)
-    message.value = 'Předchozí platba už proběhla. Další kredity se neodečetly.'
+    message.value = 'The previous payment went through. No additional credits were taken.'
     emit('applied')
   } else {
-    message.value = 'Server zatím nemá účtenku. Vyčkejte nebo zopakujte původní požadavek.'
+    message.value = 'No receipt yet. Wait or retry the original request.'
   }
 }
 const history = ref<News[]>([])
@@ -68,7 +69,8 @@ const loading = ref(false)
 const busy = ref(false)
 const price = ref(0)
 const enabled = ref(false)
-const fmt = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 12 })
+const fmt = numberFormat({ maximumSignificantDigits: 12 })
+const credits = (value:number) => fmt.format(value)+' '+creditUnit(value)
 const selected = computed(() => catalog.value?.metrics.find(x => x.id === metric.value))
 const available = computed(() => (catalog.value?.metrics ?? []).filter(m =>
   tab.value === 'admin' || (!local.value || m.regional) && (m.id !== 'party' || (catalog.value?.parties.length ?? 0) > 1)))
@@ -76,17 +78,92 @@ const groups = computed(() => [...new Set(available.value.map(m => m.group))])
 const bilateral = computed(() => ['opinion', 'trust'].includes(metric.value))
 const canEdit = computed(() => !props.date && props.balance != null)
 const unitPrice = computed(() => catalog.value?.policy.prices[metric.value] ?? selected.value?.price ?? 0)
-const unit = computed(() => selected.value?.mode === 'pp' ? '1 procentní bod' : selected.value?.mode === 'factor' ? '+10 %' : '1 bod')
+const unit = computed(() => selected.value?.mode === 'pp' ? '1 percentage point' : selected.value?.mode === 'factor' ? '+10 %' : '1 point')
 const cost = computed(() => unitPrice.value * (selected.value?.mode === 'factor' ? 10 : 1))
-const label = (id: string) => catalog.value?.metrics.find(x => x.id === id)?.label ?? id
+// The server supplies Czech catalogue names. Receipts may be opened
+// independently of the catalogue, so keep stable metric IDs here.
+const labels: Record<string,string> = {
+  'Zbytek populace': 'Remaining population',
+  'HDP země': 'National GDP',
+  'Obyvatelstvo země': 'National population',
+  gdp: 'Nominal GDP',
+  realGdp: 'Real GDP',
+  perCapita: 'Nominal GDP per capita',
+  population: 'Population',
+  density: 'Population density',
+  fertility: 'Birth rate multiplier',
+  mortality: 'Death rate multiplier',
+  debt: 'Public debt',
+  reserves: 'Foreign exchange reserves',
+  wage: 'Wage multiplier',
+  productivity: 'Productivity multiplier',
+  employment: 'Employment',
+  unemployment: 'Unemployment',
+  incomeTax: 'Income tax rate',
+  interest: 'Currency interest rate',
+  support: 'Government support',
+  party: 'Party support',
+  stability: 'Political stability',
+  corruption: 'Corruption',
+  loyalty: 'Loyalty to the regime',
+  legitimacy: 'Regime legitimacy',
+  media: 'Media control',
+  competition: 'Political competition',
+  reform: 'Pressure for reform',
+  satisfaction: 'Satisfaction',
+  safety: 'Perceived safety',
+  court: 'Trust in courts',
+  police: 'Trust in police',
+  administration: 'Quality of government',
+  livingStandard: 'Living standard',
+  businessConfidence: 'Business confidence',
+  education: 'Education coverage',
+  health: 'Healthcare coverage',
+  technology: 'Technology level',
+  opinion: 'Opinion of another country',
+  trust: 'Diplomatic trust',
+  reputation: 'International reputation',
+  openness: 'Trade openness',
+  tariff: 'Tariff adjustment',
+  food: 'Food stock',
+  crops: 'Harvest multiplier',
+  energyStock: 'Energy stock',
+  generation: 'Power generation capacity',
+  oilProduction: 'Oil production capacity',
+  gasProduction: 'Gas production capacity',
+  coalProduction: 'Coal production capacity',
+  efficiency: 'Energy efficiency',
+  pollution: 'Pollution',
+  waterStress: 'Water stress',
+  vacancies: 'Job vacancies',
+  road: 'Motorway quality',
+  rail: 'Rail quality',
+  roadAccess: 'Motorway coverage',
+  railAccess: 'Rail coverage',
+}
+const groupNames: Record<string,string> = {
+  Ekonomika:'Economy', Obyvatelstvo:'Population', Politika:'Politics', Společnost:'Society',
+  Diplomacie:'Diplomacy', Obchod:'Trade', Zdroje:'Resources', Doprava:'Transport',
+}
+const label = (id: string) => {
+  const local = catalog.value?.metrics.find(x => x.id === id)?.label
+  return prefs.language === 'cs' && local ? local : t(labels[id] ?? local ?? id)
+}
+const units: Record<string, string> = {
+  'os.':'people', 'os./km²':'people/km²', 'mil. USD/rok':'million USD/year',
+  'mil.':'million', 'mil. USD':'million USD', 'USD/rok':'USD/year', 'bodů':'points',
+}
+const percent = numberFormat({ style:'percent', maximumSignificantDigits:12 })
 function number(n: number, unit: string) {
-  return unit === 'share' ? fmt.format(n * 100) + ' %' : fmt.format(n) + ' ' + unit
+  if (unit === 'share' || unit === '%') return percent.format(unit === 'share' ? n : n/100)
+  const suffix = prefs.language === 'en' ? units[unit] ?? unit : unit
+  return fmt.format(n) + (suffix ? ' ' + suffix : '')
 }
 function post<T>(path: string, value: unknown) {
   return request<T>(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) })
 }
 function problem(e: unknown) {
-  return e instanceof ApiError ? e.message : 'Spojení se serverem se přerušilo. Zkuste to znovu.'
+  return e instanceof ApiError ? e.message : 'Connection lost. Please try again.'
 }
 const draft = computed<Order | undefined>(() => {
   const data = catalog.value
@@ -110,12 +187,12 @@ watch(draft, (order, _, cleanup) => {
       const result = await post<Receipt>('/preview', order)
       if (!stale) preview.value = result
     } catch (e) { if (!stale) error.value = problem(e) }
-  }, 200)
+  }, props.inline && !typing.value ? 0 : 200)
   cleanup(() => { stale = true; clearTimeout(timer) })
 })
 watch([metric, unitPrice], () => { price.value = unitPrice.value })
 watch([metric, direction, amount, partner, party, local], () => { rejected.value = '' })
-watch(local, active => { if (active && !selected.value?.regional) metric.value = 'perCapita' })
+watch(local, active => { if (active && selected.value && !selected.value.regional) metric.value = 'perCapita' })
 let serial = 0
 async function show(section: Tab, start = 0) {
   const seq = ++serial
@@ -134,9 +211,10 @@ async function show(section: Tab, start = 0) {
       if (seq === serial) mine.value = rows
     } else {
       catalog.value = undefined
-      const data = await request<Catalog>(base + query)
+      const region = props.inline && local.value && props.region ? '&region=' + encodeURIComponent(props.region.id) : ''
+      const data = await request<Catalog>(base + query + region)
       if (seq !== serial) return
-      if (!data.partners.some(p => p.id === partner.value)) partner.value = data.partners[0]?.id ?? ''
+      if (!props.inline && !data.partners.some(p => p.id === partner.value)) partner.value = data.partners[0]?.id ?? ''
       if (!data.parties.some(p => p.id === party.value)) party.value = data.parties[0]?.id ?? ''
       if (section === 'edit') retry.value = pending(data)
       catalog.value = data
@@ -148,17 +226,18 @@ async function show(section: Tab, start = 0) {
   } catch (e) { if (seq === serial) error.value = problem(e) }
   finally { if (seq === serial) loading.value = false }
 }
-function open(key = 'perCapita', counterpart?: string) {
+function open() {
   visible.value = true
-  local.value = !!props.region && !counterpart
-  if (counterpart) partner.value = counterpart
-  metric.value = key
+  local.value = !!props.region && !props.inline?.partner
+  partner.value = props.inline?.partner ?? ''
+  metric.value = props.inline?.metric ?? 'perCapita'
   direction.value = 1
-  amount.value = 100
-  void show(canEdit.value ? 'edit' : 'history')
+  amount.value = props.inline ? 0 : 100
+  void show(props.accountTool ?? (canEdit.value && !props.paused ? 'edit' : 'history'))
   dialog.value?.showModal()
 }
 defineExpose({ open })
+onMounted(() => { if (props.inline || props.accountTool) open() })
 async function apply() {
   const quote = preview.value
   const order = retry.value ?? (quote && { ...quote.order, confirmWar: confirmed.value })
@@ -173,7 +252,7 @@ async function apply() {
     }
     localStorage.setItem(pendingKey(scope), JSON.stringify(order))
   } catch {
-    error.value = 'Prohlížeč nemohl uložit identifikátor platby. Platba nebyla odeslána.'
+    error.value = 'The payment ID could not be saved. Nothing was sent.'
     return
   }
   busy.value = true
@@ -197,7 +276,7 @@ async function save() {
   try {
     data.policy = await post<Policy>('/policy', { ...data.policy, enabled: enabled.value,
       prices: { ...data.policy.prices, [metric.value]: price.value } })
-    message.value = 'Pravidla uložena.'
+    message.value = 'Rules saved.'
   } catch (e) { error.value = problem(e) }
   finally { busy.value = false }
 }
@@ -208,129 +287,240 @@ function desired(event: Event) {
   const factor = 1 + direction.value * value / 100
   if (selected.value?.mode === 'factor' && factor <= 0) {
     amount.value = 0
-    error.value = 'Procentní pokles musí být menší než 100 %.'
+    error.value = 'The decrease must be less than 100%.'
     return
   }
   amount.value = Math.max(1, Math.round(cost.value * (selected.value?.mode === 'factor'
     ? Math.abs(Math.log(factor) / Math.log(1.1)) : value)))
   input.value = ''
 }
+
+// Keep the signed credit total separate from the displayed value. Rounding a
+// population to whole people must never change the cost of the next click.
+const input = ref<HTMLInputElement>()
+const typing = ref(false)
+const precision = (value: number) => String(Number(value.toPrecision(12)))
+const entered = ref(precision(props.inline?.value ?? 0))
+const invalid = ref('')
+const rate = computed(() => local.value ? catalog.value?.regionalPrices?.[metric.value] : unitPrice.value)
+const result = computed(() => {
+  const stat = props.inline
+  const receipt = paid.value ?? preview.value
+  if (!stat || !receipt || receipt.order.metric !== stat.metric) return
+  const change = receipt.changes.find(c => c.metric === stat.metric)
+  if (!change) return
+  // The card uses real output in the selected display currency. The nominal
+  // and real per-capita figures have the same multiplier.
+  if (stat.metric === 'perCapita') return stat.value * change.after / change.before
+  return change.after * (change.unit === 'share' ? 100 : 1)
+})
+watch(result, value => {
+  if (!typing.value && value != null) entered.value = precision(value)
+})
+watch(input, field => { field?.select() }, { flush: 'post' })
+function setCredits(signed: number) {
+  direction.value = signed < 0 ? -1 : 1
+  amount.value = Math.abs(signed)
+  invalid.value = error.value = rejected.value = ''
+}
+function step(by: number) {
+  typing.value = false
+  const signed = direction.value * amount.value + by
+  setCredits(signed)
+  if (!signed) entered.value = precision(props.inline!.value)
+}
+function typeValue(event: Event) {
+  const stat = props.inline!
+  typing.value = true
+  entered.value = (event.target as HTMLInputElement).value
+  const text = entered.value.trim().replace(',', '.')
+  const value = Number(text)
+  const factor = selected.value?.mode === 'factor'
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) || !Number.isFinite(value) ||
+      (factor ? value <= 0 : value < (stat.metric === 'opinion' ? -100 : 0) || value > 100) ||
+      stat.metric === 'population' && !Number.isSafeInteger(value)) {
+    setCredits(0)
+    invalid.value = 'Zadejte platnou hodnotu ukazatele.'
+    return
+  }
+  if (precision(value) === precision(stat.value)) return setCredits(0)
+  const units = factor ? 10 * Math.log(value / stat.value) / Math.log(1.1) : value - stat.value
+  const cost = Math.abs(units) * (rate.value ?? 0)
+  const credits = stat.metric === 'opinion' && Math.abs(value) === 100 ? Math.ceil(cost - 1e-8) : Math.round(cost)
+  if (!Number.isSafeInteger(credits) || !rate.value) {
+    setCredits(0)
+    invalid.value = 'The cost of this change is unavailable.'
+    return
+  }
+  setCredits(Math.sign(units) * Math.max(1, credits))
+}
 </script>
 
 <template>
-  <dialog ref="dialog" class="influence" aria-labelledby="influence-title" @close="visible = false" @keydown.stop>
+  <div v-if="inline" class="stat-editor" @keydown.stop @keydown.esc.prevent="!busy && emit('close')">
+    <p v-if="loading" role="status">Loading…</p>
+    <template v-else-if="paid">
+      <strong role="status">{{ label(paid.order.metric) }} · Completed for {{ credits(paid.order.credits) }}</strong>
+      <span v-if="result != null">{{ fmt.format(result) }} {{ inline.unit }}</span>
+    </template>
+    <template v-else-if="retry">
+      <p>Payment confirmation pending for {{ label(retry.metric) }} · {{ retry.country }} {{ retry.region }} {{ retry.partner }} · {{ credits(retry.credits) }}</p>
+      <button :disabled="busy" @click="show('edit')">Check receipt</button>
+      <button :disabled="busy || paused" @click="apply">Retry same payment</button>
+    </template>
+    <p v-else-if="paused" role="status">The simulation is paused. Changes will be available when it resumes.</p>
+    <p v-else-if="catalog && !catalog.policy.enabled">Interventions have been disabled by the administrator.</p>
+    <template v-else-if="catalog && balance != null">
+      <div class="stat-value">
+        <button type="button" aria-label="Decrease by 100 credits" :disabled="busy" @click="step(-100)">−</button>
+        <input
+          ref="input" :aria-label="label(metric)" inputmode="decimal" autocomplete="off" :disabled="busy"
+          :value="entered" :aria-invalid="!!invalid" @input="typeValue"
+        >
+        <span v-if="inline.unit">{{ inline.unit }}</span>
+        <button type="button" aria-label="Increase by 100 credits" :disabled="busy" @click="step(100)">+</button>
+      </div>
+      <div aria-live="polite">
+        <span v-if="invalid" class="warn">{{ invalid }}</span>
+        <span v-else-if="!amount">100 credits per step · Balance {{ credits(balance) }}</span>
+        <span v-else-if="result != null">{{ fmt.format(inline.value) }} → <b>{{ fmt.format(result) }} {{ inline.unit }}</b></span>
+        <span v-else-if="preview && metric === 'population'">This change is below one person. The fraction carries over.</span>
+        <span v-else-if="!error">{{ busy ? 'Saving…' : 'Recalculating…' }}</span>
+        <p v-if="amount > balance" class="warn">Short by {{ credits(amount - balance) }}</p>
+        <p v-if="amount && metric === 'perCapita'">This changes both GDP and population.</p>
+      </div>
+      <label v-if="preview?.declaresWar" class="warn">
+        <input v-model="confirmed" type="checkbox">
+        I confirm the start of a diplomatic crisis. If opinion does not improve, {{ name }} will declare war on {{ partner }}.
+      </label>
+    </template>
+    <p v-if="message" role="status">{{ message }}</p>
+    <p v-if="rejected || error" class="warn" role="alert">{{ rejected || error }}</p>
+    <div class="line">
+      <button
+        v-if="!paid && !retry && !paused && catalog?.policy.enabled && amount && balance != null"
+        class="primary" :disabled="!preview || amount > balance || busy || (preview.declaresWar && !confirmed)" @click="apply"
+      >
+        Confirm for {{ credits(amount) }}
+      </button>
+      <button v-if="(error || rejected) && !retry && !busy" @click="show('edit')">Reload</button>
+      <button :disabled="busy" @click="emit('close')">{{ paid ? 'Done' : 'Cancel' }}</button>
+    </div>
+  </div>
+  <dialog v-else ref="dialog" class="influence" aria-labelledby="influence-title" @close="visible = false; emit('close')" @keydown.stop>
     <div class="top">
       <div>
-        <small>Zásahy hráčů · {{ date || 'Živý svět' }}</small>
-        <h2 id="influence-title">{{ name }}</h2>
+        <small>Player interventions · {{ date || 'Live world' }}</small>
+        <h2 id="influence-title">{{ accountTool==='mine' ? 'My spending' : accountTool==='admin' ? 'Intervention rules' : name }}</h2>
       </div>
-      <strong v-if="canEdit && balance != null">{{ fmt.format(balance) }} kr.</strong>
-      <button aria-label="Zavřít" @click="dialog?.close()">×</button>
+      <strong v-if="canEdit && balance != null">{{ credits(balance) }}</strong>
+      <button aria-label="Close" @click="dialog?.close()">×</button>
     </div>
-    <nav>
-      <button v-if="canEdit" :aria-pressed="tab === 'edit'" :disabled="busy" @click="show('edit')">Změna</button>
-      <button :aria-pressed="tab === 'history'" :disabled="busy" @click="show('history')">Historie země</button>
-      <button v-if="canEdit" :aria-pressed="tab === 'mine'" :disabled="busy" @click="show('mine')">Moje útraty</button>
-      <button v-if="admin && !date" :aria-pressed="tab === 'admin'" :disabled="busy" @click="show('admin')">Správa</button>
+    <nav v-if="!accountTool">
+      <button v-if="canEdit" :aria-pressed="tab === 'edit'" :disabled="busy || paused" @click="show('edit')">Change</button>
+      <button :aria-pressed="tab === 'history'" :disabled="busy" @click="show('history')">Country history</button>
+      <button v-if="canEdit" :aria-pressed="tab === 'mine'" :disabled="busy" @click="show('mine')">My spending</button>
+      <button v-if="admin && !date" :aria-pressed="tab === 'admin'" :disabled="busy" @click="show('admin')">Administration</button>
     </nav>
     <div class="body">
-      <p v-if="loading" role="status">Načítám…</p>
+      <p v-if="paused && canEdit && tab==='history'" class="scope-note">Changes are available when the world is running.</p>
+      <p v-if="loading" role="status">Loading…</p>
       <template v-else-if="tab === 'history' || tab === 'mine'">
         <template v-if="tab === 'history'">
           <article v-for="e in history" :key="e.id">
             <small>{{ e.date }} {{ e.regionId }}</small>
             <h3>{{ e.title }}</h3>{{ e.explanation }}
           </article>
-          <p v-if="!history.length">V této zemi zatím nikdo nezasáhl.</p>
+          <p v-if="!history.length">No interventions have been made in this country yet.</p>
         </template>
         <template v-else>
           <article v-for="r in mine" :key="r.eventId">
             <small>{{ r.date }} · {{ r.order.country }} {{ r.order.region }} {{ r.order.partner }} {{ r.order.party }}</small>
-            <h3>{{ label(r.order.metric) }} · −{{ fmt.format(r.order.credits) }} kr.</h3>
-            <details><summary>Výsledek změny</summary>
+            <h3>{{ label(r.order.metric) }} · −{{ credits(r.order.credits) }}</h3>
+            <details><summary>Result of change</summary>
               <p v-for="c in r.changes" :key="c.metric">{{ label(c.metric) }} · {{ number(c.before,c.unit) }} → {{ number(c.after,c.unit) }}</p>
             </details>
           </article>
-          <p v-if="!mine.length">Žádné platby na této stránce.</p>
+          <p v-if="!mine.length">No payments on this page.</p>
         </template>
-        <button v-if="offset" @click="show(tab, offset - 50)">Novější</button>
-        <button v-if="(tab === 'history' ? history : mine).length === 50" @click="show(tab, offset + 50)">Starší</button>
+        <button v-if="offset" @click="show(tab, offset - 50)">Newer</button>
+        <button v-if="(tab === 'history' ? history : mine).length === 50" @click="show(tab, offset + 50)">Older</button>
       </template>
       <template v-else-if="catalog">
-        <small>Verze pravidel {{ catalog.policy.version }} · {{ catalog.policy.enabled ? 'Zásahy povoleny' : 'Zásahy vypnuty' }}</small>
+        <small>Rule version {{ catalog.policy.version }} · {{ catalog.policy.enabled ? 'Interventions enabled' : 'Interventions disabled' }}</small>
         <div v-if="tab === 'edit' && retry">
-          <p>Chybí potvrzení platby za {{ label(retry.metric) }} ve výši {{ retry.credits }} kr.</p>
-          <p>{{ retry.country }} {{ retry.region }} {{ retry.partner }} {{ retry.party }} · {{ retry.direction > 0 ? 'Zvýšit' : 'Snížit' }}</p>
-          <button :disabled="busy" @click="show('edit')">Ověřit účtenku</button>
-          <button :disabled="busy || paused" @click="apply">Zopakovat stejnou platbu</button>
+          <p>Payment confirmation pending for {{ label(retry.metric) }} for the amount of {{ credits(retry.credits) }}</p>
+          <p>{{ retry.country }} {{ retry.region }} {{ retry.partner }} {{ retry.party }} · {{ retry.direction > 0 ? 'Increase' : 'Decrease' }}</p>
+          <button :disabled="busy" @click="show('edit')">Check receipt</button>
+          <button :disabled="busy || paused" @click="apply">Retry same payment</button>
         </div>
-        <p v-else-if="tab === 'edit' && !paid && paused" role="status">Simulace je pozastavena. Změny budou dostupné po spuštění.</p>
-        <p v-else-if="tab === 'edit' && !paid && !catalog.policy.enabled">Administrátor zásahy vypnul.</p>
+        <p v-else-if="tab === 'edit' && !paid && paused" role="status">The simulation is paused. Changes will be available when it resumes.</p>
+        <p v-else-if="tab === 'edit' && !paid && !catalog.policy.enabled">Interventions have been disabled by the administrator.</p>
         <template v-else>
           <fieldset v-if="!paid" :disabled="busy">
-            <label v-if="tab === 'admin'" class="line"><input v-model="enabled" type="checkbox"> Povolit zásahy v tomto světě</label>
-            <label v-if="region && tab === 'edit'">Území
-              <select v-model="local"><option :value="true">{{ region.name }}</option><option :value="false">{{ name }} · celá země</option></select>
+            <label v-if="tab === 'admin'" class="line"><input v-model="enabled" type="checkbox"> Enable interventions in this world</label>
+            <label v-if="region && tab === 'edit'">Territory
+              <select v-model="local"><option :value="true">{{ region.name }}</option><option :value="false">{{ name }} · whole country</option></select>
             </label>
-            <label>Ukazatel
-              <select v-model="metric" aria-label="Ukazatel">
-                <optgroup v-for="group in groups" :key="group" :label="group">
-                  <option v-for="m in available.filter(m => m.group === group)" :key="m.id" :value="m.id">{{ m.label }}</option>
+            <label>Indicator
+              <select v-model="metric" aria-label="Indicator">
+                <optgroup v-for="group in groups" :key="group" :label="t(groupNames[group] ?? group)">
+                  <option v-for="m in available.filter(m => m.group === group)" :key="m.id" :value="m.id">{{ label(m.id) }}</option>
                 </optgroup>
               </select>
             </label>
             <template v-if="tab === 'admin'">
-              <label>{{ selected?.mode === 'factor' ? 'Základní cena (desetina ceny za +10 %)' : 'Cena za ' + unit }} v celé zemi (kr.)
+              <label>{{ selected?.mode === 'factor' ? 'Base price (one tenth of the price for +10%)' : t('Price for')+' '+t(unit) }} Countrywide (credits)
                 <input v-model.number="price" type="number" min="1" step="1">
               </label>
-              <button :disabled="!Number.isSafeInteger(price) || price < 1" @click="save">Uložit pravidla</button>
+              <button :disabled="!Number.isSafeInteger(price) || price < 1" @click="save">Save rules</button>
             </template>
             <template v-else>
-              <label v-if="bilateral">Cílová země
+              <label v-if="bilateral">Target country
                 <select v-model="partner"><option v-for="p in catalog.partners" :key="p.id" :value="p.id">{{ p.name }} ({{ p.id }})</option></select>
               </label>
-              <label v-if="metric === 'party'">Strana
+              <label v-if="metric === 'party'">Party
                 <select v-model="party"><option v-for="p in catalog.parties" :key="p.id" :value="p.id">{{ p.name }}</option></select>
               </label>
-              <small v-if="metric === 'vacancies'">Změna ovlivní nábor firem podle dostupné pracovní síly. Její vliv se každý měsíc sníží na polovinu.</small>
-              <small v-if="metric === 'perCapita'">Polovina částky upraví HDP, druhá polovina opačným směrem upraví populaci.</small>
-              <small v-if="local">Cena vychází z podílu regionu na výchozím HDP nebo populaci země. Při výchozích cenách změní 100 kreditů hodnotu nejvýše o 1 % nebo jeden bod.</small>
-              <small v-else>{{ unit }} za {{ fmt.format(cost) }} kr.</small>
+              <small v-if="metric === 'vacancies'">The change affects hiring within the available workforce. Its effect halves each month.</small>
+              <small v-if="metric === 'perCapita'">Half of the amount changes GDP. The other half adjusts population in the opposite direction.</small>
+              <small v-if="local">Regional cost is based on the opening share of GDP or population. At default prices, 100 credits change a value by up to 1% or one point.</small>
+              <small v-else>{{ unit }} for {{ credits(cost) }}</small>
               <div class="line">
-                <button :aria-pressed="direction === -1" @click="direction = -1">− Snížit</button>
-                <button :aria-pressed="direction === 1" @click="direction = 1">+ Zvýšit</button>
+                <button :aria-pressed="direction === -1" @click="direction = -1">− Decrease</button>
+                <button :aria-pressed="direction === 1" @click="direction = 1">+ Increase</button>
               </div>
               <div class="line">
-                <label>Kredity<input v-model.number="amount" type="number" min="1" step="1"></label>
-                <label v-if="!local">Nebo změna ({{ selected?.mode === 'factor' ? '%' : selected?.mode === 'pp' ? 'p. b.' : 'body' }})
-                  <input type="number" min="0" step="any" placeholder="Přepočítat cenu" @change="desired">
+                <label>Credits<input v-model.number="amount" type="number" min="1" step="1"></label>
+                <label v-if="!local">Or change ({{ selected?.mode === 'factor' ? '%' : selected?.mode === 'pp' ? 'pp' : 'points' }})
+                  <input type="number" min="0" step="any" placeholder="Recalculate cost" @change="desired">
                 </label>
               </div>
               <div class="line">
-                <button v-for="n in [100, 1000, 10000, 100000]" :key="n" @click="amount = n">{{ fmt.format(n) }}</button>
+                <button v-for="n in [100, 1000, 10000, 100000]" :key="n" :disabled="n>(balance ?? 0)" @click="amount = n">{{ fmt.format(n) }}</button>
                 <button :disabled="!balance" @click="amount = balance ?? 0">MAX</button>
               </div>
             </template>
           </fieldset>
           <section v-if="preview || paid" aria-live="polite">
             <small v-if="paid">{{ paid.date }} · {{ paid.order.country }} {{ paid.order.region }} · {{ label(paid.order.metric) }} {{ paid.order.partner }} {{ paid.order.party }}</small>
-            <h3>{{ paid ? 'Provedeno · −' + fmt.format(paid.order.credits) + ' kr.' : 'Okamžitý dopad' }}</h3>
+            <h3>{{ paid ? t('Completed') + ' · −' + credits(paid.order.credits) : 'Immediate effect' }}</h3>
             <div v-for="c in (paid ?? preview)?.changes" :key="c.metric" class="change">
               <span>{{ label(c.metric) }}</span>
               <span>{{ number(c.before,c.unit) }} → <b>{{ number(c.after,c.unit) }}</b></span>
             </div>
           </section>
           <template v-if="tab === 'edit' && balance != null">
-            <button v-if="paid" class="primary" @click="show('edit')">Další změna</button>
+            <button v-if="paid" class="primary" @click="show('edit')">Another change</button>
             <template v-else>
               <label v-if="preview?.declaresWar" class="warn line"><input v-model="confirmed" type="checkbox">
-                Mínění klesne na −100. Potvrzuji zahájení diplomatické krize. Pokud se vztah nezlepší, {{ name }} po několika dnech vyhlásí válku zemi {{ partner }}.
+                Opinion will fall to −100. I confirm the start of a diplomatic crisis. If the relationship fails to improve, {{ name }} will declare war in a few days on {{ partner }}.
               </label>
-              <small v-if="!Number.isSafeInteger(amount) || amount <= 0">Zadejte kladnou částku v celých kreditech.</small>
-              <small v-else-if="amount > balance">Chybí {{ fmt.format(amount - balance) }} kr. Denní příděl je 100 kr.</small>
-              <small v-else-if="preview">Zbude {{ fmt.format(balance - amount) }} kr. Změna se přičte k aktuálnímu stavu při potvrzení.</small>
+              <small v-if="!Number.isSafeInteger(amount) || amount <= 0">Enter a positive whole number of credits.</small>
+              <small v-else-if="amount > balance">Short by {{ credits(amount - balance) }}</small>
+              <small v-else-if="preview">Remaining {{ credits(balance - amount) }} · The change is applied to the current state when confirmed.</small>
               <button class="primary" :disabled="!preview || amount > balance || busy || (preview.declaresWar && !confirmed)" @click="apply">
-                {{ busy ? 'Ukládám…' : 'Potvrdit za ' + fmt.format(amount || 0) + ' kr.' }}
+                {{ busy ? 'Saving…' : t('Confirm for') + ' ' + credits(amount || 0) }}
               </button>
             </template>
           </template>
@@ -339,12 +529,23 @@ function desired(event: Event) {
       <p v-if="message" role="status">{{ message }}</p>
       <p v-if="rejected" class="warn" role="alert">{{ rejected }}</p>
       <p v-if="error" class="warn" role="alert">{{ error }}</p>
-      <button v-if="(error || rejected) && !retry && !busy" @click="show(tab, offset)">Načíst znovu</button>
+      <button v-if="(error || rejected) && !retry && !busy" @click="show(tab, offset)">Reload</button>
     </div>
   </dialog>
 </template>
 
 <style scoped>
+.stat-editor { display:grid; gap:7px; min-width:0; color:var(--text); font-size:13px; font-weight:400; line-height:1.4; letter-spacing:normal; text-align:left; overflow-wrap:anywhere; white-space:normal }
+.stat-value { display:flex; gap:6px; align-items:center; min-width:0 }
+.stat-value span { color:var(--muted); white-space:nowrap }
+.stat-editor :is(input,button) { font:inherit; color:inherit; border:1px solid var(--line); background:var(--raised); border-radius:6px; padding:6px 9px; min-height:34px }
+.stat-value input { flex:1; width:0; min-width:0; font-size:16px; font-variant-numeric:tabular-nums; text-align:center; background:#101c25 }
+.stat-editor button { cursor:pointer }
+.stat-value button { flex:none; width:34px; padding:0; color:var(--gold); font-size:20px; font-weight:600 }
+.stat-editor button:disabled { opacity:.55; cursor:default }
+.stat-editor button:hover:not(:disabled) { border-color:var(--mint) }
+.stat-editor b { color:var(--mint) }
+.stat-editor .primary { background:var(--mint); color:#102322; font-weight:700 }
 .influence { width:min(520px,96vw); max-height:90dvh; margin:auto; padding:0; border:1px solid var(--line); border-radius:15px; background:var(--panel); color:var(--text); font-size:14px; line-height:1.45; box-shadow:0 12px 64px #0008; }
 .influence::backdrop { background:#060f18ad }
 .influence .top, .line, nav { display:flex; flex-wrap:wrap; gap:7px; align-items:center }

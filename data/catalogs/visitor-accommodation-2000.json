@@ -1,0 +1,443 @@
+{
+  "AT-1": {
+    "beds": 30761,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "AT-2": {
+    "beds": 156580,
+    "foreignNights": 6,
+    "domesticNights": 4
+  },
+  "AT-3": {
+    "beds": 61950,
+    "foreignNights": 2,
+    "domesticNights": 4
+  },
+  "AT-4": {
+    "beds": 74997,
+    "foreignNights": 3,
+    "domesticNights": 4
+  },
+  "AT-5": {
+    "beds": 153710,
+    "foreignNights": 5,
+    "domesticNights": 4
+  },
+  "AT-6": {
+    "beds": 87227,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "AT-7": {
+    "beds": 265925,
+    "foreignNights": 5,
+    "domesticNights": 3
+  },
+  "AT-8": {
+    "beds": 54121,
+    "foreignNights": 4,
+    "domesticNights": 3
+  },
+  "AT-9": {
+    "beds": 44567,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "BE-BRU": {
+    "beds": 30592,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "BE-VAN": {
+    "beds": 41074,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "BE-VBR": {
+    "beds": 19167,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "BE-VLI": {
+    "beds": 52590,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "BE-VOV": {
+    "beds": 15651,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "BE-VWV": {
+    "beds": 103919,
+    "foreignNights": 3,
+    "domesticNights": 4
+  },
+  "BE-WBR": {
+    "beds": 3144,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "BE-WHT": {
+    "beds": 8026,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "BE-WLG": {
+    "beds": 43777,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "BE-WLX": {
+    "beds": 51144,
+    "foreignNights": 4,
+    "domesticNights": 3
+  },
+  "BE-WNA": {
+    "beds": 33446,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "CZ-10": {
+    "beds": 68379,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "CZ-20": {
+    "beds": 32830,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "CZ-80": {
+    "beds": 26391,
+    "foreignNights": 3,
+    "domesticNights": 5
+  },
+  "DE-BB": {
+    "beds": 113726,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-BE": {
+    "beds": 64738,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "DE-BW": {
+    "beds": 345312,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-BY": {
+    "beds": 654411,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "DE-HB": {
+    "beds": 9085,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-HE": {
+    "beds": 214613,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-HH": {
+    "beds": 28537,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-MV": {
+    "beds": 238790,
+    "foreignNights": 2,
+    "domesticNights": 4
+  },
+  "DE-NI": {
+    "beds": 356517,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "DE-NW": {
+    "beds": 292400,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-RP": {
+    "beds": 222005,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "DE-SH": {
+    "beds": 238294,
+    "foreignNights": 2,
+    "domesticNights": 5
+  },
+  "DE-SL": {
+    "beds": 18325,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "DE-SN": {
+    "beds": 131935,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-ST": {
+    "beds": 67664,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DE-TH": {
+    "beds": 82642,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "DK-81": {
+    "beds": 82493,
+    "foreignNights": 5,
+    "domesticNights": 6
+  },
+  "DK-82": {
+    "beds": 79984,
+    "foreignNights": 6,
+    "domesticNights": 5
+  },
+  "DK-83": {
+    "beds": 114630,
+    "foreignNights": 7,
+    "domesticNights": 5
+  },
+  "DK-84": {
+    "beds": 58433,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "DK-85": {
+    "beds": 47679,
+    "foreignNights": 5,
+    "domesticNights": 6
+  },
+  "GB-LONDON": {
+    "beds": 191811,
+    "foreignNights": 4,
+    "domesticNights": 2
+  },
+  "GR-A": {
+    "beds": 21297,
+    "foreignNights": 5,
+    "domesticNights": 2
+  },
+  "GR-A1": {
+    "beds": 67953,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "GR-D": {
+    "beds": 12726,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "GR-E": {
+    "beds": 26973,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "GR-F": {
+    "beds": 74454,
+    "foreignNights": 9,
+    "domesticNights": 4
+  },
+  "GR-G": {
+    "beds": 21278,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "GR-H": {
+    "beds": 35123,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "GR-J": {
+    "beds": 46699,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "GR-K": {
+    "beds": 22259,
+    "foreignNights": 8,
+    "domesticNights": 4
+  },
+  "GR-L": {
+    "beds": 154315,
+    "foreignNights": 9,
+    "domesticNights": 4
+  },
+  "GR-M": {
+    "beds": 121413,
+    "foreignNights": 8,
+    "domesticNights": 3
+  },
+  "IT-AO": {
+    "beds": 52447,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "NL-DR": {
+    "beds": 98509,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "NL-FL": {
+    "beds": 27405,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "NL-FR": {
+    "beds": 86782,
+    "foreignNights": 4,
+    "domesticNights": 4
+  },
+  "NL-GE": {
+    "beds": 171086,
+    "foreignNights": 3,
+    "domesticNights": 4
+  },
+  "NL-GR": {
+    "beds": 25493,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "NL-LI": {
+    "beds": 125725,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "NL-NB": {
+    "beds": 125790,
+    "foreignNights": 3,
+    "domesticNights": 4
+  },
+  "NL-NH": {
+    "beds": 152764,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "NL-OV": {
+    "beds": 101435,
+    "foreignNights": 3,
+    "domesticNights": 4
+  },
+  "NL-UT": {
+    "beds": 30748,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "NL-ZE": {
+    "beds": 111095,
+    "foreignNights": 3,
+    "domesticNights": 5
+  },
+  "NL-ZH": {
+    "beds": 81804,
+    "foreignNights": 3,
+    "domesticNights": 2
+  },
+  "PL-DS": {
+    "beds": 53518,
+    "foreignNights": 2,
+    "domesticNights": 4
+  },
+  "PL-KP": {
+    "beds": 29488,
+    "foreignNights": 2,
+    "domesticNights": 4
+  },
+  "PL-LB": {
+    "beds": 17964,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-LD": {
+    "beds": 19081,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-LU": {
+    "beds": 23346,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-MA": {
+    "beds": 65400,
+    "foreignNights": 2,
+    "domesticNights": 4
+  },
+  "PL-MZ": {
+    "beds": 30479,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "PL-OP": {
+    "beds": 6370,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-PD": {
+    "beds": 15814,
+    "foreignNights": 1,
+    "domesticNights": 3
+  },
+  "PL-PK": {
+    "beds": 21576,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-PM": {
+    "beds": 96299,
+    "foreignNights": 2,
+    "domesticNights": 5
+  },
+  "PL-SK": {
+    "beds": 9752,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-SL": {
+    "beds": 42186,
+    "foreignNights": 3,
+    "domesticNights": 3
+  },
+  "PL-WN": {
+    "beds": 48487,
+    "foreignNights": 2,
+    "domesticNights": 3
+  },
+  "PL-WP": {
+    "beds": 42045,
+    "foreignNights": 2,
+    "domesticNights": 2
+  },
+  "PL-ZP": {
+    "beds": 129924,
+    "foreignNights": 3,
+    "domesticNights": 7
+  },
+  "PT-08": {
+    "beds": 129882,
+    "foreignNights": 8,
+    "domesticNights": 5
+  },
+  "PT-20": {
+    "beds": 4154
+  },
+  "PT-30": {
+    "beds": 25744
+  },
+  "SE-AB": {
+    "beds": 52085,
+    "foreignNights": 2,
+    "domesticNights": 2
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "palestine-food-supply-and-small-territories-review-2000",
+  "state": "ready",
+  "summary": "Společná bilance dostupnosti potravin pro Západní břeh a Gazu s počtem obyvatel 2000. Kontrola tříletého průměru FAO se středem v roce 2001 a nedostupných údajů pro malé státy a ostrovy.",
+  "sources": [
+    {
+      "id": "fao-profile",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "Palestine Nutrition Profile, 2005",
+      "url": "https://www.fao.org/4/aq043e/aq043e.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "Food and Nutrition Division, 2005"
+    },
+    {
+      "id": "fao-tables",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "Selected Food and Agriculture Indicators by Country, per caput food availability 2000–2002",
+      "url": "https://www.fao.org/4/ae881e/ae881e00.pdf",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fao-revision",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "Country Profile, Food Security Indicators, Occupied Palestinian Territories",
+      "url": "https://www.fao.org/fileadmin/templates/ess/documents/food_security_statistics/country_profiles/eng/Palestina_E.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "October 2010"
+    },
+    {
+      "id": "wdi-population",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, SP.POP.TOTL, 2000",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?date=2000&source=2&format=json&per_page=500",
+      "accessed_on": "2026-12-14",
+      "edition": "2026-11-11, SHA-256 d25475fd942033d4b3af63863d7e305720304341dafb856e42b51077c764e4ee"
+    }
+  ],
+  "records": [
+    {
+      "record_set": "psx-food-supply-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Palestine, West Bank and Gaza Strip",
+        "mapping": "exact"
+      },
+      "id": "psx-daily-energy-supply-2000-2002",
+      "metric": "food.aggregate.daily-energy-supply",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2002-12-31",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 2186,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "fao-profile",
+          "locator": "PDF pp. 4 and 17, Dietary Energy Supply (DES), 2000/02, 2 186 kcal per capita/day."
+        },
+        {
+          "source_id": "fao-tables",
+          "locator": "PDF p. 79, Palestinian, O.T., per caput food availability 2000–2002, 2 190 kcals/day (rounded)."
+        },
+        {
+          "source_id": "fao-revision",
+          "locator": "PDF p. 1, section I, dietary energy supply (DES), 2000–02, 2 160 kcal/person/day."
+        }
+      ],
+      "notes": "Ve starším profilu FAO je údaj uveden na jednotky kcal. Souhrnná tabulka FAO jej po zaokrouhlení uvádí jako 2 190. Pozdější profil z října 2010 uvádí 2 160. Pro konzistenci s dobovou bilancí používáme původní hodnotu 2 186 a alternativy do ní nepřičítáme."
+    },
+    {
+      "record_set": "psx-food-supply-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza",
+        "mapping": "exact"
+      },
+      "id": "psx-population-2000",
+      "metric": "food.aggregate.population",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2922153,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "PSE, SP.POP.TOTL, 2000, population total."
+        }
+      ]
+    },
+    {
+      "record_set": "psx-food-supply-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Palestine, West Bank and Gaza Strip",
+        "mapping": "exact"
+      },
+      "id": "psx-food-2000",
+      "metric": "food.aggregate.human-consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 667.984,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "fao-profile",
+          "locator": "PDF pp. 4 and 17, Dietary Energy Supply (DES), 2000/02, 2 186 kcal per capita/day."
+        },
+        {
+          "source_id": "fao-tables",
+          "locator": "PDF p. 79, Palestinian, O.T., per caput food availability 2000–2002, 2 190 kcals/day (rounded)."
+        },
+        {
+          "source_id": "fao-revision",
+          "locator": "PDF p. 1, section I, dietary energy supply (DES), 2000–02, 2 160 kcal/person/day."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "PSE, SP.POP.TOTL, 2000, population total."
+        }
+      ],
+      "estimation": {
+        "search": "Roční historická bilance FAOSTAT za rok 2000 nemá samostatný součet pro PSE. Profil FAO a přehled zemí obsahují nejbližší srovnatelný tříletý údaj se středem v roce 2001.",
+        "method": "2 186 × 2 922 153 × 366 / 3 500 000 000, zaokrouhleno na tři desetinná místa.",
+        "assumptions": [
+          "Dostupnost potravin v letech 2000–2002 slouží jako odhad poptávky na osobu v roce 2000. Skutečně snědené množství se může lišit.",
+          "Oba herní regiony PS-GZZ i PS-WBK sdílejí jednu národní hodnotu na obyvatele."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Pozdější odhad 2 160 kcal vede při stejné populaci k 660,039 jednotky jídla ročně."
+    }
+  ],
+  "open_questions": [
+    "Přímá dostupnost za samotný rok 2000 pro Západní břeh a Gazu zůstává otevřená. Starší domácnostní šetření měří odlišnou veličinu. Z bilance nelze vyčíst ani rozdělení mezi regiony, ani nerovnost mezi domácnostmi.",
+    "FAO, Selected Food and Agriculture Indicators by Country, sloupec per caput food availability 2000–2002. V příslušných řádcích chybí hodnoty pro AND, MCO, SMR (strana PDF 77), BHR, GNQ, QAT (79), BTN, SAH, SGP, COK, FSM, MHL, NIU, NRU, PLW (80), TON a TUV (81). Tečky nejsou nulovou dostupností.",
+    "U KOS, LIE a VAT nebyla nalezena samostatná srovnatelná hodnota. Agregáty jiných vlád jim v této dávce nepřiřazujeme."
+  ]
+}

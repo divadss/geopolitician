@@ -3,6 +3,8 @@ import { onMounted, onUnmounted, shallowRef, ref } from 'vue'
 import { ApiError, backendPerformance, type BackendPerformance } from './api'
 import { t } from './observer/locale'
 
+defineProps<{ revision?:number; scenarios?:{id:string;name:string}[] }>()
+const updated = ref<Date>()
 const emit = defineEmits<{ back: []; unauthorized: [] }>()
 const data = shallowRef<BackendPerformance>()
 const failed = ref(false)
@@ -34,6 +36,7 @@ async function refresh() {
   request = controller
   try {
     data.value = await backendPerformance(controller.signal)
+    updated.value = new Date()
     failed.value = false
   } catch (reason) {
     if (controller.signal.aborted) return
@@ -64,13 +67,15 @@ onUnmounted(() => {
     <p v-else-if="!data" role="status">Loading…</p>
     <template v-if="data">
       <dl>
+        <div><dt>Last update</dt><dd>{{ updated?.toLocaleTimeString() }}</dd></div>
+        <div v-if="revision!=null"><dt>Revision</dt><dd>{{ revision }}</dd></div>
         <div><dt>Live connections</dt><dd>{{ data.connected }}</dd></div>
         <div><dt>Process memory</dt><dd>{{ mib(data.residentBytes) }} MiB</dd></div>
         <div><dt>Managed memory</dt><dd>{{ mib(data.managedBytes) }} MiB</dd></div>
         <div><dt>Failed ticks</dt><dd :class="{ warning: data.failures }">{{ data.failures }}</dd></div>
       </dl>
       <div v-for="world in data.worlds" :key="world.scenarioId" class="row">
-        <b>{{ world.scenarioId }}</b><time>{{ world.date }}</time>
+        <b>{{ scenarios?.find(s=>s.id===world.scenarioId)?.name ?? world.scenarioId }}</b><time>{{ world.date }}</time>
         <span v-if="world.paused">Paused</span>
         <span v-else>{{ (world.daysPerSecond * 60).toFixed(1) }} / {{ world.speed }} {{ t('days per minute') }}</span>
       </div>

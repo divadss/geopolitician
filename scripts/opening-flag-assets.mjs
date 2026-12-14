@@ -78,4 +78,29 @@ export function applyTerritorialFlags(profile, manifestPath, spritePath) {
     territory.flagEvidence = design.evidence
     territory.flagValidFrom = design.from
   }
+  applyCzechFlagHistory(profile)
+}
+
+// Keep the textual evidence separate from the licensed map artwork.
+export function applyCzechFlagHistory(profile) {
+  const file = new URL('../data/research/inbox/m3-flags/cze-regional-flags-chronology-2000-2004/packet.json', import.meta.url)
+  const { records, sources } = JSON.parse(readFileSync(file, 'utf8'))
+  const openings = records.filter(r => r.metric === 'flags.opening-status' && r.period.start === profile.date)
+  if (new Set(openings.map(r => r.subject.id)).size !== 14) throw new Error('Missing opening Czech flag profiles')
+  for (const { subject } of openings) {
+    const region = profile.territories[subject.id]
+    const change = records.find(r => r.subject.id === subject.id && r.status === 'documented' &&
+      ['flags.city-flag-described', 'flags.formal-grant-reported-date', 'flags.regional-flag-grant-date'].includes(r.metric))
+    const prague = subject.id === 'CZ-10'
+    const evidence = sources.find(s => s.id === (prague ? 'fotw-prague-2000' : 'fotw-' + subject.id.toLowerCase()))
+    if (region?.sovereign !== 'CZE' || !change || change.period.start <= profile.date || !evidence ||
+      !change.citations.some(c => c.source_id === evidence.id)) throw new Error('Invalid regional flag evidence for ' + subject.id)
+    region.flagStatus = prague ? 'Municipal flag, yellow and red (estimated)' : 'No separate regional flag (estimated)'
+    region.flagEvidence = evidence.url
+    region.regionalFlagChange = {
+      on: change.period.start,
+      status: prague ? 'Municipal flag, yellow and red' :
+        change.metric === 'flags.formal-grant-reported-date' ? 'Regional flag reported in use' : 'Regional flag granted'
+    }
+  }
 }

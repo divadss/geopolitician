@@ -1,0 +1,1298 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-real-economy",
+  "batch_id": "heathrow-visits-by-residence-and-destination-2000",
+  "state": "ready",
+  "summary": "Průzkum IPS 2000 rozlišuje zahraniční návštěvy Británie a cesty britských rezidentů do zahraničí. Počty návštěv přes Heathrow podle země nebo skupiny zemí slouží k rozdělení odhadovaných návštěv mezi směry. Délka pobytu, návštěvy bez přenocování a výdaje jsou za všechny způsoby dopravy. Částky jsou v běžných cenách.",
+  "sources": [
+    {
+      "id": "ons-ips",
+      "publisher": "Office for National Statistics / UK Data Service",
+      "title": "Travel Trends. A report on the 2000 International Passenger Survey, Study 4397",
+      "url": "https://doc.ukdataservice.ac.uk/doc/4397/mrdoc/pdf/a4397ucb.pdf",
+      "accessed_on": "2026-12-14",
+      "edition": "2001, SHA-256 e740e9d00eaf8187514f73b0527365b5d22e7f65b83bb34df7611c536e2ec0fe"
+    }
+  ],
+  "records": [
+    {
+      "id": "ips-2000-de-in-heathrow-visits",
+      "record_set": "ips-2000-de-in",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 723,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, overseas residents visiting the UK, Table 4.07, PDF p. 93, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-in-visits",
+      "record_set": "ips-2000-de-in",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2758,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-in-nights",
+      "record_set": "ips-2000-de-in",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17120,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-in-spending",
+      "record_set": "ips-2000-de-in",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 887,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-in-day-visits",
+      "record_set": "ips-2000-de-in",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 244,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-in-day-spending",
+      "record_set": "ips-2000-de-in",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-out-heathrow-visits",
+      "record_set": "ips-2000-de-out",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 692,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, UK residents abroad, Table 5.07, PDF p. 121, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-out-visits",
+      "record_set": "ips-2000-de-out",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2411,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, UK residents abroad, Table 5.04, PDF p. 116, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-out-nights",
+      "record_set": "ips-2000-de-out",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13529,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, UK residents abroad, Table 5.04, PDF p. 116, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-out-spending",
+      "record_set": "ips-2000-de-out",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 728,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, UK residents abroad, Table 5.04, PDF p. 116, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-out-day-visits",
+      "record_set": "ips-2000-de-out",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 135,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, UK residents abroad, Table 5.06, PDF p. 119, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-de-out-day-spending",
+      "record_set": "ips-2000-de-out",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Germany, UK residents abroad, Table 5.06, PDF p. 119, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-in-heathrow-visits",
+      "record_set": "ips-2000-cee-in",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 165,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, overseas residents visiting the UK, Table 4.07, PDF p. 93, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-in-visits",
+      "record_set": "ips-2000-cee-in",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 504,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-in-nights",
+      "record_set": "ips-2000-cee-in",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5317,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-in-spending",
+      "record_set": "ips-2000-cee-in",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 180,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-in-day-visits",
+      "record_set": "ips-2000-cee-in",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-in-day-spending",
+      "record_set": "ips-2000-cee-in",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-out-heathrow-visits",
+      "record_set": "ips-2000-cee-out",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 353,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, UK residents abroad, Table 5.07, PDF p. 121, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-out-visits",
+      "record_set": "ips-2000-cee-out",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 700,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, UK residents abroad, Table 5.04, PDF p. 116, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-out-nights",
+      "record_set": "ips-2000-cee-out",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6082,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, UK residents abroad, Table 5.04, PDF p. 116, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-out-spending",
+      "record_set": "ips-2000-cee-out",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 246,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, UK residents abroad, Table 5.04, PDF p. 116, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-out-day-visits",
+      "record_set": "ips-2000-cee-out",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, UK residents abroad, Table 5.06, PDF p. 119, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-cee-out-day-spending",
+      "record_set": "ips-2000-cee-out",
+      "subject": {
+        "kind": "other",
+        "id": "central-eastern-europe",
+        "source_label": "Central & Eastern Europe",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Central & Eastern Europe, UK residents abroad, Table 5.06, PDF p. 119, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-in-heathrow-visits",
+      "record_set": "ips-2000-jp-in",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 436,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, overseas residents visiting the UK, Table 4.07, PDF p. 93, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-in-visits",
+      "record_set": "ips-2000-jp-in",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 557,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-in-nights",
+      "record_set": "ips-2000-jp-in",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6084,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-in-spending",
+      "record_set": "ips-2000-jp-in",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 456,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-in-day-visits",
+      "record_set": "ips-2000-jp-in",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-in-day-spending",
+      "record_set": "ips-2000-jp-in",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-out-heathrow-visits",
+      "record_set": "ips-2000-jp-out",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 95,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, UK residents abroad, Table 5.07, PDF p. 121, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-out-visits",
+      "record_set": "ips-2000-jp-out",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, UK residents abroad, Table 5.04, PDF p. 116, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-out-nights",
+      "record_set": "ips-2000-jp-out",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2041,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, UK residents abroad, Table 5.04, PDF p. 116, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-jp-out-spending",
+      "record_set": "ips-2000-jp-out",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Japan, UK residents abroad, Table 5.04, PDF p. 116, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-in-heathrow-visits",
+      "record_set": "ips-2000-asia-in",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 473,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, overseas residents visiting the UK, Table 4.07, PDF p. 93, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-in-visits",
+      "record_set": "ips-2000-asia-in",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 645,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-in-nights",
+      "record_set": "ips-2000-asia-in",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9745,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-in-spending",
+      "record_set": "ips-2000-asia-in",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 574,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, overseas residents visiting the UK, Table 4.04, PDF p. 88, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-in-day-visits",
+      "record_set": "ips-2000-asia-in",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-in-day-spending",
+      "record_set": "ips-2000-asia-in",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, overseas residents visiting the UK, Table 4.06, PDF p. 91, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-out-heathrow-visits",
+      "record_set": "ips-2000-asia-out",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.heathrow-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 877,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, UK residents abroad, Table 5.07, PDF p. 121, Heathrow"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-out-visits",
+      "record_set": "ips-2000-asia-out",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1129,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, UK residents abroad, Table 5.04, PDF p. 116, Total visits, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-out-nights",
+      "record_set": "ips-2000-asia-out",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33119,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, UK residents abroad, Table 5.04, PDF p. 116, Total visits, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-out-spending",
+      "record_set": "ips-2000-asia-out",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1007,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, UK residents abroad, Table 5.04, PDF p. 116, Total visits, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-out-day-visits",
+      "record_set": "ips-2000-asia-out",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, UK residents abroad, Table 5.06, PDF p. 119, Nil nights, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-asia-out-day-spending",
+      "record_set": "ips-2000-asia-out",
+      "subject": {
+        "kind": "other",
+        "id": "rest-of-asia",
+        "source_label": "Rest of Asia",
+        "mapping": "source-broader"
+      },
+      "metric": "tourism.international.day-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Rest of Asia, UK residents abroad, Table 5.06, PDF p. 119, Nil nights, spending"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-london-visits",
+      "record_set": "ips-2000-london",
+      "subject": {
+        "kind": "region",
+        "id": "GB-LONDON",
+        "source_label": "London",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.visits",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13145,
+      "unit": "thousand_visits",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Table 4.11, PDF p. 99, London, All purposes, visits"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-london-nights",
+      "record_set": "ips-2000-london",
+      "subject": {
+        "kind": "region",
+        "id": "GB-LONDON",
+        "source_label": "London",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 82040,
+      "unit": "thousand_nights",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Table 4.11, PDF p. 99, London, All purposes, nights"
+        }
+      ]
+    },
+    {
+      "id": "ips-2000-london-spending",
+      "record_set": "ips-2000-london",
+      "subject": {
+        "kind": "region",
+        "id": "GB-LONDON",
+        "source_label": "London",
+        "mapping": "exact"
+      },
+      "metric": "tourism.international.spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6901,
+      "unit": "million_GBP",
+      "citations": [
+        {
+          "source_id": "ons-ips",
+          "locator": "Table 4.11, PDF p. 99, London, All purposes, spending"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Polsko a Česko jsou publikovány v širší skupině střední a východní Evropy, Singapur v souhrnu ostatní Asie. Ověřit přesné členění podle jednotlivých linek a regionů.",
+    "V tabulce 5.06 chybí počet a výdaje britských návštěv Japonska bez přenocování. Neuvedené hodnoty se nepřevádějí na nulu. Uvedená nula u výdajů za střední a východní Evropu je zaokrouhlení v milionech GBP.",
+    "V Londýně IPS měří všechny pobyty, včetně pobytů mimo vykazovaná zařízení. Vyčlenit místní placené služby a účel cesty před přenosem celých výdajů do příjmů ubytovatelů."
+  ]
+}

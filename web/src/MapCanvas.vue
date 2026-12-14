@@ -1,19 +1,25 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
+import { czechPlaces } from './observer/place-names'
 import { prefs, currency, compact, displayCountry } from './observer/preferences'
-import type { Theme } from './observer/atlas'
+import type { MapRow, Theme } from './observer/atlas'
 import { t } from './observer/locale'
-import { formatValue, type RankedCountry } from './rankings'
+import { formatValue } from './rankings'
 import { accessible } from './map-metrics'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { addFlag, badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
+import type { LayerSpecification, MapMouseEvent } from 'maplibre-gl'
 import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, LngLatBounds, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Region, Constitution, RegionalOccupation, RouteEndpoint, Scenario } from './api'
+import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Constitution, RegionalOccupation, RouteEndpoint, Scenario } from './api'
 import { metrics, nationalMetric, palette } from './map-metrics'
-import { tiled, vector, countryColors } from './vector-tiles'
+import { tiled, vector, countryColors, detailLayers } from './vector-tiles'
+import { detailZoom } from './atlas-tile'
 import { flagAsset, mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
+import { addSiteIcons, civicBadge, civicPoints, infrastructureZoom, pointLayers, sitePoints } from './map-points'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
@@ -22,7 +28,7 @@ import { request } from './api'
 
 const props = defineProps<{
   theme?: Theme
-  rows: RankedCountry[]
+  rows: MapRow[]
   scenario: Scenario
   countries: Country[]
   atlasCountries: AtlasCountry[]
@@ -32,8 +38,7 @@ const props = defineProps<{
   metric: Metric
   level: MapLevel
   opacity: number
-  routes: EnergyRoute[]
-  trade: boolean
+  powerRoutes: (EnergyRoute & { mode: string; infrastructure?: boolean })[]
   rivers: boolean
   lakes: boolean
   landscapeNames: boolean
@@ -74,9 +79,11 @@ const emit = defineEmits<{
   passenger: [id: string, name: string]
   terminal: [id: string, regionId: string]
   infrastructure: [id: string]
+  visibleCivic: [count:number]
   civic: [id: string, regionId: string, name: string]
   battle: [id: string, regionId: string, name: string]
   military: [id: string, name: string]
+  fleet: [marker: MilitaryMarker]
   journey: [item: Journey]
   army: [countryId: string, regionId: string, regionName: string]
   sea: [regionId: string, name: string, area: number]
@@ -85,10 +92,13 @@ const container = ref<HTMLDivElement>()
 const error = ref('')
 const zoom = ref(2)
 const hover = ref<{ id:string; x:number; y:number }>()
+const hoverId = computed(() => hover.value?.id)
+let hoverFrame = 0
+let hoverPoint: MapMouseEvent['point'] | undefined
 const owners = computed(()=>new Map(props.atlasCountries.flatMap(c=>[c,...c.regions].map(r=>[r.id,c.id] as const))))
 const profile = computed(()=>{
-  if(!hover.value) return
-  const id = owners.value.get(hover.value.id) ?? hover.value.id
+  if (!hoverId.value) return
+  const id = owners.value.get(hoverId.value) ?? hoverId.value
   const c = props.countries.find(n=>n.id===id)
   if(!c) return
   const r = props.rows.find(n=>n.id===id)
@@ -101,25 +111,45 @@ let fictionalBounds: LngLatBounds | undefined
 let ready = false
 let labelsVisible = true
 type Position = Pick<RouteEndpoint, 'longitude' | 'latitude'>
-interface TrafficMarker { marker: Marker; from: Position; to: Position; moves: boolean }
+interface TrafficMarker { marker?: Marker; badge: Badge; from: Position; to: Position; moves: boolean }
+const flagChoices = shallowRef<Badge[]>([])
+const terminalChoices = shallowRef<Badge[]>([])
+const routeChoices = shallowRef<Badge[]>([])
+const choices = computed(() => [...flagChoices.value, ...terminalChoices.value, ...routeChoices.value])
+const browsing = ref(false)
+const badgeMenu = ref<HTMLDetailsElement>()
+const badgeIndex = ref(0)
+function openBadgeChoice() {
+  const choice = choices.value[badgeIndex.value]
+  if (!choice) return
+  if (badgeMenu.value) badgeMenu.value.open = false
+  activateBadge(choice)
+}
+function activateBadge(item: Pick<Badge, 'kind' | 'id' | 'name' | 'regionId'>) {
+  if (item.kind === 'terminal' && item.regionId) emit('terminal', item.id, item.regionId)
+  else if (item.kind === 'passenger') emit('passenger', item.id, item.name)
+  else choose(item.id, item.name)
+}
 let tradeMarkers: TrafficMarker[] = []
 let passengerMarkers: TrafficMarker[] = []
 let foodMarkers: TrafficMarker[] = []
-let terminalMarkers: Marker[] = []
-let civicMapMarkers: Marker[] = []
+const terminalMarkers = new Map<string, Marker>()
+let civicMarker: Marker | undefined
 let battleMapMarkers: Marker[] = []
 let militaryMapMarkers = new Map<string, Marker>()
 let reserveMarkers: Marker[] = []
 const flagMarkers = new Map<string, Marker>()
-const infrastructureMarkers = new Map<string, Marker>()
-const infrastructureZoom = 5
+let focusedSite: Marker | undefined
+let lastSite: HistoricalTransportSite | undefined
+let iconsReady = false
+let sitesLoaded = false
 let tradeFrame = 0
 // Use the same subdued palette for the base fill, transfers and occupation stripes.
 const atlasColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
 const tint = '#92abb5'
 const colorWeight = 0.52
 const politicalColor: ExpressionSpecification = props.scenario.map === 'earth'
-  ? ['interpolate', ['linear'], colorWeight, 0, tint, 1, atlasColor] : atlasColor
+  ? ['interpolate', ['linear'], colorWeight, 0, ['to-color', tint], 1, atlasColor] : atlasColor
 
 function territoryColor(color: string) {
   if (props.scenario.map !== 'earth' || !/^#[0-9a-f]{6}$/i.test(color)) return color
@@ -138,9 +168,10 @@ let seaRegionGeometry: FeatureCollection | undefined
 const missingColor = '#39434b'
 const geographicLandColor = '#887d69'
 const labelLayers = ['sovereign-labels', 'region-labels', 'country-labels', 'territory-labels']
+const detailIds = new Map<string, string>()
 const landLayers = ['occupation-fill', 'cession-fill', 'administration-fill', 'regions-fill', 'countries-fill', 'neutral-land']
-const hitLayers = ['passenger-links', 'places', ...labelLayers, ...landLayers]
-const hitLayersWithoutLabels = ['passenger-links', ...landLayers]
+const hitLayers = [...badgeLayers, 'civic', 'infrastructure', 'passenger-links', 'places', ...labelLayers, ...landLayers]
+const hitLayersWithoutLabels = [...badgeLayers, 'civic', 'infrastructure', 'passenger-links', ...landLayers]
 const riverTiers = [[1, 25, 0], [26, 90, 2.8], [91, 190, 3.8], [191, 320, 4.8], [321, 500, 5.8]] as const
 const riverLayers: LineLayerSpecification[] = riverTiers.map(([first, last, minzoom], index) => ({
   id: 'rivers-' + index, type: 'line', source: 'rivers', minzoom,
@@ -194,32 +225,57 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
   }
 }
 
-function colors(items: (Country | Region)[], national: boolean): ExpressionSpecification {
-  const selectedMetric = metrics[props.metric]
-  const values = !national && props.regionValues ? new Map(Object.entries(props.regionValues)) : new Map(items.map(item => [item.id, props.theme
-    ? props.theme.values.get(national ? item.id : owners.value.get(item.id) ?? item.id) ?? null
-    : selectedMetric.value(item)]))
-  if (national) {
-    for (const country of props.atlasCountries) {
-      if (values.has(country.id)) continue
-      if (props.metric === 'gdp') values.set(country.id, country.gdpPerCapita)
-      if (props.metric === 'density' && country.population !== null && country.areaKm2 && country.areaKm2 > 0) {
-        values.set(country.id, country.population / country.areaKm2)
-      }
-    }
+function colorScale() {
+  const bounds = props.theme?.bounds ?? metrics[props.metric].bounds
+  const ramp = prefs.contrast ? accessible : palette
+  return (value: number | null) => {
+    if (value === null || !Number.isFinite(value)) return missingColor
+    let bin = 0
+    for (const bound of bounds) if (value >= bound - 1e-10) bin++
+    return ramp[bin]!
   }
-  const choices: string[] = []
-  for (const [id, value] of values) {
-    if (value === null || !Number.isFinite(value)) {
-      choices.push(id, missingColor)
-      continue
-    }
-    const bin = (props.theme?.bounds ?? selectedMetric.bounds).filter(bound => value >= bound - 1e-10).length
-    choices.push(id, (prefs.contrast ? accessible : palette)[bin]!)
+}
+
+const countryShades = computed(() => {
+  const result = new Map<string, string>()
+  if (props.metric === 'none') return result
+  const shade = colorScale()
+  const metric = metrics[props.metric]
+  for (const item of props.countries) {
+    result.set(item.id, shade(props.theme ? props.theme.values.get(item.id) ?? null : metric.value(item)))
   }
-  const fallback = national ? missingColor : 'rgba(0,0,0,0)'
-  const [firstId, firstColor, ...rest] = choices
-  return firstId && firstColor ? ['match', ['get', 'id'], firstId, firstColor, ...rest, fallback] : ['literal', fallback]
+  for (const item of props.atlasCountries) {
+    if (result.has(item.id)) continue
+    const density = item.population !== null && item.areaKm2 && item.areaKm2 > 0 ? item.population / item.areaKm2 : null
+    result.set(item.id, shade(props.metric === 'gdp' ? item.gdpPerCapita : props.metric === 'density' ? density : null))
+  }
+  return result
+})
+const regionShades = computed(() => {
+  const result = new Map<string, string>()
+  if (props.metric === 'none' || nationalMetric(props.metric) || !props.regionValues) return result
+  const shade = colorScale()
+  for (const [id, value] of Object.entries(props.regionValues)) result.set(id, shade(value))
+  return result
+})
+
+// Keep the paint expression constant. Replacing a data-driven expression
+// makes MapLibre rebuild every visible tile, including the border geometry.
+const applied = { countries: new Map<string, string>(), regions: new Map<string, string>() }
+function applyShades(view: MapLibreMap, source: keyof typeof applied, next: Map<string, string>) {
+  const previous = applied[source]
+  if (previous === next) return
+  const targets = useTiles ? [{ source, sourceLayer: 'atlas' }] : [{ source }]
+  if (useTiles && source === 'regions') targets.push({ source: 'countries', sourceLayer: 'regions' })
+  for (const [id, shade] of next) {
+    if (previous.get(id) === shade) continue
+    for (const target of targets) view.setFeatureState({ ...target, id }, { shade })
+  }
+  for (const id of previous.keys()) {
+    if (next.has(id)) continue
+    for (const target of targets) view.removeFeatureState({ ...target, id }, 'shade')
+  }
+  applied[source] = next
 }
 
 const countryPalette = new Map<string, string>([
@@ -265,18 +321,11 @@ function styleTerritorialControl() {
     paint('occupation-fill', 'fill-pattern', ['image', ['match', ['get', 'id'], first, pattern, ...patterns, pattern]])
 
   const cessions = props.cessions.filter(item => item.sovereign && countryPalette.has(item.sovereign))
-  const [region, color, ...shades] = cessions.flatMap(item => [item.regionId, countryPalette.get(item.sovereign)!])
+  const [region, color, ...shades] = cessions.flatMap(item => [item.regionId, props.metric === 'none'
+    ? countryPalette.get(item.sovereign)! : countryShades.value.get(owners.value.get(item.regionId) ?? item.sovereign) ?? missingColor])
   filterLayer('cession-fill', ['in', ['get', 'id'], ['literal', cessions.map(item => item.regionId)]])
   if (region && color) {
-    const current = props.atlasCountries.flatMap(c => c.regions.map(r => [r.id, c.id] as const))
-    const owners = new Map(current)
-    const nations = new Map(props.countries.map(c => [c.id, c]))
-    const affected = cessions.flatMap(t => {
-      const c = nations.get(owners.get(t.regionId) ?? t.sovereign)
-      return c ? [{ ...c, id: t.regionId }] : []
-    })
-    paint('cession-fill', 'fill-color', props.metric === 'none'
-      ? ['match', ['get', 'id'], region, color, ...shades, color] : colors(affected, false))
+    paint('cession-fill', 'fill-color', ['match', ['get', 'id'], region, color, ...shades, color])
     paint('cession-fill', 'fill-opacity', props.metric === 'none'
       ? props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0
       : nationalMetric(props.metric) ? 1 : 0)
@@ -292,19 +341,31 @@ function changed(key: string, value: unknown) {
   return true
 }
 function paint(layer: string, name: string, value: Parameters<MapLibreMap['setPaintProperty']>[2]) {
-  if (changed(layer + ':' + name, value)) map?.setPaintProperty(layer, name, value)
+  if (!changed(layer + ':' + name, value)) return
+  map?.setPaintProperty(layer, name, value)
+  const detail = detailIds.get(layer)
+  if (detail) map?.setPaintProperty(detail, name, value)
 }
 function layout(layer: string, name: string, value: Parameters<MapLibreMap['setLayoutProperty']>[2]) {
-  if (changed(layer + ':' + name, value)) map?.setLayoutProperty(layer, name, value)
+  if (!changed(layer + ':' + name, value)) return
+  map?.setLayoutProperty(layer, name, value)
+  const detail = detailIds.get(layer)
+  if (detail) map?.setLayoutProperty(detail, name, value)
 }
 function filterLayer(layer: string, filter: FilterSpecification) {
-  if (changed(layer + ':filter', filter)) map?.setFilter(layer, filter)
+  if (!changed(layer + ':filter', filter)) return
+  map?.setFilter(layer, filter)
+  const detail = detailIds.get(layer)
+  if (detail) map?.setFilter(detail, filter)
 }
 let sovereignKey = ''
+const countryNames = computed(() => Object.fromEntries(props.atlasCountries.map(c=>[c.id, displayCountry(c)])))
+function translatedLabel(field:string, names:Record<string,string>, fallback='text'):ExpressionSpecification {
+  return prefs.language === 'cs' ? ['coalesce',['get',['get',field],['literal',names]],['get',fallback]] : ['get',fallback]
+}
 function styleMap() {
   if (!map || !ready) return
   paint('ocean', 'background-color', prefs.theme==='light' ? '#adcdd9' : '#15232e')
-  paint('countries-fill', 'fill-color-transition', { duration:reducedMotion() ? 0 : 450 })
   const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
   const owner = owners.value.get(props.selected)
   const regionSelected = !!owner && owner !== props.selected
@@ -330,7 +391,7 @@ function styleMap() {
     landscapeRequested = true
     map.getSource<GeoJSONSource>('landscape-labels')?.setData(mapAsset('landscape-labels.geojson'))
   }
-  if (regionalLakesVisible && !regionalLakesRequested) {
+  if (regionalLakesVisible && !regionalLakesRequested && (!useTiles || zoom.value < detailZoom)) {
     regionalLakesRequested = true
     map.getSource<GeoJSONSource>('regional-lakes')?.setData(mapAsset('regional-lakes.geojson'))
   }
@@ -340,14 +401,12 @@ function styleMap() {
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
-  paint('countries-fill', 'fill-color', props.metric === 'none' ? politicalColor : colors(props.countries, true))
-  if (regionVisible) {
-    const transparent = props.metric === 'none' || nationalMetric(props.metric)
-    paint('regions-fill', 'fill-color', transparent || !props.regionValues ? 'rgba(0,0,0,0)' : colors([], false))
-  }
+  applyShades(map, 'countries', countryShades.value)
+  applyShades(map, 'regions', regionShades.value)
   paint('neutral-land', 'fill-opacity', props.basemap === 'physical' ? 0 : alpha)
   paint('countries-fill', 'fill-opacity', colorVisible ? alpha : 0)
-  paint('regions-fill', 'fill-opacity', colorVisible ? alpha : 0)
+  // Keep the regions available for hit testing without drawing transparent polygons.
+  paint('regions-fill', 'fill-opacity', regionShades.value.size ? alpha : 0)
   paint('countries-border', 'line-opacity', props.basemap === 'physical' ? 0.52 : 0.95)
   if (physical && !map.getSource('relief')) {
     map.addSource('relief', { type: 'image', url: mapAsset('relief.jpg'),
@@ -381,24 +440,35 @@ function styleMap() {
   }
   layout('lakes', 'visibility', earth && props.lakes ? 'visible' : 'none')
   layout('regional-lakes', 'visibility', regionalLakesVisible ? 'visible' : 'none')
-  filterLayer('regional-lakes', ['<=', ['get', 'zoom'], zoom.value])
+  if (regionalLakesVisible) filterLayer('regional-lakes', ['<=', ['get', 'zoom'], zoom.value])
+  if (earth) {
+    layout('country-labels', 'text-field', translatedLabel('id', countryNames.value))
+    layout('region-labels', 'text-field', translatedLabel('name', czechPlaces))
+    layout('places', 'text-field', ['concat', '• ', translatedLabel('name', czechPlaces, 'name')])
+  }
   layout('country-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
   layout('region-labels', 'visibility', regionVisible && props.politicalNames ? 'visible' : 'none')
   layout('territory-labels', 'visibility', props.politicalNames ? 'visible' : 'none')
   layout('landscape-labels', 'visibility', landscapeVisible ? 'visible' : 'none')
   const hiddenNames = [...(props.rivers ? [] : ['river']), ...(props.lakes ? [] : ['lake'])]
-  filterLayer('landscape-labels', [
+  if (landscapeVisible) filterLayer('landscape-labels', [
     'all', ['<=', ['get', 'zoom'], zoom.value], ['!', ['in', ['get', 'kind'], ['literal', hiddenNames]]],
   ])
   layout('places', 'visibility', placesVisible ? 'visible' : 'none')
-  filterLayer('places', ['<=', ['get', 'zoom'], zoom.value])
+  if (placesVisible) filterLayer('places', ['<=', ['get', 'zoom'], zoom.value])
   paintLabelOpacity()
   const pixelsPerWorldPixel = 2 ** zoom.value
   const members = props.constitution?.federations.flatMap(f => f.members) ?? []
-  filterLayer('country-labels', ['all', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel],
-    ['!', ['in', ['get', 'id'], ['literal', members]]]])
   layout('sovereign-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
-  filterLayer('sovereign-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
+  if (props.politicalNames) {
+    if (regionVisible) filterLayer('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
+    else {
+      filterLayer('country-labels', ['all', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel],
+        ['!', ['in', ['get', 'id'], ['literal', members]]]])
+      filterLayer('sovereign-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
+    }
+    filterLayer('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
+  }
   const labels = [
     ...(props.constitution?.states ?? []).map(s => ({ id: s.id, name: s.name, size: 0.95 })),
     ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15 })),
@@ -413,8 +483,6 @@ function styleMap() {
         properties: { ...l, text: l.name } }] : []
     }) })
   }
-  filterLayer('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
-  filterLayer('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
 }
 
 function showLabels(visible: boolean) {
@@ -432,6 +500,33 @@ function paintLabelOpacity() {
 
 function choose(id: string, name: string) {
   emit('select', id, name)
+}
+
+function clearHover() {
+  cancelAnimationFrame(hoverFrame)
+  hoverFrame = 0
+  hoverPoint = undefined
+  hover.value = undefined
+  if (map) {
+    map.getCanvas().style.cursor = ''
+    map.getCanvas().title = ''
+  }
+}
+
+function updateHover() {
+  hoverFrame = 0
+  if (!map || !hoverPoint || map.isMoving()) return
+  const layers = labelsVisible ? hitLayers : hitLayersWithoutLabels
+  const hits = map.queryRenderedFeatures(hoverPoint, { layers: props.showSeaRegions ? [...layers, 'sea-regions-fill'] : layers })
+  map.getCanvas().style.cursor = hits.length ? 'pointer' : ''
+  const point = hits.find(f => f.layer.id === 'infrastructure' || f.layer.id === 'civic' || badgeLayers.some(layer => layer === f.layer.id))
+  map.getCanvas().title = point?.properties?.point_count
+    ? point.properties.point_count + ' · ' + t('Zoom in to see civic events') : point?.properties?.title ?? point?.properties?.name ?? ''
+  if (point) { hover.value = undefined; return }
+  const id = hits.find(f => landLayers.includes(f.layer.id))?.properties?.id
+  const { x, y } = hoverPoint
+  hover.value = id && window.matchMedia('(hover:hover)').matches ? { id,
+    x: x + 268 > window.innerWidth ? x - 258 : x + 18, y: Math.max(4, Math.min(window.innerHeight - 247, y + 16)) } : undefined
 }
 
 function showSeaRegionLayer() {
@@ -547,8 +642,12 @@ function drawJourneys() {
     entry.item = item
   }
   const source = map.getSource<GeoJSONSource>('journeys')
-  if (source) source.setData(lines)
-  else if (items.length) {
+  if (source) {
+    const visibility = lines.features.length ? 'visible' : 'none'
+    layout('journey-done', 'visibility', visibility)
+    layout('journey-planned', 'visibility', visibility)
+    source.setData(lines)
+  } else if (lines.features.length) {
     map.addSource('journeys', { type: 'geojson', data: lines })
     for (const completed of [true, false]) {
       map.addLayer({ id: completed ? 'journey-done' : 'journey-planned', type: 'line', source: 'journeys',
@@ -590,17 +689,11 @@ function routeLine(from: Position, to: Position): LineString | MultiLineString {
   return { type: 'MultiLineString', coordinates: segments.filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]) }
 }
 
-function drawTrade() {
+function drawPowerRoutes() {
   if (!map || !ready) return
-  tradeMarkers.forEach(item => item.marker.remove())
+  tradeMarkers.forEach(item => item.marker?.remove())
   tradeMarkers = []
-  const focus = props.atlasCountries.find(country => country.id === props.selected || country.regions.some(region => region.id === props.selected))
-  const ids = new Set(focus ? [focus.id, ...focus.regions.map(region => region.id)] : props.selected ? [props.selected] : [])
-  const preferred = (route: EnergyRoute) => ids.has(route.from.id) || ids.has(route.to.id)
-  const routes = props.trade
-    ? [...props.routes].sort((a, b) => Number(preferred(b)) - Number(preferred(a)) || b.contracted - a.contracted)
-      .slice(0, zoom.value < 4 ? 12 : 60)
-    : []
+  const routes = props.powerRoutes.filter(route => route.delivered > 0 || route.infrastructure)
   const lines: FeatureCollection<LineString | MultiLineString> = {
     type: 'FeatureCollection',
     features: routes.map(route => ({
@@ -609,34 +702,39 @@ function drawTrade() {
       geometry: routeLine(route.from, route.to),
     })),
   }
-  map.getSource<GeoJSONSource>('trade')?.setData(lines)
-  for (const route of routes.filter(item => item.delivered > 0 || item.infrastructure)) {
-    const label = document.createElement('button')
-    label.type = 'button'
-    label.className = 'trade-marker'
-    label.textContent = route.mode === 'grid' ? '⚡' : route.mode === 'pipeline' ? '⇢' : '⛴'
-    label.title = route.from.name + ' → ' + route.to.name + ': ' + (route.mode ? route.delivered.toPrecision(3) + ' TWh · ' + route.mode : route.delivered + ' / ' + route.contracted + ' energy units')
+  layout('power-routes', 'visibility', routes.length ? 'visible' : 'none')
+  map.getSource<GeoJSONSource>('power-routes')?.setData(lines)
+  for (const route of routes) {
+    let title: string, symbol: string
     if (route.infrastructure) {
       const usage = route.contracted ? Math.round(100 * route.delivered / route.contracted) + '%' : t('Under construction')
-      label.textContent = route.contracted ? usage : '…'
-      label.title = route.from.name + ' ↔ ' + route.to.name + ' · ' + t(route.mode!) + ' · ' + usage +
+      symbol = route.contracted ? usage : '…'
+      title = route.from.name + ' ↔ ' + route.to.name + ' · ' + t(route.mode) + ' · ' + usage +
         ' · ' + route.delivered.toPrecision(3) + ' / ' + route.contracted.toPrecision(3) + ' TWh'
+    } else {
+      symbol = route.mode === 'grid' ? '⚡' : route.mode === 'rail' ? '🚆' : route.mode === 'pipeline' ? '⇢' : '⛴'
+      title = route.from.name + ' → ' + route.to.name + ' · ' + route.delivered.toPrecision(3) + ' TWh · ' + t(route.mode)
     }
-    label.addEventListener('click', event => {
-      event.stopPropagation()
-      choose(route.to.id, route.to.name)
-    })
-    const marker = new Marker({ element: label }).setLngLat([route.from.longitude, route.from.latitude]).addTo(map)
-    marker.getElement().setAttribute('aria-label', label.title)
-    if (route.infrastructure) marker.setLngLat(routePosition(route.from,route.to,.5))
-    tradeMarkers.push({ marker, from: route.from, to: route.to, moves: !route.infrastructure })
+    const badge: Badge = { kind: 'trade', id: route.to.id, name: route.to.name, title, symbol }
+    // Small sets from the energy panel stay directly tabbable.
+    let marker: Marker | undefined
+    if (routes.length <= 24) {
+      const label = document.createElement('button')
+      label.type = 'button'
+      label.className = 'trade-marker'
+      label.textContent = symbol
+      label.title = title
+      label.setAttribute('aria-label', title)
+      label.addEventListener('click', event => { event.stopPropagation(); activateBadge(badge) })
+      marker = new Marker({ element: label }).setLngLat(routePosition(route.from, route.to, .55)).addTo(map)
+    }
+    tradeMarkers.push({ marker, badge, from: route.from, to: route.to, moves: !route.infrastructure })
   }
   restartMotion()
 }
 
 function drawPassengers() {
   if (!map || !ready) return
-  passengerMarkers.forEach(item => item.marker.remove())
   passengerMarkers = []
   const routes = props.showPassengers ? props.passengerRoutes : []
   const lines: FeatureCollection<LineString | MultiLineString> = {
@@ -647,74 +745,60 @@ function drawPassengers() {
       geometry: routeLine(route.from, route.to),
     })),
   }
+  layout('passenger-links', 'visibility', routes.length ? 'visible' : 'none')
   map.getSource<GeoJSONSource>('passengers')?.setData(lines)
-  for (const route of routes.filter(item => item.flow.overnightTrips + item.flow.dayTrips > 0)) {
-    const label = document.createElement('button')
-    label.type = 'button'
-    label.className = 'passenger-marker'
-    label.textContent = route.flow.mode === 'air' ? '✈' : route.flow.mode === 'sea' ? '⚓' : '⇢'
-    const description = route.from.name + ' to ' + route.to.name + ': ' +
-      (route.flow.overnightTrips + route.flow.dayTrips) + ' of ' + route.flow.passengerCapacity + ' passenger seats'
-    label.title = description
-    label.addEventListener('click', event => {
-      event.stopPropagation()
-      emit('passenger', route.to.id, route.to.name)
-    })
-    const marker = new Marker({ element: label }).setLngLat(routePosition(route.from, route.to, 0.6)).addTo(map)
-    marker.getElement().setAttribute('aria-label', description)
-    passengerMarkers.push({ marker, from: route.from, to: route.to, moves: route.flow.mode !== 'road' })
+  const seats = (route: PassengerRoute) => route.flow.overnightTrips + route.flow.dayTrips
+  for (const route of routes.filter(item => seats(item) > 0).sort((a, b) => seats(b) - seats(a))) {
+    const symbol = route.flow.mode === 'air' ? '✈' : route.flow.mode === 'sea' ? '⚓' : '⇢'
+    const title = route.from.name + ' → ' + route.to.name + ' · ' + seats(route) + ' / ' + route.flow.passengerCapacity + ' ' + t('Passenger seats')
+    const badge: Badge = { kind: 'passenger', id: route.to.id, name: route.to.name, title, symbol }
+    passengerMarkers.push({ badge, from: route.from, to: route.to, moves: route.flow.mode !== 'road' })
   }
   restartMotion()
 }
 
-function drawCivic() {
-  for (const marker of civicMapMarkers) marker.remove()
-  civicMapMarkers = []
+function countCivic() {
   if (!map || !ready || !props.showCivic) return
-  const view = map
-  const overview = props.scenario.map === 'earth' && view.getZoom() < 3.5
-  const groups = new Map<string, CivicMarker[]>()
-  const center = view.getCenter().lng
-  for (const item of props.civicMarkers) {
-    let key = item.id
-    if (overview) {
-      const { longitude, latitude } = item.territory
-      const point = view.project([longitude + 360 * Math.round((center - longitude) / 360), latitude])
-      key = Math.floor(point.x / 44) + '/' + Math.floor(point.y / 44)
-    }
-    const group = groups.get(key)
-    if (group) group.push(item)
-    else groups.set(key, [item])
+  const { project, width, height, nearby } = viewport(map)
+  let visible = 0
+  for (const { territory } of props.civicMarkers) {
+    if (!nearby(territory)) continue
+    const { x, y } = project(territory)
+    if (x >= 0 && x < width && y >= 0 && y < height) visible++
   }
-  for (const group of groups.values()) {
-    const item = group[0]!
-    const { territory } = item
-    const badge = document.createElement('button')
-    badge.type = 'button'
-    badge.className = 'civic-marker'
-    const [label, symbol, color] = item.kind === 'Petition' ? ['Petition', 'P', '#b6dadd'] :
-      item.kind === 'Assembly' ? ['Peaceful assembly', 'A', '#a8d59e'] :
-        item.kind === 'Strike' ? ['Strike', 'S', '#f4d18c'] :
-          item.kind === 'Verified disorder' ? ['Verified disorder', 'D', '#f09c89'] : [item.kind, 'N', '#c4b8ef']
-    badge.textContent = symbol
-    badge.style.setProperty('--civic-color', color)
-    badge.setAttribute('aria-label', label + ' in ' + territory.name + ' · ' + item.status)
-    badge.title = label + ' · ' + item.status
-    if (group.length > 1) {
-      badge.textContent = String(group.length)
-      badge.title = group.length + ' · ' + t('Zoom in to see civic events')
-      badge.setAttribute('aria-label', badge.title)
-    }
-    badge.addEventListener('click', event => {
-      event.stopPropagation()
-      if (group.length > 1) {
-        view.easeTo({ center: [territory.longitude, territory.latitude], zoom: 4.5, duration: reducedMotion() ? 0 : 450 })
-        return
-      }
-      emit('civic', item.id, territory.id, territory.name)
-    })
-    civicMapMarkers.push(new Marker({ element: badge }).setLngLat([territory.longitude, territory.latitude]).addTo(map))
-  }
+  emit('visibleCivic', visible)
+}
+
+function drawCivic() {
+  if (!map || !ready) return
+  countCivic()
+  const items = props.showCivic ? props.civicMarkers : []
+  const grouped = items.length > 1
+  const points = civicPoints(grouped ? items : [])
+  if (changed('civic-points', points.features)) map.getSource<GeoJSONSource>('civic')?.setData(points)
+  for (const layer of ['civic', 'civic-label']) layout(layer, 'visibility', grouped ? 'visible' : 'none')
+
+  // Give a single event its own keyboard target. Multiple events also have
+  // an accessible picker, independent of clustering and camera position.
+  const item = items.length === 1 ? items[0] : undefined
+  if (!changed('civic-marker', [item, prefs.language])) return
+  civicMarker?.remove()
+  civicMarker = undefined
+  if (!item) return
+  const { territory } = item
+  const { symbol, color, name } = civicBadge(item)
+  const badge = document.createElement('button')
+  badge.type = 'button'
+  badge.className = 'civic-marker'
+  badge.textContent = symbol
+  badge.style.setProperty('--civic-color', color)
+  badge.title = name
+  badge.setAttribute('aria-label', name)
+  badge.addEventListener('click', event => {
+    event.stopPropagation()
+    emit('civic', item.id, territory.id, territory.name)
+  })
+  civicMarker = new Marker({ element: badge }).setLngLat([territory.longitude, territory.latitude]).addTo(map)
 }
 
 function drawBattles() {
@@ -759,28 +843,76 @@ function drawBattles() {
 }
 
 function militarySiteVisible(entry: MilitaryMarker) {
-  return entry.approximateSite && zoom.value >= 4 && (props.showStations ||
-    (entry.service === 'Navy' ? props.showMilitaryPorts : entry.service === 'Air' && props.showMilitaryAirfields))
+  return entry.approximateSite && zoom.value >= 4 &&
+    (entry.service === 'Navy' ? props.showMilitaryPorts : entry.service === 'Air' ? props.showMilitaryAirfields : props.showStations)
 }
+
+// Read the backing buffer instead of forcing layout after each group of DOM markers.
+function viewport(view: MapLibreMap) {
+  const canvas = view.getCanvas()
+  const ratio = view.getPixelRatio()
+  const width = canvas.width / ratio
+  const height = canvas.height / ratio
+  const center = view.getCenter().lng
+  const longitude = (point: Position) => point.longitude + 360 * Math.round((center - point.longitude) / 360)
+  const project = (point: Position) => view.project([longitude(point), point.latitude])
+  // Discard distant points before sorting and projecting. Leave enough room
+  // for offset badges and collisions across the edge of the screen.
+  if (view.getZoom() < 4 || view.getPitch() || view.getBearing()) {
+    return { width, height, longitude, project, nearby: () => true }
+  }
+  const nw = view.unproject([-128, -128])
+  const se = view.unproject([width + 128, height + 128])
+  const nearby = (point: Position) => {
+    if (point.latitude < se.lat || point.latitude > nw.lat) return false
+    const lng = longitude(point)
+    return lng >= nw.lng && lng <= se.lng
+  }
+  return { width, height, longitude, project, nearby }
+}
+
+const pendingFlags = new Set<string>()
+const failedFlags = new Set<string>()
+let flagFrame = 0
 
 function drawFlags() {
   if (!map || !ready) return
   const active = new Set<string>()
+  const batch = badgeBatch(map, 'flag-badges')
+  const options: Badge[] = []
   if (props.showFlags && props.scenario.map === 'earth' && container.value) {
-    const { clientWidth: width, clientHeight: height } = container.value
-    const center = map.getCenter().lng
+    const { width, height, project, nearby } = viewport(map)
     const candidates = props.atlasCountries.flatMap(country => [
       { territory: country, area: country.areaKm2 ?? 0 },
       ...(zoom.value >= 5 ? country.regions.map(territory => ({ territory, area: 0 })) : []),
-    ]).sort((a, b) => Number(b.territory.id === props.selected) - Number(a.territory.id === props.selected) || b.area - a.area)
-    const occupied: { x: number; y: number }[] = []
+    ]).filter(({ territory }) => nearby(territory))
+      .sort((a, b) => Number(b.territory.id === props.selected) - Number(a.territory.id === props.selected) || b.area - a.area)
+    const occupied = new Spacing(38, 30)
     for (const { territory } of candidates) {
       if (!territory.flag) continue
-      const degrees = 360 * Math.round((center - territory.longitude) / 360)
-      const { x, y } = map.project([territory.longitude + degrees, territory.latitude])
+      const { x, y } = project(territory)
       if (x < 15 || x > width - 15 || y < 15 || y > height - 35) continue
-      if (occupied.some(point => Math.abs(point.x - x) < 38 && Math.abs(point.y - y) < 30)) continue
-      occupied.push({ x, y })
+      if (!occupied.take(x, y)) continue
+      const symbol = 'flag-' + territory.flag
+      if (useTiles && territory.id !== props.selected && !failedFlags.has(symbol)) {
+        const badge: Badge = { kind: 'flag', symbol, name: territory.name, title: territory.name, id: territory.id }
+        options.push(badge)
+        if (map.hasImage(symbol)) batch.add(badge, territory.longitude, territory.latitude)
+        else if (!pendingFlags.has(symbol)) {
+          pendingFlags.add(symbol)
+          const view = map
+          void addFlag(view, symbol, flagAsset(territory.flag, territory.flagSprite), () => map === view)
+            .catch(() => failedFlags.add(symbol))
+            .finally(() => {
+              pendingFlags.delete(symbol)
+              if (map === view && props.showFlags && !flagFrame) flagFrame = requestAnimationFrame(() => {
+                flagFrame = 0
+                drawFlags()
+              })
+            })
+        }
+        continue
+      }
       const key = territory.id + '/' + territory.flag
       active.add(key)
       if (flagMarkers.has(key)) continue
@@ -798,6 +930,8 @@ function drawFlags() {
         .setLngLat([territory.longitude, territory.latitude]).addTo(map))
     }
   }
+  if (options.length || flagChoices.value.length) batch.publish()
+  flagChoices.value = options
   for (const [key, marker] of flagMarkers) {
     if (active.has(key)) continue
     marker.remove()
@@ -827,13 +961,10 @@ function drawMilitary() {
     return true
   }
   const view = map
-  const { clientWidth: width, clientHeight: height } = view.getContainer()
-  const center = view.getCenter().lng
-  const project = ({ longitude, latitude }: Position) =>
-    view.project([longitude + 360 * Math.round((center - longitude) / 360), latitude])
-  const selectedCountry = props.atlasCountries.find(country => country.id === props.selected ||
-    country.regions.some(region => region.id === props.selected))?.id ?? props.selected
-  const armies = props.showMilitary ? props.militaryMarkers.filter(item => item.service !== 'Summary' && !item.national && !item.approximateSite && item.personnel > 0) : []
+  const { width, height, project, nearby } = viewport(view)
+  const selectedCountry = owners.value.get(props.selected) ?? props.selected
+  const armies = props.showMilitary ? props.militaryMarkers.filter(item => item.service !== 'Summary' &&
+    !item.national && !item.approximateSite && item.personnel > 0 && nearby(item.territory)) : []
   armies.sort((a, b) => Number(b.territory.id === props.selected) - Number(a.territory.id === props.selected) ||
     Number(b.countryId === selectedCountry) - Number(a.countryId === selectedCountry) || b.personnel - a.personnel)
   // At world scale a single total replaces overlapping regional badges.
@@ -842,7 +973,7 @@ function drawMilitary() {
   const summaries = new Map<string, MilitaryMarker>()
   if (overview && props.showMilitary) {
     for (const item of props.militaryMarkers)
-      if (item.service === 'Summary') summaries.set(item.countryId, item)
+      if (item.service === 'Summary') summaries.set(item.countryId, { ...item })
   }
   const byRegion = new Map<string, MilitaryMarker[]>()
   for (const entry of armies) {
@@ -856,7 +987,7 @@ function drawMilitary() {
     group.push(entry)
     byRegion.set(entry.territory.id, group)
   }
-  const reserved = props.showBattles ? props.battleMarkers.map(item => project(item.territory)) : []
+  const reserved = props.showBattles ? props.battleMarkers.filter(item => nearby(item.territory)).map(item => project(item.territory)) : []
   const occupied: { x: number; y: number }[] = []
   const offsets = [[0, -14], [0, -36], [28, 12], [-28, 12], [0, 29]] as const
   for (const entries of byRegion.values()) {
@@ -919,7 +1050,7 @@ function drawMilitary() {
     }
   }
   const fleets = props.showMilitary ? props.militaryMarkers.filter(item =>
-    item.national && item.service === 'Navy' && (!overview || item.countryId === selectedCountry)) : []
+    item.national && item.service === 'Navy' && (!overview || item.countryId === selectedCountry) && nearby(item.territory)) : []
   fleets.sort((a, b) => Number(b.countryId === selectedCountry) - Number(a.countryId === selectedCountry) ||
     (b.aircraftCarriers ?? 0) - (a.aircraftCarriers ?? 0) || b.personnel - a.personnel)
   const fleetOffsets = [[42, 18], [-42, 18], [0, 40], [45, -36], [-45, -36], [0, 62]] as const
@@ -938,7 +1069,8 @@ function drawMilitary() {
     button.type = 'button'
     button.className = 'military-marker naval-summary'
     button.dataset.navalCountry = fleet.countryId
-    const label = fleet.country + ' · ' + t('Navy') +
+    button.dataset.navalRegion = fleet.territory.id
+    const label = displayCountry({ id: fleet.countryId, name: fleet.country }) + ' · ' + t('Navy') +
       (fleet.submarines != null ? ' · ' + t('Submarines') + ' ' + militaryCount.format(fleet.submarines) : '')
     button.title = label + ' · ' + fleet.territory.name +
       (fleet.offshoreEstimate ? ' · ' + t('Approximate coastal position') : '') +
@@ -960,7 +1092,7 @@ function drawMilitary() {
     }
     button.addEventListener('click', event => {
       event.stopPropagation()
-      emit('military', fleet.countryId, fleet.country)
+      emit('fleet', fleet)
     })
     next.set(key, new Marker({ element: button, offset: [...offset], anchor: 'bottom' })
       .setLngLat([fleet.territory.longitude, fleet.territory.latitude]).addTo(view))
@@ -974,10 +1106,11 @@ function drawMilitary() {
   }
   for(const rows of sites.values()) {
     const entry=rows[0]!
+    if (!nearby(entry.territory)) continue
     const symbols:Record<string,string>={Land:'◆',Air:'✈',Navy:'⚓',Joint:'✦'}
     const foreign = rows.find(row=>row.administrator && row.countryId!==row.administrator)
     const point = project(entry.territory)
-    if(point.x < -30 || point.y < -30 || point.x>view.getContainer().clientWidth+30 || point.y>view.getContainer().clientHeight+30) continue
+    if (point.x < -30 || point.y < -30 || point.x > width + 30 || point.y > height + 30) continue
     const key = JSON.stringify(['military-site', rows])
     if (reuse(key)) continue
     const button = document.createElement('button')
@@ -998,117 +1131,150 @@ function drawMilitary() {
   militaryMapMarkers = next
 }
 
-const militaryCount = new Intl.NumberFormat('en')
-const compactMilitaryCount = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+const militaryCount = numberFormat()
+const compactMilitaryCount = numberFormat({ notation: 'compact', maximumFractionDigits: 1 })
+
+const terminalRows = computed(() => {
+  if (!props.showTerminals || !props.civilTransport) return []
+  const shared = new Map<string, MilitaryMarker[]>()
+  for (const site of props.militaryMarkers) {
+    if (!site.sharedTerminalId || !militarySiteVisible(site)) continue
+    const entries = shared.get(site.sharedTerminalId) ?? []
+    entries.push(site)
+    shared.set(site.sharedTerminalId, entries)
+  }
+  const selected = owners.value.get(props.selected)
+  return props.civilTransport.terminals.map(({ terminal, activity, activeRestriction }) => {
+    const joint = shared.get(terminal.id) ?? []
+    const restricted = !!(activeRestriction || activity?.causeId)
+    const priority = terminal.regionId === props.selected ? 3 :
+      selected && owners.value.get(terminal.regionId) === selected ? 2 : restricted ? 1 : 0
+    const key = JSON.stringify([terminal.id, terminal.name, terminal.latitude, terminal.longitude,
+      terminal.mode, terminal.regionId, activeRestriction, restricted, joint.map(s => [s.country, s.territory.id, s.territory.name])])
+    return { terminal, restricted, activeRestriction, joint, key, priority }
+  }).sort((a, b) => b.priority - a.priority || b.terminal.monthlyCapacity.passengers - a.terminal.monthlyCapacity.passengers)
+})
 
 function drawTerminals() {
   if (!map || !ready) return
-  terminalMarkers.forEach(marker => marker.remove())
-  foodMarkers.forEach(item => item.marker.remove())
-  terminalMarkers = []
-  foodMarkers = []
-  const transport = props.showTerminals ? props.civilTransport : null
-  if (transport) {
-    const lookup = new Map(transport.terminals.map(item => [item.terminal.id, item.terminal] as const))
-    for (const { terminal, activity, activeRestriction } of transport.terminals) {
+  const visible = new Set<string>()
+  const batch = badgeBatch(map, 'terminal-badges')
+  const options: Badge[] = []
+  if (terminalRows.value.length) {
+    const { width, height, longitude, nearby } = viewport(map)
+    const overview = props.scenario.map === 'earth' && zoom.value < 4
+    const occupied = new Spacing(28, 28)
+    for (const { terminal, restricted, activeRestriction, joint, key } of terminalRows.value) {
+      if (!nearby(terminal)) continue
+      const lon = longitude(terminal)
+      const point = map.project([lon, terminal.latitude])
+      // Include a margin so adjacent terminals enter the screen during a drag.
+      if (point.x < -64 || point.x > width + 64 || point.y < -64 || point.y > height + 64) continue
+      if (overview && !occupied.take(point.x, point.y)) continue
+      const symbol = terminal.mode === 'airport' ? '✈' : '⚓'
+      const title = terminal.name + (activeRestriction === 'blockade' ? ' · ' + t('Naval blockade') :
+        activeRestriction === 'conflict' ? ' · ' + t('Conflict disruption') : '')
+      if (!joint.length) {
+        const badge: Badge = { kind: 'terminal', id: terminal.id, regionId: terminal.regionId, name: terminal.name, symbol, title, restricted }
+        batch.add(badge, lon, terminal.latitude)
+        options.push(badge)
+        continue
+      }
+      visible.add(key)
+      if (terminalMarkers.has(key)) continue
       const label = document.createElement('button')
       label.type = 'button'
-      label.className = 'terminal-marker' + (activeRestriction || activity?.causeId ? ' restricted' : '')
-      label.textContent = terminal.mode === 'airport' ? '✈' : '⚓'
-      label.title = terminal.name + (activeRestriction === 'blockade' ? ' · Naval blockade' :
-        activeRestriction === 'conflict' ? ' · Conflict disruption' : '')
+      label.className = 'terminal-marker' + (restricted ? ' restricted' : '')
+      label.title = title
       label.addEventListener('click', event => {
         event.stopPropagation()
         emit('terminal', terminal.id, terminal.regionId)
       })
       label.setAttribute('aria-label', terminal.name)
-      const joint = props.militaryMarkers.filter(item => item.sharedTerminalId === terminal.id && militarySiteVisible(item))
-      let element: HTMLElement = label
-      if (joint.length) {
-        const details = document.createElement('details')
-        details.className = 'terminal-marker shared-terminal'
-        const summary = document.createElement('summary')
-        summary.textContent = label.textContent + ' ◈'
-        summary.setAttribute('aria-label', terminal.name + ' · shared civil and military use')
-        label.textContent = 'Civil use'
-        details.append(summary, label)
-        details.addEventListener('click', event => event.stopPropagation())
-        for (const site of joint) {
-          const button = document.createElement('button')
-          button.type = 'button'
-          button.textContent = 'Military · ' + site.country
-          button.addEventListener('click', () => emit('military', site.territory.id, site.territory.name))
-          details.append(button)
-        }
-        element = details
+      const details = document.createElement('details')
+      details.className = 'terminal-marker shared-terminal'
+      const summary = document.createElement('summary')
+      summary.textContent = symbol + ' ◈'
+      summary.setAttribute('aria-label', terminal.name + ' · shared civil and military use')
+      label.textContent = 'Civil use'
+      details.append(summary, label)
+      details.addEventListener('click', event => event.stopPropagation())
+      for (const site of joint) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = 'Military · ' + site.country
+        button.addEventListener('click', () => emit('military', site.territory.id, site.territory.name))
+        details.append(button)
       }
-      const marker = new Marker({ element }).setLngLat([terminal.longitude, terminal.latitude]).addTo(map)
-      terminalMarkers.push(marker)
+      terminalMarkers.set(key, new Marker({ element: details }).setLngLat([lon, terminal.latitude]).addTo(map))
     }
+  }
+  if (options.length || terminalChoices.value.length) batch.publish()
+  terminalChoices.value = options
+  for (const [key, marker] of terminalMarkers) {
+    if (visible.has(key)) continue
+    marker.remove()
+    terminalMarkers.delete(key)
+  }
+}
+
+function drawFoodTraffic() {
+  if (!map || !ready) return
+  foodMarkers = []
+  const transport = props.showTerminals ? props.civilTransport : null
+  if (transport) {
+    const lookup = new Map(transport.terminals.map(item => [item.terminal.id, item.terminal] as const))
     for (const movement of transport.movements) {
       if (movement.traffic !== 'food' || movement.delivered <= 0) continue
       const from = lookup.get(movement.fromTerminalId)
       const to = lookup.get(movement.toTerminalId)
       if (!from || !to) continue
-      const label = document.createElement('button')
-      label.type = 'button'
-      label.className = 'trade-marker'
-      label.textContent = '⛴'
-      label.title = from.name + ' to ' + to.name + ': ' + movement.delivered + ' food units'
-      label.addEventListener('click', event => {
-        event.stopPropagation()
-        emit('terminal', to.id, to.regionId)
-      })
-      const marker = new Marker({ element: label }).setLngLat([from.longitude, from.latitude]).addTo(map)
-      marker.getElement().setAttribute('aria-label', label.title)
-      foodMarkers.push({ marker, from, to, moves: true })
+      const title = from.name + ' → ' + to.name + ' · ' + movement.delivered + ' ' + t('food units')
+      const badge: Badge = { kind: 'terminal', id: to.id, regionId: to.regionId, name: to.name, symbol: '⛴', title }
+      foodMarkers.push({ badge, from, to, moves: true })
     }
   }
   restartMotion()
 }
 
 function drawInfrastructure() {
-  const view = map
-  if (!view || !ready) return
-
-  const visible = new Set<string>()
-  if (view.getZoom() >= infrastructureZoom && props.infrastructureSites.length > 0) {
-    const center = view.getCenter().lng
-    const { clientWidth: width, clientHeight: height } = view.getContainer()
-    const occupied = new Set<string>()
-    const focused = props.focusedInfrastructure
-    const sites = focused ? [focused, ...props.infrastructureSites] : props.infrastructureSites
-    for (const site of sites) {
-      if (visible.has(site.id)) continue
-      const longitude = site.longitude + Math.round((center - site.longitude) / 360) * 360
-      const position = view.project([longitude, site.latitude])
-      if (position.x < 0 || position.x > width || position.y < 0 || position.y > height) continue
-      const cell = Math.floor(position.x / 25) + '/' + Math.floor(position.y / 25)
-      if (occupied.has(cell)) continue
-      occupied.add(cell)
-      visible.add(site.id)
-      if (infrastructureMarkers.has(site.id)) continue
-
-      const label = document.createElement('button')
-      label.type = 'button'
-      label.className = 'infrastructure-marker'
-      label.title = site.name
-      label.setAttribute('aria-label', site.name)
-      label.append(infrastructureIcon(site.kind))
-      label.addEventListener('click', event => {
-        event.stopPropagation()
-        emit('infrastructure', site.id)
-      })
-      const marker = new Marker({ element: label }).setLngLat([longitude, site.latitude]).addTo(view)
-      infrastructureMarkers.set(site.id, marker)
-    }
+  if (!map || !ready) return
+  const sites = props.infrastructureSites
+  if (lastSite) lastSite = sites.find(site => site.id === lastSite?.id)
+  if (sites.length && !iconsReady) {
+    addSiteIcons(map)
+    iconsReady = true
   }
-
-  for (const [id, marker] of infrastructureMarkers) {
-    if (visible.has(id)) continue
-    marker.remove()
-    infrastructureMarkers.delete(id)
+  if (sites.length || sitesLoaded) {
+    map.getSource<GeoJSONSource>('infrastructure')?.setData(sitePoints(sites))
+    sitesLoaded = !!sites.length
+    layout('infrastructure', 'visibility', sitesLoaded ? 'visible' : 'none')
   }
+  markFocusedSite()
+}
+
+function markFocusedSite() {
+  if (!map || !ready) return
+  // Keep the last keyboard target when the inspector returns to the territory.
+  // A layer or date change revalidates it against the current site list above.
+  if (props.focusedInfrastructure) lastSite = props.focusedInfrastructure
+  const site = zoom.value >= infrastructureZoom ? lastSite : undefined
+  if (!changed('focused-site', site ?? null)) return
+  focusedSite?.remove()
+  focusedSite = undefined
+  filterLayer('infrastructure', ['!=', ['get', 'id'], site?.id ?? ''])
+  if (!site) return
+  const label = document.createElement('button')
+  label.type = 'button'
+  label.className = 'infrastructure-marker'
+  label.title = site.name
+  label.setAttribute('aria-label', site.name)
+  label.append(infrastructureIcon(site.kind))
+  label.addEventListener('click', event => {
+    event.stopPropagation()
+    emit('infrastructure', site.id)
+  })
+  focusedSite = new Marker({ element: label }).setLngLat([site.longitude, site.latitude]).addTo(map)
 }
 
 function reducedMotion() {
@@ -1116,31 +1282,62 @@ function reducedMotion() {
 }
 
 let lastMotion = 0
+let visibleRoutes: TrafficMarker[] = []
+let hasTraffic = false
+
 function restartMotion() {
   cancelAnimationFrame(tradeFrame)
+  if (!map || !ready) return
+  const routes = [...tradeMarkers, ...foodMarkers, ...passengerMarkers]
+  routeChoices.value = routes.filter(item => !item.marker).map(item => item.badge)
+  if (!routes.length && !hasTraffic) {
+    visibleRoutes = []
+    return
+  }
+  const bounds = map.getBounds()
+  const west = bounds.getWest(), east = bounds.getEast(), north = bounds.getNorth(), south = bounds.getSouth()
+  // Keep a route crossing the viewport even when both endpoints are outside it.
+  // Align the shorter arc to the current world copy at the antimeridian.
+  visibleRoutes = routes.filter(({ from, to, marker }) => {
+    if (marker) return true
+    if (Math.max(from.latitude, to.latitude) < south || Math.min(from.latitude, to.latitude) > north) return false
+    const [end] = routePosition(from, to, 1)
+    const offset = 360 * Math.round((west + east - from.longitude - end) / 720)
+    return Math.max(from.longitude, end) + offset >= west && Math.min(from.longitude, end) + offset <= east
+  })
   animateTrade(performance.now(), true)
 }
 
 function animateTrade(time: number, reset = false) {
-  if (!reset && time - lastMotion < 1000 / 30 - 1) {
+  if (!map || !ready) return
+  if (!reset && map.isMoving()) return // moveend resumes with a fresh viewport
+  if (!reset && (time - lastMotion < 80 || (hasTraffic && !map.isSourceLoaded('traffic-badges')))) {
     tradeFrame = requestAnimationFrame(animateTrade)
     return
   }
   lastMotion = time
   const moving = props.animateTraffic && !reducedMotion() && !document.hidden
-  let canMove = false
-  for (const group of [tradeMarkers, passengerMarkers, foodMarkers]) {
-    for (const { marker, from, to, moves } of group) {
-      if (!reset && !moves) continue
-      const animated = moving && moves
-      canMove ||= animated
-      const fraction = animated ? (time % 8000) / 8000 : 0.55
-      marker.setLngLat(routePosition(from, to, fraction))
+  const batch = badgeBatch(map, 'traffic-badges')
+  const { width, height, project } = viewport(map)
+  const spacing = map.getZoom() < 4 ? 30 : 22
+  const occupied = new Spacing(spacing, spacing)
+  let canMove = false, any = false
+  for (const { marker, badge, from, to, moves } of visibleRoutes) {
+    const animated = moving && moves
+    canMove ||= animated
+    const pos = routePosition(from, to, animated ? (time % 8000) / 8000 : .55)
+    if (marker) {
+      if (animated || reset) marker.setLngLat(pos)
+      continue
     }
+    const { x, y } = project({ longitude: pos[0], latitude: pos[1] })
+    if (x < -32 || x > width + 32 || y < -32 || y > height + 32 || !occupied.take(x, y)) continue
+    batch.add(badge, pos[0], pos[1])
+    any = true
   }
-  if (canMove) {
-    tradeFrame = requestAnimationFrame(animateTrade)
-  }
+  if (any || hasTraffic) batch.publish()
+  hasTraffic = any
+  if (canMove) tradeFrame = requestAnimationFrame(animateTrade)
 }
 
 function focus(id: string, panelWidth = 0) {
@@ -1172,13 +1369,17 @@ function home(duration = 400) {
 }
 
 function focusInfrastructure() {
+  markFocusedSite()
   const site = props.focusedInfrastructure
   if (!map || !ready || !site) return
   map.easeTo({ center: [site.longitude, site.latitude], zoom: Math.max(map.getZoom(), 8), duration: reducedMotion() ? 0 : 450 })
 }
 
-function focusArmyMarker(regionId: string) {
-  const button = [...militaryMapMarkers.values()].find(marker => marker.getElement().dataset.armyRegion === regionId)?.getElement()
+function focusArmyMarker(regionId: string, fleetCountry?: string) {
+  const button = [...militaryMapMarkers.values()].find(marker => {
+    const data = marker.getElement().dataset
+    return fleetCountry ? data.navalCountry === fleetCountry && data.navalRegion === regionId : data.armyRegion === regionId
+  })?.getElement()
   if (!button?.isConnected) return false
   button.focus({ preventScroll: true })
   return true
@@ -1193,10 +1394,24 @@ function focusJourney(item: Journey, width: number) {
 }
 
 function place(x:number,y:number) { map?.easeTo({ center:[x,y],zoom:8,duration:reducedMotion()?0:450 }) }
-defineExpose({ place, focus, home, focusArmyMarker, focusJourney })
+function zoomToSites() {
+  if (map) map.easeTo({ zoom: Math.max(4.5, map.getZoom()), duration: reducedMotion() ? 0 : 400 })
+}
+defineExpose({ zoomToSites, place, focus, home, focusArmyMarker, focusJourney })
 
 const useTiles = tiled && props.scenario.map === 'earth'
 const vectorLayer = useTiles ? { 'source-layer': 'atlas' } : {}
+function atlasLayers(layers: LayerSpecification[]) {
+  if (!useTiles) return layers
+  const result = detailLayers(layers, detailIds)
+  for (const [id, detail] of detailIds) {
+    if (!landLayers.includes(id)) continue
+    landLayers.push(detail)
+    hitLayers.push(detail)
+    hitLayersWithoutLabels.push(detail)
+  }
+  return result
+}
 let motionPreference: MediaQueryList | undefined
 
 onMounted(() => {
@@ -1216,12 +1431,14 @@ onMounted(() => {
       zoom: 0,
       minZoom: -2,
       maxZoom: 13,
+      fadeDuration: 0,
       renderWorldCopies: true,
       attributionControl: false,
       style: {
         version: 8,
+        transition: { duration: 0, delay: 0 },
         sources: {
-          countries: useTiles ? vector('countries') : { ...source('countries', 0), data: mapPath('countries.geojson') },
+          countries: { ...(useTiles ? vector('countries') : { ...source('countries', 0), data: mapPath('countries.geojson') }), promoteId: 'id' },
           neutral: props.scenario.map === 'earth' ? source('neutral', 0) :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'sovereign-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -1232,17 +1449,24 @@ onMounted(() => {
           'regional-lakes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           places: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'sea-regions': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-          regions: useTiles ? vector('regions') : { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0 },
+          regions: useTiles ? { ...vector('regions'), promoteId: 'id' }
+            : { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0, promoteId: 'id' },
           rivers: useTiles ? vector('rivers') : props.scenario.map === 'earth' ? source('rivers') :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           lakes: source('lakes'),
-          trade: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'power-routes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           passengers: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'traffic-badges': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'terminal-badges': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'flag-badges': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          infrastructure: { type: 'geojson', data: sitePoints([]) },
+          civic: { type: 'geojson', data: civicPoints([]), cluster: props.scenario.map === 'earth',
+            clusterRadius: 36, clusterMaxZoom: 3 },
           ...(props.scenario.hasPhysicalAtlas ? Object.fromEntries(Object.keys(physicalLayers).map(id => [id, {
             type: 'raster', tiles: [location.origin + mapAsset('physical/' + id + '/{z}/{x}/{y}.png')], tileSize: 256, maxzoom: 3,
           }])) : {}),
         },
-        layers: [
+        layers: atlasLayers([
           { id: 'ocean', type: 'background', paint: { 'background-color': '#15232e' } },
           ...(props.scenario.hasPhysicalAtlas ? Object.keys(physicalLayers).map(id => ({
             id, type: 'raster' as const, source: id, layout: { visibility: 'none' as const },
@@ -1254,8 +1478,10 @@ onMounted(() => {
             paint: { 'line-color': '#73a9c5', 'line-opacity': 0.55, 'line-width': 1 } },
           { id: 'neutral-land', type: 'fill', source: 'neutral',
             paint: { 'fill-color': geographicLandColor, 'fill-outline-color': '#5d5547' } },
-          { id: 'countries-fill', type: 'fill', source: 'countries', ...vectorLayer, paint: { 'fill-color': politicalColor } },
-          { id: 'regions-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, paint: { 'fill-color': 'rgba(0,0,0,0)' } },
+          { id: 'countries-fill', type: 'fill', source: 'countries', ...vectorLayer,
+            paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], politicalColor] } },
+          { id: 'regions-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
+            paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], 'rgba(0,0,0,0)'], 'fill-opacity': 0 } },
           { id: 'administration-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
             paint: { 'fill-color': '#f2d189', 'fill-opacity': 0.2 } },
           { id: 'cession-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
@@ -1272,10 +1498,10 @@ onMounted(() => {
             paint: { 'line-color': '#f5bd49', 'line-width': 3, 'line-dasharray': [2, 1] } },
           { id: 'administration-outline', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
             paint: { 'line-color': '#f2d189', 'line-width': 2, 'line-dasharray': [2, 1] } },
-          { id: 'trade-links', type: 'line', source: 'trade',
+          { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
             paint: { 'line-color': ['step',['get','usage'],'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
               'line-width': 2.5, 'line-dasharray': [2, 2] } },
-          { id: 'passenger-links', type: 'line', source: 'passengers', paint: {
+          { id: 'passenger-links', type: 'line', source: 'passengers', layout: { visibility: 'none' }, paint: {
             'line-color': ['match', ['get', 'mode'], 'air', '#94d5ff', 'sea', '#70bcdb', '#b9a7f2'],
             'line-width': 3, 'line-opacity': 0.85,
           } },
@@ -1307,7 +1533,8 @@ onMounted(() => {
             'text-color': '#f5f5ee', 'text-halo-color': '#18242d', 'text-halo-width': 1.2,
             'text-opacity-transition': { duration: 0, delay: 0 },
           } },
-        ],
+          ...symbols, ...pointLayers,
+        ]),
       },
     })
     home(0)
@@ -1341,9 +1568,10 @@ onMounted(() => {
       }
       styleMap()
       showSeaRegionLayer()
-      drawTrade()
+      drawPowerRoutes()
       drawPassengers()
       drawTerminals()
+      drawFoodTraffic()
       drawCivic()
       drawBattles()
       drawMilitary()
@@ -1353,10 +1581,12 @@ onMounted(() => {
       focusInfrastructure()
     })
     map.on('moveend', () => {
-      if (props.showCivic) drawCivic()
-      drawInfrastructure()
+      container.value?.classList.remove('moving')
+      countCivic()
       drawFlags()
       drawMilitary()
+      if (props.showTerminals) drawTerminals()
+      if (tradeMarkers.length || passengerMarkers.length || foodMarkers.length) restartMotion()
     })
     map.on('zoom', () => {
       if (!map) return
@@ -1364,16 +1594,16 @@ onMounted(() => {
       // Fading child tiles can still draw text at their minimum zoom after the camera leaves that tile level.
       if (Math.floor(currentZoom) < Math.floor(previousZoom)) showLabels(false)
       previousZoom = currentZoom
-      if (currentZoom < infrastructureZoom && infrastructureMarkers.size > 0) drawInfrastructure()
+      if (currentZoom < infrastructureZoom && focusedSite) {
+        zoom.value = currentZoom
+        markFocusedSite()
+      }
     })
     map.on('zoomend', () => {
-      const wasNear = zoom.value >= 4
       zoom.value = map?.getZoom() ?? 2
       emit('zoom', zoom.value)
+      markFocusedSite()
       styleMap()
-      drawFlags()
-      if (props.trade && wasNear !== (zoom.value >= 4)) drawTrade()
-      if (props.militaryMarkers.some(item => item.sharedTerminalId)) drawTerminals()
     })
     // Tile loading for unrelated layers can keep a live map from reaching idle.
     // Restore labels only after their own sources have finished the zoom change.
@@ -1388,11 +1618,31 @@ onMounted(() => {
     map.on('click', event => {
       if (!ready) return
       const item = map?.queryRenderedFeatures(event.point, { layers: labelsVisible ? hitLayers : hitLayersWithoutLabels })[0]
+      if (item && badgeLayers.some(layer => layer === item.layer.id)) {
+        const { kind, id, name, regionId } = item.properties
+        activateBadge({ kind, id, name, regionId })
+        return
+      }
+      if (item?.layer.id === 'civic' && props.showCivic) {
+        if (item.properties.point_count && item.geometry.type === 'Point') {
+          const [lng, lat] = item.geometry.coordinates
+          map?.easeTo({ center: [lng!, lat!], zoom: 4.5, duration: reducedMotion() ? 0 : 450 })
+        } else {
+          const issue = props.civicMarkers.find(issue => issue.id === item.properties.id)
+          if (issue) emit('civic', issue.id, issue.territory.id, issue.territory.name)
+        }
+        return
+      }
+      if (item?.layer.id === 'infrastructure') {
+        if (props.infrastructureSites.some(site => site.id === item.properties.id)) emit('infrastructure', item.properties.id)
+        return
+      }
       if (item?.properties?.id) {
         const id = String(item.properties.id)
         const name = String(item.properties.name)
         if (item.layer.id === 'passenger-links') emit('passenger', id, name)
-        else if (item.layer.id === 'cession-fill' && (props.level === 'country' || props.level === 'auto' && zoom.value < 4.5)) {
+        else if ((item.layer.id === 'cession-fill' || item.layer.id === detailIds.get('cession-fill')) &&
+          (props.level === 'country' || props.level === 'auto' && zoom.value < 4.5)) {
           const owner = props.atlasCountries.find(c => c.regions.some(r => r.id === id))
           if (owner) choose(owner.id, owner.name)
           else choose(id, name)
@@ -1404,18 +1654,15 @@ onMounted(() => {
         if (sea?.id) emit('sea', String(sea.id), String(sea.name), Number(sea.areaKm2))
       }
     })
-    map.on('movestart',()=>{hover.value=undefined})
-    map.on('mouseout',()=>{hover.value=undefined})
+    map.on('movestart', () => {
+      container.value?.classList.add('moving')
+      clearHover()
+    })
+    map.on('mouseout', clearHover)
     map.on('mousemove', event => {
       if (!map || !ready || map.isMoving()) return
-      const hits = map.queryRenderedFeatures(event.point, { layers: props.showSeaRegions
-          ? [...(labelsVisible ? hitLayers : hitLayersWithoutLabels), 'sea-regions-fill']
-          : labelsVisible ? hitLayers : hitLayersWithoutLabels })
-      map.getCanvas().style.cursor = hits.length ? 'pointer' : ''
-      const id = hits.find(f=>landLayers.includes(f.layer.id))?.properties?.id
-      const {x,y}=event.point
-      hover.value= id && window.matchMedia('(hover:hover)').matches ? { id,
-        x: x+268>window.innerWidth ? x-258 : x+18, y:Math.max(4,Math.min(window.innerHeight-247,y+16)) } : undefined
+      hoverPoint = event.point
+      if (!hoverFrame) hoverFrame = requestAnimationFrame(updateHover)
     })
     map.on('error', event => {
       if (!ready) error.value = event.error.message
@@ -1427,22 +1674,17 @@ onMounted(() => {
 
 watch(() => props.showSeaRegions, showSeaRegionLayer)
 watch([
-  () => prefs.contrast, () => prefs.theme, () => prefs.reduced, () => prefs.saver, () => props.theme, () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
+  () => prefs.language, () => prefs.contrast, () => prefs.theme, () => prefs.reduced, () => prefs.saver, () => props.theme, () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
   () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
   () => props.politicalNames,
   () => props.administrationRegions.join(','),
   () => JSON.stringify([props.occupations, props.cessions, props.contestedRegions]),
-  () => props.regionValues,
-  () => props.metric === 'none' ? props.countries.length : props.countries
-    .map(item => metrics[props.metric].value(item)).join(','),
+  countryShades, regionShades,
 ], styleMap)
-watch([() => props.trade, () => props.selected, () => props.atlasCountries,
-  () => props.trade && props.routes.map(route => [route.from.id, route.to.id, route.delivered, route.contracted, route.mode, route.infrastructure].join('/')).join(',')], drawTrade)
-watch([() => props.showPassengers, () => props.showPassengers && props.passengerRoutes.map(route =>
-  [route.from.id, route.to.id, route.flow.overnightTrips, route.flow.dayTrips, route.flow.passengerCapacity].join('/')).join(',')], drawPassengers)
-watch([() => props.showTerminals, () => props.civilTransport?.terminals.map(item =>
-  item.terminal.id + '/' + (item.activity?.causeId ?? '')).join(','), () => props.civilTransport?.movements
-  .filter(item => item.traffic === 'food').map(item => item.delivered).join(',')], drawTerminals)
+watch([() => props.powerRoutes, () => prefs.language], drawPowerRoutes)
+watch([() => props.showPassengers && props.passengerRoutes, () => prefs.language], drawPassengers)
+watch([terminalRows, () => prefs.language], drawTerminals)
+watch([() => props.showTerminals && props.civilTransport, () => prefs.language], drawFoodTraffic)
 watch(() => props.infrastructureSites, drawInfrastructure)
 watch([() => props.showFlags, () => props.atlasCountries, () => props.selected], drawFlags)
 watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () => prefs.language], drawCivic)
@@ -1451,34 +1693,43 @@ watch([() => props.showBattles, () => props.showBattles && props.battleMarkers.f
   drawMilitary()
 })
 watch([() => props.atlasCountries, () => props.showStations, () => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
-  () => prefs.language, () => props.militaryMarkers], () => {
-  drawMilitary()
-  if (props.militaryMarkers.some(item => item.sharedTerminalId)) drawTerminals()
-})
+  () => prefs.language, () => props.militaryMarkers], drawMilitary)
 watch([() => props.journeys, () => props.showMilitary, () => props.activeJourney], drawJourneys)
 watch(() => props.focusedInfrastructure, focusInfrastructure)
 watch(() => props.nuclearReserves.map(item => item.territory.id + '/' + item.available).join(','), drawNuclearReserves)
 watch([() => props.animateTraffic, () => prefs.saver, () => prefs.reduced], restartMotion)
 onBeforeUnmount(() => {
+  clearHover()
   for (const entry of journeyMarkers.values()) entry.marker.remove()
   cancelAnimationFrame(journeyFrame)
-  for (const marker of civicMapMarkers) marker.remove()
+  civicMarker?.remove()
   for (const marker of battleMapMarkers) marker.remove()
   for (const marker of militaryMapMarkers.values()) marker.remove()
   for (const marker of reserveMarkers) marker.remove()
   for (const marker of flagMarkers.values()) marker.remove()
+  for (const marker of terminalMarkers.values()) marker.remove()
   cancelAnimationFrame(tradeFrame)
+  cancelAnimationFrame(flagFrame)
   motionPreference?.removeEventListener('change', restartMotion)
   document.removeEventListener('visibilitychange', restartMotion)
-  infrastructureMarkers.clear()
+  focusedSite?.remove()
   map?.remove()
   map = undefined
 })
 </script>
 
 <template>
-  <div ref="container" class="map-canvas" aria-label="Interactive political map" />
-  <aside v-if="hover && profile" class="country-peek" :style="{left:hover.x+'px', top:hover.y+'px'}">
+  <div ref="container" class="map-canvas" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+  <details v-if="choices.length" ref="badgeMenu" class="map-keyboard" @toggle="browsing = !!badgeMenu?.open">
+    <summary>{{ t('Map markers') }}</summary>
+    <template v-if="browsing">
+      <select v-model="badgeIndex" :aria-label="t('Map markers')">
+        <option v-for="(item, i) of choices" :key="i" :value="i">{{ item.title }}</option>
+      </select>
+      <button type="button" :disabled="!choices[badgeIndex]" @click="openBadgeChoice">{{ t('Open') }}</button>
+    </template>
+  </details>
+  <aside v-if="hover && profile" class="country-peek" :style="{translate:hover.x+'px '+hover.y+'px'}">
     <strong><svg viewBox="0 0 640 480"><use :href="flagAsset(profile.c.flag)" /></svg>{{ displayCountry(profile.c) }}</strong>
     <div>{{ t('Population') }}<b>{{ compact(profile.c.accounting?.population ?? profile.c.presentPopulation) }}</b></div>
     <div v-if="profile.r?.gdp!=null">GDP<b>{{ currency(profile.r.gdp*1e6,countries) }}</b></div>

@@ -24,9 +24,9 @@ internal static class HistoricalViews
         {
             identity.Status,
             Administration = newNation ? null : successor?.Name ?? identity.Administration,
-            identity.FlagStatus
+            FlagStatus = identity.FlagStatusAt(world.Date)
         };
-        var openingAdministration = newNation ? null : Administration(history.OpeningAdministration, territoryId);
+        var openingAdministration = newNation ? null : Administration(history.OpeningAdministration, territoryId, world.Date);
         if (country is null) return new { identity = identityView, OpeningAdministration = openingAdministration };
 
         var governmentId = country.Id;
@@ -36,14 +36,15 @@ internal static class HistoricalViews
             world.Constitution?.States.FirstOrDefault(s => s.Id == member.Id)?.Parent ?? member.Id;
         var source = MonetarySource(country);
         var openingCurrency = history.Currencies[source];
+        var datedConversion = EuropeanUnion.Conversion(history, world, source);
         var monetaryChanges = (history.MonetaryCalendar?.Countries.GetValueOrDefault(source) ?? [])
-            .Where(change => change.On <= world.Date).ToArray();
-        var datedConversion = monetaryChanges.LastOrDefault(change => change.Peg is not null)?.Peg;
+            .Where(change => change.On <= world.Date && (source != "GRC" || datedConversion != null)).ToArray();
+        var simulatedCash = datedConversion?.Anchor == "EUR" && world.Date >= new DateOnly(2002, 1, 1) &&
+            (source != "GRC" || world.Europe?.Countries.GetValueOrDefault(source)?.EuroSince > new DateOnly(2001, 1, 1));
         var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
         var monetaryArea = datedConversion?.Anchor ?? country.CurrencyId;
         var memberCountries = scenario.Countries.Where(candidate => candidate.CurrencyId == monetaryArea ||
-            history.MonetaryCalendar?.Countries.GetValueOrDefault(MonetarySource(candidate))?.Any(change =>
-                change.On <= world.Date && change.Peg?.Anchor == monetaryArea) == true);
+            EuropeanUnion.Conversion(history, world, MonetarySource(candidate))?.Anchor == monetaryArea);
         var authority = datedConversion is null ? openingCurrency.Authority :
             history.Currencies[MonetarySource(memberCountries.First(member => member.CurrencyId == monetaryArea))].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
@@ -83,8 +84,8 @@ internal static class HistoricalViews
                 HistoricalRegime = datedConversion is null ? openingCurrency.HistoricalRegime : null,
                 openingCurrency.HistoricalCode,
                 openingCurrency.HistoricalName,
-                Cash = monetaryChanges.LastOrDefault(change => change.Cash is not null)?.Cash ?? openingCurrency.Cash,
-                OfficialCurrency = monetaryChanges.LastOrDefault(change => change.OfficialCurrency is not null)?.OfficialCurrency,
+                Cash = simulatedCash ? ["EUR"] : monetaryChanges.LastOrDefault(change => change.Cash is not null)?.Cash ?? openingCurrency.Cash,
+                OfficialCurrency = datedConversion?.Anchor ?? monetaryChanges.LastOrDefault(change => change.OfficialCurrency is not null)?.OfficialCurrency,
                 PaymentsAuthority = monetaryChanges.LastOrDefault(change => change.PaymentsAuthority is not null)?.PaymentsAuthority,
                 openingCurrency.Deviation,
                 openingCurrency.MinorUnits,
@@ -104,6 +105,7 @@ internal static class HistoricalViews
                     .Select(zone => new { zone.Id, zone.Name, Status = Status(zone.Id) ?? zone.Parties[governmentId].Status })
             },
             Organizations = history.Organizations.SelectMany(Organization),
+            Europe = territoryId == governmentId ? Europe() : null,
             Assurances = DefensePact.Current(history, world.Security).Where(assurance => assurance.Providers.Contains(governmentId) ||
                     assurance.Recipients.Contains(governmentId))
                 .Select(assurance => new
@@ -116,13 +118,42 @@ internal static class HistoricalViews
                 })
         };
 
+        object? Europe()
+        {
+            if (world.Europe is not { } eu || !eu.Countries.TryGetValue(governmentId, out var participant)) return null;
+            var members = eu.Countries.Where(p => p.Value.Member).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+            var observations = world.Countries.Where(c => members.Contains(c.Id)).Select(c => c.Development?.Observation).ToArray();
+            var complete = observations.Length > 0 && observations.All(o => o != null);
+            var funds = eu.Settlement?.Accounts.GetValueOrDefault(governmentId);
+            return new
+            {
+                participant.Stage, participant.Since, participant.Member, participant.SingleMarket, participant.Schengen,
+                participant.Euro, participant.EuroSince, participant.Alignment, participant.Support,
+                participant.CouncilVotes, participant.ParliamentSeats, participant.Decision,
+                Customs = participant.Member ? "EU customs union" : eu.Dissolved != null ? null :
+                    participant.ExitAgreement ? "EU trade agreement" : participant.Stage == EuropeanStage.Former ? null :
+                    participant.EeaPartner ? "European Economic Area" :
+                    history.Europe?.CustomsPartners.Contains(governmentId) == true ? "Industrial customs union" :
+                    history.Europe?.EuropeAgreements.Contains(governmentId) == true ? "Europe Agreement" : null,
+                Members = members.Order(StringComparer.Ordinal), eu.Cohesion, eu.Dissolved,
+                Population = complete ? observations.Sum(o => o!.Population) : (long?)null,
+                MonthlyOutputUsd = complete ? observations.Sum(o => o!.NominalOutputUsd) : (double?)null,
+                CouncilTotal = eu.Countries.Values.Sum(p => p.CouncilVotes),
+                ParliamentTotal = eu.Countries.Values.Sum(p => p.ParliamentSeats),
+                eu.ParliamentElected, eu.TradeVote, Funds = funds, Month = eu.Settlement?.Month,
+                TotalPaid = eu.Settlement?.Paid
+            };
+        }
+
         IEnumerable<object> Organization(HistoricalOrganization organization)
         {
             var seats = datedRosters.GetValueOrDefault(organization.Id)?.Seats
                 .Where(seat => seat.IsHeld(world.Date)).ToDictionary(seat => seat.CountryId);
             var alliance = organization.Id == "NATO"
                 ? world.Security?.DefensePacts?.FirstOrDefault(p => p.Id == "natoTreaty") : null;
-            var baseline = alliance?.Members.AsEnumerable() ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
+            var european = organization.Id == "EU" ? world.Europe : null;
+            var baseline = european?.Countries.Where(p => p.Value.Member).Select(p => p.Key)
+                ?? alliance?.Members.AsEnumerable() ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
             var updates = memberships.GetValueOrDefault(organization.Id);
             var membership = updates?.GetValueOrDefault(governmentId);
             var restriction = organization.Restrictions?.GetValueOrDefault(governmentId);
@@ -137,7 +168,8 @@ internal static class HistoricalViews
                 organization.Name,
                 organization.Governance,
                 MemberCount = count,
-                MemberSince = alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.Joined)?.On ?? membership?.AdmittedOn ??
+                MemberSince = european?.Countries.GetValueOrDefault(governmentId)?.Admitted ??
+                    alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.Joined)?.On ?? membership?.AdmittedOn ??
                     (organization.MemberSince?.TryGetValue(governmentId, out var since) == true ? since :
                         !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
                 ParticipationStatus = membership?.Status.ToString() ?? restriction?.Status,
@@ -147,7 +179,7 @@ internal static class HistoricalViews
         }
     }
 
-    private static object? Administration(OpeningAdministrationCatalog? catalog, string territoryId)
+    private static object? Administration(OpeningAdministrationCatalog? catalog, string territoryId, DateOnly date)
     {
         if (catalog is null) return null;
         var entries = catalog.Cases.Where(item => item.DisplayFor.Contains(territoryId)).ToArray();
@@ -160,6 +192,7 @@ internal static class HistoricalViews
                 item.Id,
                 item.Title,
                 item.GeographicScope,
+                CivilAreas = item.CivilAreas?.At(date),
                 Evidence = item.Evidence.Select(record => new
                 {
                     record.Title,

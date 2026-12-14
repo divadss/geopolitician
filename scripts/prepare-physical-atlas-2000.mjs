@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { grid, regionalShares } from './physical-grid.mjs'
+import { applyIslandClimate } from './island-climate-2000.mjs'
 import { physicalLayers } from '../web/src/physical-layers.ts'
 
 const [input, atlas = 'web/public/maps', output = 'data/catalogs/physical-atlas-2000.json'] = process.argv.slice(2)
@@ -150,5 +151,6 @@ const sources = {
     sha256: cover.hash,
   },
 }
+applyIslandClimate(regions)
 writeFileSync(output, JSON.stringify({ opening: '2000-01-01', sources, regions, tiles }) + '\n')
 console.log(`Prepared ${Object.keys(tiles).length} physical tiles and ${Object.keys(regions).length} regional records.`)

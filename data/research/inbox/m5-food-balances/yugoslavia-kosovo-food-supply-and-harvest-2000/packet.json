@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "yugoslavia-kosovo-food-supply-and-harvest-2000",
+  "state": "ready",
+  "summary": "Roční potřeba jídla ve Svazové republice Jugoslávii podle samostatných řad FAO pro Srbsko a Černou Horu. Dobové odhady sklizní pro tento celek a pro samostatně spravované Kosovo.",
+  "sources": [
+    {
+      "id": "fao-fs",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "FAOSTAT Suite of Food Security Indicators, dietary energy supply",
+      "url": "https://bulks-faostat.fao.org/production/Food_Security_Data_E_All_Data_(Normalized).zip",
+      "accessed_on": "2026-12-14",
+      "edition": "SHA-256 dc5b604debef710317979d563028b13daf2b8a0e1d5b6a9d2761c1001e114a9b"
+    },
+    {
+      "id": "wdi-population",
+      "publisher": "World Bank",
+      "title": "World Development Indicators, SP.POP.TOTL, 2000",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?date=2000&source=2&format=json&per_page=500",
+      "accessed_on": "2026-12-14",
+      "edition": "2026-11-11, SHA-256 d25475fd942033d4b3af63863d7e305720304341dafb856e42b51077c764e4ee"
+    },
+    {
+      "id": "fao-fry",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "Food Outlook, No. 1, February 2001",
+      "url": "https://www.fao.org/4/x9702e/x9702e07.htm",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fao-fry-mission",
+      "publisher": "Food and Agriculture Organization of the United Nations / World Food Programme",
+      "title": "FAO/WFP Crop and Food Supply Assessment Mission to the Federal Republic of Yugoslavia, 10 August 2000",
+      "url": "https://www.fao.org/4/x7962e/x7962e00.htm",
+      "accessed_on": "2026-12-14"
+    },
+    {
+      "id": "fao-kosovo",
+      "publisher": "Food and Agriculture Organization of the United Nations / World Food Programme",
+      "title": "FAO/WFP Crop and Food Supply Assessment Mission to Kosovo, 14 August 2001",
+      "url": "https://www.fao.org/4/y1578e/y1578e00.htm",
+      "accessed_on": "2026-12-14"
+    }
+  ],
+  "records": [
+    {
+      "id": "srb-srb-food-2000-daily-energy-supply",
+      "record_set": "srb-srb-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.daily-energy-supply",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2754,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "fao-fs",
+          "locator": "Serbia, Area 272, M49 688, Item 220001, Element 6128, 2001, kcal/cap/d, E."
+        }
+      ]
+    },
+    {
+      "id": "srb-srb-food-2000-population",
+      "record_set": "srb-srb-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.population",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7516346,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "SRB, SP.POP.TOTL, 2000, population total."
+        }
+      ]
+    },
+    {
+      "id": "srb-mne-food-2000-daily-energy-supply",
+      "record_set": "srb-mne-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.daily-energy-supply",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2611,
+      "unit": "kcal_per_capita_per_day",
+      "citations": [
+        {
+          "source_id": "fao-fs",
+          "locator": "Montenegro, Area 273, M49 499, Item 220001, Element 6128, 2001, kcal/cap/d, E."
+        }
+      ]
+    },
+    {
+      "id": "srb-mne-food-2000-population",
+      "record_set": "srb-mne-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Montenegro",
+        "mapping": "source-narrower"
+      },
+      "metric": "food.aggregate.population",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 604950,
+      "unit": "persons",
+      "citations": [
+        {
+          "source_id": "wdi-population",
+          "locator": "MNE, SP.POP.TOTL, 2000, population total."
+        }
+      ]
+    },
+    {
+      "id": "srb-food-2000",
+      "record_set": "srb-food",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia and Montenegro, excluding separately administered Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.human-consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2329.803,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "fao-fs",
+          "locator": "Serbia, Area 272, M49 688, Item 220001, Element 6128, 2001, kcal/cap/d, E."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "SRB, SP.POP.TOTL, 2000, population total."
+        },
+        {
+          "source_id": "fao-fs",
+          "locator": "Montenegro, Area 273, M49 499, Item 220001, Element 6128, 2001, kcal/cap/d, E."
+        },
+        {
+          "source_id": "wdi-population",
+          "locator": "MNE, SP.POP.TOTL, 2000, population total."
+        }
+      ],
+      "estimation": {
+        "search": "Roční FBSH 2000 uvádí jeden společný údaj za historický celek s nejistým pokrytím Kosova. FAO FS poskytuje samostatné hodnoty za rok 2001.",
+        "method": "Denní kcal na obyvatele roku 2001 za každý celek × odpovídající populace WDI 2000 × 366 / 3 500 000 000. Zaokrouhlení po součtu.",
+        "assumptions": [
+          "Dostupnost na osobu roku 2001 je odhad pro rok 2000. Kosovo do součtu obyvatel ani dostupnosti nevstupuje."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "srb-food-cereal-output-2000",
+      "record_set": "srb-food",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Federal Republic of Yugoslavia (Serbia and Montenegro)",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.cereal-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5200000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fao-fry",
+          "locator": "Europe, FR Yugoslavia. Cereal harvest in 2000, 5.2 million tonnes."
+        },
+        {
+          "source_id": "fao-fry-mission",
+          "locator": "Mission scope in section 1, excluding the UN-administered province of Kosovo."
+        }
+      ],
+      "notes": "Únorový odhad po skončení sklizně. Územní přiřazení předpokládá stejné vymezení jako v samostatných terénních zprávách."
+    },
+    {
+      "id": "kos-food-cereal-output-2000",
+      "record_set": "kos-food",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.cereal-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 449820,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fao-kosovo",
+          "locator": "Table 2, TOTAL, 2000 Estimate, wheat production, 204 563 tonnes."
+        },
+        {
+          "source_id": "fao-kosovo",
+          "locator": "Table 3, TOTAL, 2000 Estimate, maize production, 245 257 tonnes."
+        }
+      ],
+      "estimation": {
+        "search": "Zpráva FAO a WFP za rok 2001 shrnuje zjištění obecních zemědělských úřadů po sklizni roku 2000.",
+        "method": "Součet dvou hlavních obilovin v tunách podle místních odhadů roku 2000, 204 563 + 245 257.",
+        "assumptions": [
+          "Spodní odhad obilné produkce. Další plodiny nemají doložený součet a nepřičítají se."
+        ],
+        "confidence": "medium"
+      }
+    }
+  ],
+  "open_questions": [
+    "U Srbska a Černé Hory ověřit roční dostupnost přímo za rok 2000. Samostatné energetické řady začínají rokem 2001. Obě území jsou ve hře pod SRB, Kosovo pod KOS.",
+    "Rozsah jugoslávské sklizně vychází z oddělených misí roku 2000. Zpřesnit pokrytí v únorovém souhrnu FAO. U Kosova chybí srovnatelné údaje o ostatních obilovinách, kalorické dostupnosti a lednové zásobě.",
+    "Sklizeň obilovin je vstupem pro odhad souhrnné sklizně jídla. Část slouží jako krmivo či osivo. Hrubé tuny se ke kalorické dostupnosti nepřičítají."
+  ]
+}

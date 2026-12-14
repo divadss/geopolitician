@@ -38,6 +38,9 @@ public sealed partial class WorldEngine
             accounts[seller].Exposure += value * (opening.Countries[buyer].EconomyReport?.Funding?.Stress ?? 0);
             accounts[buyer].Exposure += value * (opening.Countries[seller].EconomyReport?.Funding?.Stress ?? 0);
         }
+        if (world.Europe?.Settlement is { } payments)
+            foreach (var (id, account) in payments.Accounts)
+                accounts[_countryIndex[id]].Transfers += account.Net;
         foreach (var force in world.Security?.Defense ?? [])
             if (force.Burden is { } burden) accounts[_countryIndex[force.CountryId]].Transfers += burden.HostFeesUsd + burden.AidUsd + burden.ReparationsUsd;
         var strain = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId, f => f.Burden);
@@ -207,6 +210,7 @@ public sealed partial class WorldEngine
         var squeeze = _randomEvents is not null && FundingCycle.Squeeze(opening,
             RandomEventCalendar.Sample(_scenario.EventSeed, month, "wholesale-funding", "world"));
         var shared = _sharedCurrencies;
+        var conversions = Conversions(world.Europe);
         ForCountries(index =>
         {
             var country = countries[index];
@@ -312,7 +316,8 @@ public sealed partial class WorldEngine
             var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
             var transit = Math.Min(.40 * Math.Max(0, services), .65 * flow.TransitRevenue * quote);
             var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,
-                capital, inventory, investment, exchange, flow.Inward * quote, transit);
+                capital, inventory, investment, exchange, flow.Inward * quote, transit,
+                _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(country.Id) : null);
             LivelihoodReport? livelihoods = null;
             if (_scenario.Id == "world-2000")
             {
@@ -336,7 +341,7 @@ public sealed partial class WorldEngine
                 PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0);
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
-            var commonCurrency = shared.Contains(currency) || _datedCurrencyConversions.Any(c => c.Currency == currency && c.On <= world.Date);
+            var commonCurrency = shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             if (commonCurrency)
                 external = external with { Target = .02, FloatingAfterCrisis = false };
             var funding = FundingCycle.Close(country, nominal,

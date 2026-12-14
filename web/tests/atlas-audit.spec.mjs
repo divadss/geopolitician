@@ -61,7 +61,7 @@ test('localized federation names and new states use opening geography and stable
     await route.fulfill({ json:result })
   })
   await page.goto('/')
-  await page.getByRole('button', {name:'Otevřít žebříčky', exact:true}).click()
+  await page.getByRole('button', {name:'Žebříčky', exact:true}).click()
   const modal = page.locator('dialog[open] .ranking')
   await modal.locator('select').filter({ has:page.locator('option[value="Europe"]') }).selectOption('Europe')
   const rows = modal.locator('tbody tr')

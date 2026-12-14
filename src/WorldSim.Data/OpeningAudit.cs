@@ -17,10 +17,13 @@ internal sealed record OpeningAudit(DateOnly Opening, Dictionary<string, Opening
         foreach (var country in opening.Countries)
         {
             if (!Countries.TryGetValue(country.Id, out var audit)) continue;
+            var series = output?.Countries.GetValueOrDefault(country.Id);
             var evidence = new RegionalOpeningEvidence(Opening.Year, country.Id,
-                output?.Countries.GetValueOrDefault(country.Id)?.SourceUrl, Reference(audit.AnnualOutputUsd),
+                series?.SourceUrl, Reference(audit.AnnualOutputUsd),
                 Reference(audit.EducationCoverage), Reference(audit.PurchasingPower));
-            foreach (var region in country.Regions) regions.Add(region.Id, evidence);
+            foreach (var region in country.Regions)
+                regions.Add(region.Id, series?.ExcludedRegions?.Contains(region.Id) == true
+                    ? evidence with { OutputSource = null } : evidence);
         }
         return regions;
     }

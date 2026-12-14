@@ -23,7 +23,7 @@ if (!Directory.Exists(web))
     throw new DirectoryNotFoundException("Build the web client or start through scripts/dev.ps1.");
 }
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR().AddMessagePackProtocol();
 builder.Services.AddSingleton<LiveViews>();
 builder.Services.AddResponseCompression(options =>
     options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/geo+json", "image/svg+xml", "application/vnd.mapbox-vector-tile"]));
@@ -31,7 +31,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(_ => new SqliteRunStore(database,
     builder.Configuration.GetValue<int?>("Archive:RetainedCheckpoints"),
-    builder.Configuration.GetValue("Storage:PackLargeTables", true)));
+    builder.Configuration.GetValue("Storage:PackLargeTables", true),
+    builder.Configuration.GetValue("Storage:Format", SnapshotFormat.Zstandard)));
 builder.Services.AddSingleton<IRunStore>(services => services.GetRequiredService<SqliteRunStore>());
 builder.Services.AddSingleton<SqliteAccountStore>();
 var accounts = Accounts.Configure(builder, database);
@@ -56,6 +57,8 @@ builder.Services.AddSingleton(services =>
         .Select(path => new WorldRunner(PreparedScenarios.Load(path, Path.Combine(Path.GetDirectoryName(database)!, "scenario-cache")), store, clock)));
 });
 builder.Services.AddHostedService<SimulationWorker>();
+builder.Services.AddSingleton<SharedOverviews>();
+builder.Services.AddHostedService(services => services.GetRequiredService<SharedOverviews>());
 
 var infrastructure = HistoricalInfrastructure.Load(Path.Combine(data, "catalogs", "transport-2000.json"));
 var app = builder.Build();
@@ -68,6 +71,39 @@ app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = webFiles });
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".geojson"] = "application/geo+json";
 contentTypes.Mappings[".pbf"] = "application/vnd.mapbox-vector-tile";
+var compression = app.Services.GetRequiredService<IResponseCompressionProvider>();
+static bool UseBrotli(HttpContext context, IResponseCompressionProvider provider)
+{
+    var preferred = provider.GetCompressionProvider(context)?.EncodingName;
+    if (preferred == null || preferred == "br") return preferred == "br";
+    // Prefer a prebuilt asset on a tie with dynamic gzip or Zstandard.
+    double? dynamicQuality = null, br = null;
+    foreach (var encoding in context.Request.GetTypedHeaders().AcceptEncoding)
+    {
+        if (encoding.Value.Equals(preferred, StringComparison.OrdinalIgnoreCase)) dynamicQuality = encoding.Quality ?? 1;
+        if (encoding.Value.Equals("br", StringComparison.OrdinalIgnoreCase)) br = encoding.Quality ?? 1;
+    }
+    return br is > 0 && br == dynamicQuality;
+}
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    if ((HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)) &&
+        request.Path.StartsWithSegments("/assets") && request.Path.Value is { } path &&
+        Path.GetExtension(path) is ".js" or ".css" && contentTypes.TryGetContentType(path, out var type))
+    {
+        context.Response.Headers.Vary = "Accept-Encoding";
+        if (UseBrotli(context, compression) &&
+            webFiles.GetFileInfo(path + ".br") is { Exists: true, PhysicalPath: { } file })
+        {
+            context.Response.Headers.ContentEncoding = "br";
+            context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+            await Results.File(file, type).ExecuteAsync(context);
+            return;
+        }
+    }
+    await next(context);
+});
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = webFiles,
@@ -178,6 +214,7 @@ world.MapGet("/infrastructure", (string id) =>
     }) : Results.NotFound());
 world.MapGet("/journal", JournalViews.Read);
 world.MapGet("/rankings", RankingViews.Read);
+world.MapGet("/atlas", RankingViews.Map);
 world.MapGet("/chronicle", JournalViews.Chronicle);
 world.MapGet("/causes", JournalViews.Causes);
 world.MapGet("/history", (string id, Worlds worlds) =>
@@ -214,7 +251,7 @@ world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds
     {
         return Results.NotFound();
     }
-    if (!WorldRunner.IsValid(command))
+    if (command.Equipment is not null || !WorldRunner.IsValid(command))
     {
         return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["Unknown or invalid command."] });
     }

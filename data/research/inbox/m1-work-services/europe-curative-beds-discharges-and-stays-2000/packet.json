@@ -1,0 +1,2595 @@
+{
+  "schema_version": 1,
+  "task_id": "m1-work-services",
+  "batch_id": "europe-curative-beds-discharges-and-stays-2000",
+  "state": "ready",
+  "summary": "Lůžka pro léčebnou péči, propuštění, ošetřovací dny a délka léčebné hospitalizace v roce 2000. Celková léčebná péče už zahrnuje dílčí skupiny. Značky kvality Eurostatu zůstávají u konkrétních hodnot.",
+  "sources": [
+    {
+      "id": "beds",
+      "publisher": "Eurostat",
+      "title": "Hospital beds by type of care - historical data (1960-2020)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_rs_bds?lang=en&time=2000&unit=NR",
+      "accessed_on": "2026-12-14",
+      "edition": "Aktualizace 2024-01-03T23:00:00+0100, SHA-256 a49f581f26ea29e5b8da7394a6314c70679a21100002312c2e384b12531e5171"
+    },
+    {
+      "id": "acute",
+      "publisher": "Eurostat",
+      "title": "Hospital discharges and length of stay for inpatient curative care",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_co_inpagg?lang=en&time=2000",
+      "accessed_on": "2026-12-14",
+      "edition": "Aktualizace 2026-11-26T11:00:00+0100, SHA-256 2bdd64551cbb9c99898802c6e3410ac054125027791abfebdd03af813329fbe9"
+    }
+  ],
+  "records": [
+    {
+      "id": "bel-2000-beds-curative-care",
+      "record_set": "bel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 63510,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=BE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "cze-2000-beds-curative-care",
+      "record_set": "cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59300,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=CZ | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "dnk-2000-beds-curative-care",
+      "record_set": "dnk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22749,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=DK | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "deu-2000-beds-curative-care",
+      "record_set": "deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 559651,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=DE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "est-2000-beds-curative-care",
+      "record_set": "est-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8381,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=EE | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "irl-2000-beds-curative-care",
+      "record_set": "irl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10620,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=IE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "grc-2000-beds-curative-care",
+      "record_set": "grc-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40874,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=EL | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "esp-2000-beds-curative-care",
+      "record_set": "esp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 117375,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=ES | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "fra-2000-beds-curative-care",
+      "record_set": "fra-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 246817,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=FR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "ita-2000-beds-curative-care",
+      "record_set": "ita-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 240123,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=IT | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "cyp-2000-beds-curative-care",
+      "record_set": "cyp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3139,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=CY | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "lva-2000-beds-curative-care",
+      "record_set": "lva-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14481,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=LV | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "ltu-2000-beds-curative-care",
+      "record_set": "ltu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26683,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=LT | time=2000"
+        }
+      ],
+      "notes": "Eurostat e (estimated)."
+    },
+    {
+      "id": "hun-2000-beds-curative-care",
+      "record_set": "hun-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 63227,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=HU | time=2000"
+        }
+      ],
+      "notes": "Eurostat e (estimated)."
+    },
+    {
+      "id": "mlt-2000-beds-curative-care",
+      "record_set": "mlt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1447,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=MT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "nld-2000-beds-curative-care",
+      "record_set": "nld-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50141,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=NL | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "aut-2000-beds-curative-care",
+      "record_set": "aut-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 54869,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=AT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "pol-2000-beds-curative-care",
+      "record_set": "pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 197080,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=PL | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "prt-2000-beds-curative-care",
+      "record_set": "prt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37681,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=PT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "rou-2000-beds-curative-care",
+      "record_set": "rou-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ROU",
+        "source_label": "Romania",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120649,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=RO | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "svn-2000-beds-curative-care",
+      "record_set": "svn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10393,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=SI | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "svk-2000-beds-curative-care",
+      "record_set": "svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34510,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=SK | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "fin-2000-beds-curative-care",
+      "record_set": "fin-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20347,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=FI | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "swe-2000-beds-curative-care",
+      "record_set": "swe-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27531,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=SE | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "nor-2000-beds-curative-care",
+      "record_set": "nor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17052,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=NO | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "che-2000-beds-curative-care",
+      "record_set": "che-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38128,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=CH | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "lie-2000-beds-curative-care",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.beds.curative-care",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55,
+      "unit": "beds",
+      "citations": [
+        {
+          "source_id": "beds",
+          "locator": "freq=A | unit=NR | facility=HBEDT_CUR | geo=LI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "bel-2000-acute-length-of-stay",
+      "record_set": "bel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.2,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=BE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "bel-2000-acute-discharges",
+      "record_set": "bel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1728008,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=BE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "bel-2000-acute-bed-days",
+      "record_set": "bel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13978591,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=BE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "cze-2000-acute-length-of-stay",
+      "record_set": "cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.9,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=CZ | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "cze-2000-acute-discharges",
+      "record_set": "cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2045630,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=CZ | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "dnk-2000-acute-length-of-stay",
+      "record_set": "dnk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.8,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=DK | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "dnk-2000-acute-discharges",
+      "record_set": "dnk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Denmark",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 810568,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=DK | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "deu-2000-acute-length-of-stay",
+      "record_set": "deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.1,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=DE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "deu-2000-acute-discharges",
+      "record_set": "deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16410123,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=DE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "deu-2000-acute-bed-days",
+      "record_set": "deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 165699532,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=DE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "est-2000-acute-length-of-stay",
+      "record_set": "est-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.3,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=EE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "est-2000-acute-discharges",
+      "record_set": "est-2000",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 255565,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=EE | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "irl-2000-acute-length-of-stay",
+      "record_set": "irl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.4,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=IE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "irl-2000-acute-discharges",
+      "record_set": "irl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 541327,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=IE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "grc-2000-acute-length-of-stay",
+      "record_set": "grc-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.2,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=EL | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "grc-2000-acute-discharges",
+      "record_set": "grc-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1731628,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=EL | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "esp-2000-acute-length-of-stay",
+      "record_set": "esp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.1,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=ES | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "esp-2000-acute-discharges",
+      "record_set": "esp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4723291,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=ES | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "fra-2000-acute-length-of-stay",
+      "record_set": "fra-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.6,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=FR | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "fra-2000-acute-discharges",
+      "record_set": "fra-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11973835,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=FR | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "fra-2000-acute-bed-days",
+      "record_set": "fra-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67612000,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=FR | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "hrv-2000-acute-length-of-stay",
+      "record_set": "hrv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.22,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=HR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "hrv-2000-acute-discharges",
+      "record_set": "hrv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 608266,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=HR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "hrv-2000-acute-bed-days",
+      "record_set": "hrv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5607465,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=HR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "ita-2000-acute-length-of-stay",
+      "record_set": "ita-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.96,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=IT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "ita-2000-acute-discharges",
+      "record_set": "ita-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9301066,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=IT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "ita-2000-acute-bed-days",
+      "record_set": "ita-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64737065,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=IT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "cyp-2000-acute-length-of-stay",
+      "record_set": "cyp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.5,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=CY | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "cyp-2000-acute-discharges",
+      "record_set": "cyp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58087,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=CY | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "lva-2000-acute-length-of-stay",
+      "record_set": "lva-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.48,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=LV | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "lva-2000-acute-discharges",
+      "record_set": "lva-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 475832,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=LV | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "lva-2000-acute-bed-days",
+      "record_set": "lva-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4034386,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=LV | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "ltu-2000-acute-length-of-stay",
+      "record_set": "ltu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.21,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=LT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "ltu-2000-acute-discharges",
+      "record_set": "ltu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 811893,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=LT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "ltu-2000-acute-bed-days",
+      "record_set": "ltu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7479260,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=LT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "hun-2000-acute-length-of-stay",
+      "record_set": "hun-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.14,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=HU | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "hun-2000-acute-discharges",
+      "record_set": "hun-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2230046,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=HU | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "hun-2000-acute-bed-days",
+      "record_set": "hun-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Hungary",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15922047,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=HU | time=2000"
+        }
+      ],
+      "notes": "Eurostat e (estimated)."
+    },
+    {
+      "id": "mlt-2000-acute-length-of-stay",
+      "record_set": "mlt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.63,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=MT | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "nld-2000-acute-length-of-stay",
+      "record_set": "nld-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=NL | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "nld-2000-acute-discharges",
+      "record_set": "nld-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1427776,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=NL | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "aut-2000-acute-length-of-stay",
+      "record_set": "aut-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.76,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=AT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "aut-2000-acute-discharges",
+      "record_set": "aut-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1994267,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=AT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "aut-2000-acute-bed-days",
+      "record_set": "aut-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15467895,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=AT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "prt-2000-acute-length-of-stay",
+      "record_set": "prt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.35,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=PT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "prt-2000-acute-discharges",
+      "record_set": "prt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1116507,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=PT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "prt-2000-acute-bed-days",
+      "record_set": "prt-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10442301,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=PT | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "svn-2000-acute-length-of-stay",
+      "record_set": "svn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.08,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=SI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "svn-2000-acute-discharges",
+      "record_set": "svn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 319209,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=SI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "svk-2000-acute-length-of-stay",
+      "record_set": "svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.4,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=SK | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "svk-2000-acute-discharges",
+      "record_set": "svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 943143,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=SK | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "svk-2000-acute-bed-days",
+      "record_set": "svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7916426,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=SK | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "fin-2000-acute-length-of-stay",
+      "record_set": "fin-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.93,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=FI | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "fin-2000-acute-discharges",
+      "record_set": "fin-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1074910,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=FI | time=2000"
+        }
+      ],
+      "notes": "Eurostat b (break in time series)."
+    },
+    {
+      "id": "fin-2000-acute-bed-days",
+      "record_set": "fin-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7445457,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=FI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "swe-2000-acute-length-of-stay",
+      "record_set": "swe-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.64,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=SE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "swe-2000-acute-discharges",
+      "record_set": "swe-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1390438,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=SE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "swe-2000-acute-bed-days",
+      "record_set": "swe-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SWE",
+        "source_label": "Sweden",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9234488,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=SE | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "isl-2000-acute-discharges",
+      "record_set": "isl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49451,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=IS | time=2000"
+        }
+      ],
+      "notes": "Eurostat d (definition differs (see metadata))."
+    },
+    {
+      "id": "nor-2000-acute-length-of-stay",
+      "record_set": "nor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=NO | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "nor-2000-acute-discharges",
+      "record_set": "nor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 691974,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=NO | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "che-2000-acute-length-of-stay",
+      "record_set": "che-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHE",
+        "source_label": "Switzerland",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.3,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=CH | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "tur-2000-acute-length-of-stay",
+      "record_set": "tur-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Türkiye",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.6,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=TR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "tur-2000-acute-discharges",
+      "record_set": "tur-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Türkiye",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5024271,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=TR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "tur-2000-acute-bed-days",
+      "record_set": "tur-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Türkiye",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 28135918,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=TR | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "lie-2000-acute-length-of-stay",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.length-of-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.69,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=ALOS | unit=NR | geo=LI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "lie-2000-acute-discharges",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.discharges",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1757,
+      "unit": "episodes",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DISCH | unit=NR | geo=LI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    },
+    {
+      "id": "lie-2000-acute-bed-days",
+      "record_set": "lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.curative.bed-days",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17029,
+      "unit": "bed_days",
+      "citations": [
+        {
+          "source_id": "acute",
+          "locator": "freq=A | hlthcare=TOTAL | indic_he=DAY_HOSP | unit=NR | geo=LI | time=2000"
+        }
+      ],
+      "notes": "Bez příznaku Eurostatu."
+    }
+  ],
+  "open_questions": [
+    "Ověřit rozdíly v definici léčebných lůžek a hospitalizací. Dále rozlišit bydliště pacientů a místa péče a změřit nenaplněnou potřebu."
+  ]
+}

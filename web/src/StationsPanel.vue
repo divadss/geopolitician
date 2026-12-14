@@ -1,34 +1,55 @@
 <script setup lang="ts">
+import { numberFormat, periodLabel } from './format'
 import {computed,ref} from 'vue'
-import type {SecurityProfile} from './api'
+import type {ConflictEpisode, SecurityProfile} from './api'
 import {prefs} from './observer/preferences'
 import {formatMoney} from './money'
 
-const props=defineProps<{profile:SecurityProfile;location:(id:string)=>string}>()
-defineEmits<{inspect:[id:string,region:string]}>()
-const scope=ref('open')
-const filter=ref('')
+export type StationFilters = {
+  scope: 'region' | 'country' | 'world'
+  status: 'open' | 'frozen' | 'past'
+  category: string
+  basesOpen: boolean
+  episode: string
+}
+const props=defineProps<{profile:SecurityProfile;territoryId:string;location:(id:string)=>string;restore?:StationFilters}>()
+const emit=defineEmits<{inspect:[id:string,region:string,filters:StationFilters]}>()
+const regional = computed(() => props.territoryId !== props.profile.countryId)
+const scope = ref<StationFilters['scope']>(props.restore?.scope ?? (regional.value ? 'region' : 'country'))
+const status = ref<StationFilters['status']>(props.restore?.status ?? 'open')
+const bases = ref<HTMLDetailsElement>()
+const filter=ref(props.restore?.category ?? '')
+function inspect(episode: string, id: string, region: string) {
+  emit('inspect', id, region, { scope: scope.value, status: status.value, category: filter.value,
+    basesOpen: !!bases.value?.open, episode })
+}
 const num=(n:number)=>n.toLocaleString(prefs.language,{maximumFractionDigits:1})
 const usd=(n:number)=>formatMoney(n,'USD',1)
-const pct=(n:number)=>num(n*100)+'%'
+const pct=numberFormat({style:'percent', maximumFractionDigits:1}).format
 function monthlyMaximum(date:string) {
   const start = new Date(date+'T00:00:00Z')
   const last = new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+1,0)).getUTCDate()
   const elapsed = date.slice(0,7)===props.profile.date.slice(0,7) ? Number(props.profile.date.slice(8,10)) : last
   return 3 * elapsed
 }
-const burden=computed(()=>props.profile.burden)
+const burden=computed(()=>regional.value ? null : props.profile.burden)
 const rows=computed(()=>(props.profile.stations??[]).filter(s=>!filter.value||s.branch===filter.value))
-const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==='local'?
-  e.sideA===props.profile.countryId||e.sideB===props.profile.countryId||e.participants?.includes(props.profile.countryId):scope.value==='past'?!!e.end:
-    scope.value==='frozen'?e.chronicle?.phase==='Frozen':!e.end)
+function inScope(e: ConflictEpisode) {
+  if (scope.value === 'world') return true
+  if (scope.value === 'region') return e.fronts.some(f => f.regionId === props.territoryId)
+  const country = props.profile.countryId
+  return e.sideA === country || e.sideB === country || e.participants?.includes(country) || e.onNationalTerritory
+}
+const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) && (status.value === 'past'
+  ? !!e.end : !e.end && (status.value === 'open' || e.chronicle?.phase === 'Frozen')))
+  .map(e => scope.value === 'region' ? { ...e, fronts: e.fronts.filter(f => f.regionId === props.territoryId) } : e)
   .sort((a,b)=>(b.end??b.start??'').localeCompare(a.end??a.start??'')))
 </script>
 
 <template>
   <section class="station-register" aria-label="Regional stationing and conflicts">
-    <details>
-      <summary>Regional bases · {{ profile.stations?.length }}</summary>
+    <details v-if="profile.stations" ref="bases" :open="restore?.basesOpen">
+      <summary><span>Regional bases</span> · {{ profile.stations.length }}</summary>
       <p class="note">Regional estimates at the last monthly close. Markers represent regional totals. Costs are part of existing spending.</p>
       <select v-model="filter" aria-label="Base category">
         <option value="">All services</option>
@@ -59,27 +80,35 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==
         <p v-for="p in profile.postings" :key="p.formation+p.since">{{ p.since }} · {{ p.formation }} <b>{{ location(p.region) }}</b></p>
       </details>
       <article v-for="a in profile.stationAgreements" :key="a.guest+a.region">
-        <strong>{{ a.guest }} → {{ a.host }} · {{ a.basis }}</strong>
+        <strong>{{ a.guest }} → {{ a.host }} · {{ location(a.region) }} · {{ a.basis }}</strong>
         <p class="note">Simulated posting under a treaty framework</p>
         <p>{{ a.from }} – {{ a.ended ?? a.until }} <b>{{ a.reason ?? 'In force' }}</b></p>
         <p>Monthly host payment <b>{{ usd(a.feeUsd) }}</b></p>
         <p>Host support <b>{{ num(a.support) }}%</b></p>
       </article>
     </details>
-    <details>
-      <summary>World conflicts</summary>
-      <select v-model="scope" aria-label="Conflict filter">
+    <details :open="!!restore">
+      <summary>
+        <span>{{ scope === 'world' ? 'World conflicts' : 'Conflicts' }}</span>
+        <span v-if="regional && scope === 'country'"> · {{ location(profile.countryId) }}</span> · {{ episodes.length }}
+      </summary>
+      <select v-model="scope" aria-label="Conflict scope">
+        <option v-if="regional" value="region">Selected region</option>
+        <option value="country">Selected country</option>
+        <option value="world">World conflicts</option>
+      </select>
+      <select v-model="status" aria-label="Conflict filter">
         <option value="open">Open crises and conflicts</option>
-        <option value="local">Selected country</option>
         <option value="frozen">Frozen conflicts</option>
         <option value="past">Concluded episodes</option>
       </select>
       <p v-if="!episodes.length">No matching episodes.</p>
-      <details v-for="e in episodes" :key="e.id">
+      <details v-for="e in episodes" :key="e.id" :open="restore?.episode === e.id">
         <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · <span>{{ e.chronicle?.phase ?? (e.fronts.length ? 'Opening conflict' : e.start ? 'Diplomatic standoff' : 'Political crisis') }}</span></summary>
         <strong>{{ e.name }}</strong>
         <p v-if="e.start||e.end">{{ e.start }} <b v-if="e.end">{{ e.end }}</b></p>
         <template v-if="e.chronicle">
+          <p v-if="scope === 'region'" class="note">Statistics cover the whole conflict.</p>
           <h4 v-if="e.end">Postwar report</h4>
           <p v-if="e.chronicle.firstContact">First / last contact <b>{{ e.chronicle.firstContact }} / {{ e.chronicle.lastContact }}</b></p>
           <p v-else>No recorded combat days</p>
@@ -112,31 +141,35 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>scope.value==
               <i v-for="m in e.chronicle.timeline" :key="m.date" :title="m.date" :style="{height:(2+56*m.intensity/monthlyMaximum(m.date))+'px'}" />
             </div>
             <div class="scroll">
-              <p v-for="m in e.chronicle.timeline" :key="m.date">{{ m.date.slice(0,7) }} · {{ m.phase }} <b>{{ m.intensity }} / {{ monthlyMaximum(m.date) }}</b></p>
+              <p v-for="m in e.chronicle.timeline" :key="m.date">{{ periodLabel(m.date) }} · {{ m.phase }} <b>{{ m.intensity }} / {{ monthlyMaximum(m.date) }}</b></p>
             </div>
           </details>
         </template>
         <article v-for="f in e.fronts" :key="f.id">
-          <button type="button" @click="$emit('inspect',f.id,f.regionId)">{{ location(f.regionId) }} · {{ f.status }}</button>
+          <button type="button" :data-battle="f.id" @click="inspect(e.id,f.id,f.regionId)">{{ location(f.regionId) }} · {{ f.status }}</button>
           <p v-if="f.outcome||f.pauseReason">{{ f.outcome ?? f.pauseReason }}</p>
         </article>
       </details>
     </details>
-    <details v-if="burden">
+    <details v-if="burden || profile.sheltered != null || profile.fledAbroad != null">
       <summary>Social costs and reconstruction</summary>
-      <p class="note">Missing and captive personnel are counted separately from medical recovery.</p>
-      <p>Missing / captive <b>{{ num(burden.missing) }} / {{ num(burden.captive) }}</b></p>
-      <p>Long-term disability <b>{{ num(burden.disabled) }}</b></p>
+      <strong>{{ location(territoryId) }}</strong>
       <p>Refugees abroad / hosted <b>{{ num(profile.fledAbroad??0) }} / {{ num(profile.sheltered??0) }}</b></p>
-      <p>Indirect deaths <b>{{ num(burden.indirectDeaths) }}</b></p>
-      <p>Trauma index <b>{{ pct(burden.trauma) }}</b></p>
-      <p>Anti-war protests <b>{{ pct(burden.protests) }}</b></p>
-      <p>Informal economy pressure <b>{{ pct(burden.informality) }}</b></p>
-      <p>Reconstruction burden <b>{{ pct(burden.recovery) }}</b></p>
-      <p>Debt attributed to conflicts <b>{{ usd(burden.emergencyDebtUsd) }}</b></p>
-      <p>Net reconstruction aid <b>{{ usd(burden.aidUsd) }}</b></p>
-      <p>Net reparations <b>{{ usd(burden.reparationsUsd) }}</b></p>
-      <p>Net stationing payments <b>{{ usd(burden.hostFeesUsd) }}</b></p>
+      <template v-if="burden">
+        <p class="note">Missing and captive personnel are counted separately from medical recovery.</p>
+        <p>Missing / captive <b>{{ num(burden.missing) }} / {{ num(burden.captive) }}</b></p>
+        <p>Long-term disability <b>{{ num(burden.disabled) }}</b></p>
+        <p>Indirect deaths <b>{{ num(burden.indirectDeaths) }}</b></p>
+        <p>Trauma index <b>{{ pct(burden.trauma) }}</b></p>
+        <p>Anti-war protests <b>{{ pct(burden.protests) }}</b></p>
+        <p>Informal economy pressure <b>{{ pct(burden.informality) }}</b></p>
+        <p>Reconstruction burden <b>{{ pct(burden.recovery) }}</b></p>
+        <p>Debt attributed to conflicts <b>{{ usd(burden.emergencyDebtUsd) }}</b></p>
+        <p>Net reconstruction aid <b>{{ usd(burden.aidUsd) }}</b></p>
+        <p>Net reparations <b>{{ usd(burden.reparationsUsd) }}</b></p>
+        <p>Net stationing payments <b>{{ usd(burden.hostFeesUsd) }}</b></p>
+      </template>
+      <p v-else-if="regional" class="note">National costs are in the country's military overview.</p>
     </details>
   </section>
 </template>
