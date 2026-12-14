@@ -18,7 +18,9 @@ internal sealed class HarvestWeather
             .Concat((definition.ObservedHarvests ?? []).Select(item => (item.CountryId, item.Month))).ToHashSet();
         _harvests = definition.Areas.SelectMany(area => area.RegionIds
             .Where(id => indexes.ContainsKey(id) && profiles.GetValueOrDefault(id)?.AnnualHarvest != 0)
-            .GroupBy(id => profiles.GetValueOrDefault(id)?.HarvestMonth ?? SeasonalHarvestShortfall.HarvestMonth)
+            .SelectMany(id => (profiles.GetValueOrDefault(id)?.Harvests() ?? [SeasonalHarvestShortfall.HarvestMonth])
+                .Select(m => (Id: id, Month: m)))
+            .GroupBy(item => item.Month, item => item.Id)
             .Select(group => (Month: group.Key, Area: new Area(area.Id, area.Name, AreaSeed(definition.Seed, area.Id),
                 [.. group.Select(id => (indexes[id], owners[id]))])))).ToLookup(item => item.Month, item => item.Area);
     }

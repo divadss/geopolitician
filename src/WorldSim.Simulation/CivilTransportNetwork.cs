@@ -78,7 +78,7 @@ internal sealed class CivilTransportNetwork
     {
         IEnumerable<(string From, string To)> routes = traffic switch
         {
-            TerminalTraffic.Passengers => scenario.Tourism!.Links.Select(link => (link.FromRegionId, link.ToRegionId)),
+            TerminalTraffic.Passengers => scenario.Tourism!.Links.Select(link => (link.FromRegionId, link.GatewayRegionId ?? link.ToRegionId)),
             TerminalTraffic.Energy => scenario.EnergyLinks.Select(link => (link.FromRegionId, link.ToRegionId)),
             TerminalTraffic.Food => scenario.FoodMarket!.Links.Select(link => (link.FromRegionId, link.ToRegionId)),
             _ => throw new ArgumentOutOfRangeException(nameof(traffic))

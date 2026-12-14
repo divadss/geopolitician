@@ -98,8 +98,11 @@ public sealed class EuropeanUnionTests
         var engine = new WorldEngine(Earth.Value);
         var initial = engine.Create();
         var union = initial.Europe!;
-        var revised = union with { Countries = union.Countries.ToDictionary(p => p.Key,
-            p => p.Key == "GBR" ? p.Value with { Stage = EuropeanStage.Former } : p.Value) };
+        var revised = union with
+        {
+            Countries = union.Countries.ToDictionary(p => p.Key,
+            p => p.Key == "GBR" ? p.Value with { Stage = EuropeanStage.Former } : p.Value)
+        };
         var blocs = initial.Blocs!.Value;
         var opening = initial with { Europe = revised, Blocs = blocs.Replace(blocs.Single(b => b.Id == "EU"), revised.Bloc()) };
         var next = opening;
@@ -134,8 +137,11 @@ public sealed class EuropeanUnionTests
                     {
                         Axes = rules.Axes with
                         {
-                            Competition = 80, CivilLiberties = 80, ExecutiveChecks = 80,
-                            InternationalOpenness = value, Economic = new(80, 80, 80, 80, 80)
+                            Competition = 80,
+                            CivilLiberties = 80,
+                            ExecutiveChecks = 80,
+                            InternationalOpenness = value,
+                            Economic = new(80, 80, 80, 80, 80)
                         }
                     }
                 }
@@ -151,8 +157,11 @@ public sealed class EuropeanUnionTests
         var blocked = Review(ready, opposed, 2004);
         Assert.Equal(EuropeanStage.Negotiating, blocked.Countries["CZE"].Stage);
         Assert.Contains("FRA", blocked.Countries["CZE"].Decision!.Objections);
-        var noConsent = Review(ready with { Countries = applicants.ToDictionary(p => p.Key,
-            p => p.Value with { DelegationSupport = 0 }) }, friendly, 2004);
+        var noConsent = Review(ready with
+        {
+            Countries = applicants.ToDictionary(p => p.Key,
+            p => p.Value with { DelegationSupport = 0 })
+        }, friendly, 2004);
         var rejection = noConsent.Countries["CZE"].Decision!;
         Assert.Equal(626, rejection.ParliamentTotal);
         Assert.Equal(0, rejection.CouncilTotal);
@@ -197,8 +206,11 @@ public sealed class EuropeanUnionTests
         Assert.Equal("Europe Agreement", before.Quote(Index("CZE"), Index("DEU")).Agreement);
         Assert.DoesNotContain("CZE", eu.Bloc().Members);
 
-        var departing = admitted with { Countries = admitted.Countries.ToDictionary(p => p.Key,
-            p => p.Key == "CZE" ? p.Value with { Stage = EuropeanStage.Withdrawing } : p.Value) };
+        var departing = admitted with
+        {
+            Countries = admitted.Countries.ToDictionary(p => p.Key,
+            p => p.Key == "CZE" ? p.Value with { Stage = EuropeanStage.Withdrawing } : p.Value)
+        };
         var agreed = Review(departing, friendly, 2006);
         var refused = Review(departing, friendly with
         {
@@ -282,7 +294,8 @@ public sealed class EuropeanUnionTests
         var prior = opening.Blocs!.Value.Single(b => b.Id == "EU");
         var legacy = opening with
         {
-            Date = new(2002, 1, 1), Europe = null,
+            Date = new(2002, 1, 1),
+            Europe = null,
             Blocs = opening.Blocs.Value.Replace(prior, prior with { Members = prior.Members.Remove("GBR"), Former = ["GBR"] })
         };
         var saved = engine.RestoreElections(legacy);

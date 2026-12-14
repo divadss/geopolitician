@@ -16,7 +16,7 @@ internal sealed record PoliticalReport(DateOnly AsOf, PoliticalSystem System, Po
     PartyReport[] Parties, RegionalOpinion[] Regions, GroupReport[] Groups, IReadOnlyList<Minister> Ministers,
     IReadOnlyList<Bill> Bills, IReadOnlyList<PoliticalRecord> History, IReadOnlyDictionary<string, int>? Senate,
     double Memory, double Trust, double Services, double Transfers, double Payroll, string Agreement, string Issue,
-    DateOnly? PollDate, double? Turnout, PartySystem? PartiesDetail)
+    DateOnly? PollDate, double? Turnout, PartySystem? PartiesDetail, FederalCongress? Congress, PresidentialResult? PresidentialElection)
 {
     internal static PoliticalReport? Describe(CountryState country)
     {
@@ -34,6 +34,6 @@ internal sealed record PoliticalReport(DateOnly AsOf, PoliticalSystem System, Po
             life.Ministers, life.Bills, life.History, life.Senate, life.Memory, life.Trust,
             life.Services, life.Transfers, life.Payroll, life.Agreement, life.Issue,
             ballots is null ? null : country.Assembly?.Election,
-            eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, life.PartiesDetail);
+            eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, life.PartiesDetail, life.Congress, country.ExecutiveCycle?.Result);
     }
 }

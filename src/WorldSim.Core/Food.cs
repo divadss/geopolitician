@@ -4,7 +4,21 @@ namespace WorldSim.Core;
 
 public sealed record IslandSupply(string Land, int PeakMonth, double Exposure);
 public sealed record StapleRegion(string RegionId, double MonthlyDemand, double AnnualHarvest, int HarvestMonth, double OpeningStock,
-    IslandSupply? Island = null);
+    IslandSupply? Island = null, int SecondHarvest = 0, double SecondShare = 0, double YieldPotential = 1)
+{
+    public double Fraction(int month) => month == HarvestMonth ? 1 - SecondShare :
+        month == SecondHarvest ? SecondShare : 0;
+    public int MonthsUntilNext(int month)
+    {
+        var main = (HarvestMonth - month + 11) % 12;
+        return SecondHarvest == 0 ? main : Math.Min(main, (SecondHarvest - month + 11) % 12);
+    }
+    public IEnumerable<int> Harvests()
+    {
+        yield return HarvestMonth;
+        if (SecondHarvest != 0) yield return SecondHarvest;
+    }
+}
 public sealed record FoodCrossing(string? FromPort, string? ToPort);
 public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity, FoodCrossing? Shipping = null);
 public sealed record HarvestShortfall(string RegionId, DateOnly Month, double LostShare);
@@ -36,13 +50,15 @@ public sealed record HarvestWeatherArea(string Id, string Name, ImmutableArray<s
 public sealed record FoodTradeFlow(string FromRegionId, string ToRegionId, double Capacity, double Delivered);
 public sealed record FoodMarketState(double UnitPriceUsd, ImmutableArray<FoodTradeFlow> Flows);
 
+public sealed record FoodAccess(double OwnConsumption, double Lower, double Middle, double Upper);
+
 public sealed record FoodAccounts(double Demand, double Harvest, double Imports, double Exports,
     double Consumed, double ClosingStock, double UnitPrice, string? CauseId, double AidReceived = 0, double AidSent = 0, double Cultivation = 1,
     double ImportedStock = 0, double FarmIncome = 0, double LastHarvestLoss = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     double StorageLoss = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    double IslandReserveMonths = 0)
+    double IslandReserveMonths = 0, FoodAccess? Access = null)
 {
     public double UnmetDemand => Math.Max(0, Demand - Consumed);
 }

@@ -1,0 +1,254 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Data;
+
+internal sealed partial class WorldCalibration
+{
+    // Bound the size of the network even in countries with hundreds of districts.
+    private IEnumerable<(string From, string To)> DomesticConnections() => TwoWay(
+        _nations.Where(n => RegionalProfile.LargeMarket(n.Id)).SelectMany(n =>
+        {
+            var places = n.Country.Regions.Where(r => r.Population > 1000).ToArray();
+            var hubs = places.OrderByDescending(r => r.MonthlyOutputMillions).Take(3).ToArray();
+            var resorts = places.Where(r => RegionalProfile.Specialization(r.Id) == "Tourism" ||
+                r.Id is "US-FL" or "US-AZ" or "US-HI").OrderByDescending(r => r.Population).Take(3).ToArray();
+            return places.SelectMany(r => places.Where(p => p.Id != r.Id)
+                .OrderBy(p => Distance(r, p)).Take(3).Concat(hubs).Concat(resorts)
+                .Where(p => p.Id != r.Id).Select(p => (r.Id, p.Id)));
+        }));
+
+    private TourismDefinition CalibrateVisitors(TourismDefinition original, ImmutableArray<TourismDestination> capacity,
+        IEnumerable<PassengerLink> estimates)
+    {
+        var links = original.Links.ToList();
+        var reserved = links.Select(l => (l.FromRegionId, l.ToRegionId)).ToHashSet();
+        links.AddRange(estimates.Where(l => _owners[l.FromRegionId] == _owners[l.ToRegionId] &&
+            reserved.Add((l.FromRegionId, l.ToRegionId))));
+        var destinations = capacity.ToDictionary(x => x.RegionId);
+        var capacityById = new Dictionary<string, TourismDestination>(destinations);
+        var neighbours = Exposure.LandCrossings(_world)
+            .Where(l => _owners.ContainsKey(l.From) && _owners.ContainsKey(l.To))
+            .Select(l => (_owners[l.From].Id, _owners[l.To].Id)).ToHashSet();
+        var pilots = original.Destinations.Select(x => x.RegionId).ToHashSet();
+        var measured = original.Links.Where(l => _owners[l.ToRegionId] != _owners[l.FromRegionId])
+            .ToLookup(l => _owners[l.ToRegionId].Id);
+        var originsByCountry = _nations.ToDictionary(n => n.Id,
+            n => n.Country.Regions.OrderByDescending(r => r.MonthlyOutputMillions).Take(12).ToArray());
+        var firstEstimate = links.Count;
+        var assigned = new Dictionary<string, double>();
+        foreach (var target in _nations.OrderByDescending(n => Exposure.For(n.Id).Arrivals ?? 0))
+        {
+            var profile = Exposure.For(target.Id);
+            var visitors = profile.Arrivals ?? (profile.Spending is > 0 ? profile.Spending.Value / 650 :
+                target.Population * (.025 + .30 * target.Prosperity * target.Prosperity));
+            var residual = visitors - measured[target.Id].Sum(l => l.AnnualOvernightDemand + l.AnnualDayDemand);
+            if (residual <= 0) continue;
+            var hub = target.Hub.Id;
+            var settings = destinations[hub];
+            var stay = Math.Clamp(_opening.Accommodation.GetValueOrDefault(hub)?.ForeignNights ?? 5, 1, 21);
+            var spend = profile.Spending is > 0 ? Math.Clamp(profile.Spending.Value / visitors, 65, 2600)
+                : 130 + target.Prosperity * 550;
+            if (!pilots.Contains(hub))
+                destinations[hub] = settings with
+                {
+                    Beds = _opening.Accommodation.ContainsKey(hub) ? settings.Beds :
+                        Math.Max(settings.Beds, Count(residual * stay / 190)),
+                    OvernightSpendUsd = spend / stay,
+                    DaySpendUsd = spend * .12,
+                    VisitorServiceShare = Math.Clamp(residual * spend / 1e6 * target.Currency.UnitsPerDollar /
+                        Math.Max(.001, target.Hub.MonthlyOutputMillions * 3), .05, .72)
+                };
+            // Gravity model. Keep the principal distant markets alongside nearby ones.
+            var origins = _nations.Where(n => n != target && !reserved.Contains((n.Hub.Id, hub))).Select(n =>
+            {
+                var km = Distance(n.Hub, target.Hub);
+                var trips = Exposure.For(n.Id).Departures ?? n.Population * (.012 + .6 * Math.Pow(n.Prosperity, 3));
+                var land = neighbours.Contains((n.Id, target.Id)) || neighbours.Contains((target.Id, n.Id));
+                var income = n.MonthlyOutput / n.Currency.UnitsPerDollar;
+                var restricted = (n.Id, target.Id) is ("ISR", "SYR" or "LBN") or ("SYR" or "LBN", "ISR");
+                var weight = restricted ? 0 : Math.Pow(trips + 1, .54) * Math.Pow(income, .56)
+                    / Math.Pow(1 + km / 1500, 1.42) * (land ? 1.65 : 1);
+                return (n, km, land, weight);
+            }).Where(x => x.weight > 0).OrderByDescending(x => x.weight).ToArray();
+            var partners = origins.Take(12).Concat(origins.Where(x => x.land || x.km < 450).Take(5))
+                .Concat(origins.Where(x => x.km > 3000).Take(4)).Distinct().ToArray();
+            // Registrations at lodgings are a proxy for overnight visits. Keep that market
+            // separate from same-day crossings, whose origins are predominantly nearby.
+            var lodging = target.Country.Regions.Select(r => RegionalProfile.For(r.Id)?.NationalVisits)
+                .FirstOrDefault(v => v > 0);
+            var sameDay = lodging > 0 && profile.Arrivals > 0 ?
+                Math.Clamp(1 - lodging.Value / visitors, .03, .94) : (double?)null;
+            var total = partners.Sum(x => x.weight);
+            double Nearby(double km, bool land) => (land ? 1 : .06) / Math.Pow(1 + km / 350, 2);
+            var dayWeight = partners.Sum(x => x.weight * Nearby(x.km, x.land));
+            foreach (var (n, km, land, weight) in partners)
+            {
+                var annual = residual * weight / total;
+                var dayTrips = sameDay.HasValue && dayWeight > 0 ?
+                    residual * sameDay.Value * weight * Nearby(km, land) / dayWeight : 0;
+                if (sameDay.HasValue && dayWeight > 0) annual = annual * (1 - sameDay.Value) + dayTrips;
+                var source = originsByCountry[n.Id].Where(r => !reserved.Contains((r.Id, hub)))
+                    .MinBy(r => (assigned.GetValueOrDefault(r.Id) + .4 * annual * (spend + 80)) /
+                        Math.Max(.01, r.MonthlyOutputMillions))!;
+                assigned[source.Id] = assigned.GetValueOrDefault(source.Id) + annual * (spend + 80);
+                var rail = land && km < 1000 && RailMarkets.Contains(target.Id) && RailMarkets.Contains(n.Id);
+                var mode = rail ? "rail" : land && km < 1250 ? "road" :
+                    km < 550 && n.Port != null && target.Port != null ? "sea" : "air";
+                var day = sameDay.HasValue && dayWeight > 0 ? dayTrips / annual : mode == "air" ? .025 : .32;
+                var fare = mode == "air" ? 30 + .045 * km : 3 + .045 * km;
+                var purpose = target.Id is "ISR" or "PSX" or "VAT" or "SAU" or "IND" && km > 1800 ?
+                    "Pilgrimage" : target.Id is "SGP" or "LUX" or "HKG" || km > 4000 && target.Prosperity > .8 ?
+                    "Business" : mode is "road" or "rail" ? "Culture" : "Leisure";
+                links.Add(new(source.Id, hub, mode, Count(annual * .17), annual * (1 - day), annual * day, stay, fare,
+                    Purpose: purpose));
+            }
+        }
+        var newcomers = links.Skip(firstEstimate).GroupBy(l => _owners[l.ToRegionId].Id).ToArray();
+        links.RemoveRange(firstEstimate, links.Count - firstEstimate);
+        foreach (var group in newcomers)
+        {
+            var nation = _owners[group.First().ToRegionId];
+            var markets = group.ToArray();
+            var places = nation.Country.Regions.Where(r => !pilots.Contains(r.Id) &&
+                !markets.Any(m => reserved.Contains((m.FromRegionId, r.Id)))).ToArray();
+            // Population alone is a poor proxy for accommodation (especially in small economies).
+            // Leave the original gateway in place unless we have evidence beyond the national total.
+            if (places.Length < 2 || !RegionalProfile.LargeMarket(nation.Id) && !places.Any(r => RegionalProfile.For(r.Id) != null ||
+                _opening.Accommodation.ContainsKey(r.Id)))
+            {
+                links.AddRange(markets);
+                continue;
+            }
+            // Allocate the residual only. Existing observed passenger links and accommodation stay intact.
+            var exposure = Exposure.For(nation.Id);
+            var baseline = Exposure.For(nation.Id).Arrivals ?? markets.Sum(Trips);
+            var average = baseline / nation.Population;
+            double Appeal(RegionDefinition r)
+            {
+                var info = RegionalProfile.For(r.Id);
+                // Lodging output approximates the distribution of guests where state arrival counts are absent.
+                if (AmericanState.For(r.Id) is { } us)
+                    return Math.Max(1, .77 * us.Lodging * 1000 + .23 * r.Population * average);
+                var actual = info?.Visits;
+                var beds = _opening.Accommodation.GetValueOrDefault(r.Id)?.Beds ?? info?.Beds;
+                var importance = r.Id is "IT-RM" or "IT-VE" or "IT-FI" or "IT-BZ" ? 5 :
+                    info?.Resort == true || RegionalProfile.Specialization(r.Id) == "Tourism" ? 3.8 : r.Id == nation.Hub.Id ? 1.65 : .8;
+                var weight = Math.Pow(r.Population / 500000d, .79) * 500000 * average * importance;
+                return Math.Max(1, actual ?? (beds is > 0 ? .7 * beds.Value * 32 + .3 * weight : weight));
+            }
+            // Lodging arrivals and border crossings have different denominators. Only compare shares.
+            var known = places.Where(r => RegionalProfile.For(r.Id)?.Visits != null).ToArray();
+            var nationalCount = known.Select(r => RegionalProfile.For(r.Id)?.NationalVisits).FirstOrDefault();
+            var reported = known.Sum(r => (double)RegionalProfile.For(r.Id)!.Visits!.Value);
+            var unallocated = places.Where(r => RegionalProfile.For(r.Id)?.Visits == null).Sum(Appeal);
+            var conversion = nationalCount > reported && unallocated > 0
+                ? (nationalCount.Value - reported) / unallocated : 1;
+            double Score(RegionDefinition r) => RegionalProfile.For(r.Id)?.Visits is { } reportedTrips ?
+                Math.Max(1, reportedTrips) : Appeal(r) * conversion;
+            var ordered = places.OrderByDescending(Score).ToArray();
+            var sum = ordered.Sum(Score);
+            var total = markets.Sum(Trips);
+            var cursor = 0;
+            var remaining = Trips(markets[0]);
+            var incoming = new Dictionary<(int, string), double>();
+            // Two sweeps in opposite orders retain the origins' budgets and avoid a dense all-pairs network.
+            for (var pass = 0; pass < 2; pass++)
+            {
+                foreach (var place in pass == 0 ? ordered : ordered.Reverse())
+                {
+                    var requested = .5 * total * Score(place) / sum;
+                    while (requested > 1e-8 && cursor < markets.Length)
+                    {
+                        var volume = Math.Min(remaining, requested);
+                        var key = (cursor, place.Id);
+                        incoming[key] = incoming.GetValueOrDefault(key) + volume;
+                        remaining -= volume;
+                        requested -= volume;
+                        if (remaining <= 1e-8 && ++cursor < markets.Length) remaining = Trips(markets[cursor]);
+                    }
+                }
+            }
+            var unitSpend = exposure.Spending is > 0 ? Math.Clamp(exposure.Spending.Value / baseline, 65, 2600)
+                : 130 + nation.Prosperity * 550;
+            var overnightShare = markets.Sum(m => m.AnnualOvernightDemand) / total;
+            // Spend per inbound visit already includes the lower outlay of day visitors.
+            var staySpend = exposure.Spending > 0 && nationalCount > 0
+                ? unitSpend / (.12 + .88 * overnightShare) : unitSpend;
+            foreach (var place in ordered)
+            {
+                var id = place.Id;
+                var info = RegionalProfile.For(id);
+                var historic = _opening.Accommodation.GetValueOrDefault(id);
+                var annual = total * Score(place) / sum;
+                var nights = Math.Clamp(historic?.ForeignNights ?? (int)Math.Round(info?.Stay ?? 5), 1, 21);
+                var local = destinations[id];
+                var winter = id is "US-FL" or "US-AZ" or "US-HI" or "MX-ROO";
+                var seasonal = info?.Resort == true || info?.Island != null || winter || id is "US-CO" or "US-UT";
+                var mountain = id is "US-CO" or "US-UT" or "IT-BZ" or "IT-TN" or "AT-7" or "AT-5" or "FR-73" or "FR-74";
+                double[] peak = mountain ? [1.7, 1.9, 1.3, .55, .42, .65, 1, 1.2, .72, .44, .54, 1.58] :
+                    [.41, .44, .65, .95, 1.15, 1.5, 1.86, 2.1, 1.35, .8, .42, .37];
+                if (winter || place.Latitude < -15) peak = [.. peak.Skip(6), .. peak.Take(6)];
+                var weights = seasonal ? Normalize(local.SeasonWeights.Select((w, j) => w * peak[j]).ToArray(), 1)
+                    : local.SeasonWeights.ToArray();
+                destinations[id] = local with
+                {
+                    Beds = historic?.Beds ?? (info?.Beds is > 0 ? info.Beds.Value :
+                        Math.Max(capacityById[id].Beds, Count(annual * nights / (seasonal ? 145 : 190)))),
+                    OvernightSpendUsd = staySpend / nights,
+                    DaySpendUsd = staySpend * .12,
+                    VisitorServiceShare = Math.Clamp(annual * unitSpend / 1e6 * nation.Currency.UnitsPerDollar /
+                        Math.Max(.001, place.MonthlyOutputMillions * 3), .05, .72),
+                    SeasonWeights = [.. weights]
+                };
+            }
+            foreach (var ((index, id), annual) in incoming)
+            {
+                var m = markets[index];
+                var share = annual / Trips(m);
+                var info = RegionalProfile.For(id);
+                var crossing = (info?.Island != null || RegionalProfile.LargeMarket(nation.Id) &&
+                    m.Mode is "road" or "rail") && Water(m.FromRegionId, id);
+                var distance = Distance(_regionById[m.FromRegionId], _regionById[id]);
+                var mode = crossing ? distance < 550 ? "sea" : "air" :
+                    RegionalProfile.LargeMarket(nation.Id) && distance > 1400 ? "air" : m.Mode;
+                links.Add(m with
+                {
+                    ToRegionId = id,
+                    Mode = mode,
+                    FareUsd = crossing ? (mode == "air" ? 30 : 12) + .045 * distance : m.FareUsd,
+                    MonthlyCapacity = Count(annual * Math.Max(.17, destinations[id].SeasonWeights.Max() * 1.05)),
+                    AnnualOvernightDemand = m.AnnualOvernightDemand * share,
+                    AnnualDayDemand = m.AnnualDayDemand * share,
+                    NightsPerStay = Math.Clamp(_opening.Accommodation.GetValueOrDefault(id)?.ForeignNights ??
+                        (int)Math.Round(info?.Stay ?? m.NightsPerStay), 1, 21)
+                });
+            }
+        }
+        // Arrival airport and final destination may differ. The airline consumes terminal
+        // capacity at the airport, while lodging, employment and visitor spending accrue locally.
+        var occupied = links.Select(l => (l.FromRegionId, l.ToRegionId)).ToHashSet();
+        var airports = _nations.Where(n => RegionalProfile.LargeMarket(n.Id)).ToDictionary(n => n.Id,
+            n => n.Country.Regions.Where(r => _workServices.AirportPassengers(r.Id) > 0 ||
+                r.Population > 2500000).ToArray());
+        var authored = original.Links.Select(l => (l.FromRegionId, l.ToRegionId)).ToHashSet();
+        for (int i = 0; i < links.Count; i++)
+        {
+            var l = links[i];
+            if (l.Mode != "air" || authored.Contains((l.FromRegionId, l.ToRegionId)) ||
+                !airports.TryGetValue(_owners[l.ToRegionId].Id, out var hubs)) continue;
+            var destination = _regionById[l.ToRegionId];
+            if (hubs.Contains(destination)) continue;
+            var via = hubs.Where(r => r.Id != l.FromRegionId && !Water(r.Id, destination.Id) &&
+                !occupied.Contains((l.FromRegionId, r.Id))).MinBy(r => Distance(r, destination));
+            if (via == null || Distance(via, destination) > 390) continue;
+            occupied.Add((l.FromRegionId, via.Id));
+            links[i] = l with { GatewayRegionId = via.Id, FareUsd = l.FareUsd + .025 * Distance(via, destination) };
+        }
+        static double Trips(PassengerLink l) => l.AnnualOvernightDemand + l.AnnualDayDemand;
+        return original with { Destinations = [.. capacity.Select(x => destinations[x.RegionId])], Links = [.. links] };
+    }
+
+    private static readonly HashSet<string> RailMarkets =
+        ["AUT", "BEL", "CHE", "CZE", "DEU", "DNK", "ESP", "FRA", "HUN", "ITA", "LUX", "NLD", "POL", "PRT", "SVK", "SWE"];
+}

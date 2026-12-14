@@ -1,0 +1,82 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { numberFormat } from './format'
+import type { PoliticalReport } from './api'
+
+const props = defineProps<{
+  life: PoliticalReport
+  congress: NonNullable<PoliticalReport['congress']>
+  regionId?: string | null
+}>()
+const count = numberFormat({ maximumFractionDigits: 0 })
+const election = computed(() => props.life.presidentialElection)
+const states = computed(() => props.life.regions
+  .filter(r => r.id in props.congress.districts || r.id === 'US-DC')
+  .sort((a, b) => a.name.localeCompare(b.name)))
+const state = ref('')
+watch(() => props.regionId, id => { state.value = states.value.find(s => s.id === id)?.id ?? '' }, { immediate: true })
+const seats = computed(() => state.value ? props.congress.districts[state.value] ?? 0
+  : Object.values(props.congress.districts).reduce((a, b) => a + b, 0))
+const senators = computed(() => props.congress.senators.filter(s => !state.value || s.state === state.value))
+const party = (id: string) => props.life.parties.find(p => p.id === id)?.name ?? id
+const results = computed(() => {
+  const vote = election.value
+  if (!vote) return []
+  const rows = vote.states.filter(s => !state.value || s.state === state.value)
+  return Object.entries(vote.candidates).map(([id, name]) => ({
+    id, name,
+    electors: rows.reduce((total, s) => total + (s.electors[id] ?? 0), 0),
+    votes: rows.reduce((total, s) => total + (s.votes[id] ?? 0), 0),
+  })).sort((a, b) => b.electors - a.electors || b.votes - a.votes)
+})
+const total = computed(() => results.value.reduce((sum, r) => ({
+  electors: sum.electors + r.electors,
+  votes: sum.votes + r.votes,
+}), { electors: 0, votes: 0 }))
+const popularWinner = computed(() => [...results.value].sort((a, b) => b.votes - a.votes)[0])
+</script>
+
+<template>
+  <details class="assembly federal">
+    <summary>Federal elections</summary>
+    <select v-model="state" aria-label="State or district">
+      <option value="">United States</option>
+      <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
+    </select>
+    <dl>
+      <div><dt>House seats</dt><dd>{{ seats }}</dd></div>
+      <div><dt>Senate seats</dt><dd>{{ senators.length }}</dd></div>
+      <div><dt>Census year</dt><dd>{{ congress.censusYear }}</dd></div>
+    </dl>
+    <template v-if="state">
+      <p v-for="s in senators" :key="s.class">
+        <b>{{ party(s.party) }}</b> · <span>Senate class</span> {{ s.class }}<br>
+        <span>Next regular election</span> {{ s.pollYear + 6 }}
+      </p>
+    </template>
+    <template v-if="election">
+      <p><b>Presidential election</b> · {{ election.poll }}</p>
+      <p><span>{{ election.houseDecision ? 'Elected by the House' : 'Winner' }}</span> · {{ election.candidates[election.winner] }}</p>
+      <p v-if="!state && popularWinner && popularWinner.id !== election.winner">
+        <span>Most popular votes</span> · {{ popularWinner.name }}
+      </p>
+      <table>
+        <thead><tr><th>Candidate</th><th>Popular vote</th><th>Electors</th></tr></thead>
+        <tbody>
+          <tr v-for="r in results" :key="r.id">
+            <th scope="row">{{ r.name }}</th><td>{{ count.format(r.votes) }}</td><td>{{ r.electors }}</td>
+          </tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>{{ count.format(total.votes) }}</td><td>{{ total.electors }}</td></tr></tfoot>
+      </table>
+    </template>
+  </details>
+</template>
+
+<style scoped>
+select { width: 100%; margin-top: .6rem; }
+table { width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: .3rem .1rem; }
+th:first-child { text-align: left; overflow-wrap: anywhere; }
+tbody th { font-weight: normal; }
+</style>

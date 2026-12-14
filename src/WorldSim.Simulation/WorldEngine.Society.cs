@@ -17,6 +17,7 @@ public sealed partial class WorldEngine
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var forums = ReviewForums(world with { Forums = opening.Forums }, events);
         var security = world.Security;
+        var coastal = (_scenario.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
         var disputes = new CooperationClimate(_scenario.Security, security, world.Date);
         for (int i = 0; i < countries.Count; i++)
         {
@@ -36,6 +37,11 @@ public sealed partial class WorldEngine
             var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
             double urban = 0, stress = 0, pollution = 0, stock = 0, local = 0, access = 0;
             var basis = Math.Max(1, d.Observation.Population);
+            var relations = CivilRelations.Close(_scenario, world, c, _countryIndex, events);
+            var conflict = relations.Select(t => t.Dispute).DefaultIfEmpty().Max();
+            if ((world.Security?.Disputes ?? []).Any(x => x.WarSince <= date && x.PeaceOn == null &&
+                (x.SideA == c.Id || x.SideB == c.Id))) conflict = 1;
+            double risk = 0, peak = 0;
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
             foreach (var j in ids)
             {
@@ -44,8 +50,20 @@ public sealed partial class WorldEngine
                 var weight = people / (double)basis;
                 var council = councils?.GetValueOrDefault(region.Id);
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
-                    administration, axes.Decentralization, council, e,
+                    administration, axes.Decentralization, council, e, c, conflict, coastal.Contains(region.Id),
                     _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id));
+                var localRisk = community.Resilience!;
+                risk += localRisk.Risk * weight;
+                peak = Math.Max(peak, localRisk.Risk);
+                var formerly = opening.Regions[j].Community?.Resilience;
+                if (localRisk.Months == 1 || formerly?.Months > 0 && localRisk.Months == 0)
+                    events.Add(new($"{date:yyyyMMdd}/unrest/{region.Id}", "regional_unrest", date, c.Id, region.Id,
+                        localRisk.Months > 0 ? "Občanské nepokoje" : "Obnova důvěry",
+                        localRisk.Months > 0 ? "Místní nepokoje omezují cestování a podnikání." :
+                            "Situace se uklidnila. Návštěvnost a investice se postupně obnovují.", null));
+                if (localRisk.Desalination > (formerly?.Desalination ?? 0))
+                    events.Add(new($"{date:yyyyMMdd}/water/{region.Id}", "water_project", date, c.Id, region.Id,
+                        "Odsolování vody", "Nová kapacita snižuje tlak na zásoby vody a zvyšuje odběr elektřiny.", null));
                 regions[j] = region with { Community = community };
                 urban += community.Urban * weight;
                 stress += community.Stress * weight;
@@ -55,6 +73,12 @@ public sealed partial class WorldEngine
                 local += community.LocalBudget * opening.Currencies[_countryCurrencies[i]].UnitsPerDollar /
                     opening.Currencies[_regionCurrencies[j]].UnitsPerDollar;
             }
+            var demand = relations.Sum(t => t.Commerce *
+                (world.Countries[_countryIndex[t.Partner]].EconomyReport?.AnnualGrowth ?? .025)) /
+                Math.Max(.001, relations.Sum(t => t.Commerce)) - .025;
+            var spillover = Math.Min(.36, .86 / Math.Sqrt(Math.Max(1, ids.Length)));
+            var civic = CivicExposure.Economy(c, Unit((1 - spillover) * risk + spillover * peak), Math.Clamp(demand, -.3, .25),
+                date, _scenario.EventSeed, relations);
             var living = e.Households;
             var mobility = Ease(prior?.Mobility, Unit(.42 * d.Education + .23 * administration / 100 +
                 .15 * d.Health + .2 * access - .3 * living.Gini - .16 * e.Labour.YouthRate), .012);
@@ -68,13 +92,13 @@ public sealed partial class WorldEngine
             var survey = _scenario.Civil?.Household(c.Id, date);
             if (survey != null) standard = .9 * standard + 5 * (survey.Nonfinancial + survey.Happiness);
             var strata = Strata(c, e, standard, mobility);
-            var consumer = Ease(prior?.HouseholdConfidence, Score(50 + 85 * (e.AnnualWageGrowth ?? 0)
+            var consumer = Ease(prior?.HouseholdConfidence, Score(50 - 22 * civic.ReputationLoss + 85 * (e.AnnualWageGrowth ?? 0)
                 - 65 * Math.Max(0, (e.Inflation ?? 0) - .03) - 20 * (living.ConsumptionPressure - .2)
                 + .24 * (strata.Sum(g => g.Share * g.Approval) - 55)), .18);
             if (survey != null) consumer = .9 * consumer + 10 * survey.Finances;
             var firms = e.Industries.Sum(b => b.Small + b.Medium + b.Large);
             var entries = e.Industries.Sum(b => b.Opened - b.Closed) / Math.Max(1d, firms);
-            var enterprise = Ease(prior?.BusinessConfidence, Score(50 + 85 * ((e.AnnualGrowth ?? .025) - .025)
+            var enterprise = Ease(prior?.BusinessConfidence, Score(50 - 34 * civic.ReputationLoss + 85 * ((e.AnnualGrowth ?? .025) - .025)
                 + 140 * entries + .17 * (consumer - 50) - 22 * (e.Funding?.Stress ?? 0) + .1 * (administration - 55)), .14);
             var shift = prior?.GenerationShift ?? 0;
             var replacement = d.Ages.Children / (double)basis / 180;
@@ -104,7 +128,9 @@ public sealed partial class WorldEngine
             var cooperation = agreement?.Stage == "In force" ? .004 : 0;
             var society = new Society(date, standard, administration, consumer, enterprise, Unit(urban), Unit(stress),
                 Unit(stock), Unit(pollution), shift, mobility, local, strata, memory, talks, priority, reason,
-                decision, 1 + (enterprise - 50) * .0014 + cooperation, 1 + (consumer - 50) * .00055);
+                decision, 1 + (enterprise - 50) * .0014 + cooperation - .15 * civic.Risk +
+                    .25 * civic.VentureCapital / Math.Max(.001, e.Industries.Sum(x => x.Investment)),
+                1 + (consumer - 50) * .00055 - .054 * civic.Risk, civic);
             countries[i] = c with { Society = society };
         }
         security = disputes.Apply(security);
@@ -136,14 +162,18 @@ public sealed partial class WorldEngine
             var opportunity = Unit(mobility + (k - 1) * (1 - mobility) * .36);
             var target = Score(.56 * country.GovernmentSupport + .44 * standard + (opportunity - .5) * 10
                 - 24 * Math.Max(0, essentials - .48) - 11 * Math.Max(0, 1 - buffer));
-            var approval = Ease(country.Society?.Strata[k].Approval, target, .12);
-            result.Add(new(names[k], count / 5d, essentials, buffer, approval, opportunity));
+            if (country.Development?.Rural is { } access)
+                target -= 22 * (1 - (k == 0 ? access.LowerCoverage : k == 1 ? access.MiddleCoverage : access.UpperCoverage));
+            var approval = Ease(country.Society?.Strata[k].Approval, Score(target), .12);
+            var fertility = Math.Clamp(1 + .09 * (1 - k) - .18 * Math.Max(0, essentials - .55)
+                - .08 * Math.Max(0, 1 - buffer), .70, 1.25);
+            result.Add(new(names[k], count / 5d, essentials, buffer, approval, opportunity, fertility));
         }
         return result.MoveToImmutable();
     }
 
     private Community CloseCommunity(RegionDefinition def, RegionState r, Community? old, DateOnly date, long residents,
-        double administration, double delegation, Constituency? council, EconomicReport report, WaterServices? networks)
+        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks)
     {
         var a = r.Accounts!;
         var physical = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id);
@@ -174,14 +204,19 @@ public sealed partial class WorldEngine
         var aridity = Math.Max(0, 1 - Math.Abs(Math.Abs(def.Latitude) - 26) / 15);
         var deficit = SeasonalClimate.RainDeficit(_scenario.EventSeed, _scenario.Start.Year, month, def,
             physical?.Climate?.Shares.GetValueOrDefault("Arid") ?? aridity);
-        var rainfall = Math.Clamp(1 + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
+        var rains = RuralProfile.Rains(country.Id, def);
+        var rainfall = Math.Clamp(1 + RuralProfile.Season(rains, month.Month) + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
             - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
-        var use = .32 + .15 * industry + .12 * urban + .07 * seasonal + .04 * warming;
+        var visitors = RegionalBalance.VisitorLoad(a.Tourism, residents);
+        var congestion = RegionalBalance.Congestion(r, residents);
+        var visitorWater = visitors * (.42 + .18 * Math.Max(0, seasonal) + .25 * deficit);
+        var use = .32 + .15 * industry + .12 * urban + .07 * seasonal + .04 * warming + visitorWater;
         var services = (r.HealthCoverage + r.EducationCoverage) / 2;
         // Network connections inform service access, independently of
         // rainfall and surface water. Unknown components retain the proxy.
-        var connected = (services * 2 + (networks?.PublicSupply?.Share ?? services) +
+        var drinking = country.Development?.Rural?.DrinkingWater;
+        var connected = (services * 2 + (networks?.PublicSupply?.Share ?? drinking ?? services) +
             (networks?.Collection?.Share ?? services)) / 4;
         var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
             .2 * connected), .09);
@@ -191,13 +226,19 @@ public sealed partial class WorldEngine
         var drought = SeasonalClimate.NextDroughtStress(old?.DroughtStress ?? 0, rainfall, waterEffort);
         var residual = Unit((drought - .15) / .85);
         var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) + .055 * waterEffort);
-        var stress = Unit(Math.Max(0, (.58 - water) * 1.8) + .4 * residual);
+        var stress = Unit(Math.Max(0, (.58 - water) * 1.8) + .4 * residual + .35 * visitorWater);
         var resources = Math.Max(0, (old?.Resources ?? 1) - (.00065 * extraction + .00008 * industry));
         // Total treatment includes independent systems. Urban treatment alone
         // is a lower bound where no all-systems figure is available.
         var treated = networks?.Treated?.Share ?? networks?.UrbanTreatment?.Share ?? 0;
         var advanced = Math.Min(treated, networks?.Tertiary?.Share ?? 0);
         var urbanLoad = .22 * urban * (1 - .5 * treated - .25 * advanced);
+        var resilience = CivicExposure.Region(country, r, old?.Resilience, date, _scenario.EventSeed, conflict, coastal,
+            rainfall, delivery, Math.Max(0, a.Production.PublicServices) * delegated, treated, old?.Stress ?? stress) with
+        { Congestion = congestion, VisitorWater = visitorWater };
+        var pressure = Math.Clamp(((Exposure.For(country.Id).Stress ?? 0) - .2) / 1.2, 0, 1);
+        stress = Unit(stress + .45 * pressure + .45 * (1 - resilience.Groundwater) -
+            resilience.Recycling - resilience.Irrigation - resilience.Desalination * r.EnergyCoverage);
         var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + urbanLoad - .17 * delivery), .03);
         var priority = stress > .32 || drought > .45 ? "Water" : r.HealthCoverage < .75 ? "Health" :
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
@@ -206,7 +247,11 @@ public sealed partial class WorldEngine
         var attraction = Unit(.34 * urban + .35 * r.Employment + .18 * cluster + .13 * delivery - .12 * pollution -
             .13 * stress + (old?.Priority == "Housing" ? operating * .13 : 0));
         var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming - .15 * residual, .67, 1.03);
-        var productivity = Math.Clamp(1 + (old?.Priority switch
+        // A productivity gap can close when local services and education support adoption.
+        var catchUp = RegionalProfile.For(r.Id) == null ? 0 :
+            Math.Clamp(1 - def.OpeningTechnology, 0, .6) * (delivery + r.EducationCoverage - 1.1) * .04;
+        var connections = country.Development?.Rural?.Electricity ?? 1;
+        var productivity = Math.Clamp(1 + catchUp - .006 * (1 - connections) * industry - .024 * congestion + (old?.Priority switch
         {
             "Local economy" => .007 * operating,
             "Education" => .006 * operating * (1 - r.EducationCoverage),
@@ -215,7 +260,8 @@ public sealed partial class WorldEngine
         }) + .009 * (cluster - .5) + .008 * (delivery - .58) - .005 * pollution -
             .013 * stress - .08 * (1 - resources) * extraction, .94, 1.02);
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
-            delivery, attraction, harvestFactor, productivity, NextDryMonths(old?.DryMonths ?? 0, rainfall), drought);
+            delivery, attraction * (1 - .38 * resilience.Risk), harvestFactor * (1 - .09 * stress),
+            productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience);
     }
 
     internal static int NextDryMonths(int previous, double rainfall) => rainfall < .9 ? Math.Min(12, previous + 1) : 0;

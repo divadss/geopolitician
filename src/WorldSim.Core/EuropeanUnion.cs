@@ -32,7 +32,8 @@ public sealed record EuropeanParticipation(EuropeanStage Stage, DateOnly Since, 
 {
     [JsonIgnore] public bool Member => Stage is EuropeanStage.Member or EuropeanStage.ExitVote or EuropeanStage.Withdrawing;
     [JsonIgnore] public bool SingleMarket => Member || EeaPartner;
-    [JsonIgnore] public bool Applicant => Stage is EuropeanStage.Candidate or EuropeanStage.Invited or
+    [JsonIgnore]
+    public bool Applicant => Stage is EuropeanStage.Candidate or EuropeanStage.Invited or
         EuropeanStage.Negotiating or EuropeanStage.Suspended or EuropeanStage.Ratification;
 }
 

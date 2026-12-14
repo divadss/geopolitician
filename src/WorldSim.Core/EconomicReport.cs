@@ -15,6 +15,10 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FinancialCrisis? Crisis { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DigitalExportsUsd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double RoyaltiesUsd { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LivelihoodReport? Livelihoods { get; init; }
 }

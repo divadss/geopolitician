@@ -9,7 +9,19 @@
     "annualDemand": 944.88
   },
   "ARE": {
-    "annualDemand": 1042.676
+    "annualDemand": 1042.676,
+    "selfSufficiency": 0.18,
+    "imports": {
+      "share": 0.82,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "ARG": {
     "annualDemand": 12581.303
@@ -55,7 +67,19 @@
     "annualDemand": 2353.662
   },
   "BHR": {
-    "annualDemand": 186.417
+    "annualDemand": 186.417,
+    "selfSufficiency": 0.12,
+    "imports": {
+      "share": 0.88,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "BHS": {
     "annualDemand": 86.59
@@ -148,7 +172,19 @@
     "annualDemand": 3530.815
   },
   "CYP": {
-    "annualDemand": 263.923
+    "annualDemand": 263.923,
+    "selfSufficiency": 0.5,
+    "imports": {
+      "share": 0.5,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "CZE": {
     "annualDemand": 3300.109,
@@ -244,7 +280,19 @@
     "annualDemand": 2994.562
   },
   "EGY": {
-    "annualDemand": 23293.155
+    "annualDemand": 23293.155,
+    "selfSufficiency": 0.72,
+    "imports": {
+      "share": 0.28,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "ERI": {
     "annualDemand": 360.687,
@@ -358,7 +406,19 @@
     "annualDemand": 92.619
   },
   "ISR": {
-    "annualDemand": 2234.418
+    "annualDemand": 2234.418,
+    "selfSufficiency": 0.43,
+    "imports": {
+      "share": 0.57,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "ITA": {
     "annualDemand": 21859.317,
@@ -378,7 +438,19 @@
     "annualDemand": 736.766
   },
   "JOR": {
-    "annualDemand": 1359.532
+    "annualDemand": 1359.532,
+    "selfSufficiency": 0.24,
+    "imports": {
+      "share": 0.76,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "JPN": {
     "annualDemand": 38112.666,
@@ -437,7 +509,19 @@
     "cerealTonnes": 449820
   },
   "KWT": {
-    "annualDemand": 684.547
+    "annualDemand": 684.547,
+    "selfSufficiency": 0.15,
+    "imports": {
+      "share": 0.85,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "LAO": {
     "annualDemand": 1192.394
@@ -540,7 +624,19 @@
     "annualDemand": 1280.201
   },
   "OMN": {
-    "annualDemand": 594.241
+    "annualDemand": 594.241,
+    "selfSufficiency": 0.33,
+    "imports": {
+      "share": 0.67,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "PAK": {
     "annualDemand": 36069.145
@@ -579,7 +675,19 @@
     "annualDemand": 667.984
   },
   "QAT": {
-    "annualDemand": 264.394
+    "annualDemand": 264.394,
+    "selfSufficiency": 0.12,
+    "imports": {
+      "share": 0.88,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "ROU": {
     "annualDemand": 7354.075
@@ -591,7 +699,19 @@
     "annualDemand": 1630.114
   },
   "SAU": {
-    "annualDemand": 6552.658
+    "annualDemand": 6552.658,
+    "selfSufficiency": 0.46,
+    "imports": {
+      "share": 0.54,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "SDN": {
     "annualDemand": 7888.217
@@ -738,7 +858,19 @@
     "annualDemand": 2.729
   },
   "TWN": {
-    "annualDemand": 7153.158
+    "annualDemand": 7153.158,
+    "selfSufficiency": 0.42,
+    "imports": {
+      "share": 0.58,
+      "suppliers": [
+        "USA",
+        "CAN",
+        "AUS",
+        "FRA",
+        "ARG"
+      ],
+      "estimatedSuppliers": true
+    }
   },
   "TZA": {
     "annualDemand": 7132.432

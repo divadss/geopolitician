@@ -265,6 +265,8 @@ internal sealed partial class PowerMarket
         b.Sectors[2] = baseLoad * .025 * Math.Sqrt(b.Technology);
         b.Sectors[3] = baseLoad * .27 * Math.Clamp(seasonal + .03 * (heat + cooling - .8), .65, 1.65);
         b.Sectors[4] = baseLoad * (.67 - industry) * (1 + .05 * (cooling - .5));
+        b.Sectors[0] += baseLoad * d.Regions.Sum(r => r.Population *
+            (world.Regions[_regions[r.Id]].Community?.Resilience?.ElectricityShare ?? 0)) / population;
         b.Need[4] = b.Sectors.Sum();
         b.Weather = .08 * (heat + cooling - .85) + .2 * (1 - b.Runoff) * opening.Generation[4] / Math.Max(.001, opening.Demand);
         if (Draw("energy-incident") < .00024 * (2 - b.Wealth) * Math.Clamp(Math.Sqrt(opening.Demand / 60), .25, 4))

@@ -45,8 +45,10 @@ internal static class SimulationAudit
         var expansions = 0;
         var focus = scenario.Countries.Where(c => allCountries || c.Id is "ETH" or "FJI" or "CHN" or "USA" or "CZE")
             .ToDictionary(c => c.Id, c => (Population: c.Regions.Sum(r => r.Population),
+                Statistical: c.Regions.Where(r => !PopulationScope.Separate(c.Id, r.Id)).Sum(r => r.Population),
                 Real: c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId],
                 Regions: c.Regions.Select(r => r.Id).ToHashSet(), Series: new Queue<CountryObservation>(),
+                Civil: new Queue<(long Visitors, double Risk, double Commuters, double Farms, double Water)>(),
                 Food: new Queue<(double Affordability, double Supply, double Harvest, double Imports, double Stock)>()));
         var cutoff = opening.AddDays(days);
         while (world.Date < cutoff)
@@ -217,6 +219,10 @@ internal static class SimulationAudit
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
                             food.Exports + food.AidSent + food.Consumed + food.StorageLoss + region.FoodStock), id, "food");
                 }
+                if (region.Community is { Resilience: { } local } community)
+                    Check(local.Groundwater is >= 0 and <= 1 && local.Unrest is >= 0 and <= 1 &&
+                        local.WaterInvestment >= 0 && local.WaterInvestment <= community.LocalBudget + 1e-8 &&
+                        local.Construction is >= 0 and < 1 && local.ElectricityShare >= 0, id, "regional services");
                 if (accounts.Tourism is { } tourism)
                     Check(tourism.BedNights >= 0 && tourism.BedNights <= tourism.AvailableBedNights, id, "bed capacity");
                 if (region.PublicServices?.Healthcare is { } care)
@@ -235,6 +241,10 @@ internal static class SimulationAudit
                     "world", "food shipments");
             }
             var assignments = (previous.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
+            var owners = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Owner: assignments.GetValueOrDefault(r.Id, c.Id))))
+                .ToDictionary(r => r.Id, r => r.Owner);
+            var visitors = (world.Tourism?.Flows ?? []).Where(f => owners[f.FromRegionId] != owners[f.ToRegionId])
+                .ToLookup(f => owners[f.ToRegionId]);
             var foodByOwner = scenario.Countries.SelectMany(c => c.Regions.Select(r => assignments.GetValueOrDefault(r.Id, c.Id)))
                 .Zip(world.Regions, (owner, region) => (owner, region.Accounts?.Food))
                 .ToLookup(item => item.owner, item => item.Food);
@@ -253,6 +263,11 @@ internal static class SimulationAudit
                     {
                         if (record.Series.Count == 12) record.Series.Dequeue();
                         record.Series.Enqueue(d.Observation);
+                        if (record.Civil.Count == 12) record.Civil.Dequeue();
+                        record.Civil.Enqueue((visitors[country.Id].Sum(f => f.OvernightTrips + f.DayTrips),
+                            country.Society?.Civic?.Risk ?? 0, country.EconomyReport?.Labour.Mobility?.IncomingCommuters ?? 0,
+                            country.EconomyReport?.Industries.FirstOrDefault(b => b.Name == "Agriculture")?.Workers ?? 0,
+                            country.Society?.WaterStress ?? 0));
                         // Weight each month's gaps by regional demand, exactly as
                         // in the national observation. Track net imports and stocks separately.
                         double demand = 0, missing = 0, priceGap = 0, harvest = 0, imports = 0, closing = 0;
@@ -316,6 +331,13 @@ internal static class SimulationAudit
                 }
                 if (country.EconomyReport is { } report)
                 {
+                    if (country.Society?.Civic is { } civic)
+                        Check(civic.ReputationLoss >= civic.Risk && civic.ReputationLoss <= 1 &&
+                            civic.Relations.All(t => t.Partner != country.Id && t.Border is >= 0 and <= 1 &&
+                                t.Contact is >= 0 and <= 1 && t.Commerce is >= 0 and <= 1) &&
+                            civic.VentureCapital >= 0 && civic.VentureCapital <= report.Industries.Sum(b => b.Investment) + 1e-8 &&
+                            report.DigitalExportsUsd + report.RoyaltiesUsd <= report.External.ExportsUsd + 1e-8,
+                            country.Id, "civil economy");
                     var fiscal = report.Treasury;
                     Check(report.Funding is
                     {
@@ -323,7 +345,12 @@ internal static class SimulationAudit
                         Vulnerability: >= 0 and <= 1, TransferShare: >= 0 and <= .17
                     }, country.Id, "funding cycle");
                     Check(fiscal.Refinanced >= -1e-8 && fiscal.ForcedExtension >= 0 &&
-                        fiscal.ForcedExtension <= (prior.EconomyReport?.Treasury.ShortBonds ?? 0) / 12 + 1e-8,
+                        fiscal.ForcedExtension <= (prior.Maturities?.ShortTerm[0] ?? (prior.EconomyReport?.Treasury.ShortBonds ?? 0) / 12) *
+                        (1 + Math.Max(0, country.ForeignPrincipal?.Revaluation ?? 0) / Math.Max(1e-8, prior.Debt)) + 1e-8 &&
+                        (country.Maturities is not { } bonds ||
+                            Balanced(bonds.ShortTerm.Sum(), fiscal.ShortBonds) && Balanced(bonds.MediumTerm.Sum(), fiscal.MediumBonds) &&
+                            Balanced(bonds.LongTerm.Sum(), fiscal.LongBonds) && bonds.ShortTerm.All(x => x >= 0) &&
+                            bonds.MediumTerm.All(x => x >= 0) && bonds.LongTerm.All(x => x >= 0)),
                         country.Id, "rollover and extensions");
                     if (fiscal.Rating == "D" && prior.EconomyReport?.Treasury.Rating != "D") newDefaults++;
                     Check(report.Suppliers.All(contract => contract.DeliveredUsd >= 0 &&
@@ -485,6 +512,14 @@ internal static class SimulationAudit
                         {
                             c.Id,
                             openingPopulation = openingCountry.Population,
+                            openingStatisticalPopulation = openingCountry.Statistical,
+                            statisticalPopulation = year.Last().Population - scenario.Countries.First(def => def.Id == c.Id).Regions
+                                .Where(r => PopulationScope.Separate(c.Id, r.Id)).Sum(r => r.Population + presence.GetValueOrDefault(r.Id)),
+                            internationalVisits = openingCountry.Civil.Sum(t => t.Visitors),
+                            incomingCommuters = openingCountry.Civil.Average(t => t.Commuters),
+                            disruption = openingCountry.Civil.Average(t => t.Risk),
+                            farmWorkers = openingCountry.Civil.Average(t => t.Farms),
+                            waterStress = openingCountry.Civil.Average(t => t.Water),
                             year.Last().Population,
                             births = year.Sum(r => r.Births),
                             deaths = year.Sum(r => r.Deaths),

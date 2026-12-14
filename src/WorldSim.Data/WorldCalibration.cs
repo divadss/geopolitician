@@ -35,7 +35,7 @@ internal sealed partial class WorldCalibration
         _opening = OpeningCalibration.Load(world.OpeningCalibrationCatalog, path, world.Start);
         var currencies = world.Currencies.ToDictionary(item => item.Id, StringComparer.Ordinal);
         var ports = (world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
-        _nations = world.Countries.Select(CalibrateOpening).Select(country => new Nation(country, currencies[country.CurrencyId],
+        _nations = world.Countries.Select(CalibrateOpening).Select(RegionalAccounts).Select(country => new Nation(country, currencies[country.CurrencyId],
             country.Regions.MaxBy(region => region.Population)!,
             country.Regions.Where(region => ports.Contains(region.Id)).MaxBy(region => region.Population))).ToArray();
         _regions = _nations.SelectMany(nation => nation.Country.Regions).ToArray();
@@ -62,7 +62,7 @@ internal sealed partial class WorldCalibration
         var standing = defense?.Defense.ToDictionary(row => row.CountryId, row => (row.BudgetShare ?? 0) * 0.75);
         return _world with
         {
-            Countries = [.. _nations.Select(nation => Politics(nation.Country) with
+            Countries = [.. _nations.Select(nation => PartyGroups(Politics(nation.Country)) with
             {
                 Fiscal = nation.Country.Fiscal ?? Fiscal(nation, standing?.GetValueOrDefault(nation.Id) ?? 0),
                 Safety = nation.Country.Safety ?? Safety(nation)
@@ -70,7 +70,7 @@ internal sealed partial class WorldCalibration
             Pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension)),
             Banking = Banking(),
             FoodMarket = food,
-            HarvestWeather = Weather(),
+            HarvestWeather = Weather(food),
             Tourism = tourism,
             EnergyLinks = energyRoutes,
             OriginalEnergyRouteCount = _world.EnergyLinks.Length,
@@ -232,18 +232,19 @@ internal sealed partial class WorldCalibration
         };
     }
 
-    private HarvestWeatherDefinition Weather()
+    private HarvestWeatherDefinition Weather(FoodMarketDefinition food)
     {
         var original = _world.HarvestWeather ?? new(2000, []);
         var assigned = original.Areas.SelectMany(item => item.RegionIds).ToHashSet(StringComparer.Ordinal);
         var areas = _nations.Select(nation => new HarvestWeatherArea("estimated-" + nation.Id, nation.Country.Name,
                 [.. nation.Country.Regions.Where(region => !assigned.Contains(region.Id)).Select(region => region.Id)]))
             .Where(item => !item.RegionIds.IsEmpty);
+        var calendars = food.Regions.ToDictionary(r => r.RegionId);
         var observed = _opening.Countries.Where(row => row.Value.Food is not null)
             .Select(row => new ObservedHarvest(row.Key, new(_world.Start.Year, row.Value.Food!.HarvestMonth, 1)))
             .Concat(_nations.Where(nation => _opening.FoodSupply.GetValueOrDefault(nation.Id)?.SelfSufficiency is not null &&
                 _opening.Countries.GetValueOrDefault(nation.Id)?.Food is null)
-                .SelectMany(nation => nation.Country.Regions.Select(region => HarvestMonth(region.Latitude)).Distinct()
+                .SelectMany(nation => nation.Country.Regions.SelectMany(region => calendars[region.Id].Harvests()).Distinct()
                     .Select(month => new ObservedHarvest(nation.Id, new(_world.Start.Year, month, 1)))));
         return original with
         {
@@ -278,24 +279,49 @@ internal sealed partial class WorldCalibration
                 ? national : Normalize(season, 1);
             return new TourismDestination(region.Id, beds, 3 + 15 * share, 1.5 + 6 * share, 0.012, [.. weights]);
         }));
-        var estimated = routes.Concat(AirRoutes())
+        // The three largest passenger hubs can all be on the mainland. Connect the
+        // main population centre of each island group to its nearest mainland hub.
+        var ferries = _nations.SelectMany(n =>
+        {
+            var mainland = n.Country.Regions.Where(r => RegionalProfile.For(r.Id)?.Island == null)
+                .OrderByDescending(r => r.Population).Take(3).ToArray();
+            return n.Country.Regions.Where(r => RegionalProfile.For(r.Id)?.Island != null && mainland.Length > 0)
+                .GroupBy(r => RegionalProfile.For(r.Id)!.Island).Select(g => g.MaxBy(r => r.Population)!)
+                .Select(r => (r.Id, mainland.MinBy(m => Distance(r, m))!.Id));
+        });
+        var estimated = routes.Concat(AirRoutes()).Concat(TwoWay(ferries)).Concat(DomesticConnections())
             .Distinct().Select(route =>
             {
                 var from = _regionById[route.From];
                 var to = _regionById[route.To];
                 var distance = Distance(from, to);
-                var air = _owners[route.From].Id != _owners[route.To].Id;
+                var country = _owners[route.From].Id;
+                var domestic = country == _owners[route.To].Id && RegionalProfile.LargeMarket(country);
+                var air = !domestic && country != _owners[route.To].Id ||
+                    domestic && (distance > 850 || Water(route.From, route.To) && distance > 310);
                 var ferry = !air && Water(route.From, route.To);
                 var size = Math.Min(from.Population, to.Population);
                 var stays = _opening.Accommodation.GetValueOrDefault(to.Id);
-                var nights = air ? stays?.ForeignNights ?? 4 : stays?.DomesticNights ?? 2;
+                var nights = !domestic && air ? stays?.ForeignNights ?? 4 : stays?.DomesticNights ?? (air ? 3 : 2);
+                if (domestic)
+                {
+                    var mode = air ? "air" : ferry ? "sea" : distance > 200 && country is "IND" or "CHN" or "RUS" ? "rail" : "road";
+                    var popularity = AmericanState.For(to.Id) is { } us
+                        ? Math.Clamp(us.Lodging * 4000 / Math.Max(1L, to.Population), .55, 2.8)
+                        : RegionalProfile.Specialization(to.Id) == "Tourism" ? 1.8 : 1;
+                    var trips = size * .15 * popularity / (1 + distance / 1300);
+                    var day = distance < 240 ? .48 : distance < 600 && !air ? .12 : .012;
+                    return new PassengerLink(route.From, route.To, mode, Count(trips * .19), trips * (1 - day), trips * day,
+                        nights, (air ? 26 + .04 * distance : 2 + .036 * distance) * (.4 + .6 * _owners[route.To].Prosperity),
+                        Purpose: "Leisure");
+                }
                 var priceLevel = 0.76 + 0.48 * (_owners[route.From].Prosperity + _owners[route.To].Prosperity) / 2;
                 return new PassengerLink(route.From, route.To, air ? "air" : ferry ? "sea" : "road",
                     Count(size * (air ? 0.012 : ferry ? .018 : 0.035)),
                     size * (air ? 0.022 : 0.065), size * (air ? 0.009 : 0.14), nights,
                     (air ? 8 + 0.045 * distance : ferry ? 4 + .032 * distance : 0.6 + 0.018 * distance) * priceLevel);
             });
-        return original with { Destinations = capacity, Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), estimated) };
+        return CalibrateVisitors(original, capacity, estimated);
     }
 
     private IEnumerable<(string From, string To)> AirRoutes() => TwoWay(_nations.SelectMany(nation =>
@@ -384,9 +410,27 @@ internal sealed partial class WorldCalibration
             else port.Add(region.Id, new("estimated-port-" + region.Id, region.Name + " freight terminal", "port", region.Id,
                 region.Longitude, region.Latitude, new(0, capacity, 0), Estimated: true));
         }
+        // An estimated airport also handles residents travelling abroad. Preserve surveyed capacities.
+        var traffic = tourism.Links.Where(l => l.Mode == "air")
+            .SelectMany(l => new[] { (Id: l.FromRegionId, Link: l), (Id: l.GatewayRegionId ?? l.ToRegionId, Link: l) });
+        foreach (var group in traffic.GroupBy(x => x.Id))
+        {
+            var origin = _regionById[group.Key];
+            airport.TryAdd(group.Key, new("estimated-air-" + group.Key, origin.Name + " air terminal", "airport",
+                group.Key, origin.Longitude, origin.Latitude, new(1, 0, 0), Estimated: true));
+            if (airport.TryGetValue(group.Key, out var a) && a.Id.StartsWith("estimated-air-", StringComparison.Ordinal) && _workServices.AirportPassengers(group.Key) <= 0)
+                airport[group.Key] = a with
+                {
+                    MonthlyCapacity = a.MonthlyCapacity with
+                    {
+                        Passengers = Math.Max(a.MonthlyCapacity.Passengers, Count(group.Sum(x =>
+                            x.Link.AnnualOvernightDemand + x.Link.AnnualDayDemand) * 1.45 / 12))
+                    }
+                };
+        }
         var connections = tourism.Links.Where(link => link.Mode == "air" &&
-                airport.ContainsKey(link.FromRegionId) && airport.ContainsKey(link.ToRegionId))
-            .Select(link => new TerminalConnection("passengers", airport[link.FromRegionId].Id, airport[link.ToRegionId].Id))
+                airport.ContainsKey(link.FromRegionId) && airport.ContainsKey(link.GatewayRegionId ?? link.ToRegionId))
+            .Select(link => new TerminalConnection("passengers", airport[link.FromRegionId].Id, airport[link.GatewayRegionId ?? link.ToRegionId].Id))
             .Concat(portRoutes.Select(link => new TerminalConnection("food", port[link.From].Id, port[link.To].Id)))
             .Concat(energyRoutes.Select(link => new TerminalConnection("energy", port[link.FromRegionId].Id, port[link.ToRegionId].Id)));
         var terminals = airport.Values.Concat(port.Values).ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -412,11 +456,29 @@ internal sealed partial class WorldCalibration
         var regions = Complete(original.Regions, item => item.RegionId, _regions.Select(region =>
             new MigrationRegion(region.Id, region.Population + AvailablePlaces(region),
                 departureShares[_owners[region.Id].Id], 0.012, EstimatedCapacity: true)));
-        var links = routes.Select(route =>
+        var workplaces = _nations.Where(n => RegionalProfile.LargeMarket(n.Id) || n.Country.Regions.Any(r => RegionalProfile.For(r.Id) != null))
+            .SelectMany(n => n.Country.Regions.OrderByDescending(r => r.MonthlyOutputMillions *
+                (r.Opening?.Employment ?? 1)).Take(3).SelectMany(center => n.Country.Regions
+                .Where(r => center.Id != r.Id).Select(r => (From: r.Id, To: center.Id))));
+        // Attach any isolated inhabited region to a nearby larger settlement. Use a
+        // deterministic spanning tree instead of a quadratic set of direct routes.
+        var local = _nations.SelectMany(n =>
+        {
+            var places = n.Country.Regions.Where(r => r.Population > 0)
+                .OrderByDescending(r => r.Population).ThenBy(r => r.Id, StringComparer.Ordinal).ToArray();
+            return places.Skip(1).Select((r, i) => (r.Id, places.Take(i + 1).MinBy(p => Distance(r, p))!.Id));
+        });
+        var links = routes.Concat(TwoWay(local)).Concat(TwoWay(workplaces)).Concat(DomesticConnections()).Distinct().Select(route =>
         {
             var scale = Math.Min(_regionById[route.From].Population, _regionById[route.To].Population);
             var capacity = Count(scale * 0.00032);
-            return new MigrationRoute("estimated-" + route.From + "-to-" + route.To, route.From, route.To, capacity, capacity / 8);
+            if (_owners[route.From] == _owners[route.To] && RegionalProfile.LargeMarket(_owners[route.From].Id))
+            {
+                var km = Distance(_regionById[route.From], _regionById[route.To]);
+                capacity = Count(scale * .00055 / (1 + km / 1600));
+                return new MigrationRoute("estimated-" + route.From + "-to-" + route.To, route.From, route.To, capacity, capacity / 7);
+            }
+            return new MigrationRoute("estimated-" + route.From + "-to-" + route.To, route.From, route.To, capacity, _owners[route.From] == _owners[route.To] && RegionalProfile.For(route.From) != null ? 0 : capacity / 8);
         });
         return original with
         {

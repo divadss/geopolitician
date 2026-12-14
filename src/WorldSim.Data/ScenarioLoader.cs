@@ -505,7 +505,7 @@ public static class ScenarioLoader
                 && scenario.FoodMarket?.Links.Count(link => link.FromRegionId == from.RegionId && link.ToRegionId == to.RegionId) == 1,
             "passengers" => PublicInvestmentData.CanHandle(scenario, from, PublicCapacityKind.Passengers)
                 && PublicInvestmentData.CanHandle(scenario, to, PublicCapacityKind.Passengers)
-                && scenario.Tourism?.Links.Count(link => link.FromRegionId == from.RegionId && link.ToRegionId == to.RegionId
+                && scenario.Tourism?.Links.Count(link => link.FromRegionId == from.RegionId && (link.GatewayRegionId ?? link.ToRegionId) == to.RegionId
                     && link.Mode == (from.Mode == "airport" ? "air" : "sea")) == 1,
             _ => false
         };
@@ -581,10 +581,12 @@ public static class ScenarioLoader
         var destinations = tourism.Destinations.Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
         if (tourism.Links.Any(link => string.IsNullOrEmpty(link.FromRegionId) || string.IsNullOrEmpty(link.ToRegionId)
                 || link.FromRegionId == link.ToRegionId || !regions.ContainsKey(link.FromRegionId)
-                || !destinations.Contains(link.ToRegionId) || link.Mode is not ("air" or "road" or "sea")
+                || !destinations.Contains(link.ToRegionId) || link.Mode is not ("air" or "road" or "rail" or "sea")
                 || link.MonthlyCapacity <= 0 || !double.IsFinite(link.AnnualOvernightDemand) || link.AnnualOvernightDemand < 0
                 || !double.IsFinite(link.AnnualDayDemand) || link.AnnualDayDemand < 0 || link.NightsPerStay is < 1 or > 365
                 || !double.IsFinite(link.FareUsd) || link.FareUsd < 0
+                || link.GatewayRegionId is { } gateway && (link.Mode != "air" || !regions.ContainsKey(gateway)
+                    || gateway == link.FromRegionId || gateway == link.ToRegionId)
                 || link.OperatorRegionId is { } provider && !regions.ContainsKey(provider))
             || tourism.Links.Select(link => (link.FromRegionId, link.ToRegionId)).Distinct().Count() != tourism.Links.Length)
         {
@@ -608,6 +610,10 @@ public static class ScenarioLoader
                 || !double.IsFinite(profile.MonthlyDemand) || profile.MonthlyDemand <= 0
                 || !double.IsFinite(profile.AnnualHarvest) || profile.AnnualHarvest < 0
                 || profile.HarvestMonth is < 1 or > 12
+                || profile.SecondHarvest is < 0 or > 12 || profile.SecondHarvest == profile.HarvestMonth
+                || !double.IsFinite(profile.SecondShare) || profile.SecondShare is < 0 or >= 1
+                || (profile.SecondHarvest == 0) != (profile.SecondShare == 0)
+                || !double.IsFinite(profile.YieldPotential) || profile.YieldPotential <= 0
                 || profile.Island is { } island && (string.IsNullOrWhiteSpace(island.Land)
                     || island.PeakMonth is < 1 or > 12 || !double.IsFinite(island.Exposure) || island.Exposure is <= 0 or > 1)
                 || !double.IsFinite(profile.OpeningStock) || profile.OpeningStock < 0) ||
@@ -627,7 +633,7 @@ public static class ScenarioLoader
 
         if (market.Shortfall is { } shortfall &&
             (string.IsNullOrEmpty(shortfall.RegionId) || !profiles.TryGetValue(shortfall.RegionId, out var producer)
-            || producer.AnnualHarvest == 0 || producer.HarvestMonth != shortfall.Month.Month
+            || producer.AnnualHarvest == 0 || producer.Fraction(shortfall.Month.Month) <= 0
             || shortfall.Month.Day != 1 || shortfall.Month < start || shortfall.Month.Year >= 9999
             || !double.IsFinite(shortfall.LostShare) || shortfall.LostShare is <= 0 or > 1))
         {

@@ -6,10 +6,10 @@ public sealed record PartyOrganization(string Ideology, string Character, string
     double Dues, double PublicGrant, double Donations, double Spending, double Cash, double Debt,
     double Reputation, double Core, double Opposition, int WeakMonths,
     IReadOnlyList<PartyWing> Wings, Congress? Congress, string? ListPartner = null,
-    string? Parent = null, int Defectors = 0);
+    string? Parent = null, int Defectors = 0, string? Bloc = null);
 public sealed record PartyWing(string Name, double Share, string Candidate, int Rank, string Patron, double Loyalty);
 public sealed record Congress(DateOnly Held, string Winner, double Votes, string Chair);
-public sealed record PartyTie(string A, string B, double Trust);
+public sealed record PartyTie(string A, string B, double Trust, double Rivalry = 0);
 public sealed record FormerParty(string Id, string Name, int? Family, Manifesto Platform,
     string Reason, DateOnly Since, DateOnly Until);
 public sealed record OpinionSample(DateOnly Date, IReadOnlyDictionary<string, double> Support, double Undecided);

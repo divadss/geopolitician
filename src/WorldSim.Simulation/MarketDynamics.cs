@@ -80,11 +80,12 @@ internal static class MarketDynamics
     }
 
     public static HousingMarket Housing(HousingMarket? old, long population, long openingCapacity, double investment,
-        double reference, double rate, double employment, double creditShare, double householdSize = 2.55, double damage = 0, double annualPressure = 0)
+        double reference, double rate, double employment, double creditShare, double householdSize = 2.55, double damage = 0, double annualPressure = 0,
+        double location = 1, double visitorLoad = 0, double? initialRent = null, double incomeLevel = 1)
     {
         var required = Math.Max(1, population / householdSize);
         var openingHomes = old?.Homes ?? Math.Max(required, openingCapacity / householdSize);
-        var oldPrice = old?.Price ?? 1;
+        var oldPrice = old?.Price ?? location;
         var intensity = Math.Clamp(investment / Math.Max(.001, reference) * 5, 0, 2);
         var built = openingHomes * .0014 * intensity * Math.Clamp(oldPrice - .8 * rate, .3, 2.4);
         // Under sustained inflows a larger share of fixed investment goes to dwellings.
@@ -94,18 +95,23 @@ internal static class MarketDynamics
         var overcrowding = Math.Max(0, required / openingHomes - 1);
         built += openingHomes * Math.Clamp(annualPressure + overcrowding - .01, 0, .09) / 12 * tight * financed;
         var homes = Math.Max(1, openingHomes * .9995 + built);
-        var usable = Math.Max(1, homes * (1 - damage));
+        var usable = Math.Max(1, homes * (1 - damage) * (1 - Math.Min(.07, .16 * visitorLoad)));
         var vacancy = Math.Max(0, 1 - required / usable);
         var tightness = Math.Clamp(required / usable - .94, -.25, .25);
         var momentum = Math.Clamp(.09 * tightness + .003 * creditShare - .035 * (rate - .05)
-            - .014 * (.9 - employment) - .006 * (oldPrice - 1), -.04, .035);
+            - .014 * (.9 - employment) - .006 * (oldPrice - location), -.04, .035);
         var price = Math.Clamp(oldPrice * (1 + momentum), .35, 4);
-        var rent = Math.Clamp((old?.Rent ?? 1) * (1 + .04 * tightness) + .015 * (price - (old?.Rent ?? 1)), .45, 3.5);
-        var income = Math.Max(.5, employment / .9);
+        var baseRent = old?.Rent ?? initialRent ?? location;
+        var rent = Math.Clamp(baseRent * (1 + .04 * tightness) + .015 * (price - baseRent), .45, 3.5);
+        var income = Math.Max(.5, employment / .9 * incomeLevel);
         var cost = .23 * rent / income;
         var mortgage = .22 * price * (1 + 6 * (rate - .05)) / income;
+        // An expensive state is not automatically in a bubble on the first day.
+        var normalPrice = initialRent.HasValue ? location : 1;
+        var normalRent = initialRent ?? 1;
         return new(homes, built, vacancy, price, rent, cost, mortgage,
-            oldPrice > 1.25 && momentum < -.005 ? "Correction" : price > 1.45 && price / rent > 1.1 ? "Bubble risk" :
+            oldPrice > 1.25 * normalPrice && momentum < -.005 ? "Correction" :
+            price > 1.45 * normalPrice && price / rent > 1.1 * normalPrice / normalRent ? "Bubble risk" :
             cost > .32 || required > usable ? "Shortage" : vacancy > .17 ? "Excess supply" : "Balanced");
     }
 

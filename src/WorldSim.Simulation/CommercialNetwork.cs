@@ -154,13 +154,21 @@ internal sealed class CommercialNetwork
                 var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
                 // Embargoes already in force at the opening apply only to the named pair.
                 // New restrictions are supplied by the diplomatic simulation above.
+                if (CivilRelations.Link(buyer, seller.Id) is { } civic)
+                {
+                    quota *= (.72 + .28 * civic.Border) * (.93 + .07 * civic.Commerce);
+                    if (civic.Accord && quota > 0) quota = Math.Min(1, quota * 1.06);
+                    quota *= 1 - .24 * (1 - (buyer.Society?.Civic?.Autonomy ?? 1)) * (1 - civic.Contact);
+                }
                 var partner = _access[b]?.Patron == seller.Id || _access[_owners[pair.From]]?.Patron == buyer.Id;
                 var embargo = _access[b]?.Embargo == seller.Id || _access[_owners[pair.From]]?.Embargo == buyer.Id;
                 if (embargo && affinity < 20) quota = 0;
                 var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
                 if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
                 var terms = customs?.Quote(b, _owners[pair.From], pair.Basket?.EffectiveRates);
-                var tariff = terms is { } quote ? pair.Basket?.Average(quote.Rates, world.Date.Month) ?? quote.Rates.Average
+                var duties = terms is { } quote && pair.Basket != null
+                    ? pair.Basket.Apply(quote.Rates, world.Date.Month) : terms?.Rates;
+                var tariff = duties is { } applied ? applied.Average
                     : (.008 + .06 * (1 - freedom / 100) + .1 * (1 - quota)) * (affinity > 55 ? .5 : 1);
                 var originId = Hub(pair.From);
                 var destinationId = Hub(pair.To);
@@ -196,7 +204,7 @@ internal sealed class CommercialNetwork
                 if (pair.Base <= 0 && old is null && prior.Length > 0 && prior.All(c => c.Supplier != seller.Id))
                     amount *= .5; // New sources ramp up before the first full contract.
                 var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, pair.Base > 0,
-                    old?.ReviewOn ?? world.Date.AddMonths(6), terms?.Rates, terms?.Agreement);
+                    old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement);
                 if (pair.Base > 0) yield return contract;
                 else if (quota > 0) options.Add((score * (old is null ? 1 : 3), contract));
             }

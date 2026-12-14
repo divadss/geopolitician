@@ -26,8 +26,10 @@ public sealed partial class WorldEngine
             var a = _regionIndex[f.FromRegionId];
             var b = _regionIndex[f.ToRegionId];
             var trips = f.DayTrips + f.OvernightTrips;
-            travel[a] += trips * (opening.Regions[b].District?.HealthBurden ?? 0);
-            travel[b] += trips * (opening.Regions[a].District?.HealthBurden ?? 0);
+            // Visitor stays expose only a fraction of a resident-month.
+            var duration = Math.Min(trips, (f.BedNights + .5 * f.DayTrips) / 30d);
+            travel[a] += duration * (opening.Regions[b].District?.HealthBurden ?? 0);
+            travel[b] += duration * (opening.Regions[a].District?.HealthBurden ?? 0);
         }
         foreach (var f in world.Migration?.Flows ?? [])
             travel[_regionIndex[f.ToRegionId]] += f.Moved * (opening.Regions[_regionIndex[f.FromRegionId]].District?.HealthBurden ?? 0);
@@ -41,8 +43,11 @@ public sealed partial class WorldEngine
         var europe = world.Europe;
         if (europe != null && blocs.FirstOrDefault(b => b.Id == "EFTA") is { Former.IsEmpty: false } efta &&
             efta.Former.Any(id => europe.Countries.GetValueOrDefault(id)?.EeaPartner == true))
-            europe = europe with { Countries = europe.Countries.ToDictionary(p => p.Key,
-                p => efta.Former.Contains(p.Key) ? p.Value with { EeaPartner = false } : p.Value) };
+            europe = europe with
+            {
+                Countries = europe.Countries.ToDictionary(p => p.Key,
+                p => efta.Former.Contains(p.Key) ? p.Value with { EeaPartner = false } : p.Value)
+            };
         var records = (opening.Records ?? []).ToDictionary(r => r.Metric);
 
         foreach (var (i, c) in world.Countries.Index())
@@ -54,6 +59,9 @@ public sealed partial class WorldEngine
             }
             var o = d.Observation;
             var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
+            var integration = c.Society?.Civic?.IntegrationLoad ?? 0;
+            // Approximate local composition with relative income. Normalize below to preserve national births.
+            var strata = c.Society?.Strata;
             var prior = c.Progress;
             var people = Math.Max(1L, o.Population);
             var chains = MaterialMarket.Chains(c, minerals[i], partners,
@@ -116,7 +124,7 @@ public sealed partial class WorldEngine
                 var capacity = Math.Clamp(r.HealthCoverage + 2 * health / income, 0, 1);
                 var onset = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "health-pressure", r.Id) <
                     .0004 + .0008 * (1 - capacity);
-                var burden = Math.Clamp((before?.HealthBurden ?? 0) * (.8 - .32 * capacity)
+                var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (.8 - .32 * capacity)
                     + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (onset ? .32 : 0), 0, 1);
                 if (onset || loss > 0 || (priorDamage > 0 && damage <= 0))
                 {
@@ -129,7 +137,9 @@ public sealed partial class WorldEngine
                 }
                 var life = Math.Clamp(43 + 20 * capacity + 9 * local / (local + 4000) + 6 * clean +
                     4 * r.EducationCoverage - 7 * o.Shortfall - 8 * burden - 4 * damage, 38, 90);
-                var fertility = Math.Clamp(1 + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
+                var mix = strata is { Length: 3 } groups
+                    ? Math.Clamp(Math.Log(ratio), -1, 1) * (groups[2].RelativeFertility - groups[0].RelativeFertility) * .5 : 0;
+                var fertility = Math.Clamp(1 + mix + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
                 var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
                 var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003 +

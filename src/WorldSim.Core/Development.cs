@@ -26,4 +26,6 @@ public sealed record ExternalInterest(string Partner, string Goal, double Depend
 public sealed record Development(CountryObservation Observation, AgeStructure Ages, CabinetPolicy Policy,
     SocialPressure? Pressure, ExternalInterest? Interest, double InputCoverage, double InputReserve,
     double Innovation, ImmutableArray<TechnologyMilestone> Milestones, double Trend, double InvestmentShare,
-    double Education, double Health, double FertilityFactor, double MortalityFactor);
+    double Education, double Health, double FertilityFactor, double MortalityFactor,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    RuralConditions? Rural = null);

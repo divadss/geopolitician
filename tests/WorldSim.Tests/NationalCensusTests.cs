@@ -28,7 +28,10 @@ public sealed class NationalCensusTests
         };
         var separate = new Dictionary<string, long>
         {
-            ["HKG"] = 6_665_000, ["MAC"] = 430_600, ["PFA+00?"] = 1, ["MEX+99?"] = 3
+            ["HKG"] = 6_665_000,
+            ["MAC"] = 430_600,
+            ["PFA+00?"] = 1,
+            ["MEX+99?"] = 3
         };
         Assert.Equal(255, counts.Count);
         Assert.Equal(8_605_239, counts["MX-DIF"]);

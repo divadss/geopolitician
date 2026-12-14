@@ -13,10 +13,12 @@ internal sealed class TourismMarket
     private readonly (int Index, TourismDestination Settings)[] _destinations;
     private readonly Route[] _routes;
     private readonly TourismCalibration[] _regions;
+    private readonly long[] _scenarioPopulation;
 
     public TourismMarket(Scenario scenario, TourismDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
     {
         _definition = definition;
+        _scenarioPopulation = [.. scenario.Countries.SelectMany(c => c.Regions.Select(r => r.Population))];
         _scenario = scenario;
         _modeled = scenario.GlobalCalibration;
         var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();
@@ -78,11 +80,38 @@ internal sealed class TourismMarket
         for (var index = 0; index < regionCount; index++)
         {
             var income = PreviousIncome(world.Regions[index], _regions[index]);
-            budgets[index] = Math.Min(availableFunding[index], income * 0.06) / Exchange(world, index);
+            budgets[index] = Math.Min(availableFunding[index], income * (_modeled ? .105 : .06)) / Exchange(world, index);
         }
 
         var controls = world.Countries.Where(c => c.Access != null).ToDictionary(c => c.Id, c => c.Access);
         var requests = new Booking[_routes.Length];
+        var nations = world.Countries.ToDictionary(c => c.Id);
+        var alternatives = new Dictionary<(string, string), (double Lost, double Open)>();
+        var permissions = new double[_routes.Length];
+        if (_modeled)
+            foreach (var (i, route) in _routes.Index())
+            {
+                if (!route.CrossBorder) continue;
+                var purpose = route.Link.Purpose ?? "Other";
+                var target = nations[_regions[route.To].CountryId];
+                var origin = nations[_regions[route.From].CountryId];
+                var fear = Math.Max(target.Society?.Civic?.ReputationLoss ?? 0,
+                    world.Regions[route.To].Community?.Resilience?.Risk ?? 0);
+                var sensitivity = purpose switch { "Business" => .66, "Pilgrimage" => .95, "Culture" => 1.16, _ => 1.4 };
+                var instability = Math.Max(0, .55 - (target.Politics?.Power.Stability ?? 65) / 100);
+                var access = Math.Min(CivilRelations.Access(origin, target.Id), CivilRelations.Access(target, origin.Id));
+                var place = world.Regions[route.To];
+                var congestion = RegionalBalance.Congestion(place, _scenarioPopulation[route.To]);
+                var expense = ServicePrice(place) * _regions[route.To].ReferenceExchangeRate / Exchange(world, route.To);
+                var scarcity = Math.Max(0, (place.Accounts?.Tourism?.Occupancy ?? 0) - .8);
+                var friction = .22 * congestion + .35 * scarcity + .25 * Math.Clamp(expense - 1, 0, 1);
+                permissions[i] = access * Math.Clamp(1 - sensitivity * (fear + friction) - .38 * instability, .02, 1);
+                var key = (origin.Id, purpose);
+                var prior = alternatives.GetValueOrDefault(key);
+                var volume = (route.Link.AnnualOvernightDemand + route.Link.AnnualDayDemand) *
+                    route.Destination.SeasonWeights[month.Month - 1];
+                alternatives[key] = (prior.Lost + volume * (1 - permissions[i]), prior.Open + volume * permissions[i]);
+            }
         for (var index = 0; index < requests.Length; index++)
         {
             var route = _routes[index];
@@ -100,6 +129,11 @@ internal sealed class TourismMarket
                 demandFactor *= 1 - (world.Security?.NuclearAffairs?.MarketShock ?? 0);
             var from = _regions[route.From].CountryId;
             var to = _regions[route.To].CountryId;
+            if (_modeled && route.CrossBorder)
+            {
+                var pool = alternatives[(from, link.Purpose ?? "Other")];
+                demandFactor *= permissions[index] * (1 + Math.Min(.28, .55 * pool.Lost / Math.Max(1, pool.Open)));
+            }
             var openBorder = from != to && world.Europe?.OpenBorder(from, to) == true;
             if (openBorder) demandFactor *= 1.04;
             if (from != to && (controls.ContainsKey(from) || controls.ContainsKey(to)))
@@ -212,7 +246,7 @@ internal sealed class TourismMarket
             var link = route.Link;
             flows.Add(new(link.FromRegionId, link.ToRegionId, link.Mode, route.CrossBorder, booking.Limit,
                 booking.Requested, overnight, sameDay, nights, gross, tax, fare,
-                link.FareUsd > 0 ? world.Regions[route.Operator].Id : null, link.FareUsd > 0 && route.FareCrossBorder));
+                link.FareUsd > 0 ? world.Regions[route.Operator].Id : null, link.FareUsd > 0 && route.FareCrossBorder, link.Purpose, link.GatewayRegionId));
         }
 
         var allocations = new TourismAllocation?[regionCount];

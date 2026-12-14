@@ -103,9 +103,48 @@ internal static class ElectionCalendar
             ? state with { NextElection = observed } : state;
     }
 
+    // Special election under the temporary direct election law. The assembly keeps its mandate.
+    internal static DateOnly? PremierPoll(string id) => id == "ISR" ? new DateOnly(2001, 2, 6) : null;
+
+    internal static CountryState ElectPremier(CountryState state, DateOnly date, ImmutableArray<WorldEvent>.Builder? events)
+    {
+        if (date != PremierPoll(state.Id) || state.Assembly is not { Pending: null, Cabinet.Count: > 0 } a ||
+            a.Election >= date || state.Politics is not { } politics || state.ElectionCycle?.SuspendedOn != null)
+            return state;
+        var incumbent = a.Cabinet[0];
+        var candidates = politics.Parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0)
+            .Where(p => p.Id == incumbent || !a.Cabinet.Contains(p.Id)).ToArray();
+        var challenger = candidates.Where(p => p.Id != incumbent).MaxBy(p => a.Seats[p.Id]);
+        var leader = candidates.FirstOrDefault(p => p.Id == incumbent);
+        if (challenger == null || leader == null) return state;
+        var score = Math.Clamp(.52 * state.GovernmentSupport + .24 * politics.Trust +
+            .24 * (50 + leader.Poll - challenger.Poll) - 22 * (state.Society?.Civic?.Risk ?? 0), 1, 99);
+        var retained = score >= 50;
+        var winner = retained ? leader : challenger;
+        var name = retained ? state.NationalOffice?.Name ?? winner.Leader.Name :
+            winner.Id == "IL615" ? "Ariel Sharon" : winner.Leader.Name;
+        var members = new List<string> { winner.Id };
+        foreach (var party in politics.Parties.Where(p => p.Id != winner.Id && a.Seats.GetValueOrDefault(p.Id) > 0)
+            .OrderByDescending(p => a.Seats[p.Id] - .4 * p.Program.Distance(winner.Program)))
+        {
+            if (members.Sum(id => a.Seats[id]) * 2 > a.Seats.Values.Sum()) break;
+            members.Add(party.Id);
+        }
+        events?.Add(new(EventId(date, "premier_election", state.Id), "premier_election", date, state.Id, null,
+            "Direct election of the prime minister", FormattableString.Invariant($"{name} · {Math.Max(score, 100 - score):F1}%"),
+            null, new(name, winner.Id, winner.Name)));
+        return state with
+        {
+            NationalOffice = retained && state.NationalOffice != null ? state.NationalOffice : new(name, date, winner.Name),
+            GovernmentTerm = state.GovernmentTerm + 1,
+            Assembly = a with { Cabinet = members, Confidence = null, ConfidenceLostOn = null, Caretaker = false },
+            Politics = politics with { Power = politics.Power with { Leader = winner.Leader with { Name = name } } }
+        };
+    }
+
     public static bool IsDue(CountryState country, CountryDefinition definition, DateOnly date)
     {
-        if (country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
+        if (date == PremierPoll(country.Id) || country.ElectionCycle?.ReviewOn == date || country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
             ParliamentaryCalendar.IsDue(country, definition, date) ||
             ExtraordinaryCalendar.NeedsModelReview(country, definition, date) ||
@@ -136,7 +175,7 @@ internal static class ElectionCalendar
             ? cabinet : AdvanceLegislature(cabinet, definition, date, events,
                 legislativeSupport: cabinet.GovernmentTerm == state.GovernmentTerm ? legislativeSupport : null);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
-        return ExecutiveCalendar.Advance(parliamentary, definition, date, events);
+        return ElectPremier(ExecutiveCalendar.Advance(parliamentary, definition, date, events), date, events);
     }
 
     private static CountryState AdvanceLegislature(CountryState state, CountryDefinition definition, DateOnly date,

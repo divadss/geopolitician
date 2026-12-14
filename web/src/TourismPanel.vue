@@ -57,8 +57,8 @@ function amount(value: number) {
         <tbody>
           <tr v-for="route in routes" :key="route.from.id + '/' + route.to.id">
             <th scope="row">
-              {{ route.from.name }} → {{ route.to.name }}
-              <span class="comparison-note">· {{ route.flow.mode }} · {{ route.flow.crossBorder ? 'cross-border' : 'domestic' }}</span>
+              {{ route.from.name }} → <template v-if="route.gateway">{{ route.gateway.name }} → </template>{{ route.to.name }}
+              <span class="comparison-note">· {{ route.flow.mode }} <template v-if="route.flow.purpose">· {{ route.flow.purpose }}</template> · {{ route.flow.crossBorder ? 'cross-border' : 'domestic' }}</span>
               <span v-if="route.operator" class="comparison-note"><br>Operator in {{ route.operator.name }} ·
                 {{ numbers.format(route.flow.fareRevenueUsd * 1_000_000) }} USD in fares</span>
             </th>

@@ -17,6 +17,7 @@ public sealed partial class WorldEngine
 
         public LabourMobility? Mobility;
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
+        public double Digital, Royalties;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
     }
 
@@ -37,6 +38,40 @@ public sealed partial class WorldEngine
             accounts[buyer].Imports += value;
             accounts[seller].Exposure += value * (opening.Countries[buyer].EconomyReport?.Funding?.Stress ?? 0);
             accounts[buyer].Exposure += value * (opening.Countries[seller].EconomyReport?.Funding?.Stress ?? 0);
+        }
+        // Sell previously supplied services to trading partners. This is a use of existing output,
+        // not an additional production entry. No buyer can spend more than its import envelope.
+        // Weight demand by the size of the buyer's economy. Clear competing claims together
+        // so a small market cannot spend its whole budget on the first seller in the scenario.
+        var room = world.Countries.Select(c => c.Institutions?.UsesMoney == false ? 0 :
+            .09 * Math.Max(0, c.Development?.Observation.NominalOutputUsd ?? 0)).ToArray();
+        var requested = new double[room.Length];
+        var offers = new List<(int Seller, int Buyer, double Value, double LicenceShare)>();
+        foreach (var (seller, c) in world.Countries.Index())
+        {
+            if (c.Society?.Civic is not { } sector || c.Development == null || room[seller] <= 0) continue;
+            var (digital, royalties) = CivicExposure.ServiceSupply(c, sector);
+            var supply = digital + royalties;
+            if (supply <= 0) continue;
+            var markets = sector.Relations.Where(t => t.Commerce > 0 && t.Border > 0 && _countryIndex.ContainsKey(t.Partner))
+                .Select(t => (Buyer: _countryIndex[t.Partner], Weight: t.Commerce * Math.Sqrt(room[_countryIndex[t.Partner]]),
+                    Access: .55 + .45 * t.Border)).ToArray();
+            var size = markets.Sum(t => t.Weight);
+            if (size <= 0) continue;
+            foreach (var (buyer, weight, access) in markets)
+            {
+                var value = supply * weight / size * access;
+                if (value <= 0) continue;
+                offers.Add((seller, buyer, value, royalties / supply));
+                requested[buyer] += value;
+            }
+        }
+        foreach (var (seller, buyer, value, licenceShare) in offers)
+        {
+            var invoice = value * Math.Min(1, room[buyer] / requested[buyer]);
+            accounts[seller].Digital += invoice * (1 - licenceShare);
+            accounts[seller].Royalties += invoice * licenceShare;
+            Record(seller, buyer, invoice);
         }
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
@@ -256,8 +291,14 @@ public sealed partial class WorldEngine
                 var previousHousing = before.Housing;
                 if (before.District == null && previousHousing != null)
                     previousHousing = previousHousing with { Homes = previousHousing.Homes * 2.55 / size };
-                var housing = MarketDynamics.Housing(previousHousing, residents, dwellings?.GetValueOrDefault(region.Id) ?? residents,
-                    a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure);
+                var regionalData = AmericanState.For(region.Id);
+                var localCost = (RegionalProfile.For(region.Id) != null || RegionalProfile.LargeMarket(country.Id)) && definition.Opening != null &&
+                    _scenario.Countries[index].Opening is { } nationalOpening
+                    ? Math.Pow(definition.Opening.PurchasingPower / nationalOpening.PurchasingPower, .55) : 1;
+                var housing = MarketDynamics.Housing(previousHousing, (long)Math.Round(residents * (1 + .12 * (country.Society?.Civic?.IntegrationLoad ?? 0))), dwellings?.GetValueOrDefault(region.Id) ?? residents,
+                    a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure, regionalData?.Price / 119600d ?? localCost,
+                    _scenario.GlobalCalibration ? RegionalBalance.VisitorLoad(a.Tourism, residents) : 0,
+                    regionalData?.Rent / 602d, regionalData?.PerCapita / 30000d ?? 1);
                 regions[i] = region with { Housing = housing };
                 homes.Add(housing);
                 nominal += region.NominalOutput * factor;
@@ -315,9 +356,19 @@ public sealed partial class WorldEngine
             { ObservedMonths = Math.Min(12, comparable.Length + 1) };
             var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
             var transit = Math.Min(.40 * Math.Max(0, services), .65 * flow.TransitRevenue * quote);
+            // Annual agriculture includes work in progress, not just goods entering stores.
+            // Reclassify the service component without changing the GDP or harvest ledgers.
+            if (_scenario.Id == "world-2000" && Exposure.For(country.Id).Agriculture is { } share)
+            {
+                var fieldWork = Math.Clamp(share * nominal * (.85 + .15 * observation.EnergyCoverage),
+                    0, Math.Max(0, services + agri - transit) * .85);
+                services += agri - fieldWork;
+                agri = fieldWork;
+            }
             var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,
                 capital, inventory, investment, exchange, flow.Inward * quote, transit,
-                _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(country.Id) : null);
+                _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(country.Id) : null,
+                _scenario.Id == "world-2000" ? RuralProfile.For(country.Id) : null);
             LivelihoodReport? livelihoods = null;
             if (_scenario.Id == "world-2000")
             {
@@ -392,6 +443,13 @@ public sealed partial class WorldEngine
             if (country.Progress is { } previousProgress)
                 capacity *= 1 - .20 * (1 - previousProgress.Chains.Average(x => x.Capacity))
                     - .02 * previousProgress.Finance.Contagion;
+            if (country.Society?.Civic is { } civic)
+            {
+                var sectors = Exposure.For(country.Id);
+                var sensitivity = Math.Clamp((sectors.Electronics ?? .025) + 4 * (sectors.Digital ?? .003), 0, 1);
+                demand *= 1 + .12 * sensitivity * civic.TechCycle - .032 * civic.Risk;
+                capacity *= 1 - .025 * civic.Dependency * funding.PartnerStress - .04 * civic.Risk;
+            }
             var person = Math.Max(1, observation.Population);
             var ppp = Math.Pow(560 / Math.Max(1, _scenario.Countries[index].Opening?.PurchasingPower ?? 560), .28);
             var report = new EconomicReport(month, history, cycle, annual, quarter, inflation, wageGrowth,
@@ -402,10 +460,17 @@ public sealed partial class WorldEngine
                     IndustrialDutyUsd = contracts[index].Sum(c => c.DeliveredUsd * c.Tariff),
                     RedirectedUsd = contracts[index].Sum(c => c.RedirectedUsd)
                 });
+            if (flow.Digital + flow.Royalties > 0)
+                report = report with { DigitalExportsUsd = flow.Digital, RoyaltiesUsd = flow.Royalties };
             if (crisis is not null) report = report with { Crisis = crisis };
             if (livelihoods is not null) report = report with { Livelihoods = livelihoods };
+            var openingDebt = old is null ? 0 : old.Treasury.ShortBonds + old.Treasury.MediumBonds + old.Treasury.LongBonds;
+            var retainedDebt = openingDebt <= 0 ? 0 : Math.Max(0, openingDebt - (country.Budget?.PrincipalRepaid ?? 0)
+                - (country.Budget?.DebtRelief ?? 0) + (country.ForeignPrincipal?.Revaluation ?? 0)) / openingDebt;
             countries[index] = country with
             {
+                Maturities = _scenario.GlobalCalibration && country.Debt > 0
+                    ? BondMaturities.Close(BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with

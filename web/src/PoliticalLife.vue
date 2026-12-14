@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
+import FederalResults from './FederalResults.vue'
 import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
 
@@ -59,6 +60,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <div><dt>Private approval</dt><dd>{{ pct(power.approval) }}</dd></div>
       <div><dt>Declared approval</dt><dd>{{ pct(power.declared) }}</dd></div>
     </dl>
+    <FederalResults v-if="life.congress" :life="life" :congress="life.congress" :region-id="regionId" />
     <details class="assembly">
       <summary>{{ closed ? 'Representation and opinion blocs' : 'Parties, seats and polls' }}</summary>
       <template v-if="assembly">

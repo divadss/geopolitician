@@ -62,6 +62,7 @@ internal static class RankingViews
             var rate = currencies[def.CurrencyId].UnitsPerDollar;
             var territory = members.SelectMany(m => territories[m]).ToArray();
             var people = territory.Sum(t => Residents(t.Region));
+            var statisticalPopulation = territory.Where(t => !PopulationScope.Separate(t.Owner, t.Region.Id)).Sum(t => Residents(t.Region));
             var monetary = c.Institutions?.UsesMoney != false;
             var state = c.Institutions?.HasState != false;
             var series = members.SelectMany(m => history[m]).Where(o => o.Published > since)
@@ -88,8 +89,14 @@ internal static class RankingViews
             var stability = federation is null ? c.Politics?.Power.Stability : Average(m => m.Politics?.Power.Stability);
             if (map)
             {
-                rows.Add(new { Id = federation?.Id ?? c.Id, Members = federation?.Members,
-                    Gdp = monetary || federation != null ? (double?)annualized : null, Growth = growth, Stability = stability });
+                rows.Add(new
+                {
+                    Id = federation?.Id ?? c.Id,
+                    Members = federation?.Members,
+                    Gdp = monetary || federation != null ? (double?)annualized : null,
+                    Growth = growth,
+                    Stability = stability
+                });
                 continue;
             }
 
@@ -162,6 +169,7 @@ internal static class RankingViews
                     federation.Members,
                     Regime = "Federation",
                     Population = people,
+                    StatisticalPopulation = statisticalPopulation,
                     PopulationGrowth = Change(people, prior?.Population),
                     Density = Ratio(people, area),
                     Area = area,
@@ -180,6 +188,8 @@ internal static class RankingViews
                     Investment = Average(m => m.Development?.InvestmentShare),
                     Employment = Mean(r => r.Employment),
                     Health = Mean(r => r.HealthCoverage),
+                    ElectricityAccess = Average(m => m.Development?.Rural?.Electricity),
+                    DrinkingWater = Average(m => m.Development?.Rural?.DrinkingWater),
                     Education = Mean(r => r.EducationCoverage),
                     Satisfaction = Mean(r => r.Satisfaction),
                     Support = Average(m => m.GovernmentSupport),
@@ -227,6 +237,7 @@ internal static class RankingViews
                 def.Flag,
                 Regime = support?.Regime ?? InstitutionViews.Regime(def, c.Institutions),
                 Population = people,
+                StatisticalPopulation = statisticalPopulation,
                 PopulationGrowth = Change(people, prior?.Population),
                 Density = Ratio(people, area),
                 Area = area,
@@ -244,6 +255,8 @@ internal static class RankingViews
                 Inequality = economy?.Households.Gini,
                 Employment = observed?.Employment ?? Mean(r => r.Employment),
                 Health = d?.Health ?? Mean(r => r.HealthCoverage),
+                ElectricityAccess = d?.Rural?.Electricity,
+                DrinkingWater = d?.Rural?.DrinkingWater,
                 Education = d?.Education ?? Mean(r => r.EducationCoverage),
                 Satisfaction = Mean(r => r.Satisfaction),
                 Support = state ? (double?)c.GovernmentSupport : null,

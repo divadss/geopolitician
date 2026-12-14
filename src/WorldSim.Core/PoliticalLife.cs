@@ -12,7 +12,8 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
     ImmutableArray<PoliticalParty> Parties, ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups,
     ImmutableArray<Minister> Ministers, ImmutableArray<Bill> Bills, ImmutableArray<PoliticalRecord> History,
     IReadOnlyDictionary<string, int>? Senate, double Memory, double Trust, double Services, double Transfers,
-    double Payroll, double Turnout, string Agreement, string Issue, int Term, PartySystem? PartiesDetail = null)
+    double Payroll, double Turnout, string Agreement, string Issue, int Term, PartySystem? PartiesDetail = null,
+    FederalCongress? Congress = null)
 {
     public CountryDefinition WithParties(CountryDefinition definition)
     {

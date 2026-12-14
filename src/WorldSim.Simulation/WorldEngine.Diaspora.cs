@@ -17,7 +17,15 @@ public sealed partial class WorldEngine
         var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince <= world.Date && d.PeaceOn == null && d.DomesticOpposition == null)
             .Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)).ToHashSet(StringComparer.Ordinal);
         var links = countries.Select(c => (c.Progress?.Diaspora ?? []).Where(x => x.Residents > 0 && _countryIndex.ContainsKey(x.Host))
-            .ToDictionary(x => x.Host, x => x with { Returned = 0, SkilledDepartures = 0, SkilledReturns = 0, SavingsBroughtHomeUsd = 0 })).ToArray();
+            .ToDictionary(x => x.Host, x => x with
+            {
+                Integrating = (long)Math.Floor(x.Integrating *
+                (.975 - .017 * (countries[_countryIndex[x.Host]].Development?.Education ?? .5))),
+                Returned = 0,
+                SkilledDepartures = 0,
+                SkilledReturns = 0,
+                SavingsBroughtHomeUsd = 0
+            })).ToArray();
         // These people are already included in the opening census. Never add them
         // again on reload, or retroactively replace a running world's communities.
         if (world.Date == _scenario.Start.AddMonths(1))
@@ -42,7 +50,11 @@ public sealed partial class WorldEngine
                 var repatriated = group.Where(f => f.Id.Contains("/refugee_return/", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
                 var ordinary = group.Where(f => !f.Id.Contains("/refugee_", StringComparison.Ordinal) &&
                     !f.Id.StartsWith("political-", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
-                var voluntary = Math.Min(ordinary, (existing?.PendingReturns ?? 0) + (long)Math.Round((existing?.Residents ?? 0) * .002));
+                var homeCountry = countries[to];
+                var opportunity = Math.Clamp((homeCountry.Development?.Observation.Employment ?? .85) -
+                    (homeCountry.Society?.Civic?.Risk ?? 0), 0, 1);
+                var returnRate = (.001 + .0013 * opportunity) * (MigrationMarket.ReturnPriority(b) ? 2 : 1);
+                var voluntary = Math.Min(ordinary, (existing?.PendingReturns ?? 0) + (long)Math.Round((existing?.Residents ?? 0) * returnRate));
                 var back = Math.Min(existing?.Residents ?? 0, repatriated + voluntary);
                 var experienced = Math.Min(back, (long)Math.Round(back * (existing?.Qualified ?? 0) /
                     (double)Math.Max(1L, existing?.Residents ?? 0)));
@@ -55,13 +67,18 @@ public sealed partial class WorldEngine
             var a = countries[from];
             var b = countries[to];
             var migrants = total - back;
-            var share = Math.Clamp((a.EconomyReport?.Labour.SkilledShare ?? .35) *
+            var pull = Math.Clamp(Math.Log(Math.Max(.01, b.EconomyReport?.RealPerCapita ?? 1) /
+                Math.Max(.01, a.EconomyReport?.RealPerCapita ?? 1)), -2, 2);
+            var selection = 1 + .11 * pull + .28 * ((a.Society?.Civic?.Risk ?? 0) - (b.Society?.Civic?.Risk ?? 0))
+                + .25 * ((b.Development?.Observation.Employment ?? .85) - .85);
+            var share = Math.Clamp(selection * (a.EconomyReport?.Labour.SkilledShare ?? .35) *
                 (1 + .35 * Math.Max(0, (b.Development?.Education ?? 0) - (a.Development?.Education ?? 0))), 0, .9);
             var trained = (long)Math.Round(migrants * share);
             var outgoing = links[from].GetValueOrDefault(b.Id) ?? new MigrationCommunity(b.Id, 0, 0, 0, 0, 0, 0);
             links[from][b.Id] = outgoing with
             {
                 Residents = outgoing.Residents + migrants,
+                Integrating = outgoing.Integrating + migrants,
                 Qualified = outgoing.Qualified + trained,
                 SkilledDepartures = trained
             };
@@ -74,6 +91,7 @@ public sealed partial class WorldEngine
                 links[to][a.Id] = home with
                 {
                     Residents = home.Residents - back,
+                    Integrating = Math.Min(home.Integrating, home.Residents - back),
                     Qualified = Math.Clamp(home.Qualified - experienced, 0, home.Residents - back),
                     PendingReturns = Math.Max(0, home.PendingReturns - workersReturning),
                     Returned = back,

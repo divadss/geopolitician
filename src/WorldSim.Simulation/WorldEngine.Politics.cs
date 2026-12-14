@@ -44,7 +44,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private readonly EconomicReport economy = state.EconomyReport!;
     private readonly Development society = state.Development!;
     private readonly List<PoliticalRecord> records = [];
-    private readonly PoliticalSystem system = PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition);
+    private readonly PoliticalSystem system = PoliticalBallots.Law(
+        PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition), country.Id, date);
     private double Draw(string key) => RandomEventCalendar.Sample(seed, date, key, country.Id);
     private static double Score(double value) => Math.Clamp(value, 0, 100);
     private static double Adjust(double current, double target, double rate) => Score(current + (target - current) * rate);
@@ -119,11 +120,12 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var pressure = society.Pressure?.Severity ?? 0;
         var issue = LeadingIssue();
         var performance = Score(state.GovernmentSupport + Math.Clamp(65 * (growth - .025) +
-            36 * (economy.AnnualWageGrowth ?? 0) - 65 * Math.Max(0, inflation - .035), -22, 12) - pressure * 10);
+            36 * (economy.AnnualWageGrowth ?? 0) - 65 * Math.Max(0, inflation - .035), -22, 12) - pressure * 10 - 24 * (state.Society?.Civic?.Risk ?? 0));
         var memory = Adjust(prior?.Memory ?? state.GovernmentSupport, performance - 12 * (state.Progress?.CrisisMemory ?? 0), .09);
         var power = Balance(memory, out var succession);
         var parties = Organize(power, memory, issue);
-        var electorate = Survey(regions, parties, power, memory);
+        var snapshot = country.Id == "USA" ? regions.ToArray() : null;
+        var electorate = Survey(snapshot ?? regions, parties, power, memory);
         var polls = Polls(parties, electorate.Regions, power);
         var cabinet = Ministers(polls, power);
         if (date.Month == 10 && power.Competition >= 38 && polls.Any(p => p.Admitted) && date.Year % 2 == 0)
@@ -131,7 +133,9 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 $"Results recorded for {electorate.Regions.Length} regions.");
         var trust = Adjust(prior?.Trust ?? 60, .4 * memory + .35 * cabinet.Average(m => m.Integrity)
             + .25 * (100 - power.Corruption), .12);
-        var senate = RenewUpper(polls);
+        var congress = snapshot == null ? null : FederalElections.Close(prior, date, polls, electorate.Regions,
+            snapshot.ToDictionary(r => r.Item1.Id, r => r.Item3));
+        var senate = congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
         Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust);
         var assembly = Floor(ref polls);
@@ -156,7 +160,8 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             cabinet = Ministers(polls, power, assembly);
         var partners = assembly?.Cabinet ?? [];
         var majority = assembly is not null && partners.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
-        var agreement = assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
+        var agreement = assembly is { Caretaker: true, Confidence: not null } ? "Technocratic cabinet" :
+            assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
         if (prior is not null && (prior.Term != state.GovernmentTerm || prior.Agreement != agreement))
@@ -166,7 +171,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         power = power with { Competition = laws.Institutions.Practice.Axes.Competition };
         var life = new PoliticalLife(date, system, power, polls, electorate.Regions, electorate.Groups, cabinet,
             laws.Bills, [.. (prior?.History ?? []).Concat(records).TakeLast(24)], senate, memory, trust,
-            laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills));
+            laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills), congress);
         var result = state with
         {
             Politics = life,

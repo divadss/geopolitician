@@ -94,9 +94,20 @@ public sealed partial class WorldEngine
             var localRate = openingRates[_countryCurrencies[index]].UnitsPerDollar;
             double output = 0, prices = 0, weights = 0, jobs = 0, workforce = 0, education = 0, health = 0, energy = 0,
                 demand = 0, shortfall = 0, investment = 0, nominal = 0, orders = 0, delivered = 0;
+            double retained = 0, low = 0, middle = 0, high = 0, foodWeight = 0;
             foreach (var i in regions)
             {
                 var region = result.Regions[i];
+                if (region.Accounts?.Food is { Demand: > 0 } rations)
+                {
+                    var covered = Math.Clamp(rations.Consumed / rations.Demand, 0, 1);
+                    var consumption = rations.Access ?? new FoodAccess(0, covered, covered, covered);
+                    foodWeight += rations.Demand;
+                    retained += consumption.OwnConsumption;
+                    low += rations.Demand * consumption.Lower;
+                    middle += rations.Demand * consumption.Middle;
+                    high += rations.Demand * consumption.Upper;
+                }
                 var residents = Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(region.Id));
                 pop += residents;
                 if (vital.TryGetValue(region.Id, out var v))
@@ -151,8 +162,17 @@ public sealed partial class WorldEngine
             var ages = DevelopmentModel.Age(old?.Ages, pop, births, deaths, migration, birthRate,
                 seniors > 0 ? seniors : 0.21 - 5 * birthRate);
             var vitalProfile = _scenario.Civil?.Profile(country.Id, date.AddMonths(-1).Year);
+            RuralConditions? rural = null;
             if (_scenario.Id == "world-2000")
-                ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation, vitalProfile?.Mortality);
+            {
+                var meals = foodWeight > 0 ? new FoodAccess(retained / foodWeight, low / foodWeight,
+                    middle / foodWeight, high / foodWeight) : new FoodAccess(0, 1, 1, 1);
+                var transit = _inland?.Gateway(result, country.Id);
+                rural = RuralEconomy.Services(RuralProfile.For(country.Id), old?.Rural, observation, health, education, share,
+                    meals, transit?.Port, transit?.Availability ?? 1);
+                ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation, vitalProfile?.Mortality,
+                    rural.UnderFiveRisk != null ? rural.UnderFiveDeaths : null);
+            }
             var pressure = DevelopmentModel.Escalate(country, observation, triggers[country.Id].FirstOrDefault()?.Id, events);
             if (old?.Pressure?.Stage != pressure?.Stage)
             {
@@ -232,6 +252,33 @@ public sealed partial class WorldEngine
             }
 
             var trend = old?.Trend ?? 1;
+            if (_scenario.GlobalCalibration && country.EconomyReport is { } labourMarket)
+            {
+                // Weak replacement investment and low entry in mature economies can stall productivity.
+                var frontier = Math.Clamp(((weights > 0 ? technology / weights : 1) - .8) / .3, 0, 1);
+                var firms = labourMarket.Industries.Sum(b => b.Small + b.Medium + b.Large);
+                var renewal = labourMarket.Industries.Sum(b => b.Opened) / Math.Max(1d, firms);
+                var gapToSavings = Math.Max(0, (definition.OpeningDemand?.InvestmentShare ?? share)
+                    - (definition.OpeningDemand?.GrossSavingShare ?? share) - .05);
+                var stalled = Math.Clamp((.248 - share) * .22 + (.008 - renewal) * .4, 0, .016);
+                // A fast-growing economy with ample room to modernise is less exposed to stagnation.
+                var maturity = Math.Clamp((.022 - (definition.OpeningDemand?.PotentialGrowth ?? .02)) / .012, 0, 1);
+                // With sound public finances or spare domestic savings, investment can recover
+                // without prolonged crowding out of private borrowers.
+                var debtPressure = Math.Clamp((labourMarket.Treasury.DebtRatio - .38) / .32, 0, 1);
+                var investmentPressure = Math.Max(debtPressure, Math.Min(1, gapToSavings * 20));
+                var drag = frontier * (.08 + 1.45 * maturity * investmentPressure) * stalled +
+                    frontier * Math.Min(.012, gapToSavings * .21);
+                trend *= Math.Pow(1 - drag, 1d / 12);
+            }
+            // Persistent disruption slows capital formation beyond the immediate loss of demand.
+            if (country.Society?.Civic is { } civic)
+            {
+                var overhang = Math.Max(0, civic.ReputationLoss - .15);
+                var financed = country.EconomyReport?.Industries.Sum(b => b.Investment) ?? 0;
+                var innovative = Math.Min(1, civic.VentureCapital / Math.Max(.001, financed) * 50);
+                trend *= Math.Pow(1 - .067 * overhang + .006 * innovative * Math.Max(0, 1 + civic.TechCycle), 1d / 12);
+            }
             if (date <= _scenario.Start.AddYears(5) && definition.OpeningDemand is { } openingDemand)
             {
                 // Compare investment with the opening share. The separate return
@@ -297,7 +344,7 @@ public sealed partial class WorldEngine
             {
                 GovernmentSupport = observation.Support,
                 Development = new(observation, ages,
-                policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality)
+                policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality, rural)
             };
 
             void Publish(string type, string title, string reason, string? cause = null, string? partner = null) =>

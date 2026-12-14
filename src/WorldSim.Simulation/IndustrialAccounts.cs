@@ -68,11 +68,13 @@ internal sealed record IndustrialBasket(double[] Weights, double[][]? Months, do
 {
     internal double Factor(int month) => Months?[month - 1].Sum() ?? 1;
 
-    internal double Average(IndustrialDuties rates, int month)
+    internal IndustrialDuties Apply(IndustrialDuties rates, int month)
     {
         var w = Months?[month - 1] ?? Weights;
-        return (rates.Machinery * w[0] + rates.Electronics * w[1] + rates.Metals * w[2] + rates.Vehicles * w[3]) / w.Sum();
+        return rates with { Basket = new(w[0], w[1], w[2], w[3]) };
     }
+
+    internal double Average(IndustrialDuties rates, int month) => Apply(rates, month).Average;
 
     internal IndustrialDuties? EffectiveRates => Assessed == null ? null : new(Assessed[0], Assessed[1], Assessed[2], Assessed[3]);
 

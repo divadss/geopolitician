@@ -124,7 +124,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // The participation estimate cannot be lower than the number already on payroll.
         var availableWorkers = Math.Max(defense.Personnel, Workforce(populationChange) - defense.RecoveringWorkers);
         var civilianWorkers = Math.Max(0, availableWorkers - defense.Personnel);
-        var hiringAdjustment = authority?.EconomyReport?.Labour.HiringAdjustment ?? 0;
+        var localRisk = old.Community?.Resilience?.Risk ?? 0;
+        var hiringAdjustment = (authority?.EconomyReport?.Labour.HiringAdjustment ?? 0)
+            - .075 * localRisk - .03 * (authority?.Society?.Civic?.ReputationLoss ?? 0);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock, hiringAdjustment);
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
 
@@ -170,7 +172,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var openingSavings = past?.HouseholdSavings ?? resources * 0.5;
         var householdEnergyBill = energy.HouseholdUse * energyPrice;
         // Farm production is outside BusinessOperatingSurplus. Return the farm
-        // share of last month's local sales (including own consumption) to
+        // share of last month's local sales (excluding own consumption) to
         // households. Exclude imports, donated goods and unsold harvests.
         var farmIncome = past?.Food?.FarmIncome ?? 0;
         var disposableIncome = payroll + dividends + farmIncome + transfers + (credit?.HouseholdDepositIncome ?? 0) - incomeTax - payrollContributions;
@@ -214,6 +216,16 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var foodPurchased = Math.Max(0, Math.Min(foodAvailable, foodDemand) - donatedConsumption);
         if (usesMoney)
             foodPurchased = Math.Min(foodPurchased, Math.Max(0, householdResources - householdEnergyBill) / foodPrice);
+        FoodAccess? foodAccess = null;
+        if (usesMoney && calibratedMarket && staple.HasValue && authority != null && foodDemand > 0)
+        {
+            var domestic = old.FoodStock - (past?.Food?.ImportedStock ?? 0) + harvest - foodExports - foodAid.Sent;
+            var own = .48 * (RuralProfile.For(authority.Id)?.Smallholders ?? 0) * (1 - (region.OpeningUrban ?? .3));
+            (foodAccess, foodPurchased) = RuralEconomy.Allocate(authority, foodDemand, foodAvailable, domestic,
+                donatedConsumption, Math.Max(0, householdResources - householdEnergyBill) / foodPrice, own);
+        }
+        var homeFood = foodAccess?.OwnConsumption ?? 0;
+        var imputed = homeFood * foodTradePrice;
         var foodBill = foodPurchased * foodPrice;
 
         var seasonalTravel = month.Month is >= 6 and <= 8 ? 0.041 : 0.026;
@@ -240,7 +252,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var plannedInvestment = targetInvestment * potential * nominalBase;
         // Gross fixed capital formation already includes public construction.
         if (demandCalibration is not null) plannedInvestment = Math.Max(0, plannedInvestment - publicConstructionBudget);
-        var investmentSpending = plannedInvestment * (authority?.Society?.EnterpriseInvestment ?? 1) * (1 - .165 * (authority?.EconomyReport?.Funding?.Stress ?? 0))
+        // Excess storage ties up working capital. Physical losses are settled separately.
+        var storage = calibratedMarket ? Math.Min(.025, .0015 * Math.Max(0, old.FoodStock / Math.Max(.001, foodDemand) - 6)) : 0;
+        var investmentSpending = plannedInvestment * (1 - storage) * (authority?.Society?.EnterpriseInvestment ?? 1) * (1 - .165 * (authority?.EconomyReport?.Funding?.Stress ?? 0))
             * (1 - investmentRisk) / Math.Pow(materialCost, .10)
             * Math.Clamp(1 - rateChange * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
         if (demandCalibration is null) investmentSpending *= prices.Industry;
@@ -264,13 +278,24 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var committed = power.InvestmentUsd * exchangeRate * grid.Demand / power.Demand;
             industryInvestmentShare += (.82 - industryInvestmentShare) * Math.Clamp(committed / investmentSpending, 0, PowerConstruction.InvestmentLimit);
         }
-        var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
-        var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
         var technology = (old.TechnologyAdoption?.InUse.Industry ?? old.Technology) / (old.TechnologyReference ?? 1);
         var capitalRatio = referenceCapital > 0 ? Math.Clamp(usableCapital / referenceCapital, 0, 1.5) : 0;
         var capacity = demandCalibration is null ? capitalRatio : Math.Pow(capitalRatio, 0.38) * Math.Pow(potential, 0.62);
         // Contract employees and capital remain in the industrial totals. Only the
         // uncommitted share can also satisfy civilian orders.
+        // Local suppliers are exposed to demand in their leading branch.
+        if (calibratedMarket && RegionalProfile.Specialization(region.Id) is { } sector &&
+            authority?.EconomyReport?.Industries.FirstOrDefault(b => b.Name == sector) is { ValueAdded: > 0 } branch)
+        {
+            var exposure = Math.Clamp(AmericanState.For(region.Id)?.Concentration ?? 1.5, 1, 4);
+            var shock = Math.Clamp(branch.Demand / branch.ValueAdded - 1, -.4, .4) * .035 * exposure;
+            if (sector is "Tourism" or "Finance" or "IT and communications" or "Transport")
+                industryInvestmentShare -= shock * industryInvestmentShare * (1 - industryInvestmentShare);
+            else capacity *= 1 + shock;
+        }
+        // Change the mix of orders within the funded envelope.
+        var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
+        var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
         var industryCapacity = _industry * _capacityFactor * technology * capacity * (1 - productionLoss) * (1 - defense.CapitalShare);
         var industryLaborCapacity = _industry * _capacityFactor * technology * industry.AvailableShare * potential * (1 - defense.LaborShare);
         var energyCapacity = _industry * _capacityFactor * technology * coverage * potential;
@@ -325,17 +350,17 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             region.EnergyProduction * energyPrice, government, productTaxes, defense.Spending + defense.Exports - defense.Imports,
             foodPurchased * (foodPrice - foodTradePrice));
 
-        var foodConsumed = foodPurchased + donatedConsumption;
+        var foodConsumed = foodPurchased + donatedConsumption + homeFood;
         var storageLoss = calibratedMarket && staple.HasValue
-            ? FoodMarket.StorageLoss(old.FoodStock, foodDemand, foodPurchased + foodExports + foodAid.Sent) : 0;
+            ? FoodMarket.StorageLoss(old.FoodStock, foodDemand, foodPurchased + homeFood + foodExports + foodAid.Sent) : 0;
         var foodStock = foodAvailable - foodConsumed - storageLoss;
         // Settle local sales at this month's wholesale price. Carry forward
         // unsold imports and aid so a later resale cannot become farm income.
         var outsideFood = (past?.Food?.ImportedStock ?? 0) + foodImports + foodAid.Received;
         var oldImports = past?.Food?.ImportedStock ?? 0;
         var lostImports = Math.Min(storageLoss, Math.Max(0, oldImports - foodPurchased - foodExports - foodAid.Sent));
-        var importedStock = Math.Clamp(outsideFood - foodConsumed - foodExports - foodAid.Sent - lostImports, 0, Math.Max(0, foodStock));
-        var localSales = Math.Max(0, foodConsumed + foodExports - outsideFood);
+        var importedStock = Math.Clamp(outsideFood - (foodConsumed - homeFood) - foodExports - foodAid.Sent - lostImports, 0, Math.Max(0, foodStock));
+        var localSales = Math.Max(0, foodConsumed - homeFood + foodExports - outsideFood);
         var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice;
         var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
         var householdConsumption = localHouseholdConsumption + travelSpending;
@@ -348,7 +373,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Physical write-offs reduce wealth, outside the purchases and sales in GDP.
         var inventoryValueChange = (industryInventory - openingInventory) * prices.Industry
             + (foodStock + storageLoss - old.FoodStock) * foodTradePrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
-        var expenditure = new ExpenditureAccounts(householdConsumption + donatedConsumptionValue,
+        var expenditure = new ExpenditureAccounts(householdConsumption + donatedConsumptionValue + imputed,
             government + defense.Spending, totalInvestment,
             inventoryValueChange, exports * energyPrice + foodExports * foodTradePrice + visitorReceipts + aidDispatches + operatorReceipts + industrialExports + defense.Exports,
             imports * energyPrice + foodImports * foodTradePrice + travelSpending + aidReceipts + industrialTrade.ImportCost + defense.Imports, publicInvestment,
@@ -430,18 +455,19 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         }
         // Payroll follows the labour force. Living standards use all residents present
         // during the period, including children, retirees and displaced households.
-        var purchasingPowerRatio = RealIncomeRatio(disposableIncome, referenceIncome / potential, consumerPrices,
+        var purchasingPowerRatio = RealIncomeRatio(disposableIncome + imputed, referenceIncome / potential, consumerPrices,
             region.Population, residents ?? region.Population + populationChange);
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
+        var congestion = calibratedMarket ? RegionalBalance.Congestion(old, region.Population) : 0;
         var satisfaction = Economy.Adjust(old.Satisfaction,
-            Math.Clamp(_satisfactionTarget + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * blackout - 4 * (power?.Poverty ?? 0) - 25 * defense.JobShock, 0, 100), 0.42);
+            Math.Clamp(_satisfactionTarget - 12 * (1 - (foodAccess?.Lower ?? 1)) - 6 * congestion + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * blackout - 4 * (power?.Poverty ?? 0) - 25 * defense.JobShock, 0, 100), 0.42);
 
-        var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome + donatedConsumptionValue,
+        var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome + donatedConsumptionValue + imputed,
             Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,
             usableCapital + capitalGoods + capitalServices - depreciation, depreciation, energy.HouseholdUse, industrialEnergy, nextPrices,
             staple.HasValue || foodAid != default || seasonalHarvestLoss != 0
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent,
-                    staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0, storageLoss, staple?.IslandReserveMonths ?? 0)
+                    staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0, storageLoss, staple?.IslandReserveMonths ?? 0, foodAccess)
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
@@ -484,7 +510,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
     private Labor PlanServiceLabor(RegionState old, double shortage, double workers, double hiringAdjustment) =>
         Hire(workers * (1 - _industryJobs), old.Accounts?.Production.Services.Jobs, old.Employment,
-            _opening.Employment + hiringAdjustment - shortage * 0.02 + LaborDemand(old.Accounts?.Production.Services),
+            _opening.Employment + hiringAdjustment + (calibratedMarket ? RegionalBalance.SeasonalJobs(old) : 0) - shortage * 0.02 + LaborDemand(old.Accounts?.Production.Services),
             0.26, _services, _workers * (1 - _industryJobs));
 
     private Labor PlanIndustryLabor(RegionState old, double shortage, double workers, double jobShock, double hiringAdjustment) =>
@@ -492,8 +518,31 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             _opening.Employment + hiringAdjustment - shortage * 0.26 - jobShock - .45 * InfrastructureLedger.Industry(old) + LaborDemand(old.Accounts?.Production.Industry),
             0.52, _industry, _workers * _industryJobs);
 
-    private double LaborDemand(SectorAccounts? prior) => calibratedMarket && prior is { AvailableHours: > 0 }
-        ? Math.Clamp((prior.WorkedHours / prior.AvailableHours - 0.75) * 0.085, -0.06, 0.02) : 0;
+    private double LaborDemand(SectorAccounts? prior)
+    {
+        if (!calibratedMarket || prior is not { AvailableHours: > 0 }) return 0;
+        var utilisation = prior.WorkedHours / prior.AvailableHours;
+        var hiring = Math.Clamp((utilisation - .75) * .085, -.06, .02);
+        // At very high employment it takes time to match vacancies to local skills.
+        // Slack amplifies separations. Tight markets absorb this friction again.
+        if (AmericanState.For(region.Id) is { } local)
+        {
+            var tight = Math.Clamp((.08 - local.Jobless) / .04, 0, 1);
+            // Do not treat all idle hours as layoffs. Bound the adjustment even in a shutdown.
+            hiring -= tight * Math.Clamp(1 - utilisation, 0, .22) * .145;
+        }
+        // Where local unemployment is measured, employers can tap part of the regional
+        // labour reserve. Weak demand or limited training reduces the number of matches.
+        if (RegionalProfile.For(region.Id)?.Unemployment != null)
+        {
+            var reserve = Math.Max(0, .93 - _opening.Employment);
+            var access = Math.Clamp((region.OpeningTechnology - .8) / .16, 0, 1);
+            var participationGap = Math.Clamp((.5 - _opening.LaborForceShare) / .08, 0, 1);
+            hiring += .55 * reserve * access * participationGap * _opening.EducationCoverage *
+                Math.Clamp((utilisation - .45) / .32, 0, 1);
+        }
+        return hiring;
+    }
 
     private double FoodPrice(RegionState old, double exchangeRate, FoodSupply? staple) =>
         staple is { } supplied ? supplied.UnitPriceUsd * exchangeRate

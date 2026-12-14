@@ -71,6 +71,8 @@ internal sealed class PublicServiceModel
         {
             var previous = world.Regions[index];
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
+            // The census already includes newcomers. Only additional language and intake work is added.
+            var onboarding = governments.GetValueOrDefault(_countryIds[index])?.Society?.Civic?.IntegrationLoad ?? 0;
             var nominal = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
             var appropriation = nominal * (fiscalFunding?[index] ?? _referenceFunding[index]);
             var operation = 1d;
@@ -99,7 +101,7 @@ internal sealed class PublicServiceModel
                 var effect = randomEvents?.Get("school", index) ?? default;
                 var schoolPopulation = IntakeScale(vital.GetValueOrDefault(settings.RegionId), month.Year,
                     present, _regions[index].Population);
-                var places = AdjustCapacity(Prepare(education, appropriation * school, lostFte, schoolPopulation, settings.RegionId,
+                var places = AdjustCapacity(Prepare(education, appropriation * school, lostFte, schoolPopulation * (1 + .4 * onboarding), settings.RegionId,
                     PublicCapacityKind.Education, investment, operation * school), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
                     * (1 - InfrastructureLedger.Services(previous)));
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
@@ -116,7 +118,7 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var care = AdjustCapacity(Prepare(healthcare, appropriation * clinic, 0, present, settings.RegionId,
+                var care = AdjustCapacity(Prepare(healthcare, appropriation * clinic, 0, present * (1 + .18 * onboarding), settings.RegionId,
                     PublicCapacityKind.Healthcare, investment, operation * clinic), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 care = care with

@@ -40,7 +40,7 @@ internal sealed partial class PoliticalMonth
 
     private List<PartyTie> Relations(ImmutableArray<PoliticalParty> parties, IReadOnlyList<Bill> bills)
     {
-        var old = Previous?.Relations.ToDictionary(r => (r.A, r.B), r => r.Trust);
+        var old = Previous?.Relations.ToDictionary(r => (r.A, r.B), r => r);
         var settled = bills.Where(b => b.Decided == date && b.Division != null).ToArray();
         List<PartyTie> ties = [];
         for (int i = 0; i < parties.Length; i++)
@@ -48,18 +48,25 @@ internal sealed partial class PoliticalMonth
             {
                 var a = parties[i];
                 var b = parties[j];
-                var previous = old?.GetValueOrDefault((a.Id, b.Id), 50) ?? 50;
+                var previousTie = old?.GetValueOrDefault((a.Id, b.Id)) ?? old?.GetValueOrDefault((b.Id, a.Id));
+                var previous = previousTie?.Trust ?? 50;
+                var rivals = a.Organization?.Bloc is { } blocA && b.Organization?.Bloc is { } blocB && blocA != blocB;
+                var rivalry = previousTie?.Rivalry ?? (rivals ? 65 : 0);
                 var allies = pact.Partners.Contains(a.Id) && pact.Partners.Contains(b.Id);
                 var target = 74 - 1.28 * a.Program.Distance(b.Program) + (allies ? 9 - pact.Disputes * 7 : 0);
                 if (a.Organization?.Parent == b.Id || b.Organization?.Parent == a.Id) target -= 23;
                 var trust = Adjust(previous, target, .055);
+                rivalry = Adjust(rivalry, rivals ? 82 : allies || ElectoralAlliances.Allied(a, b) ? 0 :
+                    Math.Max(0, 40 - trust), .019);
                 foreach (var bill in settled)
                 {
                     if (!bill.Division!.TryGetValue(a.Id, out var first) || !bill.Division.TryGetValue(b.Id, out var second)) continue;
                     bool Supports(string id, int yes) => yes * 2 > state.Assembly!.Seats[id];
-                    trust = Score(trust + (Supports(a.Id, first) == Supports(b.Id, second) ? 2 : allies ? -9 : -2));
+                    var together = Supports(a.Id, first) == Supports(b.Id, second);
+                    trust = Score(trust + (together ? 2 : allies ? -9 : -2));
+                    rivalry = Score(rivalry + (together ? -1 : allies ? 6 : 1));
                 }
-                ties.Add(new(a.Id, b.Id, trust));
+                ties.Add(new(a.Id, b.Id, trust, rivalry));
             }
         return ties;
     }
@@ -67,6 +74,13 @@ internal sealed partial class PoliticalMonth
     private AssemblyState? Floor(ref ImmutableArray<PoliticalParty> parties)
     {
         var a = state.Assembly;
+        if (a is { Caretaker: true, Pending: null, ConfidenceLostOn: { } lost, Confidence: not null } &&
+            date.DayNumber - lost.DayNumber >= 180 && state.NextElection > date.AddDays(60) && state.ElectionCycle != null)
+        {
+            callEarly = true;
+            Record("Confidence vote", "The temporary reform mandate expired.", true);
+            return a with { Confidence = null };
+        }
         if (a is not { Provisional: false, Pending: null, Caretaker: false } ||
             state.ElectionCycle is { ReviewOn: not null } or { RerunOrderedOn: not null } or { SuspendedOn: not null }) return a;
         // Transfer sitting mandates only for a conservative list of free-mandate legislatures.
@@ -109,6 +123,20 @@ internal sealed partial class PoliticalMonth
             pact.Months < 4 || a.ConfidenceLostOn != null) return a;
 
         var majority = a.Seats.Values.Sum() / 2 + 1;
+        var danger = state.Society?.Civic?.Risk ?? 0;
+        var seatsHeld = members.Sum(id => a.Seats.GetValueOrDefault(id));
+        if (danger > .48 && seatsHeld < majority * 1.35 && Draw("unity") < danger * .4)
+        {
+            var ally = parties.Where(p => p.Admitted && !members.Contains(p.Id) && a.Seats.GetValueOrDefault(p.Id) > 0)
+                .MaxBy(p => a.Seats[p.Id] * (1 + p.Cohesion / 100));
+            if (ally != null)
+            {
+                var joint = members.Append(ally.Id).ToArray();
+                pact = pact with { Partners = joint };
+                Record("National unity", $"{ally.Name} joined the government during a national crisis.", true);
+                return a with { Cabinet = joint };
+            }
+        }
         // In flexible parliamentary terms a minority cabinet may seek a
         // stronger mandate while ahead. Fixed terms still require a failed vote.
         if (country.ElectionLaw.TermIsMaximum && date.Month == 6 && pact.Months >= 18 &&
@@ -132,10 +160,20 @@ internal sealed partial class PoliticalMonth
         var broken = pledges.Count(g => g.Term == pact.Term && g.Agreed && g.Status is "Missed" or "Blocked" &&
             g.Reason != "External shock");
         var sponsor = members[0];
-        var unrest = members.Skip(1).OrderBy(id => Previous?.Trust(sponsor, id)).FirstOrDefault();
+        var manifestos = parties.ToDictionary(p => p.Id, p => p.Program);
+        double Leverage(string id)
+        {
+            var pivotal = seatsHeld >= majority && seatsHeld - a.Seats.GetValueOrDefault(id) < majority;
+            var missed = pledges.Any(g => g.Term == pact.Term && g.Agreed && g.Sponsor == id &&
+                g.Status is "Missed" or "Blocked" && g.Reason != "External shock");
+            var division = manifestos.TryGetValue(id, out var small) && manifestos.TryGetValue(sponsor, out var lead)
+                ? Math.Max(0, Math.Abs(lead.Secularism - small.Secularism) - 25) : 0;
+            return (missed ? pivotal ? 26 : 15 : 0) + .31 * division;
+        }
+        var unrest = members.Skip(1).OrderBy(id => (Previous?.Trust(sponsor, id) ?? 50) - Leverage(id)).FirstOrDefault();
         var friction = 8 * pact.Disputes + 6 * broken + 25 * stress + 42 - state.GovernmentSupport;
         var veto = pledges.Any(g => g.Term == pact.Term && g.Sponsor == unrest && g.Reason == "Coalition veto");
-        var exitPressure = friction + (veto ? 13 : 0) + 60 - (unrest == null ? 60 : Previous?.Trust(sponsor, unrest) ?? 50);
+        var exitPressure = friction + (unrest == null ? 0 : Leverage(unrest)) + (veto ? 13 : 0) + 60 - (unrest == null ? 60 : Previous?.Trust(sponsor, unrest) ?? 50);
         var exit = unrest != null && exitPressure > 10 && Draw("coalition exit") < Math.Min(.5, exitPressure / 400);
         var budget = date.Month == 12 || pact.Budget == "Provisional";
         if (!budget && !exit && !(date.Month is 3 or 9 && friction > 32)) return a;
@@ -195,13 +233,19 @@ internal sealed partial class PoliticalMonth
                 };
             }
         }
-        callEarly = true;
+        var backing = parties.Where(p => p.Admitted && a.Seats.ContainsKey(p.Id) && p.Program.Liberties >= 42 &&
+            p.Cohesion >= 40).Select(p => p.Id).ToArray();
+        var mandate = (economy.Treasury.DebtRatio > .9 || economy.Funding?.Stress > .4 || economy.AnnualGrowth < -.025) &&
+            backing.Sum(id => a.Seats[id]) >= a.Seats.Values.Sum() / 2 + 1 && state.NextElection > date.AddMonths(6);
+        callEarly = !mandate;
+        var supportPact = mandate ? new ConfidenceAgreement(backing, "Temporary reform mandate", date.AddDays(7)) : null;
+        if (mandate) Record("Confidence vote", "A parliamentary majority supports a temporary government of experts.", true);
         return a with
         {
             ConfidenceLostOn = date,
             Confidence = null,
             Pending = new(date.AddDays(7), [],
-            new(null, "independent-caretaker", "Independent (technocratic)"), CauseId: events[^1].Id, Caretaker: true)
+            new(null, "independent-caretaker", "Independent (technocratic)"), supportPact, CauseId: events[^1].Id, Caretaker: true)
         };
     }
 

@@ -7,7 +7,7 @@ public sealed record TourismDestination(string RegionId, int Beds, double Overni
 
 public sealed record PassengerLink(string FromRegionId, string ToRegionId, string Mode,
     int MonthlyCapacity, double AnnualOvernightDemand, double AnnualDayDemand, int NightsPerStay,
-    double FareUsd = 0, string? OperatorRegionId = null);
+    double FareUsd = 0, string? OperatorRegionId = null, string? Purpose = null, string? GatewayRegionId = null);
 
 public sealed record PassengerRestriction(string FromRegionId, string ToRegionId, DateOnly Month, double LostShare);
 
@@ -17,7 +17,7 @@ public sealed record TourismDefinition(ImmutableArray<TourismDestination> Destin
 public sealed record VisitorFlow(string FromRegionId, string ToRegionId, string Mode, bool CrossBorder,
     int PassengerCapacity, double RequestedTrips, long OvernightTrips, long DayTrips, long BedNights,
     double SpendingUsd, double DestinationTaxUsd, double FareRevenueUsd = 0, string? OperatorRegionId = null,
-    bool FareCrossBorder = false);
+    bool FareCrossBorder = false, string? Purpose = null, string? GatewayRegionId = null);
 
 public sealed record TourismState(ImmutableArray<VisitorFlow> Flows);
 

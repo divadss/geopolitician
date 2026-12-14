@@ -115,6 +115,7 @@ internal static class ExecutiveCalendar
         var canRun = !cycle.Officeholder.Acting && rules.CanStand(cycle, cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
+        PresidentialResult? result = null;
         ElectionCandidate? winner;
         if (cycle.Runoff is { } runoff)
         {
@@ -122,6 +123,13 @@ internal static class ExecutiveCalendar
                 share + (candidate.PartyId == cycle.Officeholder.PartyId ? (state.GovernmentSupport - 50) / 5 : 0);
             winner = Score(runoff.First, runoff.FirstShare) >= Score(runoff.Second, runoff.SecondShare) ? runoff.First : runoff.Second;
             reformId ??= ElectionCalendar.EventId(runoff.FirstRound, "executive_first_round", definition.Id);
+        }
+        else if (definition.Id == "USA" && state.Politics is { Congress: not null } federalLife &&
+            Candidates(definition, state, date, roster, law.Estimated).Where(c => Eligible(c.Name))
+                .DistinctBy(c => c.PartyId).ToArray() is { Length: > 0 } slate)
+        {
+            result = FederalElections.President(federalLife, state.Assembly, date, slate);
+            winner = slate.Single(c => c.PartyId == result.Winner);
         }
         else if (law.RunoffDelayDays is { } delay &&
             Candidates(definition, state, date, roster, law.Estimated).Where(candidate => Eligible(candidate.Name))
@@ -178,6 +186,7 @@ internal static class ExecutiveCalendar
                 LastElection = date,
                 NextElection = nextElection <= inauguration ? FollowingDay(inauguration) : nextElection,
                 PendingTransition = new(inauguration, reelected, winner, rules.TermYears),
+                Result = result,
                 Runoff = null,
             },
         };
@@ -186,6 +195,21 @@ internal static class ExecutiveCalendar
     private static IEnumerable<ElectionCandidate> Candidates(CountryDefinition definition, CountryState state, DateOnly date,
         ElectionRoster? roster, bool estimated)
     {
+        if (definition.Id == "UGA" && date == new DateOnly(2001, 3, 12) && roster == null)
+        {
+            // The Movement system allowed rival candidates without party lists.
+            // Weights are a prior, adjusted by the current level of support.
+            var backing = Math.Clamp((int)Math.Round(state.GovernmentSupport + 8), 10, 88);
+            return [new("Yoweri Museveni", "movement-incumbent", "Movement", backing),
+                new("Kizza Besigye", "movement-challenger", "Independent", 100 - backing)];
+        }
+        if (definition.Id == "USA" && date == definition.ExecutiveElectionLaw!.FirstElection &&
+            roster?.Candidates(date.Year) is { Length: > 0 } opening && state.Politics is { } first)
+        {
+            // Use names from the opening ballot. The outcome follows current preferences.
+            return opening.Where(c => first.Parties.All(p => p.Id != c.PartyId || p.Admitted))
+                .Select(c => c with { Weight = c.Weight * 10 });
+        }
         if (state.Politics is { } politics && politics.Parties.Any(p => p.Admitted))
             return politics.Parties.Where(p => p.Admitted).Select(p =>
             {

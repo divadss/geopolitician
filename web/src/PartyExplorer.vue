@@ -55,6 +55,7 @@ const rows = computed(() => {
       <small>{{ org.origin }} · {{ org.since }}</small>
       <p v-if="org.home">{{ life.regions.find(r => r.id === org?.home)?.name ?? org.home }}</p>
       <p v-if="org.parent">Split from · {{ name(org.parent) }} · {{ org.defectors }} MPs</p>
+      <p v-if="org.bloc">Electoral alliance · {{ org.bloc }}</p>
       <p v-if="org.listPartner">Joint list · {{ name(org.listPartner) }}</p>
       <dl>
         <div><dt>Members</dt><dd>{{ n(org.members) }}</dd></div>
@@ -123,6 +124,7 @@ const rows = computed(() => {
           <option v-for="p in life.parties.filter(x => x.id !== party.id)" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
       </label>
+      <p v-if="comparison?.rivalry">Political rivalry · {{ n(comparison.rivalry) }} / 100</p>
       <p v-if="comparison">Mutual trust · {{ n(comparison.trust) }} / 100</p>
       <svg viewBox="0 0 320 200" role="group" aria-label="Political compass">
         <rect x="28" y="20" width="264" height="152" fill="#7397ae18" />

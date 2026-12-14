@@ -230,11 +230,13 @@ export interface TourismAccounts {
 }
 
 export interface PassengerRoute {
+  gateway?: RouteEndpoint | null
   from: RouteEndpoint
   to: RouteEndpoint
   operator: RouteEndpoint | null
   flow: {
-    mode: 'air' | 'road' | 'sea'
+    mode: 'air' | 'road' | 'sea' | 'rail'
+    purpose?: string | null
     crossBorder: boolean
     overnightTrips: number
     dayTrips: number
@@ -659,6 +661,7 @@ export interface InfrastructureRecovery {
 
 export interface OpeningReference { name: string; url: string; matches: boolean }
 export interface Region extends Territory {
+  specialization?: string
   openingEvidence?: {
     country: string; year: number; outputSource?: string | null; incomeSource?: string | null
     nationalGdp?: OpeningReference | null; education?: OpeningReference | null; consumption?: OpeningReference | null
@@ -669,6 +672,8 @@ export interface Region extends Territory {
     identity: number; divergence: number; skills: number; assistance: number }
   community?: {
     dryMonths?: number; droughtStress?: number
+    resilience?: { risk: number; tension: number; months: number; groundwater: number; irrigation: number
+      recycling: number; desalination: number; construction: number; electricityShare: number; waterInvestment: number; congestion?: number; visitorWater?: number }
     urban: number; specialization: string; cluster: number; warming: number; rainfall: number; water: number
     stress: number; resources: number; pollution: number; localBudget: number; priority: string; delivery: number
   }
@@ -764,13 +769,13 @@ export interface PartyOrganization {
   ideology: string; character: string; home: string | null; since: string; origin: string; status: string; evidence: string
   members: number; activists: number; memberAge: number; dues: number; publicGrant: number; donations: number
   spending: number; cash: number; debt: number; reputation: number; core: number; opposition: number; weakMonths: number
-  parent: string | null; defectors: number; listPartner: string | null
+  parent: string | null; defectors: number; listPartner: string | null; bloc?: string | null
   wings: { name: string; share: number; candidate: string; rank: number; patron: string; loyalty: number }[]
   congress: { held: string; winner: string; votes: number; chair: string } | null
 }
 export interface PartySystem {
   undecided: number
-  relations: { a: string; b: string; trust: number }[]
+  relations: { a: string; b: string; trust: number; rivalry?: number }[]
   archive: { id: string; name: string; since: string; until: string; reason: string }[]
   samples: { date: string; support: Record<string, number>; undecided: number }[]
   flows: { from: string; to: string; points: number }[]
@@ -782,6 +787,18 @@ export interface PartySystem {
 }
 
 export interface PoliticalReport {
+  congress?: {
+    censusYear: number
+    districts: Record<string, number>
+    senators: { state: string; class: number; party: string; pollYear: number }[]
+  } | null
+  presidentialElection?: {
+    poll: string
+    states: { state: string; electors: Record<string, number>; votes: Record<string, number> }[]
+    candidates: Record<string, string>
+    winner: string
+    houseDecision: boolean
+  } | null
   partiesDetail?: PartySystem | null
   asOf: string
   system: { method: string; threshold: number; upperSeats: number; preferential: boolean }
@@ -849,6 +866,19 @@ export interface CountryProgress {
   }
 }
 export interface Country extends Territory {
+  separatePopulation?: number
+  rural?: {
+    electricity?: number | null
+    drinkingWater?: number | null
+    underFiveDeaths: number
+    underFiveRisk?: number | null
+    ownConsumption: number
+    lowerCoverage: number
+    middleCoverage: number
+    upperCoverage: number
+    gateway?: string | null
+    transitAvailability: number
+  }
   progress?: CountryProgress
   blocs?: { id:string; members:string[]; former:string[]; cohesion:number; fractureYears:number; dissolved?:string|null }[]
   ageBands?: number[]

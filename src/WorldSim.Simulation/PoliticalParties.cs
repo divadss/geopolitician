@@ -131,7 +131,8 @@ internal sealed partial class PoliticalMonth
             Movements(list, chamber, power, issue, memory);
         for (int i = 0; i < list.Count; i++)
             list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
-        if (campaign && system.Threshold > 0) JointLists(list);
+        if (country.Id == "ITA") ElectoralAlliances.Endorse(list, Previous, date);
+        else if (campaign && system.Threshold > 0) JointLists(list);
         return list;
     }
 

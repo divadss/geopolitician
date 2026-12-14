@@ -1,0 +1,1627 @@
+{
+  "AFG": {
+    "stress": 0.5475702
+  },
+  "AGO": {
+    "arrivals": 51000,
+    "royalties": 0.0017252,
+    "spending": 18000000,
+    "stress": 0.0169867
+  },
+  "ALB": {
+    "agriculture": 0.2217901,
+    "arrivals": 317000,
+    "digital": 0.0058305,
+    "electronics": 0.0039,
+    "manufacturing": 0.0471146,
+    "spending": 389000000,
+    "stress": 0.1104447
+  },
+  "AND": {
+    "agriculture": 0.0051706,
+    "arrivals": 10991000,
+    "electronics": 0.0807,
+    "manufacturing": 0.0383085
+  },
+  "ARE": {
+    "agriculture": 0.0226254,
+    "manufacturing": 0.1304399,
+    "stress": 15.5586667
+  },
+  "ARG": {
+    "agriculture": 0.0467991,
+    "arrivals": 2909000,
+    "digital": 0.0010063,
+    "electronics": 0.0036,
+    "manufacturing": 0.1649427,
+    "royalties": 0.0001293,
+    "spending": 2904000000,
+    "stress": 0.084249
+  },
+  "ARM": {
+    "arrivals": 45000,
+    "departures": 111000,
+    "digital": 0.0088681,
+    "electronics": 0.0036,
+    "spending": 38000000,
+    "stress": 0.377446
+  },
+  "ATG": {
+    "agriculture": 0.012891,
+    "arrivals": 634000,
+    "digital": 0.0203489,
+    "electronics": 0.3906,
+    "manufacturing": 0.0159945,
+    "spending": 291000000,
+    "stress": 0.0762821
+  },
+  "AUS": {
+    "agriculture": 0.0310631,
+    "arrivals": 4931000,
+    "departures": 3498000,
+    "digital": 0.0029074,
+    "electronics": 0.0284,
+    "manufacturing": 0.1142484,
+    "royalties": 0.0009455,
+    "spending": 9375000000,
+    "stress": 0.0870898
+  },
+  "AUT": {
+    "agriculture": 0.016709,
+    "arrivals": 17982000,
+    "departures": 7528000,
+    "electronics": 0.0611,
+    "manufacturing": 0.1872669,
+    "spending": 9899000000,
+    "stress": 0.1004697
+  },
+  "AZE": {
+    "agriculture": 0.1608486,
+    "arrivals": 681000,
+    "departures": 1326000,
+    "digital": 0.0030543,
+    "electronics": 0.0014,
+    "manufacturing": 0.0529238,
+    "spending": 63000000,
+    "stress": 0.4853168
+  },
+  "BDI": {
+    "agriculture": 0.4410704,
+    "arrivals": 29000,
+    "departures": 28000,
+    "electronics": 0.0,
+    "manufacturing": 0.1090123,
+    "spending": 800000,
+    "stress": 0.1048035
+  },
+  "BEL": {
+    "agriculture": 0.0117601,
+    "arrivals": 6457000,
+    "departures": 7932000,
+    "electronics": 0.0609,
+    "manufacturing": 0.1753597,
+    "spending": 6592000000,
+    "stress": 0.9254423
+  },
+  "BEN": {
+    "agriculture": 0.2354123,
+    "arrivals": 1068000,
+    "digital": 0.0011884,
+    "electronics": 0.0001,
+    "manufacturing": 0.1398386,
+    "spending": 77000000,
+    "stress": 0.0100036
+  },
+  "BFA": {
+    "agriculture": 0.2491404,
+    "arrivals": 126000,
+    "electronics": 0.003,
+    "manufacturing": 0.1535694,
+    "spending": 19000000,
+    "stress": 0.0619503
+  },
+  "BGD": {
+    "agriculture": 0.2271815,
+    "arrivals": 199000,
+    "departures": 1128000,
+    "digital": 0.0004642,
+    "electronics": 0.0007,
+    "manufacturing": 0.1403532,
+    "royalties": 1.1e-06,
+    "spending": 50000000
+  },
+  "BGR": {
+    "agriculture": 0.1097047,
+    "arrivals": 4922000,
+    "departures": 2337000,
+    "digital": 0.003801,
+    "electronics": 0.0079,
+    "royalties": 0.0002659,
+    "spending": 1074000000,
+    "stress": 0.4533003
+  },
+  "BHR": {
+    "arrivals": 3869000,
+    "electronics": 0.0003,
+    "spending": 573000000,
+    "stress": 2.4891081
+  },
+  "BHS": {
+    "agriculture": 0.0134465,
+    "arrivals": 4204000,
+    "electronics": 0.0041,
+    "manufacturing": 0.028874,
+    "spending": 1738000000
+  },
+  "BIH": {
+    "agriculture": 0.0900146,
+    "arrivals": 171000,
+    "digital": 0.0062866,
+    "manufacturing": 0.0929602,
+    "spending": 233000000,
+    "stress": 0.0246879
+  },
+  "BLR": {
+    "agriculture": 0.1209683,
+    "arrivals": 2030000,
+    "departures": 4747000,
+    "digital": 0.0041612,
+    "electronics": 0.0137,
+    "manufacturing": 0.2704351,
+    "royalties": 7.07e-05,
+    "spending": 93000000,
+    "stress": 0.0605471
+  },
+  "BLZ": {
+    "agriculture": 0.1064364,
+    "arrivals": 374000,
+    "digital": 0.0058423,
+    "electronics": 0.0007,
+    "manufacturing": 0.103853,
+    "spending": 111000000,
+    "stress": 0.0126029
+  },
+  "BOL": {
+    "agriculture": 0.1296581,
+    "arrivals": 319000,
+    "departures": 201000,
+    "digital": 0.0041082,
+    "electronics": 0.002,
+    "manufacturing": 0.1324111,
+    "royalties": 0.0001905,
+    "spending": 68000000,
+    "stress": 0.011095
+  },
+  "BRA": {
+    "agriculture": 0.0475046,
+    "arrivals": 5313000,
+    "departures": 3228000,
+    "digital": 5.34e-05,
+    "electronics": 0.0405,
+    "manufacturing": 0.1313466,
+    "royalties": 0.000191,
+    "spending": 1810000000,
+    "stress": 0.0265296
+  },
+  "BRB": {
+    "agriculture": 0.0199542,
+    "arrivals": 1078000,
+    "digital": 0.0136669,
+    "electronics": 0.0163,
+    "manufacturing": 0.077431,
+    "royalties": 0.0041673,
+    "spending": 785000000,
+    "stress": 1.0125
+  },
+  "BRN": {
+    "agriculture": 0.0106879,
+    "arrivals": 984000,
+    "manufacturing": 0.0245967,
+    "stress": 0.0346647
+  },
+  "BTN": {
+    "agriculture": 0.216206,
+    "arrivals": 7600,
+    "manufacturing": 0.0760959
+  },
+  "BWA": {
+    "agriculture": 0.027947,
+    "arrivals": 1306000,
+    "digital": 6.66e-05,
+    "electronics": 0.0068,
+    "manufacturing": 0.0562699,
+    "spending": 222000000,
+    "stress": 0.0202865
+  },
+  "CAF": {
+    "arrivals": 11200,
+    "electronics": 0.0002,
+    "stress": 0.0030648
+  },
+  "CAN": {
+    "agriculture": 0.0212981,
+    "arrivals": 48638000,
+    "digital": 0.0053217,
+    "electronics": 0.0751,
+    "manufacturing": 0.1733599,
+    "royalties": 0.0031203,
+    "spending": 10778000000,
+    "stress": 0.043137
+  },
+  "CHE": {
+    "agriculture": 0.0105532,
+    "arrivals": 7821000,
+    "digital": 0.0166601,
+    "electronics": 0.0319,
+    "manufacturing": 0.1774163,
+    "royalties": 0.0094845,
+    "spending": 6566000000,
+    "stress": 0.0966453
+  },
+  "CHL": {
+    "agriculture": 0.0508296,
+    "departures": 1528000,
+    "digital": 0.0030725,
+    "electronics": 0.0016,
+    "manufacturing": 0.1519253,
+    "royalties": 0.0001276,
+    "spending": 819000000,
+    "stress": 0.073488
+  },
+  "CHN": {
+    "agriculture": 0.1452725,
+    "arrivals": 83444000,
+    "departures": 10473000,
+    "digital": 0.0013903,
+    "electronics": 0.1753,
+    "royalties": 6.57e-05,
+    "spending": 16231000000,
+    "stress": 0.4023459
+  },
+  "CIV": {
+    "agriculture": 0.1619515,
+    "electronics": 0.0004,
+    "manufacturing": 0.1115447,
+    "spending": 49000000,
+    "stress": 0.0616813
+  },
+  "CMR": {
+    "agriculture": 0.1811774,
+    "digital": 0.0008013,
+    "electronics": 0.0,
+    "manufacturing": 0.1474027,
+    "royalties": 0.0002328,
+    "spending": 57000000,
+    "stress": 0.0138552
+  },
+  "COD": {
+    "agriculture": 0.3197236,
+    "arrivals": 103000,
+    "manufacturing": 0.0990832,
+    "stress": 0.0019386
+  },
+  "COG": {
+    "agriculture": 0.0530425,
+    "digital": 0.0002831,
+    "manufacturing": 0.0347655,
+    "spending": 12000000,
+    "stress": 0.0002697
+  },
+  "COK": {},
+  "COL": {
+    "agriculture": 0.0830572,
+    "arrivals": 707000,
+    "departures": 1235000,
+    "digital": 0.0017624,
+    "electronics": 0.0012,
+    "manufacturing": 0.139327,
+    "royalties": 5.7e-05,
+    "spending": 1030000000,
+    "stress": 0.0115958
+  },
+  "COM": {
+    "agriculture": 0.2937632,
+    "arrivals": 24000,
+    "electronics": 0.0005,
+    "stress": 0.0083333
+  },
+  "CPV": {
+    "agriculture": 0.1287178,
+    "arrivals": 115000,
+    "digital": 0.0201834,
+    "electronics": 0.0169,
+    "manufacturing": 0.0926293,
+    "royalties": 4.4e-06,
+    "spending": 41000000
+  },
+  "CRI": {
+    "agriculture": 0.0924882,
+    "arrivals": 1278000,
+    "departures": 381000,
+    "digital": 0.0094002,
+    "electronics": 0.3027,
+    "manufacturing": 0.1808802,
+    "spending": 1454000000
+  },
+  "CUB": {
+    "agriculture": 0.0660126,
+    "arrivals": 1774000,
+    "departures": 139000,
+    "electronics": 0.0008,
+    "manufacturing": 0.1642282,
+    "spending": 1737000000,
+    "stress": 0.1801593
+  },
+  "CYP": {
+    "agriculture": 0.0364726,
+    "arrivals": 2912000,
+    "departures": 588000,
+    "digital": 0.0082538,
+    "electronics": 0.0161,
+    "manufacturing": 0.0814938,
+    "royalties": 0.0016089,
+    "spending": 1941000000,
+    "stress": 0.2200656
+  },
+  "CZE": {
+    "agriculture": 0.0323024,
+    "digital": 0.0031753,
+    "electronics": 0.0452,
+    "manufacturing": 0.2323636,
+    "royalties": 0.0007123,
+    "spending": 2973000000,
+    "stress": 0.3257086
+  },
+  "DEU": {
+    "agriculture": 0.0099617,
+    "arrivals": 18983000,
+    "departures": 80507000,
+    "digital": 0.0025802,
+    "electronics": 0.083,
+    "manufacturing": 0.2028404,
+    "royalties": 0.0012892,
+    "spending": 18611000000,
+    "stress": 0.6152313
+  },
+  "DJI": {
+    "arrivals": 20100,
+    "digital": 0.0060225,
+    "spending": 8100000,
+    "stress": 0.0633333
+  },
+  "DMA": {
+    "agriculture": 0.11904,
+    "arrivals": 312000,
+    "digital": 0.0085036,
+    "electronics": 0.0047,
+    "manufacturing": 0.0686496,
+    "royalties": 8.26e-05,
+    "spending": 48000000,
+    "stress": 0.083
+  },
+  "DNK": {
+    "agriculture": 0.0214953,
+    "departures": 5011000,
+    "electronics": 0.0717,
+    "manufacturing": 0.1415742,
+    "spending": 3671000000,
+    "stress": 0.2052569
+  },
+  "DOM": {
+    "agriculture": 0.0671834,
+    "arrivals": 3161000,
+    "departures": 360000,
+    "digital": 0.0056324,
+    "manufacturing": 0.2097486,
+    "spending": 2860000000,
+    "stress": 0.2696187
+  },
+  "DZA": {
+    "agriculture": 0.0839505,
+    "arrivals": 866000,
+    "departures": 1006000,
+    "electronics": 0.0001,
+    "manufacturing": 0.449804,
+    "spending": 102000000,
+    "stress": 0.7926116
+  },
+  "ECU": {
+    "agriculture": 0.1240118,
+    "arrivals": 627000,
+    "departures": 520000,
+    "digital": 0.0034779,
+    "electronics": 0.0003,
+    "manufacturing": 0.2393931,
+    "spending": 402000000,
+    "stress": 0.064065
+  },
+  "EGY": {
+    "agriculture": 0.1553808,
+    "arrivals": 5506000,
+    "digital": 0.0032953,
+    "electronics": 0.0011,
+    "manufacturing": 0.1799797,
+    "royalties": 0.000591,
+    "spending": 4345000000,
+    "stress": 1.0387978
+  },
+  "ERI": {
+    "agriculture": 0.1259042,
+    "arrivals": 70000,
+    "digital": 0.0116676,
+    "manufacturing": 0.093075,
+    "royalties": 0.0001332,
+    "stress": 0.0793779
+  },
+  "ESP": {
+    "agriculture": 0.0374431,
+    "arrivals": 74580000,
+    "electronics": 0.0465,
+    "manufacturing": 0.1626715,
+    "spending": 31528000000,
+    "stress": 0.492229
+  },
+  "EST": {
+    "agriculture": 0.0388501,
+    "arrivals": 3310000,
+    "departures": 1800000,
+    "digital": 0.0066587,
+    "electronics": 0.2525,
+    "manufacturing": 0.1546717,
+    "royalties": 0.0002739,
+    "spending": 508000000,
+    "stress": 0.1512523
+  },
+  "ETH": {
+    "agriculture": 0.4466602,
+    "arrivals": 136000,
+    "digital": 0.0020976,
+    "manufacturing": 0.0560525,
+    "spending": 57000000
+  },
+  "FIN": {
+    "agriculture": 0.0295485,
+    "arrivals": 2714000,
+    "digital": 0.0029905,
+    "electronics": 0.2354,
+    "manufacturing": 0.241601,
+    "royalties": 0.0070364,
+    "spending": 1406000000,
+    "stress": 0.0696125
+  },
+  "FJI": {
+    "agriculture": 0.1498754,
+    "arrivals": 434000,
+    "departures": 83000,
+    "digital": 0.0140187,
+    "manufacturing": 0.1227321,
+    "royalties": 0.0017364,
+    "spending": 189000000,
+    "stress": 0.0028616
+  },
+  "FRA": {
+    "agriculture": 0.019845,
+    "digital": 0.0050898,
+    "electronics": 0.1078,
+    "manufacturing": 0.1438784,
+    "royalties": 0.00292,
+    "spending": 32857000000,
+    "stress": 0.2862558
+  },
+  "FSM": {
+    "agriculture": 0.2449673,
+    "arrivals": 20500,
+    "manufacturing": 0.0157798
+  },
+  "GAB": {
+    "agriculture": 0.0621362,
+    "arrivals": 230000,
+    "departures": 168000,
+    "digital": 0.0003359,
+    "electronics": 0.0003,
+    "manufacturing": 0.0372485,
+    "spending": 20000000,
+    "stress": 0.004343
+  },
+  "GBR": {
+    "agriculture": 0.0080515,
+    "arrivals": 25209000,
+    "departures": 56837000,
+    "digital": 0.0048399,
+    "electronics": 0.1737,
+    "manufacturing": 0.1329276,
+    "royalties": 0.0047977,
+    "spending": 22506000000,
+    "stress": 0.2128551
+  },
+  "GEO": {
+    "agriculture": 0.2060201,
+    "arrivals": 387000,
+    "departures": 315000,
+    "digital": 0.0027059,
+    "electronics": 0.001,
+    "manufacturing": 0.1224537,
+    "royalties": 0.0010985,
+    "spending": 97000000,
+    "stress": 0.0623952
+  },
+  "GHA": {
+    "agriculture": 0.3527152,
+    "arrivals": 399000,
+    "electronics": 0.0014,
+    "manufacturing": 0.0901685,
+    "spending": 335000000,
+    "stress": 0.0428073
+  },
+  "GIN": {
+    "agriculture": 0.143901,
+    "arrivals": 33000,
+    "digital": 0.0002608,
+    "electronics": 0.0005,
+    "manufacturing": 0.025893,
+    "spending": 2000000,
+    "stress": 0.0088923
+  },
+  "GMB": {
+    "agriculture": 0.2453228,
+    "arrivals": 79000,
+    "electronics": 0.0049,
+    "manufacturing": 0.0676669,
+    "stress": 0.0196825
+  },
+  "GNB": {
+    "agriculture": 0.3695742,
+    "manufacturing": 0.0769126,
+    "stress": 0.0149573
+  },
+  "GNQ": {
+    "stress": 0.0016126
+  },
+  "GRC": {
+    "agriculture": 0.0550251,
+    "arrivals": 13567000,
+    "digital": 0.0026897,
+    "electronics": 0.0425,
+    "manufacturing": 0.0992055,
+    "royalties": 4.29e-05,
+    "spending": 9221000000,
+    "stress": 0.1823913
+  },
+  "GRD": {
+    "agriculture": 0.0516416,
+    "arrivals": 316000,
+    "digital": 0.0568563,
+    "electronics": 0.1844,
+    "manufacturing": 0.0453463,
+    "spending": 93000000
+  },
+  "GTM": {
+    "agriculture": 0.2282115,
+    "arrivals": 826000,
+    "departures": 488000,
+    "digital": 0.0001918,
+    "electronics": 0.0004,
+    "manufacturing": 0.131709,
+    "spending": 482000000
+  },
+  "GUY": {
+    "agriculture": 0.2998323,
+    "arrivals": 105000,
+    "digital": 0.0536014,
+    "electronics": 0.0003,
+    "manufacturing": 0.0264129,
+    "royalties": 0.020767,
+    "spending": 75000000,
+    "stress": 0.0374429
+  },
+  "HND": {
+    "agriculture": 0.1437252,
+    "arrivals": 689000,
+    "digital": 0.0169064,
+    "electronics": 0.0018,
+    "manufacturing": 0.2053562,
+    "royalties": 4.17e-05,
+    "spending": 260000000
+  },
+  "HRV": {
+    "agriculture": 0.0496557,
+    "arrivals": 37226000,
+    "digital": 0.0061712,
+    "electronics": 0.0193,
+    "manufacturing": 0.1667432,
+    "royalties": 0.0029884,
+    "spending": 2758000000
+  },
+  "HTI": {
+    "agriculture": 0.1718552,
+    "arrivals": 445000,
+    "digital": 0.004403,
+    "manufacturing": 0.1302901,
+    "spending": 128000000,
+    "stress": 0.1240236
+  },
+  "HUN": {
+    "agriculture": 0.0506575,
+    "arrivals": 31141000,
+    "departures": 11065000,
+    "digital": 0.0040091,
+    "electronics": 0.2572,
+    "manufacturing": 0.1908264,
+    "royalties": 0.0023646,
+    "spending": 3733000000,
+    "stress": 0.1009246
+  },
+  "IDN": {
+    "agriculture": 0.156787,
+    "arrivals": 5064000,
+    "departures": 2205000,
+    "digital": 0.0004969,
+    "manufacturing": 0.2265975,
+    "spending": 4975000000,
+    "stress": 0.1510871
+  },
+  "IND": {
+    "agriculture": 0.2161106,
+    "arrivals": 2649000,
+    "departures": 4416000,
+    "digital": 0.0107319,
+    "electronics": 0.016,
+    "manufacturing": 0.1592702,
+    "royalties": 0.0001762,
+    "spending": 3460000000,
+    "stress": 0.6268222
+  },
+  "IRL": {
+    "agriculture": 0.0250493,
+    "arrivals": 6646000,
+    "departures": 3783000,
+    "electronics": 0.365,
+    "manufacturing": 0.2311914,
+    "spending": 2615000000,
+    "stress": 0.046697
+  },
+  "IRN": {
+    "agriculture": 0.0906842,
+    "arrivals": 1342000,
+    "electronics": 0.0001,
+    "manufacturing": 0.1663923,
+    "spending": 467000000,
+    "stress": 0.7739473
+  },
+  "IRQ": {
+    "agriculture": 0.0463475,
+    "arrivals": 78000,
+    "manufacturing": 0.0090811,
+    "spending": 2000000,
+    "stress": 0.9268624
+  },
+  "ISL": {
+    "agriculture": 0.0688831,
+    "arrivals": 328000,
+    "departures": 283000,
+    "electronics": 0.0011,
+    "manufacturing": 0.1139092,
+    "spending": 227000000,
+    "stress": 0.002215
+  },
+  "ISR": {
+    "agriculture": 0.015395,
+    "arrivals": 2672000,
+    "departures": 3530000,
+    "digital": 0.0323026,
+    "electronics": 0.1288,
+    "manufacturing": 0.1655947,
+    "royalties": 0.0036368,
+    "spending": 4114000000,
+    "stress": 1.391942
+  },
+  "ITA": {
+    "agriculture": 0.0255763,
+    "arrivals": 62702000,
+    "departures": 44628000,
+    "digital": 0.0030001,
+    "electronics": 0.0446,
+    "manufacturing": 0.1767294,
+    "royalties": 0.001146,
+    "spending": 27498000000,
+    "stress": 0.3969736
+  },
+  "JAM": {
+    "agriculture": 0.062319,
+    "arrivals": 2230000,
+    "digital": 0.0277399,
+    "electronics": 0.0021,
+    "manufacturing": 0.0934591,
+    "royalties": 0.0007107,
+    "spending": 1333000000,
+    "stress": 0.1048693
+  },
+  "JOR": {
+    "agriculture": 0.0201544,
+    "arrivals": 2700000,
+    "departures": 1625000,
+    "electronics": 0.0183,
+    "manufacturing": 0.1294781,
+    "spending": 723000000,
+    "stress": 0.8257282
+  },
+  "JPN": {
+    "agriculture": 0.0138721,
+    "arrivals": 4757000,
+    "departures": 17819000,
+    "digital": 0.0004742,
+    "electronics": 0.2216,
+    "manufacturing": 0.2217631,
+    "royalties": 0.0020283,
+    "spending": 3373000000,
+    "stress": 0.4156322
+  },
+  "KAZ": {
+    "agriculture": 0.0811078,
+    "arrivals": 1683000,
+    "digital": 0.001906,
+    "electronics": 0.0,
+    "manufacturing": 0.1649804,
+    "spending": 356000000,
+    "stress": 0.2912483
+  },
+  "KEN": {
+    "agriculture": 0.2872178,
+    "arrivals": 1037000,
+    "digital": 0.0015556,
+    "electronics": 0.0003,
+    "manufacturing": 0.1031558,
+    "royalties": 0.0005562,
+    "spending": 283000000,
+    "stress": 0.1286004
+  },
+  "KGZ": {
+    "agriculture": 0.3418771,
+    "arrivals": 173000,
+    "digital": 0.0069864,
+    "electronics": 0.0018,
+    "manufacturing": 0.1810253,
+    "royalties": 0.0035299,
+    "spending": 15000000,
+    "stress": 0.6544605
+  },
+  "KHM": {
+    "agriculture": 0.3552774,
+    "arrivals": 466000,
+    "departures": 41000,
+    "digital": 0.0021656,
+    "electronics": 0.0004,
+    "manufacturing": 0.1582617,
+    "spending": 304000000
+  },
+  "KIR": {
+    "agriculture": 0.2143371,
+    "arrivals": 13400,
+    "manufacturing": 0.0440817
+  },
+  "KNA": {
+    "agriculture": 0.0154558,
+    "arrivals": 247000,
+    "digital": 0.0127255,
+    "electronics": 0.0106,
+    "manufacturing": 0.0699993,
+    "spending": 58000000
+  },
+  "KOR": {
+    "agriculture": 0.0370635,
+    "arrivals": 5322000,
+    "departures": 5508000,
+    "digital": 0.0004305,
+    "electronics": 0.3438,
+    "manufacturing": 0.2659105,
+    "royalties": 0.0011741,
+    "spending": 6834000000,
+    "stress": 0.8078459
+  },
+  "KOS": {},
+  "KWT": {
+    "agriculture": 0.0035522,
+    "arrivals": 1944000,
+    "departures": 1236000,
+    "electronics": 0.0004,
+    "manufacturing": 0.0691512,
+    "spending": 98000000,
+    "stress": 19.1184722
+  },
+  "LAO": {
+    "agriculture": 0.3363025,
+    "arrivals": 737000,
+    "manufacturing": 0.0871089,
+    "spending": 114000000
+  },
+  "LBN": {
+    "agriculture": 0.0623751,
+    "arrivals": 742000,
+    "electronics": 0.0132,
+    "manufacturing": 0.114143,
+    "stress": 0.4107722
+  },
+  "LBR": {
+    "agriculture": 0.7607454,
+    "manufacturing": 0.0245297,
+    "stress": 0.0023696
+  },
+  "LBY": {
+    "arrivals": 963000,
+    "digital": 0.0001045,
+    "royalties": 0.0001045,
+    "spending": 75000000,
+    "stress": 6.1542857
+  },
+  "LCA": {
+    "arrivals": 727000,
+    "digital": 0.0091491,
+    "electronics": 0.0055,
+    "spending": 281000000
+  },
+  "LIE": {
+    "arrivals": 61600
+  },
+  "LKA": {
+    "agriculture": 0.1992732,
+    "arrivals": 445000,
+    "departures": 524000,
+    "digital": 0.0027303,
+    "electronics": 0.0279,
+    "manufacturing": 0.1505451,
+    "spending": 248000000,
+    "stress": 0.9123843
+  },
+  "LSO": {
+    "agriculture": 0.0782713,
+    "arrivals": 302000,
+    "digital": 0.0004333,
+    "manufacturing": 0.136209,
+    "spending": 18000000,
+    "stress": 0.0256591
+  },
+  "LTU": {
+    "agriculture": 0.0557352,
+    "arrivals": 4092000,
+    "digital": 0.0041822,
+    "electronics": 0.0476,
+    "manufacturing": 0.169687,
+    "royalties": 2.2e-06,
+    "spending": 391000000,
+    "stress": 0.2185436
+  },
+  "LUX": {
+    "agriculture": 0.0059686,
+    "arrivals": 852000,
+    "departures": 950000,
+    "digital": 0.0402859,
+    "electronics": 0.1123,
+    "manufacturing": 0.0964251,
+    "royalties": 0.0063169,
+    "spending": 1686000000,
+    "stress": 0.0492703
+  },
+  "LVA": {
+    "agriculture": 0.0454958,
+    "arrivals": 1882000,
+    "departures": 2596000,
+    "electronics": 0.0087,
+    "manufacturing": 0.1395371,
+    "spending": 131000000,
+    "stress": 0.0171255
+  },
+  "MAR": {
+    "agriculture": 0.1072863,
+    "arrivals": 4458000,
+    "departures": 1508000,
+    "digital": 0.0026389,
+    "electronics": 0.0684,
+    "manufacturing": 0.1807637,
+    "royalties": 0.0005172,
+    "spending": 2039000000,
+    "stress": 0.6048097
+  },
+  "MCO": {
+    "arrivals": 300000
+  },
+  "MDA": {
+    "agriculture": 0.2540932,
+    "arrivals": 18000,
+    "digital": 0.0124415,
+    "electronics": 0.007,
+    "manufacturing": 0.1395311,
+    "royalties": 0.0005355,
+    "spending": 39000000,
+    "stress": 0.2065664
+  },
+  "MDG": {
+    "agriculture": 0.3087872,
+    "digital": 0.0013968,
+    "electronics": 0.0056,
+    "royalties": 0.0001631,
+    "spending": 121000000,
+    "stress": 0.1118795
+  },
+  "MDV": {
+    "arrivals": 467000,
+    "departures": 42000,
+    "royalties": 0.0059347,
+    "spending": 321000000,
+    "stress": 0.1766667
+  },
+  "MEX": {
+    "agriculture": 0.0315927,
+    "arrivals": 105673000,
+    "departures": 127268000,
+    "digital": 0.0016344,
+    "electronics": 0.2082,
+    "manufacturing": 0.2104458,
+    "royalties": 5.81e-05,
+    "spending": 8294000000,
+    "stress": 0.2557162
+  },
+  "MHL": {
+    "agriculture": 0.0804991,
+    "arrivals": 5200,
+    "manufacturing": 0.023776
+  },
+  "MKD": {
+    "agriculture": 0.1009628,
+    "arrivals": 224000,
+    "digital": 0.0106979,
+    "electronics": 0.0029,
+    "manufacturing": 0.0896857,
+    "royalties": 0.0007383,
+    "spending": 38000000,
+    "stress": 0.1674734
+  },
+  "MLI": {
+    "agriculture": 0.2656743,
+    "arrivals": 86000,
+    "digital": 0.0024874,
+    "electronics": 0.001,
+    "manufacturing": 0.0632733,
+    "spending": 40000000,
+    "stress": 0.0744737
+  },
+  "MLT": {
+    "agriculture": 0.0185751,
+    "arrivals": 1387000,
+    "digital": 0.0067486,
+    "electronics": 0.6364,
+    "manufacturing": 0.1941744,
+    "royalties": 0.0003857,
+    "spending": 587000000,
+    "stress": 0.6127298
+  },
+  "MMR": {
+    "agriculture": 0.5723865,
+    "arrivals": 416000,
+    "digital": 2.24e-05,
+    "royalties": 1.23e-05,
+    "spending": 162000000,
+    "stress": 0.058015
+  },
+  "MNE": {
+    "agriculture": 0.1130188,
+    "manufacturing": 0.0928076
+  },
+  "MNG": {
+    "agriculture": 0.2742253,
+    "arrivals": 158000,
+    "digital": 0.0067728,
+    "electronics": 0.0001,
+    "manufacturing": 0.0670234,
+    "spending": 36000000,
+    "stress": 0.0358523
+  },
+  "MOZ": {
+    "agriculture": 0.1903917,
+    "electronics": 0.0023,
+    "manufacturing": 0.1398544,
+    "spending": 74000000,
+    "stress": 0.0103515
+  },
+  "MRT": {
+    "agriculture": 0.2482875,
+    "arrivals": 30000,
+    "manufacturing": 0.098746,
+    "stress": 0.1571232
+  },
+  "MUS": {
+    "agriculture": 0.0562922,
+    "arrivals": 678000,
+    "departures": 163000,
+    "digital": 0.0039715,
+    "electronics": 0.0013,
+    "manufacturing": 0.1948351,
+    "royalties": 8.3e-06,
+    "spending": 542000000,
+    "stress": 0.2217376
+  },
+  "MWI": {
+    "agriculture": 0.2966089,
+    "arrivals": 228000,
+    "electronics": 0.0015,
+    "spending": 25000000,
+    "stress": 0.1594955
+  },
+  "MYS": {
+    "agriculture": 0.0859902,
+    "arrivals": 10222000,
+    "departures": 30532000,
+    "digital": 0.0027974,
+    "electronics": 0.5213,
+    "manufacturing": 0.3086355,
+    "royalties": 0.0001936,
+    "spending": 5011000000,
+    "stress": 0.0289242
+  },
+  "NAM": {
+    "agriculture": 0.1073102,
+    "arrivals": 759000,
+    "digital": 0.0015476,
+    "electronics": 0.0041,
+    "manufacturing": 0.0973959,
+    "royalties": 0.0014022,
+    "spending": 112000000,
+    "stress": 0.0091595
+  },
+  "NER": {
+    "agriculture": 0.3657556,
+    "arrivals": 50000,
+    "digital": 9.17e-05,
+    "electronics": 0.001,
+    "manufacturing": 0.0924669,
+    "spending": 23000000,
+    "stress": 0.0358944
+  },
+  "NGA": {
+    "agriculture": 0.2135724,
+    "arrivals": 1492000,
+    "electronics": 0.0,
+    "manufacturing": 0.139334,
+    "spending": 101000000,
+    "stress": 0.0798682
+  },
+  "NIC": {
+    "agriculture": 0.1776551,
+    "arrivals": 581000,
+    "departures": 486000,
+    "digital": 0.0049123,
+    "electronics": 0.0013,
+    "manufacturing": 0.1247652,
+    "spending": 129000000,
+    "stress": 0.0241919
+  },
+  "NIU": {},
+  "NLD": {
+    "agriculture": 0.0231075,
+    "arrivals": 10003000,
+    "departures": 13896000,
+    "digital": 0.0062435,
+    "electronics": 0.1782,
+    "manufacturing": 0.1271122,
+    "royalties": 0.0051969,
+    "spending": 7197000000,
+    "stress": 0.1601101
+  },
+  "NOR": {
+    "agriculture": 0.0174748,
+    "arrivals": 3104000,
+    "departures": 2394000,
+    "digital": 0.005071,
+    "electronics": 0.0184,
+    "manufacturing": 0.0901872,
+    "royalties": 0.0009412,
+    "spending": 2050000000,
+    "stress": 0.0182997
+  },
+  "NPL": {
+    "agriculture": 0.382439,
+    "arrivals": 464000,
+    "departures": 155000,
+    "manufacturing": 0.0884086,
+    "spending": 158000000,
+    "stress": 0.0836907
+  },
+  "NRU": {},
+  "NZL": {
+    "agriculture": 0.077529,
+    "arrivals": 1787000,
+    "departures": 1283000,
+    "digital": 0.0049135,
+    "electronics": 0.0184,
+    "manufacturing": 0.1550413,
+    "royalties": 0.000935,
+    "spending": 2272000000,
+    "stress": 0.0276493
+  },
+  "OMN": {
+    "agriculture": 0.0196523,
+    "digital": 0.0010333,
+    "electronics": 0.0043,
+    "manufacturing": 0.0619129,
+    "spending": 221000000,
+    "stress": 0.9285714
+  },
+  "PAK": {
+    "agriculture": 0.2538714,
+    "arrivals": 557000,
+    "digital": 0.002131,
+    "manufacturing": 0.090942,
+    "spending": 81000000,
+    "stress": 1.0585854
+  },
+  "PAN": {
+    "agriculture": 0.0631214,
+    "arrivals": 600000,
+    "departures": 216000,
+    "digital": 0.002741,
+    "electronics": 0.0,
+    "manufacturing": 0.0985389,
+    "spending": 458000000
+  },
+  "PER": {
+    "agriculture": 0.0806937,
+    "departures": 730000,
+    "digital": 0.0017357,
+    "electronics": 0.0038,
+    "manufacturing": 0.1521453,
+    "royalties": 2e-05,
+    "spending": 837000000
+  },
+  "PHL": {
+    "agriculture": 0.139411,
+    "arrivals": 1992000,
+    "departures": 1670000,
+    "digital": 0.0030836,
+    "electronics": 0.3685,
+    "manufacturing": 0.2527957,
+    "royalties": 8.37e-05,
+    "spending": 2156000000
+  },
+  "PLW": {
+    "agriculture": 0.038897,
+    "arrivals": 58000,
+    "manufacturing": 0.0273999,
+    "spending": 45000000
+  },
+  "PNG": {
+    "agriculture": 0.3396639,
+    "departures": 52000,
+    "electronics": 0.0,
+    "manufacturing": 0.0716633,
+    "spending": 7000000,
+    "stress": 0.0009153
+  },
+  "POL": {
+    "agriculture": 0.031905,
+    "arrivals": 84515000,
+    "departures": 56677000,
+    "digital": 0.0017057,
+    "electronics": 0.0401,
+    "manufacturing": 0.1592509,
+    "royalties": 0.0001966,
+    "spending": 5677000000,
+    "stress": 0.4205123
+  },
+  "PRK": {
+    "stress": 0.2741301
+  },
+  "PRT": {
+    "agriculture": 0.0310975,
+    "arrivals": 12097000,
+    "digital": 0.0019015,
+    "electronics": 0.0612,
+    "manufacturing": 0.1504934,
+    "royalties": 0.0002137,
+    "spending": 5244000000,
+    "stress": 0.214279
+  },
+  "PRY": {
+    "agriculture": 0.1285666,
+    "arrivals": 3924000,
+    "departures": 175000,
+    "digital": 0.0011292,
+    "electronics": 0.0007,
+    "manufacturing": 0.1567783,
+    "spending": 73000000,
+    "stress": 0.0037271
+  },
+  "PSX": {
+    "agriculture": 0.0968101,
+    "arrivals": 310000,
+    "digital": 0.0004239,
+    "manufacturing": 0.1043908,
+    "royalties": 1.8e-06,
+    "spending": 94000000,
+    "stress": 0.4007512
+  },
+  "QAT": {
+    "agriculture": 0.003728,
+    "electronics": 0.0011,
+    "manufacturing": 0.054373,
+    "spending": 128000000,
+    "stress": 2.8258621
+  },
+  "ROU": {
+    "agriculture": 0.1085392,
+    "arrivals": 5264000,
+    "departures": 6388000,
+    "digital": 0.0050733,
+    "electronics": 0.0499,
+    "manufacturing": 0.1981289,
+    "royalties": 8.05e-05,
+    "spending": 359000000,
+    "stress": 0.0903473
+  },
+  "RUS": {
+    "agriculture": 0.0575172,
+    "arrivals": 21169000,
+    "departures": 18371000,
+    "digital": 0.0017116,
+    "electronics": 0.0038,
+    "royalties": 0.0003517,
+    "spending": 3429000000,
+    "stress": 0.0482688
+  },
+  "RWA": {
+    "agriculture": 0.3118499,
+    "manufacturing": 0.0963673,
+    "spending": 23000000,
+    "stress": 0.0496689
+  },
+  "SAH": {},
+  "SAU": {
+    "agriculture": 0.0490093,
+    "electronics": 0.0003,
+    "manufacturing": 0.0922707,
+    "stress": 8.1975833
+  },
+  "SDN": {
+    "agriculture": 0.4068217,
+    "arrivals": 38000,
+    "digital": 0.0002121,
+    "manufacturing": 0.0830158,
+    "spending": 5000000
+  },
+  "SDS": {},
+  "SEN": {
+    "agriculture": 0.1643925,
+    "digital": 0.0087175,
+    "electronics": 0.0019,
+    "manufacturing": 0.2083893,
+    "royalties": 2.8e-06,
+    "spending": 144000000,
+    "stress": 0.0845268
+  },
+  "SGP": {
+    "agriculture": 0.0009213,
+    "arrivals": 7691000,
+    "departures": 4444000,
+    "digital": 0.0059813,
+    "electronics": 0.5439,
+    "manufacturing": 0.2586149,
+    "royalties": 0.0006762,
+    "spending": 5142000000,
+    "stress": 3.1389375
+  },
+  "SLB": {
+    "agriculture": 0.3440593,
+    "arrivals": 5200,
+    "digital": 0.0043528,
+    "royalties": 0.0005617,
+    "spending": 3900000
+  },
+  "SLE": {
+    "agriculture": 0.5501416,
+    "departures": 13000,
+    "electronics": 0.0249,
+    "manufacturing": 0.0334576,
+    "spending": 10000000,
+    "stress": 0.0044136
+  },
+  "SLV": {
+    "agriculture": 0.0717278,
+    "arrivals": 867000,
+    "departures": 923000,
+    "digital": 0.0074587,
+    "electronics": 0.0004,
+    "manufacturing": 0.1953287,
+    "royalties": 0.0002036,
+    "spending": 217000000,
+    "stress": 0.0858266
+  },
+  "SMR": {
+    "arrivals": 3071000
+  },
+  "SOM": {
+    "stress": 0.244675
+  },
+  "SRB": {
+    "agriculture": 0.1466698,
+    "manufacturing": 0.2813621
+  },
+  "STP": {
+    "arrivals": 7100,
+    "digital": 0.0242197,
+    "spending": 9900000,
+    "stress": 0.0079438
+  },
+  "SUR": {
+    "agriculture": 0.0953925,
+    "arrivals": 72000,
+    "electronics": 0.002,
+    "manufacturing": 0.142189,
+    "spending": 16000000,
+    "stress": 0.0429763
+  },
+  "SVK": {
+    "agriculture": 0.0158663,
+    "digital": 0.0050137,
+    "electronics": 0.0328,
+    "manufacturing": 0.1963227,
+    "royalties": 0.0007818,
+    "spending": 433000000,
+    "stress": 0.0504088
+  },
+  "SVN": {
+    "agriculture": 0.0300268,
+    "arrivals": 1090000,
+    "digital": 0.0037948,
+    "electronics": 0.0193,
+    "manufacturing": 0.2165966,
+    "royalties": 0.0005853,
+    "spending": 961000000
+  },
+  "SWE": {
+    "agriculture": 0.0178477,
+    "arrivals": 3828000,
+    "digital": 0.0065579,
+    "electronics": 0.1767,
+    "manufacturing": 0.1985814,
+    "royalties": 0.00538,
+    "spending": 4064000000,
+    "stress": 0.0387879
+  },
+  "SWZ": {
+    "agriculture": 0.1013831,
+    "arrivals": 1151000,
+    "digital": 0.0020633,
+    "electronics": 0.0034,
+    "manufacturing": 0.3397324,
+    "royalties": 0.0001189,
+    "spending": 21000000,
+    "stress": 0.7567175
+  },
+  "SYC": {
+    "agriculture": 0.02641,
+    "arrivals": 140000,
+    "departures": 36000,
+    "digital": 0.0133374,
+    "electronics": 0.0006,
+    "manufacturing": 0.1805487,
+    "spending": 139000000
+  },
+  "SYR": {
+    "agriculture": 0.2473398,
+    "arrivals": 3412000,
+    "departures": 3863000,
+    "spending": 1082000000,
+    "stress": 1.3422388
+  },
+  "TCD": {
+    "agriculture": 0.4070514,
+    "arrivals": 43000,
+    "manufacturing": 0.0858809,
+    "stress": 0.0380521
+  },
+  "TGO": {
+    "agriculture": 0.1480521,
+    "arrivals": 60000,
+    "digital": 0.0022676,
+    "electronics": 0.0004,
+    "spending": 8000000,
+    "stress": 0.0258048
+  },
+  "THA": {
+    "agriculture": 0.0849985,
+    "arrivals": 9579000,
+    "departures": 1909000,
+    "digital": 0.0010461,
+    "electronics": 0.2802,
+    "manufacturing": 0.2837545,
+    "royalties": 6.85e-05,
+    "spending": 7483000000
+  },
+  "TJK": {
+    "agriculture": 0.2512453,
+    "arrivals": 7700,
+    "departures": 6400,
+    "stress": 0.8120464
+  },
+  "TKM": {
+    "agriculture": 0.2253877,
+    "departures": 78000,
+    "electronics": 0.0001,
+    "manufacturing": 0.0983726,
+    "stress": 1.2790881
+  },
+  "TLS": {
+    "agriculture": 0.2842728,
+    "manufacturing": 0.0253442
+  },
+  "TON": {
+    "agriculture": 0.1963692,
+    "arrivals": 43000,
+    "electronics": 0.0002,
+    "manufacturing": 0.0887083,
+    "spending": 7000000
+  },
+  "TTO": {
+    "agriculture": 0.0135719,
+    "arrivals": 503000,
+    "digital": 0.0044516,
+    "electronics": 0.0005,
+    "spending": 213000000,
+    "stress": 0.1898428
+  },
+  "TUN": {
+    "agriculture": 0.1000632,
+    "arrivals": 5058000,
+    "departures": 1632000,
+    "digital": 0.0014949,
+    "electronics": 0.014,
+    "manufacturing": 0.1631004,
+    "royalties": 0.0006795,
+    "spending": 1682000000,
+    "stress": 0.6601833
+  },
+  "TUR": {
+    "agriculture": 0.1001838,
+    "arrivals": 10428000,
+    "departures": 5284000,
+    "electronics": 0.0369,
+    "manufacturing": 0.1871519,
+    "spending": 7636000000,
+    "stress": 0.3119661
+  },
+  "TUV": {
+    "agriculture": 0.1655011,
+    "arrivals": 1100,
+    "departures": 2900,
+    "manufacturing": 0.0069738
+  },
+  "TWN": {},
+  "TZA": {
+    "agriculture": 0.2621727,
+    "arrivals": 501000,
+    "digital": 0.0020341,
+    "electronics": 0.0009,
+    "manufacturing": 0.0986151,
+    "royalties": 2.24e-05,
+    "spending": 377000000,
+    "stress": 0.1065094
+  },
+  "UGA": {
+    "agriculture": 0.2750911,
+    "arrivals": 193000,
+    "departures": 153000,
+    "digital": 0.0011141,
+    "electronics": 0.0012,
+    "manufacturing": 0.0709898,
+    "spending": 165000000,
+    "stress": 0.0301555
+  },
+  "UKR": {
+    "agriculture": 0.1395179,
+    "arrivals": 11691000,
+    "digital": 0.0017297,
+    "electronics": 0.0152,
+    "manufacturing": 0.1738735,
+    "royalties": 3.09e-05,
+    "spending": 394000000,
+    "stress": 0.2368489
+  },
+  "URY": {
+    "agriculture": 0.0599419,
+    "arrivals": 2236000,
+    "departures": 667000,
+    "digital": 0.0016424,
+    "electronics": 0.0013,
+    "manufacturing": 0.1251866,
+    "royalties": 4e-06,
+    "spending": 713000000,
+    "stress": 0.097861
+  },
+  "USA": {
+    "agriculture": 0.0115055,
+    "arrivals": 78343000,
+    "departures": 87973000,
+    "digital": 0.0011951,
+    "electronics": 0.198,
+    "manufacturing": 0.1511507,
+    "royalties": 0.0042412,
+    "spending": 96871000000,
+    "stress": 0.3001267
+  },
+  "UZB": {
+    "agriculture": 0.300559,
+    "arrivals": 302000,
+    "departures": 217000,
+    "spending": 27000000,
+    "stress": 1.5308083
+  },
+  "VAT": {},
+  "VCT": {
+    "agriculture": 0.084664,
+    "arrivals": 256000,
+    "digital": 0.0237015,
+    "electronics": 0.0026,
+    "manufacturing": 0.0521458,
+    "spending": 82000000,
+    "stress": 0.0975
+  },
+  "VEN": {
+    "agriculture": 0.0,
+    "arrivals": 602000,
+    "departures": 954000,
+    "digital": 0.0008451,
+    "electronics": 0.0002,
+    "manufacturing": 0.0,
+    "spending": 423000000,
+    "stress": 0.0301963
+  },
+  "VNM": {
+    "agriculture": 0.2453458,
+    "arrivals": 2140000,
+    "electronics": 0.0542,
+    "stress": 0.1590494
+  },
+  "VUT": {
+    "agriculture": 0.2296413,
+    "arrivals": 106000,
+    "departures": 12000,
+    "digital": 0.0092993,
+    "manufacturing": 0.0451377,
+    "spending": 56000000
+  },
+  "WSM": {
+    "agriculture": 0.1507635,
+    "departures": 61000,
+    "manufacturing": 0.1910265,
+    "spending": 41000000
+  },
+  "YEM": {
+    "agriculture": 0.1446692,
+    "spending": 73000000,
+    "stress": 1.6114286
+  },
+  "ZAF": {
+    "agriculture": 0.0261475,
+    "arrivals": 6001000,
+    "digital": 0.0003298,
+    "electronics": 0.0156,
+    "manufacturing": 0.1896827,
+    "royalties": 0.0003235,
+    "spending": 2677000000,
+    "stress": 0.4077169
+  },
+  "ZMB": {
+    "agriculture": 0.1614977,
+    "arrivals": 457000,
+    "digital": 1.67e-05,
+    "electronics": 0.0002,
+    "manufacturing": 0.094533,
+    "spending": 67000000,
+    "stress": 0.0289592
+  },
+  "ZWE": {
+    "agriculture": 0.1566877,
+    "arrivals": 1967000,
+    "electronics": 0.0023,
+    "manufacturing": 0.1338662,
+    "stress": 0.3573977
+  }
+}

@@ -4,7 +4,11 @@ export interface Society {
   published: string; administration: number; livingStandard: number; householdConfidence: number; businessConfidence: number
   localBudget: number; currency: string; urban: number; waterStress: number; pollution: number; resources: number
   generationShift: number; mobility: number; priority: string; reason: string; decisionId: string | null
-  strata: { name: string; share: number; essentialShare: number; bufferMonths: number; opportunity: number; approval: number }[]
+  civic?: { risk: number; reputationLoss: number; integrationLoad: number; ventureCapital: number; techCycle: number
+    digitalExportsUsd: number; royaltiesUsd: number; riskPremium: number; dependency: number; autonomy: number
+    relations: { partner: string; recognized: boolean; contact: number; commerce: number; dispute: number
+      border: number; accord: boolean; breaches: number; mediation: number }[] }
+  strata: { name: string; share: number; essentialShare: number; bufferMonths: number; opportunity: number; approval: number; relativeFertility?: number }[]
   relations: { partner: string; trust: number; honoured: number; breaches: number; lastContact: string }[]
   talks?: { forum: string; topic: string; stage: string; partner: string; round: number; reason: string; eventId: string; updated: string }
   forums: { name: string; members: string[]; founded: string; cohesion: number; agreements: number }[]
@@ -50,11 +54,54 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
         <dl>
           <dt>Essentials</dt><dd>{{ percent(group.essentialShare) }}</dd>
           <dt>Reserves</dt><dd>{{ score(group.bufferMonths) }} mo.</dd>
+          <template v-if="group.relativeFertility !== undefined">
+            <dt>Relative fertility</dt><dd>{{ percent(group.relativeFertility) }}</dd>
+          </template>
           <dt>Opportunity</dt><dd>{{ percent(group.opportunity) }}</dd>
           <dt>Approval</dt><dd>{{ score(group.approval) }}%</dd>
         </dl>
       </article>
     </div>
+    <details v-if="report.civic">
+      <summary>Regional pressure and foreign links</summary>
+      <div class="columns">
+        <article>
+          <h3>Economic exposure</h3>
+          <dl>
+            <dt>Domestic disruption</dt><dd>{{ percent(report.civic.risk) }}</dd>
+            <dt>Travel confidence loss</dt><dd>{{ percent(report.civic.reputationLoss) }}</dd>
+            <dt>Integration pressure</dt><dd>{{ percent(report.civic.integrationLoad) }}</dd>
+            <dt>Loan risk premium</dt><dd>{{ percent(report.civic.riskPremium) }}</dd>
+            <dt>Partner dependence</dt><dd>{{ percent(report.civic.dependency) }}</dd>
+            <dt>Economic autonomy</dt><dd>{{ percent(report.civic.autonomy) }}</dd>
+          </dl>
+        </article>
+        <article>
+          <h3>Technology and services</h3>
+          <dl>
+            <dt>Technology cycle</dt><dd>{{ percent(report.civic.techCycle) }}</dd>
+            <dt>Venture capital</dt><dd>{{ score(report.civic.ventureCapital) }} M {{ report.currency }}</dd>
+            <dt>Digital services exported</dt><dd>{{ score(report.civic.digitalExportsUsd) }} M USD</dd>
+            <dt>Licensing receipts</dt><dd>{{ score(report.civic.royaltiesUsd) }} M USD</dd>
+          </dl>
+        </article>
+      </div>
+      <div class="columns groups">
+        <article v-for="tie in report.civic.relations" :key="tie.partner">
+          <h3>{{ name(tie.partner) }}</h3>
+          <small v-if="!tie.recognized">No formal recognition</small>
+          <small v-if="tie.accord">Peace agreement in force</small>
+          <dl>
+            <dt>Contact level</dt><dd>{{ percent(tie.contact) }}</dd>
+            <dt>Commercial ties</dt><dd>{{ percent(tie.commerce) }}</dd>
+            <dt>Border access</dt><dd>{{ percent(tie.border) }}</dd>
+            <template v-if="tie.dispute"><dt>Dispute intensity</dt><dd>{{ percent(tie.dispute) }}</dd></template>
+            <template v-if="tie.mediation"><dt>Mediation</dt><dd>{{ percent(tie.mediation) }}</dd></template>
+            <template v-if="tie.breaches"><dt>Treaty breaches</dt><dd>{{ tie.breaches }}</dd></template>
+          </dl>
+        </article>
+      </div>
+    </details>
     <article v-if="report.talks">
       <small>{{ report.talks.forum }} · Round {{ report.talks.round }} · {{ report.talks.updated }}</small>
       <h3>{{ name(report.talks.partner) }} · {{ report.talks.stage }}</h3>

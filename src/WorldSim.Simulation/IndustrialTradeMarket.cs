@@ -8,7 +8,7 @@ internal readonly record struct IndustrialTradeSettlement(double ExportUnits, do
 
 internal sealed class IndustrialTradeMarket(
     IReadOnlyList<IndustrialTradeLink> links, Dictionary<string, int> regionIndex,
-    RegionDefinition[] regions, int[] regionCurrencies, int[] regionCountries, CommercialNetwork? network = null)
+    RegionDefinition[] regions, int[] regionCurrencies, int[] regionCountries, CommercialNetwork? network = null, InlandTrade? inland = null)
 {
     private readonly CapacitatedLink[] _routes = [.. links
         .Where(link => regionIndex.ContainsKey(link.FromRegionId) && regionIndex.ContainsKey(link.ToRegionId))
@@ -62,6 +62,8 @@ internal sealed class IndustrialTradeMarket(
             var embargo = wars.Contains(BilateralDiplomacy.Key(exporter.Id, importer.Id));
             var shock = world.Security?.NuclearAffairs?.MarketShock ?? 0;
             var limit = embargo ? 0 : offer.Quota * (1 - shock);
+            if (inland?.Overseas(exporter.Id, importer.Id) == true)
+                limit *= InlandTrade.Factor(exporter, importer);
             terms.Add(offer);
             openRoutes.Add(new(Market(from), Market(to), limit));
         }

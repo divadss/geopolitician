@@ -1,0 +1,99 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class CivicExposure
+{
+    internal static LocalResilience Region(CountryState country, RegionState r, LocalResilience? old,
+        DateOnly date, int seed, double conflict, bool coastal, double rain, double delivery, double budget,
+        double treatment, double stress)
+    {
+        var exposure = Exposure.For(country.Id);
+        var local = r.Id switch
+        {
+            "IL-JM" or "PS-GZZ" or "PS-WBK" => 1,
+            "IL-TA" or "IL-M" => .63,
+            "IL-Z" or "IL-HA" or "IL-D" => .77,
+            _ => .42 + .37 * Math.Clamp(((r.District?.Identity ?? 25) - 25) / 45, 0, 1)
+        };
+        var grievance = Math.Max(0, .62 - r.Satisfaction / 100) + .42 * (1 - r.Employment)
+            + .35 * Math.Max(0, (r.District?.Identity ?? 0) / 100 - .55);
+        var trigger = country.Development?.Pressure?.Stage switch
+        {
+            "Public protests" => .2,
+            "Confidence crisis" => .34,
+            _ => 0
+        };
+        // Persistent hardship raises vulnerability, but a quiet region needs a trigger for a large shock.
+        var tension = Math.Clamp(local * conflict + grievance * (.6 + .4 * Math.Max(conflict, trigger)) + trigger, 0, 1);
+        var draw = RandomEventCalendar.Sample(seed, date, "civil-unrest", r.Id);
+        var unrest = old?.Unrest ?? 0;
+        var months = old?.Months ?? 0;
+        if (unrest < .06)
+            unrest = draw < .27 * Math.Pow(Math.Max(0, tension - .38), 2) ? .45 + .45 * tension : 0;
+        else
+            unrest = Math.Clamp(unrest * .96 + .09 * (tension - .43) + .12 * (.5 - draw)
+                - .0009 * months - .017 * delivery, 0, 1);
+        var risk = Math.Clamp(.075 * Math.Max(0, tension - .2) + .77 * unrest + .22 * (r.District?.Damage ?? 0), 0, 1);
+
+        // Only a share of the settled local budget is eligible. All capacities are fractions of local demand.
+        var scarcity = Math.Clamp(((exposure.Stress ?? 0) - .2) / 1.2, 0, 1);
+        var waterBudget = budget * Math.Clamp(stress * .27 + scarcity * .09, 0, .32);
+        var funding = Math.Clamp(waterBudget / Math.Max(.001, r.NominalOutput * .002), 0, 1) * delivery;
+        var reuse = Math.Clamp((old?.Recycling ?? .12 * treatment) + .003 * funding * (.3 + treatment), 0, .38);
+        var irrigation = Math.Clamp((old?.Irrigation ?? 0) + .0025 * funding, 0, .28);
+        var plants = old?.Desalination ?? 0;
+        var construction = old?.Construction ?? 0;
+        if (coastal && scarcity > .25 && plants < .48 && (stress > .17 || construction > 0))
+        {
+            construction += funding / 24;
+            if (construction >= 1)
+            {
+                plants += .08;
+                construction -= 1;
+            }
+        }
+        var grid = Math.Clamp(r.EnergyCoverage, 0, 1);
+        var reserve = Math.Clamp((old?.Groundwater ?? 1) + .006 * (rain - .86) -
+            .004 * Math.Max(0, scarcity - reuse - irrigation - plants * grid), 0, 1);
+        return new(tension, unrest, unrest >= .06 ? months + 1 : 0, risk, reserve, reuse, irrigation,
+            plants, construction, .11 * plants + .025 * reuse, waterBudget);
+    }
+
+    internal static (double Digital, double Royalties) ServiceSupply(CountryState c, CivicEconomy sector)
+    {
+        var profile = Exposure.For(c.Id);
+        var scale = Math.Max(0, c.Development!.Observation.NominalOutputUsd) *
+            Math.Clamp(1 + .45 * sector.TechCycle - .4 * sector.Risk, 0, 1.5);
+        var share = Math.Clamp(profile.Digital ?? 0, 0, .15);
+        return (scale * share, scale * Math.Clamp(profile.Royalties ?? 0, 0, .06));
+    }
+
+    internal static CivicEconomy Economy(CountryState c, double risk, double demand, DateOnly date,
+        int seed, ImmutableArray<CivilRelation> ties)
+    {
+        var old = c.Society?.Civic;
+        var e = c.EconomyReport!;
+        var d = c.Development!;
+        var profile = Exposure.For(c.Id);
+        var arrivals = Math.Max(0, d.Observation.NetMigration) / (double)Math.Max(1L, d.Observation.Population);
+        var integration = Math.Clamp((old?.IntegrationLoad ?? 0) * (.978 - .012 * d.Education) + arrivals, 0, .2);
+        var reputation = Math.Max(risk, .948 * (old?.ReputationLoss ?? 0));
+        var exposure = Math.Clamp((profile.Electronics ?? .04) + 4 * (profile.Digital ?? .003) +
+            2 * (profile.Royalties ?? 0), 0, 1);
+        var finance = e.Funding?.Stress ?? 0;
+        var dependency = Math.Max(c.Progress?.Finance.Investors.Select(i => i.Influence / 100).DefaultIfEmpty().Max() ?? 0,
+            e.Suppliers.Select(x => x.DeliveredUsd).DefaultIfEmpty().Max() / Math.Max(.01, d.Observation.NominalOutputUsd));
+        dependency = Math.Clamp(dependency, 0, 1);
+        var premium = Math.Min(.085, .036 * reputation + .008 * dependency * finance);
+        // Shared external demand plus a local funding cycle.
+        var shock = RandomEventCalendar.Sample(seed, new DateOnly(date.Year, 1, 1), "global-ict", "cycle") - .5;
+        var cycle = Math.Clamp(.88 * (old?.TechCycle ?? 0) + .12 *
+            (2.5 * demand + .7 * shock - finance - .55 * risk), -1, 1);
+        var venture = Math.Max(0, e.Industries.Sum(i => i.Investment)) *
+            Math.Clamp(.09 * exposure * d.Education * (1 + cycle) * (1 - finance) * (1 - risk), 0, .1);
+        var autonomy = CivilRelations.Autonomy(c.Id);
+        return new(risk, reputation, integration, cycle, venture, e.DigitalExportsUsd, e.RoyaltiesUsd, premium, dependency, autonomy, ties);
+    }
+}

@@ -2023,6 +2023,64 @@ test('compares parties and shows regional support and commitments', async ({ pag
   expect(report.parties[0]).not.toHaveProperty('official')
 })
 
+test('shows Ugandan access and nutrition separately from power supply', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('UGA')
+  const services = page.locator('details.living-conditions')
+  await services.getByText('Basic services and food').press('Enter')
+  await expect(services.getByText('Access to electricity')).toBeVisible()
+  await expect(services.getByText('Basic drinking water')).toBeVisible()
+  await expect(services.getByText('Lowest 20%')).toBeVisible()
+  await expect(services.getByText('Foreign transit port')).toBeVisible()
+})
+
+test('counts American federal seats and excludes DC from Congress', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('USA')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const block = page.locator('details.federal')
+  await block.getByText('Federal elections').press('Enter')
+  const state = block.getByLabel('State or district')
+  await expect(state.locator('option')).toHaveCount(52)
+  await expect(block.locator('dd')).toHaveText(['435', '100', '1990'])
+  await state.selectOption('US-CA')
+  await expect(block.locator('dd')).toHaveText(['52', '2', '1990'])
+  await state.selectOption('US-DC')
+  await expect(block.locator('dd')).toHaveText(['0', '0', '1990'])
+})
+
+test('keeps Italian parties separate in electoral alliances', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('ITA')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const politics = page.getByRole('region', { name: 'Political life' })
+  await politics.getByText('Parties, seats and polls').press('Enter')
+  await politics.getByLabel('Party profile').selectOption('IT-DS')
+  await expect(politics.getByText('Electoral alliance · Olive Tree')).toBeVisible()
+  await politics.getByRole('button', { name: 'Compare parties' }).press('Enter')
+  await politics.getByRole('combobox', { name: 'Compare with', exact: true }).selectOption('IT-FI')
+  await expect(politics.getByText(/Political rivalry ·/)).toBeVisible()
+  await expect(politics.getByText(/Mutual trust ·/)).toBeVisible()
+})
+
 test('distinguishes restricted competition from appointed councils', async ({ page, request }) => {
   test.setTimeout(60_000)
   const path = '/api/v1/worlds/world-2000'
@@ -2887,6 +2945,31 @@ test('compares countries and traces decisions only up to the selected date', asy
   await expect(modal.getByLabel('Chain of events').locator('article')).toHaveCount(chain.links.length)
   await modal.getByRole('button', { name: 'Chronicle', exact: true }).click()
   await expect(modal.getByLabel('World chronicle').locator('article').first()).toBeVisible()
+})
+
+test('shows settled Israeli regional pressure and civil relations on mobile', async ({ request, page }) => {
+  test.setTimeout(120000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const edition = await (await request.get(world + '/journal?country=ISR')).json()
+  const society = edition.primary.report.society
+  expect(society.civic.relations.find(t => t.partner === 'JOR').accord).toBe(true)
+  expect(society.civic.relations.some(t => t.partner === 'PSX')).toBe(true)
+  const local = await (await request.get(world + '?territory=IL-HA')).json()
+  const haifa = local.countries.find(c => c.id === 'ISR').regions.find(r => r.id === 'IL-HA')
+  expect(haifa.community.resilience.groundwater).toBeGreaterThan(0)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Journal', exact: true }).click()
+  const modal = page.getByRole('dialog', { name: 'World journal' })
+  await modal.getByLabel('Main country').selectOption('ISR')
+  await modal.getByRole('button', { name: 'Society', exact: true }).click()
+  await page.setViewportSize({ width: 360, height: 740 })
+  await modal.getByText('Regional pressure and foreign links', { exact: true }).click()
+  await expect(modal.getByText('Travel confidence loss', { exact: true })).toBeVisible()
+  await expect(modal.getByText('Jordan', { exact: true }).filter({ visible: true }).first()).toBeVisible()
+  await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await expectNoDataSources(modal)
 })
 
 test('opens monthly port books and autonomous fleet histories in World 2000', async ({ request, page }) => {

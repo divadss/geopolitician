@@ -13,7 +13,7 @@ internal static class EnterpriseEconomy
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
         double industry, double services, double tourism, double jobs, double payroll, double capital, double inventory,
         double investment, CommodityExchange commodities, double foreignInvestment, double transitValueAdded = 0,
-        NationalIndustry? survey = null)
+        NationalIndustry? survey = null, RuralProfile? rural = null)
     {
         var practice = country.Institutions?.Practice;
         var freedom = (practice?.Axes.Economic.BusinessEntry ?? 60) / 100;
@@ -27,6 +27,12 @@ internal static class EnterpriseEconomy
             .13 + .5 * investmentShare, .16 + .2 * investmentShare, .12 * skill,
             Math.Clamp(tourism / Math.Max(.001, services), 0, .8), .13 * skill, .56, .055 / skill];
         double[] costs = [1, 1, 1, 1.4, 1.3, 1.1, 1.15, .95, .88, 1.2, .4, .75, .48, .7, .82];
+        var exposure = Exposure.For(country.Id);
+        var cycle = country.Society?.Civic?.TechCycle ?? 0;
+        weights[12] *= (1 + Math.Min(1, 10 * (exposure.Digital ?? 0))) * (1 + .4 * cycle);
+        weights[7] *= (1 + (exposure.Electronics ?? 0)) * (1 + .55 * cycle);
+        if (survey == null && exposure.Manufacturing is { } manufacturing)
+            weights[8] *= Math.Clamp(1.7 - 4 * manufacturing, .35, 1.8);
         var demand = new double[Names.Length];
         for (var i = 0; i < Names.Length; i++)
         {
@@ -71,6 +77,17 @@ internal static class EnterpriseEconomy
                 12 => .02 * country.Development.Milestones.Length,
                 _ => 0
             };
+            if (country.Society?.Civic is { } market)
+            {
+                var exports = Math.Max(.001, country.Development.Observation.NominalOutputUsd);
+                signal += i switch
+                {
+                    7 => .45 * market.TechCycle * (exposure.Electronics ?? .04),
+                    12 => .24 * market.TechCycle + Math.Min(.15, market.DigitalExportsUsd / exports),
+                    11 => -.55 * market.ReputationLoss,
+                    _ => 0
+                };
+            }
             // Domestic substitutes gain demand where foreign competitors face a duty.
             if (previous?.Customs != null && i is 3 or 5 or 6 or 7)
             {
@@ -123,6 +140,27 @@ internal static class EnterpriseEconomy
             if (jobWeights != null) labor = NationalIndustry.Redistribute(labor, jobWeights, activity);
             if (investmentWeights != null) investmentShares = NationalIndustry.Redistribute(shares, investmentWeights, activity);
         }
+        // Preserve detailed employment surveys where available. Otherwise split
+        // jobs between the three ILO groups, retaining relative demand within each.
+        if (jobWeights == null && rural is { Farm: { } farm, Industry: { } factories, Services: { } serviceJobs })
+        {
+            double[] targets = [farm, factories, serviceJobs];
+            static int Group(int i) => i == 0 ? 0 : i < 9 || i == 14 ? 1 : 2;
+            double[] basis = new double[3];
+            for (int i = 0; i < labor.Length; i++) basis[Group(i)] += labor[i];
+            var prior = previous?.Industries;
+            if (prior is { Length: 15 } past && past.Sum(x => x.Workers) > 0)
+            {
+                var total = past.Sum(x => x.Workers);
+                var actual = new double[3];
+                for (int i = 0; i < past.Length; i++)
+                    actual[Group(i)] += past[i].Workers / total *
+                        (1 + .012 * Math.Clamp(past[i].Demand / Math.Max(.001, past[i].ValueAdded) - 1, -.4, .4));
+                for (int i = 0; i < targets.Length; i++) targets[i] = .98 * actual[i] + .02 * targets[i];
+            }
+            for (int i = 0; i < labor.Length; i++)
+                labor[i] = basis[Group(i)] > 0 ? labor[i] / basis[Group(i)] * targets[Group(i)] : 0;
+        }
         var totalLabor = Math.Max(1e-8, labor.Sum());
         var result = ImmutableArray.CreateBuilder<IndustryBranch>();
         for (var i = 0; i < Names.Length; i++)
@@ -139,6 +177,12 @@ internal static class EnterpriseEconomy
             var target = workers / (12 + 30 * owned + 9 * costs[i]);
             var count = old is null ? (long)Math.Round(target) : old.Small + old.Medium + old.Large;
             var entry = .002 + freedom * .004 + Math.Min(.012, foreignInvestment / positive);
+            if (i is 7 or 12 && previous != null)
+            {
+                var invested = previous.Industries.Sum(b => b.Investment);
+                var venture = country.Society?.Civic?.VentureCapital ?? 0;
+                entry += Math.Min(.012, .4 * venture / Math.Max(.001, invested));
+            }
             // Keep fractional flows separate from whole businesses. A missing formal
             // producer is independent production until a complete entry accumulates.
             var entries = (old?.EntryRemainder ?? 0) + (Math.Max(0, target - count) * .06 + target * entry) * (1 - stress);

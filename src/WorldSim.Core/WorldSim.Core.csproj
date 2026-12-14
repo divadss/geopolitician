@@ -1,2 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/catalogs/rural-2000.json" LogicalName="rural-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/exposure-2000.json" LogicalName="exposure-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/regions-2000.json" LogicalName="regions-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/usa-2000.json" LogicalName="usa-2000.json" />
+  </ItemGroup>
 </Project>

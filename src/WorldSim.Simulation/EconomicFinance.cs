@@ -8,18 +8,18 @@ internal static class EconomicFinance
     private static double Tranche(TreasuryReport? treasury, double output) =>
         treasury is { ProgramMonths: > 0 } ? Math.Max(0, output) * .025 : 0;
 
-    public static FiscalPolicy Review(FiscalPolicy plan, SovereignCredit credit, EconomicReport report, double output, double openingOutput = 0)
+    public static FiscalPolicy Review(FiscalPolicy plan, SovereignCredit credit, EconomicReport report, double output, double openingOutput = 0, BondMaturities? maturities = null)
     {
         var t = report.Treasury;
         var line = Tranche(t, output);
-        var rollover = t.ShortBonds / 12 + t.MediumBonds / 60 + t.LongBonds / 180;
+        var rollover = BondMaturities.Reconcile(maturities, t)?.Due ?? (t.ShortBonds / 12 + t.MediumBonds / 60 + t.LongBonds / 180);
         var debt = t.ShortBonds + t.MediumBonds + t.LongBonds;
         // Maturities without market access are extended on existing terms.
         // The conditional line does not restore access to private refinancing.
         var stress = report.Funding?.Stress ?? 0;
         var limit = credit.Limit * (1 - .85 * stress);
         var access = Math.Clamp(limit / Math.Max(.001, output * SovereignCredit.NormalAccess), 0, 1);
-        var repriced = debt > 0 ? access * Math.Min(.15, rollover / debt) : 0;
+        var repriced = debt > 0 ? access * Math.Min(1, rollover / debt) : 0;
         var risk = t.Rating switch { "D" => .07, "CCC" => .045, "B" => .018, "BB" => .008, _ => 0 };
         var currency = Math.Min(.03, Math.Max(0, report.External.ExchangePressure) * t.ForeignCurrency / Math.Max(.001, debt));
         var rate = Math.Min(.75, credit.NewRate + risk + currency + .05 * stress);
@@ -88,7 +88,10 @@ internal static class EconomicFinance
         var retired = Math.Min(previousDebt, b?.PrincipalRepaid ?? 0);
         var retained = previousDebt > 0 ? Math.Max(0, previousDebt - retired - (b?.DebtRelief ?? 0) +
             (country.ForeignPrincipal?.Revaluation ?? 0)) / previousDebt : 0;
-        var shortDue = (prior?.ShortBonds ?? 0) * retained / 12;
+        var maturities = BondMaturities.Reconcile(country.Maturities, prior);
+        var shortDue = (maturities?.ShortTerm[0] ?? (prior?.ShortBonds ?? 0) / 12) * retained;
+        var mediumDue = (maturities?.MediumTerm[0] ?? (prior?.MediumBonds ?? 0) / 60) * retained;
+        var longDue = (maturities?.LongTerm[0] ?? (prior?.LongBonds ?? 0) / 180) * retained;
         // Foreign holders and a small share of domestic creditors may refuse renewal.
         // Official stabilization loans are outside this market.
         var foreignShare = previousDebt > 0 ? (prior!.ForeignHeld - prior.FundBalance) / previousDebt : 0;
@@ -121,10 +124,10 @@ internal static class EconomicFinance
         var shortTerm = (prior?.ShortBonds ?? 0) * retained;
         var medium = (prior?.MediumBonds ?? 0) * retained;
         var longTerm = (prior?.LongBonds ?? 0) * retained;
-        var refinancing = shortTerm / 12 + medium / 60 + longTerm / 180 - forced;
+        var refinancing = shortDue + mediumDue + longDue - forced;
         var issued = Math.Max(0, debt - shortTerm - medium - longTerm + refinancing);
-        shortTerm = shortTerm * 11 / 12 + issued * Math.Clamp(.15 + score * .14, .15, .55);
-        medium = medium * 59 / 60 + issued * .36;
+        shortTerm = shortTerm - shortDue + issued * Math.Clamp(.15 + score * .14, .15, .55);
+        medium = medium - mediumDue + issued * .36;
         var extended = months == 3 || b?.DebtRelief > 0 ? .55 * shortTerm : 0;
         shortTerm = Math.Clamp(shortTerm - extended, 0, debt);
         medium = Math.Clamp(medium, 0, debt - shortTerm);
@@ -139,7 +142,7 @@ internal static class EconomicFinance
         var subsidies = civilian * (country.Development?.Policy.Priority == "Innovation" ? .09 : .04);
         return new(receipts, country.SalesTaxCollected * .15, (country.Institutions?.Practice.Axes.Redistribution ?? 50) >= 50,
             MarketDynamics.Informality(country), schools, hospitals, civilian - schools - hospitals - subsidies,
-            subsidies, research, held, foreign, shortTerm, medium, debt - shortTerm - medium, refinancing,
+            subsidies, research, held, foreign, shortTerm, medium, Math.Max(0, debt - shortTerm - medium), refinancing,
             rating, months, fund, draw, program, ratio, extended, forced, annualNominal, ExternalPrincipal: position);
     }
 

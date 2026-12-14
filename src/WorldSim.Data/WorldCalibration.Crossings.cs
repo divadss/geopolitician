@@ -21,6 +21,9 @@ internal sealed partial class WorldCalibration
             if (!edge.SeaCrossing && !edge.FleetOnly && _land.ContainsKey(edge.From) && _land.ContainsKey(edge.To))
                 _land[Root(edge.From)] = Root(edge.To);
         foreach (var region in _regions) _land[region.Id] = Root(region.Id);
+        // Keep the straits distinct even where the atlas approximates a ferry as a land edge.
+        foreach (var r in _regions)
+            if (RegionalProfile.For(r.Id)?.Island is { } island) _land[r.Id] = island;
     }
 
     private bool Water(string from, string to) => _land.Count > 0 && _land[from] != _land[to];
@@ -84,6 +87,16 @@ internal sealed partial class WorldCalibration
         string Ferry(string region)
         {
             var r = _regionById[region];
+            var existingPort = sites.Values.FirstOrDefault(t => t.Mode == "port" && t.RegionId == region);
+            if (existingPort != null)
+            {
+                if (existingPort.MonthlyCapacity.Passengers <= 0)
+                    sites[existingPort.Id] = existingPort with
+                    {
+                        MonthlyCapacity = existingPort.MonthlyCapacity with { Passengers = Count(.025 * r.Population) }
+                    };
+                return existingPort.Id;
+            }
             var id = "estimated-ferry-" + region;
             sites.TryAdd(id, new(id, r.Name + " ferry terminal", "port", region, r.Longitude, r.Latitude,
                 new(Count(.025 * r.Population), 0, 0), Estimated: true));

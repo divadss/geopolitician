@@ -103,6 +103,7 @@ internal static class JournalViews
                         s.LocalBudget,
                         s.Urban,
                         s.WaterStress,
+                        s.Civic,
                         s.Pollution,
                         s.Resources,
                         s.GenerationShift,

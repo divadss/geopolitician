@@ -63,7 +63,7 @@ internal static class PopulationDynamics
     }
 
     internal static AgeStructure Advance(string id, AgeStructure? prior, AgeStructure estimate, CountryObservation month,
-        double[]? observedMortality = null)
+        double[]? observedMortality = null, long? underFive = null)
     {
         var bands = prior?.Bands?.ToArray() ?? Opening(id, estimate);
         var total = Math.Max(1, bands.Sum());
@@ -77,10 +77,11 @@ internal static class PopulationDynamics
         // The life table distributes deaths already settled for the month.
         // Its absolute level must not generate a second set of deaths.
         double[] risks = observedMortality ?? [.6, .12, .12, .23, .3, .38, .45, .6, .85, 1.3, 1.9, 3, 4.6, 7, 11, 17, 28, 48];
-        var weight = bands.Select((n, i) => n * risks[i]).Sum();
+        var youngest = underFive.HasValue ? Math.Clamp(underFive.Value, 0, month.Deaths) : 0;
+        var weight = bands.Select((n, i) => i == 0 && underFive.HasValue ? 0 : n * risks[i]).Sum();
         for (var i = 0; i < bands.Length; i++)
         {
-            var deaths = month.Deaths * bands[i] * risks[i] / Math.Max(1e-12, weight);
+            var deaths = i == 0 && underFive.HasValue ? youngest : (month.Deaths - youngest) * bands[i] * risks[i] / Math.Max(1e-12, weight);
             bands[i] = Math.Max(0, bands[i] * start / total - deaths);
         }
         // Move one month of each five-year band. Descending order prevents double ageing.

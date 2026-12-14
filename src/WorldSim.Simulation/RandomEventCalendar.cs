@@ -267,7 +267,7 @@ internal sealed class RandomEventCalendar
             return effect switch
             {
                 "harvest" => _harvest.TryGetValue(_regions[target.Region].Id, out var crop) && crop.AnnualHarvest > 0 &&
-                    crop.HarvestMonth == when.Month && !_authoredHarvests.Contains((country.Id, when)) &&
+                    crop.Fraction(when.Month) > 0 && !_authoredHarvests.Contains((country.Id, when)) &&
                     !(_scenario.FoodMarket?.Shortfall is { } shortfall && shortfall.RegionId == crop.RegionId && shortfall.Month == when),
                 "tourism" => _visitorSeason.TryGetValue(_regions[target.Region].Id, out var season) &&
                     (item.Period != "season" || season == when.Month),

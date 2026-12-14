@@ -30,7 +30,11 @@ def country_results(report, codes, end):
     weights = [.5] + [1.] * (len(years) - 2) + [.5]
     for code in codes:
         row = last[code]
-        pop = (row["population"] + previous[code]["population"]) / (
+        # Compare matching statistical areas, keeping the full population for the flow ledger.
+        field = "statisticalPopulation" if "statisticalPopulation" in row else "population"
+        opening = first[code].get("openingStatisticalPopulation", first[code]["openingPopulation"])
+        pop = (row[field] + previous[code][field]) / (opening + first[code][field])
+        total_pop = (row["population"] + previous[code]["population"]) / (
             first[code]["openingPopulation"] + first[code]["population"])
         gdp = row["realRatio"] / first[code]["realRatio"]
         arrears = row["paymentArrears"]
@@ -44,7 +48,7 @@ def country_results(report, codes, end):
                          harvest_share=row.get("foodHarvestShare"), net_import_share=row.get("foodNetImportShare"),
                          stock_months=row.get("foodStockMonths"),
                          natural_pp=100 * natural / residents, migration_pp=100 * moves / residents,
-                         other_population_pp=100 * (pop - 1 - (natural + moves) / residents))
+                         other_population_pp=100 * (total_pop - 1 - (natural + moves) / residents))
 
 
 def read_runs(reports, reference, year):

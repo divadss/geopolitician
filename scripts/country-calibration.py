@@ -22,8 +22,9 @@ def compare(report, observations):
     countries = {country for country, _ in observations}
     if set(base) != countries:
         raise ValueError("Missing countries in opening accounts")
-    previous = {r["id"]: r["openingPopulation"] for r in annual[2001]["focus"]}
-    initial = {r["id"]: (previous[r["id"]] + r["population"]) / 2 for r in annual[2001]["focus"]}
+    field = "statisticalPopulation" if "statisticalPopulation" in annual[2001]["focus"][0] else "population"
+    previous = {r["id"]: r.get("openingStatisticalPopulation", r["openingPopulation"]) for r in annual[2001]["focus"]}
+    initial = {r["id"]: (previous[r["id"]] + r[field]) / 2 for r in annual[2001]["focus"]}
     for date, state in sorted(annual.items()):
         if date > 2025:
             break
@@ -37,8 +38,8 @@ def compare(report, observations):
             people = observations[iso, date - 1][0] / observations[iso, 2000][0]
             growth = prod(1 + observations[iso, y][1] / 100 for y in range(2001, date))
             actual = c["realRatio"] / base[iso]
-            pop = (previous[iso] + c["population"]) / (2 * initial[iso])
-            previous[iso] = c["population"]
+            pop = (previous[iso] + c[field]) / (2 * initial[iso])
+            previous[iso] = c[field]
             yield [report["eventSeed"], iso, date, date - 1,
                    *[round(v, 4) for v in (100 * (pop - 1), 100 * (people - 1),
                                             100 * (actual - 1), 100 * (growth - 1),

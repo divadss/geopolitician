@@ -42,8 +42,14 @@ internal sealed partial class WorldCalibration
         // Pre-opening GDP growth already includes the growing domestic market.
         // Reduce the extra demand impulse when that expansion was well established.
         var overlap = Math.Clamp((trend - .02) / .025, 0, 1);
+        // Subsistence output is already included in real growth. Additional consumers
+        // on farms translate only partly into new cash demand, especially off grid.
+        var profile = RuralProfile.For(country.Id);
+        var farmExposure = Math.Clamp(((profile?.Farm ?? 0) - .16) / .40, 0, 1);
+        var cashConstraint = farmExposure * (1 - .7 * (profile?.Electricity ?? .5)) *
+            Math.Clamp(trend / .025, 0, 1);
         trend += convergence * (.013 + Math.Max(0, .018 - trend)) +
-            Math.Clamp((naturalIncrease - .014) * 1.6, 0, .028) * (1 - .5 * overlap);
+            Math.Clamp((naturalIncrease - .014) * 1.6, 0, .028) * (1 - .5 * overlap) * (1 - .78 * cashConstraint);
         // The last measured expansion or recession can differ sharply from the 1996–99 median.
         // Keep this temporary demand impulse out of the long-run investment dividend.
         var cycle = 0d;
@@ -81,7 +87,7 @@ internal sealed partial class WorldCalibration
             // observed real activity was growing as well.
             var catchUp = Math.Clamp((national.Inflation ?? 0) - .04, 0, .15) *
                 Math.Clamp(momentum / .025, 0, 1) * (.7 + .3 * rebound);
-            var acceleration = recovery + expansion + .035 * surplus + .48 * catchUp + slack;
+            var acceleration = recovery + expansion + .035 * surplus + .48 * catchUp * (1 - cashConstraint) + slack;
             cycle = Math.Clamp(confidence * (persistence * acceleration + slowdown) *
                 (1 - .85 * convergence), -.08, .12);
         }
@@ -171,11 +177,49 @@ internal sealed partial class WorldCalibration
                 var monthsProduced = supply?.SelfSufficiency is { } share ? 12 * share : 12.35 + (grainIndex - 1) * 1.5;
                 var demandPerResident = supply?.AnnualDemand is { } annualDemand
                     ? annualDemand / 12 / nation.Population : 1 / 40_000d;
+                var rural = RuralProfile.For(nation.Id);
+                // Distribute the annual harvest without changing the national food balance.
+                double Land(RegionDefinition r) => rural?.Farm >= .28 ?
+                    Math.Clamp(1.13 - .57 * (r.OpeningUrban ?? .3) + .11 * (r.OpeningTechnology - 1), .65, 1.24) : 1;
+                var average = modeled.Sum(r => Land(r) * r.Population) / Math.Max(1d, modeled.Sum(r => r.Population));
                 foreach (var region in modeled)
                 {
                     var demand = region.Population * demandPerResident;
-                    var month = HarvestMonth(region.Latitude);
-                    yield return new(region.Id, demand, demand * monthsProduced, month, demand * (month + 2.5));
+                    var rain = RuralProfile.Rains(nation.Id, region);
+                    var month = rain.First == 0 ? HarvestMonth(region.Latitude) : (rain.First + 1) % 12 + 1;
+                    var second = rain.Second == 0 ? 0 : (rain.Second + 1) % 12 + 1;
+                    var fraction = second == 0 ? 0 : .46;
+                    var yield = demand * monthsProduced * Land(region) / average;
+                    // Bridge the longest cumulative deficit before the next crop. Allow
+                    // for normal imports rather than stockpiling a full year's deficit.
+                    var cover = 0d;
+                    for (int m = 1; m <= 12; m++)
+                    {
+                        var prior = (m > month ? 1 - fraction : 0) + (second > 0 && m > second ? fraction : 0);
+                        cover = Math.Max(cover, (m - 1) * Math.Min(1, monthsProduced / 12) - prior * monthsProduced);
+                    }
+                    if (demand > 0 && (second > 0 || rain.First > 0 && rural?.Smallholders >= .45))
+                    {
+                        // Carry rain-fed crops through the lean season, even when it
+                        // falls across New Year. Do not assume timely replenishment of
+                        // a modest domestic deficit or perfect yields on rain-fed farms.
+                        var nextCycle = 12 + (second == 0 ? month : Math.Min(month, second)) - 1;
+                        var buffer = .12 * Math.Clamp(1 - (rural?.Productivity ?? 1), 0, 1);
+                        var expected = yield / demand * (1 - buffer);
+                        var shortage = Math.Clamp(nextCycle - expected - cover, 0, 2.5);
+                        cover += shortage;
+                    }
+                    var reserve = .75 + .75 * (rural?.Electricity ?? .6);
+                    // A pledged donor cannot turn incoming cargo into relief. Keep
+                    // domestic stocks through the programme plus its protected floor.
+                    if (supply?.Grant is { } grant && grant.FirstMonth.Year == _world.Start.Year)
+                    {
+                        cover = Math.Max(cover, Math.Min(month - 1, grant.FinalMonth.Month));
+                        reserve = 3;
+                    }
+                    var productivity = Math.Clamp((rural?.Productivity ?? 1) * region.OpeningTechnology, .1, 2);
+                    yield return new(region.Id, demand, yield, month, demand * (cover + reserve),
+                        SecondHarvest: second, SecondShare: fraction, YieldPotential: productivity);
                 }
                 continue;
             }

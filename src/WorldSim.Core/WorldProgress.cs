@@ -12,7 +12,8 @@ public sealed record DistrictProfile(double HouseholdSize, double LifeExpectancy
 public sealed record MigrationCommunity(string Host, long Residents, long Qualified, long Returned, long SkilledDepartures,
     long SkilledReturns, double SavingsBroughtHomeUsd,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long TemporaryWorkers = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long PendingReturns = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long PendingReturns = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long Integrating = 0);
 
 public sealed record MineralAccount(string Mineral, double Reserves, double Extracted, double Discovery,
     double UnitCost, double Demand, double Imported, double Exported, double Inventory, double Used,

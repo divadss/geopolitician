@@ -12,7 +12,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
 
     public BankingMonth Prepare(BankingState state, DateOnly month, double policyRate, double privateSurplus,
         double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null,
-        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null)
+        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null, double riskPremium = 0)
     {
         var old = state.Balance;
         var transfer = (definition.LoanTransfers ?? []).FirstOrDefault(item => item.Month == month);
@@ -84,7 +84,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
             var depositsShare = Math.Clamp(settled.Deposits / settled.LiabilitiesAndEquity, 0, 1);
             fundingChange += depositsShare * (depositRate - definition.ReferenceDepositRate - fundingChange);
         }
-        var newRate = Math.Clamp(definition.ReferenceLoanRate + fundingChange +
+        var newRate = Math.Clamp(definition.ReferenceLoanRate + fundingChange + riskPremium +
             0.10 * (settled.NonperformingShare - definition.Opening.NonperformingShare) +
             0.5 * Math.Max(0, definition.MinimumCapitalRatio - settled.CapitalRatio) +
             0.08 * Math.Max(0, definition.MinimumLiquidityRatio - (settled.LiquidityRatio ?? 0)), 0, 1);

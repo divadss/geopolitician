@@ -127,20 +127,34 @@ internal static class HistoricalViews
             var funds = eu.Settlement?.Accounts.GetValueOrDefault(governmentId);
             return new
             {
-                participant.Stage, participant.Since, participant.Member, participant.SingleMarket, participant.Schengen,
-                participant.Euro, participant.EuroSince, participant.Alignment, participant.Support,
-                participant.CouncilVotes, participant.ParliamentSeats, participant.Decision,
+                participant.Stage,
+                participant.Since,
+                participant.Member,
+                participant.SingleMarket,
+                participant.Schengen,
+                participant.Euro,
+                participant.EuroSince,
+                participant.Alignment,
+                participant.Support,
+                participant.CouncilVotes,
+                participant.ParliamentSeats,
+                participant.Decision,
                 Customs = participant.Member ? "EU customs union" : eu.Dissolved != null ? null :
                     participant.ExitAgreement ? "EU trade agreement" : participant.Stage == EuropeanStage.Former ? null :
                     participant.EeaPartner ? "European Economic Area" :
                     history.Europe?.CustomsPartners.Contains(governmentId) == true ? "Industrial customs union" :
                     history.Europe?.EuropeAgreements.Contains(governmentId) == true ? "Europe Agreement" : null,
-                Members = members.Order(StringComparer.Ordinal), eu.Cohesion, eu.Dissolved,
+                Members = members.Order(StringComparer.Ordinal),
+                eu.Cohesion,
+                eu.Dissolved,
                 Population = complete ? observations.Sum(o => o!.Population) : (long?)null,
                 MonthlyOutputUsd = complete ? observations.Sum(o => o!.NominalOutputUsd) : (double?)null,
                 CouncilTotal = eu.Countries.Values.Sum(p => p.CouncilVotes),
                 ParliamentTotal = eu.Countries.Values.Sum(p => p.ParliamentSeats),
-                eu.ParliamentElected, eu.TradeVote, Funds = funds, Month = eu.Settlement?.Month,
+                eu.ParliamentElected,
+                eu.TradeVote,
+                Funds = funds,
+                Month = eu.Settlement?.Month,
                 TotalPaid = eu.Settlement?.Paid
             };
         }

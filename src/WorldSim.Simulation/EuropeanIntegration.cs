@@ -165,7 +165,8 @@ internal static class EuropeanIntegration
                 return Change(row, Negotiating, new(date, "Council unanimity missing",
                     members.Length - vetoes.Length, members.Length, yes, seats, vetoes));
             return Change(row, Ratification, new(date, "Accession treaty signed",
-                members.Length, members.Length, yes, seats, [])) with { TreatyPartners = [.. members] };
+                members.Length, members.Length, yes, seats, [])) with
+            { TreatyPartners = [.. members] };
         }
         // Ratification needs a domestic mandate in every signatory, including the applicant.
         var objections = members.Where(id => Opposes(id) || (union.Countries[id].Support ?? 50) < 38 ||
@@ -178,7 +179,8 @@ internal static class EuropeanIntegration
         var population = country.Development?.Observation.Population ?? 0;
         return Change(row, Member, decision) with
         {
-            Admitted = date, TreatyPartners = null,
+            Admitted = date,
+            TreatyPartners = null,
             CouncilVotes = population switch { > 50_000_000 => 10, > 25_000_000 => 8, > 9_000_000 => 5, > 6_000_000 => 4, > 1_000_000 => 3, _ => 2 },
             ParliamentSeats = (int)Math.Clamp(Math.Round(6 + 7 * Math.Sqrt(Math.Max(0, population) / 1e6)), 6, 99),
             DelegationSupport = Mandate(country)
@@ -225,7 +227,8 @@ internal static class EuropeanIntegration
             var approved = referendum ? support < 50 : Mandate(country) < 45 && support < 45;
             return Change(row, approved ? Withdrawing : Member, new(date,
                 !approved ? "Withdrawal rejected" : referendum ? "Withdrawal approved by referendum" : "Parliament approved withdrawal",
-                0, 0, 0, 0, [])) with { DissentYears = 0 };
+                0, 0, 0, 0, [])) with
+            { DissentYears = 0 };
         }
         var years = support < 40 || (cohesion < 45 && support < 48) ? row.DissentYears + 1 : 0;
         return years < 2 ? row with { DissentYears = years } :

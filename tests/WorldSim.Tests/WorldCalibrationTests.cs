@@ -193,7 +193,7 @@ public sealed class WorldCalibrationTests
         Assert.Contains("JP-13", scenario.SeismicRegions!);
         var physical = scenario.History!.PhysicalAtlas!.Regions;
         foreach (var (id, climate) in new Dictionary<string, string>
-                 { ["ATC"] = "Tropical", ["PGA"] = "Tropical", ["VEN+99?"] = "Arid", ["MEX+99?"] = "Arid" })
+        { ["ATC"] = "Tropical", ["PGA"] = "Tropical", ["VEN+99?"] = "Arid", ["MEX+99?"] = "Arid" })
         {
             var profile = physical[id].Climate!;
             Assert.StartsWith("NASA POWER 1981–2000", profile.Quality);

@@ -139,13 +139,36 @@ const indicators = computed(() => {
     </section>
     <TerritoryGovernmentSummary v-if="!region" :country="country" @politics="emit('select', 'politics')" />
 
+    <details v-if="!region && country.rural" class="overview-disclosure living-conditions">
+      <summary>Basic services and food</summary>
+      <dl class="overview-facts">
+        <div v-if="country.rural.electricity != null"><dt>Access to electricity</dt><dd>{{ percentage.format(country.rural.electricity) }}</dd></div>
+        <div v-if="country.rural.drinkingWater != null"><dt>Basic drinking water</dt><dd>{{ percentage.format(country.rural.drinkingWater) }}</dd></div>
+        <div v-if="country.rural.underFiveRisk != null"><dt>Under-five mortality per 1,000 live births</dt><dd>{{ number.format(country.rural.underFiveRisk * 1000) }}</dd></div>
+        <div><dt>Food needs met by own production</dt><dd>{{ percentage.format(country.rural.ownConsumption) }}</dd></div>
+      </dl>
+      <h4>Food needs met by income group</h4>
+      <dl class="overview-facts">
+        <div><dt>Lowest 20%</dt><dd>{{ percentage.format(country.rural.lowerCoverage) }}</dd></div>
+        <div><dt>Middle 60%</dt><dd>{{ percentage.format(country.rural.middleCoverage) }}</dd></div>
+        <div><dt>Highest 20%</dt><dd>{{ percentage.format(country.rural.upperCoverage) }}</dd></div>
+        <template v-if="country.rural.gateway">
+          <div><dt>Foreign transit port</dt><dd>{{ country.rural.gateway }}</dd></div>
+          <div><dt>Transit capacity available</dt><dd>{{ percentage.format(country.rural.transitAvailability) }}</dd></div>
+        </template>
+      </dl>
+    </details>
     <section
-      v-if="currentPopulation !== territory.population || migration || migrationRoutes.length || populationBalance?.calibratedRegions || displacementRoutes.length"
+      v-if="(!region && country.separatePopulation) || currentPopulation !== territory.population || migration || migrationRoutes.length || populationBalance?.calibratedRegions || displacementRoutes.length"
       class="overview-section" aria-labelledby="territory-population-change"
     >
       <div class="overview-section-header">
         <h3 id="territory-population-change">Population change</h3>
       </div>
+      <dl v-if="!region && country.separatePopulation" class="overview-facts">
+        <div><dt>Comparable population</dt><dd>{{ population.format(currentPopulation - country.separatePopulation) }}</dd></div>
+        <div><dt>Separately counted territories</dt><dd>{{ population.format(country.separatePopulation) }}</dd></div>
+      </dl>
       <dl v-if="currentPopulation !== territory.population" class="overview-facts">
         <div v-if="populationBalance?.playerPopulation"><dt>Change in population from player interventions</dt><dd>{{ population.format(populationBalance.playerPopulation) }}</dd></div>
         <div><dt>Opening population</dt><dd>{{ population.format(territory.population) }}</dd></div>
@@ -160,6 +183,7 @@ const indicators = computed(() => {
         <dl v-if="populationBalance.births != null && populationBalance.baselineDeaths != null" class="overview-facts">
           <div><dt>Births</dt><dd>{{ population.format(populationBalance.births) }}</dd></div>
           <div><dt>Deaths from ordinary causes</dt><dd>{{ population.format(populationBalance.baselineDeaths) }}</dd></div>
+          <div v-if="!region && country.rural?.underFiveRisk != null"><dt>Of which under age five</dt><dd>{{ population.format(country.rural.underFiveDeaths) }}</dd></div>
           <div><dt>Natural change</dt><dd>{{ population.format(populationBalance.births - populationBalance.baselineDeaths) }}</dd></div>
         </dl>
         <p v-else>Monthly totals appear after the first accounting month.</p>
@@ -214,9 +238,22 @@ const indicators = computed(() => {
     <details v-if="region?.community" class="overview-disclosure">
       <summary>Local government and environment</summary>
       <dl class="overview-facts">
+        <div v-if="region.specialization"><dt>Economic specialization</dt><dd>{{ region.specialization }}</dd></div>
         <div><dt>Local priority</dt><dd>{{ region.community.priority }}</dd></div>
         <div><dt>Delegated services</dt><dd>{{ number.format(region.community.localBudget) }} M {{ country.currency }}</dd></div>
         <div><dt>Delivery capacity</dt><dd>{{ percentage.format(region.community.delivery) }}</dd></div>
+        <template v-if="region.community.resilience">
+          <div><dt>Local tension</dt><dd>{{ percentage.format(region.community.resilience.tension) }}</dd></div>
+          <div v-if="region.community.resilience.months"><dt>Months of unrest</dt><dd>{{ region.community.resilience.months }}</dd></div>
+          <div v-if="region.community.resilience.congestion"><dt>Tourism congestion</dt><dd>{{ percentage.format(region.community.resilience.congestion) }}</dd></div>
+          <div v-if="region.community.resilience.visitorWater"><dt>Visitor water demand index</dt><dd>{{ percentage.format(region.community.resilience.visitorWater) }}</dd></div>
+          <div><dt>Groundwater reserve</dt><dd>{{ percentage.format(region.community.resilience.groundwater) }}</dd></div>
+          <div><dt>Water reuse</dt><dd>{{ percentage.format(region.community.resilience.recycling) }}</dd></div>
+          <div><dt>Irrigation savings</dt><dd>{{ percentage.format(region.community.resilience.irrigation) }}</dd></div>
+          <div v-if="region.community.resilience.desalination"><dt>Desalination capacity</dt><dd>{{ percentage.format(region.community.resilience.desalination) }}</dd></div>
+          <div v-if="region.community.resilience.construction"><dt>Desalination project</dt><dd>{{ percentage.format(region.community.resilience.construction) }}</dd></div>
+          <div v-if="region.community.resilience.waterInvestment"><dt>Water investment</dt><dd>{{ number.format(region.community.resilience.waterInvestment) }} M {{ country.currency }}</dd></div>
+        </template>
         <div><dt>Specialization</dt><dd>{{ region.community.specialization }}</dd></div>
         <div><dt>Industry cluster strength</dt><dd>{{ percentage.format(region.community.cluster) }}</dd></div>
         <div><dt>Urban residents</dt><dd>{{ percentage.format(region.community.urban) }}</dd></div>

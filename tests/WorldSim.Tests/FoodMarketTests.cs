@@ -92,9 +92,20 @@ public sealed class FoodMarketTests : IDisposable
         var opening = engine.Create();
         var ratios = new Dictionary<string, double>
         {
-            ["DEU"] = .96, ["ESP"] = .96, ["FRA"] = 1.32, ["JPN"] = .40, ["KOR"] = .51,
-            ["NLD"] = .70, ["SGP"] = .10, ["USA"] = 1.25, ["CAN"] = 1.61, ["AUS"] = 2.80,
-            ["CHE"] = .59, ["SWE"] = .89, ["ITA"] = .73, ["GBR"] = .74
+            ["DEU"] = .96,
+            ["ESP"] = .96,
+            ["FRA"] = 1.32,
+            ["JPN"] = .40,
+            ["KOR"] = .51,
+            ["NLD"] = .70,
+            ["SGP"] = .10,
+            ["USA"] = 1.25,
+            ["CAN"] = 1.61,
+            ["AUS"] = 2.80,
+            ["CHE"] = .59,
+            ["SWE"] = .89,
+            ["ITA"] = .73,
+            ["GBR"] = .74
         };
         var pilot = scenario.Countries.Where(country => ratios.ContainsKey(country.Id)).ToArray();
         var months = pilot.SelectMany(country => country.Regions).Select(region => profiles[region.Id].HarvestMonth).Distinct();

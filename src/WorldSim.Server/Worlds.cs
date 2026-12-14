@@ -104,7 +104,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InfrastructureRecovery? Infrastructure = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalOpeningEvidence? OpeningEvidence = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FoodAccounts? LocalFood = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FoodAccounts? LocalFood = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -127,7 +128,9 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<double>? AgeBands = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SuccessionContest? Succession = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EconomicBloc>? Blocs = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DamageShare = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long SeparatePopulation = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RuralConditions? Rural = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -192,7 +195,7 @@ internal sealed record JourneyView(string Id, string CountryId, string Country, 
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
 internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
-internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator);
+internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator, RouteEndpoint? Gateway);
 internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
 internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity, string? ActiveRestriction = null);
 internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements, MaritimeMonth? Maritime);
@@ -454,9 +457,9 @@ internal static class WorldViews
                 : null),
             new(() => world.Tourism?.Flows.Select(flow =>
             {
-                var (from, to) = atlas.Endpoints("passengers", flow.FromRegionId, flow.ToRegionId);
-                return new PassengerRouteView(from, to, flow,
-                    flow.OperatorRegionId is { } region ? territories[region] : null);
+                var (from, to) = atlas.Endpoints("passengers", flow.FromRegionId, flow.GatewayRegionId ?? flow.ToRegionId);
+                return new PassengerRouteView(from, flow.GatewayRegionId == null ? to : territories[flow.ToRegionId], flow,
+                    flow.OperatorRegionId is { } region ? territories[region] : null, flow.GatewayRegionId == null ? null : to);
             }).ToArray() ?? []),
             new(() => world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
                 territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
@@ -511,10 +514,13 @@ internal static class WorldViews
         var inspected = transport.Terminals.Select(t => t.Terminal)
             .Where(t => t.Mode == "port" && (t.RegionId == territoryId || regions?.Contains(t.RegionId) == true))
             .Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
-        return transport with { Maritime = maritime with
+        return transport with
         {
-            Shipments = [.. maritime.Shipments.Where(s => inspected.Contains(s.From) || inspected.Contains(s.To))]
-        } };
+            Maritime = maritime with
+            {
+                Shipments = [.. maritime.Shipments.Where(s => inspected.Contains(s.From) || inspected.Contains(s.To))]
+            }
+        };
     }
 
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
@@ -584,7 +590,7 @@ internal static class WorldViews
             double damage = 0, capital = 0, area = 0, purchasingPower = 0, satisfaction = 0;
             double realOutput = 0, nominalOutput = 0, foodStock = 0, energyStock = 0, imports = 0, exports = 0;
             double industry = 0, servicesInUse = 0, receipts = 0, visitorValue = 0;
-            long people = 0, residents = 0, nights = 0, available = 0;
+            long people = 0, residents = 0, separate = 0, nights = 0, available = 0;
             long schoolDemand = 0, careDemand = 0, admitted = 0, treated = 0;
             bool hasTourism = false, missingSchool = false, missingCare = false, hasMigration = false;
             var regions = new List<RegionView>(common is null ? 0 : definition.Regions.Length);
@@ -616,6 +622,7 @@ internal static class WorldViews
                 {
                     people += region.Population;
                     residents += present;
+                    if (PopulationScope.Separate(definition.Id, region.Id)) separate += present;
                     schoolDemand += education?.Capacity.Demand ?? 0;
                     careDemand += care?.Capacity.Demand ?? 0;
                     admitted += education?.Admitted ?? 0;
@@ -671,6 +678,7 @@ internal static class WorldViews
                     DamageShare: value.Infrastructure?.CapitalShare ?? 0,
                     Infrastructure: territoryId == region.Id ? value.Infrastructure : null,
                     LocalFood: territoryId == definition.Id ? value.Accounts?.Food : null,
+                    Specialization: RegionalProfile.Specialization(region.Id),
                     OpeningEvidence: territoryId == region.Id ? runner.Scenario.OpeningEvidence?.GetValueOrDefault(region.Id) : null,
                     Transport: selected ? value.Transport : null, District: selected && value.District is { } district ? new
                     {
@@ -693,6 +701,7 @@ internal static class WorldViews
                         local.Rainfall,
                         local.DryMonths,
                         local.DroughtStress,
+                        local.Resilience,
                         local.Water,
                         local.Stress,
                         local.Resources,
@@ -768,6 +777,7 @@ internal static class WorldViews
                 EconomyReport: selected && usesMoney ? state.EconomyReport : null,
                 Commodities: selected && usesMoney ? world.Commodities : null,
                 DamageShare: damage > 0 ? damage / (capital + damage) : 0,
+                SeparatePopulation: separate, Rural: selected ? state.Development?.Rural : null,
                 Politics: selected && isState ? PoliticalReport.Describe(state) : null,
                 Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
                 Succession: selected ? state.Politics?.Power.Contest : null,

@@ -45,7 +45,7 @@ public sealed partial class WorldEngine
                 var access = Math.Min(source.Access?.FinancialAccess ?? 1, destination.Access?.FinancialAccess ?? 1);
                 if (access <= 0 || communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, link.Host))) continue;
                 var settled = link.Residents - link.TemporaryWorkers - link.PendingReturns;
-                var employed = settled * .45 * destination.Development!.Observation.Employment;
+                var employed = (settled - .38 * Math.Min(settled, link.Integrating)) * .45 * destination.Development!.Observation.Employment;
                 var wage = pool.Wage * .78;
                 var earnings = wage * (employed + link.TemporaryWorkers);
                 var amount = wage * (employed * .075 + link.TemporaryWorkers * .31) * access;
@@ -67,9 +67,9 @@ public sealed partial class WorldEngine
         var month = world.Date.AddMonths(-1);
         var firstPermits = _scenario.Civil is { } data && month.Year is 2000 or 2001
             ? data.Permits[month.Year - 1999] / 12d : 0;
-        foreach (var edge in _scenario.Security?.FormationNetwork?.Links ?? [])
+        foreach (var edge in Exposure.LandCrossings(_scenario))
         {
-            if (edge.SeaCrossing || edge.FleetOnly || !_regionIndex.TryGetValue(edge.From, out var from)
+            if (!_regionIndex.TryGetValue(edge.From, out var from)
                 || !_regionIndex.TryGetValue(edge.To, out var to)) continue;
             if (pools[owners[from]].Wage > pools[owners[to]].Wage) (from, to) = (to, from);
             var home = owners[from];
@@ -84,6 +84,7 @@ public sealed partial class WorldEngine
             var labourAccess = opening.Europe?.LabourAccess(source.Id, destination.Id) == true;
             var openBorder = opening.Europe?.OpenBorder(source.Id, destination.Id) == true;
             var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity, labourAccess, openBorder);
+            permission *= Math.Min(CivilRelations.Access(source, destination.Id), CivilRelations.Access(destination, source.Id));
             var attraction = Math.Clamp(1 - pools[home].Wage / pools[host].Wage, 0, .8);
             var origin = world.Regions[from].Accounts!;
             var target = world.Regions[to].Accounts!;
@@ -95,7 +96,16 @@ public sealed partial class WorldEngine
             var applicants = workers * (hub ? .09 : .009) * attraction *
                 (labourAccess ? 1.15 : 1) * (openBorder ? 1.10 : 1);
             var positions = jobs * (hub ? .24 : .012) * vacancies;
-            var count = Math.Min(applicants, positions) * permission;
+            // Approximate opening commuter corridors. The later payroll, job and household caps still apply.
+            var corridor = (source.Id, destination.Id) switch
+            {
+                ("PSX", "ISR") => 10d,
+                ("MYS", "SGP") => 5,
+                ("MEX", "USA") => 2.2,
+                ("FRA" or "ITA" or "DEU", "CHE") => 2.5,
+                _ => 1
+            };
+            var count = Math.Min(applicants, positions) * corridor * permission;
             if (firstPermits > 0 && source.Id == "CZE" && destination.Id == "DEU" && !labourAccess &&
                 applicants > 0 && positions > applicants && permission > 0)
                 newCommuters.Add((from, to, applicants, (positions - applicants) * permission));
@@ -131,7 +141,8 @@ public sealed partial class WorldEngine
             var recipient = pools[home];
             var regional = world.Regions[to].Accounts!.Production;
             var localJobs = regional.Industry.Jobs + regional.Services.Jobs;
-            var supply = Math.Min(Scale(.08 * (world.Regions[from].Accounts!.LaborForce ?? 0), requested[from]),
+            var limit = countries[home].Id == "PSX" && countries[host].Id == "ISR" ? .22 : .08;
+            var supply = Math.Min(Scale(limit * (world.Regions[from].Accounts!.LaborForce ?? 0), requested[from]),
                 Scale(recipient.Jobs - recipient.Temporary, departures[home]));
             var hiring = Math.Min(Scale(.55 * localJobs, offered[to]), Scale(payer.Jobs - payer.Temporary, interest[host]));
             var funded = Scale(payer.Liquid, interest[host] * payer.Wage + payer.TransferDemand);

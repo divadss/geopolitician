@@ -71,6 +71,22 @@ internal sealed partial class WorldCalibration
         if (opening.InOfficeSince <= DateOnly.MinValue.AddDays(50) || opening.InOfficeSince > _world.Start ||
             !Uri.TryCreate(opening.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps)
             return null;
+        // The incumbent may have taken office long before the most recent vote.
+        // Store the mandate and the poll separately from original accession.
+        (DateOnly Previous, DateOnly Mandate, DateOnly Poll, DateOnly Swearing, int Terms)? dates = country.Id switch
+        {
+            "UGA" => (new(1996, 5, 9), new(1996, 5, 12), new(2001, 3, 12), new(2001, 5, 12), 1),
+            "KEN" => (new(1997, 12, 29), new(1998, 1, 5), new(2002, 12, 27), new(2002, 12, 30), 2),
+            "TZA" => (new(1995, 10, 29), new(1995, 11, 23), new(2000, 10, 29), new(2000, 11, 9), 1),
+            "MWI" => (new(1999, 6, 15), new(1999, 6, 21), new(2004, 5, 20), new(2004, 5, 24), 2),
+            "ZMB" => (new(1996, 11, 18), new(1996, 11, 21), new(2001, 12, 27), new(2002, 1, 2), 2),
+            _ => null
+        };
+        if (dates is { } vote)
+            return new(opening.Title, termYears, 2, vote.Previous, vote.Poll, vote.Swearing,
+                vote.Poll.DayOfWeek, 1, new(opening.Holder, vote.Mandate, vote.Terms), estimate, estimate, estimate,
+                opening.Source, ProjectByAnniversary: true,
+                RunoffDelayDays: country.Id == "UGA" ? 21 : null, Estimated: true);
         var election = opening.InOfficeSince.AddDays(-50);
         while (election <= _world.Start) election = election.AddYears(termYears);
         if (election.Month == 2 && election.Day == 29) election = election.AddDays(-1);

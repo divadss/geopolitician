@@ -5,10 +5,16 @@ namespace WorldSim.Core;
 public sealed record TariffAnchor(double Rate, int Year);
 public sealed record OpeningTariffs(TariffAnchor? Manufactures, TariffAnchor? Primary);
 
-// The fixed basket keeps the same composition when comparing alternative suppliers.
+public readonly record struct ChapterWeights(double Machinery, double Electronics, double Metals, double Vehicles);
 public readonly record struct IndustrialDuties(double Machinery, double Electronics, double Metals, double Vehicles)
 {
-    public double Average => .40 * Machinery + .32 * Electronics + .06 * Metals + .22 * Vehicles;
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ChapterWeights? Basket { get; init; }
+
+    public double Average => Basket is { } w
+        ? (Machinery * w.Machinery + Electronics * w.Electronics + Metals * w.Metals + Vehicles * w.Vehicles)
+            / (w.Machinery + w.Electronics + w.Metals + w.Vehicles)
+        : .40 * Machinery + .32 * Electronics + .06 * Metals + .22 * Vehicles;
 }
 
 public sealed record TariffDispute(string Initiator, string Respondent, string Sector, string CounterSector,

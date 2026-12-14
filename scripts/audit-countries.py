@@ -28,7 +28,9 @@ def read_run(path, roster):
 
 def growth(s):
     # WDI stocks are mid-year. Compare like calendar years for flow aggregates too.
-    people = (s[-1]['population'] + s[-2]['population']) / (s[0]['openingPopulation'] + s[1]['population'])
+    field = 'statisticalPopulation' if 'statisticalPopulation' in s[0] else 'population'
+    opening = s[0].get('openingStatisticalPopulation', s[0]['openingPopulation'])
+    people = (s[-1][field] + s[-2][field]) / (opening + s[1][field])
     real = s[-1]['realRatio'] / s[1]['realRatio']
     return 100 * (people - 1), 100 * (real - 1)
 
