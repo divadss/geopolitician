@@ -56,8 +56,10 @@ internal static class AccessModel
 
     internal static double Affinity(Scenario scenario, WorldState world, string from, string to)
     {
-        var relationship = scenario.Security?.OpeningRelationships?.GetValueOrDefault(from) ?? [];
-        var opening = relationship.FirstOrDefault(r => r.PartnerId == to);
+        // States created during play have no opening row. A default ImmutableArray
+        // cannot be enumerated, but their live bilateral relations still apply.
+        var opening = scenario.Security?.OpeningRelationships?.TryGetValue(from, out var relationships) == true
+            && !relationships.IsDefaultOrEmpty ? relationships.FirstOrDefault(r => r.PartnerId == to) : null;
         var current = BilateralDiplomacy.Score(from, to, opening, null, world.Security?.DiplomaticRelations);
         return Math.Min(current.FromFirst, current.FromSecond);
     }

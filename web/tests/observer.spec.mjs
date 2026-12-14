@@ -2776,6 +2776,31 @@ test('reports development, strategic minerals and world records at the selected 
   await expect(modal.getByText(/^CHN ·/).first()).toBeVisible()
 })
 
+test('shows settled cross-border income and project progress on mobile', async ({page,request}) => {
+  const url = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, url, '2000-02-01')
+  await page.setViewportSize({width:360,height:720})
+  await useBasemapOnly(page)
+  await page.goto('/')
+  const picker = page.getByRole('combobox',{name:'Explore country'})
+  await picker.selectOption('LUX')
+  await page.getByRole('button',{name:'Economy',exact:true}).click()
+  const dashboard = page.getByRole('region',{name:'Economic dashboard'})
+  await dashboard.getByText('Cross-border work and remittances',{exact:true}).click()
+  await expect(dashboard.getByText('Commuters in / out')).toBeVisible()
+  await dashboard.getByText('Resident income and transit',{exact:true}).click()
+  await expect(dashboard.getByText('Gross national income')).toBeVisible()
+  await expect.poll(()=>dashboard.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+  await expectNoDataSources(dashboard)
+  await page.getByRole('button',{name:'Close details',exact:true}).click()
+  await picker.selectOption('GNQ')
+  await chooseAdditionalSection(page,'Development')
+  const panel = page.getByRole('region',{name:'Population and development'})
+  await panel.getByText(/^Zafiro/).click()
+  await expect(panel.getByText('Construction progress')).toBeVisible()
+  await expect.poll(()=>panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('shows estimated stations and observed conflict months on mobile',async({page,request})=>{
   test.setTimeout(60_000)
   const url='/api/v1/worlds/world-2000'

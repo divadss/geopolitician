@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { readCsv } from './data-csv.mjs'
 import { writeOpeningProfile } from './opening-profile.mjs'
+import { openingExchange } from './opening-estimates.mjs'
 import { applyTerritorialFlags, flagSpriteDocument, readFlagSymbols, sanitizeFlag } from './opening-flag-assets.mjs'
 import { applyMonetaryEvidence } from './opening-monetary-evidence.mjs'
 import { applyOpeningOrganizations } from './opening-organizations.mjs'
@@ -101,7 +102,7 @@ function currencyProfile(country) {
   const original = byCurrency.get(currencyId)
   const euroRatio = euroConversion[code]
   const [anchor, ratio] = openingPegs[union?.id ?? id] ?? (euroRatio ? ['EUR', euroRatio] : [])
-  let exchange = byCurrency.get(code)?.unitsPerDollar ?? original.unitsPerDollar
+  let exchange = openingExchange[id] ?? byCurrency.get(code)?.unitsPerDollar ?? original.unitsPerDollar
   if (id === 'MDG') exchange = original.unitsPerDollar * 5
   if (anchor) exchange = byCurrency.get(anchor).unitsPerDollar * ratio
   const originalName = byCurrency.get(code)?.name

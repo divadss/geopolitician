@@ -316,13 +316,15 @@ internal sealed partial class PowerMarket
             var reserves = old?.Fuels[k].Deposit ?? baseline * (k == 2 ? 1320 : 480) * (.6 + Draw("geology-" + k));
             var effort = b.Finance * Math.Min(2, prices[k]);
             b.Discovery[k] = Draw("exploration-" + k) < .024 * effort ? baseline * 18 * Draw("field-" + k) : 0;
+            var project = k == 0 && state.Progress?.Industry is { Sector: "Oil" } field ? field : null;
+            b.Discovery[k] += project?.NewDepositTwh ?? 0;
             reserves += b.Discovery[k];
             var months = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
-            var expansion = k == 0 && reserves > baseline * 60 && baseline > 0
+            var expansion = k == 0 && project is null && reserves > baseline * 60 && baseline > 0
                 ? .025 * (d.OpeningDemand?.OilExpansion ?? 0) * Math.Min(1, effort)
                     * Math.Clamp(months / 12d, 0, 1) * Math.Clamp(2 - months / 36d, 0, 1)
                 : 0;
-            b.Capacity[k] = Math.Min(reserves, (old?.Fuels[k].Capacity ?? baseline * 1.12) *
+            b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
                 (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * 60 ? .01 : 0), .985, 1.004) + expansion));
             var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);
             if (k == 0 && b.Id is "DZA" or "IDN" or "IRN" or "IRQ" or "KWT" or "LBY" or "NGA" or "QAT" or "SAU" or "ARE" or "VEN")

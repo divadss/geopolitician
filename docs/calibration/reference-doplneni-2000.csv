@@ -1,0 +1,225 @@
+id,field,value,source,reason
+AFG,cpi00,0.001,WB-GDI,celkový index
+AFG,cpi01,-43.4,WB-GDI,celkový index
+AFG,cpi02,51.93,WB-GDI,celkový index
+AFG,cpi03,35.7,WEO,roční průměr
+AFG,cpi04,16.4,WEO,roční průměr
+AND,unemp04,,,chybí použitelná řada
+AND,cpi00,,,chybí použitelná řada
+AND,cpi01,3.33061208,FAO,část měsíců dopočtena
+AND,cpi02,3.1,WEO,roční průměr
+AND,cpi03,3.1,WEO,roční průměr
+AND,cpi04,2.9,WEO,roční průměr
+ARE,cpi00,1.3,WEO,roční průměr
+ARE,cpi01,2.8,WEO,roční průměr
+ARE,cpi02,2.9,WEO,roční průměr
+ARE,cpi03,3.1,WEO,roční průměr
+ARE,cpi04,5,WEO,roční průměr
+ARG,cpi00,-0.9,WEO,roční průměr
+ARG,cpi01,-1.1,WEO,roční průměr
+ARG,cpi02,25.9,WEO,roční průměr
+ARG,cpi03,13.4,WEO,roční průměr
+ARG,cpi04,4.4,WEO,roční průměr
+ATG,unemp04,,,chybí použitelná řada
+BIH,cpi00,5,WEO,roční průměr
+BIH,cpi01,3.2,WEO,roční průměr
+BIH,cpi02,0.3,WEO,roční průměr
+BIH,cpi03,0.5,WEO,roční průměr
+BIH,cpi04,0.3,WEO,roční průměr
+COK,pop00,15854,WPP,odhad OSN k polovině roku
+COK,pop04,15078,WPP,odhad OSN k polovině roku
+COK,growth01,5.616021796,UNSD,stálé ceny 2020 v USD
+COK,growth02,4.756902718,UNSD,stálé ceny 2020 v USD
+COK,growth03,5.838694317,UNSD,stálé ceny 2020 v USD
+COK,growth04,3.702950702,UNSD,stálé ceny 2020 v USD
+COK,unemp04,,,chybí použitelná řada
+COK,cpi00,,,chybí použitelná řada
+COK,cpi01,6.21215855,FAO,část měsíců dopočtena
+COK,cpi02,5.71697292,FAO,část měsíců dopočtena
+COK,cpi03,2.60455567,FAO,část měsíců dopočtena
+COK,cpi04,1.41779622,FAO,část měsíců dopočtena
+COM,cpi00,5.9,WEO,roční průměr
+CUB,cpi00,,,chybí použitelná řada
+CUB,cpi01,11.951554356,CEPAL,poměr ročních průměrů
+CUB,cpi02,-5.241503991,CEPAL,poměr ročních průměrů
+CUB,cpi03,2.029104444,CEPAL,poměr ročních průměrů
+CUB,cpi04,-2.165202536,CEPAL,poměr ročních průměrů
+DJI,growth01,2.145637474,UNSD,stálé ceny 2020 v USD
+DJI,growth02,3.59194509,UNSD,stálé ceny 2020 v USD
+DJI,growth03,3.543890601,UNSD,stálé ceny 2020 v USD
+DJI,growth04,3.356823729,UNSD,stálé ceny 2020 v USD
+DJI,cpi00,1.2,WEO,roční průměr
+DMA,unemp04,,,chybí použitelná řada
+ERI,cpi00,19.9,WEO,roční průměr
+ERI,cpi01,14.6,WEO,roční průměr
+ERI,cpi02,16.9,WEO,roční průměr
+ERI,cpi03,22.7,WEO,roční průměr
+ERI,cpi04,25.1,WEO,roční průměr
+FSM,unemp04,,,chybí použitelná řada
+GIN,cpi00,6.8,WEO,roční průměr
+GIN,cpi01,5.4,WEO,roční průměr
+GIN,cpi02,3,WEO,roční průměr
+GIN,cpi03,11,WEO,roční průměr
+GIN,cpi04,17.5,WEO,roční průměr
+GRD,unemp04,,,chybí použitelná řada
+KIR,unemp04,,,chybí použitelná řada
+KIR,cpi00,0.4,WEO,roční průměr
+KIR,cpi01,6,WEO,roční průměr
+KIR,cpi02,3.2,WEO,roční průměr
+KIR,cpi03,1.6,WEO,roční průměr
+KIR,cpi04,-0.7,WEO,roční průměr
+KNA,unemp04,,,chybí použitelná řada
+KOS,growth01,25.733137883,UNSD,stálé ceny 2020 v USD
+KOS,growth02,1.166180748,UNSD,stálé ceny 2020 v USD
+KOS,growth03,-5.861230173,UNSD,stálé ceny 2020 v USD
+KOS,growth04,-0.947459095,UNSD,stálé ceny 2020 v USD
+KOS,unemp04,39.7,WDI-NE,národní definice
+KOS,cpi00,,,chybí použitelná řada
+KOS,cpi01,11.7,WEO,roční průměr
+KOS,cpi02,2.7,WEO,roční průměr
+LBN,cpi00,-0.4,WEO,roční průměr
+LBN,cpi01,-0.4,WEO,roční průměr
+LBN,cpi02,1.8,WEO,roční průměr
+LBN,cpi03,1.3,WEO,roční průměr
+LBN,cpi04,1.7,WEO,roční průměr
+LBR,cpi00,5.3,WEO,roční průměr
+LBR,cpi01,12.1,WEO,roční průměr
+LIE,unemp04,2.399,WDI-NE,národní definice
+LIE,cpi00,,,chybí použitelná řada
+LIE,cpi01,1,WEO,roční průměr
+LIE,cpi02,0.6,WEO,roční průměr
+LIE,cpi03,0.6,WEO,roční průměr
+LIE,cpi04,0.8,WEO,roční průměr
+MCO,unemp04,,,chybí použitelná řada
+MCO,cpi00,,,chybí použitelná řada
+MCO,cpi01,,,chybí použitelná řada
+MCO,cpi02,,,chybí použitelná řada
+MCO,cpi03,,,chybí použitelná řada
+MCO,cpi04,,,chybí použitelná řada
+MHL,unemp04,,,chybí použitelná řada
+MHL,cpi00,,,chybí použitelná řada
+MHL,cpi01,,,chybí použitelná řada
+MHL,cpi02,,,chybí použitelná řada
+MHL,cpi03,,,chybí použitelná řada
+MHL,cpi04,2.2,WEO,roční průměr
+MOZ,cpi00,12.7,WEO,roční průměr
+MOZ,cpi01,9.1,WEO,roční průměr
+MOZ,cpi02,16.8,WEO,roční průměr
+MOZ,cpi03,13.5,WEO,roční průměr
+MOZ,cpi04,12.6,WEO,roční průměr
+NAM,cpi00,10.2,WEO,roční průměr
+NAM,cpi01,10.2,WEO,roční průměr
+NAM,cpi02,12.7,WEO,roční průměr
+NIU,pop00,2047,WPP,odhad OSN k polovině roku
+NIU,pop04,1869,WPP,odhad OSN k polovině roku
+NIU,growth01,,,chybí použitelná řada
+NIU,growth02,,,chybí použitelná řada
+NIU,growth03,,,chybí použitelná řada
+NIU,growth04,,,chybí použitelná řada
+NIU,unemp04,,,chybí použitelná řada
+NIU,cpi00,,,chybí použitelná řada
+NIU,cpi01,,,chybí použitelná řada
+NIU,cpi02,,,chybí použitelná řada
+NIU,cpi03,,,chybí použitelná řada
+NIU,cpi04,,,chybí použitelná řada
+NRU,unemp04,,,chybí použitelná řada
+NRU,cpi00,,,chybí použitelná řada
+NRU,cpi01,,,chybí použitelná řada
+NRU,cpi02,,,chybí použitelná řada
+NRU,cpi03,,,chybí použitelná řada
+NRU,cpi04,,,chybí použitelná řada
+OMN,cpi00,-1.2,WEO,roční průměr
+PLW,unemp04,,,chybí použitelná řada
+PLW,cpi00,,,chybí použitelná řada
+PLW,cpi01,-0.3,WEO,roční průměr
+PRK,growth01,3.756100318,UNSD,stálé ceny 2020 v USD
+PRK,growth02,1.20113903,UNSD,stálé ceny 2020 v USD
+PRK,growth03,1.818188344,UNSD,stálé ceny 2020 v USD
+PRK,growth04,2.076173355,UNSD,stálé ceny 2020 v USD
+PRK,cpi00,,,chybí použitelná řada
+PRK,cpi01,,,chybí použitelná řada
+PRK,cpi02,,,chybí použitelná řada
+PRK,cpi03,,,chybí použitelná řada
+PRK,cpi04,,,chybí použitelná řada
+SAH,pop00,,,územně nesrovnatelné
+SAH,pop04,,,územně nesrovnatelné
+SAH,growth01,,,územně nesrovnatelné
+SAH,growth02,,,územně nesrovnatelné
+SAH,growth03,,,územně nesrovnatelné
+SAH,growth04,,,územně nesrovnatelné
+SAH,unemp04,,,územně nesrovnatelné
+SAH,cpi00,,,územně nesrovnatelné
+SAH,cpi01,,,územně nesrovnatelné
+SAH,cpi02,,,územně nesrovnatelné
+SAH,cpi03,,,územně nesrovnatelné
+SAH,cpi04,,,územně nesrovnatelné
+SLE,cpi00,-0.9,WEO,roční průměr
+SLE,cpi01,2.6,WEO,roční průměr
+SLE,cpi02,0.1,WEO,roční průměr
+SLE,cpi03,4,WEO,roční průměr
+SLE,cpi04,12.9,WEO,roční průměr
+SMR,unemp04,2.819,WDI-NE,národní definice
+SMR,cpi00,,,chybí použitelná řada
+SMR,cpi01,,,jen plně dopočtená řada FAO
+SMR,cpi02,2.5109826,FAO,část měsíců dopočtena
+SMR,cpi03,1.3,WEO,roční průměr
+SOM,cpi00,,,chybí použitelná řada
+SOM,cpi01,,,jen plně dopočtená řada FAO
+SOM,cpi02,,,jen plně dopočtená řada FAO
+SOM,cpi03,,,jen plně dopočtená řada FAO
+SOM,cpi04,,,jen plně dopočtená řada FAO
+SYC,unemp04,3.5,WEO,národní definice
+TJK,cpi00,32.9,WEO,roční průměr
+TKM,cpi00,8,WEO,roční průměr
+TKM,cpi01,11.6,WEO,roční průměr
+TKM,cpi02,8.8,WEO,roční průměr
+TKM,cpi03,5.6,WEO,roční průměr
+TKM,cpi04,5.9,WEO,roční průměr
+TLS,cpi00,,,chybí použitelná řada
+TLS,cpi01,3.6,WEO,roční průměr
+TLS,cpi02,4.1,WEO,roční průměr
+TUV,unemp04,,,chybí použitelná řada
+TUV,cpi00,,,chybí použitelná řada
+TUV,cpi01,1.5,WEO,roční průměr
+TUV,cpi02,5.1,WEO,roční průměr
+TUV,cpi03,2.9,WEO,roční průměr
+TUV,cpi04,2.4,WEO,roční průměr
+TWN,pop00,22332870,WPP,odhad OSN k polovině roku
+TWN,pop04,22745431,WPP,odhad OSN k polovině roku
+TWN,growth01,-1.4,WEO,reálná meziroční změna
+TWN,growth02,5.5,WEO,reálná meziroční změna
+TWN,growth03,4.2,WEO,reálná meziroční změna
+TWN,growth04,7,WEO,reálná meziroční změna
+TWN,unemp04,4.4,WEO,národní definice
+TWN,cpi00,1.2,WEO,roční průměr
+TWN,cpi01,0,WEO,roční průměr
+TWN,cpi02,-0.2,WEO,roční průměr
+TWN,cpi03,-0.3,WEO,roční průměr
+TWN,cpi04,1.6,WEO,roční průměr
+UZB,cpi00,25,WEO,roční průměr
+UZB,cpi01,27.3,WEO,roční průměr
+UZB,cpi02,27.3,WEO,roční průměr
+UZB,cpi03,12.5,WEO,roční průměr
+UZB,cpi04,7.3,WEO,roční průměr
+VAT,pop00,691,WPP,odhad OSN k polovině roku
+VAT,pop04,660,WPP,odhad OSN k polovině roku
+VAT,growth01,,,nesrovnatelná ekonomika
+VAT,growth02,,,nesrovnatelná ekonomika
+VAT,growth03,,,nesrovnatelná ekonomika
+VAT,growth04,,,nesrovnatelná ekonomika
+VAT,unemp04,,,nesrovnatelná ekonomika
+VAT,cpi00,,,nesrovnatelná ekonomika
+VAT,cpi01,,,nesrovnatelná ekonomika
+VAT,cpi02,,,nesrovnatelná ekonomika
+VAT,cpi03,,,nesrovnatelná ekonomika
+VAT,cpi04,,,nesrovnatelná ekonomika
+VEN,cpi00,16.2,WEO,roční průměr
+VEN,cpi01,12.5,WEO,roční průměr
+VEN,cpi02,22.4,WEO,roční průměr
+VEN,cpi03,31.1,WEO,roční průměr
+VEN,cpi04,21.7,WEO,roční průměr
+ZWE,cpi00,55.8,WEO,roční průměr
+ZWE,cpi01,71.9,WEO,roční průměr
+ZWE,cpi02,133.2,WEO,roční průměr
+ZWE,cpi03,365,WEO,roční průměr
+ZWE,cpi04,350,WEO,roční průměr

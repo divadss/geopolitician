@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { nationalStatistics } from './world-statistics.mjs'
-import { accounts } from './opening-estimates.mjs'
+import { accounts, regimeFallbacks } from './opening-estimates.mjs'
 import { flagSpriteDocument, sanitizeFlag } from './opening-flag-assets.mjs'
 import { distributePopulation } from './region-aggregation.mjs'
 
@@ -66,6 +66,9 @@ if (regimes.size < 100) throw new Error('The political regime input does not cov
 // The annual 2000 label includes Fiji's May coup. Open on 1 January with
 // the elected 1999 house and government (IPU election summary 2109_99).
 regimes.set('FJI', 'Electoral democracy')
+for (const [id, regime] of Object.entries(regimeFallbacks)) {
+  if (!regimes.has(id)) regimes.set(id, regime)
+}
 const world = read('data/fixtures/world-start.json')
 const authored = new Map(world.countries.map(country => [country.id, country]))
 const currencies = new Map(world.currencies.map(currency => [currency.id, currency]))
@@ -218,7 +221,7 @@ function calibrate(country) {
   })
   return {
     ...country, regions, incomeTaxRate: round(national.incomeTaxRate), salesTaxRate: round(national.salesTaxRate),
-    openingDebtMillions: round(12 * nationalOutput * national.debtRatio), opening: estimate ? {
+    openingDebtMillions: round(12 * nationalOutput * national.debtRatio), opening: estimate?.satisfaction != null ? {
       ...national.opening, purchasingPower: estimate.purchasingPower, satisfaction: estimate.satisfaction,
       governmentSupport: round(12 + estimate.satisfaction * .7),
     } : national.opening,

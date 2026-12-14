@@ -57,14 +57,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
         double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1, double trend = 1, double energyPriceFactor = 1,
-        double hiringAdjustment = 0)
+        double hiringAdjustment = 0, double priceLevel = 1)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock, hiringAdjustment);
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
         var potential = Potential(month) * trend;
-        var payroll = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false)) * potential + defense.Payroll + PublicPayroll(old, publicFinancing);
+        var payroll = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) * potential + defense.Payroll + PublicPayroll(old, publicFinancing);
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
         var savings = old.Accounts?.HouseholdSavings ?? region.MonthlyOutputMillions * 0.5;
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
@@ -100,7 +100,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var shortage = 1 - coverage;
         var past = old.Accounts;
         var potential = Potential(month) * trend;
-        if (demandCalibration is { OilExpansion: > 0, OpeningOilTwh: > 0 } oil && fuels is { Length: > 0 })
+        var progress = authority?.Progress;
+        potential *= 1 + (progress?.Industry?.CapacityGain ?? 0);
+        if (authority?.Id == "NRU")
+            potential *= 1 - .04 * (progress?.Minerals.FirstOrDefault(m => m.Mineral == "Phosphate rock")?.Depletion ?? 0);
+        if (progress?.Industry?.Sector != "Oil" &&
+            demandCalibration is { OilExpansion: > 0, OpeningOilTwh: > 0 } oil && fuels is { Length: > 0 })
         {
             // Only realized additional extraction lifts local demand and capacity.
             potential *= ExtractionMultiplier(oil, fuels[0].Production);
@@ -123,7 +128,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock, hiringAdjustment);
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
 
-        var nominalBase = PriceLevel(month, false);
+        var crisis = authority?.EconomyReport?.Crisis;
+        var priceLevel = crisis?.PriceMultiplier ?? 1;
+        var nominalBase = PriceLevel(month, false) * priceLevel;
         var wageScale = WageScale(old, nominalBase) * potential * wageFactor;
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
@@ -357,14 +364,17 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         {
             // Delivered investment replaces depreciation first. In the world simulation,
             // ongoing disruption slows repairs but does not freeze them indefinitely.
-            var ceiling = calibratedMarket ? openingCapital * (capitalLoss > 0 ? .0002 : .0008)
+            var ceiling = calibratedMarket ? InfrastructureLedger.RepairLimit(old, month, usableCapital + damagedCapital, capitalLoss > 0)
                 : capitalLoss > 0 ? 0 : damagedCapital;
             var restored = Math.Min(Math.Min(damagedCapital, ceiling), Math.Max(0, capitalGoods + capitalServices - depreciation));
-            recovery = new(damagedCapital - restored, restored, restored * prices.Industry);
+            // Repairs are a slice of the delivered investment mix at transaction prices.
+            var spending = calibratedMarket && restored > 0
+                ? investment * (restored / (capitalGoods + capitalServices)) : restored * prices.Industry;
+            recovery = new(damagedCapital - restored, restored, spending);
         }
         var industrialOrders = goodsOrders + investmentOrders + constructionOrders + industrialTrade.ExportUnits;
         var serviceDemand = serviceOrders + travelServices + investmentServiceOrders;
-        var benchmark = PriceLevel(month, true);
+        var benchmark = PriceLevel(month, true) * priceLevel;
         var localUnitLaborCost = (calibratedMarket ? benchmark * Math.Pow(old.PriceIndex / nominalBase, 0.24) : Math.Pow(old.PriceIndex, 0.4)) /
             Math.Sqrt(Math.Max(0.01, old.Technology / (old.TechnologyReference ?? 1)));
         var tariffCost = passThrough * (industrialTrade.TariffDue + industrialTrade.EnergyDuty) /
@@ -372,7 +382,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Currency depreciation already includes the inflation differential.
         // Blend landed dollar prices and local costs instead of applying inflation twice.
         var dollarPrices = Math.Pow(1.02, Math.Clamp((month.Year - start.Year) * 12 + month.Month - start.Month, 0, 360) / 12d);
-        var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate * dollarPrices * benchmark);
+        // Only a fraction of imported inputs is bought outside the official market.
+        var parallelCost = 1 + .15 * Math.Min(3, crisis?.ParallelPremium ?? 0);
+        var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate * dollarPrices * benchmark * parallelCost);
         var landedCost = Math.Min(.25, tariffCost) * benchmark;
         if (grid is not null) landedCost += .055 * (grid.Price - 1) * benchmark;
         var nextPrices = new GoodsPrices(
@@ -393,6 +405,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 Industry = nextPrices.Industry + fixedShare * (prices.Industry - nextPrices.Industry),
                 Services = nextPrices.Services + fixedShare * (prices.Services - nextPrices.Services)
             };
+        }
+        if (crisis is { PriceImpulse: > 0 })
+        {
+            var factor = 1 + crisis.PriceImpulse;
+            benchmark *= factor;
+            nextPrices = nextPrices with { Industry = nextPrices.Industry * factor, Services = nextPrices.Services * factor };
         }
         var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
             + 0.15 * nextPrices.Food + 0.10 * exchangeRate / referenceExchangeRate;
@@ -423,11 +441,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             usableCapital + capitalGoods + capitalServices - depreciation, depreciation, energy.HouseholdUse, industrialEnergy, nextPrices,
             staple.HasValue || foodAid != default || seasonalHarvestLoss != 0
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent,
-                    staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0, storageLoss)
+                    staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0, storageLoss, staple?.IslandReserveMonths ?? 0)
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
-            pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers, BusinessTaxes: taxes);
+            pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers, BusinessTaxes: taxes)
+        {
+            DistributableDividends = calibratedMarket ? Math.Max(0, dividends) : 0
+        };
 
         var employment = availableWorkers > 0 ? (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers : 0;
         return new(old.Id, closingEnergy, coverage, imports, exports, employment,
@@ -490,7 +511,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         {
             var span = Math.Min(elapsed, year == start.Year ? 13 - start.Month : 12);
             var observed = year == start.Year ? region.OpeningInflation ?? 0 : historical?.FirstOrDefault(item => item.Year == year)?.Inflation;
-            level *= Math.Pow(1 + Math.Clamp(observed ?? 0.02, -0.15, 0.20), span / 12d);
+            level *= Math.Pow(1 + Math.Clamp(observed ?? 0.02, -0.15, 1.0), span / 12d);
             elapsed -= span;
         }
         return level * Math.Pow(1.02, elapsed / 12d);

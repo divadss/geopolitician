@@ -26,6 +26,12 @@ internal static class MigrationData
                 throw new InvalidDataException($"Invalid migration route {item.Id}.");
 
         var governments = countries.ToHashSet(StringComparer.Ordinal);
+        var communities = new HashSet<(string, string)>();
+        foreach (var stock in migration.OpeningCommunities ?? [])
+            if (stock is null || !governments.Contains(stock.Home) || !governments.Contains(stock.Host) ||
+                stock.Home == stock.Host || stock.Residents <= 0 || !communities.Add((stock.Home, stock.Host)))
+                throw new InvalidDataException("Invalid opening migrant community.");
+
         foreach (var group in (migration.EntryRules ?? []).GroupBy(item => item.CountryId))
         {
             DateOnly? end = DateOnly.MinValue;

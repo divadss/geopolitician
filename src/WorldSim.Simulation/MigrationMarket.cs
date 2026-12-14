@@ -8,13 +8,24 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     private readonly Dictionary<string, long> openingPopulation = scenario.Countries.ToDictionary(c => c.Id,
         c => c.Regions.Sum(r => r.Population));
 
-    internal static long AdmissionLimit(long residents, double annualNetShare, double employment, double openness, double damage)
+    internal static long AdmissionLimit(long residents, double annualNetShare, double employment, double openness, double damage,
+        double entry = 0, bool observed = false)
     {
-        // Allow gross turnover above historical net inflows. Job and housing crises reduce the allowance.
-        var normal = .00045 + .000009 * openness + Math.Max(0, annualNetShare) / 10;
+        // Published net flows already include visa restrictions. Apply the full
+        // barrier to discretionary turnover and estimates, not to that balance again.
+        var discretionary = Math.Pow(1 - entry, 2);
+        var normal = (.00045 + .000009 * openness) * discretionary +
+            Math.Max(0, annualNetShare) / 10 * (observed ? ObservedAccess(entry) : discretionary);
         var capacity = Math.Clamp(1 - 2 * Math.Max(0, .9 - employment) - damage, .25, 1);
         return (long)Math.Ceiling(residents * normal * capacity);
     }
+
+    // Phase out pooled arrivals and departures as the border closes. At .90
+    // only explicit bilateral corridors are eligible, as for estimated flows.
+    private static double ObservedAccess(double restriction) => Math.Clamp((.9 - restriction) / .2, 0, 1);
+
+    private static bool HasObservation(CountryDefinition country, int year) =>
+        country.Historical?.Any(row => row.Year == year && row.NetMigration.HasValue) == true;
 
     private readonly Dictionary<string, long> _opening = scenario.Countries.SelectMany(item => item.Regions)
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
@@ -50,7 +61,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 if (age is >= 1 and <= 3 && row.NetMigration is > 0)
                     sharing = Math.Max(sharing, (row.NetMigration.Value / population - .01) * (1 - age / 4d));
             }
-            return (Net: net, Sharing: Math.Min(.05, sharing));
+            return (Net: net, Sharing: Math.Min(.05, sharing), Observed: HasObservation(c, month.Year));
         });
         var available = _regions.ToDictionary(item => item.RegionId, item =>
         {
@@ -83,13 +94,14 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var observation = country.Development?.Observation;
                 var people = observation?.Population ?? openingPopulation[country.Id];
                 var limit = AdmissionLimit(people, pressure[country.Id].Net, observation?.Employment ?? .93,
-                    Math.Clamp((country.Institutions?.Practice.Axes.InternationalOpenness ?? 50) + 22 * country.Effect("Migration"), 0, 100), country.Progress?.Damage ?? 0);
-                if (country.Access is { } access)
-                    limit = (long)Math.Ceiling(limit * Math.Pow(1 - access.Entry, 2));
+                    Math.Clamp((country.Institutions?.Practice.Axes.InternationalOpenness ?? 50) + 22 * country.Effect("Migration"), 0, 100),
+                    country.Progress?.Damage ?? 0, country.Access?.Entry ?? 0, pressure[country.Id].Observed);
                 if (country.Institutions?.HasState != false) admission.Add(country.Id, limit);
             }
         }
-        var exposure = (world.Security?.CivilianImpacts ?? []).ToDictionary(item => item.RegionId, item => item.LastExposure, StringComparer.Ordinal);
+        var exposure = (security?.CivilianImpacts ?? world.Security?.CivilianImpacts ?? [])
+            .ToDictionary(item => item.RegionId, item => item.LastExposure, StringComparer.Ordinal);
+        double Readiness(string origin) => CivilianReturns.Readiness(world.Regions[indexes[origin]], exposure.GetValueOrDefault(origin));
         var networks = world.Countries.ToDictionary(c => c.Id, c => (c.Progress?.Diaspora ?? []).ToDictionary(x => x.Host));
         // Use the negative national migration estimate once across the available
         // corridors. At closed borders it describes actual departures, not permits.
@@ -111,9 +123,10 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             if (from != to)
             {
                 var diaspora = networks.GetValueOrDefault(from)?.GetValueOrDefault(to)?.Residents ?? 0;
-                var potentialReturns = networks.GetValueOrDefault(to)?.GetValueOrDefault(from)?.Residents ?? 0;
+                var returningGroup = networks.GetValueOrDefault(to)?.GetValueOrDefault(from);
                 var ties = Math.Min(.15, diaspora / Math.Max(1d, residents[origin.Id]) * .8);
-                var returning = Math.Min(.12, potentialReturns * .0015 / Math.Max(1, route.MonthlyCapacity));
+                var returning = Math.Min(.12, (returningGroup?.Residents ?? 0) * .0015 / Math.Max(1, route.MonthlyCapacity))
+                    + Math.Min(.5, (returningGroup?.PendingReturns ?? 0) / (double)Math.Max(1, route.MonthlyCapacity));
                 attractiveness = Math.Min(1, attractiveness + ties + returning);
             }
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
@@ -150,8 +163,29 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }).ToList();
         plans.AddRange(political);
 
+        // Share the same scarce slots with ordinary travellers before the
+        // residual pool can consume the whole month's capacity.
+        var camps = new Dictionary<(string Origin, string Shelter), RefugeeGroup>();
+        if (scenario.Id == "world-2000")
+            foreach (var prior in world.Migration?.Refugees ?? [])
+            {
+                if (prior.Away == 0) continue;
+                var (group, requested) = CivilianReturns.Plan(prior, Readiness(prior.Origin));
+                camps.Add((group.Origin, group.Shelter), group);
+                if (requested == 0) continue;
+                var route = new MigrationRoute($"{date:yyyyMMdd}/refugee_return/{group.Shelter}/{group.Origin}",
+                    group.Shelter, group.Origin, requested);
+                plans.Add(new(route, Owner(group.Shelter), Owner(group.Origin), requested, requested, Repatriation: true));
+            }
+        var sheltered = camps.Values.ToLookup(c => c.Shelter);
+        long AvailableForOrdinaryMoves(string id) => Math.Max(0, residents[id] - 1 -
+            guests[id].Sum(g => (long)g.Away) - sheltered[id].Sum(c => (long)c.Away));
+
         foreach (var group in plans.GroupBy(item => item.Route.FromRegionId))
+        {
+            if (sheltered.Contains(group.Key)) Limit(group.Where(p => !p.Repatriation), AvailableForOrdinaryMoves(group.Key));
             Limit(group, available[group.Key]);
+        }
         foreach (var group in plans.Where(item => item.FromCountry != item.ToCountry).GroupBy(item => item.ToCountry))
             if (admission.TryGetValue(group.Key, out var ceiling)) Limit(group, ceiling);
         foreach (var group in plans.GroupBy(item => item.Route.ToRegionId))
@@ -160,7 +194,16 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         var flows = plans.Select(item =>
         {
             string? cause = null;
-            if (item.Moved > 0)
+            if (item.Moved > 0 && item.Repatriation)
+            {
+                var key = (item.Route.ToRegionId, item.Route.FromRegionId);
+                var camp = camps[key];
+                camps[key] = camp with { Away = camp.Away - item.Moved, Returned = item.Moved };
+                cause = item.Route.Id;
+                events.Add(new(cause, "refugee_return", date, item.ToCountry, camp.Origin, "Refugees return",
+                    FormattableString.Invariant($"{item.Moved:N0} people · {camp.Shelter} → {camp.Origin}"), null));
+            }
+            else if (item.Moved > 0)
             {
                 var asylum = item.Route.Id.StartsWith("political-", StringComparison.Ordinal);
                 var type = asylum ? "political_migration" : "residential_migration";
@@ -171,14 +214,16 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             return new MigrationFlow(item.Route.Id, item.Route.FromRegionId, item.Route.ToRegionId,
                 item.FromCountry, item.ToCountry, item.Requested, item.Moved, cause);
         }).ToImmutableArray();
+        foreach (var group in sheltered)
+            available[group.Key] = Math.Min(available[group.Key], AvailableForOrdinaryMoves(group.Key) +
+                group.Sum(c => (long)camps[(c.Origin, c.Shelter)].Returned));
         var estimates = SettlePooledMigration(month, date, events, flows, available, housing, admission, Owner, networks, controls);
         flows = flows.AddRange(estimates);
         ImmutableArray<RefugeeGroup>? refugees = null;
+        ImmutableDictionary<string, int>? returnLimits = null;
         if (scenario.Id == "world-2000")
         {
             var recorded = flows.ToBuilder();
-            var camps = (world.Migration?.Refugees ?? []).Where(g => g.Away > 0)
-                .ToDictionary(g => (g.Origin, g.Shelter), g => g with { Arrived = 0, Returned = 0 });
             var permits = admission.ToDictionary();
             foreach (var flow in flows)
             {
@@ -202,13 +247,6 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 if (international && permits.ContainsKey(country)) permits[country] -= actual;
                 return actual;
             }
-            foreach (var group in camps.Values.ToArray())
-            {
-                available[group.Shelter] = Math.Min(available[group.Shelter], Math.Max(0, residents[group.Shelter] - 1));
-                if (exposure.GetValueOrDefault(group.Origin) > .01) continue;
-                var returned = Move(group.Shelter, group.Origin, (group.Away + 17) / 18, "refugee_return");
-                camps[(group.Origin, group.Shelter)] = group with { Away = group.Away - returned, Returned = returned };
-            }
             foreach (var (from, impact) in exposure.Where(x => x.Value >= .10 && available.GetValueOrDefault(x.Key) > 0))
             {
                 var origin = Owner(from);
@@ -227,6 +265,9 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 }
             }
             refugees = [.. camps.Values];
+            if (security?.Displacement is { IsEmpty: false } displaced)
+                returnLimits = displaced.Where(d => d.Away > 0).ToImmutableDictionary(d => d.OriginRegionId,
+                    d => CivilianReturns.MonthlyLimit(d, date, Readiness(d.OriginRegionId), housing[d.OriginRegionId]));
             flows = recorded.ToImmutable();
         }
         var previous = world.Migration?.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal) ?? [];
@@ -240,7 +281,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             return new RegionalMigration(item.RegionId, (old?.TotalArrivals ?? 0) + inbound,
                 (old?.TotalDepartures ?? 0) + outbound, inbound, outbound);
         }).ToImmutableArray();
-        return new(month, totals, flows, refugees, admission.Count > 0 ? admission.ToImmutableDictionary() : null);
+        return new(month, totals, flows, refugees, admission.Count > 0 ? admission.ToImmutableDictionary() : null, returnLimits);
 
         string Owner(string region) => ownership.GetValueOrDefault(region, _owners[region]);
     }
@@ -250,11 +291,11 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         IReadOnlyDictionary<string, long> admissions, Func<string, string> owner,
         Dictionary<string, Dictionary<string, MigrationCommunity>> networks, Dictionary<string, AccessState> controls)
     {
-        var targets = scenario.Countries.Select(country => (country.Id, Net: NetTarget(country, month.Year)))
+        var targets = scenario.Countries.Select(country =>
+                (country.Id, Net: NetTarget(country, month.Year), Observed: HasObservation(country, month.Year)))
             .Where(item => item.Net.HasValue).OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
         if (targets.Length == 0) yield break;
-        var estimated = !scenario.Countries.Any(country =>
-            country.Historical?.Any(row => row.Year == month.Year && row.NetMigration.HasValue) == true);
+        var estimated = !targets.Any(target => target.Observed);
         var eventType = estimated ? "estimated_migration" : "historical_migration";
         var routePrefix = estimated ? "estimated-net" : "historical-net";
 
@@ -283,7 +324,9 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             {
                 var restriction = source ? access.Exit : access.Entry;
                 if (restriction >= .9) continue;
-                requested = (long)Math.Round(requested * (1 - restriction * restriction));
+                // Inbound flows already face the admission ceiling above.
+                if (!target.Observed || source)
+                    requested = (long)Math.Round(requested * (target.Observed ? ObservedAccess(restriction) : 1 - restriction * restriction));
             }
             var places = regionOwners[target.Id].Select(id => (Id: id, Limit: source
                     ? Math.Max(0, available[id] - departures[id].Sum(move => (long)move.Moved))
@@ -324,7 +367,9 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         {
             var abroad = networks.GetValueOrDefault(origin)?.GetValueOrDefault(host)?.Residents ?? 0;
             var ties = Math.Min(1, abroad * 100d / Math.Max(1L, openingPopulation[origin]));
-            return DistanceSquared(_countryLocations[origin], _countryLocations[host]) / (1 + ties);
+            var pending = networks.GetValueOrDefault(host)?.GetValueOrDefault(origin)?.PendingReturns ?? 0;
+            var returns = Math.Min(2, pending * 1_000d / Math.Max(1L, openingPopulation[origin]));
+            return DistanceSquared(_countryLocations[origin], _countryLocations[host]) / (1 + ties + returns);
         }
         var hosts = entries.ToDictionary(p => p.Key, p => p.Value.Sum(s => s.Remaining));
         var sources = exits.Where(s => s.Remaining > 0).GroupBy(s => s.Country)
@@ -460,7 +505,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             row.Item.Moved++;
     }
 
-    private sealed record Offer(MigrationRoute Route, string FromCountry, string ToCountry, int Requested, int Initial)
+    private sealed record Offer(MigrationRoute Route, string FromCountry, string ToCountry, int Requested, int Initial,
+        bool Repatriation = false)
     {
         public int Moved { get; set; } = Initial;
     }

@@ -9,7 +9,7 @@ export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
 
-const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration', 'Stateless administration']
+const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration', 'Stateless administration', 'Constitutional monarchy']
 type AxisMetric = { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }
 const axisMetrics = Object.fromEntries(politicalAxes.map(([key, label], index) => [`politics-${key}`, {
   label,
@@ -58,12 +58,12 @@ export const metrics: Record<Metric, AxisMetric> = {
     value: item => item.technologyProgress ? item.technologyProgress.inUse.services / item.technologyProgress.frontier.services : null,
   },
   regime: {
-    label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4, 5],
+    label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4, 5, 6],
     value: item => {
       if (!('regime' in item)) return null
       const regime = String(item.regime)
       const label = regime.startsWith('Anarcho-') ? 'Stateless administration' :
-        regime === 'International administration' || regime === 'Disputed administration' ? 'Special administration' : regime
+        ['International administration', 'Disputed administration', 'Interim self-government'].includes(regime) ? 'Special administration' : regime
       const index = regimes.indexOf(label)
       return index >= 0 ? index : null
     },
@@ -105,5 +105,5 @@ export const metrics: Record<Metric, AxisMetric> = {
 
 export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'crimeRate' || metric.startsWith('politics-')
 
-export const accessible = ['#342678','#3960a2','#208789','#50b87e','#d6db55','#fff5a2']
-export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674']
+export const accessible = ['#342678','#3960a2','#208789','#50b87e','#d6db55','#fff5a2','#cf628c']
+export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674', '#b99bca']

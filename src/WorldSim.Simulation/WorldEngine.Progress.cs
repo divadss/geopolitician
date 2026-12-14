@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private WorldState CloseProgress(WorldState opening, WorldState world, int[][]? moved, ForeignFlows[] links)
+    private WorldState CloseProgress(WorldState opening, WorldState world, int[][]? moved, ForeignFlows[] links, CommunitySettlement communities)
     {
         var countries = world.Countries.ToBuilder();
         var regions = world.Regions.ToBuilder();
@@ -16,7 +16,8 @@ public sealed partial class WorldEngine
         var autonomyTerms = (world.Security?.Disputes ?? []).Where(x => x.Chronicle?.Agreement?.Autonomy == true)
             .SelectMany(x => x.Battles).Select(x => x.RegionId).ToHashSet();
         var partners = world.Countries.ToDictionary(c => c.Id);
-        var networks = SettleCommunities(world, out var skills);
+        var networks = communities.Links;
+        var skills = communities.Skills;
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var population = _regions.Select(r => Math.Max(0, r.Population + presence.GetValueOrDefault(r.Id))).ToArray();
         var travel = new double[regions.Count];
@@ -155,12 +156,18 @@ public sealed partial class WorldEngine
             reputation = Math.Clamp(reputation + change + .003 * (50 - reputation) +
                 Math.Min(.08, links[i].Programs.Sum(p => p.GrantUsd) / income * 100) - .1 * help.Count(p => p.Arrears > 0), 0, 100);
             var moves = (long)Math.Round(people * .8 * e.Households.Mobility);
+            var privateUsd = ids.Sum(j => Math.Max(0, (regions[j].Accounts?.Expenditure.PrivateInvestment ?? 0) -
+                (regions[j].Accounts?.CapitalRecovery?.SettledSpending ?? 0)) /
+                opening.Currencies[_regionCurrencies[j]].UnitsPerDollar);
+            var power = world.Power?.Countries.GetValueOrDefault(c.Id);
+            var industry = IndustrialProjects.Settle(c, world.Date.AddMonths(-1), _scenario, privateUsd,
+                power, chains.First(s => s.Sector == "Construction").Capacity);
             var streak = e.AnnualGrowth > 0 ? (prior?.GrowthMonths ?? 0) + 1 : 0;
             countries[i] = c with
             {
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
-                Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak)
+                Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)
             };
             if (o.Population > 0) Record("Population", o.Population);
             if (e.AnnualGrowth is { } growth)

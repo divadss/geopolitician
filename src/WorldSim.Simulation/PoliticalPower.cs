@@ -14,12 +14,17 @@ internal sealed partial class PoliticalMonth
         "PRK" => ("Dynastic personalism", "Ruling family"),
         "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" or "ARE" => ("Absolute monarchy", "Royal court"),
         "IRN" => ("Clerical republic", "Clerical council"),
-        "AFG" => ("Theocracy", "Religious leadership"),
+        "AFG" or "VAT" => ("Theocracy", "Religious leadership"),
         "MMR" or "PAK" or "SDN" => ("Military government", "Officer council"),
         "LBY" => ("Personalist rule", "Revolutionary committees"),
         "BLR" => ("Electoral autocracy", "Presidential administration"),
         "RUS" => ("Electoral autocracy", "Federal executive"),
-        "TLS" or "BIH" or "XKX" => ("Transitional government", "Interim administration"),
+        "TLS" or "BIH" => ("Transitional government", "Interim administration"),
+        "KOS" => ("International administration", "Interim administration"),
+        "MCO" => ("Constitutional monarchy", "Prince"),
+        "TON" => ("Constitutional monarchy", "Royal cabinet"),
+        "FSM" => ("Electoral democracy", "Federal Congress"),
+        "PSX" => ("Interim self-government", "Palestinian Authority"),
         _ => country.Regime switch
         {
             "Closed autocracy" => ("Personalist rule", "Executive circle"),
@@ -93,6 +98,7 @@ internal sealed partial class PoliticalMonth
             names[4] == "Senior officers" ? 52 - .26 * axes.CivilianControl :
                 controlled ? 6 + 12 * labourStress : 5 + axes.CivilLiberties * (.13 + .45 * labourStress),
             names[5] == "Party officials" ? 28 + .25 * patronage : 7 + axes.CivilLiberties * .25];
+        if (regime == opening) LocalBlocs(names, weights);
         var lobby = names[Enumerable.Range(1, names.Length - 1).MaxBy(i => weights[i] *
             (.65 + (old?.Blocs.FirstOrDefault(b => b.Name == names[i])?.Cohesion ?? 65) / 180))];
         var sum = weights.Sum();
@@ -145,6 +151,10 @@ internal sealed partial class PoliticalMonth
             incumbent.Influence * incumbent.Loyalty * .75;
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
             !rest && crisis >= 6 && crisis % 6 == 0 && challenge && rival.Ambition > support);
+        if (country.Id == "FSM")
+            succession = CongressRenewal(leader, support, approval);
+        if (country.Id is "MCO" or "VAT")
+            succession = internalOffice && leader.Health < 23;
         var contest = old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (internalOffice && competition < 55 && (succession || contest is { Winner: null }))
@@ -165,7 +175,8 @@ internal sealed partial class PoliticalMonth
         else if (contest is { Winner: null }) contest = null;
         if (succession)
         {
-            var winner = contest is { Winner: null, ChallengerSupport: >= 50 } ? contest.Challenger : pillar;
+            var winner = country.Id is "TON" or "MCO" or "VAT" or "FSM" ? pillar :
+                contest is { Winner: null, ChallengerSupport: >= 50 } ? contest.Challenger : pillar;
             if (contest != null) contest = contest with { Winner = winner };
             var nominee = wings.Where(w => w.Rank >= 2 && w.Candidate != leader.Name)
                 .MaxBy(w => w.Share + .25 * w.Loyalty + (w.Patron == winner ? 12 : 0));

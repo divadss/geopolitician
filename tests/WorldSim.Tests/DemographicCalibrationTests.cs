@@ -6,6 +6,19 @@ namespace WorldSim.Tests;
 public sealed class DemographicCalibrationTests
 {
     [Fact]
+    public void ObservedNetInflowAlreadyIncludesOrdinaryVisaRestrictions()
+    {
+        static long Limit(double entry, bool observed, double employment = .95) =>
+            MigrationMarket.AdmissionLimit(1_200_000, .03, employment, 50, 0, entry, observed);
+        Assert.True(Limit(.64, true) >= 3000);
+        Assert.True(Limit(.64, true) < Limit(0, true));
+        Assert.True(Limit(.64, false) < 1000);
+        Assert.True(Limit(.64, true, .6) < Limit(.64, true));
+        Assert.True(Limit(.85, true) < Limit(.64, true));
+        Assert.Equal(0, Limit(1, true));
+    }
+
+    [Fact]
     public void HistoricalMigrationWaveDoesNotBecomeAPermanentQuota()
     {
         HistoricalYearCalibration[] records =

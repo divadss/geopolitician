@@ -9,12 +9,18 @@ internal static class PoliticalBallots
     // National approximations where district boundaries and constituency exceptions are unavailable.
     internal static PoliticalSystem Rules(CountryDefinition country, double? competition = null)
     {
+        if (country.Id == "VAT") return new("Appointed commission", 0, 0, false);
         if (country.Regime == "Closed autocracy" && country.ElectionLaw is null &&
             (competition ?? InstitutionProfiles.Opening(country).Practice.Axes.Competition) < 46)
             return new(country.Assembly == null ? "Internal appointment" : "Non-competitive selection", 0, 0, false);
         var rule = country.Assembly?.Constituencies;
         var method = country.Id switch
         {
+            "FSM" => "Nonpartisan federal constituencies",
+            "TON" => "Separate popular and noble elections",
+            "MCO" => "Parallel",
+            "TUV" or "NRU" => "Nonpartisan constituencies",
+            "PSX" => "Interim council",
             "GBR" or "USA" or "CAN" or "IND" or "PAK" or "BGD" or "NGA" or "GHA" or "KEN" or "MYS" => "Plurality",
             "AUS" or "FJI" => "Alternative vote",
             "FRA" or "MLI" or "IRN" => "Two rounds",

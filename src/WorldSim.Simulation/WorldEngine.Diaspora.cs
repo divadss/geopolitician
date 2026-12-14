@@ -5,14 +5,32 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private ImmutableArray<MigrationCommunity>[] SettleCommunities(WorldState world, out double[] skilled)
+    private sealed record CommunitySettlement(ImmutableArray<MigrationCommunity>[] Links, double[] Skills,
+        long[] Issued, long[] Expired, HashSet<string> Wars);
+
+    private CommunitySettlement SettleCommunities(WorldState world)
     {
         var countries = world.Countries;
-        skilled = new double[countries.Length];
-        var links = countries.Select(c => (c.Progress?.Diaspora ?? []).Where(x => x.Residents > 0)
-            .ToDictionary(x => x.Host, x => new MigrationCommunity(x.Host, x.Residents, x.Qualified, 0, 0, 0, 0))).ToArray();
-        // Returnees must have lived abroad before this close and are already
-        // part of actual, housing- and admission-constrained reverse flows.
+        var skilled = new double[countries.Length];
+        var issued = new long[countries.Length];
+        var expired = new long[countries.Length];
+        var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince <= world.Date && d.PeaceOn == null && d.DomesticOpposition == null)
+            .Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)).ToHashSet(StringComparer.Ordinal);
+        var links = countries.Select(c => (c.Progress?.Diaspora ?? []).Where(x => x.Residents > 0 && _countryIndex.ContainsKey(x.Host))
+            .ToDictionary(x => x.Host, x => x with { Returned = 0, SkilledDepartures = 0, SkilledReturns = 0, SavingsBroughtHomeUsd = 0 })).ToArray();
+        // These people are already included in the opening census. Never add them
+        // again on reload, or retroactively replace a running world's communities.
+        if (world.Date == _scenario.Start.AddMonths(1))
+            foreach (var m in _scenario.Migration?.OpeningCommunities ?? [])
+            {
+                // A regional scenario may keep the full migration catalog with only a subset of countries.
+                if (!_countryIndex.TryGetValue(m.Home, out var home) || !_countryIndex.ContainsKey(m.Host)) continue;
+                var share = WorkPermits.ContractShare(m.Host);
+                links[home].TryAdd(m.Host, new(m.Host, m.Residents, (long)(m.Residents * .30), 0, 0, 0, 0,
+                    (long)(m.Residents * share)));
+            }
+
+        // Resolve both directions against opening stocks before committing either.
         var flows = (world.Migration?.Flows ?? []).Where(f => f.Moved > 0 && f.FromCountryId != f.ToCountryId)
             .GroupBy(f => (f.FromCountryId, f.ToCountryId)).Select(group =>
             {
@@ -22,12 +40,17 @@ public sealed partial class WorldEngine
                 var total = group.Sum(f => (long)f.Moved);
                 var existing = links[to].GetValueOrDefault(a);
                 var repatriated = group.Where(f => f.Id.Contains("/refugee_return/", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
-                var back = Math.Min(existing?.Residents ?? 0, Math.Min(total, repatriated + (long)Math.Round((existing?.Residents ?? 0) * .002)));
+                var ordinary = group.Where(f => !f.Id.Contains("/refugee_", StringComparison.Ordinal) &&
+                    !f.Id.StartsWith("political-", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
+                var voluntary = Math.Min(ordinary, (existing?.PendingReturns ?? 0) + (long)Math.Round((existing?.Residents ?? 0) * .002));
+                var back = Math.Min(existing?.Residents ?? 0, repatriated + voluntary);
                 var experienced = Math.Min(back, (long)Math.Round(back * (existing?.Qualified ?? 0) /
                     (double)Math.Max(1L, existing?.Residents ?? 0)));
-                return (from, to, total, back, experienced);
+                return (from, to, total, back, experienced, eligible: ordinary - Math.Max(0, back - repatriated),
+                    workersReturning: Math.Max(0, back - repatriated));
             }).ToArray();
-        foreach (var (from, to, total, back, experienced) in flows)
+        var eligible = new Dictionary<(int, string), long>();
+        foreach (var (from, to, total, back, experienced, applicants, workersReturning) in flows)
         {
             var a = countries[from];
             var b = countries[to];
@@ -42,6 +65,7 @@ public sealed partial class WorldEngine
                 Qualified = outgoing.Qualified + trained,
                 SkilledDepartures = trained
             };
+            eligible[(from, b.Id)] = applicants;
             if (back > 0)
             {
                 var home = links[to][a.Id];
@@ -51,6 +75,7 @@ public sealed partial class WorldEngine
                 {
                     Residents = home.Residents - back,
                     Qualified = Math.Clamp(home.Qualified - experienced, 0, home.Residents - back),
+                    PendingReturns = Math.Max(0, home.PendingReturns - workersReturning),
                     Returned = back,
                     SkilledReturns = experienced,
                     SavingsBroughtHomeUsd = savings
@@ -59,7 +84,58 @@ public sealed partial class WorldEngine
             skilled[from] -= trained + experienced;
             skilled[to] += trained + experienced;
         }
-        return [..links.Select(dict => dict.Values.Where(x => x.Residents + x.Returned > 0)
-            .OrderByDescending(x => x.Residents).ThenBy(x => x.Host,StringComparer.Ordinal).ToImmutableArray())];
+        foreach (var (from, communities) in links.Index())
+            foreach (var (id, community) in communities)
+            {
+                var arrivals = eligible.GetValueOrDefault((from, id));
+                if (arrivals == 0 && community.TemporaryWorkers == 0 && community.PendingReturns == 0) continue;
+                var to = _countryIndex[id];
+                var home = countries[from];
+                var host = countries[to];
+                var jobs = host.EconomyReport?.Labour;
+                var demand = Math.Clamp((host.Development?.Observation.Employment ?? 0) +
+                    (jobs?.Vacancies ?? 0) / Math.Max(1, jobs?.Workforce ?? 0), 0, 1);
+                var access = wars.Contains(BilateralDiplomacy.Key(home.Id, id)) || home.Access?.Exit >= .9 || host.Access?.Entry >= .9
+                    ? 0 : (1 - (home.Access?.Exit ?? 0)) * (1 - (host.Access?.Entry ?? 0));
+                var result = WorkPermits.Close(community, arrivals, access, world.Date, demand);
+                communities[id] = result.Community;
+                issued[to] += result.Issued;
+                expired[to] += result.Expired;
+            }
+        return new([..links.Select(dict => dict.Values.Where(x => x.Residents + x.Returned > 0)
+            .OrderByDescending(x => x.Residents).ThenBy(x => x.Host,StringComparer.Ordinal).ToImmutableArray())],
+            skilled, issued, expired, wars);
+    }
+}
+
+internal static class WorkPermits
+{
+    // Estimates of temporary workers among all international residents, including children.
+    internal static double ContractShare(string host) => host switch
+    {
+        "ARE" or "BHR" or "KWT" or "OMN" or "QAT" or "SAU" => .57,
+        "SGP" or "MYS" or "BRN" => .31,
+        _ => .07
+    };
+
+    internal static (MigrationCommunity Community, long Issued, long Expired) Close(
+        MigrationCommunity community, long arrivals, double access, DateOnly month, double hiring = 1)
+    {
+        var pending = Math.Min(community.Residents, community.PendingReturns);
+        var current = Math.Min(community.Residents - pending, community.TemporaryWorkers);
+        var share = ContractShare(community.Host);
+        // Stagger reviews over two or three years. Rotating the rounding threshold
+        // lets even a single worker come up for review without a random draw.
+        int term = share > .3 ? 24 : 36;
+        int offset = (month.Year * 12 + month.Month) % term;
+        var reviewed = (current + offset) / term;
+        // Renewing an existing job does not entail crossing the border again.
+        // Ordinary admission restrictions therefore apply only to new hires.
+        var renewal = access <= 0 ? 0 : hiring * (share > .3 ? .97 : .85);
+        var expired = reviewed - (long)Math.Round(reviewed * renewal);
+        var issued = Math.Min(community.Residents - pending - current,
+            (long)Math.Round(arrivals * Math.Min(.8, share * 1.65) * hiring * access));
+        return (community with { TemporaryWorkers = current - expired + issued, PendingReturns = pending + expired },
+            issued, expired);
     }
 }

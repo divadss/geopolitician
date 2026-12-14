@@ -540,6 +540,8 @@ internal static class WorldViews
                         local.Cluster,
                         local.Warming,
                         local.Rainfall,
+                        local.DryMonths,
+                        local.DroughtStress,
                         local.Water,
                         local.Stress,
                         local.Resources,

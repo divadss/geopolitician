@@ -90,6 +90,11 @@ internal sealed partial class PowerMarket
             var capacity = last?.Capacity ?? b.Origin.Generation[i] / 12 * 1.04;
             var age = (last?.Age ?? Life[i] * (.16 + .53 * RandomEventCalendar.Sample(_scenario.EventSeed,
                 _scenario.Start, "plant-age-" + i, b.Id))) + 1d / 12;
+            if (i == 4 && world.Countries[b.Index].Progress?.Industry is { Sector: "Hydropower", AddedCapacity: > 0 } hydro)
+            {
+                age *= capacity / (capacity + hydro.AddedCapacity);
+                capacity += hydro.AddedCapacity;
+            }
             var retired = capacity * Math.Clamp((age / Life[i] - .65) * .013, 0, .018);
             var project = last?.Building ?? 0;
             var progress = last?.Progress ?? 0;

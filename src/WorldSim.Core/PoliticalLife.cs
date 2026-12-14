@@ -52,5 +52,6 @@ public sealed record Electorate(string Name, double Share, double Approval, stri
 public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity);
 public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,
     double Implementation, double? Referendum = null, int? UpperYes = null, string? Sponsor = null, string? Amendment = null,
-    IReadOnlyDictionary<string, int>? Division = null, double Direction = 1);
+    IReadOnlyDictionary<string, int>? Division = null, double Direction = 1,
+    bool? Assent = null, int? DelegationsYes = null);
 public sealed record PoliticalRecord(DateOnly Date, string Kind, string Detail);

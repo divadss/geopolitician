@@ -59,6 +59,9 @@ function units(value: number) { return numbers.format(value) + (value === 1 ? ' 
         <div><dt>Unaffordable food</dt><dd>{{ units(local.pricedOut) }}</dd></div>
         <div v-if="local.loss > 0"><dt>Storage losses</dt><dd>{{ units(local.loss) }} · {{ formatMoney(local.loss * food.unitPrice, currency, unitsPerDollar) }}</dd></div>
         <div><dt>Closing stock</dt><dd>{{ units(food.closingStock) }}</dd></div>
+        <div v-if="food.islandReserveMonths"><dt>Seasonal reserve target (months)</dt><dd>{{ numbers.format(food.islandReserveMonths) }}</dd></div>
+        <div v-if="region?.community?.dryMonths"><dt>Dry months</dt><dd>{{ region.community.dryMonths }}</dd></div>
+        <div v-if="region?.community?.droughtStress"><dt>Accumulated drought stress</dt><dd>{{ percent(region.community.droughtStress) }}</dd></div>
         <div><dt>Price per food unit</dt><dd>{{ formatMoney(food.unitPrice, currency, unitsPerDollar) }}</dd></div>
       </dl>
       <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did food supply change? →</button>

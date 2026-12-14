@@ -5084,6 +5084,9 @@
     "parties": {
       "national-and-democratic-union": {
         "name": "National and Democratic Union"
+      },
+      "union-for-monaco": {
+        "name": "Union for Monaco"
       }
     },
     "opening": {
@@ -5094,7 +5097,17 @@
       },
       "source": "https://data.ipu.org/election-summary/HTML/2217_98.htm"
     },
-    "results": {},
+    "results": {
+      "2003": {
+        "date": "2003-02-09",
+        "size": 24,
+        "seats": {
+          "union-for-monaco": 21,
+          "national-and-democratic-union": 3
+        },
+        "source": "https://data.ipu.org/election-summary/HTML/2217_03.htm"
+      }
+    },
     "chamber": "National Council"
   },
   "MDG": {
@@ -8179,7 +8192,7 @@
       "seats": {
         "appointed-commissioners": 7
       },
-      "source": "https://www.vaticanstate.va/en/state-government/structure-of-the-governorate/pontifical-commission.html"
+      "source": "https://www.vatican.va/content/john-paul-ii/it/motu_proprio/documents/hf_jp-ii_motu-proprio_20001126_legge-fondamentale-scv.html"
     },
     "results": {},
     "chamber": "Pontifical Commission"

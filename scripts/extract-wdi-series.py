@@ -9,6 +9,7 @@ import zipfile
 
 
 SERIES = {
+    'population': 'SP.POP.TOTL',
     'births': 'SP.DYN.CBRT.IN',
     'deaths': 'SP.DYN.CDRT.IN',
     'prices': 'FP.CPI.TOTL.ZG',

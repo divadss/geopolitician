@@ -109,7 +109,7 @@ internal sealed partial class WorldCalibration
                     },
                     Labor = labor,
                     OpeningTechnology = national?.Productivity is null ? region.OpeningTechnology : tech,
-                    OpeningInflation = national?.Inflation ?? region.OpeningInflation,
+                    OpeningInflation = national?.Inflation ?? initialRate?.Inflation ?? region.OpeningInflation,
                     HouseholdEnergySeason = season ?? region.HouseholdEnergySeason,
                 };
             })],

@@ -7,6 +7,14 @@
   "institutionEvidenceFile": "institution-evidence-1999.json",
   "noOpeningLegislatures": ["AFG", "BRN", "COM", "COD", "MMR", "PAK", "SOM", "SDS"],
   "schedules": {
+    "congress-fsm": {
+      "termYears": 2,
+      "formsGovernment": false,
+      "renewsInParts": true,
+      "pollingMonth": 3,
+      "pollingWeekday": 2,
+      "pollingWeek": 1
+    },
     "cabinet-3-estimate": {
       "termYears": 3,
       "formsGovernment": true,
@@ -130,6 +138,30 @@
     }
   },
   "legislatures": {
+    "FSM": {
+      "schedule": "congress-fsm",
+      "chamber": "Congress",
+      "previousPoll": "1999-03-02",
+      "firstPoll": "2001-03-06",
+      "termSource": "https://www.constituteproject.org/constitution/Micronesia_1990.pdf",
+      "electionSource": "https://en.wikipedia.org/wiki/2001_Micronesian_parliamentary_election"
+    },
+    "MCO": {
+      "schedule": "legislative-5",
+      "chamber": "National Council",
+      "previousPoll": "1998-02-01",
+      "firstPoll": "2003-02-09",
+      "termSource": "https://www.constituteproject.org/constitution/Monaco_2002.pdf",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2217_03.htm"
+    },
+    "TON": {
+      "schedule": "legislative-3",
+      "chamber": "Legislative Assembly",
+      "previousPoll": "1999-03-11",
+      "firstPoll": "2002-03-07",
+      "termSource": "https://www.constituteproject.org/constitution/Tonga_1988.pdf",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2317_02.htm"
+    },
     "ALB": {
       "schedule": "cabinet-4",
       "chamber": "Assembly",

@@ -54,6 +54,12 @@ internal sealed partial class PoliticalMonth
             foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                 if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
                     list.Add(CreateParty(id, p, seats * 100d / total));
+            if (country.Id == "MCO" && date.Year >= 2003 && catalog.Parties.TryGetValue("union-for-monaco", out var union)
+                && list.All(p => p.Id != "union-for-monaco"))
+            {
+                list.RemoveAll(p => p.Id == "civic-forum");
+                list.Add(CreateParty("union-for-monaco", union, 25));
+            }
         }
         if (list.Count == 0)
             list.Add(CreateParty("civic-bloc", new(power.Pillar), 75));

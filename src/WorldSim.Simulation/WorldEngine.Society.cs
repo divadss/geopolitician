@@ -140,7 +140,8 @@ public sealed partial class WorldEngine
         double administration, double delegation, Constituency? council, EconomicReport report)
     {
         var a = r.Accounts!;
-        var surface = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id)?.LandCover?.Shares;
+        var physical = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id);
+        var surface = physical?.LandCover?.Shares;
         var waterArea = (surface?.GetValueOrDefault("Water") ?? 0) + (surface?.GetValueOrDefault("Wetland vegetation") ?? 0);
         var density = Math.Log10(1 + residents / Math.Max(1, def.AreaKm2));
         var attractionRate = Math.Clamp(.96 + .8 * (r.Employment - .86) + .4 * (r.EducationCoverage - .6)
@@ -161,29 +162,34 @@ public sealed partial class WorldEngine
             _ => 1 - industry
         };
         var cluster = Ease(old?.Cluster, Unit(.68 * strength + .32 * r.Employment), .025);
-        var warming = (date.Year - _scenario.Start.Year) * .019 * (1 + Math.Abs(def.Latitude) / 160);
-        var seasonal = Math.Cos((date.Month - (def.Latitude >= 0 ? 7 : 1)) * Math.PI / 6);
-        var rainfall = Math.Clamp(1 + (RandomEventCalendar.Sample(_scenario.EventSeed, date, "rain", def.Id) - .5) * .85
-            - .09 * seasonal - .045 * warming, .22, 1.65);
+        var month = date.AddMonths(-1);
+        var warming = (month.Year - _scenario.Start.Year) * .019 * (1 + Math.Abs(def.Latitude) / 160);
+        var seasonal = Math.Cos((month.Month - (def.Latitude >= 0 ? 7 : 1)) * Math.PI / 6);
         var aridity = Math.Max(0, 1 - Math.Abs(Math.Abs(def.Latitude) - 26) / 15);
+        var deficit = SeasonalClimate.RainDeficit(_scenario.EventSeed, _scenario.Start.Year, month, def,
+            physical?.Climate?.Shares.GetValueOrDefault("Arid") ?? aridity);
+        var rainfall = Math.Clamp(1 + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
+            - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
         var use = .32 + .15 * industry + .12 * urban + .07 * seasonal + .04 * warming;
         var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
             .2 * (r.HealthCoverage + r.EducationCoverage) / 2), .09);
         var delegated = Unit(delegation / 100) * .48;
         var operating = old == null ? 0 : delivery * Unit(old.LocalBudget / Math.Max(.001, a.Production.PublicServices));
-        var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) +
-            (old?.Priority == "Water" ? .055 * operating : 0));
-        var stress = Unit((.58 - water) * 1.8);
+        var waterEffort = old?.Priority == "Water" ? operating : 0;
+        var drought = SeasonalClimate.NextDroughtStress(old?.DroughtStress ?? 0, rainfall, waterEffort);
+        var residual = Unit((drought - .15) / .85);
+        var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) + .055 * waterEffort);
+        var stress = Unit(Math.Max(0, (.58 - water) * 1.8) + .4 * residual);
         var resources = Math.Max(0, (old?.Resources ?? 1) - (.00065 * extraction + .00008 * industry));
         var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + .22 * urban - .17 * delivery), .03);
-        var priority = stress > .32 ? "Water" : r.HealthCoverage < .75 ? "Health" :
+        var priority = stress > .32 || drought > .45 ? "Water" : r.HealthCoverage < .75 ? "Health" :
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
         // Delegated part of already settled public services, in local currency millions.
         var budget = Math.Max(0, a.Production.PublicServices) * delegated;
         var attraction = Unit(.34 * urban + .35 * r.Employment + .18 * cluster + .13 * delivery - .12 * pollution -
             .13 * stress + (old?.Priority == "Housing" ? operating * .13 : 0));
-        var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming, .82, 1.03);
+        var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming - .15 * residual, .67, 1.03);
         var productivity = Math.Clamp(1 + (old?.Priority switch
         {
             "Local economy" => .007 * operating,
@@ -193,7 +199,7 @@ public sealed partial class WorldEngine
         }) + .009 * (cluster - .5) + .008 * (delivery - .58) - .005 * pollution -
             .013 * stress - .08 * (1 - resources) * extraction, .94, 1.02);
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
-            delivery, attraction, harvestFactor, productivity, NextDryMonths(old?.DryMonths ?? 0, rainfall));
+            delivery, attraction, harvestFactor, productivity, NextDryMonths(old?.DryMonths ?? 0, rainfall), drought);
     }
 
     internal static int NextDryMonths(int previous, double rainfall) => rainfall < .9 ? Math.Min(12, previous + 1) : 0;

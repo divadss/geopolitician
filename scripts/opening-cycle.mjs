@@ -1,6 +1,7 @@
 // Extract only the base year's growth. Later WDI values are reserved for validation.
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { scenarioId } from './wdi-areas.mjs'
 
 const [input, output = 'data/catalogs/opening-calibration-2000.json'] = process.argv.slice(2)
 const bytes = readFileSync(input)
@@ -10,7 +11,8 @@ const indicator = 'NY.GDP.MKTP.KD.ZG'
 if (page.pages !== 1 || rows.length !== page.total || rows.some(r => r.indicator.id !== indicator))
   throw new Error('Expected a complete WDI real GDP growth extract')
 const selected = new Map()
-for (const { countryiso3code: id, date, value } of rows) {
+for (const { countryiso3code, date, value } of rows) {
+  const id = scenarioId(countryiso3code)
   if (date !== '2000' || !Number.isFinite(value) || !opening.countries[id]?.historical) continue
   if (selected.has(id)) throw new Error('Duplicate observation for ' + id)
   selected.set(id, Number((value / 100).toPrecision(8)))

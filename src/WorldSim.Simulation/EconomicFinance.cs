@@ -86,7 +86,7 @@ internal static class EconomicFinance
         var access = Math.Clamp(marketLimit / Math.Max(.001, openingOutput * SovereignCredit.NormalAccess), 0, 1);
         var previousDebt = prior is null ? 0 : prior.ShortBonds + prior.MediumBonds + prior.LongBonds;
         var retired = Math.Min(previousDebt, b?.PrincipalRepaid ?? 0);
-        var retained = previousDebt > 0 ? Math.Max(0, previousDebt - retired +
+        var retained = previousDebt > 0 ? Math.Max(0, previousDebt - retired - (b?.DebtRelief ?? 0) +
             (country.ForeignPrincipal?.Revaluation ?? 0)) / previousDebt : 0;
         var shortDue = (prior?.ShortBonds ?? 0) * retained / 12;
         // Foreign holders and a small share of domestic creditors may refuse renewal.
@@ -125,7 +125,7 @@ internal static class EconomicFinance
         var issued = Math.Max(0, debt - shortTerm - medium - longTerm + refinancing);
         shortTerm = shortTerm * 11 / 12 + issued * Math.Clamp(.15 + score * .14, .15, .55);
         medium = medium * 59 / 60 + issued * .36;
-        var extended = months == 3 ? .55 * shortTerm : 0;
+        var extended = months == 3 || b?.DebtRelief > 0 ? .55 * shortTerm : 0;
         shortTerm = Math.Clamp(shortTerm - extended, 0, debt);
         medium = Math.Clamp(medium, 0, debt - shortTerm);
         var openness = country.Institutions?.Practice.Axes.InternationalOpenness ?? 55;
@@ -192,7 +192,6 @@ internal static class EconomicFinance
         var regime = inflation switch
         {
             null => "Building history",
-            > 10 => "Hyperinflation",
             < 0 => "Deflation",
             > .08 when country.Development?.Observation.Employment < .9 => "Stagflation",
             > .08 => "High inflation",

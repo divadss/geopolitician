@@ -29,6 +29,9 @@ const tax = computed(() => props.report.treasury)
 const finance = computed(() => props.report.finance)
 const foreign = computed(() => props.report.external)
 const work = computed(() => props.report.labour)
+const mobility = computed(() => work.value.mobility)
+const income = computed(() => props.report.livelihoods)
+const crisis = computed(() => props.report.crisis)
 const living = computed(() => props.report.households)
 const selected = ref(0)
 const branch = computed(() => props.report.industries[selected.value])
@@ -137,6 +140,10 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <summary>Employment and skills</summary>
       <dl>
         <div><dt>Labour force</dt><dd>{{ count(work.workforce) }}</dd></div>
+        <template v-if="income">
+          <div><dt>Informal workers</dt><dd>{{ count(income.informalWorkers) }}</dd></div>
+          <div><dt>Underemployed</dt><dd>{{ count(income.underemployed) }}</dd></div>
+        </template>
         <div><dt>Unemployed / long-term</dt><dd>{{ count(work.unemployed) }} / {{ count(work.longTerm) }}</dd></div>
         <div><dt>Youth unemployment</dt><dd>{{ pct(work.youthRate) }}</dd></div>
         <div><dt>Vacancies</dt><dd>{{ count(work.vacancies) }}</dd></div>
@@ -146,6 +153,33 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Net skilled migration</dt><dd>{{ count(work.skilledMigration) }}</dd></div>
         <div><dt>Jobs automated</dt><dd>{{ count(work.automated) }}</dd></div>
         <div><dt>Effective retirement age</dt><dd>{{ fmt(work.retirementAge) }}</dd></div>
+      </dl>
+    </details>
+    <details v-if="mobility">
+      <summary>Cross-border work and remittances</summary>
+      <dl>
+        <div><dt>Temporary foreign workers</dt><dd>{{ count(mobility.temporaryWorkers) }}</dd></div>
+        <div><dt>Temporary workers abroad</dt><dd>{{ count(mobility.workersAbroad) }}</dd></div>
+        <div><dt>Visas issued / expired</dt><dd>{{ count(mobility.visasIssued) }} / {{ count(mobility.visasExpired) }}</dd></div>
+        <div><dt>Commuters in / out</dt><dd>{{ count(mobility.incomingCommuters) }} / {{ count(mobility.outgoingCommuters) }}</dd></div>
+        <div><dt>Net commuter income</dt><dd>{{ usd(mobility.commuterIncomeUsd) }}</dd></div>
+        <div><dt>Remittances received</dt><dd>{{ usd(mobility.remittancesReceivedUsd) }}</dd></div>
+        <div><dt>Remittances sent</dt><dd>{{ usd(mobility.remittancesPaidUsd) }}</dd></div>
+      </dl>
+    </details>
+    <details v-if="income">
+      <summary>Resident income and transit</summary>
+      <dl>
+        <div><dt>Gross national income</dt><dd>{{ usd(income.residentIncomeUsd) }}</dd></div>
+        <div><dt>Household income</dt><dd>{{ usd(income.householdIncomeUsd) }}</dd></div>
+        <div><dt>Value added by foreign firms</dt><dd>{{ usd(income.foreignValueAddedUsd) }}</dd></div>
+        <div><dt>Profits paid abroad</dt><dd>{{ usd(income.profitPaidAbroadUsd) }}</dd></div>
+        <div><dt>Profits from abroad</dt><dd>{{ usd(income.profitReceivedUsd) }}</dd></div>
+        <template v-if="income.transitCargoUsd > 0">
+          <div><dt>Goods in transit</dt><dd>{{ usd(income.transitCargoUsd) }}</dd></div>
+          <div><dt>Transit fees</dt><dd>{{ usd(income.transitRevenueUsd) }}</dd></div>
+          <div><dt>Domestic transit value added</dt><dd>{{ usd(income.transitValueAddedUsd) }}</dd></div>
+        </template>
       </dl>
     </details>
     <details>
@@ -216,6 +250,15 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details>
       <summary>Currency and financial stability</summary>
+      <dl v-if="crisis">
+        <div><dt>Banking stress</dt><dd>{{ pct(crisis.bankingStress) }}</dd></div>
+        <div><dt>Currency stress</dt><dd>{{ pct(crisis.currencyStress) }}</dd></div>
+        <div><dt>Monthly inflation</dt><dd>{{ pct(crisis.monthlyInflation) }}</dd></div>
+        <div v-if="crisis.hyperinflation"><dt>Hyperinflation</dt><dd>✓</dd></div>
+        <div v-if="crisis.parallelPremium > .001"><dt>Parallel exchange rate</dt><dd>{{ fmt(crisis.parallelRate) }} {{ currency }}/USD (+{{ pct(crisis.parallelPremium) }})</dd></div>
+        <div v-if="crisis.debtRelief > 0"><dt>Debt written off</dt><dd>{{ money(crisis.debtRelief) }}</dd></div>
+        <div v-if="crisis.rescheduled > 0"><dt>Debt rescheduled</dt><dd>{{ money(crisis.rescheduled) }}</dd></div>
+      </dl>
       <dl>
         <div><dt>Prices / inflation target</dt><dd>{{ foreign.priceRegime }} / {{ pct(foreign.target) }}</dd></div>
         <div><dt>Central bank independence</dt><dd>{{ pct(foreign.independence) }}</dd></div>

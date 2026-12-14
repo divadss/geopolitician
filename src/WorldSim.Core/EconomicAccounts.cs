@@ -53,6 +53,8 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TaxReceipts? BusinessTaxes = null)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DistributableDividends { get; init; }
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
     public double BusinessOperatingSurplus => Math.Max(0, Production.Industry.ValueAdded + Production.Services.ValueAdded +
         Production.Energy + Production.FoodDistribution - Production.Industry.Wages - Production.Services.Wages);
@@ -76,6 +78,10 @@ public sealed record BudgetAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PaymentArrears = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? InterestPaid = null)
 {
+    // Non-cash write-down, excluded from receipts and principal payments.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DebtRelief { get; init; }
+
     public double PrimaryBalance => Revenue - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }

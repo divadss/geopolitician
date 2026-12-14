@@ -31,6 +31,8 @@ public sealed class InvestmentCalibrationTests
         Assert.True(Rate(.60, Demand) > Rate(.90, Demand));
         Assert.Equal(0, Rate(1, Demand));
         Assert.Equal(0, Rate(.60, Demand with { PotentialGrowth = .065 }));
+        Assert.True(Rate(.60, Demand with { OpeningCycle = .04 }) < Rate(.60, Demand));
+        Assert.Equal(0, Rate(.60, Demand with { OpeningCycle = .08 }));
         Assert.Equal(0, Rate(.60, Demand with { OpeningCycle = -.08 }));
     }
 

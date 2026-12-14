@@ -17,6 +17,8 @@ const ages = computed(() => {
   return values.map((n,i)=>({label:i === 17 ? '85+' : (5*i)+'–'+(5*i+4), width:100*n/max, n}))
 })
 const flows = computed(()=>props.report.finance)
+const project = computed(()=>props.report.industry)
+const recovery = computed(()=>props.report.reconstruction)
 </script>
 
 <template>
@@ -54,12 +56,31 @@ const flows = computed(()=>props.report.finance)
         <p>Savings brought home <b>{{ money(d.savingsBroughtHomeUsd) }}</b></p>
       </article>
     </details>
+    <details v-if="recovery && (recovery.displaced || recovery.returned || recovery.recoveringRegions || recovery.repairSpendingUsd)">
+      <summary>Civilian recovery</summary>
+      <p>Still displaced <b>{{ num(recovery.displaced,0) }}</b></p>
+      <p>Returned this month <b>{{ num(recovery.returned,0) }}</b></p>
+      <p>Regions rebuilding <b>{{ num(recovery.recoveringRegions,0) }}</b></p>
+      <p v-if="recovery.recoveringRegions">Damage repaired <b>{{ pct(recovery.restoredShare) }}</b></p>
+      <p>Repair spending <b>{{ money(recovery.repairSpendingUsd) }}</b></p>
+    </details>
+    <details v-if="project">
+      <summary>{{ project.name }} · {{ pct(project.progress) }}</summary>
+      <p>Construction progress <b>{{ pct(project.progress) }}</b></p>
+      <p>Spent / total budget <b>{{ money(project.spentUsd) }} / {{ money(project.budgetUsd) }}</b></p>
+      <p>Invested this month <b>{{ money(project.investmentUsd) }}</b></p>
+      <p>Capacity in operation <b>{{ pct(project.operatingShare) }}</b></p>
+      <p v-if="project.outputTwh > 0">Additional energy <b>{{ num(project.outputTwh,4) }} TWh</b></p>
+      <p v-if="project.capacityGain > 0">Capacity growth <b>{{ pct(project.capacityGain) }}</b></p>
+    </details>
     <details>
       <summary>Strategic minerals</summary>
       <p class="note">Opening output and reserves may include estimates. Monthly flows are simulated.</p>
       <details v-for="m in report.minerals" :key="m.mineral">
         <summary>{{ m.mineral }} · {{ tonnes(m.reserves) }}</summary>
         <p>Extracted / discovered <b>{{ tonnes(m.extracted) }} / {{ tonnes(m.discovery) }}</b></p>
+        <p v-if="m.capacity">Monthly extraction capacity <b>{{ tonnes(m.capacity) }}</b></p>
+        <p v-if="m.depletion">Deposit depletion <b>{{ pct(m.depletion) }}</b></p>
         <p v-if="m.reserves>0">Cost per tonne <b>{{ num(m.unitCost) }} USD</b></p>
         <p>Imports / exports <b>{{ tonnes(m.imported) }} / {{ tonnes(m.exported) }}</b></p>
         <p>Used / required <b>{{ tonnes(m.used) }} / {{ tonnes(m.demand) }}</b></p>

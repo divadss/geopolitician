@@ -54,6 +54,13 @@ internal static class PoliticalCatalogLoader
                 throw new InvalidDataException($"Invalid political baseline for {country.Id}.");
             return country with
             {
+                Regime = scenario.Id == "world-2000" && country.Regime == "Unspecified" ? country.Id switch
+                {
+                    "FSM" => "Electoral democracy",
+                    "MCO" or "TON" => "Constitutional monarchy",
+                    "PSX" => "Interim self-government",
+                    _ => country.Regime
+                } : country.Regime,
                 ElectionLaw = legislature,
                 ExecutiveElectionLaw = presidency,
                 Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,

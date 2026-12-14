@@ -23,7 +23,8 @@ internal sealed class RandomEventCalendar
     private readonly HashSet<string> _modeledDisputes;
     private readonly HashSet<string> _landBorders;
 
-    internal static bool ProlongedDrought(Community? community) => community is { DryMonths: >= 3, Water: < .5 };
+    internal static bool ProlongedDrought(Community? community) => community is { Water: < .5 }
+        && (community.DryMonths >= 3 || community is { DryMonths: > 0, DroughtStress: >= .55 });
 
     public RandomEventCalendar(Scenario scenario, int[][] countryRegions)
     {

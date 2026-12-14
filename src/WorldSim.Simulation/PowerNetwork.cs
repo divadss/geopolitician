@@ -23,7 +23,7 @@ internal sealed partial class PowerMarket
         }
     }
 
-    private sealed record Route(string Supplier, string[] Via, int[] Legs, string Mode, string? Gateway = null);
+    private sealed record Route(string Supplier, string[] Via, int[] Legs, string Mode, string? Gateway = null, string? OriginPort = null);
     private sealed class Link(EnergyLine line)
     {
         public EnergyLine Line = line;

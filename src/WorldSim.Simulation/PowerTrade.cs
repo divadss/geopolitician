@@ -141,7 +141,7 @@ internal sealed partial class PowerMarket
             if (route.Mode is "LNG" or "freight")
             {
                 var traffic = k switch { 0 => "oil", 1 => "lng", 2 => "coal", _ => "products" };
-                q = shipping!.Fuel(s.Id, route.Gateway ?? b.Id, traffic, q, UnitPrice[k] * offer.Price);
+                q = shipping!.Fuel(route.OriginPort ?? s.Id, route.Gateway ?? b.Id, traffic, q, UnitPrice[k] * offer.Price);
                 if (q <= 1e-9) return 0;
             }
             foreach (var i in route.Legs)
@@ -231,6 +231,12 @@ internal sealed partial class PowerMarket
                 if (s == b || Available(s) <= 1e-9) continue;
                 if (k != 1 && _borders[b.Id].Contains(s.Id))
                     yield return new(s.Id, [], [], "rail");
+                // The Doba project commissions its export pipeline together with the field.
+                // Keep Chad as the seller, pay Cameroon for transit and use its actual port.
+                if (k == 0 && s.Id == "TCD" && b.Id != "CMR" && books.ContainsKey("CMR") &&
+                    world.Countries[s.Index].Progress?.Industry is { Sector: "Oil", OperatingShare: > 0 } &&
+                    shipping != null && shipping.HasPort("CMR") && shipping.HasPort(b.Id))
+                    yield return new(s.Id, ["CMR"], [], "freight", OriginPort: "CMR");
                 if (shipping == null || !shipping.HasPort(s.Id)) continue;
                 if (!shipping.HasPort(b.Id))
                 {

@@ -17,31 +17,36 @@
           "year": 2000,
           "birthRate": 0.051491,
           "deathRate": 0.012608,
-          "netMigration": -1025973
+          "netMigration": -1025973,
+          "inflation": 0.00001
         },
         {
           "year": 2001,
           "birthRate": 0.049623,
           "deathRate": 0.011954,
-          "netMigration": -212872
+          "netMigration": -212872,
+          "inflation": -0.434
         },
         {
           "year": 2002,
           "birthRate": 0.047488,
           "deathRate": 0.011187,
-          "netMigration": 860349
+          "netMigration": 860349,
+          "inflation": 0.5193
         },
         {
           "year": 2003,
           "birthRate": 0.047056,
           "deathRate": 0.010714,
-          "netMigration": 247317
+          "netMigration": 247317,
+          "inflation": 0.357
         },
         {
           "year": 2004,
           "birthRate": 0.046492,
           "deathRate": 0.010375,
-          "netMigration": -269194
+          "netMigration": -269194,
+          "inflation": 0.164
         },
         {
           "year": 2005,
@@ -62,18 +67,21 @@
           "year": 2000,
           "birthRate": 0.046853,
           "deathRate": 0.01808,
+          "inflation": 1,
           "netMigration": 72793
         },
         {
           "year": 2001,
           "birthRate": 0.046771,
           "deathRate": 0.017606,
+          "inflation": 1,
           "netMigration": 77458
         },
         {
           "year": 2002,
           "birthRate": 0.046666,
           "deathRate": 0.017071,
+          "inflation": 1,
           "netMigration": 82292
         },
         {
@@ -98,7 +106,8 @@
           "netMigration": 87050
         }
       ],
-      "openingGrowth": 0.030546242
+      "openingGrowth": 0.030546242,
+      "inflation": 1
     },
     "ALB": {
       "consumptionShare": 0.787766217,
@@ -167,31 +176,36 @@
           "year": 2001,
           "birthRate": 0.011405,
           "deathRate": 0.006293,
-          "netMigration": 155
+          "netMigration": 155,
+          "inflation": 0.0333061208
         },
         {
           "year": 2002,
           "birthRate": 0.010728,
           "deathRate": 0.006486,
-          "netMigration": 528
+          "netMigration": 528,
+          "inflation": 0.031
         },
         {
           "year": 2003,
           "birthRate": 0.009537,
           "deathRate": 0.006368,
-          "netMigration": 4924
+          "netMigration": 4924,
+          "inflation": 0.031
         },
         {
           "year": 2004,
           "birthRate": 0.010253,
           "deathRate": 0.006287,
-          "netMigration": 4248
+          "netMigration": 4248,
+          "inflation": 0.029
         },
         {
           "year": 2005,
           "birthRate": 0.010502,
           "deathRate": 0.006076,
-          "netMigration": 1317
+          "netMigration": 1317,
+          "inflation": 0.035
         }
       ],
       "openingGrowth": 0.035283624
@@ -205,37 +219,43 @@
           "year": 2000,
           "birthRate": 0.016314,
           "deathRate": 0.002004,
-          "netMigration": 178469
+          "netMigration": 178469,
+          "inflation": 0.013
         },
         {
           "year": 2001,
           "birthRate": 0.015978,
           "deathRate": 0.001801,
-          "netMigration": 178779
+          "netMigration": 178779,
+          "inflation": 0.028
         },
         {
           "year": 2002,
           "birthRate": 0.015779,
           "deathRate": 0.001646,
-          "netMigration": 178988
+          "netMigration": 178988,
+          "inflation": 0.029
         },
         {
           "year": 2003,
           "birthRate": 0.015647,
           "deathRate": 0.001546,
-          "netMigration": 177237
+          "netMigration": 177237,
+          "inflation": 0.031
         },
         {
           "year": 2004,
           "birthRate": 0.015115,
           "deathRate": 0.00149,
-          "netMigration": 176319
+          "netMigration": 176319,
+          "inflation": 0.05
         },
         {
           "year": 2005,
           "birthRate": 0.014343,
           "deathRate": 0.001471,
-          "netMigration": 174926
+          "netMigration": 174926,
+          "inflation": 0.062
         }
       ],
       "openingGrowth": 0.10852838
@@ -255,37 +275,43 @@
           "year": 2000,
           "birthRate": 0.019328,
           "deathRate": 0.00757,
-          "netMigration": -22775
+          "netMigration": -22775,
+          "inflation": -0.009
         },
         {
           "year": 2001,
           "birthRate": 0.01894,
           "deathRate": 0.007496,
-          "netMigration": -23687
+          "netMigration": -23687,
+          "inflation": -0.011
         },
         {
           "year": 2002,
           "birthRate": 0.018702,
           "deathRate": 0.007531,
-          "netMigration": -22674
+          "netMigration": -22674,
+          "inflation": 0.259
         },
         {
           "year": 2003,
           "birthRate": 0.01841,
           "deathRate": 0.007736,
-          "netMigration": -22450
+          "netMigration": -22450,
+          "inflation": 0.134
         },
         {
           "year": 2004,
           "birthRate": 0.018295,
           "deathRate": 0.007527,
-          "netMigration": -22381
+          "netMigration": -22381,
+          "inflation": 0.044
         },
         {
           "year": 2005,
           "birthRate": 0.018306,
           "deathRate": 0.007386,
-          "netMigration": -22068
+          "netMigration": -22068,
+          "inflation": 0.096
         }
       ],
       "schoolAdmissionMonth": 3,
@@ -1033,37 +1059,43 @@
           "year": 2000,
           "birthRate": 0.010231,
           "deathRate": 0.007413,
-          "netMigration": 8138
+          "netMigration": 8138,
+          "inflation": 0.05
         },
         {
           "year": 2001,
           "birthRate": 0.009977,
           "deathRate": 0.007483,
-          "netMigration": 9055
+          "netMigration": 9055,
+          "inflation": 0.032
         },
         {
           "year": 2002,
           "birthRate": 0.01011,
           "deathRate": 0.00749,
-          "netMigration": -13312
+          "netMigration": -13312,
+          "inflation": 0.003
         },
         {
           "year": 2003,
           "birthRate": 0.010068,
           "deathRate": 0.007488,
-          "netMigration": -27396
+          "netMigration": -27396,
+          "inflation": 0.005
         },
         {
           "year": 2004,
           "birthRate": 0.010125,
           "deathRate": 0.007819,
-          "netMigration": -68008
+          "netMigration": -68008,
+          "inflation": 0.003
         },
         {
           "year": 2005,
           "birthRate": 0.00981,
           "deathRate": 0.008212,
-          "netMigration": -37086
+          "netMigration": -37086,
+          "inflation": 0.036
         }
       ],
       "openingGrowth": 0.05414316
@@ -1080,6 +1112,7 @@
           "year": 2000,
           "birthRate": 0.0094,
           "deathRate": 0.0135,
+          "inflation": 1,
           "netMigration": 1812
         },
         {
@@ -1118,7 +1151,8 @@
           "netMigration": -15451
         }
       ],
-      "openingGrowth": 0.058000033
+      "openingGrowth": 0.058000033,
+      "inflation": 1
     },
     "BLZ": {
       "consumptionShare": 0.63455129,
@@ -1905,12 +1939,14 @@
           "year": 2000,
           "birthRate": 0.045298,
           "deathRate": 0.014619,
+          "inflation": 1,
           "netMigration": 79340
         },
         {
           "year": 2001,
           "birthRate": 0.044977,
           "deathRate": 0.014382,
+          "inflation": 1,
           "netMigration": 26523
         },
         {
@@ -1942,7 +1978,8 @@
           "netMigration": 20384
         }
       ],
-      "openingGrowth": -0.069109273
+      "openingGrowth": -0.069109273,
+      "inflation": 1
     },
     "COG": {
       "consumptionShare": 0.23504514,
@@ -1997,6 +2034,50 @@
         }
       ],
       "openingGrowth": 0.075759804
+    },
+    "COK": {
+      "historical": [
+        {
+          "year": 2000,
+          "birthRate": 0.023416,
+          "deathRate": 0.007158,
+          "netMigration": -900
+        },
+        {
+          "year": 2001,
+          "birthRate": 0.02256,
+          "deathRate": 0.007204,
+          "netMigration": -839,
+          "inflation": 0.0621215855
+        },
+        {
+          "year": 2002,
+          "birthRate": 0.021015,
+          "deathRate": 0.00707,
+          "netMigration": -142,
+          "inflation": 0.0571697292
+        },
+        {
+          "year": 2003,
+          "birthRate": 0.02056,
+          "deathRate": 0.007115,
+          "netMigration": -145,
+          "inflation": 0.0260455567
+        },
+        {
+          "year": 2004,
+          "birthRate": 0.020261,
+          "deathRate": 0.007137,
+          "netMigration": -144,
+          "inflation": 0.0141779622
+        },
+        {
+          "year": 2005,
+          "birthRate": 0.020121,
+          "deathRate": 0.007174,
+          "netMigration": -141
+        }
+      ]
     },
     "COL": {
       "productivity": 0.55692959,
@@ -2066,7 +2147,8 @@
           "year": 2000,
           "birthRate": 0.035359,
           "deathRate": 0.010606,
-          "netMigration": -2557
+          "netMigration": -2557,
+          "inflation": 0.059
         },
         {
           "year": 2001,
@@ -2234,25 +2316,29 @@
           "year": 2001,
           "birthRate": 0.012424,
           "deathRate": 0.00728,
-          "netMigration": -23442
+          "netMigration": -23442,
+          "inflation": 0.119515544
         },
         {
           "year": 2002,
           "birthRate": 0.012534,
           "deathRate": 0.007326,
-          "netMigration": -25535
+          "netMigration": -25535,
+          "inflation": -0.0524150399
         },
         {
           "year": 2003,
           "birthRate": 0.012114,
           "deathRate": 0.007103,
-          "netMigration": -24916
+          "netMigration": -24916,
+          "inflation": 0.0202910444
         },
         {
           "year": 2004,
           "birthRate": 0.011262,
           "deathRate": 0.007324,
-          "netMigration": -16776
+          "netMigration": -16776,
+          "inflation": -0.0216520254
         },
         {
           "year": 2005,
@@ -2502,7 +2588,8 @@
           "year": 2000,
           "birthRate": 0.033459,
           "deathRate": 0.010692,
-          "netMigration": 5632
+          "netMigration": 5632,
+          "inflation": 0.012
         },
         {
           "year": 2001,
@@ -2884,37 +2971,43 @@
           "year": 2000,
           "birthRate": 0.037969,
           "deathRate": 0.011145,
-          "netMigration": -33133
+          "netMigration": -33133,
+          "inflation": 0.199
         },
         {
           "year": 2001,
           "birthRate": 0.036353,
           "deathRate": 0.009892,
-          "netMigration": 41760
+          "netMigration": 41760,
+          "inflation": 0.146
         },
         {
           "year": 2002,
           "birthRate": 0.037081,
           "deathRate": 0.009736,
-          "netMigration": -6574
+          "netMigration": -6574,
+          "inflation": 0.169
         },
         {
           "year": 2003,
           "birthRate": 0.035894,
           "deathRate": 0.009313,
-          "netMigration": 76703
+          "netMigration": 76703,
+          "inflation": 0.227
         },
         {
           "year": 2004,
           "birthRate": 0.037,
           "deathRate": 0.009233,
-          "netMigration": -6374
+          "netMigration": -6374,
+          "inflation": 0.251
         },
         {
           "year": 2005,
           "birthRate": 0.036369,
           "deathRate": 0.008964,
-          "netMigration": -12835
+          "netMigration": -12835,
+          "inflation": 0.125
         }
       ],
       "openingGrowth": -0.031419859
@@ -3543,31 +3636,36 @@
           "year": 2000,
           "birthRate": 0.041833,
           "deathRate": 0.014892,
-          "netMigration": -77450
+          "netMigration": -77450,
+          "inflation": 0.068
         },
         {
           "year": 2001,
           "birthRate": 0.041318,
           "deathRate": 0.014662,
-          "netMigration": -155020
+          "netMigration": -155020,
+          "inflation": 0.054
         },
         {
           "year": 2002,
           "birthRate": 0.04056,
           "deathRate": 0.014157,
-          "netMigration": -33450
+          "netMigration": -33450,
+          "inflation": 0.03
         },
         {
           "year": 2003,
           "birthRate": 0.040284,
           "deathRate": 0.013818,
-          "netMigration": -36934
+          "netMigration": -36934,
+          "inflation": 0.11
         },
         {
           "year": 2004,
           "birthRate": 0.040244,
           "deathRate": 0.013533,
-          "netMigration": -56036
+          "netMigration": -56036,
+          "inflation": 0.175
         },
         {
           "year": 2005,
@@ -5026,37 +5124,43 @@
           "year": 2000,
           "birthRate": 0.031498,
           "deathRate": 0.007204,
-          "netMigration": -629
+          "netMigration": -629,
+          "inflation": 0.004
         },
         {
           "year": 2001,
           "birthRate": 0.030524,
           "deathRate": 0.007045,
-          "netMigration": -201
+          "netMigration": -201,
+          "inflation": 0.06
         },
         {
           "year": 2002,
           "birthRate": 0.029414,
           "deathRate": 0.006936,
-          "netMigration": -137
+          "netMigration": -137,
+          "inflation": 0.032
         },
         {
           "year": 2003,
           "birthRate": 0.02858,
           "deathRate": 0.006861,
-          "netMigration": -157
+          "netMigration": -157,
+          "inflation": 0.016
         },
         {
           "year": 2004,
           "birthRate": 0.028894,
           "deathRate": 0.006849,
-          "netMigration": -181
+          "netMigration": -181,
+          "inflation": -0.007
         },
         {
           "year": 2005,
           "birthRate": 0.029181,
           "deathRate": 0.00686,
-          "netMigration": -226
+          "netMigration": -226,
+          "inflation": -0.004
         }
       ],
       "openingGrowth": 0.067426653
@@ -5170,6 +5274,51 @@
       ],
       "schoolAdmissionMonth": 3,
       "openingGrowth": 0.092018584
+    },
+    "KOS": {
+      "historical": [
+        {
+          "year": 2000,
+          "birthRate": 0.018117,
+          "deathRate": 0.00562,
+          "netMigration": -9150
+        },
+        {
+          "year": 2001,
+          "birthRate": 0.01858,
+          "deathRate": 0.00559,
+          "netMigration": -1989,
+          "inflation": 0.117
+        },
+        {
+          "year": 2002,
+          "birthRate": 0.019037,
+          "deathRate": 0.005616,
+          "netMigration": -27289,
+          "inflation": 0.027
+        },
+        {
+          "year": 2003,
+          "birthRate": 0.01883,
+          "deathRate": 0.005595,
+          "inflation": -0.0108481262,
+          "netMigration": -27491
+        },
+        {
+          "year": 2004,
+          "birthRate": 0.019519,
+          "deathRate": 0.005572,
+          "inflation": -0.0106472697,
+          "netMigration": -29433
+        },
+        {
+          "year": 2005,
+          "birthRate": 0.020077,
+          "deathRate": 0.005603,
+          "inflation": -0.0138518913,
+          "netMigration": -31137
+        }
+      ]
     },
     "KWT": {
       "productivity": 0.91997629,
@@ -5294,37 +5443,43 @@
           "year": 2000,
           "birthRate": 0.021306,
           "deathRate": 0.004527,
-          "netMigration": 455
+          "netMigration": 455,
+          "inflation": -0.004
         },
         {
           "year": 2001,
           "birthRate": 0.021056,
           "deathRate": 0.004436,
-          "netMigration": -1094
+          "netMigration": -1094,
+          "inflation": -0.004
         },
         {
           "year": 2002,
           "birthRate": 0.020624,
           "deathRate": 0.004348,
-          "netMigration": -21543
+          "netMigration": -21543,
+          "inflation": 0.018
         },
         {
           "year": 2003,
           "birthRate": 0.020002,
           "deathRate": 0.004262,
-          "netMigration": 1674
+          "netMigration": 1674,
+          "inflation": 0.013
         },
         {
           "year": 2004,
           "birthRate": 0.019347,
           "deathRate": 0.004198,
-          "netMigration": 4974
+          "netMigration": 4974,
+          "inflation": 0.017
         },
         {
           "year": 2005,
           "birthRate": 0.018668,
           "deathRate": 0.004158,
-          "netMigration": 1224
+          "netMigration": 1224,
+          "inflation": -0.014
         }
       ],
       "openingGrowth": 0.013418716
@@ -5338,13 +5493,15 @@
           "year": 2000,
           "birthRate": 0.043238,
           "deathRate": 0.014843,
-          "netMigration": -2060
+          "netMigration": -2060,
+          "inflation": 0.053
         },
         {
           "year": 2001,
           "birthRate": 0.042571,
           "deathRate": 0.013978,
-          "netMigration": 7142
+          "netMigration": 7142,
+          "inflation": 0.121
         },
         {
           "year": 2002,
@@ -5495,31 +5652,36 @@
           "year": 2001,
           "birthRate": 0.0121,
           "deathRate": 0.0066,
-          "netMigration": 113
+          "netMigration": 113,
+          "inflation": 0.01
         },
         {
           "year": 2002,
           "birthRate": 0.0117,
           "deathRate": 0.0064,
-          "netMigration": 121
+          "netMigration": 121,
+          "inflation": 0.006
         },
         {
           "year": 2003,
           "birthRate": 0.0102,
           "deathRate": 0.0064,
-          "netMigration": 189
+          "netMigration": 189,
+          "inflation": 0.006
         },
         {
           "year": 2004,
           "birthRate": 0.0108,
           "deathRate": 0.0057,
-          "netMigration": 166
+          "netMigration": 166,
+          "inflation": 0.008
         },
         {
           "year": 2005,
           "birthRate": 0.011,
           "deathRate": 0.0062,
-          "netMigration": 117
+          "netMigration": 117,
+          "inflation": 0.012
         }
       ],
       "openingGrowth": 0.032201931
@@ -6148,13 +6310,15 @@
           "year": 2004,
           "birthRate": 0.037417,
           "deathRate": 0.006622,
-          "netMigration": -1466
+          "netMigration": -1466,
+          "inflation": 0.022
         },
         {
           "year": 2005,
           "birthRate": 0.037188,
           "deathRate": 0.006637,
-          "netMigration": -1482
+          "netMigration": -1482,
+          "inflation": 0.044
         }
       ],
       "openingGrowth": 0.024544301
@@ -6487,31 +6651,36 @@
           "year": 2000,
           "birthRate": 0.043583,
           "deathRate": 0.015664,
-          "netMigration": -104476
+          "netMigration": -104476,
+          "inflation": 0.127
         },
         {
           "year": 2001,
           "birthRate": 0.043073,
           "deathRate": 0.015044,
-          "netMigration": -105130
+          "netMigration": -105130,
+          "inflation": 0.091
         },
         {
           "year": 2002,
           "birthRate": 0.042473,
           "deathRate": 0.014524,
-          "netMigration": -103102
+          "netMigration": -103102,
+          "inflation": 0.168
         },
         {
           "year": 2003,
           "birthRate": 0.041971,
           "deathRate": 0.014074,
-          "netMigration": -99484
+          "netMigration": -99484,
+          "inflation": 0.135
         },
         {
           "year": 2004,
           "birthRate": 0.041638,
           "deathRate": 0.013666,
-          "netMigration": -100824
+          "netMigration": -100824,
+          "inflation": 0.126
         },
         {
           "year": 2005,
@@ -6755,19 +6924,22 @@
           "year": 2000,
           "birthRate": 0.031612,
           "deathRate": 0.012213,
-          "netMigration": 5709
+          "netMigration": 5709,
+          "inflation": 0.102
         },
         {
           "year": 2001,
           "birthRate": 0.030481,
           "deathRate": 0.012742,
-          "netMigration": 2869
+          "netMigration": 2869,
+          "inflation": 0.102
         },
         {
           "year": 2002,
           "birthRate": 0.029636,
           "deathRate": 0.012733,
-          "netMigration": -1913
+          "netMigration": -1913,
+          "inflation": 0.127
         },
         {
           "year": 2003,
@@ -6955,6 +7127,46 @@
         }
       ],
       "openingGrowth": 0.041015903
+    },
+    "NIU": {
+      "historical": [
+        {
+          "year": 2000,
+          "birthRate": 0.019682,
+          "deathRate": 0.012475,
+          "netMigration": -81
+        },
+        {
+          "year": 2001,
+          "birthRate": 0.019325,
+          "deathRate": 0.01254,
+          "netMigration": -70
+        },
+        {
+          "year": 2002,
+          "birthRate": 0.019023,
+          "deathRate": 0.012601,
+          "netMigration": -47
+        },
+        {
+          "year": 2003,
+          "birthRate": 0.019293,
+          "deathRate": 0.012712,
+          "netMigration": -48
+        },
+        {
+          "year": 2004,
+          "birthRate": 0.019522,
+          "deathRate": 0.013425,
+          "netMigration": -49
+        },
+        {
+          "year": 2005,
+          "birthRate": 0.019773,
+          "deathRate": 0.013021,
+          "netMigration": -49
+        }
+      ]
     },
     "NLD": {
       "productivity": 1.2167505,
@@ -7238,7 +7450,8 @@
           "year": 2000,
           "birthRate": 0.023841,
           "deathRate": 0.003155,
-          "netMigration": -18588
+          "netMigration": -18588,
+          "inflation": -0.012
         },
         {
           "year": 2001,
@@ -7520,7 +7733,8 @@
           "year": 2001,
           "birthRate": 0.014479,
           "deathRate": 0.009961,
-          "netMigration": 65
+          "netMigration": 65,
+          "inflation": -0.003
         },
         {
           "year": 2002,
@@ -7668,7 +7882,12 @@
     },
     "PRK": {
       "cerealTonnes": 2942000,
-      "food": {"annualDemand": 7099.773, "annualHarvest": 5443, "openingStock": 3500, "harvestMonth": 9},
+      "food": {
+        "annualDemand": 7099.773,
+        "annualHarvest": 5443,
+        "openingStock": 3500,
+        "harvestMonth": 9
+      },
       "productivity": 0.19,
       "consumptionShare": 0.72,
       "investmentShare": 0.18,
@@ -7826,6 +8045,60 @@
         }
       ],
       "openingGrowth": -0.023141406
+    },
+    "PSX": {
+      "historical": [
+        {
+          "year": 2000,
+          "birthRate": 0.0409,
+          "deathRate": 0.0045,
+          "inflation": 0.0279819892,
+          "netMigration": -11496
+        },
+        {
+          "year": 2001,
+          "birthRate": 0.0402,
+          "deathRate": 0.0044,
+          "inflation": 0.0122278476,
+          "netMigration": -25652
+        },
+        {
+          "year": 2002,
+          "birthRate": 0.0396,
+          "deathRate": 0.0043,
+          "inflation": 0.0570951586,
+          "netMigration": -35038
+        },
+        {
+          "year": 2003,
+          "birthRate": 0.0388,
+          "deathRate": 0.0042,
+          "inflation": 0.0440303222,
+          "netMigration": -35968
+        },
+        {
+          "year": 2004,
+          "birthRate": 0.0381,
+          "deathRate": 0.0041,
+          "inflation": 0.0300417499,
+          "netMigration": -32853
+        },
+        {
+          "year": 2005,
+          "birthRate": 0.0373,
+          "deathRate": 0.004,
+          "inflation": 0.0410725071,
+          "netMigration": -28161
+        }
+      ],
+      "consumptionShare": 0.896420623,
+      "investmentShare": 0.306426187,
+      "grossSavingShare": 0.116291641,
+      "privateCreditShare": 0.21488655,
+      "cerealTonnes": 67842,
+      "inflation": 0.0279819892,
+      "preOpeningGrowth": 0.11307349,
+      "openingGrowth": -0.085555727
     },
     "QAT": {
       "productivity": 1.26405787,
@@ -8117,48 +8390,88 @@
       "historical": [
         {
           "year": 2000,
-          "birthRate": 0.040836,
-          "deathRate": 0.009972,
+          "birthRate": 0.042436335,
+          "deathRate": 0.0112806035,
           "inflation": 0.0712125897,
-          "netMigration": -165030
+          "netMigration": -90803
         },
         {
           "year": 2001,
-          "birthRate": 0.04065,
-          "deathRate": 0.009781,
+          "birthRate": 0.0421482473,
+          "deathRate": 0.0110100663,
           "inflation": 0.0193529572,
-          "netMigration": -173745
+          "netMigration": -95889
         },
         {
           "year": 2002,
-          "birthRate": 0.040439,
-          "deathRate": 0.009717,
+          "birthRate": 0.0418365998,
+          "deathRate": 0.0108536777,
           "inflation": 0.222247241,
-          "netMigration": -180603
+          "netMigration": -97756
         },
         {
           "year": 2003,
-          "birthRate": 0.040206,
-          "deathRate": 0.010161,
+          "birthRate": 0.0414373358,
+          "deathRate": 0.0108918477,
           "inflation": 0.0648943209,
-          "netMigration": -281001
+          "netMigration": -189050
         },
         {
           "year": 2004,
-          "birthRate": 0.039967,
-          "deathRate": 0.010861,
+          "birthRate": 0.0410285186,
+          "deathRate": 0.0113574982,
           "inflation": 0.0965754629,
-          "netMigration": -185392
+          "netMigration": -75210
         },
         {
           "year": 2005,
-          "birthRate": 0.039612,
-          "deathRate": 0.010599,
+          "birthRate": 0.0405278358,
+          "deathRate": 0.0110242932,
           "inflation": 0.0850585076,
-          "netMigration": -199378
+          "netMigration": -66509
         }
       ],
       "openingGrowth": 0.063458674
+    },
+    "SDS": {
+      "historical": [
+        {
+          "year": 2000,
+          "birthRate": 0.049816,
+          "deathRate": 0.017315,
+          "netMigration": 74227
+        },
+        {
+          "year": 2001,
+          "birthRate": 0.048921,
+          "deathRate": 0.016566,
+          "netMigration": 77856
+        },
+        {
+          "year": 2002,
+          "birthRate": 0.048029,
+          "deathRate": 0.01589,
+          "netMigration": 82847
+        },
+        {
+          "year": 2003,
+          "birthRate": 0.04677,
+          "deathRate": 0.014057,
+          "netMigration": 91951
+        },
+        {
+          "year": 2004,
+          "birthRate": 0.045513,
+          "deathRate": 0.013455,
+          "netMigration": 110182
+        },
+        {
+          "year": 2005,
+          "birthRate": 0.0443,
+          "deathRate": 0.012776,
+          "netMigration": 132869
+        }
+      ]
     },
     "SEN": {
       "productivity": 0.51814181,
@@ -8337,37 +8650,43 @@
           "year": 2000,
           "birthRate": 0.045045,
           "deathRate": 0.020008,
-          "netMigration": 83013
+          "netMigration": 83013,
+          "inflation": -0.009
         },
         {
           "year": 2001,
           "birthRate": 0.044013,
           "deathRate": 0.019156,
-          "netMigration": 227791
+          "netMigration": 227791,
+          "inflation": 0.026
         },
         {
           "year": 2002,
           "birthRate": 0.044281,
           "deathRate": 0.01885,
-          "netMigration": 86578
+          "netMigration": 86578,
+          "inflation": 0.001
         },
         {
           "year": 2003,
           "birthRate": 0.043473,
           "deathRate": 0.018305,
-          "netMigration": 69185
+          "netMigration": 69185,
+          "inflation": 0.04
         },
         {
           "year": 2004,
           "birthRate": 0.042465,
           "deathRate": 0.017695,
-          "netMigration": 23897
+          "netMigration": 23897,
+          "inflation": 0.129
         },
         {
           "year": 2005,
           "birthRate": 0.04197,
           "deathRate": 0.017026,
-          "netMigration": -1805
+          "netMigration": -1805,
+          "inflation": 0.137
         }
       ],
       "openingGrowth": 0.066527303
@@ -8444,13 +8763,15 @@
           "year": 2002,
           "birthRate": 0.011935,
           "deathRate": 0.007871,
-          "netMigration": 241
+          "netMigration": 241,
+          "inflation": 0.025109826
         },
         {
           "year": 2003,
           "birthRate": 0.010661,
           "deathRate": 0.007812,
-          "netMigration": 277
+          "netMigration": 277,
+          "inflation": 0.013
         },
         {
           "year": 2004,
@@ -8522,45 +8843,45 @@
       "historical": [
         {
           "year": 2000,
-          "birthRate": 0.0098,
-          "deathRate": 0.0138,
+          "birthRate": 0.0102022424,
+          "deathRate": 0.0134424512,
           "inflation": 0.711206288,
-          "netMigration": -14368
+          "netMigration": -18102
         },
         {
           "year": 2001,
-          "birthRate": 0.0105,
-          "deathRate": 0.0132,
+          "birthRate": 0.0108070336,
+          "deathRate": 0.0128779891,
           "inflation": 0.950052258,
-          "netMigration": -12007
+          "netMigration": -15518
         },
         {
           "year": 2002,
-          "birthRate": 0.0104,
-          "deathRate": 0.0137,
+          "birthRate": 0.0106631856,
+          "deathRate": 0.0133465794,
           "inflation": 0.194908322,
-          "netMigration": 1562
+          "netMigration": -1795
         },
         {
           "year": 2003,
-          "birthRate": 0.0106,
-          "deathRate": 0.0139,
+          "birthRate": 0.0108269657,
+          "deathRate": 0.013551986,
           "inflation": 0.098761789,
-          "netMigration": 6854
+          "netMigration": 3676
         },
         {
           "year": 2004,
-          "birthRate": 0.0105,
-          "deathRate": 0.014,
+          "birthRate": 0.0106746685,
+          "deathRate": 0.0136430687,
           "inflation": 0.110263627,
-          "netMigration": 7300
+          "netMigration": 5303
         },
         {
           "year": 2005,
-          "birthRate": 0.0097,
-          "deathRate": 0.0143,
+          "birthRate": 0.00987539355,
+          "deathRate": 0.0139339613,
           "inflation": 0.161199806,
-          "netMigration": 7945
+          "netMigration": 5698
         }
       ],
       "openingGrowth": 0.060550897
@@ -9189,7 +9510,8 @@
           "year": 2000,
           "birthRate": 0.029109,
           "deathRate": 0.007382,
-          "netMigration": -13871
+          "netMigration": -13871,
+          "inflation": 0.329
         },
         {
           "year": 2001,
@@ -9240,37 +9562,43 @@
           "year": 2000,
           "birthRate": 0.023717,
           "deathRate": 0.006942,
-          "netMigration": 14925
+          "netMigration": 14925,
+          "inflation": 0.08
         },
         {
           "year": 2001,
           "birthRate": 0.023207,
           "deathRate": 0.006806,
-          "netMigration": 16982
+          "netMigration": 16982,
+          "inflation": 0.116
         },
         {
           "year": 2002,
           "birthRate": 0.022582,
           "deathRate": 0.006723,
-          "netMigration": 18803
+          "netMigration": 18803,
+          "inflation": 0.088
         },
         {
           "year": 2003,
           "birthRate": 0.022445,
           "deathRate": 0.006668,
-          "netMigration": 17625
+          "netMigration": 17625,
+          "inflation": 0.056
         },
         {
           "year": 2004,
           "birthRate": 0.02276,
           "deathRate": 0.006655,
-          "netMigration": 14242
+          "netMigration": 14242,
+          "inflation": 0.059
         },
         {
           "year": 2005,
           "birthRate": 0.023264,
           "deathRate": 0.006644,
-          "netMigration": 10263
+          "netMigration": 10263,
+          "inflation": 0.107
         }
       ],
       "openingGrowth": 0.054690643
@@ -9291,13 +9619,15 @@
           "year": 2001,
           "birthRate": 0.038039,
           "deathRate": 0.009336,
-          "netMigration": 49159
+          "netMigration": 49159,
+          "inflation": 0.036
         },
         {
           "year": 2002,
           "birthRate": 0.037998,
           "deathRate": 0.009096,
-          "netMigration": 35935
+          "netMigration": 35935,
+          "inflation": 0.041
         },
         {
           "year": 2003,
@@ -9554,38 +9884,87 @@
           "year": 2001,
           "birthRate": 0.025597,
           "deathRate": 0.009892,
-          "netMigration": -117
+          "netMigration": -117,
+          "inflation": 0.015
         },
         {
           "year": 2002,
           "birthRate": 0.024464,
           "deathRate": 0.00978,
-          "netMigration": -104
+          "netMigration": -104,
+          "inflation": 0.051
         },
         {
           "year": 2003,
           "birthRate": 0.023632,
           "deathRate": 0.009676,
-          "netMigration": -16
+          "netMigration": -16,
+          "inflation": 0.029
         },
         {
           "year": 2004,
           "birthRate": 0.02309,
           "deathRate": 0.009655,
-          "netMigration": -10
+          "netMigration": -10,
+          "inflation": 0.024
         },
         {
           "year": 2005,
           "birthRate": 0.022746,
           "deathRate": 0.009628,
-          "netMigration": -8
+          "netMigration": -8,
+          "inflation": 0.032
         }
       ],
       "openingGrowth": -0.0092498279
     },
     "TWN": {
       "productivity": 1.18606246,
-      "monthlyHours": 181.70799606
+      "monthlyHours": 181.70799606,
+      "historical": [
+        {
+          "year": 2000,
+          "birthRate": 0.012219,
+          "deathRate": 0.00574,
+          "netMigration": -45743,
+          "inflation": 0.012
+        },
+        {
+          "year": 2001,
+          "birthRate": 0.011523,
+          "deathRate": 0.005823,
+          "netMigration": -120,
+          "inflation": 0
+        },
+        {
+          "year": 2002,
+          "birthRate": 0.010826,
+          "deathRate": 0.005846,
+          "netMigration": 1077,
+          "inflation": -0.002
+        },
+        {
+          "year": 2003,
+          "birthRate": 0.010159,
+          "deathRate": 0.005963,
+          "netMigration": -14133,
+          "inflation": -0.003
+        },
+        {
+          "year": 2004,
+          "birthRate": 0.009605,
+          "deathRate": 0.006106,
+          "netMigration": 2063,
+          "inflation": 0.016
+        },
+        {
+          "year": 2005,
+          "birthRate": 0.009149,
+          "deathRate": 0.006336,
+          "netMigration": 13157,
+          "inflation": 0.023
+        }
+      ]
     },
     "TZA": {
       "productivity": 0.25923809,
@@ -9879,37 +10258,43 @@
           "year": 2000,
           "birthRate": 0.021737,
           "deathRate": 0.007006,
-          "netMigration": -66547
+          "netMigration": -66547,
+          "inflation": 0.25
         },
         {
           "year": 2001,
           "birthRate": 0.021097,
           "deathRate": 0.006889,
-          "netMigration": -48642
+          "netMigration": -48642,
+          "inflation": 0.273
         },
         {
           "year": 2002,
           "birthRate": 0.020901,
           "deathRate": 0.006758,
-          "netMigration": -47679
+          "netMigration": -47679,
+          "inflation": 0.273
         },
         {
           "year": 2003,
           "birthRate": 0.020464,
           "deathRate": 0.006653,
-          "netMigration": -44092
+          "netMigration": -44092,
+          "inflation": 0.125
         },
         {
           "year": 2004,
           "birthRate": 0.020605,
           "deathRate": 0.006621,
-          "netMigration": -38834
+          "netMigration": -38834,
+          "inflation": 0.073
         },
         {
           "year": 2005,
           "birthRate": 0.020404,
           "deathRate": 0.006614,
-          "netMigration": -33386
+          "netMigration": -33386,
+          "inflation": 0.107
         }
       ],
       "openingGrowth": 0.03835
@@ -9978,37 +10363,43 @@
           "year": 2000,
           "birthRate": 0.023681,
           "deathRate": 0.004934,
-          "netMigration": -1999
+          "netMigration": -1999,
+          "inflation": 0.162
         },
         {
           "year": 2001,
           "birthRate": 0.023599,
           "deathRate": 0.005525,
-          "netMigration": -2856
+          "netMigration": -2856,
+          "inflation": 0.125
         },
         {
           "year": 2002,
           "birthRate": 0.023282,
           "deathRate": 0.004929,
-          "netMigration": -3944
+          "netMigration": -3944,
+          "inflation": 0.224
         },
         {
           "year": 2003,
           "birthRate": 0.022939,
           "deathRate": 0.005293,
-          "netMigration": -5729
+          "netMigration": -5729,
+          "inflation": 0.311
         },
         {
           "year": 2004,
           "birthRate": 0.02242,
           "deathRate": 0.005113,
-          "netMigration": -10798
+          "netMigration": -10798,
+          "inflation": 0.217
         },
         {
           "year": 2005,
           "birthRate": 0.022373,
           "deathRate": 0.005078,
-          "netMigration": -18407
+          "netMigration": -18407,
+          "inflation": 0.16
         }
       ],
       "openingGrowth": 0.035353535
@@ -10347,37 +10738,43 @@
           "year": 2000,
           "birthRate": 0.036128,
           "deathRate": 0.016254,
-          "netMigration": -165181
+          "netMigration": -165181,
+          "inflation": 0.558
         },
         {
           "year": 2001,
           "birthRate": 0.036463,
           "deathRate": 0.017426,
-          "netMigration": -139361
+          "netMigration": -139361,
+          "inflation": 0.719
         },
         {
           "year": 2002,
           "birthRate": 0.036539,
           "deathRate": 0.016339,
-          "netMigration": -101212
+          "netMigration": -101212,
+          "inflation": 1
         },
         {
           "year": 2003,
           "birthRate": 0.036613,
           "deathRate": 0.016743,
-          "netMigration": -96667
+          "netMigration": -96667,
+          "inflation": 1
         },
         {
           "year": 2004,
           "birthRate": 0.036326,
           "deathRate": 0.016246,
-          "netMigration": -127550
+          "netMigration": -127550,
+          "inflation": 1
         },
         {
           "year": 2005,
           "birthRate": 0.035803,
           "deathRate": 0.015893,
-          "netMigration": -134212
+          "netMigration": -134212,
+          "inflation": 1
         }
       ],
       "openingGrowth": -0.030591178
@@ -10519,37 +10916,45 @@
     }
   },
   "historicalSources": {
+    "populationWeight": {
+      "indicator": "SP.POP.TOTL",
+      "years": "2000–2005",
+      "url": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "sourceUpdated": "2026-11-11",
+      "sha256": "2d6d5b4f59168dfafdcb3636e9991ab101fd12ef67f5bcd3251dfe6d4feda6d3"
+    },
     "birthRate": {
       "indicator": "SP.DYN.CBRT.IN",
       "years": "2000–2005",
       "url": "https://data.worldbank.org/indicator/SP.DYN.CBRT.IN",
       "sourceUpdated": "2026-11-11",
-      "downloadSha256": "afa6c541805fb02bf6e2f9cecd1c1ad877ae290706784723d7607d074f099b25",
-      "sha256": "99e406e9645b7c2407d7b89c05a7971af730c2556e4a87beadb5250c8a53a2cf"
+      "sha256": "9a96a7f7d53d32b5276e80f6c841843913b255bb43bab11122ec564fc89d050e"
     },
     "deathRate": {
       "indicator": "SP.DYN.CDRT.IN",
       "years": "2000–2005",
       "url": "https://data.worldbank.org/indicator/SP.DYN.CDRT.IN",
       "sourceUpdated": "2026-11-11",
-      "downloadSha256": "b8432413461d285c5120c7b85b2e6551461797a710f3725e9a78f541e5549bd3",
-      "sha256": "18b499ae5117cde81a04f969b8b9b32060e0de91d41c193e2427f4f760311c02"
+      "sha256": "09969fb421b44f33ea5414b56940a122cf6bf2217ff61412eb6b2041083ea3ac"
     },
     "inflation": {
       "indicator": "FP.CPI.TOTL.ZG",
       "years": "2000–2005",
       "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
       "sourceUpdated": "2026-11-11",
-      "downloadSha256": "a63dfd205cf072284d32de4c4ebd70e6e1f500a90b16c6411d67bcb9e36249a3",
-      "sha256": "92749b52fd7c2f58f223bee4f355f2da42a5f96e3337193336e486180d4a6127"
+      "sha256": "f7bdc3c3b28800c94dbe345f7b4d25045f1e65c69c2788bb252e0f390c80f9c9"
     },
     "netMigration": {
       "indicator": "SM.POP.NETM",
       "years": "2000–2005",
       "url": "https://data.worldbank.org/indicator/SM.POP.NETM",
       "sourceUpdated": "2026-11-11",
-      "downloadSha256": "ae43aa05ad55687f50a60d3ca5f8ac695485a034a61aee6a234dd4ef3a932af7",
-      "sha256": "e6f2f93bb05124def8e7166552d9129175e3a81bda887afe1e7a49d884390c9d"
+      "sha256": "0cb117aec5eda2c172ce811e2df0b70b6d1e4fc12ff0eede191d93347d054c95"
+    },
+    "supplement": {
+      "file": "data/catalogs/supplemental-indicators-2000.json",
+      "years": "2000–2005",
+      "sha256": "5820972412c5227a40ddcc9c0ca077c64a7de8e7ced1657a9112323795b1e315"
     }
   },
   "seismicSources": {"source": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=1970-01-01&endtime=2000-01-01&minmagnitude=6.5&eventtype=earthquake", "csvSha256": "88ed7496d9750ba0aab7325721e7a60fe8377e0a4c47f57fb6d4b8ac77274a74", "count": 1234, "method": "Distinct epicentres rounded to 0.01 degrees. At least one within 300 km of a regional centre indicates exposure. No intensity prediction."},
@@ -10566,7 +10971,7 @@
     {"latitude": -60.6, "longitude": -20.88},
     {"latitude": -60.06, "longitude": -26.92},
     {"latitude": -59.7, "longitude": -25.72},
-    {"latitude": -59.54, "longitude": 159.0},
+    {"latitude": -59.54, "longitude": 159},
     {"latitude": -59.43, "longitude": -20.51},
     {"latitude": -59.27, "longitude": -26.2},
     {"latitude": -59.27, "longitude": 159.23},
@@ -10601,7 +11006,7 @@
     {"latitude": -48.79, "longitude": 164.36},
     {"latitude": -46.67, "longitude": 165.71},
     {"latitude": -45.28, "longitude": 166.93},
-    {"latitude": -45.0, "longitude": 167.6},
+    {"latitude": -45, "longitude": 167.6},
     {"latitude": -44.64, "longitude": 167.57},
     {"latitude": -43.55, "longitude": 38.94},
     {"latitude": -42.96, "longitude": 171.66},
@@ -10643,13 +11048,13 @@
     {"latitude": -32.52, "longitude": -71.48},
     {"latitude": -32.2, "longitude": -71.34},
     {"latitude": -32.12, "longitude": 179.79},
-    {"latitude": -32.0, "longitude": -178.04},
+    {"latitude": -32, "longitude": -178.04},
     {"latitude": -31.89, "longitude": -179.04},
     {"latitude": -31.83, "longitude": -179.94},
     {"latitude": -31.79, "longitude": -179.38},
     {"latitude": -31.64, "longitude": -179.44},
     {"latitude": -31.33, "longitude": -71.99},
-    {"latitude": -31.16, "longitude": 180.0},
+    {"latitude": -31.16, "longitude": 180},
     {"latitude": -31.09, "longitude": -179.09},
     {"latitude": -31.09, "longitude": -177.97},
     {"latitude": -31.03, "longitude": -67.77},
@@ -10665,7 +11070,7 @@
     {"latitude": -30.25, "longitude": -177.98},
     {"latitude": -30.24, "longitude": -177.88},
     {"latitude": -30.23, "longitude": -177.21},
-    {"latitude": -30.12, "longitude": -177.0},
+    {"latitude": -30.12, "longitude": -177},
     {"latitude": -30.06, "longitude": -71.87},
     {"latitude": -29.97, "longitude": -177.61},
     {"latitude": -29.94, "longitude": -71.34},
@@ -10700,7 +11105,7 @@
     {"latitude": -28.1, "longitude": -176.74},
     {"latitude": -27.91, "longitude": 173.08},
     {"latitude": -27.26, "longitude": -71.09},
-    {"latitude": -27.0, "longitude": -108.28},
+    {"latitude": -27, "longitude": -108.28},
     {"latitude": -26.97, "longitude": -108.16},
     {"latitude": -26.8, "longitude": -63.35},
     {"latitude": -26.75, "longitude": -177.2},
@@ -10765,7 +11170,7 @@
     {"latitude": -22.06, "longitude": -179.53},
     {"latitude": -22.04, "longitude": -178.93},
     {"latitude": -22.02, "longitude": 170.95},
-    {"latitude": -22.0, "longitude": -65.72},
+    {"latitude": -22, "longitude": -65.72},
     {"latitude": -21.99, "longitude": 170.16},
     {"latitude": -21.98, "longitude": 170.03},
     {"latitude": -21.89, "longitude": 169.85},
@@ -10809,7 +11214,7 @@
     {"latitude": -19.49, "longitude": -177.46},
     {"latitude": -19.47, "longitude": -176.54},
     {"latitude": -19.43, "longitude": 169.13},
-    {"latitude": -19.31, "longitude": 169.0},
+    {"latitude": -19.31, "longitude": 169},
     {"latitude": -19.25, "longitude": 168.95},
     {"latitude": -19.23, "longitude": 169.55},
     {"latitude": -19.11, "longitude": 168.7},
@@ -10890,7 +11295,7 @@
     {"latitude": -15.12, "longitude": 166.9},
     {"latitude": -15.02, "longitude": 167.14},
     {"latitude": -15.01, "longitude": -175.52},
-    {"latitude": -15.0, "longitude": 167.93},
+    {"latitude": -15, "longitude": 167.93},
     {"latitude": -14.99, "longitude": -75.67},
     {"latitude": -14.96, "longitude": -173.09},
     {"latitude": -14.88, "longitude": 167.29},
@@ -10925,7 +11330,7 @@
     {"latitude": -13.1, "longitude": 166.2},
     {"latitude": -13.1, "longitude": 166.34},
     {"latitude": -12.85, "longitude": 166.7},
-    {"latitude": -12.69, "longitude": 166.0},
+    {"latitude": -12.69, "longitude": 166},
     {"latitude": -12.6, "longitude": 165.93},
     {"latitude": -12.58, "longitude": 166.68},
     {"latitude": -12.53, "longitude": 165.92},
@@ -10938,7 +11343,7 @@
     {"latitude": -11.42, "longitude": 166.33},
     {"latitude": -11.36, "longitude": 116.69},
     {"latitude": -11.23, "longitude": 162.18},
-    {"latitude": -11.16, "longitude": 162.0},
+    {"latitude": -11.16, "longitude": 162},
     {"latitude": -11.15, "longitude": 107.71},
     {"latitude": -11.15, "longitude": 118.39},
     {"latitude": -11.13, "longitude": 162.14},
@@ -11011,7 +11416,7 @@
     {"latitude": -7.29, "longitude": 154.37},
     {"latitude": -7.2, "longitude": 122.53},
     {"latitude": -7.14, "longitude": 122.59},
-    {"latitude": -7.14, "longitude": 127.0},
+    {"latitude": -7.14, "longitude": 127},
     {"latitude": -7.13, "longitude": 121.75},
     {"latitude": -7.13, "longitude": 155.57},
     {"latitude": -7.1, "longitude": 155.15},
@@ -11031,7 +11436,7 @@
     {"latitude": -6.54, "longitude": 154.2},
     {"latitude": -6.53, "longitude": 146.62},
     {"latitude": -6.53, "longitude": 152.78},
-    {"latitude": -6.52, "longitude": 155.0},
+    {"latitude": -6.52, "longitude": 155},
     {"latitude": -6.49, "longitude": 147.41},
     {"latitude": -6.47, "longitude": 154.93},
     {"latitude": -6.44, "longitude": 146.38},
@@ -11079,7 +11484,7 @@
     {"latitude": -5.5, "longitude": 147.87},
     {"latitude": -5.47, "longitude": 153.86},
     {"latitude": -5.46, "longitude": 147.05},
-    {"latitude": -5.45, "longitude": 103.0},
+    {"latitude": -5.45, "longitude": 103},
     {"latitude": -5.43, "longitude": 153.77},
     {"latitude": -5.4, "longitude": 150.9},
     {"latitude": -5.28, "longitude": 152.24},
@@ -11184,7 +11589,7 @@
     {"latitude": -0.96, "longitude": -13.56},
     {"latitude": -0.95, "longitude": 128.51},
     {"latitude": -0.92, "longitude": 136.22},
-    {"latitude": -0.89, "longitude": -22.0},
+    {"latitude": -0.89, "longitude": -22},
     {"latitude": -0.89, "longitude": 136.95},
     {"latitude": -0.79, "longitude": -22.07},
     {"latitude": -0.59, "longitude": -80.39},
@@ -11194,7 +11599,7 @@
     {"latitude": -0.19, "longitude": -18.03},
     {"latitude": -0.14, "longitude": -80.28},
     {"latitude": -0.09, "longitude": 122.52},
-    {"latitude": 0.0, "longitude": -17.38},
+    {"latitude": 0, "longitude": -17.38},
     {"latitude": 0.14, "longitude": 123.34},
     {"latitude": 0.15, "longitude": -77.82},
     {"latitude": 0.2, "longitude": 98.03},
@@ -11203,7 +11608,7 @@
     {"latitude": 0.39, "longitude": 97.84},
     {"latitude": 0.42, "longitude": 125.89},
     {"latitude": 0.48, "longitude": -79.88},
-    {"latitude": 0.49, "longitude": 126.0},
+    {"latitude": 0.49, "longitude": 126},
     {"latitude": 0.62, "longitude": 98.74},
     {"latitude": 0.67, "longitude": 126.17},
     {"latitude": 0.73, "longitude": 119.93},
@@ -11214,7 +11619,7 @@
     {"latitude": 0.9, "longitude": -26.77},
     {"latitude": 0.93, "longitude": -28.43},
     {"latitude": 0.97, "longitude": 122.63},
-    {"latitude": 1.0, "longitude": 120.45},
+    {"latitude": 1, "longitude": 120.45},
     {"latitude": 1.01, "longitude": 127.73},
     {"latitude": 1.02, "longitude": 120.25},
     {"latitude": 1.08, "longitude": 121.05},
@@ -11312,7 +11717,7 @@
     {"latitude": 9.76, "longitude": 124.69},
     {"latitude": 9.79, "longitude": 125.78},
     {"latitude": 9.92, "longitude": -84.81},
-    {"latitude": 10.16, "longitude": -104.0},
+    {"latitude": 10.16, "longitude": -104},
     {"latitude": 10.2, "longitude": -85.22},
     {"latitude": 10.21, "longitude": -84.32},
     {"latitude": 10.37, "longitude": -103.86},
@@ -11404,7 +11809,7 @@
     {"latitude": 16.84, "longitude": -93.47},
     {"latitude": 16.88, "longitude": 122.36},
     {"latitude": 17.01, "longitude": -62.45},
-    {"latitude": 17.3, "longitude": -62.0},
+    {"latitude": 17.3, "longitude": -62},
     {"latitude": 17.41, "longitude": -100.88},
     {"latitude": 17.44, "longitude": 145.46},
     {"latitude": 17.6, "longitude": -100.97},
@@ -11422,7 +11827,7 @@
     {"latitude": 18.27, "longitude": -96.6},
     {"latitude": 18.39, "longitude": -97.44},
     {"latitude": 18.4, "longitude": -102.97},
-    {"latitude": 18.48, "longitude": -103.0},
+    {"latitude": 18.48, "longitude": -103},
     {"latitude": 18.68, "longitude": -101.6},
     {"latitude": 18.75, "longitude": 120.84},
     {"latitude": 18.81, "longitude": -106.81},
@@ -11430,7 +11835,7 @@
     {"latitude": 18.99, "longitude": -107.35},
     {"latitude": 19.05, "longitude": -104.2},
     {"latitude": 19.07, "longitude": 122.1},
-    {"latitude": 19.33, "longitude": -155.0},
+    {"latitude": 19.33, "longitude": -155},
     {"latitude": 19.38, "longitude": 146.3},
     {"latitude": 19.43, "longitude": -155.45},
     {"latitude": 19.61, "longitude": -77.87},
@@ -11464,13 +11869,13 @@
     {"latitude": 24.59, "longitude": 122.55},
     {"latitude": 25.15, "longitude": 95.13},
     {"latitude": 25.51, "longitude": 143.11},
-    {"latitude": 26.0, "longitude": 95.37},
+    {"latitude": 26, "longitude": 95.37},
     {"latitude": 26.09, "longitude": -110.28},
     {"latitude": 26.74, "longitude": 125.2},
     {"latitude": 26.75, "longitude": 86.62},
     {"latitude": 26.81, "longitude": -110.91},
     {"latitude": 26.82, "longitude": 142.56},
-    {"latitude": 26.86, "longitude": -111.0},
+    {"latitude": 26.86, "longitude": -111},
     {"latitude": 27.24, "longitude": 140.23},
     {"latitude": 27.29, "longitude": 100.28},
     {"latitude": 27.61, "longitude": 56.39},
@@ -11480,7 +11885,7 @@
     {"latitude": 27.93, "longitude": 130.18},
     {"latitude": 27.93, "longitude": 136.97},
     {"latitude": 27.98, "longitude": 139.41},
-    {"latitude": 28.0, "longitude": 143.54},
+    {"latitude": 28, "longitude": 143.54},
     {"latitude": 28.08, "longitude": 139.59},
     {"latitude": 28.09, "longitude": 130.15},
     {"latitude": 28.23, "longitude": 139.53},
@@ -11528,7 +11933,7 @@
     {"latitude": 33.39, "longitude": 57.43},
     {"latitude": 33.45, "longitude": 140.89},
     {"latitude": 33.51, "longitude": 131.48},
-    {"latitude": 33.58, "longitude": 141.0},
+    {"latitude": 33.58, "longitude": 141},
     {"latitude": 33.68, "longitude": 136.89},
     {"latitude": 33.83, "longitude": 59.81},
     {"latitude": 33.9, "longitude": 59.47},
@@ -11550,7 +11955,7 @@
     {"latitude": 35.36, "longitude": 140.21},
     {"latitude": 35.99, "longitude": 70.42},
     {"latitude": 35.99, "longitude": 100.25},
-    {"latitude": 36.0, "longitude": -17.65},
+    {"latitude": 36, "longitude": -17.65},
     {"latitude": 36.15, "longitude": 69.01},
     {"latitude": 36.19, "longitude": 70.9},
     {"latitude": 36.19, "longitude": 141.7},
@@ -11596,7 +12001,7 @@
     {"latitude": 39.71, "longitude": 39.6},
     {"latitude": 39.84, "longitude": 142.76},
     {"latitude": 39.9, "longitude": 141.68},
-    {"latitude": 40.0, "longitude": 24.32},
+    {"latitude": 40, "longitude": 24.32},
     {"latitude": 40.14, "longitude": 24.77},
     {"latitude": 40.15, "longitude": 21.7},
     {"latitude": 40.25, "longitude": 142.18},
@@ -11652,9 +12057,9 @@
     {"latitude": 43.62, "longitude": 147.03},
     {"latitude": 43.77, "longitude": 147.32},
     {"latitude": 43.91, "longitude": 147.92},
-    {"latitude": 44.03, "longitude": 149.0},
+    {"latitude": 44.03, "longitude": 149},
     {"latitude": 44.06, "longitude": -113.86},
-    {"latitude": 44.07, "longitude": 148.0},
+    {"latitude": 44.07, "longitude": 148},
     {"latitude": 44.12, "longitude": 148.19},
     {"latitude": 44.14, "longitude": 149.03},
     {"latitude": 44.21, "longitude": 148.97},
@@ -11763,7 +12168,7 @@
     {"latitude": 55.45, "longitude": -157.16},
     {"latitude": 55.87, "longitude": 161.29},
     {"latitude": 55.95, "longitude": 163.22},
-    {"latitude": 56.08, "longitude": 165.0},
+    {"latitude": 56.08, "longitude": 165},
     {"latitude": 56.19, "longitude": 163.46},
     {"latitude": 56.2, "longitude": -153.41},
     {"latitude": 56.33, "longitude": -152.91},
@@ -11783,7 +12188,7 @@
     {"latitude": 61.03, "longitude": -147.29},
     {"latitude": 62.22, "longitude": -124.24},
     {"latitude": 62.24, "longitude": -124.27},
-    {"latitude": 63.92, "longitude": 146.0},
+    {"latitude": 63.92, "longitude": 146},
     {"latitude": 71.52, "longitude": -10.43},
     {"latitude": 77.6, "longitude": 125.45},
     {"latitude": 78.56, "longitude": 5.52}

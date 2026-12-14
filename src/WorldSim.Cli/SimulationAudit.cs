@@ -341,6 +341,14 @@ internal static class SimulationAudit
                         report.History.All(p => p.Month < world.Date), country.Id, "economic publication date");
                     Check(Balanced(fiscal.ShortBonds + fiscal.MediumBonds + fiscal.LongBonds, country.Debt) &&
                         fiscal.FundBalance <= country.Debt + 1e-6, country.Id, "sovereign maturities");
+                    if (report.Crisis is { } crisis)
+                    {
+                        Check(crisis.BankingStress is >= 0 and <= 1 && crisis.CurrencyStress is >= 0 and <= 1 &&
+                            crisis.ParallelPremium >= 0 && double.IsFinite(crisis.ParallelRate) && crisis.ParallelRate > 0 &&
+                            crisis.Hyperinflation == (crisis.MonthlyInflation >= .5) &&
+                            Balanced(crisis.DebtRelief, country.Budget?.DebtRelief ?? 0) &&
+                            Balanced(crisis.Rescheduled, fiscal.Restructured), country.Id, "financial crisis settlement");
+                    }
                     Check(Balanced(bankLoans.BusinessLoans + bankLoans.Mortgages + bankLoans.ConsumerLoans,
                         country.Banking?.Balance.Loans ?? 0), country.Id, "loan portfolios");
                     Check(payments.ReservesUsd >= 0 && Balanced(payments.CurrentUsd + payments.InvestmentInUsd +
@@ -361,7 +369,7 @@ internal static class SimulationAudit
                     var uses = budget.PublicConsumption + budget.PublicInvestment + budget.Transfers + budget.Interest +
                         budget.BankEquityPurchase + budget.PrincipalRepaid + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
                     Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing +
-                        (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt + budget.PrincipalRepaid),
+                        (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt + budget.PrincipalRepaid + budget.DebtRelief),
                         country.Id, "treasury cash or debt");
                 }
             }
@@ -479,6 +487,12 @@ internal static class SimulationAudit
                             netMigration = year.Sum(r => r.NetMigration),
                             realRatio = year.Average(r => r.RealOutputUsd) / Math.Max(1e-8, openingCountry.Real),
                             employment = year.Average(r => r.Employment),
+                            support = year.Average(r => r.Support),
+                            energyCoverage = year.Average(r => r.EnergyCoverage),
+                            regime = c.Politics?.Power.Regime,
+                            stability = c.Politics?.Power.Stability,
+                            yearEndGridShortfall = world.Power?.Countries.GetValueOrDefault(c.Id) is { Demand: > 0 } grid
+                                ? grid.Unserved / grid.Demand : (double?)null,
                             foodGap = year.Average(r => r.Shortfall),
                             foodUnaffordable = openingCountry.Food.Average(f => f.Affordability),
                             foodUnavailable = openingCountry.Food.Average(f => f.Supply),

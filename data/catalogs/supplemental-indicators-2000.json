@@ -1,0 +1,48 @@
+{
+  "startYear": 2000,
+  "sources": {
+    "WPP": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz",
+    "WEO": "https://www.imf.org/external/datamapper/api/v1/PCPIPCH",
+    "FAO": "https://bulks-faostat.fao.org/production/ConsumerPriceIndices_E_All_Data_(Normalized).zip",
+    "CEPAL": "https://api-cepalstat.cepal.org/cepalstat/api/v1/indicator/365/records?format=csv",
+    "WB-GDI": "https://thedocs.worldbank.org/en/doc/1ad246272dbbc437c74323719506aa0c-0350012021/original/Inflation-data.xlsx"
+  },
+  "demographyWpp": {
+    "COK": [[23.416, 7.158, -0.9], [22.56, 7.204, -0.839], [21.015, 7.07, -0.142], [20.56, 7.115, -0.145], [20.261, 7.137, -0.144], [20.121, 7.174, -0.141]],
+    "NIU": [[19.682, 12.475, -0.081], [19.325, 12.54, -0.07], [19.023, 12.601, -0.047], [19.293, 12.712, -0.048], [19.522, 13.425, -0.049], [19.773, 13.021, -0.049]],
+    "TWN": [[12.219, 5.74, -45.743], [11.523, 5.823, -0.12], [10.826, 5.846, 1.077], [10.159, 5.963, -14.133], [9.605, 6.106, 2.063], [9.149, 6.336, 13.157]]
+  },
+  "annualInflationPercent": {
+    "AFG": [["WB-GDI", 0.001], ["WB-GDI", -43.4], ["WB-GDI", 51.93], ["WEO", 35.7], ["WEO", 16.4], null],
+    "AND": [null, ["FAO", 3.33061208], ["WEO", 3.1], ["WEO", 3.1], ["WEO", 2.9], ["WEO", 3.5]],
+    "ARE": [["WEO", 1.3], ["WEO", 2.8], ["WEO", 2.9], ["WEO", 3.1], ["WEO", 5.0], ["WEO", 6.2]],
+    "ARG": [["WEO", -0.9], ["WEO", -1.1], ["WEO", 25.9], ["WEO", 13.4], ["WEO", 4.4], ["WEO", 9.6]],
+    "BIH": [["WEO", 5.0], ["WEO", 3.2], ["WEO", 0.3], ["WEO", 0.5], ["WEO", 0.3], ["WEO", 3.6]],
+    "COK": [null, ["FAO", 6.21215855], ["FAO", 5.71697292], ["FAO", 2.60455567], ["FAO", 1.41779622], null],
+    "COM": [["WEO", 5.9], null, null, null, null, null],
+    "CUB": [null, ["CEPAL", 11.951554356], ["CEPAL", -5.241503991], ["CEPAL", 2.029104444], ["CEPAL", -2.165202536], null],
+    "DJI": [["WEO", 1.2], null, null, null, null, null],
+    "ERI": [["WEO", 19.9], ["WEO", 14.6], ["WEO", 16.9], ["WEO", 22.7], ["WEO", 25.1], ["WEO", 12.5]],
+    "GIN": [["WEO", 6.8], ["WEO", 5.4], ["WEO", 3.0], ["WEO", 11.0], ["WEO", 17.5], null],
+    "KIR": [["WEO", 0.4], ["WEO", 6.0], ["WEO", 3.2], ["WEO", 1.6], ["WEO", -0.7], ["WEO", -0.4]],
+    "KOS": [null, ["WEO", 11.7], ["WEO", 2.7], null, null, null],
+    "LBN": [["WEO", -0.4], ["WEO", -0.4], ["WEO", 1.8], ["WEO", 1.3], ["WEO", 1.7], ["WEO", -1.4]],
+    "LBR": [["WEO", 5.3], ["WEO", 12.1], null, null, null, null],
+    "LIE": [null, ["WEO", 1.0], ["WEO", 0.6], ["WEO", 0.6], ["WEO", 0.8], ["WEO", 1.2]],
+    "MHL": [null, null, null, null, ["WEO", 2.2], ["WEO", 4.4]],
+    "MOZ": [["WEO", 12.7], ["WEO", 9.1], ["WEO", 16.8], ["WEO", 13.5], ["WEO", 12.6], null],
+    "NAM": [["WEO", 10.2], ["WEO", 10.2], ["WEO", 12.7], null, null, null],
+    "OMN": [["WEO", -1.2], null, null, null, null, null],
+    "PLW": [null, ["WEO", -0.3], null, null, null, null],
+    "SLE": [["WEO", -0.9], ["WEO", 2.6], ["WEO", 0.1], ["WEO", 4.0], ["WEO", 12.9], ["WEO", 13.7]],
+    "SMR": [null, null, ["FAO", 2.5109826], ["WEO", 1.3], null, null],
+    "TJK": [["WEO", 32.9], null, null, null, null, null],
+    "TKM": [["WEO", 8.0], ["WEO", 11.6], ["WEO", 8.8], ["WEO", 5.6], ["WEO", 5.9], ["WEO", 10.7]],
+    "TLS": [null, ["WEO", 3.6], ["WEO", 4.1], null, null, null],
+    "TUV": [null, ["WEO", 1.5], ["WEO", 5.1], ["WEO", 2.9], ["WEO", 2.4], ["WEO", 3.2]],
+    "TWN": [["WEO", 1.2], ["WEO", 0.0], ["WEO", -0.2], ["WEO", -0.3], ["WEO", 1.6], ["WEO", 2.3]],
+    "UZB": [["WEO", 25.0], ["WEO", 27.3], ["WEO", 27.3], ["WEO", 12.5], ["WEO", 7.3], ["WEO", 10.7]],
+    "VEN": [["WEO", 16.2], ["WEO", 12.5], ["WEO", 22.4], ["WEO", 31.1], ["WEO", 21.7], ["WEO", 16]],
+    "ZWE": [["WEO", 55.8], ["WEO", 71.9], ["WEO", 133.2], ["WEO", 365.0], ["WEO", 350.0], ["WEO", 237.8]]
+  }
+}

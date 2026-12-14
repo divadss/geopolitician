@@ -607,6 +607,8 @@ public static class ScenarioLoader
                 || !double.IsFinite(profile.MonthlyDemand) || profile.MonthlyDemand <= 0
                 || !double.IsFinite(profile.AnnualHarvest) || profile.AnnualHarvest < 0
                 || profile.HarvestMonth is < 1 or > 12
+                || profile.Island is { } island && (string.IsNullOrWhiteSpace(island.Land)
+                    || island.PeakMonth is < 1 or > 12 || !double.IsFinite(island.Exposure) || island.Exposure is <= 0 or > 1)
                 || !double.IsFinite(profile.OpeningStock) || profile.OpeningStock < 0) ||
             market.Regions.Select(profile => profile.RegionId).Distinct(StringComparer.Ordinal).Count() != market.Regions.Length)
         {

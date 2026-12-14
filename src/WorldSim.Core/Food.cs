@@ -2,7 +2,9 @@ using System.Collections.Immutable;
 
 namespace WorldSim.Core;
 
-public sealed record StapleRegion(string RegionId, double MonthlyDemand, double AnnualHarvest, int HarvestMonth, double OpeningStock);
+public sealed record IslandSupply(string Land, int PeakMonth, double Exposure);
+public sealed record StapleRegion(string RegionId, double MonthlyDemand, double AnnualHarvest, int HarvestMonth, double OpeningStock,
+    IslandSupply? Island = null);
 public sealed record FoodCrossing(string? FromPort, string? ToPort);
 public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity, FoodCrossing? Shipping = null);
 public sealed record HarvestShortfall(string RegionId, DateOnly Month, double LostShare);
@@ -27,7 +29,9 @@ public sealed record FoodAccounts(double Demand, double Harvest, double Imports,
     double Consumed, double ClosingStock, double UnitPrice, string? CauseId, double AidReceived = 0, double AidSent = 0, double Cultivation = 1,
     double ImportedStock = 0, double FarmIncome = 0, double LastHarvestLoss = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    double StorageLoss = 0)
+    double StorageLoss = 0,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    double IslandReserveMonths = 0)
 {
     public double UnmetDemand => Math.Max(0, Demand - Consumed);
 }

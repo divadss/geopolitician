@@ -1,0 +1,152 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private sealed class LabourPool
+    {
+        public double Jobs, Payroll, Liquid, Earnings, TransferDemand, ExpectedReceipts, HouseholdSpending;
+        public long Temporary, Abroad, Incoming, Outgoing;
+        public double Received, Paid, NetWages;
+        public double Wage => Jobs > 0 ? Payroll / Jobs : 0;
+    }
+
+    private void SettleLabourMobility(WorldState opening, WorldState world, CrossBorder[] accounts,
+        int[] owners, CommunitySettlement communities)
+    {
+        var countries = world.Countries;
+        var pools = countries.Select(_ => new LabourPool()).ToArray();
+        bool Active(int i) => countries[i].Development?.Observation.Population > 0 && countries[i].Institutions?.UsesMoney != false;
+        foreach (var (r, region) in world.Regions.Index())
+        {
+            if (region.Accounts is not { } a || !Active(owners[r])) continue;
+            var pool = pools[owners[r]];
+            var quote = opening.Currencies[_regionCurrencies[r]].UnitsPerDollar;
+            pool.Jobs += a.Production.Industry.Jobs + a.Production.Services.Jobs;
+            pool.Payroll += (a.Production.Industry.Wages + a.Production.Services.Wages) / quote;
+            pool.HouseholdSpending += Math.Max(0, a.Expenditure.HouseholdConsumption) / quote;
+            pool.Liquid += Math.Max(0, Math.Min(a.HouseholdSavings, a.HouseholdIncome)) / quote;
+        }
+
+        // Residents abroad send part of their earnings repeatedly, even in a month
+        // without any migration. Returning households settle their savings separately.
+        var transfers = new List<(int Home, int Host, double Amount)>();
+        foreach (var (home, links) in communities.Links.Index())
+            foreach (var link in links)
+            {
+                var host = _countryIndex[link.Host];
+                if (link.Residents == 0 || !Active(host) || !Active(home)) continue;
+                var source = countries[home];
+                var destination = countries[host];
+                var pool = pools[host];
+                pool.Temporary += link.TemporaryWorkers;
+                pools[home].Abroad += link.TemporaryWorkers;
+                var access = Math.Min(source.Access?.FinancialAccess ?? 1, destination.Access?.FinancialAccess ?? 1);
+                if (access <= 0 || communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, link.Host))) continue;
+                var settled = link.Residents - link.TemporaryWorkers - link.PendingReturns;
+                var employed = settled * .45 * destination.Development!.Observation.Employment;
+                var wage = pool.Wage * .78;
+                var earnings = wage * (employed + link.TemporaryWorkers);
+                var amount = wage * (employed * .075 + link.TemporaryWorkers * .31) * access;
+                pool.Earnings += earnings;
+                pool.TransferDemand += amount;
+                pools[home].ExpectedReceipts += amount;
+                transfers.Add((home, host, amount));
+            }
+
+        // A daily commute requires a real land crossing. Resolve current owners,
+        // collapse reciprocal edges and avoid counting a border district's jobs twice.
+        var borders = new HashSet<(int From, int To)>();
+        var demand = new List<(int From, int To, double Workers)>();
+        var requested = new double[owners.Length];
+        var offered = new double[owners.Length];
+        var interest = new double[pools.Length];
+        var departures = new double[pools.Length];
+        foreach (var edge in _scenario.Security?.FormationNetwork?.Links ?? [])
+        {
+            if (edge.SeaCrossing || edge.FleetOnly || !_regionIndex.TryGetValue(edge.From, out var from)
+                || !_regionIndex.TryGetValue(edge.To, out var to)) continue;
+            if (pools[owners[from]].Wage > pools[owners[to]].Wage) (from, to) = (to, from);
+            var home = owners[from];
+            var host = owners[to];
+            if (home == host || !borders.Add((from, to)) || pools[home].Wage <= 0 || pools[host].Wage <= pools[home].Wage) continue;
+            var source = countries[home];
+            var destination = countries[host];
+            if (source.Access?.Exit >= .9 || destination.Access?.Entry >= .9 ||
+                communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, destination.Id))) continue;
+            var affinity = source.Access is null && destination.Access is null ? 0 :
+                AccessModel.Affinity(_scenario, world, source.Id, destination.Id);
+            var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity);
+            var attraction = Math.Clamp(1 - pools[home].Wage / pools[host].Wage, 0, .8);
+            var origin = world.Regions[from].Accounts!;
+            var target = world.Regions[to].Accounts!;
+            var workers = origin.LaborForce ?? 0;
+            var jobs = target.Production.Industry.Jobs + target.Production.Services.Jobs;
+            // Small employment centres draw on much larger neighbouring populations.
+            var hub = destination.Id is "LUX" or "LIE" or "MCO" or "SMR" or "VAT";
+            var vacancies = Math.Clamp(world.Regions[to].Employment - .75, 0, .25) * 4;
+            var applicants = workers * (hub ? .09 : .009) * attraction;
+            var positions = jobs * (hub ? .24 : .012) * vacancies;
+            var count = Math.Min(applicants, positions) * permission;
+            if (count < 1) continue;
+            demand.Add((from, to, count));
+            requested[from] += count;
+            offered[to] += count;
+            interest[host] += count;
+            departures[home] += count;
+        }
+
+        static double Scale(double available, double wanted) => wanted <= 0 ? 1 : Math.Clamp(available / wanted, 0, 1);
+        foreach (var (from, to, workers) in demand)
+        {
+            var home = owners[from];
+            var host = owners[to];
+            var payer = pools[host];
+            var recipient = pools[home];
+            var regional = world.Regions[to].Accounts!.Production;
+            var localJobs = regional.Industry.Jobs + regional.Services.Jobs;
+            var supply = Math.Min(Scale(.08 * (world.Regions[from].Accounts!.LaborForce ?? 0), requested[from]),
+                Scale(recipient.Jobs - recipient.Temporary, departures[home]));
+            var hiring = Math.Min(Scale(.55 * localJobs, offered[to]), Scale(payer.Jobs - payer.Temporary, interest[host]));
+            var funded = Scale(payer.Liquid, interest[host] * payer.Wage + payer.TransferDemand);
+            var count = (long)Math.Floor(workers * Math.Min(Math.Min(supply, hiring), funded));
+            var amount = count * payer.Wage;
+            payer.Incoming += count;
+            recipient.Outgoing += count;
+            payer.NetWages -= amount;
+            recipient.NetWages += amount;
+            accounts[home].Income += amount;
+            accounts[host].Income -= amount;
+        }
+        foreach (var (home, host, requestedAmount) in transfers)
+        {
+            var pool = pools[host];
+            // Wages already assigned to non-residents cannot generate remittances.
+            var remaining = pool.Payroll - pool.Wage * pool.Incoming;
+            var funded = Scale(pool.Liquid - pool.Incoming * pool.Wage, pool.TransferDemand);
+            var recipient = pools[home];
+            var output = countries[home].Development!.Observation.NominalOutputUsd;
+            var accepted = RemittanceShare(recipient.ExpectedReceipts, recipient.HouseholdSpending, output);
+            var amount = requestedAmount * accepted * Math.Min(funded, Scale(remaining, pool.Earnings));
+            pool.Paid += amount;
+            pools[home].Received += amount;
+            accounts[home].Transfers += amount;
+            accounts[host].Transfers -= amount;
+        }
+        foreach (var (i, p) in pools.Index())
+            accounts[i].Mobility = new(p.Temporary, p.Abroad, communities.Issued[i], communities.Expired[i],
+                p.Incoming, p.Outgoing, p.Received, p.Paid, p.NetWages);
+    }
+
+    // Local consumption at current prices proxies the cost of supporting resident
+    // households. At high inflows extra earnings are increasingly retained abroad.
+    // The value and slope join continuously at half the estimated ceiling.
+    internal static double RemittanceShare(double offered, double spending, double output)
+    {
+        var half = .5 * Math.Min(.5 * spending, .30 * output);
+        if (offered <= half) return 1;
+        var ratio = Math.Clamp(half / offered, 0, 1);
+        return ratio * (2 - ratio);
+    }
+}

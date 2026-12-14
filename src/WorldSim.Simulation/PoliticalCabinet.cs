@@ -87,8 +87,13 @@ internal sealed partial class PoliticalMonth
                     Score(.6 * power.ReformPressure + .4 * power.Approval + 10 * (Draw("referendum") - .5)) : null;
                 var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
+                var vote = ChamberVote(bill, power, assembly, division, yes, total, passed);
+                (yes, total, passed) = (vote.Yes, vote.Total, vote.Passed);
+                passed &= referendum is null or > 50;
                 bills[i] = bill with
                 {
+                    Assent = vote.Assent,
+                    DelegationsYes = vote.Delegations,
                     Division = division,
                     Yes = yes,
                     Total = total,

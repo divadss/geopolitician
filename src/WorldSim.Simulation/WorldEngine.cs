@@ -533,7 +533,8 @@ public sealed partial class WorldEngine
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
                         fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding, Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
-                        previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0);
+                        previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
+                        previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -884,6 +885,7 @@ public sealed partial class WorldEngine
                 var draw = fiscal[i].Credit?.Draw(countries[i].Budget?.NewBorrowing ?? 0) ?? 0;
                 countries[i] = EconomicFinance.Revalue(state.Countries[i], countries[i],
                     state.Currencies[quote], currencies[quote], draw);
+                countries[i] = FinancialCrises.Relieve(state.Countries[i], countries[i], month);
             }
         var funded = conflict.State;
         if (funded is not null && food is not null)
@@ -942,10 +944,11 @@ public sealed partial class WorldEngine
         if (!_scenario.GlobalCalibration) return result;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies));
         timer.Next("development");
-        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, out var links);
+        var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed) : null;
+        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, out var links);
         timer.Next("markets");
         var society = CloseSociety(state, markets, movedRegions);
-        if (links != null) society = CloseProgress(state, society, movedRegions, links);
+        if (links != null) society = CloseProgress(state, society, movedRegions, links, communities!);
         timer.Next("society");
         var published = FederalPolicy(ClosePolitics(society, movedRegions));
         var impacts = (state.Security?.CivilianImpacts ?? []).ToDictionary(x => x.RegionId);
@@ -959,6 +962,7 @@ public sealed partial class WorldEngine
             if (ledger != null) settledRegions[j] = r with { Infrastructure = ledger };
         }
         published = published with { Regions = settledRegions.MoveToImmutable() };
+        published = CloseReconstruction(published, movedRegions, funded, state.Currencies);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");
         return reviewedWorld;
@@ -1219,7 +1223,7 @@ public sealed partial class WorldEngine
                     mandate.History[^1].Prices, elapsed) : 0;
             var change = external is null ? Math.Clamp(monthlyInflation - .02 / 12, -.02, .02) :
                 Math.Clamp(monthlyInflation - .02 / 12 + .085 * external.ExchangePressure + correction,
-                    -.045, external.FloatingAfterCrisis ? .25 : .08);
+                    -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
             currencies[index] = currency with
             {
                 PolicyRate = Math.Clamp(_scenario.GlobalCalibration

@@ -4,7 +4,7 @@ import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
 
 const props = defineProps<{ life: PoliticalReport; assembly: Country['assembly']; regionId?: string }>()
-const closed = computed(() => ['Non-competitive selection', 'Internal appointment'].includes(props.life.system.method))
+const closed = computed(() => ['Non-competitive selection', 'Internal appointment', 'Appointed commission'].includes(props.life.system.method))
 const power = computed(() => props.life.power)
 const bySupport = computed(() => [...props.life.parties].sort((a, b) => b.support - a.support))
 const focus = ref('')
@@ -22,7 +22,7 @@ const axes: Record<string, string> = {
 const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.seats ?? 0
 const model = computed(() => props.life.partiesDetail)
 const name = (id: string) => props.life.parties.find(p => p.id === id)?.name ??
-  model.value?.archive.find(p => p.id === id)?.name ?? id
+  props.assembly?.groups.find(g => g.id === id)?.name ?? model.value?.archive.find(p => p.id === id)?.name ?? id
 const color = (id: string) => {
   const index = props.life.parties.findIndex(p => p.id === id)
   return index < 0 ? '#8596a7' : colors[index] ?? 'hsl(' + (index * 137 % 360) + ' 64% 67%)'
@@ -183,6 +183,8 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         </details>
         <small v-if="bill.decided">For {{ bill.yes }}/{{ bill.total }}
           <template v-if="bill.upperYes != null"> · Upper {{ bill.upperYes }}/{{ life.system.upperSeats }}</template>
+          <template v-if="bill.delegationsYes != null"> · <span>State delegations</span> {{ bill.delegationsYes }}/4</template>
+          <template v-if="bill.assent != null"> · <span>{{ bill.assent ? 'Royal assent' : 'Assent withheld' }}</span></template>
           <template v-if="bill.referendum != null"> · Referendum {{ pct(bill.referendum) }}</template>
           <template v-if="bill.status !== 'Rejected'"> · Implemented {{ pct(100 * bill.implementation) }}</template>
         </small>

@@ -191,11 +191,17 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             weight = weights.GetValueOrDefault(entry.RegionId);
             if (ledger is null && weight == 0) continue;
             ledger ??= new(entry.RegionId, policy.HostRegionId);
+            // Refugees temporarily staying here already have a separate home and
+            // a migration balance. Do not enrol them in another displacement.
+            foreach (var camp in migration?.Refugees ?? [])
+                if (camp.Shelter == entry.RegionId) homePopulation -= camp.Away;
             var limit = (int)Math.Min(policy.ShelterCapacity,
                 Math.Max(0, homePopulation - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
             var returning = !(emergency?.Burden > .65) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
+            if (returning > 0 && scenario.Id == "world-2000")
+                returning = Math.Min(returning, CivilianReturns.Remaining(ledger, migration));
             movements[entry.RegionId] = ledger with
             {
                 Away = ledger.Away + arrivals - returning,

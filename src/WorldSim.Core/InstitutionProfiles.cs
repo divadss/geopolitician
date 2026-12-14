@@ -11,6 +11,9 @@ public static class InstitutionProfiles
             "Electoral democracy" or "Parliamentary democracy" or "Federal democracy" => (72, 60, 67),
             "Electoral autocracy" => (43, 35, 38),
             "Closed autocracy" => (12, 21, 21),
+            "Constitutional monarchy" when country.Id == "TON" => (32, 34, 52),
+            "Constitutional monarchy" when country.Id == "MCO" => (58, 52, 77),
+            "Interim self-government" => (40, 35, 40),
             _ => (48, 47, 49),
         };
         var publicFinance = Math.Clamp((country.IncomeTaxRate + country.SalesTaxRate) * 1.4 + 0.22, 0.25, 0.85);
@@ -22,8 +25,18 @@ public static class InstitutionProfiles
                 : country.ElectionLaw?.FormsGovernment == true
                     ? ("Parliamentary government", "Legislative cabinet appointment")
                     : ("Separate executive", "Appointment or internal succession");
+        (form, succession) = country.Id switch
+        {
+            "MCO" => ("Principality", "Dynastic succession"),
+            "TON" => ("Monarchy", "Royal appointment of the prime minister"),
+            "FSM" => ("Federal republic", "Presidential election by Congress"),
+            "VAT" => ("Elective monarchy", "Papal conclave"),
+            "PSX" => ("Interim self-government", "Election under interim arrangements"),
+            _ => (form, succession)
+        };
         var competitionLaw = country.ElectionLaw?.SharedSchedule?.TermIsEstimated == false ||
             country.ElectionLaw?.HasObservedFirstPoll == true ? Math.Max(competition, 60) : competition;
+        if (country.Id == "TON") competitionLaw = competition;
         var income = country.Opening?.PurchasingPower ?? OpeningStatistics.Default.PurchasingPower;
         var access = country.Access;
         var market = access is not null ? 100d - access.Planning : Math.Clamp(62 + Math.Log(Math.Max(1, income) / 100) * 4, 38, 84);

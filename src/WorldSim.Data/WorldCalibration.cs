@@ -376,6 +376,7 @@ internal sealed partial class WorldCalibration
     private MigrationDefinition Migration(IEnumerable<(string From, string To)> routes)
     {
         var original = _world.Migration ?? new([], []);
+        var countries = _nations.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
         // Net departures are a lower bound for gross moves. Leave room for local moves
         // in high-emigration countries without overriding authored route or entry limits.
         var departureShares = _nations.ToDictionary(n => n.Id, n =>
@@ -396,6 +397,8 @@ internal sealed partial class WorldCalibration
         return original with
         {
             Regions = regions,
+            OpeningCommunities = original.OpeningCommunities ??
+                [.. _opening.Migrants.Where(m => countries.Contains(m.Home) && countries.Contains(m.Host))],
             Routes = Complete(original.Routes, item => (item.FromRegionId, item.ToRegionId), CalibratedMigration(original).Concat(links)),
         };
     }

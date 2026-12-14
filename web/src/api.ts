@@ -210,6 +210,7 @@ export interface SectorAccounts {
 }
 
 export interface FoodAccounts {
+  islandReserveMonths?: number
   demand: number
   harvest: number
   imports: number
@@ -324,6 +325,15 @@ export interface BudgetAccounts {
 }
 
 export interface EconomicReport {
+  crisis?: {
+    bankingStress: number; currencyStress: number; parallelPremium: number; parallelRate: number
+    monthlyInflation: number; hyperinflation: boolean; debtRelief: number; rescheduled: number
+  }
+  livelihoods?: {
+    informalWorkers: number; underemployed: number; foreignValueAddedUsd: number
+    profitPaidAbroadUsd: number; profitReceivedUsd: number; residentIncomeUsd: number
+    householdIncomeUsd: number; transitCargoUsd: number; transitRevenueUsd: number; transitValueAddedUsd: number
+  }
   month: string
   history: EconomicPoint[]
   cycle: string
@@ -432,6 +442,11 @@ export interface LivingStandards {
 }
 
 export interface LabourMarket {
+  mobility?: {
+    temporaryWorkers: number; workersAbroad: number; visasIssued: number; visasExpired: number
+    incomingCommuters: number; outgoingCommuters: number; remittancesReceivedUsd: number
+    remittancesPaidUsd: number; commuterIncomeUsd: number
+  }
   workforce: number
   unemployed: number
   vacancies: number
@@ -608,6 +623,7 @@ export interface Region extends Territory {
   district?: { householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
     identity: number; divergence: number; skills: number; assistance: number }
   community?: {
+    dryMonths?: number; droughtStress?: number
     urban: number; specialization: string; cluster: number; warming: number; rainfall: number; water: number
     stress: number; resources: number; pollution: number; localBudget: number; priority: string; delivery: number
   }
@@ -754,6 +770,7 @@ export interface PoliticalReport {
   bills: {
     title: string; proposed: string; decided: string | null; yes: number; total: number; status: string
     implementation: number; referendum: number | null; upperYes: number | null
+    assent?: boolean | null; delegationsYes?: number | null
     sponsor?: string; amendment?: string; division?: Record<string, number>
   }[]
   history: { date: string; kind: string; detail: string }[]
@@ -761,12 +778,20 @@ export interface PoliticalReport {
 
 export interface WorldRecord { metric: string; holder: string; value: number; achieved: string }
 export interface CountryProgress {
+  industry?: {
+    name: string; sector: string; progress: number; operatingShare: number; investmentUsd: number
+    spentUsd: number; outputTwh: number; capacityGain: number; budgetUsd: number
+  }
+  reconstruction?: {
+    displaced: number; returned: number; recoveringRegions: number; restoredShare: number; repairSpendingUsd: number
+  }
   published: string; reputation: number; skillBalance: number; crisisMemory: number; regionalGap: number
   lifeExpectancy: number; householdSize: number; healthBurden: number; damage: number
   upwardMoves: number; downwardMoves: number; growthMonths: number
   diaspora: { host: string; residents: number; qualified: number; returned: number; skilledDepartures: number
     skilledReturns: number; savingsBroughtHomeUsd: number }[]
   minerals: { mineral: string; reserves: number; extracted: number; discovery: number; unitCost: number
+    depletion?: number; capacity?: number
     demand: number; imported: number; exported: number; inventory: number; used: number
     documentedOutput: boolean; documentedReserves: boolean }[]
   chains: { sector: string; materialCoverage: number; supplierCoverage: number; capacity: number }[]

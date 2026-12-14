@@ -18,6 +18,40 @@ public sealed class PoliticsTests
     }
 
     [Fact]
+    public void SmallAssembliesCountActualMembersAndRequireASecondDecision()
+    {
+        var scenario = Load();
+        var engine = new WorldEngine(scenario);
+        var world = Month(engine, engine.Create());
+        var bill = new Bill("Public investment", world.Date, null, 0, 0, "Proposed", 0);
+        foreach (var (id, seats) in new[] { ("FSM", 14), ("TON", 30), ("VAT", 7), ("MCO", 18) })
+        {
+            var country = world.Countries.Single(c => c.Id == id);
+            var def = scenario.Countries.Single(c => c.Id == id);
+            var regions = def.Regions.Select(r => (r, world.Regions.Single(s => s.Id == r.Id), r.Population)).ToArray();
+            var state = country with { Politics = country.Politics! with { Bills = [bill] } };
+            for (int seed = 0; seed < 12; seed++)
+            {
+                var result = new PoliticalMonth(def, state, world.Date.AddMonths(1), seed,
+                    ImmutableArray.CreateBuilder<WorldEvent>()).Close(regions);
+                var vote = result.Politics!.Bills[0];
+                Assert.Equal(seats, vote.Total);
+                Assert.Equal(vote.Yes, vote.Division!.Values.Sum());
+                if (id == "FSM")
+                {
+                    Assert.Equal(vote.Yes >= 10, vote.DelegationsYes.HasValue);
+                    Assert.Equal(vote.DelegationsYes >= 3, vote.Status == "Adopted");
+                }
+                if (id is "TON" or "MCO")
+                {
+                    Assert.Equal(vote.Yes > seats / 2, vote.Assent.HasValue);
+                    Assert.Equal(vote.Assent == true, vote.Status == "Adopted");
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void TheFirstClosePreservesHistoricalAnchorsAndSeparatesPerceptions()
     {
         var scenario = Load();
@@ -27,6 +61,22 @@ public sealed class PoliticsTests
         Assert.All(opening.Countries, c => Assert.Null(c.Politics));
         var all = first.Countries.ToDictionary(c => c.Id, c => c.Politics!);
         Assert.Equal(198, all.Count);
+        Assert.Equal("Theocracy", all["VAT"].Power.Regime);
+        Assert.Equal("Appointed commission", all["VAT"].System.Method);
+        Assert.Equal("Federal Congress", all["FSM"].Power.Pillar);
+        Assert.Equal("Royal cabinet", all["TON"].Power.Pillar);
+        Assert.Equal("Prince", all["MCO"].Power.Pillar);
+        Assert.Equal("Interim self-government", all["PSX"].Power.Regime);
+        Assert.DoesNotContain(scenario.Countries, c => c.Regime == "Unspecified");
+        Assert.Equal("Absolute monarchy", all["BRN"].Power.Regime);
+        foreach (var id in "AND ATG BHS BLZ DMA GRD KIR KNA LCA LIE MHL NRU PLW SMR TUV VCT WSM".Split(' '))
+        {
+            var definition = scenario.Countries.Single(c => c.Id == id);
+            Assert.NotNull(definition.ElectionLaw);
+            Assert.NotNull(definition.Assembly);
+            Assert.True(definition.ModeledPolitics);
+            Assert.Equal("Electoral democracy", all[id].Power.Regime);
+        }
         foreach (var life in all.Values)
         {
             Assert.Equal(first.Date, life.AsOf);

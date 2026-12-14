@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { indicatorFallbacks } from './opening-estimates.mjs'
+import { inflationInput, scenarioId } from './wdi-areas.mjs'
 
 const [input, output = 'data/catalogs/opening-calibration-2000.json'] = process.argv.slice(2)
 if (!input) throw new Error('Provide the directory of World Bank JSON extracts.')
@@ -29,9 +30,9 @@ for (const [file, indicator, field, year, min, max, scale = 0.01] of indicators)
   for (const country of Object.values(opening.countries)) delete country[field]
   const seen = new Set()
   for (const row of rows) {
-    const id = row.countryiso3code
+    const id = scenarioId(row.countryiso3code)
     if (!population.has(id) || !Number.isFinite(row.value)) continue
-    const value = row.value * scale
+    const value = field === 'inflation' ? inflationInput(row.value * scale) : row.value * scale
     if (value < min || value > max) continue
     if (seen.has(id)) throw new Error('Duplicate observation for ' + id)
     seen.add(id)
@@ -49,7 +50,7 @@ if (trendPage.pages !== 1 || trendRows.length !== trendPage.total ||
     trendRows.some(row => row.indicator.id !== 'NY.GDP.MKTP.KD.ZG' || !/^199[6-9]$|^2000$/.test(row.date)))
   throw new Error('Unexpected World Development Indicators extract for real GDP growth')
 const histories = Map.groupBy(trendRows.filter(row => row.date !== '2000' &&
-  population.has(row.countryiso3code) && Number.isFinite(row.value)), row => row.countryiso3code)
+  population.has(scenarioId(row.countryiso3code)) && Number.isFinite(row.value)), row => scenarioId(row.countryiso3code))
 for (const country of Object.values(opening.countries)) delete country.preOpeningGrowth
 for (const [id, history] of histories) {
   if (new Set(history.map(row => row.date)).size !== history.length) throw new Error('Duplicate growth observation for ' + id)

@@ -23,14 +23,40 @@ internal static class InfrastructureLedger
             reports.Count(r => r.Source == "air"), reports.Count(r => r.Source == "sea"));
         var history = old?.History ?? [];
         if (history.Length >= 60) history = history.RemoveAt(0);
-        // Fixed regional allocation, proportional repairs. Keep the residual in services.
-        var power = outstanding * .2;
-        var transport = outstanding * .25;
-        var industry = outstanding * Math.Clamp(region.IndustrialShare, .15, .4);
-        return new(power, transport, industry, outstanding - power - transport - industry,
+        // Keep the remaining work in its original sectors. A legacy save without a
+        // breakdown allocates the opening balance using the same shares as new damage.
+        var unassigned = loss + (old is null ? opening : 0);
+        var share = Math.Clamp(region.IndustrialShare, .15, .4);
+        var power = (old?.Power ?? 0) + unassigned * .2;
+        var transport = (old?.Transport ?? 0) + unassigned * .25;
+        var industry = (old?.Industry ?? 0) + unassigned * share;
+        var services = (old?.Services ?? 0) + unassigned * (.55 - share);
+        // Prioritize essential connections and public services. Spread the
+        // balance over all remaining work, keeping the settled total binding.
+        var priority = .6 * restored;
+        var amount = Math.Min(power, priority);
+        power -= amount;
+        priority -= amount;
+        amount = Math.Min(transport, priority);
+        transport -= amount;
+        priority -= amount;
+        services -= Math.Min(services, priority);
+        var remaining = power + transport + industry + services;
+        var scale = remaining > 0 ? outstanding / remaining : 0;
+        return new(power * scale, transport * scale, industry * scale, services * scale,
             Math.Clamp(outstanding / stock, 0, 1), (old?.TotalLoss ?? opening) + loss,
             (old?.TotalRestored ?? 0) + restored, (old?.TotalSpending ?? 0) + spent,
             (old?.TotalGrants ?? 0) + grants, history.Add(entry), cause ?? old?.CauseId);
+    }
+
+    internal static double RepairLimit(RegionState region, DateOnly month, double capital, bool newDamage)
+    {
+        if (newDamage) return capital * .0002;
+        var last = region.Infrastructure?.History.LastOrDefault(h => h.Loss > 0)?.Month;
+        var months = last is { } whenLost
+            ? (month.Year - whenLost.Year) * 12 + month.Month - whenLost.Month : 12;
+        var access = 1 - .5 * (Transport(region) + Power(region));
+        return capital * (.0004 + .001 * Math.Clamp(months / 12d, 0, 1)) * access;
     }
 
     // Only use previously settled accounts for network capacity and household decisions.

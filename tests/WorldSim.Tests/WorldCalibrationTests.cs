@@ -8,6 +8,50 @@ namespace WorldSim.Tests;
 public sealed class WorldCalibrationTests
 {
     [Fact]
+    public void OpeningAccountsUseHistoricalUnitsAndTheWholePopulationExactlyOnce()
+    {
+        var scenario = Load();
+        var countries = scenario.Countries.ToDictionary(c => c.Id);
+        var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        foreach (var (id, rate) in new (string, double)[] {
+            ("AZE", 4474.15375), ("ECU", 25000), ("GBR", .6609308333), ("KOS", 2.117587079),
+            ("SLV", 8.755), ("SOM", 9571.5), ("SRB", 63.1659), ("SUR", 1322.49051548) })
+            Assert.Equal(rate, rates[countries[id].CurrencyId], 6);
+
+        foreach (var (id, population, millions) in new (string, int, double)[] {
+            ("COK", 15876, 99.984), ("KOS", 1802493, 1699.721), ("SOM", 8838713, 3412.797),
+            ("FIN", 5176209, 125967.821), ("NIU", 2068, 7.6), ("GBR", 59310452, 1688158.563) })
+        {
+            var c = countries[id];
+            Assert.Equal(population, c.Regions.Sum(r => r.Population));
+            Assert.Equal(millions, c.Regions.Sum(r => r.MonthlyOutputMillions) * 12 / rates[c.CurrencyId], 3);
+        }
+        Assert.Equal(947667, countries["CYP"].Regions.Sum(r => r.Population));
+        foreach (var (id, net) in new[] { ("COK", -900), ("NIU", -81), ("TWN", -45743) })
+        {
+            var history = countries[id].Historical!;
+            Assert.Equal(6, history.Count);
+            Assert.Equal(net, history[0].NetMigration);
+        }
+        Assert.Equal(.023416, countries["COK"].Historical![0].BirthRate);
+        Assert.Equal(-.009, countries["ARG"].Regions[0].OpeningInflation);
+        Assert.Equal(1d, countries["ZWE"].Historical![4].Inflation);
+        foreach (var (id, net) in new[] { ("PSX", -11496), ("KOS", -9150), ("SDN", -90803), ("SRB", -18102) })
+        {
+            var rows = countries[id].Historical!;
+            Assert.Equal(Enumerable.Range(2000, 6), rows.Select(r => r.Year));
+            Assert.Equal(net, rows[0].NetMigration);
+        }
+        Assert.Equal((27816745d * .040836 + 6032267d * .049816) / 33849012,
+            countries["SDN"].Historical![0].BirthRate!.Value, 9);
+        foreach (var id in new[] { "AGO", "BLR", "COD" })
+        {
+            Assert.Equal(1d, countries[id].Historical![0].Inflation);
+            Assert.All(countries[id].Regions, region => Assert.Equal(1d, region.OpeningInflation));
+        }
+    }
+
+    [Fact]
     public void World2000CalibratesEveryCountryAndRegionAndSettlesTheirFirstMonth()
     {
         var scenario = Load();

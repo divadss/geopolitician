@@ -9,7 +9,7 @@
   },
   "methodology": "Sum of estimated resident population for cell centers inside each opening-atlas region. Grid values are independent of simulated national totals.",
   "rasterPopulation": 6067975530,
-  "scenarioSha256": "9be1e7f02f9b427c795a810ce28bd1774968254ab175bb7e4e07b6557414f714",
+  "scenarioSha256": "9f40a0cc234c0a5405896568bf2cd2a869a065e0407a3c15db2e97e23e26a448",
   "nationalPopulation": {
     "KIR": {
       "population": 84494,
@@ -5260,52 +5260,58 @@
     },
     "CY-04": {
       "government": "CYP",
-      "openingPopulation": 56413,
+      "openingPopulation": 42364,
       "gridPopulation": 24866,
       "samples": 197,
       "basis": "Fallback regional allocation"
     },
     "CY-03": {
       "government": "CYP",
-      "openingPopulation": 172829,
+      "openingPopulation": 129789,
       "gridPopulation": 95306,
       "samples": 1211,
       "basis": "Fallback regional allocation"
     },
     "CY-02": {
       "government": "CYP",
-      "openingPopulation": 218291,
+      "openingPopulation": 163930,
       "gridPopulation": 193168,
       "samples": 1764,
       "basis": "Fallback regional allocation"
     },
     "CY-01": {
       "government": "CYP",
-      "openingPopulation": 271462,
+      "openingPopulation": 203859,
       "gridPopulation": 127950,
       "samples": 2517,
       "basis": "Fallback regional allocation"
     },
     "CY-05": {
       "government": "CYP",
-      "openingPopulation": 228672,
+      "openingPopulation": 171725,
       "gridPopulation": 63610,
       "samples": 1903,
       "basis": "Fallback regional allocation"
     },
     "CYN": {
       "government": "CYP",
-      "openingPopulation": 10178,
+      "openingPopulation": 226000,
       "gridPopulation": 271940,
       "samples": 4836,
-      "basis": "Separate opening territorial estimate"
+      "basis": "Approximation between the 1996 and 2006 censuses, rounded to thousands",
+      "reference": "https://stat.gov.ct.tr/",
+      "referencePopulation": 226000,
+      "referenceBasis": "Approximation between the 1996 and 2006 censuses, rounded to thousands"
     },
     "CNM": {
       "government": "CYP",
-      "openingPopulation": 983,
+      "openingPopulation": 10000,
       "gridPopulation": 133391,
       "samples": 464,
-      "basis": "Separate opening territorial estimate"
+      "basis": "Approximate civilian population of the buffer zone, not a census",
+      "reference": "https://unficyp.unmissions.org/about-buffer-zone",
+      "referencePopulation": 10000,
+      "referenceBasis": "Approximate civilian population of the buffer zone, not a census"
     },
     "CD-BN": {
       "government": "COD",
@@ -6401,136 +6407,139 @@
     },
     "FI-08": {
       "government": "FIN",
-      "openingPopulation": 270897,
+      "openingPopulation": 269548,
       "gridPopulation": 261213,
       "samples": 48466,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-07": {
       "government": "FIN",
-      "openingPopulation": 64512,
+      "openingPopulation": 64191,
       "gridPopulation": 62205,
       "samples": 13894,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-19": {
       "government": "FIN",
-      "openingPopulation": 432254,
+      "openingPopulation": 430101,
       "gridPopulation": 416803,
       "samples": 21213,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-05": {
       "government": "FIN",
-      "openingPopulation": 90575,
+      "openingPopulation": 90124,
       "gridPopulation": 87337,
       "samples": 65935,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-09": {
       "government": "FIN",
-      "openingPopulation": 169870,
+      "openingPopulation": 169024,
       "gridPopulation": 163797,
       "samples": 13338,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-10": {
       "government": "FIN",
-      "openingPopulation": 165618,
+      "openingPopulation": 164794,
       "gridPopulation": 159697,
       "samples": 299969,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-13": {
       "government": "FIN",
-      "openingPopulation": 172650,
+      "openingPopulation": 171790,
       "gridPopulation": 166478,
       "samples": 54391,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-14": {
       "government": "FIN",
-      "openingPopulation": 366551,
+      "openingPopulation": 364726,
       "gridPopulation": 353448,
       "samples": 100472,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-15": {
       "government": "FIN",
-      "openingPopulation": 253199,
+      "openingPopulation": 251938,
       "gridPopulation": 244148,
       "samples": 51106,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-12": {
       "government": "FIN",
-      "openingPopulation": 161922,
+      "openingPopulation": 161115,
       "gridPopulation": 156133,
       "samples": 17917,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-16": {
       "government": "FIN",
-      "openingPopulation": 201906,
+      "openingPopulation": 200901,
       "gridPopulation": 194688,
       "samples": 14253,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-11": {
       "government": "FIN",
-      "openingPopulation": 458588,
+      "openingPopulation": 456304,
       "gridPopulation": 442196,
       "samples": 36788,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-17": {
       "government": "FIN",
-      "openingPopulation": 224952,
+      "openingPopulation": 223832,
       "gridPopulation": 216911,
       "samples": 20567,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-02": {
       "government": "FIN",
-      "openingPopulation": 139705,
+      "openingPopulation": 139009,
       "gridPopulation": 134711,
       "samples": 17602,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-03": {
       "government": "FIN",
-      "openingPopulation": 196520,
+      "openingPopulation": 195542,
       "gridPopulation": 189495,
       "samples": 35488,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-04": {
       "government": "FIN",
-      "openingPopulation": 172230,
+      "openingPopulation": 171372,
       "gridPopulation": 166073,
       "samples": 47300,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-06": {
       "government": "FIN",
-      "openingPopulation": 179199,
+      "openingPopulation": 178307,
       "gridPopulation": 172793,
       "samples": 13976,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "FI-18": {
       "government": "FIN",
-      "openingPopulation": 1455061,
+      "openingPopulation": 1447815,
       "gridPopulation": 1403051,
       "samples": 21305,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "ALD": {
       "government": "FIN",
-      "openingPopulation": 679,
+      "openingPopulation": 25776,
       "gridPopulation": 10925,
       "samples": 537,
-      "basis": "Separate opening territorial estimate"
+      "basis": "Statistics Åland BE04, year 2000",
+      "reference": "https://www.asub.ax/en/statistics/population/size-and-structure-population",
+      "referencePopulation": 25776,
+      "referenceBasis": "Statistics Åland BE04, year 2000"
     },
     "FR-01": {
       "government": "FRA",
@@ -7255,10 +7264,13 @@
     },
     "BLM": {
       "government": "FRA",
-      "openingPopulation": 47,
+      "openingPopulation": 7103,
       "gridPopulation": 3541,
       "samples": 19,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 7103,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "MAF": {
       "government": "FRA",
@@ -18594,101 +18606,104 @@
     },
     "SO-BK": {
       "government": "SOM",
-      "openingPopulation": 475867,
+      "openingPopulation": 353472,
       "gridPopulation": 351848,
       "samples": 30496,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-BN": {
       "government": "SOM",
-      "openingPopulation": 1398867,
+      "openingPopulation": 1039074,
       "gridPopulation": 1034300,
       "samples": 224,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-BR": {
       "government": "SOM",
-      "openingPopulation": 617313,
+      "openingPopulation": 458538,
       "gridPopulation": 456431,
       "samples": 83266,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-BY": {
       "government": "SOM",
-      "openingPopulation": 961742,
+      "openingPopulation": 714378,
       "gridPopulation": 711097,
       "samples": 51434,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-GA": {
       "government": "SOM",
-      "openingPopulation": 603444,
+      "openingPopulation": 448236,
       "gridPopulation": 446177,
       "samples": 58909,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-GE": {
       "government": "SOM",
-      "openingPopulation": 534440,
+      "openingPopulation": 396981,
       "gridPopulation": 395156,
       "samples": 54209,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-HI": {
       "government": "SOM",
-      "openingPopulation": 522497,
+      "openingPopulation": 388109,
       "gridPopulation": 386326,
       "samples": 40444,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-JH": {
       "government": "SOM",
-      "openingPopulation": 359623,
+      "openingPopulation": 267126,
       "gridPopulation": 265899,
       "samples": 57031,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-SH": {
       "government": "SOM",
-      "openingPopulation": 1370396,
+      "openingPopulation": 1017926,
       "gridPopulation": 1013249,
       "samples": 30084,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-JD": {
       "government": "SOM",
-      "openingPopulation": 368941,
+      "openingPopulation": 274048,
       "gridPopulation": 272789,
       "samples": 22065,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-SD": {
       "government": "SOM",
-      "openingPopulation": 804034,
+      "openingPopulation": 597233,
       "gridPopulation": 594490,
       "samples": 21763,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-MU": {
       "government": "SOM",
-      "openingPopulation": 619546,
+      "openingPopulation": 460197,
       "gridPopulation": 458082,
       "samples": 69688,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SO-NU": {
       "government": "SOM",
-      "openingPopulation": 202003,
+      "openingPopulation": 150047,
       "gridPopulation": 149357,
       "samples": 35127,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "SOL": {
       "government": "SOM",
-      "openingPopulation": 504357,
+      "openingPopulation": 2273348,
       "gridPopulation": 2273348,
       "samples": 198698,
-      "basis": "Separate opening territorial estimate"
+      "basis": "GHS-POP 2000 estimate within the Somali total",
+      "reference": "https://doi.org/10.2905/2ff68a52-5b5b-4a22-8f40-c41da8332cfe",
+      "referencePopulation": 2273348,
+      "referenceBasis": "GHS-POP 2000 estimate within the Somali total"
     },
     "ZA-EC": {
       "government": "ZAF",
@@ -22899,10 +22914,13 @@
     },
     "AIA": {
       "government": "GBR",
-      "openingPopulation": 194,
+      "openingPopulation": 11196,
       "gridPopulation": 7023,
       "samples": 79,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 11196,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "BMU": {
       "government": "GBR",
@@ -22941,10 +22959,13 @@
     },
     "FLK": {
       "government": "GBR",
-      "openingPopulation": 33514,
+      "openingPopulation": 3119,
       "gridPopulation": 2891,
       "samples": 20996,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 3119,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "GIB": {
       "government": "GBR",
@@ -22955,10 +22976,13 @@
     },
     "GGY": {
       "government": "GBR",
-      "openingPopulation": 148110,
+      "openingPopulation": 60295,
       "gridPopulation": 20864,
       "samples": 59,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 60295,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "IMN": {
       "government": "GBR",
@@ -22969,17 +22993,23 @@
     },
     "JEY": {
       "government": "GBR",
-      "openingPopulation": 148110,
+      "openingPopulation": 87853,
       "gridPopulation": 65020,
       "samples": 176,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 87853,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "MSR": {
       "government": "GBR",
-      "openingPopulation": 66,
+      "openingPopulation": 5053,
       "gridPopulation": 162,
       "samples": 27,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 5053,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "PCN": {
       "government": "GBR",
@@ -22990,17 +23020,23 @@
     },
     "SHN": {
       "government": "GBR",
-      "openingPopulation": 535,
+      "openingPopulation": 6045,
       "gridPopulation": 4363,
       "samples": 232,
-      "basis": "Separate opening territorial estimate"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 6045,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "SGS": {
       "government": "GBR",
-      "openingPopulation": 10871,
+      "openingPopulation": 1,
       "gridPopulation": 0,
       "samples": 7260,
-      "basis": "Separate opening territorial estimate"
+      "basis": "No permanent population, one model resident required",
+      "reference": "https://gov.gs/",
+      "referencePopulation": 0,
+      "referenceBasis": "No permanent population, one model resident required"
     },
     "TCA": {
       "government": "GBR",
@@ -24810,10 +24846,13 @@
     },
     "KOS": {
       "government": "KOS",
-      "openingPopulation": 1900000,
+      "openingPopulation": 1802493,
       "gridPopulation": 1777953,
       "samples": 17228,
-      "basis": "National opening population"
+      "basis": "WDI XKX, 2000",
+      "reference": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "referencePopulation": 1802493,
+      "referenceBasis": "WDI XKX, 2000"
     },
     "SAH": {
       "government": "SAH",
@@ -24831,17 +24870,23 @@
     },
     "COK": {
       "government": "COK",
-      "openingPopulation": 18000,
+      "openingPopulation": 15876,
       "gridPopulation": 5812,
       "samples": 146,
-      "basis": "National opening population"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 15876,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     },
     "NIU": {
       "government": "NIU",
-      "openingPopulation": 1900,
+      "openingPopulation": 2068,
       "gridPopulation": 1503,
       "samples": 244,
-      "basis": "National opening population"
+      "basis": "UN WPP 2024, mid-year 2000 via Our World in Data",
+      "reference": "https://ourworldindata.org/grapher/population",
+      "referencePopulation": 2068,
+      "referenceBasis": "UN WPP 2024, mid-year 2000 via Our World in Data"
     }
   }
 }

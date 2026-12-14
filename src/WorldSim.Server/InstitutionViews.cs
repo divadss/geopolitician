@@ -28,7 +28,7 @@ internal static class InstitutionViews
         if (!state.HasState) return state.Arrangement ?? "Stateless administration";
         if (country.Regime is "International administration" or "Disputed administration") return country.Regime;
         var axes = state.Practice.Axes;
-        if (country.InstitutionEvidence is not null)
+        if (country.InstitutionEvidence is not null || country.Regime is "Constitutional monarchy" or "Interim self-government")
         {
             var opening = InstitutionProfiles.Opening(country).Practice.Axes;
             if (axes.Competition == opening.Competition && axes.ExecutiveChecks == opening.ExecutiveChecks &&

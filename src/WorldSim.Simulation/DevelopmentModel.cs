@@ -33,8 +33,11 @@ internal static class DevelopmentModel
         // Opening technology is the square root of relative productivity. Faster
         // initial expansion already includes most of the convergence dividend.
         var gap = Math.Clamp((1 - technology * technology) / .55, 0, 1);
-        var room = Math.Clamp((.06 - demand.PotentialGrowth) / .025, 0, 1);
-        var momentum = Math.Clamp((demand.PotentialGrowth + .5 * demand.OpeningCycle) / .02, 0, 1);
+        // The opening demand cycle already releases part of the unutilised
+        // capacity. Use the same effective pace for momentum and headroom.
+        var pace = demand.PotentialGrowth + .5 * demand.OpeningCycle;
+        var room = Math.Clamp((.06 - pace) / .025, 0, 1);
+        var momentum = Math.Clamp(pace / .02, 0, 1);
         return .022 * gap * room * momentum * Math.Clamp(surplus / .09, 0, 1);
     }
 

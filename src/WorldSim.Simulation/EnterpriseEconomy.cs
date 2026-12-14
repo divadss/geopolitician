@@ -12,7 +12,7 @@ internal static class EnterpriseEconomy
 
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
         double industry, double services, double tourism, double jobs, double payroll, double capital, double inventory,
-        double investment, CommodityExchange commodities, double foreignInvestment)
+        double investment, CommodityExchange commodities, double foreignInvestment, double transitValueAdded = 0)
     {
         var practice = country.Institutions?.Practice;
         var freedom = (practice?.Axes.Economic.BusinessEntry ?? 60) / 100;
@@ -53,6 +53,7 @@ internal static class EnterpriseEconomy
             {
                 5 or 8 => investmentShare - .2,
                 6 or 7 => country.Development.InputCoverage - 1,
+                9 => transitValueAdded / Math.Max(.001, services),
                 10 => country.Banking?.CapitalConstrained == true ? -.25 : 0,
                 11 => weights[11] - .05,
                 12 => .02 * country.Development.Milestones.Length,
@@ -93,7 +94,9 @@ internal static class EnterpriseEconomy
             0 => agriculture,
             1 => energy,
             < 9 or 14 => industry * w / industrial,
-            _ => services * w / service
+            // Transit is an observed component of the service envelope. Split
+            // only the remaining value using the general industry weights.
+            _ => (services - transitValueAdded) * w / service + (i == 9 ? transitValueAdded : 0)
         }).ToArray();
         var labor = value.Select((v, i) => Math.Max(0, v) / costs[i]).ToArray();
         var positive = Math.Max(1e-8, value.Sum(v => Math.Max(0, v)));
@@ -158,12 +161,18 @@ internal static class EnterpriseEconomy
     }
 
     public static LivingStandards Households(CountryState country, FinancialSystem finance, HousingMarket housing,
-        LabourMarket labour, double available, double spent, double savings, double wages, double essential, bool progressive)
+        LabourMarket labour, double available, double spent, double savings, double wages, double essential, bool progressive,
+        LivelihoodReport? livelihoods = null)
     {
         var old = country.EconomyReport?.Households;
-        var mobility = Math.Clamp(.003 + country.Development!.Education * .009 - labour.YouthRate * .006, .001, .02);
+        // Less predictable work shifts earnings away from the lower quintiles.
+        // The household total already reflects hours actually paid by employers.
+        var unstable = livelihoods is null ? 0 : (.18 * livelihoods.InformalWorkers + .65 * livelihoods.Underemployed)
+            / Math.Max(1, labour.Workforce - labour.Unemployed);
+        var mobility = Math.Clamp(.003 + country.Development!.Education * .009 - labour.YouthRate * .006
+            - .006 * unstable, .001, .02);
         var skew = Math.Clamp(.5 + .003 * (50 - (country.Institutions?.Practice.Axes.Redistribution ?? 50))
-            + .25 * labour.YouthRate - .12 * country.Development.Education, .25, .75);
+            + .25 * labour.YouthRate - .12 * country.Development.Education + .24 * unstable, .25, .75);
         double[] Weights(double factor)
         {
             var w = Enumerable.Range(0, 5).Select(i => Math.Exp((i - 2) * factor)).ToArray();

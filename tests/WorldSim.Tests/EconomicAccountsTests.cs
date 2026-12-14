@@ -172,7 +172,7 @@ public sealed class EconomicAccountsTests
                 CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
                 CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment);
-                CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid +
+                CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid - budget.DebtRelief +
                     (country.ForeignPrincipal?.Revaluation ?? 0), country.Debt);
                 CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid -
                     budget.BankEquityPurchase + budget.PaymentArrears - (opening.Budget?.PaymentArrears ?? 0),

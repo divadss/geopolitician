@@ -2,6 +2,8 @@
 
 Rešeršní dávky a seznam chybějících dat mají vlastní [předávací složku pro práci bez buildu](../data/research/README.md).
 
+[World 2000 – mechanism changes, historical checks and country-level results](calibration/rozsireni-2000.md)
+
 | Dataset | Coverage | Status |
 | --- | --- | --- |
 | Earth governments | 198 live governments and five geographic areas derived from 258 Natural Earth units | Modern reference geography with year-2000 administrative assignments |
@@ -102,7 +104,7 @@ The opening level represents one twelfth of annual output in 2000. The CLI audit
 
 ### Closing calibration for 2000–2005
 
-- The opening catalog stores four World Development Indicators series. Births, deaths and net migration have observations for 192 governments and consumer inflation for 171. The simulation applies annual national changes to local vital rates, carries fractional counts between months and tracks new cohorts by birth year. Children born during play enter the labor and pension population base at about age 15 and the school population base at about age six. Cohort deaths are estimated proportionally. [Birth rates](https://data.worldbank.org/indicator/SP.DYN.CBRT.IN) · [Death rates](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN) · [Net migration](https://data.worldbank.org/indicator/SM.POP.NETM)
+- The opening catalog uses five World Development Indicators series. Together with [supplemental historical indicators](calibration/overeni-referenci-2000.md), births, deaths and net migration cover 196 opening governments. Consumer inflation covers 191 in at least one year. Population (SP.POP.TOTL) weights the annual vital rates of Serbia and Montenegro, and of Sudan and South Sudan, within their 2000 borders. Net migration is summed. The import maps XKX, PSE and SSD to KOS, PSX and SDS. Inflation above 100% is retained at the input ceiling. [Country audit and data sources](calibration/audit-zemi-2000.md). The simulation applies annual national changes to local vital rates, carries fractional counts between months and tracks new cohorts by birth year. Children born during play enter the labor and pension population base at about age 15 and the school population base at about age six. Cohort deaths are estimated proportionally. [Birth rates](https://data.worldbank.org/indicator/SP.DYN.CBRT.IN) · [Death rates](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN) · [Net migration](https://data.worldbank.org/indicator/SM.POP.NETM)
 - Historical net migration supplies a monthly residual after existing routes. Additional residents are allocated over eligible regions with housing and available admissions and matched between origin and destination governments by distance between their main population centers. Matched flows transfer residents within the world. The model estimates corridors when the source provides only a net balance, which can remain partly unmatched. All departures share the remaining monthly limit at origin, excluding displaced guests. After the last observation year, the simulation uses the mean of the three most recent annual net migration observations. Where fewer than three observations exist, only the ordinary routes continue. This continuation is a scenario estimate. [Net migration methodology](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SM.POP.NETM)
 - Industrial and service costs use a compounded nominal reference, with annual CPI bounded to −15% through +20% for this model. Local demand, technology, energy availability and exchange rates continue to affect prices. The opening reference is flat where there is no opening CPI input. The longer-run reference uses 2% annually where the annual calibration is missing. [Consumer prices](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG)
 - The treasury records the interest it can pay. Bank securities income uses a bounded share of that cash payment. If a sector falls below its capital threshold, private subscriptions may fund part of the gap using up to 18% of the estimated gross savings flow. The subscription increases cash and equity equally. The investment settlement uses up to 65% of planned spending from the separate institutional allowance. Remaining deliveries depend on retained earnings and available borrowing.
@@ -111,7 +113,7 @@ The opening level represents one twelfth of annual output in 2000. The CLI audit
 - School-year start estimates add January in South Africa, February in Australia, Brazil and New Zealand, and March in Argentina, Chile and South Korea. The opening catalog records government references for the typical calendars used as proxies for 2000. Existing regional dates take precedence.
 - Volcanic ash events require a regional centroid within 300 km of a Holocene volcano with a dated or observed eruption. This eligibility radius is an estimate, and the model has no atmospheric transport for ash. [Smithsonian Global Volcanism Program](https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4)
 
-To refresh the historical series, download the public WDI CSV ZIP bundles for the four series above into one directory and name them with the indicator codes, for example `SP.DYN.CBRT.IN.zip`. Save the spreadsheet from the Smithsonian Holocene catalog separately. The importers write the source checksums to the opening catalog.
+To refresh the historical series, download the public WDI CSV ZIP bundles for SP.POP.TOTL, SP.DYN.CBRT.IN, SP.DYN.CDRT.IN, SM.POP.NETM and FP.CPI.TOTL.ZG into one directory and name them with the indicator codes, for example `SP.DYN.CBRT.IN.zip`. Save the spreadsheet from the Smithsonian Holocene catalog separately. The importers write the source checksums to the opening catalog.
 
 ```text
 python scripts/extract-wdi-series.py <download-directory>
@@ -270,7 +272,7 @@ To refresh only the labels after updating the published polygons, run:
 
 ## Election rules at the start of 2000
 
-The Earth scenario has 162 legislative calendars and 24 separate presidential calendars. The catalog shares 23 legislative schedule definitions. Of the 57 opening electoral autocracies, 56 have observed first votes. South Sudan uses an estimated schedule for its modern map territory. Observed contests retain their January 2000 regime classification. [ETAD](https://doi.org/10.1016/j.electstud.2025.102964) · [NELDA](https://nelda.co/) · [REIGN](https://oefdatascience.github.io/REIGN.github.io/)
+The Earth scenario has 165 legislative calendars and 24 observed separate presidential calendars. The catalog shares 24 legislative schedule definitions. [Micronesia, Monaco and Tonga](calibration/male-statni-systemy.md) have separate rules for the appointment of the executive. Of the 57 opening electoral autocracies, 56 have observed first votes. South Sudan uses an estimated schedule for its modern map territory. Observed contests retain their January 2000 regime classification. [ETAD](https://doi.org/10.1016/j.electstud.2025.102964) · [NELDA](https://nelda.co/) · [REIGN](https://oefdatascience.github.io/REIGN.github.io/)
 
 The table below gives the original nine calendar anchors.
 

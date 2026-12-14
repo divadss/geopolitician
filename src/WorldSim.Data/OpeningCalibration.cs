@@ -20,6 +20,9 @@ internal sealed record OpeningCalibration(
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyDictionary<string, EnergyOrigin> EnergyOrigins { get; init; } = new Dictionary<string, EnergyOrigin>();
 
+    [System.Text.Json.Serialization.JsonIgnore]
+    public MigrantStock[] Migrants { get; init; } = [];
+
     public static OpeningCalibration Load(string? file, string scenarioPath, DateOnly start)
     {
         if (file is null) return new(start, new Dictionary<string, CountryCalibration>(), new Dictionary<string, RegionCalibration>(), []);
@@ -82,6 +85,16 @@ internal sealed record OpeningCalibration(
                 x.Generation.Concat(x.Use).Concat(x.Extraction).Any(v => v < 0 || !double.IsFinite(v))))
                 throw new InvalidDataException("Invalid energy calibration.");
             result = result with { EnergyOrigins = origins };
+        }
+        var migrants = Path.Combine(Path.GetDirectoryName(catalog)!, "migrant-stock-2000.json");
+        if (file == "opening-calibration-2000.json" && File.Exists(migrants))
+        {
+            var stocks = JsonSerializer.Deserialize<MigrantStock[]>(File.ReadAllText(migrants), ScenarioLoader.JsonOptions);
+            if (stocks is null || stocks.Any(s => s is null || string.IsNullOrEmpty(s.Home) || string.IsNullOrEmpty(s.Host) ||
+                s.Home == s.Host || s.Residents is <= 0 or > 1_000_000_000) ||
+                stocks.DistinctBy(s => (s.Home, s.Host)).Count() != stocks.Length)
+                throw new InvalidDataException("Invalid migrant stock calibration.");
+            result = result with { Migrants = stocks };
         }
         var urban = Path.Combine(Path.GetDirectoryName(catalog)!, "urban-2000.json");
         if (file != "opening-calibration-2000.json" || !File.Exists(urban)) return result;

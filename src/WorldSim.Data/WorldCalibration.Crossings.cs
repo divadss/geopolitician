@@ -53,7 +53,25 @@ internal sealed partial class WorldCalibration
             var to = Gateway(b);
             routes[index] = link with { Shipping = new(from, to) };
         }
-        return (market with { Links = routes.ToImmutable() }, transport with
+        // A shared land mass has one storm season, irrespective of political borders.
+        // Exclude continental masses and disconnected inland areas without a port.
+        var served = ports.Keys.Select(k => k.Land).ToHashSet();
+        var islands = new Dictionary<string, IslandSupply>();
+        foreach (var land in _regions.GroupBy(r => _land[r.Id]))
+        {
+            var area = land.Sum(r => r.AreaKm2);
+            if (area >= 3_000_000 || !served.Contains(land.Key)) continue;
+            var latitude = land.MaxBy(r => r.Population)!.Latitude;
+            var tropical = Math.Abs(latitude) is >= 5 and <= 30;
+            var peak = tropical ? (latitude >= 0 ? 9 : 2) : (latitude >= 0 ? 1 : 7);
+            var exposure = (tropical ? 1 : .50) / (1 + Math.Sqrt(area / 500_000));
+            islands.Add(land.Key, new(land.Key, peak, exposure));
+        }
+        return (market with
+        {
+            Links = routes.ToImmutable(),
+            Regions = [.. market.Regions.Select(r => r with { Island = islands.GetValueOrDefault(_land[r.RegionId]) })]
+        }, transport with
         {
             Terminals = [.. sites.Values],
             Connections = connections.ToImmutable()

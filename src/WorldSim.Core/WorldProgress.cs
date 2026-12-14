@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -9,11 +10,20 @@ public sealed record DistrictProfile(double HouseholdSize, double LifeExpectancy
     double Productivity, double Skills, double Assistance);
 
 public sealed record MigrationCommunity(string Host, long Residents, long Qualified, long Returned, long SkilledDepartures,
-    long SkilledReturns, double SavingsBroughtHomeUsd);
+    long SkilledReturns, double SavingsBroughtHomeUsd,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long TemporaryWorkers = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long PendingReturns = 0);
 
 public sealed record MineralAccount(string Mineral, double Reserves, double Extracted, double Discovery,
     double UnitCost, double Demand, double Imported, double Exported, double Inventory, double Used,
-    bool DocumentedOutput, bool DocumentedReserves);
+    bool DocumentedOutput, bool DocumentedReserves,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Depletion = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Capacity = 0);
+
+// Capacity additions become available in the next production period. Power is in TWh/month.
+public sealed record IndustrialProject(string Name, string Sector, double Progress, double OperatingShare,
+    double InvestmentUsd, double SpentUsd, double OutputTwh, double CapacityGain, double BudgetUsd,
+    double AddedCapacity, double NewDepositTwh);
 public sealed record SupplyChain(string Sector, double MaterialCoverage, double SupplierCoverage, double Capacity);
 public sealed record InvestmentLink(string Partner, double CapitalUsd, double NewInvestmentUsd, double ExposureUsd,
     double Stress, double Influence);
@@ -26,7 +36,15 @@ public sealed record ForeignFlows(ImmutableArray<InvestmentLink> Investors, Immu
 public sealed record CountryProgress(DateOnly Published, ImmutableArray<MigrationCommunity> Diaspora,
     ImmutableArray<MineralAccount> Minerals, ImmutableArray<SupplyChain> Chains, ForeignFlows Finance,
     double Reputation, double CrisisMemory, double SkillBalance, double RegionalGap, double LifeExpectancy,
-    double HouseholdSize, double HealthBurden, double Damage, long UpwardMoves, long DownwardMoves, int GrowthMonths);
+    double HouseholdSize, double HealthBurden, double Damage, long UpwardMoves, long DownwardMoves, int GrowthMonths,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndustrialProject? Industry = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CivilianReconstruction? Reconstruction { get; init; }
+}
+
+public sealed record CivilianReconstruction(long Displaced, long Returned, int RecoveringRegions, double RestoredShare,
+    double RepairSpendingUsd);
 
 public sealed record EconomicBloc(string Id, ImmutableArray<string> Members, ImmutableArray<string> Former,
     double Cohesion, int FractureYears, DateOnly? Dissolved);

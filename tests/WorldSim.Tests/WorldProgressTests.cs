@@ -60,7 +60,7 @@ public sealed class WorldProgressTests
             Assert.Equal(finance.Sum(f => f.HostedUsd), finance.Sum(f => f.ShiftedUsd), 6);
             Assert.Equal(countries.Sum(c => c.EconomyReport!.External.InvestmentInUsd),
                 finance.Sum(f => f.Investors.Sum(x => x.NewInvestmentUsd)), .00001);
-            for (int k = 0; k < 7; k++)
+            for (int k = 0; k < reports[0].Minerals.Length; k++)
             {
                 Assert.Equal(reports.Sum(x => x.Minerals[k].Imported), reports.Sum(x => x.Minerals[k].Exported), .001);
                 if (month == 1) continue;

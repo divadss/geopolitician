@@ -11,7 +11,26 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
     ImmutableArray<IndustryBranch> Industries, LivingStandards Households, LabourMarket Labour,
     HousingMarket Housing, TreasuryReport Treasury, FinancialSystem Finance, ExternalAccounts External,
     ImmutableArray<SupplyContract> Suppliers, double DemandFactor, double CapacityFactor,
-    FundingConditions? Funding = null, CustomsReport? Customs = null);
+    FundingConditions? Funding = null, CustomsReport? Customs = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FinancialCrisis? Crisis { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LivelihoodReport? Livelihoods { get; init; }
+}
+
+// Workers are overlapping subsets of employment. Amounts are monthly USD millions.
+// Both value-added measures are components of existing domestic production.
+public sealed record LivelihoodReport(double InformalWorkers, double Underemployed,
+    double ForeignValueAddedUsd, double ProfitPaidAbroadUsd, double ProfitReceivedUsd,
+    double ResidentIncomeUsd, double HouseholdIncomeUsd, double TransitCargoUsd,
+    double TransitRevenueUsd, double TransitValueAddedUsd);
+
+// Stress and inflation are fractions. ParallelRate uses local units per USD.
+// PriceMultiplier is cumulative through this close, PriceImpulse applies at the next close only.
+public sealed record FinancialCrisis(double BankingStress, double CurrencyStress, double ParallelPremium,
+    double ParallelRate, double MonthlyInflation, bool Hyperinflation, double DebtRelief, double Rescheduled,
+    int ReliefCooldown, double PriceMultiplier, double PriceImpulse);
 
 public sealed record FundingConditions(double Vulnerability, double Stress, double PartnerStress, double TransferShare);
 
@@ -34,7 +53,13 @@ public sealed record LivingStandards(ImmutableArray<IncomeGroup> Groups, double 
 public sealed record LabourMarket(double Workforce, double Unemployed, double Vacancies, double SkilledShare,
     double SkillShortage, double Retrained, double LongTerm, double YouthRate, double Commuters,
     double SkilledMigration, double Automated, double RetirementAge,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double HiringAdjustment = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double HiringAdjustment = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LabourMobility? Mobility = null);
+
+// Workers on a permit are already residents of the host. Commuters remain at home.
+public sealed record LabourMobility(long TemporaryWorkers, long WorkersAbroad, long VisasIssued, long VisasExpired,
+    long IncomingCommuters, long OutgoingCommuters, double RemittancesReceivedUsd, double RemittancesPaidUsd,
+    double CommuterIncomeUsd);
 public sealed record HousingMarket(double Homes, double Built, double Vacancy, double Price, double Rent,
     double RentBurden, double MortgageBurden, string Phase);
 public sealed record TaxReceipts(double Corporation, double Property, double Resources, double Customs,

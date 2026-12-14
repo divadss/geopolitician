@@ -4,7 +4,7 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct FoodSupply(double Demand, double Harvest, double Imports, double Exports,
     double UnitPriceUsd, double TradePriceUsd, double ReferencePriceUsd, bool ExposedToShortfall, double Cultivation = 1,
-    double LastHarvestLoss = 0);
+    double LastHarvestLoss = 0, double IslandReserveMonths = 0);
 
 internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
 
@@ -13,6 +13,7 @@ internal sealed class FoodMarket
     private readonly FoodMarketDefinition _definition;
     private readonly (int Index, StapleRegion Profile)[] _profiles;
     private readonly CapacitatedLink[] _routes;
+    private readonly (int Index, IslandSupply? From, IslandSupply? To)[] _islandRoutes;
     private readonly int _shortfallIndex;
     private readonly int _openingYear;
     private readonly IReadOnlyDictionary<string, long>? _openingPopulation;
@@ -26,6 +27,10 @@ internal sealed class FoodMarket
         _profiles = [.. definition.Regions.Select(profile => (regionIndex[profile.RegionId], profile))];
         _routes = [.. definition.Links.Select(link =>
             new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyCapacity))];
+        var islands = _profiles.Where(p => p.Profile.Island != null).ToDictionary(p => p.Index, p => p.Profile.Island);
+        _islandRoutes = [.. _routes.Index().Select(pair => (pair.Index,
+                From: islands.GetValueOrDefault(pair.Item.From), To: islands.GetValueOrDefault(pair.Item.To)))
+            .Where(link => link.From?.Land != link.To?.Land)];
         _shortfallIndex = definition.Shortfall is { } shortfall ? regionIndex[shortfall.RegionId] : -1;
     }
 
@@ -38,6 +43,16 @@ internal sealed class FoodMarket
             _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
         if (terminals == null && _definition.Links.Any(l => l.Shipping != null))
             routes = [.. routes.Select((r, i) => _definition.Links[i].Shipping == null ? r : r with { Capacity = 0 })];
+        if (_islandRoutes.Length > 0)
+        {
+            if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
+            foreach (var (index, from, to) in _islandRoutes)
+            {
+                var risk = Math.Max(SeasonalClimate.SeaRisk(from, month.Month), SeasonalClimate.SeaRisk(to, month.Month));
+                var link = routes[index];
+                routes[index] = link with { Capacity = terminals == null ? 0 : link.Capacity * (1 - .25 * risk) };
+            }
+        }
         var count = world.Regions.Length;
         var harvests = new double[count];
         var cultivation = new double[count];
@@ -47,6 +62,7 @@ internal sealed class FoodMarket
         var imports = new double[count];
         var exports = new double[count];
         var demand = new double[count];
+        var islandReserve = new double[count];
         if (_openingPopulation is not null)
             populationChanges ??= DisplacementLedger.PresenceChanges(world.Security, world.Migration);
 
@@ -144,14 +160,18 @@ internal sealed class FoodMarket
                     assistance.Sent - exports[index] + imports[index];
                 var remaining = available - demand[index];
                 var untilHarvest = (profile.HarvestMonth - month.Month + 11) % 12;
+                var extra = SeasonalClimate.ExtraReserve(profile.Island, month.Month,
+                    world.Regions[index].Community?.DroughtStress ?? 0);
+                var target = Math.Min(2, untilHarvest) + extra;
+                if (profile.Island != null) islandReserve[index] = target;
                 // Keep the entire remaining season at the origin for discretionary sales.
                 offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(available - assistance.Received,
-                    remaining - demand[index] * untilHarvest));
+                    remaining - demand[index] * (untilHarvest + extra)));
                 if (exports[index] == 0 && needs[index] <= CapacityAllocator.QuantityTolerance)
                 {
-                    var seasonalGap = demand[index] * untilHarvest - remaining;
-                    restock[index] = Math.Max(0, Math.Min(demand[index] * .65,
-                        Math.Max(demand[index] * Math.Min(2, untilHarvest) - remaining,
+                    var seasonalGap = demand[index] * (untilHarvest + extra) - remaining;
+                    restock[index] = Math.Max(0, Math.Min(demand[index] * (.65 + .25 * extra),
+                        Math.Max(demand[index] * target - remaining,
                             seasonalGap / Math.Max(1, untilHarvest))));
                 }
             }
@@ -181,7 +201,8 @@ internal sealed class FoodMarket
             }
             supplies[index] = new(demand[index], harvests[index], imports[index], exports[index],
                 localPrice, price, _definition.ReferencePriceUsd,
-                normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance, cultivation[index], losses[index]);
+                normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance,
+                cultivation[index], losses[index], islandReserve[index]);
         }
         var shipments = _definition.Links.Select((link, index) =>
             new FoodTradeFlow(link.FromRegionId, link.ToRegionId, routes[index].Capacity, flows[index]));
