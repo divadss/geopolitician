@@ -127,8 +127,12 @@ internal sealed class CollectiveDefense(Scenario scenario)
                 foreach (var c in councils.Where(c => c.On == date && !c.Consulting))
                     politics = ConflictCalendar.Mark(politics, date, c.Treaty);
             }
-            disputes[index] = d with { Councils = councils.ToImmutable(), Politics = politics,
-                Refusals = refusals.Count > 0 ? [.. refusals.Values] : null };
+            disputes[index] = d with
+            {
+                Councils = councils.ToImmutable(),
+                Politics = politics,
+                Refusals = refusals.Count > 0 ? [.. refusals.Values] : null
+            };
         }
 
         if (annual)

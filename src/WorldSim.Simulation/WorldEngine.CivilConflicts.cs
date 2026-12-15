@@ -127,7 +127,8 @@ public sealed partial class WorldEngine
         }
         return world with
         {
-            Countries = countries.ToImmutable(), Events = events.ToImmutable(),
+            Countries = countries.ToImmutable(),
+            Events = events.ToImmutable(),
             Security = security with { CivilConflicts = conflicts.Count == 0 ? null : [.. conflicts.Values] }
         };
     }
@@ -141,9 +142,11 @@ public sealed partial class WorldEngine
             host.ExecutiveCycle == null && host.ParliamentaryOffices == null;
         var power = life.Power with
         {
-            Leader = new(name, 50, 80, 50, 50, 50), Pillar = authority,
+            Leader = new(name, 50, 80, 50, 50, 50),
+            Pillar = authority,
             Regime = authority == CivilTransition.Interim ? "Transitional government" : PoliticalMonth.Profile(definition).Regime,
-            Contest = null, CrisisMonths = 0
+            Contest = null,
+            CrisisMonths = 0
         };
         var term = host.GovernmentTerm + 1;
         return host with
@@ -157,7 +160,9 @@ public sealed partial class WorldEngine
             Assembly = host.Assembly is { } chamber ? chamber with { Caretaker = true, Confidence = null } : null,
             Politics = life with
             {
-                Power = power, Term = term, Agreement = authority,
+                Power = power,
+                Term = term,
+                Agreement = authority,
                 History = [.. life.History.Append(new(date, authority, $"{outgoing} → {name}")).TakeLast(24)]
             }
         };

@@ -122,7 +122,7 @@ public sealed partial class WorldEngine
         _inland = scenario.GlobalCalibration && scenario.Id == "world-2000" ? new InlandTrade(scenario) : null;
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex, scenario.Start, scenario.GlobalCalibration
             ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null, _inland, scenario.Id == "world-2000" ? scenario : null)
-            { UseSimd = useSimd } : null;
+        { UseSimd = useSimd } : null;
         if (scenario.GlobalCalibration && scenario.Id == "world-2000")
         {
             _customs = new CustomsUnion(scenario);

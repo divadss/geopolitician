@@ -94,9 +94,16 @@ public static class CivilTransition
             crisis > 0 ? Crisis : !atWar || old.TransferOn != null ? Recovery : Active;
         return old with
         {
-            AsOf = date, Regions = regions, Phase = phase, Recognition = recognition, Viability = viability,
-            CrisisMonths = crisis, QuietMonths = quiet, TransferOn = transfer ? date : old.TransferOn,
-            ResolvedOn = phase == Stable ? date : null, RestorationOn = restoration ? date : old.RestorationOn
+            AsOf = date,
+            Regions = regions,
+            Phase = phase,
+            Recognition = recognition,
+            Viability = viability,
+            CrisisMonths = crisis,
+            QuietMonths = quiet,
+            TransferOn = transfer ? date : old.TransferOn,
+            ResolvedOn = phase == Stable ? date : null,
+            RestorationOn = restoration ? date : old.RestorationOn
         };
     }
 }

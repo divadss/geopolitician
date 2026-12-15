@@ -56,7 +56,8 @@ public sealed class OrganizationTests
         var crisis = brazil with { ElectionCycle = new(opening.Date, 4, SuspendedOn: opening.Date.AddDays(12)) };
         var closed = engine.CloseOrganizations(opening, opening with
         {
-            Date = opening.Date.AddMonths(1), Countries = opening.Countries.Replace(brazil, crisis)
+            Date = opening.Date.AddMonths(1),
+            Countries = opening.Countries.Replace(brazil, crisis)
         });
         foreach (var id in new[] { "OAS", "MERCOSUR" })
         {
@@ -83,8 +84,11 @@ public sealed class OrganizationTests
         var date = new DateOnly(2002, 1, 1);
         var promoted = opening.Countries.Select(c => c.Institutions is { } rules ? c with
         {
-            Institutions = rules with { Practice = rules.Practice with
-            { Axes = rules.Practice.Axes with { InternationalOpenness = 90 } } }
+            Institutions = rules with
+            {
+                Practice = rules.Practice with
+                { Axes = rules.Practice.Axes with { InternationalOpenness = 90 } }
+            }
         } : c).ToImmutableArray();
         var reviewed = engine.CloseOrganizations(opening, opening with { Date = date, Countries = promoted });
         Assert.Equal(date, reviewed.Organizations!.AfricanUnion);
@@ -135,7 +139,9 @@ public sealed class OrganizationTests
         var dispute = new DisputeState("test", "test", "ARM", "AZE", "", "", -80, -80, date.AddYears(-1), null, null, "", [], Initiator: "ARM");
         WorldState Close(DisputeState d) => engine.CloseOrganizations(opening, opening with
         {
-            Date = date, Countries = opening.Countries.Replace(czech, election), Security = opening.Security! with { Disputes = [d] }
+            Date = date,
+            Countries = opening.Countries.Replace(czech, election),
+            Security = opening.Security! with { Disputes = [d] }
         });
         var reviewed = Close(dispute);
         Assert.Contains(reviewed.Organizations!.Actions, a => a.Body == "OSCE" && a.Country == "CZE" && a.Decision == "Election annulled");

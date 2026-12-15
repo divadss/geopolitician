@@ -734,8 +734,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 : new FrontDefinition(battle.RegionId, .12, .12, AllowCessionInPeace: false);
             if (local != null && battle.ClosedOn == null && !dispute.Opposes(local.SideA, local.SideB))
             {
-                battles.Add(new(battle with { ClosedOn = date, Outcome = "Separate armistice", CeasefireUntil = null,
-                    Suspended = false }, front, false, "Local participation ended"));
+                battles.Add(new(battle with
+                {
+                    ClosedOn = date,
+                    Outcome = "Separate armistice",
+                    CeasefireUntil = null,
+                    Suspended = false
+                }, front, false, "Local participation ended"));
                 continue;
             }
             if (battle.ClosedOn is not null)

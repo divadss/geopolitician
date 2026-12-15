@@ -124,8 +124,11 @@ public sealed partial class WorldIntegrationTests
         var a = world.Countries.Single(c => c.Id == "USA");
         var b = world.Countries.Single(c => c.Id == "AFG");
         var prior = model.Negotiate(d, world.Date.AddMonths(1), a, b);
-        var later = model.Negotiate(d with { Politics = d.Politics! with
-            { GoalA = CivilTransition.Stabilize, GoalB = "Seek a settlement" } }, world.Date.AddMonths(1), a, b);
+        var later = model.Negotiate(d with
+        {
+            Politics = d.Politics! with
+            { GoalA = CivilTransition.Stabilize, GoalB = "Seek a settlement" }
+        }, world.Date.AddMonths(1), a, b);
         Assert.True(later.Chronicle!.ConsentA > prior.Chronicle!.ConsentA);
         Assert.True(later.Chronicle.ConsentB > prior.Chronicle.ConsentB);
         Assert.Null(later.PeaceOn);

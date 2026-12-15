@@ -50,8 +50,11 @@ public sealed partial class WorldEngine
             {
                 var d = disputes[k];
                 if (d.DomesticOpposition != null || !(d.SideA == a && d.SideB == b || d.SideA == b && d.SideB == a)) continue;
-                disputes[k] = d with { AttitudeA = Math.Clamp(d.AttitudeA + points, -100, 100),
-                    AttitudeB = Math.Clamp(d.AttitudeB + points, -100, 100) };
+                disputes[k] = d with
+                {
+                    AttitudeA = Math.Clamp(d.AttitudeA + points, -100, 100),
+                    AttitudeB = Math.Clamp(d.AttitudeB + points, -100, 100)
+                };
             }
         }
 
@@ -217,8 +220,13 @@ public sealed partial class WorldEngine
             if (votes < 9 || ballots.Any(b => b.Permanent && b.Choice == VoteChoice.Against)) continue;
             if (mission)
             {
-                disputes[k] = d with { MediationOfferedOn = date, LastConsultation = date,
-                    AttitudeA = Math.Min(100, d.AttitudeA + 1), AttitudeB = Math.Min(100, d.AttitudeB + 1) };
+                disputes[k] = d with
+                {
+                    MediationOfferedOn = date,
+                    LastConsultation = date,
+                    AttitudeA = Math.Min(100, d.AttitudeA + 1),
+                    AttitudeB = Math.Min(100, d.AttitudeB + 1)
+                };
                 actions.Add(new("UN", d.SideA, date, "Peace monitoring mission", votes, council.Length, d.SideB));
                 actions.Add(new("UN", d.SideB, date, "Peace monitoring mission", votes, council.Length, d.SideA));
             }
@@ -227,8 +235,12 @@ public sealed partial class WorldEngine
         foreach (var remedy in OrganizationPolicy.Remedies(_scenario, world))
         {
             actions.Add(remedy);
-            actions.Add(remedy with { Country = remedy.Partner!, Partner = remedy.Country,
-                Decision = remedy.Decision == "Compensation" ? "Tariff concession received" : "Retaliatory duty imposed by partner" });
+            actions.Add(remedy with
+            {
+                Country = remedy.Partner!,
+                Partner = remedy.Country,
+                Decision = remedy.Decision == "Compensation" ? "Tariff concession received" : "Retaliatory duty imposed by partner"
+            });
         }
         return world with
         {

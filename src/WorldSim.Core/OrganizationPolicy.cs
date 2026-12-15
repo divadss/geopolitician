@@ -44,8 +44,11 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         var members = Roster(scenario, world, "WTO");
         foreach (var dispute in cases)
         {
-            if (dispute.SettledOn != null || dispute.Panel is not { AdoptedOn: not null, ImplementationDueOn: { } due,
-                ClosedOn: null, ImplementedOn: null } panel || due >= world.Date) continue;
+            if (dispute.SettledOn != null || dispute.Panel is not
+                {
+                    AdoptedOn: not null, ImplementationDueOn: { } due,
+                    ClosedOn: null, ImplementedOn: null
+                } panel || due >= world.Date) continue;
             var item = (scenario.Security?.TradeCases ?? []).Concat(world.Security.ModeledTradeCases ?? [])
                 .FirstOrDefault(d => d.Id == dispute.CaseId && d.BodyId == "WTO");
             if (item == null || !members.Contains(item.Respondent) || !members.Contains(item.Complainant)) continue;

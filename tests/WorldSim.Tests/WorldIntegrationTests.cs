@@ -475,10 +475,13 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(next.Events, e => e.Type == "collective_defense");
         // Trigger the treaty review with recorded contact, without depending on the random campaign date.
         war = war with { Chronicle = war.Chronicle! with { FirstContact = next.Date } };
-        next = engine.Advance(next with { Security = next.Security with
+        next = engine.Advance(next with
         {
-            Disputes = [.. next.Security.Disputes.Select(d => d.Id == war.Id ? war : d)]
-        } }, true);
+            Security = next.Security with
+            {
+                Disputes = [.. next.Security.Disputes.Select(d => d.Id == war.Id ? war : d)]
+            }
+        }, true);
         war = next.Security!.Disputes.Single(d => d.Id == war.Id);
         Assert.Single(next.Events, e => e.Type == "defense_requested");
         var council = Assert.Single(war.Councils!.Value);
@@ -524,8 +527,12 @@ public sealed partial class WorldIntegrationTests
         countries["DEU"] = countries["DEU"] with { GovernmentSupport = 100 };
         countries["CAN"] = countries["CAN"] with { GovernmentSupport = 12 };
         forces["DEU"] = forces["DEU"] with { Governance = null, Service = null };
-        war = war with { SideB = "FJI", Initiator = "FJI",
-            Chronicle = new(w.Date, w.Date, "Open conflict", 1, 1, 1, 0, 0, 0, 0, [], []) };
+        war = war with
+        {
+            SideB = "FJI",
+            Initiator = "FJI",
+            Chronicle = new(w.Date, w.Date, "Open conflict", 1, 1, 1, 0, 0, 0, 0, [], [])
+        };
         var outside = allies.Review(state with
         {
             Disputes = [war],

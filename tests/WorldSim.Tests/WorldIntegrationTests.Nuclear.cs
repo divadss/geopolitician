@@ -23,7 +23,10 @@ public sealed partial class WorldIntegrationTests
         var dispute = security.Disputes.Single(d => d.Id == definition.Id);
         var war = dispute with
         {
-            WarSince = month, PeaceOn = null, AttitudeA = -30, AttitudeB = -30,
+            WarSince = month,
+            PeaceOn = null,
+            AttitudeA = -30,
+            AttitudeB = -30,
             Battles = [new("closed", region, owner, month, 100, 25, 10, 70, [], ClosedOn: world.Date)]
         };
         world = engine.Advance(world with
@@ -69,8 +72,14 @@ public sealed partial class WorldIntegrationTests
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var dispute = security.Disputes[0] with
         {
-            Id = "survival", SideA = "USA", SideB = "CZE", DomesticOpposition = null,
-            WarSince = month, ActiveWarId = "current", PeaceOn = null, Battles = []
+            Id = "survival",
+            SideA = "USA",
+            SideB = "CZE",
+            DomesticOpposition = null,
+            WarSince = month,
+            ActiveWarId = "current",
+            PeaceOn = null,
+            Battles = []
         };
         ImmutableArray<RegionalOccupation> Occupied(string owner, string opponent) =>
             [.. Scenario.Countries.Single(c => c.Id == owner).Regions.OrderBy(r => r.Population)

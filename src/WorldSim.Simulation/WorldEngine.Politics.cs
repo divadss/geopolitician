@@ -21,7 +21,7 @@ public sealed partial class WorldEngine
             }
             var events = reports[index] = ImmutableArray.CreateBuilder<WorldEvent>();
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events)
-                { UseSimd = _useSimd };
+            { UseSimd = _useSimd };
             var regions = moved?[index] ?? _countryRegions[index].RegionIndexes;
             var definition = _scenario.Countries[index];
             var zone = definition.Access?.Zone;

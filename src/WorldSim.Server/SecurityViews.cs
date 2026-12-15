@@ -468,15 +468,31 @@ internal static class SecurityViews
                 (national ? c.CountryId == country.Id || c.Sponsor == country.Id : c.Regions.Any(r => r.RegionId == territory)))
                 .Select(c => new
                 {
-                    c.WarId, Country = names.GetValueOrDefault(c.CountryId, c.CountryId),
-                    c.Since, c.AsOf, c.Phase, c.Recognition, c.Viability, c.Opposition, c.Objective,
-                    c.TransferOn, c.RestorationOn, c.ResolvedOn,
+                    c.WarId,
+                    Country = names.GetValueOrDefault(c.CountryId, c.CountryId),
+                    c.Since,
+                    c.AsOf,
+                    c.Phase,
+                    c.Recognition,
+                    c.Viability,
+                    c.Opposition,
+                    c.Objective,
+                    c.TransferOn,
+                    c.RestorationOn,
+                    c.ResolvedOn,
                     Regions = c.Regions.Where(r => national || r.RegionId == territory)
                         .OrderByDescending(r => r.Opposition).Select(r => new
                         {
-                            r.RegionId, Region = regionNames.GetValueOrDefault(r.RegionId, r.RegionId),
-                            r.Government, r.Opposition, r.Foreign, r.Support, r.Administration,
-                            r.Infrastructure, r.Safety, r.Intensity
+                            r.RegionId,
+                            Region = regionNames.GetValueOrDefault(r.RegionId, r.RegionId),
+                            r.Government,
+                            r.Opposition,
+                            r.Foreign,
+                            r.Support,
+                            r.Administration,
+                            r.Infrastructure,
+                            r.Safety,
+                            r.Intensity
                         })
                 }),
             NuclearAffairs = security.NuclearAffairs is { } affairs && affairs.Countries.TryGetValue(country.Id, out var position)
