@@ -330,6 +330,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             else capacity *= 1 + shock;
         }
         // Change the mix of orders within the funded envelope.
+        if (authority?.Progress?.Council is { } plan)
+            industryInvestmentShare = Math.Clamp(industryInvestmentShare + plan.IndustryShift, .05, .95);
         var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
         var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
         var industryCapacity = _industry * _capacityFactor * technology * capacity * (1 - productionLoss) * (1 - defense.CapitalShare);
@@ -445,7 +447,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var dollarPrices = Math.Pow(1.02, Math.Clamp((month.Year - start.Year) * 12 + month.Month - start.Month, 0, 360) / 12d);
         // Only a fraction of imported inputs is bought outside the official market.
         var parallelCost = 1 + .15 * Math.Min(3, crisis?.ParallelPremium ?? 0);
-        var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate * dollarPrices * benchmark * parallelCost);
+        // Local price indices follow the currency board. Consolidated invoices stay
+        // in national units at the current cross rate.
+        var exchangeIndex = authority?.Id == "CHN" && EconomicHistory.Local(region.Id) != null
+            ? 1 : exchangeRate / referenceExchangeRate;
+        var importCost = Math.Sqrt(exchangeIndex * dollarPrices * benchmark * parallelCost);
         var landedCost = Math.Min(.25, tariffCost) * benchmark;
         if (grid is not null) landedCost += .055 * (grid.Price - 1) * benchmark;
         var nextPrices = new GoodsPrices(
@@ -474,7 +480,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             nextPrices = nextPrices with { Industry = nextPrices.Industry * factor, Services = nextPrices.Services * factor };
         }
         var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
-            + 0.15 * nextPrices.Food + 0.10 * exchangeRate / referenceExchangeRate;
+            + 0.15 * nextPrices.Food + 0.10 * exchangeIndex;
         if (grid is not null)
         {
             // Relief has already reached household income via transfers. Include the gross tariff here.

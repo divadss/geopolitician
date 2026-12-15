@@ -107,6 +107,8 @@ public sealed record FinancialSystem(double BusinessLoans, double ConsumerLoans,
 public sealed record ExchangeWindow(double Official, double Commercial, double Statistical);
 public sealed record OtherTrade(double Equipment, double Inputs, double ConsumerGoods, double Services, double Sales)
 {
+    public double InputCoverage { get; init; } = 1;
+    public double ExportDemand { get; init; } = 1;
     public double Purchases => Equipment + Inputs + ConsumerGoods + Services;
 }
 

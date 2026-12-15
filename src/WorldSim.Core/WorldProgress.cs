@@ -7,7 +7,15 @@ namespace WorldSim.Core;
 // Shares are fractions, identity and reputation use the 0–100 scale.
 public sealed record DistrictProfile(double HouseholdSize, double LifeExpectancy, double Fertility,
     double Mortality, double HealthBurden, double Damage, double Rebuilt, double Identity, double Divergence,
-    double Productivity, double Skills, double Assistance);
+    double Productivity, double Skills, double Assistance)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DistrictMarket? Market { get; init; }
+}
+
+public sealed record DistrictMarket(double InvestmentUsd, double CapitalUsd, long? Nonlocal);
+public sealed record PlanningCouncil(int StartYear, double TargetGrowth, int Months, double Performance,
+    double Reformers, double Planners, double Social, double IndustryShift, int? ChildLimit);
 
 public sealed record MigrationCommunity(string Host, long Residents, long Qualified, long Returned, long SkilledDepartures,
     long SkilledReturns, double SavingsBroughtHomeUsd,
@@ -41,6 +49,8 @@ public sealed record CountryProgress(DateOnly Published, ImmutableArray<Migratio
     double HouseholdSize, double HealthBurden, double Damage, long UpwardMoves, long DownwardMoves, int GrowthMonths,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndustrialProject? Industry = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlanningCouncil? Council { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CivilianReconstruction? Reconstruction { get; init; }
 }

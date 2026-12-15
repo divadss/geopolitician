@@ -206,6 +206,11 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <summary>Trade and suppliers · {{ report.suppliers.length }}</summary>
       <dl>
         <div><dt>Exports / imports</dt><dd>{{ usd(foreign.exportsUsd) }} / {{ usd(foreign.importsUsd) }}</dd></div>
+        <template v-if="foreign.other">
+          <div><dt>Imported components</dt><dd>{{ usd(foreign.other.inputs) }}</dd></div>
+          <div><dt>Component orders fulfilled</dt><dd>{{ pct(foreign.other.inputCoverage) }}</dd></div>
+          <div v-if="foreign.other.sales"><dt>Export capacity sold</dt><dd>{{ pct(foreign.other.exportDemand) }}</dd></div>
+        </template>
         <div><dt>Trade balance</dt><dd>{{ usd(foreign.tradeUsd) }}</dd></div>
         <div><dt>Net income / transfers</dt><dd>{{ usd(foreign.incomeUsd) }} / {{ usd(foreign.transfersUsd) }}</dd></div>
         <div><dt>Current account</dt><dd>{{ usd(foreign.currentUsd) }}</dd></div>

@@ -8,12 +8,14 @@ internal sealed partial class WorldCalibration
     {
         // Shift the density gradient until clipping even the densest cities preserves the national total.
         static double Urban(RegionDefinition r, double offset) =>
-            Math.Clamp(offset + (RegionalProfile.For(r.Id)?.Urban ??
+            r.Id == "HKG" ? 1 : r.Id == "MAC" ? .999958 :
+            Math.Clamp(offset + (EconomicHistory.Province(r.Id)?.Urban ?? RegionalProfile.For(r.Id)?.Urban ??
                 .22 * Math.Log10(1 + r.Population / Math.Max(1, r.AreaKm2))), 0, 1);
         var offset = .07;
         if (_opening.UrbanShares.TryGetValue(country.Id, out var share))
         {
-            var target = country.Regions.Sum(r => r.Population) * share;
+            var target = country.Regions.Sum(r => r.Population *
+                (EconomicHistory.Local(r.Id) != null ? Urban(r, 0) : share));
             double low = -3, high = 1;
             for (int step = 0; step < 36; step++)
             {

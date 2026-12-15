@@ -106,7 +106,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InfrastructureRecovery? Infrastructure = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalOpeningEvidence? OpeningEvidence = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FoodAccounts? LocalFood = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -710,9 +711,18 @@ internal static class WorldViews
                     Infrastructure: territoryId == region.Id ? value.Infrastructure : null,
                     LocalFood: territoryId == definition.Id ? value.Accounts?.Food : null,
                     Specialization: RegionalProfile.Specialization(region.Id),
+                    LocalCurrency: selected && definition.Id == "CHN" && EconomicHistory.Local(region.Id) is { } unit ? new
+                    {
+                        unit.Code,
+                        unit.UnitsPerDollar,
+                        Output = unit.Convert(value.NominalOutput, currency.UnitsPerDollar),
+                        HouseholdIncome = unit.Convert(value.Accounts?.HouseholdIncome ?? 0, currency.UnitsPerDollar),
+                        Spending = unit.Convert(value.Community?.LocalBudget ?? 0, currency.UnitsPerDollar)
+                    } : null,
                     OpeningEvidence: territoryId == region.Id ? runner.Scenario.OpeningEvidence?.GetValueOrDefault(region.Id) : null,
                     Transport: selected ? value.Transport : null, District: selected && value.District is { } district ? new
                     {
+                        district.Market,
                         district.HouseholdSize,
                         district.LifeExpectancy,
                         district.HealthBurden,

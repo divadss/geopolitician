@@ -43,6 +43,19 @@ internal static class HistoricalViews
         var simulatedCash = datedConversion?.Anchor == "EUR" && world.Date >= new DateOnly(2002, 1, 1) &&
             (source != "GRC" || world.Europe?.Countries.GetValueOrDefault(source)?.EuroSince > new DateOnly(2001, 1, 1));
         var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
+        // Currency boards apply to autonomous regions. Independent successors
+        // use the monetary area assigned by the constitutional settlement.
+        var local = governmentId == "CHN" ? EconomicHistory.Local(territoryId) : null;
+        if (local != null)
+        {
+            var hongKong = local.Code == "HKD";
+            var name = hongKong ? "Hong Kong dollar" : "Macanese pataca";
+            var bank = hongKong ? "Hong Kong Monetary Authority" : "Monetary Authority of Macao";
+            openingCurrency = new(local.Code, name, name, bank, "Currency board", openingCurrency.Quality,
+                openingCurrency.Source, local.Code, local.UnitsPerDollar, [local.Code], MinorUnits: 2,
+                Peg: hongKong ? new("USD", 7.8) : new("HKD", 1.03));
+        }
+        var managed = local == null && EconomicHistory.ManagedFloat(activeCurrency.Id, world.Date);
         var issuer = IslandEconomy.Issuer(country.CurrencyId);
         var monetaryArea = issuer ?? datedConversion?.Anchor ?? country.CurrencyId;
         var memberCountries = scenario.Countries.Where(candidate =>
@@ -76,15 +89,15 @@ internal static class HistoricalViews
             },
             Currency = new
             {
-                Id = issuer ?? activeCurrency.Id,
-                activeCurrency.PolicyRate,
-                activeCurrency.UnitsPerDollar,
+                Id = local?.Code ?? issuer ?? activeCurrency.Id,
+                PolicyRate = local == null ? activeCurrency.PolicyRate : world.Currencies.Single(c => c.Id == "USD").PolicyRate,
+                UnitsPerDollar = local?.UnitsPerDollar ?? activeCurrency.UnitsPerDollar,
                 ActiveName = issuer == null ? openingCurrency.ActiveName : openingCurrency.HistoricalName,
                 Authority = authority,
                 HistoricalAuthority = openingCurrency.HistoricalAuthority?.Name,
                 OpeningCashIssuer = openingCurrency.OpeningCashIssuer?.Name,
-                Regime = datedConversion is not null || issuer != null ? "Shared monetary policy" : openingCurrency.Regime,
-                HistoricalRegime = datedConversion is null ? openingCurrency.HistoricalRegime : null,
+                Regime = managed ? "Managed float" : datedConversion is not null || issuer != null ? "Shared monetary policy" : openingCurrency.Regime,
+                HistoricalRegime = !managed && datedConversion is null ? openingCurrency.HistoricalRegime : null,
                 openingCurrency.HistoricalCode,
                 openingCurrency.HistoricalName,
                 Cash = simulatedCash ? ["EUR"] : monetaryChanges.LastOrDefault(change => change.Cash is not null)?.Cash ?? openingCurrency.Cash,
@@ -92,8 +105,8 @@ internal static class HistoricalViews
                 PaymentsAuthority = monetaryChanges.LastOrDefault(change => change.PaymentsAuthority is not null)?.PaymentsAuthority,
                 openingCurrency.Deviation,
                 openingCurrency.MinorUnits,
-                Peg = datedConversion ?? openingCurrency.Peg,
-                Members = memberCountries.Select(candidate => candidate.Name).Order(StringComparer.Ordinal)
+                Peg = managed ? null : datedConversion ?? openingCurrency.Peg,
+                Members = local == null ? memberCountries.Select(candidate => candidate.Name).Order(StringComparer.Ordinal) : Enumerable.Empty<string>()
             },
             Religion = religion?.Shares,
             NuclearPolicy = policy == null ? null : new

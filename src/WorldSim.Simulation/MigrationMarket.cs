@@ -160,6 +160,15 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     var remoteness = .10 * distanceCost + .20 * isolation[origin.Id] * decline;
                     jobs += retirement + .55 * tax + Local(target.Id) - Local(origin.Id) + metro + remoteness;
                 }
+                if (from == to && DevelopmentPlanning.Registration(to, target.Id))
+                {
+                    var urban = (target.Community?.Urban ?? .5) - (origin.Community?.Urban ?? .5);
+                    var market = target.District?.Market;
+                    var ties = (market?.Nonlocal ?? EconomicHistory.Province(target.Id)?.Nonlocal ?? 0) /
+                        Math.Max(1d, residents[target.Id]);
+                    var recruiting = (market?.InvestmentUsd ?? 0) * 1e6 / Math.Max(1, residents[target.Id]);
+                    jobs += .20 * urban + Math.Min(.1, .6 * ties) + Math.Min(.08, .01 * recruiting);
+                }
                 attractiveness = Math.Clamp(attractiveness + jobs + .35 * housing, 0, 1);
             }
             var freeMovement = from != to && (OrganizationPolicy.LabourAccess(world, from, to));
@@ -181,6 +190,11 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             if (home == null && host == null) return new Offer(route, from, to, requested, requested);
             var affinity = from == to ? 0 : AccessModel.Affinity(scenario, world, from, to);
             var permits = AccessModel.Permission(home, host, from == to, affinity, freeMovement);
+            if (from == to && DevelopmentPlanning.Registration(to, target.Id))
+            {
+                var temporary = Math.Clamp(target.Employment - (target.Housing?.RentBurden ?? .23), 0, 1);
+                permits += .35 * (1 - permits) * temporary;
+            }
             var allowed = (int)Math.Floor(requested * permits);
             // Political departures and ordinary moves compete for the same route,
             // housing and admission slots and enter the population ledger only once.

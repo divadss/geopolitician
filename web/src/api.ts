@@ -622,6 +622,7 @@ export interface FinancialSystem {
 }
 
 export interface ExternalAccounts {
+  other?: { inputs: number; sales: number; inputCoverage: number; exportDemand: number }
   exportsUsd: number
   importsUsd: number
   incomeUsd: number
@@ -717,7 +718,9 @@ export interface Region extends Territory {
   }
   infrastructure?: InfrastructureRecovery
   transport?: RegionalTransport
-  district?: { householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
+  localCurrency?: { code: string; unitsPerDollar: number; output: number; householdIncome: number; spending: number }
+  district?: { market?: { investmentUsd: number; capitalUsd: number; nonlocal: number | null }
+    householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
     identity: number; divergence: number; skills: number; assistance: number }
   community?: {
     dryMonths?: number; droughtStress?: number
@@ -889,6 +892,10 @@ export interface PoliticalReport {
 
 export interface WorldRecord { metric: string; holder: string; value: number; achieved: string }
 export interface CountryProgress {
+  council?: {
+    startYear: number; targetGrowth: number; months: number; performance: number
+    reformers: number; planners: number; social: number; industryShift: number; childLimit: number | null
+  }
   industry?: {
     name: string; sector: string; progress: number; operatingShare: number; investmentUsd: number
     spentUsd: number; outputTwh: number; capacityGain: number; budgetUsd: number

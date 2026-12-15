@@ -90,6 +90,12 @@ internal sealed partial class PoliticalMonth
         }
         var legitimacy = Adjust(old?.Legitimacy ?? memory, .6 * approval + .2 * axes.CivilLiberties +
             .2 * (100 - corruption) - stress * 20, .12);
+        if (regime == "Single-party state" && state.Progress?.Council is { } council)
+        {
+            legitimacy = Score(legitimacy + 1.2 * (council.Performance - 1));
+            patronage = Score(patronage + .8 * (council.Planners - council.Reformers));
+            approval = Score(approval + 6 * (council.Social - .3));
+        }
         var declared = approval + (100 - approval) * Math.Min(.995,
             control * (100 - competition) / 11500 + .13 * (access?.Fear ?? 0) + .09 * cult);
         var controlled = competition < 30 && axes.CivilLiberties < 52;

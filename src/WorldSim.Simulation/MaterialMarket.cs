@@ -176,10 +176,16 @@ internal static class MaterialMarket
                 (suppliers.TryGetValue(p.Supplier, out var source) ? Capacity(source) : 0)) / ordered);
             var benchmark = survey?.Inputs.GetValueOrDefault(sector);
             var imported = benchmark?.Imported ?? (input == null ? 0 : .35);
-            var components = (1 - imported) * Capacity(country) + imported * cross;
+            // Orders for complementary parts constrain assembly independently
+            // of how much the contracted suppliers actually delivered.
+            var parts = sector is "Electronics" or "Vehicles" or "Machinery" or "Textiles"
+                ? country.EconomyReport?.External.Other?.InputCoverage ?? 1 : 1;
+            var domestic = (1 - imported) * Capacity(country);
+            var suppliersCovered = domestic + imported * cross;
+            var components = domestic + imported * (cross * parts);
             var reliance = sector == "Energy" ? .10 : sector == "Chemicals" ? .12 : .42;
             var exposure = benchmark?.Intensity ?? .45;
-            result.Add(new(sector, raw, components, (1 - reliance * (1 - raw)) * (1 - exposure * (1 - components))));
+            result.Add(new(sector, raw, suppliersCovered, (1 - reliance * (1 - raw)) * (1 - exposure * (1 - components))));
         }
         return result.ToImmutable();
     }

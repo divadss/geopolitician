@@ -195,7 +195,7 @@ internal static class EconomicFinance
         var stock = previous?.ReservesUsd ?? country.InheritedReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
         var flow = balance + desired;
         var interventionShare = Math.Max(peg ? .95 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
-        var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, 2 * output - stock), stock);
+        var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, (peg ? 12 : 2) * output - stock), stock);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;
         var pressure = Math.Clamp((portfolio - desired) / Math.Max(1e-8, output), -.25, .25);

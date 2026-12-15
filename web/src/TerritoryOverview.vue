@@ -29,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{ applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const number = numberFormat({ maximumFractionDigits: 1 })
+const council = computed(() => props.region ? undefined : props.country.progress?.council)
 const population = numberFormat()
 const percentage = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const rates = numberFormat({ maximumFractionDigits: 3 })
@@ -172,6 +173,11 @@ const indicators = computed(() => {
         <div v-if="country.usesMoney">
           <dt>Purchasing power index</dt><dd>{{ number.format(territory.purchasingPower) }}</dd>
         </div>
+        <template v-if="region?.localCurrency">
+          <div><dt>Local currency per USD</dt><dd>{{ rates.format(region.localCurrency.unitsPerDollar) }} {{ region.localCurrency.code }}</dd></div>
+          <div><dt>Monthly output</dt><dd>{{ number.format(region.localCurrency.output) }} {{ t('million') }} {{ region.localCurrency.code }}</dd></div>
+          <div v-if="region.accounts"><dt>Household income</dt><dd>{{ number.format(region.localCurrency.householdIncome) }} {{ t('million') }} {{ region.localCurrency.code }}</dd></div>
+        </template>
         <div v-if="region?.openingEvidence">
           <dt>Education coverage</dt><dd>{{ percentage.format(region.educationCoverage) }}</dd>
         </div>
@@ -181,6 +187,18 @@ const indicators = computed(() => {
         </div>
       </dl>
     </section>
+
+    <details v-if="council" class="overview-disclosure">
+      <summary><TerritoryIcon name="development" />Five-year plan · {{ council.startYear }}–{{ council.startYear + 4 }}</summary>
+      <dl class="overview-facts">
+        <div><dt>Annual growth target</dt><dd>{{ percentage.format(council.targetGrowth) }}</dd></div>
+        <div><dt>Growth and employment performance</dt><dd>{{ percentage.format(council.performance) }}</dd></div>
+        <div v-if="council.childLimit"><dt>General child limit per family</dt><dd>{{ council.childLimit }}</dd></div>
+        <div><dt>Party influence · reformers</dt><dd>{{ percentage.format(council.reformers) }}</dd></div>
+        <div><dt>Party influence · industrial planners</dt><dd>{{ percentage.format(council.planners) }}</dd></div>
+        <div><dt>Party influence · social policy</dt><dd>{{ percentage.format(council.social) }}</dd></div>
+      </dl>
+    </details>
 
     <details v-if="!region && country.rural" class="overview-disclosure living-conditions">
       <summary><TerritoryIcon name="food" />Basic services and food</summary>
@@ -289,8 +307,13 @@ const indicators = computed(() => {
       <summary><TerritoryIcon name="development" />Local government and environment</summary>
       <dl class="overview-facts">
         <div v-if="region.specialization"><dt>Economic specialization</dt><dd>{{ region.specialization }}</dd></div>
+        <template v-if="region.district?.market">
+          <div v-if="region.district.market.nonlocal != null"><dt>Residents registered elsewhere</dt><dd>{{ population.format(region.district.market.nonlocal) }}</dd></div>
+          <div><dt>Monthly direct investment</dt><dd>{{ rates.format(region.district.market.investmentUsd) }} {{ t('million') }} USD</dd></div>
+          <div><dt>Foreign capital stock</dt><dd>{{ rates.format(region.district.market.capitalUsd) }} {{ t('million') }} USD</dd></div>
+        </template>
         <div><dt>Local priority</dt><dd>{{ region.community.priority }}</dd></div>
-        <div><dt>Local spending on public services</dt><dd>{{ number.format(region.community.localBudget) }} {{ t('million') }} {{ country.currency }}</dd></div>
+        <div><dt>Local spending on public services</dt><dd>{{ number.format(region.localCurrency?.spending ?? region.community.localBudget) }} {{ t('million') }} {{ region.localCurrency?.code ?? country.currency }}</dd></div>
         <div><dt>Delivery capacity</dt><dd>{{ percentage.format(region.community.delivery) }}</dd></div>
         <template v-if="region.community.resilience">
           <div><dt>Local tension</dt><dd>{{ percentage.format(region.community.resilience.tension) }}</dd></div>

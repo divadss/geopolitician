@@ -31,8 +31,17 @@ public sealed partial class WorldEngine
             travel[a] += duration * (opening.Regions[b].District?.HealthBurden ?? 0);
             travel[b] += duration * (opening.Regions[a].District?.HealthBurden ?? 0);
         }
+        var arrivals = new long[regions.Count];
+        var departures = new long[regions.Count];
         foreach (var f in world.Migration?.Flows ?? [])
-            travel[_regionIndex[f.ToRegionId]] += f.Moved * (opening.Regions[_regionIndex[f.FromRegionId]].District?.HealthBurden ?? 0);
+        {
+            var from = _regionIndex[f.FromRegionId];
+            var to = _regionIndex[f.ToRegionId];
+            travel[to] += f.Moved * (opening.Regions[from].District?.HealthBurden ?? 0);
+            if (f.FromCountryId != f.ToCountryId) continue;
+            arrivals[to] += f.Moved;
+            departures[from] += f.Moved;
+        }
         var shocks = world.Events.Where(e => e.Date == world.Date && e.RegionId != null)
             .ToLookup(e => e.RegionId!);
         var autonomy = Initiatives().Where(p => !p.Union).SelectMany(p => p.Regions.Select(id => (id, p.Base)))
@@ -88,7 +97,19 @@ public sealed partial class WorldEngine
             double Need(int j) => population[j] * Math.Clamp(1 - (opening.Regions[j].District?.Divergence ?? 0), .25, 2);
             var needs = eu == null && worksFunding == 0 ? 0 : ids.Sum(Need);
             var finance = Math.Clamp(help.Where(p => p.Organization == null || p.Purpose == "Reconstruction").Sum(p => p.DisbursedUsd) / income, 0, .05);
-            var foreign = Math.Clamp(links[i].CapitalUsd / (12 * income), 0, 1);
+            var council = DevelopmentPlanning.Review(c, world.Date.AddMonths(-1));
+            double Appeal(int j)
+            {
+                var region = regions[j];
+                var urban = region.Community?.Urban ?? _regions[j].OpeningUrban ?? .5;
+                var zone = region.Id == _scenario.Countries[i].Access?.Zone ? 1.8 : 1;
+                return Math.Max(0, region.NominalOutput) * zone *
+                    (.2 + urban + _regions[j].IndustrialShare + region.EducationCoverage) *
+                    Math.Clamp(region.EnergyCoverage, .2, 1);
+            }
+            var appeal = ids.Sum(Appeal);
+            var priorCapital = ids.Sum(j => opening.Regions[j].District?.Market?.CapitalUsd ?? 0);
+            var retained = Math.Max(0, links[i].CapitalUsd - e.External.InvestmentInUsd);
             double Weighted(Func<DistrictProfile, double> read) =>
                 ids.Sum(j => read(regions[j].District!) * population[j]) / people;
 
@@ -121,11 +142,17 @@ public sealed partial class WorldEngine
                 var delivery = r.Community?.Delivery ?? .5;
                 var districtAid = needs > 0 ? ((eu?.Regional ?? 0) + (eu?.PreAccession ?? 0) + worksFunding) * Need(j) / needs : 0;
                 var localOutput = Math.Max(.001, r.NominalOutput / world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
+                var share = appeal > 0 ? Appeal(j) / appeal : 1d / ids.Length;
+                var investment = share * e.External.InvestmentInUsd;
+                var capital = investment + retained * (priorCapital > 0 ? (before?.Market?.CapitalUsd ?? 0) / priorCapital : share);
+                var foreign = Math.Clamp(capital / (12 * localOutput), 0, 1);
+                var nonlocal = DevelopmentPlanning.Nonlocal(c, opening.Regions[j], population[j], arrivals[j], departures[j], urban);
+                var excluded = (nonlocal ?? 0) * (c.Access?.Residence ?? 0) / Math.Max(1, population[j]);
                 var works = Math.Min(.04, districtAid / localOutput) * delivery;
                 var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare + .0007 * d.Health +
                     .025 * finance + (eu?.Disaster ?? 0) / income * delivery) * Math.Clamp(r.EnergyCoverage, .2, 1));
                 var damage = Math.Min(.5, priorDamage - rebuilt + loss);
-                var capacity = Math.Clamp(r.HealthCoverage + 2 * health / income, 0, 1);
+                var capacity = Math.Clamp(r.HealthCoverage * (1 - .5 * excluded) + 2 * health / income, 0, 1);
                 var onset = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "health-pressure", r.Id) <
                     .0004 + .0008 * (1 - capacity);
                 var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (.8 - .32 * capacity)
@@ -145,6 +172,7 @@ public sealed partial class WorldEngine
                     ? Math.Clamp(Math.Log(ratio), -1, 1) * (groups[2].RelativeFertility - groups[0].RelativeFertility) * .5 : 0;
                 var fertility = Math.Clamp(1 + mix + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
+                fertility *= DevelopmentPlanning.BirthWeight(r.Id, council?.ChildLimit, urban);
                 var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
                 var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003 +
                     .08 * (eu?.Research ?? 0) / income * delivery, -.12, .12);
@@ -165,6 +193,9 @@ public sealed partial class WorldEngine
                     } : r.Community,
                     District = new(size, life, fertility, 1, burden, damage, rebuilt,
                     identity, gap, output, knowhow, assistance)
+                    {
+                        Market = new(investment, capital, nonlocal)
+                    }
                 };
             }
             var expectancy = Weighted(r => r.LifeExpectancy);
@@ -203,6 +234,7 @@ public sealed partial class WorldEngine
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)
+                { Council = council }
             };
             if (o.Population > 0) Record("Population", o.Population);
             if (e.AnnualGrowth is { } growth)

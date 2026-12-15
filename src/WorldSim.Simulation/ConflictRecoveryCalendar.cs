@@ -300,7 +300,13 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                     var gap = 12 * (month.Year - (last ?? scenario.Start.Year) - 1) + month.Month;
                     return 1 + (factor - 1) * Math.Clamp(gap / 36d, 0, 1);
                 }
-                birthRate *= Blend(born?.Year, development.FertilityFactor);
+                // Historical rates already reflect contemporary family policy.
+                var owner = countries[_home[rate.RegionId]].Id;
+                var policy = DevelopmentPlanning.ChildLimit(owner, month);
+                var observed = DevelopmentPlanning.ChildLimit(owner, new DateOnly(born?.Year ?? scenario.Start.Year, 1, 1));
+                var change = DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5) /
+                    DevelopmentPlanning.BirthWeight(rate.RegionId, observed, .5);
+                birthRate *= Blend(born?.Year, development.FertilityFactor * change);
                 deathRate *= Blend(died?.Year, development.MortalityFactor);
             }
             if (state.PlayerEffects?.GetValueOrDefault(rate.RegionId) is { } effect)

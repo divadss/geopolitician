@@ -27,10 +27,13 @@ internal sealed partial class WorldCalibration
         var observed = rows.Where(r => profiles[r.Id].Income is > 0).ToArray();
         var reference = observed.Length == 0 ? 1 :
             observed.Sum(r => r.Population * profiles[r.Id].Income!.Value) / observed.Sum(r => (double)r.Population);
-        double Value(RegionDefinition r) => uniform ? output * r.Population / people *
+        var provincialTotal = rows.Sum(r => EconomicHistory.Province(r.Id)?.Output ?? 0);
+        double Value(RegionDefinition r) => EconomicHistory.Province(r.Id) is { } province ?
+            output * province.Output / provincialTotal : uniform ? output * r.Population / people *
             (profiles[r.Id].Income ?? reference) / reference : r.MonthlyOutputMillions;
         double Relative(RegionDefinition r) => Math.Clamp(Value(r) * people / (r.Population * output), .42, 2.6);
-        double Participation(RegionDefinition r) => AmericanState.For(r.Id) is { } us ?
+        double Participation(RegionDefinition r) => EconomicHistory.Province(r.Id) is { } province ?
+            province.Employed / (double)r.Population : AmericanState.For(r.Id) is { } us ?
             us.LaborForce / (double)r.Population : profiles[r.Id].Activity ?? .65 * Math.Pow(Relative(r), .12);
         var scale = workforce / rows.Sum(r => r.Population * Participation(r));
         double Risk(RegionDefinition r) => profiles[r.Id].Unemployment ?? (1 - Initial(r).Employment) / Math.Sqrt(Relative(r));
@@ -39,10 +42,12 @@ internal sealed partial class WorldCalibration
         var industry = rows.Sum(r => r.MonthlyOutputMillions * r.IndustrialShare);
         var branchScale = industry / Math.Max(.001, rows.Sum(r => Value(r) * Industry(r)));
         // Pay per worker already reflects output per head. Moderate this differential for national wage bargaining.
-        double Wage(RegionDefinition r) => AmericanState.For(r.Id) is { } us ?
+        double Wage(RegionDefinition r) => EconomicHistory.Province(r.Id) is { } province ?
+            province.Wage * Participation(r) * r.Population / Value(r) : AmericanState.For(r.Id) is { } us ?
             Math.Clamp(us.Earnings / 37000d * Participation(r) / national.LaborForceShare / Relative(r), .67, 1.24)
             : Math.Pow(Relative(r), -.18);
-        double RealIncome(RegionDefinition r) => AmericanState.For(r.Id) is { } us
+        double RealIncome(RegionDefinition r) => EconomicHistory.Province(r.Id) is { } province ?
+            province.Wage / Math.Pow(Relative(r), .25) : AmericanState.For(r.Id) is { } us
             ? us.PerCapita / 30000d / (.66 + .34 * us.Rent / 602d) : Math.Pow(Relative(r), .52);
         var wageScale = output / rows.Sum(r => Value(r) * Wage(r));
         var incomeScale = people / rows.Sum(r => r.Population * RealIncome(r));

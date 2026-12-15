@@ -179,7 +179,8 @@ public sealed partial class WorldEngine
             (country.Opening ?? OpeningStatistics.Default).GovernmentSupport, country.IncomeTaxRate,
             1, 0, 0, 0, country.OpeningDebtMillions, default, 1, Safety: _safety[index]?.Create(),
             Institutions: _institutions[index].Open(_scenario.Start), Banking: _banking[index]?.Open(),
-            Access: AccessState.Open(country)),
+            Access: AccessState.Open(country),
+            InheritedReservesUsd: _scenario.Id == "world-2000" ? EconomicHistory.Commerce(country.Id)?.Reserves : null),
             country, _scenario.Start, _scenario.Map != "earth")).ToImmutableArray();
         var regions = _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5))).ToImmutableArray();
         if (_transport != null) regions = [.. regions.Select((r, i) => r with { Transport = _transport[i].Network })];
@@ -1288,6 +1289,10 @@ public sealed partial class WorldEngine
     internal static bool PegApplies(int anchor, ExternalAccounts? external) =>
         anchor >= 0 && external?.FloatingAfterCrisis != true;
 
+    private bool FixedRate(int index, ExternalAccounts? external, DateOnly month) =>
+        PegApplies(_currencyAnchors[index], external) &&
+        !EconomicHistory.ManagedFloat(_scenario.Currencies[index].Id, month);
+
     private ImmutableArray<CurrencyState> CloseCurrencies(WorldState state, DateOnly date,
         Dictionary<string, (double WeightedChange, double Weight, double WeightedOpenness)> inflation, Conversion[] conversions)
     {
@@ -1326,7 +1331,7 @@ public sealed partial class WorldEngine
                     mandate.History[^1].Prices, elapsed) : 0;
             // Compare rates from the same opening snapshot, even if USD has already closed.
             // A currency union shares one spread, weighted like its consumption basket.
-            var rateEffect = _dollar < 0 || index == _dollar || PegApplies(_currencyAnchors[index], external) ? 0 :
+            var rateEffect = _dollar < 0 || index == _dollar || FixedRate(index, external, state.Date) ? 0 :
                 MarketDynamics.InterestRateEffect(currency.PolicyRate - state.Currencies[_dollar].PolicyRate,
                     aggregate.WeightedOpenness / aggregate.Weight);
             var priceChange = monthlyInflation - .02 / 12 + rateEffect;
@@ -1337,6 +1342,8 @@ public sealed partial class WorldEngine
             // No change of units, asset write-down or overnight GDP shock.
             if (_scenario.Id == "world-2000" && currency.Id == "IRR")
                 change += TradeAccess.Convergence(state.Date);
+            if (EconomicHistory.ManagedFloat(currency.Id, state.Date) && external?.FloatingAfterCrisis != true)
+                change = Math.Clamp(change, -.005, .005);
             currencies[index] = currency with
             {
                 PolicyRate = Math.Clamp(_scenario.GlobalCalibration
@@ -1350,7 +1357,7 @@ public sealed partial class WorldEngine
         }
         for (var index = 0; index < currencies.Count; index++)
         {
-            if (!PegApplies(_currencyAnchors[index], mandates.GetValueOrDefault(index)?.External) ||
+            if (!FixedRate(index, mandates.GetValueOrDefault(index)?.External, state.Date) ||
                 _scenario.Currencies[index].Peg is not { } peg) continue;
             var anchor = currencies[_currencyAnchors[index]];
             currencies[index] = currencies[index] with { UnitsPerDollar = anchor.UnitsPerDollar * peg.Ratio };

@@ -166,14 +166,17 @@ public sealed partial class WorldEngine
                 var ties = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
                 var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
                 var stress = source.EconomyReport?.Funding?.Stress ?? 0;
+                var envelope = _scenario.Id == "world-2000" ? 0 : amount * .065;
                 var fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment)
-                    * amount * .065 * openness * (1 - risk) * (1 - .6 * stress)
+                    * envelope * openness * (1 - risk) * (1 - .6 * stress)
                     * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
                 if (sanctioned.Contains(target.Id) && un!.Contains(source.Id)) fdi = 0;
                 accounts[buyer].Link(source.Id, fdi, claim, stress);
                 accounts[buyer].Inward += fdi;
                 accounts[seller].Outward += fdi;
             }
+        if (_scenario.Id == "world-2000")
+            ForeignInvestment(world, accounts, sanctioned, un, i => strain.GetValueOrDefault(world.Countries[i].Id)?.Recovery ?? 0);
         if (_scenario.Id == "world-2000" && world.CivilTransport?.Maritime is { } sea)
             Livelihoods.Transit(sea, (provider, payer, cargo, revenue) =>
             {
@@ -415,7 +418,7 @@ public sealed partial class WorldEngine
             var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var anchor = _currencyAnchors[currency];
-            var pegged = PegApplies(anchor, old?.External);
+            var pegged = FixedRate(currency, old?.External, month);
             var pegSpread = pegged && _cashIssuers[currency] < 0
                 ? opening.Currencies[currency].PolicyRate - opening.Currencies[anchor].PolicyRate : 0;
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
@@ -469,6 +472,11 @@ public sealed partial class WorldEngine
             var capacity = Math.Clamp(1 - .025 * labour.SkillShortage / Math.Max(1, workforce) - .25 * exits +
                 .02 * labour.Commuters / Math.Max(1, workforce) - .015 * (external.Electricity - 1) +
                 .04 * Math.Clamp((flow.Inward - flow.Outward) * quote / Math.Max(.001, nominal), -.1, .1), .92, 1.04);
+            if (flow.Other is { } trade && EconomicHistory.Commerce(country.Id) is { } baseline)
+            {
+                demand *= 1 - .08 * Math.Min(1, baseline.Exports) * (1 - trade.ExportDemand);
+                capacity *= 1 - .04 * Math.Min(1, baseline.Imports) * (1 - trade.InputCoverage);
+            }
             if (flow.Mobility is { } mobility)
             {
                 var income = mobility.CommuterIncomeUsd + mobility.RemittancesReceivedUsd - mobility.RemittancesPaidUsd;

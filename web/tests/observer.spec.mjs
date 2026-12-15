@@ -3832,3 +3832,26 @@ test('shows estimated stations and observed conflict months on mobile',async({pa
   await page.setViewportSize({width:360,height:720})
   await expect.poll(()=>atlas.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
 })
+
+test('shows local currency boards, party plans and settled provincial investment', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  await page.goto('/')
+  await page.getByLabel('Explore country').selectOption('CHN')
+  const plan = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: 'Five-year plan' }) }).last()
+  await plan.locator('summary').first().click()
+  await expect(plan.getByText('Annual growth target')).toBeVisible()
+  const region = page.getByLabel('Explore region')
+  await region.selectOption('CN-GD')
+  await page.getByText('Local government and environment', { exact: true }).click()
+  await expect(page.getByText('Residents registered elsewhere')).toBeVisible()
+  await expect(page.getByText('Monthly direct investment')).toBeVisible()
+  for (const [id, quote] of [['HKG', '7.8 HKD'], ['MAC', '8.034 MOP']]) {
+    await region.selectOption(id)
+    await expect(page.getByText(quote, { exact: true })).toBeVisible()
+    const profile = await (await request.get(world + '/profile?territory=' + id)).json()
+    expect(profile.currency.id).toBe(quote.split(' ')[1])
+    expect(profile.currency.unitsPerDollar).toBeCloseTo(Number.parseFloat(quote), 4)
+  }
+})
