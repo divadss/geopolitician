@@ -255,10 +255,18 @@ internal static class WorldViews
             var arrival = Territories[destination];
             if (Routes?.TryGetValue((traffic, source, destination), out var terminalsForRoute) == true)
             {
-                origin = origin with { Longitude = terminalsForRoute.From.Longitude, Latitude = terminalsForRoute.From.Latitude,
-                    PortId = traffic == "sea" ? terminalsForRoute.From.Id : null };
-                arrival = arrival with { Longitude = terminalsForRoute.To.Longitude, Latitude = terminalsForRoute.To.Latitude,
-                    PortId = traffic == "sea" ? terminalsForRoute.To.Id : null };
+                origin = origin with
+                {
+                    Longitude = terminalsForRoute.From.Longitude,
+                    Latitude = terminalsForRoute.From.Latitude,
+                    PortId = traffic == "sea" ? terminalsForRoute.From.Id : null
+                };
+                arrival = arrival with
+                {
+                    Longitude = terminalsForRoute.To.Longitude,
+                    Latitude = terminalsForRoute.To.Latitude,
+                    PortId = traffic == "sea" ? terminalsForRoute.To.Id : null
+                };
             }
             return (origin, arrival);
         }

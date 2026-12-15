@@ -144,10 +144,16 @@ public sealed class MaritimeTests
         var groups = ArmyFormations.For(iran.Composition!);
         var crew = groups.Single(g => g.Home == "IR-19" && g.Branch == MilitaryBranch.Navy);
         var origin = groups.Where(g => g.Branch == MilitaryBranch.Navy && g != crew).MaxBy(g => g.Personnel)!;
-        var legacy = iran with { Composition = ArmyFormations.Apply(iran.Composition!, groups.Remove(crew)
-            .Replace(origin, origin with { Personnel = origin.Personnel + crew.Personnel }), world.Date) };
-        var restored = engine.RestoreSecurity(world with { Security = saved with
-            { Defense = saved.Defense.Replace(iran, legacy), Stations = saved.Stations! with { InlandPortsAssigned = false } } });
+        var legacy = iran with
+        {
+            Composition = ArmyFormations.Apply(iran.Composition!, groups.Remove(crew)
+            .Replace(origin, origin with { Personnel = origin.Personnel + crew.Personnel }), world.Date)
+        };
+        var restored = engine.RestoreSecurity(world with
+        {
+            Security = saved with
+            { Defense = saved.Defense.Replace(iran, legacy), Stations = saved.Stations! with { InlandPortsAssigned = false } }
+        });
         Assert.True(restored.Security!.Stations!.InlandPortsAssigned);
         var reloaded = engine.RestoreSecurity(restored);
         foreach (var country in inland.Select(id => owners[id]).Distinct())

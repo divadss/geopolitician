@@ -127,8 +127,11 @@ internal sealed partial class WorldCalibration
             if (port.MonthlyCapacity.Passengers <= 0)
             {
                 var seats = Count(.025 * _regionById[region].Population);
-                sites[id] = port with { MonthlyCapacity = port.MonthlyCapacity with
-                    { Passengers = port.SmallLanding ? Math.Min(500, seats) : seats } };
+                sites[id] = port with
+                {
+                    MonthlyCapacity = port.MonthlyCapacity with
+                    { Passengers = port.SmallLanding ? Math.Min(500, seats) : seats }
+                };
             }
             return id;
         }

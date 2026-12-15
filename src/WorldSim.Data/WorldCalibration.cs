@@ -203,9 +203,9 @@ internal sealed partial class WorldCalibration
         var regionalSuppliers = _nations.SelectMany(nation =>
         {
             var hub = secondaryHubs.GetValueOrDefault(nation.Hub.Id, nation.Hub.Id);
+            // An entire urban belt cannot be supplied by the three farms
+            // with the largest per-capita output. Rank real surpluses by volume.
             var suppliers = nation.Country.Regions.Where(region => region.Id != hub && !reserved.Contains(region.Id))
-                // An entire urban belt cannot be supplied by the three farms
-                // with the largest per-capita output. Rank real surpluses by volume.
                 .OrderByDescending(region => nation.Id == "RUS"
                     ? harvestByRegion[region.Id] - 12 * demandByRegion[region.Id]
                     : harvestByRegion[region.Id] / demandByRegion[region.Id])
@@ -367,8 +367,11 @@ internal sealed partial class WorldCalibration
         {
             var capacity = Math.Max(.02, _regionById[region].Population / 40_000d * _workServices.PortCapacityFactor(region));
             if (site.SmallLanding) capacity = Math.Min(.25, capacity);
-            port[region] = site with { MonthlyCapacity = site.MonthlyCapacity with
-                { Food = Math.Max(site.MonthlyCapacity.Food, capacity) } };
+            port[region] = site with
+            {
+                MonthlyCapacity = site.MonthlyCapacity with
+                { Food = Math.Max(site.MonthlyCapacity.Food, capacity) }
+            };
         }
         var coasts = _nations.Where(nation => nation.TradePort is not null).ToArray();
         var foodPilots = (_world.FoodMarket?.Regions ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
@@ -396,8 +399,11 @@ internal sealed partial class WorldCalibration
             var region = _regionById[group.Key];
             var capacity = group.Sum(item => item.MonthlyUnits);
             var existing = port[region.Id];
-            port[region.Id] = existing with { MonthlyCapacity = existing.MonthlyCapacity with
-                { Energy = Math.Max(existing.MonthlyCapacity.Energy, capacity) } };
+            port[region.Id] = existing with
+            {
+                MonthlyCapacity = existing.MonthlyCapacity with
+                { Energy = Math.Max(existing.MonthlyCapacity.Energy, capacity) }
+            };
         }
         // Only size existing sites without a recorded capacity. Multiple catchments
         // using the same two airports share one physical connection.

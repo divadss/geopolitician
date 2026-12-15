@@ -115,11 +115,22 @@ internal sealed class StationCalendar(Scenario scenario)
                 var fraction = (double)total / joint.Plan.Personnel.Value;
                 var share = joint.Plan.BudgetShare * fraction;
                 var funds = joint.Approved * fraction;
-                roster = roster with { Services = roster.Services
-                    .Replace(joint, joint with { Approved = joint.Approved - funds, Plan = joint.Plan with
-                        { Personnel = joint.Plan.Personnel - total, BudgetShare = joint.Plan.BudgetShare - share } })
-                    .Replace(navy, navy with { Approved = navy.Approved + funds, Plan = navy.Plan with
-                        { Personnel = total, BudgetShare = navy.Plan.BudgetShare + share, PersonnelEvidence = EvidenceStatus.Estimated } }) };
+                roster = roster with
+                {
+                    Services = roster.Services
+                    .Replace(joint, joint with
+                    {
+                        Approved = joint.Approved - funds,
+                        Plan = joint.Plan with
+                        { Personnel = joint.Plan.Personnel - total, BudgetShare = joint.Plan.BudgetShare - share }
+                    })
+                    .Replace(navy, navy with
+                    {
+                        Approved = navy.Approved + funds,
+                        Plan = navy.Plan with
+                        { Personnel = total, BudgetShare = navy.Plan.BudgetShare + share, PersonnelEvidence = EvidenceStatus.Estimated }
+                    })
+                };
             }
             groups[groups.IndexOf(source)] = source with { Personnel = source.Personnel - total };
             foreach (var home in homes) groups.Add(new($"Navy-{home}", home, MilitaryBranch.Navy, crew));

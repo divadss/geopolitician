@@ -31,7 +31,8 @@ internal static class HistoricalPorts
             if (!regions.Contains(port.RegionId)) throw new InvalidDataException($"Unknown port region {port.RegionId}.");
             if (occupied.Add(port.RegionId))
                 terminals.Add(new(port.Id, port.Name, "port", port.RegionId, port.Longitude, port.Latitude,
-                    new(0, 0, 0), Estimated: true) { SmallLanding = port.Landing });
+                    new(0, 0, 0), Estimated: true)
+                { SmallLanding = port.Landing });
         }
     }
 }
