@@ -18,6 +18,14 @@ internal static class MarketDynamics
         return current + .08 * (desired - current);
     }
 
+    internal const double ExchangePressureResponse = .085;
+
+    // A positive domestic minus reference spread lowers local units per reference unit.
+    // Model partial monthly pass-through of the annual spread. Cap the spread
+    // before scaling by access so extreme crisis rates cannot bypass controls.
+    internal static double InterestRateEffect(double policySpread, double openness) =>
+        -.30 * Math.Clamp(policySpread, -.12, .12) / 12 * Math.Clamp(openness, 0, 1);
+
     // Pressure is a flow. Without a level response, even modest persistent
     // outflows compound into an unbounded real depreciation. Use the prior
     // domestic basket and the same dollar deflator as imported goods.

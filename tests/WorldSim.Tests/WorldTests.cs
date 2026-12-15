@@ -126,18 +126,23 @@ public sealed class WorldTests : IDisposable
         Assert.Equal(settledEuro.UnitsPerDollar * 340.75, settledDrachma.UnitsPerDollar, 10);
         Assert.Equal(settledEuro.PolicyRate, settledDrachma.PolicyRate);
         var february = engine.Advance(adopted with { Date = new(2001, 1, 31) }, shockEnabled: false);
-        var units = scenario.Countries.SelectMany(country => country.Regions.Select(_ => country.CurrencyId)).ToArray();
-        double change = 0, total = 0;
+        var units = scenario.Countries.SelectMany((country, i) => country.Regions.Select(_ =>
+            (country.CurrencyId, Openness: EconomicFinance.FinancialOpenness(adopted.Countries[i])))).ToArray();
+        double change = 0, total = 0, openness = 0;
         for (var index = 0; index < units.Length; index++)
         {
-            if (units[index] is not ("EUR" or "GRD")) continue;
+            if (units[index].CurrencyId is not ("EUR" or "GRD")) continue;
             var old = adopted.Regions[index];
-            var weight = old.Accounts!.Expenditure.HouseholdConsumption / (units[index] == "GRD" ? 340.75 : 1);
+            var weight = old.Accounts!.Expenditure.HouseholdConsumption / (units[index].CurrencyId == "GRD" ? 340.75 : 1);
+            openness += weight * units[index].Openness;
             change += weight * (february.Regions[index].PriceIndex / old.PriceIndex - 1);
             total += weight;
         }
         var effective = february.Currencies.Single(currency => currency.Id == "EUR");
-        Assert.Equal(settledEuro.UnitsPerDollar * Math.Clamp(1 + change / total - 0.02 / 12, 0.98, 1.02), effective.UnitsPerDollar, 10);
+        var usd = adopted.Currencies.Single(currency => currency.Id == "USD");
+        var rateEffect = MarketDynamics.InterestRateEffect(settledEuro.PolicyRate - usd.PolicyRate, openness / total);
+        Assert.Equal(settledEuro.UnitsPerDollar * Math.Clamp(1 + change / total - 0.02 / 12 + rateEffect, 0.98, 1.02),
+            effective.UnitsPerDollar, 10);
         Assert.Equal(effective.PolicyRate, february.Currencies.Single(currency => currency.Id == "GRD").PolicyRate);
 
         string[] legacyUnits = ["SIM-AND", "SIM-MCO", "SIM-SMR", "SIM-VAT"];

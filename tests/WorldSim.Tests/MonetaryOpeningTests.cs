@@ -9,6 +9,29 @@ namespace WorldSim.Tests;
 public sealed class MonetaryOpeningTests
 {
     [Fact]
+    public void HigherDollarRateWeakensFloatingKorunaAndLeavesRiyalPegIntact()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create() with { Date = new(2000, 1, 31) };
+        var dollar = opening.Currencies.Single(c => c.Id == "USD");
+        var koruna = opening.Currencies.Single(c => c.Id == "CZK");
+        WorldState Close(double spread) => engine.Advance(opening with
+        {
+            Currencies = opening.Currencies.Replace(dollar, dollar with { PolicyRate = koruna.PolicyRate + spread })
+        }, shockEnabled: false);
+        var neutral = Close(0);
+        var tighter = Close(.04);
+        static double Quote(WorldState world, string id) => world.Currencies.Single(c => c.Id == id).UnitsPerDollar;
+        Assert.True(Quote(tighter, "CZK") > Quote(neutral, "CZK"));
+        Assert.Equal(1, Quote(tighter, "USD"));
+        Assert.Equal(3.75, Quote(neutral, "SAR"), 10);
+        Assert.Equal(3.75, Quote(tighter, "SAR"), 10);
+        static double Reserves(WorldState world) => world.Countries.Single(c => c.Id == "SAU").EconomyReport!.External.ReservesUsd;
+        Assert.True(Reserves(tighter) < Reserves(neutral));
+    }
+
+    [Fact]
     public void OpeningEvidenceAndPaymentsRemainDistinctThroughTheFirstClose()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));

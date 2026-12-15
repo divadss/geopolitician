@@ -77,6 +77,20 @@ public sealed class EconomicAuditTests
     }
 
     [Fact]
+    public void PeggedRateGapIsSettledOnceThroughReservesAndPortfolioFlows()
+    {
+        ExternalAccounts Close(double spread, bool peg = true) => EconomicFinance.External(Country, 50, 0, 0, 0, 0, 0, 0,
+            null, .01, peg, 1, pegPolicySpread: spread);
+        var neutral = Close(0);
+        var outflow = Close(-.04);
+        var inflow = Close(.04);
+        Assert.True(outflow.ReservesUsd < neutral.ReservesUsd && neutral.ReservesUsd < inflow.ReservesUsd);
+        Assert.Equal(outflow.InterventionUsd, -inflow.InterventionUsd, 10);
+        Assert.Equal(0, outflow.InterventionUsd + outflow.PortfolioUsd, 10);
+        Assert.Equal(neutral.ReservesUsd, Close(-.04, false).ReservesUsd);
+    }
+
+    [Fact]
     public void FloatingAndFixedExchangeUseTheSameDecisionForReservesAndQuote()
     {
         ExternalAccounts Close(ExternalAccounts? prior) => EconomicFinance.External(Country, 50, 5, 0, 0, 0, 0, 0,

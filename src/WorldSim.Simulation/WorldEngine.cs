@@ -482,7 +482,7 @@ public sealed partial class WorldEngine
         var regions = new RegionState[_regions.Length];
         var countries = ImmutableArray.CreateBuilder<CountryState>(_countryRegions.Length);
         var crisisRisk = CrisisDiplomacy.InvestmentRisk(state.Security);
-        var inflation = new Dictionary<string, (double WeightedChange, double Weight)>(StringComparer.Ordinal);
+        var inflation = new Dictionary<string, (double WeightedChange, double Weight, double WeightedOpenness)>(StringComparer.Ordinal);
         var fiscal = PlanFiscalPolicies(state, month, movedRegions, reviews, out var civilFunding);
         timer.Next("opening");
         var serviceSettlement = _publicServices?.Close(state, month, schoolStaffShortageEnabled, healthcareRestrictionEnabled,
@@ -591,6 +591,7 @@ public sealed partial class WorldEngine
         {
             var definition = _scenario.Countries[index];
             var previous = state.Countries[index];
+            var openness = EconomicFinance.FinancialOpenness(previous);
             var investmentRisk = Economy.Adjust(previous.CrisisInvestmentRisk, Math.Min(.4, crisisRisk.GetValueOrDefault(previous.Id) + .5 * marketShock), 0.35);
             var hasState = previous.Institutions?.HasState != false;
             var usesMoney = previous.Institutions?.UsesMoney != false;
@@ -817,7 +818,7 @@ public sealed partial class WorldEngine
                     var basket = _scenario.History is null ? present : old.Accounts?.Expenditure.HouseholdConsumption ?? old.NominalOutput;
                     var previousBasket = inflation.GetValueOrDefault(localCurrency.Id);
                     inflation[localCurrency.Id] = (previousBasket.WeightedChange + (next.PriceIndex / old.PriceIndex - 1) * basket,
-                        previousBasket.Weight + basket);
+                        previousBasket.Weight + basket, previousBasket.WeightedOpenness + openness * basket);
                 }
             }
 
@@ -1266,7 +1267,7 @@ public sealed partial class WorldEngine
         anchor >= 0 && external?.FloatingAfterCrisis != true;
 
     private ImmutableArray<CurrencyState> CloseCurrencies(WorldState state, DateOnly date,
-        Dictionary<string, (double WeightedChange, double Weight)> inflation, Conversion[] conversions)
+        Dictionary<string, (double WeightedChange, double Weight, double WeightedOpenness)> inflation, Conversion[] conversions)
     {
         var currencies = state.Currencies.ToBuilder();
         // One authority per currency. Common currency areas retain their joint price target.
@@ -1281,7 +1282,8 @@ public sealed partial class WorldEngine
             var anchor = currencies[conversion.Anchor].Id;
             var area = inflation.GetValueOrDefault(anchor);
             inflation[anchor] = (area.WeightedChange + member.WeightedChange / conversion.Ratio,
-                area.Weight + member.Weight / conversion.Ratio);
+                area.Weight + member.Weight / conversion.Ratio,
+                area.WeightedOpenness + member.WeightedOpenness / conversion.Ratio);
         }
         for (var index = 0; index < currencies.Count; index++)
         {
@@ -1300,8 +1302,14 @@ public sealed partial class WorldEngine
             var correction = _scenario.GlobalCalibration && mandate is { History.Length: > 0 }
                 ? MarketDynamics.ExchangeCorrection(currency.UnitsPerDollar / _scenario.Currencies[index].UnitsPerDollar,
                     mandate.History[^1].Prices, elapsed) : 0;
-            var change = external is null ? Math.Clamp(monthlyInflation - .02 / 12, -.02, .02) :
-                Math.Clamp(monthlyInflation - .02 / 12 + .085 * external.ExchangePressure + correction,
+            // Compare rates from the same opening snapshot, even if USD has already closed.
+            // A currency union shares one spread, weighted like its consumption basket.
+            var rateEffect = _dollar < 0 || index == _dollar || PegApplies(_currencyAnchors[index], external) ? 0 :
+                MarketDynamics.InterestRateEffect(currency.PolicyRate - state.Currencies[_dollar].PolicyRate,
+                    aggregate.WeightedOpenness / aggregate.Weight);
+            var priceChange = monthlyInflation - .02 / 12 + rateEffect;
+            var change = external is null ? Math.Clamp(priceChange, -.02, .02) :
+                Math.Clamp(priceChange + MarketDynamics.ExchangePressureResponse * external.ExchangePressure + correction,
                     -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
             // The statistical rate converges towards the commercial market.
             // No change of units, asset write-down or overnight GDP shock.

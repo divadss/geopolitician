@@ -24,6 +24,18 @@ public sealed class FinancialCalibrationTests
     }
 
     [Fact]
+    public void InterestSpreadHasBoundedMonthlyEffectAndRespectsMarketAccess()
+    {
+        Assert.Equal(0, MarketDynamics.InterestRateEffect(0, 1));
+        Assert.Equal(0, MarketDynamics.InterestRateEffect(.10, 0));
+        Assert.Equal(-.001, MarketDynamics.InterestRateEffect(.04, 1), 12);
+        Assert.Equal(.001, MarketDynamics.InterestRateEffect(-.04, 1), 12);
+        Assert.Equal(-.0005, MarketDynamics.InterestRateEffect(.04, .5), 12);
+        Assert.Equal(.003, MarketDynamics.InterestRateEffect(-.80, 1), 12);
+        Assert.Equal(-.0015, MarketDynamics.InterestRateEffect(.80, .5), 12);
+    }
+
+    [Fact]
     public void ExchangeAdjustmentUsesOnlyRealDivergenceAndDoesNotEraseACrisis()
     {
         var foreign = Math.Pow(1.02, 10);

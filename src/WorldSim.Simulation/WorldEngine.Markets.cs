@@ -405,9 +405,13 @@ public sealed partial class WorldEngine
             var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
             var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
+            var anchor = _currencyAnchors[currency];
+            var pegged = PegApplies(anchor, old?.External);
+            var pegSpread = pegged && _cashIssuers[currency] < 0
+                ? opening.Currencies[currency].PolicyRate - opening.Currencies[anchor].PolicyRate : 0;
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _cashIssuers[currency] >= 0 || PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0);
+                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread);
             external = external with
             {
                 Other = flow.Other,

@@ -170,13 +170,17 @@ internal static class EconomicFinance
             country.Banking?.CapitalConstrained == true ? "Capital constrained" : "Normal");
     }
 
+    internal static double FinancialOpenness(CountryState country) =>
+        (country.Institutions?.Practice.Axes.InternationalOpenness ?? 60) / 100 * (country.Access?.FinancialAccess ?? 1);
+
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
-        double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0)
+        double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
+        double pegPolicySpread = 0)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
         var independence = (axes?.ExecutiveChecks ?? 60) / 100;
-        var openness = (axes?.InternationalOpenness ?? 60) / 100 * (country.Access?.FinancialAccess ?? 1);
+        var openness = FinancialOpenness(country);
         var target = Math.Clamp(.015 + .012 * (1 - independence) + .12 * Math.Max(0, openingInflation - .02), .012, .075);
         var credibility = Math.Clamp(.96 * (previous?.Credibility ?? (.5 + .4 * independence)) +
             .04 * Math.Max(0, .96 - 2 * Math.Abs((inflation ?? target) - target)), .12, 1);
@@ -184,6 +188,10 @@ internal static class EconomicFinance
             (country.Banking?.CapitalConstrained == true ? .012 : 0) + Math.Max(0, .65 - credibility) * .1);
         var balance = exports - imports + income + transfers + inward - outward + developmentFinance;
         var desired = -.78 * balance * openness - output * risk * openness;
+        // For pegs the same rate pressure enters portfolio demand and reserve
+        // intervention instead of moving the quote. Positive demand attracts funds.
+        if (peg)
+            desired -= output * MarketDynamics.InterestRateEffect(pegPolicySpread, openness) / MarketDynamics.ExchangePressureResponse;
         var stock = previous?.ReservesUsd ?? country.InheritedReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
         var flow = balance + desired;
         var interventionShare = Math.Max(peg ? .95 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
