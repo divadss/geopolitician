@@ -76,6 +76,10 @@ public sealed class CustomsTests
         var second = Month(engine, first);
         var reports = second.Countries.Select(c => c.EconomyReport!).ToArray();
         Assert.True(reports.Sum(r => r.Customs!.RedirectedUsd) > 0);
+        // Delivery friction still limits the shipment after switching to a lower-duty supplier.
+        var suppliers = reports.SelectMany(r => r.Suppliers).ToArray();
+        Assert.Contains(suppliers, s => s.Quota is > 0 and < 1 && s.RedirectedUsd > 0);
+        Assert.All(suppliers.Where(s => s.Quota == 0), s => Assert.Equal(0, s.RedirectedUsd));
         // Food stocks can cover the entire month without any international shipments.
         var month = new CustomsUnion(scenario).Review(first, second.Date, ImmutableArray.CreateBuilder<WorldEvent>());
         var us = scenario.Countries.Single(c => c.Id == "USA");

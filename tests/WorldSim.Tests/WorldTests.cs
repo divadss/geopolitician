@@ -515,23 +515,28 @@ public sealed class WorldTests : IDisposable
             states[scenario.Countries.Single(country => country.Id == id).Regions[0].Id];
 
         var czechia = FirstRegion("CZE", regions);
-        var unitedStates = FirstRegion("USA", regions);
+        var usa = scenario.Countries.Single(country => country.Id == "USA");
+        var alabama = regions["US-AL"];
+        var local = usa.Regions.Single(region => region.Id == alabama.Id).Opening!;
         var japan = FirstRegion("JPN", regions);
         Assert.Equal(0.91236, scenario.Countries.Single(country => country.Id == "CZE").Opening!.Employment, 5);
         Assert.Equal(0.958, czechia.Employment, 5);
-        Assert.Equal(0.96008, unitedStates.Employment, 5);
+        Assert.Equal(0.96008, usa.Opening!.Employment, 5);
+        Assert.Equal(local.Employment, alabama.Employment, 5);
+        Assert.NotEqual(usa.Opening.Employment, alabama.Employment);
         Assert.Equal(0.95252, japan.Employment, 5);
-        Assert.Equal(78.2, unitedStates.Satisfaction, 1);
+        Assert.Equal(78.2, usa.Opening.Satisfaction, 1);
+        Assert.Equal(local.Satisfaction, alabama.Satisfaction, 5);
         Assert.Equal(60.9, japan.Satisfaction, 1);
-        Assert.True(unitedStates.PurchasingPower > japan.PurchasingPower);
+        Assert.True(alabama.PurchasingPower > japan.PurchasingPower);
         Assert.True(japan.PurchasingPower > czechia.PurchasingPower);
         Assert.True(FirstRegion("VAT", regions).PurchasingPower > 0);
 
         do world = engine.Advance(world, true);
         while (world.Date.Day != 1);
         var settled = world.Regions.ToDictionary(region => region.Id, StringComparer.Ordinal);
-        Assert.True(FirstRegion("USA", settled).Employment > settled["CZ-42"].Employment);
-        Assert.True(FirstRegion("USA", settled).PurchasingPower > FirstRegion("JPN", settled).PurchasingPower);
+        Assert.True(settled[alabama.Id].Employment > settled["CZ-42"].Employment);
+        Assert.True(settled[alabama.Id].PurchasingPower > FirstRegion("JPN", settled).PurchasingPower);
     }
 
     [Fact]

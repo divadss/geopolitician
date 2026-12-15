@@ -70,8 +70,13 @@ public sealed class CivilCalibrationTests
             var ages = development.Ages;
             var observation = development.Observation;
             var profile = evidence.Profile(id, 2000)!;
-            var expected = PopulationDynamics.Advance(id, null, ages, observation, profile.Mortality);
-            var unweighted = PopulationDynamics.Advance(id, null, ages, observation);
+            // The life table allocates the remaining deaths after the youngest cohort is settled.
+            var rural = Assert.IsType<RuralConditions>(development.Rural);
+            var risk = Assert.IsType<double>(rural.UnderFiveRisk);
+            var youngest = Math.Min(observation.Deaths, (long)Math.Round(observation.Births * risk));
+            Assert.Equal(youngest, rural.UnderFiveDeaths);
+            var expected = PopulationDynamics.Advance(id, null, ages, observation, profile.Mortality, youngest);
+            var unweighted = PopulationDynamics.Advance(id, null, ages, observation, underFive: youngest);
             Assert.Equal(observation.Population, ages.Children + ages.WorkingAge + ages.Seniors);
             Assert.Equal(expected.Seniors, ages.Seniors);
             Assert.NotEqual(unweighted.Seniors, ages.Seniors);

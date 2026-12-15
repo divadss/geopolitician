@@ -94,13 +94,13 @@ internal sealed class IndustrialTradeMarket(
                 for (var k = ordered.Length - 1; k >= 0; k--)
                 {
                     var i = ordered[k];
-                    if (terms[i].Quota < 1 || limits[i] <= 0) continue;
+                    if (terms[i].Restricted || limits[i] <= 0) continue;
                     var original = requested[i] - diverted[i];
                     foreach (var j in ordered)
                     {
                         if (j == i) break;
                         var gap = terms[i].Tariff - terms[j].Tariff;
-                        if (gap <= 0 || terms[j].Quota < 1 || limits[j] <= 0 || terms[i].Freight + gap <= terms[j].Freight) continue;
+                        if (gap <= 0 || terms[j].Restricted || limits[j] <= 0 || terms[i].Freight + gap <= terms[j].Freight) continue;
                         var moved = original + diverted[i] - requested[i];
                         var transfer = Math.Min(spare[j], original * Math.Min(.6, gap * 1.4) - moved);
                         if (transfer <= 0 || offers[openRoutes[j].From] <= 0) continue;

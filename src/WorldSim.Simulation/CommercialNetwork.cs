@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 internal sealed class CommercialNetwork
 {
     internal readonly record struct Offer(CapacitatedLink Route, double Freight, double Tariff, double Quota,
-        bool Historical, DateOnly ReviewOn, IndustrialDuties? Duties = null, string? Agreement = null);
+        bool Historical, DateOnly ReviewOn, IndustrialDuties? Duties = null, string? Agreement = null, bool Restricted = false);
     private readonly record struct Pair(int From, int To, double Base, double Distance,
         BilateralRelationship? Opening, string Key, IndustrialBasket? Basket);
     private readonly CustomsUnion? _customs;
@@ -152,8 +152,10 @@ internal sealed class CommercialNetwork
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations).FromFirst;
                 var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
-                // Embargoes already in force at the opening apply only to the named pair.
-                // New restrictions are supplied by the diplomatic simulation above.
+                // Separate binding restrictions from routine delivery friction. Only
+                // unrestricted partners can expand their orders in response to tariffs.
+                var sectorAccess = TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
+                var restricted = quota < 1 || sectorAccess < 1;
                 if (CivilRelations.Link(buyer, seller.Id) is { } civic)
                 {
                     quota *= (.72 + .28 * civic.Border) * (.93 + .07 * civic.Commerce);
@@ -163,7 +165,7 @@ internal sealed class CommercialNetwork
                 var partner = _access[b]?.Patron == seller.Id || _access[_owners[pair.From]]?.Patron == buyer.Id;
                 var embargo = _access[b]?.Embargo == seller.Id || _access[_owners[pair.From]]?.Embargo == buyer.Id;
                 if (embargo && affinity < 20) quota = 0;
-                quota *= TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
+                quota *= sectorAccess;
                 var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
                 if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
                 var terms = customs?.Quote(b, _owners[pair.From], pair.Basket?.EffectiveRates);
@@ -205,7 +207,7 @@ internal sealed class CommercialNetwork
                 if (pair.Base <= 0 && old is null && prior.Length > 0 && prior.All(c => c.Supplier != seller.Id))
                     amount *= .5; // New sources ramp up before the first full contract.
                 var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, pair.Base > 0,
-                    old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement);
+                    old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement, restricted || quota == 0);
                 if (pair.Base > 0) yield return contract;
                 else if (quota > 0) options.Add((score * (old is null ? 1 : 3), contract));
             }
