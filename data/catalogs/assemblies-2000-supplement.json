@@ -3847,10 +3847,12 @@
         "name": "Reformists"
       },
       "religious-minorities": {
-        "name": "Religious minorities"
+        "name": "Religious minorities",
+        "unaffiliated": true
       },
       "undecided": {
-        "name": "Undecided"
+        "name": "Undecided",
+        "unaffiliated": true
       },
       "list-of-hope": {
         "name": "List of Hope"

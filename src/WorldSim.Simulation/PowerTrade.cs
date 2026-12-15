@@ -57,7 +57,7 @@ internal sealed partial class PowerMarket
                 if (route.Via.Length > 0 && observed.Contains((Atlas.Lines[i].A, Atlas.Lines[i].B))) return null;
             }
             var access = Access(s.Id, b.Id);
-            if (k == 0 && b.Id == "USA" && s.Id == "IRN") return null;
+            if (TradeAccess.Fraction(s.Id, b.Id, month, TradeSector.Energy) == 0) return null;
             var prior = s.Id;
             foreach (var id in route.Via)
             {

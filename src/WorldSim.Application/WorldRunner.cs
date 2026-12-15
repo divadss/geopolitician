@@ -21,7 +21,8 @@ public sealed partial class WorldRunner
         _store = store;
         _clock = clock;
         var (existing, discardedBranch) = store.Load(scenario.Id, scenario.SaveGeneration);
-        Scenario = existing is null ? scenario : RestoreOpeningOutput(scenario, existing.OpeningRegionalOutput);
+        Scenario = existing is null ? scenario :
+            RestoreOpeningOutput(RestoreRialBasis(scenario, existing), existing.OpeningRegionalOutput);
         _engine = new WorldEngine(Scenario);
         if (existing is not null && _engine.CanRestore(existing.World))
         {
@@ -43,8 +44,8 @@ public sealed partial class WorldRunner
             }
 
             var openingOutput = scenario.OriginalRegionalOutput is { } original
-                ? scenario.Countries.SelectMany(country => country.Regions)
-                    .Where(region => original.ContainsKey(region.Id))
+                ? scenario.Countries.SelectMany(country => country.Regions
+                    .Where(region => original.ContainsKey(region.Id) || country.CurrencyId == "IRR"))
                     .ToDictionary(region => region.Id, region => region.MonthlyOutputMillions, StringComparer.Ordinal)
                 : null;
             _current = new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0,
@@ -53,6 +54,30 @@ public sealed partial class WorldRunner
                 discardedBranch: discardedBranch ?? existing?.BranchId);
         }
         ResetClock();
+    }
+
+    // Before the statistical rebase, World 2000 stored the rial accounts at
+    // the preferential rate. Preserve that unit for the lifetime of those runs.
+    private static Scenario RestoreRialBasis(Scenario scenario, RunState run)
+    {
+        if (scenario.Id != "world-2000" || run.OpeningRegionalOutput is not { } saved ||
+            scenario.Countries.FirstOrDefault(c => c.Id == "IRN") is not { } iran ||
+            iran.Regions.Any(r => saved.ContainsKey(r.Id)) ||
+            scenario.History?.Currencies.GetValueOrDefault(iran.Id)?.UnitsPerDollar is not { } prior ||
+            scenario.Currencies.FirstOrDefault(c => c.Id == iran.CurrencyId) is not { } currency ||
+            currency.UnitsPerDollar == prior) return scenario;
+        var factor = prior / currency.UnitsPerDollar;
+        return scenario with
+        {
+            Currencies = [.. scenario.Currencies.Select(c => c.Id == iran.CurrencyId ? c with { UnitsPerDollar = prior } : c)],
+            Countries = [.. scenario.Countries.Select(c => c.Id != iran.Id ? c : c with
+            {
+                OpeningDebtMillions = c.OpeningDebtMillions * factor,
+                Regions = [.. c.Regions.Select(r => r with { MonthlyOutputMillions = r.MonthlyOutputMillions * factor })]
+            })],
+            Pensions = scenario.Pensions is { } pensions ? [.. pensions.Select(p => p.CountryId == iran.Id
+                ? p with { AnnualSpendingMillions = p.AnnualSpendingMillions * factor } : p)] : null
+        };
     }
 
     private static Scenario RestoreOpeningOutput(Scenario scenario, IReadOnlyDictionary<string, double>? saved)

@@ -163,6 +163,7 @@ internal sealed class CommercialNetwork
                 var partner = _access[b]?.Patron == seller.Id || _access[_owners[pair.From]]?.Patron == buyer.Id;
                 var embargo = _access[b]?.Embargo == seller.Id || _access[_owners[pair.From]]?.Embargo == buyer.Id;
                 if (embargo && affinity < 20) quota = 0;
+                quota *= TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
                 var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
                 if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
                 var terms = customs?.Quote(b, _owners[pair.From], pair.Basket?.EffectiveRates);

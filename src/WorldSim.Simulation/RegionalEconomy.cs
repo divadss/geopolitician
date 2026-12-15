@@ -114,7 +114,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var oilChange = progress?.Industry?.Sector == "Oil" ? 0 : fuels[0].Production / startFlow.OpeningOilTwh - 1;
             var gasChange = fuels[1].Production / startFlow.OpeningGasTwh - 1;
             var gasWeight = Math.Clamp(startFlow.OpeningGasTwh / (startFlow.OpeningGasTwh + startFlow.OpeningOilTwh), .12, .75);
-            var exposure = exporter.MiningShare * (ExporterProfile.LocalSector(region.Id) == "Energy" ? .62 : .34);
+            var exposure = exporter.MiningShare * (RegionalProfile.Specialization(region.Id) == "Energy" ? .62 : .34);
             potential *= 1 + exposure * Math.Clamp(oilChange * (1 - gasWeight) + gasChange * gasWeight, -.85, 1.5);
         }
         else if (progress?.Industry?.Sector != "Oil" &&

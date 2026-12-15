@@ -286,7 +286,9 @@
     "annualDemand": 2014.772
   },
   "DZA": {
-    "annualDemand": 9328.221
+    "annualDemand": 9328.221,
+    "selfSufficiency": 0.65,
+    "imports": { "share": 0.35, "suppliers": ["FRA", "CAN", "ARG", "AUS"], "estimatedSuppliers": true }
   },
   "ECU": {
     "annualDemand": 2994.562
@@ -436,7 +438,9 @@
     "annualDemand": 1482.451
   },
   "IRN": {
-    "annualDemand": 21019.913
+    "annualDemand": 21019.913,
+    "selfSufficiency": 0.86,
+    "imports": { "share": 0.14, "suppliers": ["AUS", "CAN", "ARG", "FRA"], "estimatedSuppliers": true }
   },
   "IRQ": {
     "annualDemand": 5417.648

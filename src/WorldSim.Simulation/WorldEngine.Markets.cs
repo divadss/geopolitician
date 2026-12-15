@@ -19,6 +19,7 @@ public sealed partial class WorldEngine
         public long ForeignResidents;
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
         public double Digital, Royalties;
+        public OtherTrade? Other;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
     }
 
@@ -61,7 +62,8 @@ public sealed partial class WorldEngine
             if (size <= 0) continue;
             foreach (var (buyer, weight, access) in markets)
             {
-                var value = supply * weight / size * access;
+                var value = supply * weight / size * access *
+                    TradeAccess.Fraction(c.Id, world.Countries[buyer].Id, world.Date.AddMonths(-1), TradeSector.Services);
                 if (value <= 0) continue;
                 offers.Add((seller, buyer, value, royalties / supply));
                 requested[buyer] += value;
@@ -158,7 +160,8 @@ public sealed partial class WorldEngine
                 var ties = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
                 var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
                 var stress = source.EconomyReport?.Funding?.Stress ?? 0;
-                var fdi = amount * .065 * openness * (1 - risk) * (1 - .6 * stress)
+                var fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment)
+                    * amount * .065 * openness * (1 - risk) * (1 - .6 * stress)
                     * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
                 accounts[buyer].Link(source.Id, fdi, claim, stress);
                 accounts[buyer].Inward += fdi;
@@ -173,6 +176,7 @@ public sealed partial class WorldEngine
                 accounts[seller].TransitRevenue += revenue;
                 Record(seller, buyer, revenue);
             });
+        if (_scenario.Id == "world-2000") OtherCommerce(world, accounts, Record);
         return accounts;
     }
 
@@ -404,6 +408,11 @@ public sealed partial class WorldEngine
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
                 _cashIssuers[currency] >= 0 || PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0);
+            external = external with
+            {
+                Other = flow.Other,
+                Rates = _scenario.Id == "world-2000" ? TradeAccess.Rates(country.Id, month, quote) : null
+            };
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
             var commonCurrency = _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);

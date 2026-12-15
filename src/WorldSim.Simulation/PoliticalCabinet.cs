@@ -5,6 +5,19 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
+    // Parliamentary passage precedes Guardian Council review. An unresolved
+    // dispute may be referred by the supreme authority for mediation (Art. 112).
+    internal static string ConstitutionalReview(Bill bill, PowerBalance power, int yes, int total,
+        double review, double mediation)
+    {
+        var reform = bill.Title == "Electoral safeguards" && bill.Direction > 0;
+        var resistance = (reform ? .55 : .13) + .002 * (power.Loyalty - power.ReformPressure);
+        if (review >= Math.Clamp(resistance, .02, .88)) return "Cleared";
+        var consensus = yes / (double)Math.Max(1, total);
+        var referral = Math.Clamp((consensus - .5) * .9 + .002 * power.Legitimacy, 0, .7);
+        return mediation < referral ? "Mediated" : "Returned";
+    }
+
     private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
         if (update == null && prior is not null && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
@@ -46,6 +59,14 @@ internal sealed partial class PoliticalMonth
         var transfers = prior?.Transfers ?? 0;
         var payroll = prior?.Payroll ?? 0;
         var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!;
+        if (country.Id == "IRN" && power.Regime == "Clerical republic" &&
+            state.ExecutiveCycle?.Officeholder.PartyId is { } president)
+        {
+            // Presidential tickets have different identifiers from parliamentary lists.
+            var reform = president is "IR-REFORM" or "IR-MOUSAVI" or "IR-KARROUBI" or "IR-ROUHANI" or "IR-RAFSANJANI";
+            var allies = reform ? "servants-of-irans-construction" : "society-of-combatant-clergy";
+            lead = parties.FirstOrDefault(p => p.Id == president) ?? parties.FirstOrDefault(p => p.Id == allies) ?? lead;
+        }
         var partner = parties.Where(p => assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
@@ -80,7 +101,12 @@ internal sealed partial class PoliticalMonth
                     if (seats > 0) yes += division[p.Id] = (int)Math.Round(fraction * seats);
                     upperYes += (int)Math.Round(fraction * (senate?.GetValueOrDefault(p.Id) ?? 0));
                 }
-                var total = council ? 100 : assembly!.Seats.Values.Sum();
+                var total = council ? 100 : PoliticalBallots.Occupied(assembly!);
+                if (!council && country.Id == "IRN" && assembly!.Seats.TryGetValue("religious-minorities", out var reserved))
+                {
+                    yes -= division.GetValueOrDefault("religious-minorities");
+                    yes += division["religious-minorities"] = MembersSupporting("minority/" + bill.Title, reserved, power.Approval);
+                }
                 if (council) yes = (int)Math.Round(power.Loyalty);
                 int? upper = senate == null || council ? null : upperYes;
                 double? referendum = bill.Title == "Electoral safeguards" && (axes.DirectParticipation > 45 || country.Id == "CHE") ?
@@ -88,6 +114,13 @@ internal sealed partial class PoliticalMonth
                 var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
                 var vote = ChamberVote(bill, power, assembly, division, yes, total, passed);
+                if (vote.Passed && country.Id == "IRN" && power.Regime == "Clerical republic")
+                {
+                    var review = ConstitutionalReview(bill, power, yes, total, Draw("review/" + bill.Title),
+                        Draw("mediation/" + bill.Title));
+                    vote.Passed = review != "Returned";
+                    bill = bill with { Review = review };
+                }
                 (yes, total, passed) = (vote.Yes, vote.Total, vote.Passed);
                 passed &= referendum is null or > 50;
                 bills[i] = bill with
@@ -162,7 +195,7 @@ internal sealed partial class PoliticalMonth
             var roll = Draw("agenda");
             var emergency = power.CrisisMonths > 1 || power.Leader.Ambition > 65 && axes.ExecutiveChecks < 55;
             var reformWindow = prior != null && institutions.Transition == null && (date.DayNumber - institutions.Since.DayNumber) >= 365;
-            var dominant = assembly != null && assembly.Seats.GetValueOrDefault(lead.Id) > .67 * assembly.Seats.Values.Sum();
+            var dominant = assembly != null && assembly.Seats.GetValueOrDefault(lead.Id) > .67 * PoliticalBallots.Occupied(assembly);
             var pressure = lead.Organization?.Wings is { Count: > 0 } factions ? factions[0].Share : 33;
             var proposal = reformWindow && pressure > 42 && power.ReformPressure > 40 && power.Competition < 46 && roll < .45 ? "Electoral safeguards" :
                 reformWindow && dominant && lead.Program.Liberties < 42 && roll < .25 ? "Executive powers" :

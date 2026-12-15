@@ -186,6 +186,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <small v-if="bill.decided">For {{ bill.yes }}/{{ bill.total }}
           <template v-if="bill.upperYes != null"> · Upper {{ bill.upperYes }}/{{ life.system.upperSeats }}</template>
           <template v-if="bill.delegationsYes != null"> · <span>State delegations</span> {{ bill.delegationsYes }}/4</template>
+          <template v-if="bill.review"> · <span>{{ bill.review === 'Cleared' ? 'Council approval' : bill.review === 'Mediated' ? 'Approved after mediation' : 'Returned by council' }}</span></template>
           <template v-if="bill.assent != null"> · <span>{{ bill.assent ? 'Royal assent' : 'Assent withheld' }}</span></template>
           <template v-if="bill.referendum != null"> · Referendum {{ pct(bill.referendum) }}</template>
           <template v-if="bill.status !== 'Rejected'"> · Implemented {{ pct(100 * bill.implementation) }}</template>

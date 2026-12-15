@@ -96,7 +96,10 @@ internal static class HistoricalWorldLoader
             var identity = history.Territories[country.Id];
             var original = originalCurrencies[country.CurrencyId];
             var id = opening.ActiveId ?? opening.HistoricalCode;
-            var exchange = opening.UnitsPerDollar ?? original.UnitsPerDollar;
+            // The preferential rial rate applied to selected imports only.
+            // Rebase both debt and output using WDI PA.NUS.ATLS in the loop below.
+            var exchange = scenario.Id == "world-2000" && id == "IRR" ? 5731 :
+                opening.UnitsPerDollar ?? original.UnitsPerDollar;
             if (!currencies.TryGetValue(id, out var currency))
             {
                 var rate = originalCurrencies.GetValueOrDefault(id)?.ReferenceRate ?? original.ReferenceRate;

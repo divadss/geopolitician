@@ -865,7 +865,7 @@ export interface PoliticalReport {
   bills: {
     title: string; proposed: string; decided: string | null; yes: number; total: number; status: string
     implementation: number; referendum: number | null; upperYes: number | null
-    assent?: boolean | null; delegationsYes?: number | null
+    review?: string | null; assent?: boolean | null; delegationsYes?: number | null
     sponsor?: string; amendment?: string; division?: Record<string, number>
   }[]
   history: { date: string; kind: string; detail: string }[]

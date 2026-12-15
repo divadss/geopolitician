@@ -1303,6 +1303,10 @@ public sealed partial class WorldEngine
             var change = external is null ? Math.Clamp(monthlyInflation - .02 / 12, -.02, .02) :
                 Math.Clamp(monthlyInflation - .02 / 12 + .085 * external.ExchangePressure + correction,
                     -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
+            // The statistical rate converges towards the commercial market.
+            // No change of units, asset write-down or overnight GDP shock.
+            if (_scenario.Id == "world-2000" && currency.Id == "IRR")
+                change += TradeAccess.Convergence(state.Date);
             currencies[index] = currency with
             {
                 PolicyRate = Math.Clamp(_scenario.GlobalCalibration

@@ -54,5 +54,9 @@ public sealed record Minister(string Office, string Party, string Name, double S
 public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,
     double Implementation, double? Referendum = null, int? UpperYes = null, string? Sponsor = null, string? Amendment = null,
     IReadOnlyDictionary<string, int>? Division = null, double Direction = 1,
-    bool? Assent = null, int? DelegationsYes = null);
+    bool? Assent = null, int? DelegationsYes = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Review { get; init; }
+}
 public sealed record PoliticalRecord(DateOnly Date, string Kind, string Detail);

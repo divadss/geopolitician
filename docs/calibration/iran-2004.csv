@@ -1,0 +1,585 @@
+id,name,year,indicator,before,after,reference
+IRN,Írán,2000,imports,2.748962,22.880944,21.688407
+IRN,Írán,2000,exports,31.477384,31.454358,23.526115
+IRN,Írán,2000,oil,2291.387021,2295.789056,2229.067
+IRN,Írán,2000,gas,574.673535,590.968744,563.366
+IRN,Írán,2000,electricity,119.454105,119.713439,119.35
+IRN,Írán,2000,arrivals,364016,1466499,1342000
+IRN,Írán,2000,peak_gap,0.0,0.0,
+IRN,Írán,2000,shortage,0.0,0.0,
+IRN,Írán,2000,payroll,75.089158,17.985255,
+IRN,Írán,2000,resources,12.955754,44.709836,
+IRN,Írán,2000,dividends,1.356012,25.767552,
+IRN,Írán,2000,ground,98.756262,97.189212,
+IRN,Írán,2000,rate,1846.004224,1765.0,1764.856069
+IRN,Írán,2000,debt,17.525973,19.763227,
+IRN,Írán,2001,imports,2.063383,24.674447,26.939209
+IRN,Írán,2001,exports,32.940077,33.366306,24.491812
+IRN,Írán,2001,oil,2324.417823,2334.422426,2207.432
+IRN,Írán,2001,gas,575.091923,702.312225,626.052
+IRN,Írán,2001,electricity,119.237954,120.463135,127.59
+IRN,Írán,2001,arrivals,355581,1534850,1402000
+IRN,Írán,2001,peak_gap,0.0,0.0,
+IRN,Írán,2001,shortage,0.0,0.0,
+IRN,Írán,2001,payroll,76.300273,18.604588,
+IRN,Írán,2001,resources,13.479105,46.078317,
+IRN,Írán,2001,dividends,1.146892,25.89091,
+IRN,Írán,2001,ground,97.63078,95.009263,
+IRN,Írán,2001,rate,2064.688813,1765.0,1753.985685
+IRN,Írán,2001,debt,13.456604,17.690061,
+IRN,Írán,2002,imports,1.553648,26.130161,30.560192
+IRN,Írán,2002,exports,33.062028,34.37524,31.40285
+IRN,Írán,2002,oil,2354.267271,2369.475749,2083.198
+IRN,Írán,2002,gas,576.523657,768.360183,744.471
+IRN,Írán,2002,electricity,120.558882,129.263503,138.23
+IRN,Írán,2002,arrivals,244771,1295365,1585000
+IRN,Írán,2002,peak_gap,0.0,0.0,
+IRN,Írán,2002,shortage,0.0,0.0,
+IRN,Írán,2002,payroll,79.864771,23.049741,
+IRN,Írán,2002,resources,11.388434,44.501203,
+IRN,Írán,2002,dividends,1.215926,24.941963,
+IRN,Írán,2002,ground,96.66006,93.488879,
+IRN,Írán,2002,rate,1906.902265,6754.888003,6907.034456
+IRN,Írán,2002,debt,10.720923,15.239712,
+IRN,Írán,2003,imports,2.152194,28.970853,39.575354
+IRN,Írán,2003,exports,33.78758,34.720192,37.411895
+IRN,Írán,2003,oil,2378.860903,2398.454993,2350.304
+IRN,Írán,2003,gas,578.077854,890.943753,780.876
+IRN,Írán,2003,electricity,123.12069,145.028176,151.65
+IRN,Írán,2003,arrivals,225028,1461979,1546000
+IRN,Írán,2003,peak_gap,30.47877,0.0,
+IRN,Írán,2003,shortage,2.542072,0.0,
+IRN,Írán,2003,payroll,81.271022,29.130157,
+IRN,Írán,2003,resources,9.126645,40.304274,
+IRN,Írán,2003,dividends,1.235365,22.530321,
+IRN,Írán,2003,ground,95.601223,91.671523,
+IRN,Írán,2003,rate,1855.989634,8299.810173,8193.887519
+IRN,Írán,2003,debt,8.066174,12.694078,
+IRN,Írán,2004,imports,2.35187,30.453083,48.9043
+IRN,Írán,2004,exports,35.725849,35.642526,47.439813
+IRN,Írán,2004,oil,2422.310366,2445.972782,2428.724
+IRN,Írán,2004,gas,585.951942,897.01636,910.401
+IRN,Írán,2004,electricity,127.572181,155.15985,162.76
+IRN,Írán,2004,arrivals,225049,1600983,1659000
+IRN,Írán,2004,peak_gap,67.585013,0.0,
+IRN,Írán,2004,shortage,5.637155,0.0,
+IRN,Írán,2004,payroll,82.981649,34.038051,
+IRN,Írán,2004,resources,8.130577,37.674774,
+IRN,Írán,2004,dividends,0.949304,20.805385,
+IRN,Írán,2004,ground,94.455078,89.845081,
+IRN,Írán,2004,rate,1921.605304,9089.751182,8613.989421
+IRN,Írán,2004,debt,6.084138,10.799981,
+IRN,Írán,2004,gdp,29.587707,25.565001,25.438629
+IRN,Írán,2004,pop,6.0226,6.028014,5.77798
+IRN,Írán,2004,unemployment,11.644416,10.6855,10.3
+DZA,Alžírsko,2000,imports,0.953143,13.305249,11.390171
+DZA,Alžírsko,2000,exports,22.630181,23.283477,23.050166
+DZA,Alžírsko,2000,oil,798.311269,814.35746,776.733
+DZA,Alžírsko,2000,gas,937.758978,938.188254,918.886
+DZA,Alžírsko,2000,electricity,25.391977,25.391977,25.4
+DZA,Alžírsko,2000,arrivals,653000,757186,866000
+DZA,Alžírsko,2000,peak_gap,0.0,0.0,
+DZA,Alžírsko,2000,shortage,0.0,0.0,
+DZA,Alžírsko,2000,payroll,37.125722,3.522987,
+DZA,Alžírsko,2000,resources,4.600114,26.459507,
+DZA,Alžírsko,2000,dividends,0.035768,14.367471,
+DZA,Alžírsko,2000,ground,98.659462,97.139895,
+DZA,Alžírsko,2000,rate,67.186408,70.378328,
+DZA,Alžírsko,2000,debt,71.121285,73.525726,
+DZA,Alžírsko,2001,imports,1.040395,14.884411,12.125335
+DZA,Alžírsko,2001,exports,23.69023,25.117583,20.272584
+DZA,Alžírsko,2001,oil,811.544043,857.332948,764.684
+DZA,Alžírsko,2001,gas,939.278775,937.818856,864.725
+DZA,Alžírsko,2001,electricity,25.35853,25.35853,26.62
+DZA,Alžírsko,2001,arrivals,496861,669019,
+DZA,Alžírsko,2001,peak_gap,99.643782,0.0,
+DZA,Alžírsko,2001,shortage,15.599914,0.0,
+DZA,Alžírsko,2001,payroll,39.950872,5.74173,
+DZA,Alžírsko,2001,resources,3.738552,25.660687,
+DZA,Alžírsko,2001,dividends,0.031243,13.831516,
+DZA,Alžírsko,2001,ground,97.38212,94.637418,
+DZA,Alžírsko,2001,rate,55.61649,62.595322,
+DZA,Alžírsko,2001,debt,67.603928,72.09072,
+DZA,Alžírsko,2002,imports,1.212776,16.564714,14.427028
+DZA,Alžírsko,2002,exports,23.074449,25.549333,20.384692
+DZA,Alžírsko,2002,oil,821.076648,897.639318,824.497
+DZA,Alžírsko,2002,gas,940.94117,936.991106,889.416
+DZA,Alžírsko,2002,electricity,25.390748,25.699919,27.65
+DZA,Alžírsko,2002,arrivals,408939,598118,
+DZA,Alžírsko,2002,peak_gap,0.0,0.0,
+DZA,Alžírsko,2002,shortage,0.0,0.0,
+DZA,Alžírsko,2002,payroll,42.084585,6.62746,
+DZA,Alžírsko,2002,resources,1.770773,25.772419,
+DZA,Alžírsko,2002,dividends,0.011961,13.886606,
+DZA,Alžírsko,2002,ground,96.249741,92.569084,
+DZA,Alžírsko,2002,rate,48.829152,57.562005,
+DZA,Alžírsko,2002,debt,64.885017,68.342907,
+DZA,Alžírsko,2003,imports,1.327098,18.068155,16.239633
+DZA,Alžírsko,2003,exports,22.867827,26.040349,26.210435
+DZA,Alžírsko,2003,oil,828.831517,937.334891,918.828
+DZA,Alžírsko,2003,gas,942.740116,939.023116,938.576
+DZA,Alžírsko,2003,electricity,25.418799,26.257559,29.57
+DZA,Alžírsko,2003,arrivals,392355,583694,
+DZA,Alžírsko,2003,peak_gap,0.0,0.0,
+DZA,Alžírsko,2003,shortage,0.0,0.0,
+DZA,Alžírsko,2003,payroll,43.78838,6.957456,
+DZA,Alžírsko,2003,resources,0.59832,26.162972,
+DZA,Alžírsko,2003,dividends,0.003966,14.093189,
+DZA,Alžírsko,2003,ground,95.22643,90.788915,
+DZA,Alžírsko,2003,rate,45.876638,54.838983,
+DZA,Alžírsko,2003,debt,62.774929,64.02441,
+DZA,Alžírsko,2004,imports,1.415623,19.724703,21.108012
+DZA,Alžírsko,2004,exports,23.794179,27.693547,35.288382
+DZA,Alžírsko,2004,oil,843.763307,987.115764,971.698
+DZA,Alžírsko,2004,gas,955.132355,952.744186,920.549
+DZA,Alžírsko,2004,electricity,25.521609,27.884242,31.25
+DZA,Alžírsko,2004,arrivals,394801,594419,
+DZA,Alžírsko,2004,peak_gap,0.0,0.0,
+DZA,Alžírsko,2004,shortage,0.0,0.0,
+DZA,Alžírsko,2004,payroll,43.85586,7.086292,
+DZA,Alžírsko,2004,resources,0.250045,25.912475,
+DZA,Alžírsko,2004,dividends,0.001167,13.954897,
+DZA,Alžírsko,2004,ground,94.305133,89.329155,
+DZA,Alžírsko,2004,rate,45.339269,54.41128,
+DZA,Alžírsko,2004,debt,58.774817,59.331399,
+DZA,Alžírsko,2004,gdp,17.804726,20.472532,20.821364
+DZA,Alžírsko,2004,pop,5.634716,5.638083,5.579857
+DZA,Alžírsko,2004,unemployment,30.822136,19.108204,17.65
+AZE,Ázerbájdžán,2000,imports,0.140229,2.231187,2.023511
+AZE,Ázerbájdžán,2000,exports,1.159964,2.204717,2.118054
+AZE,Ázerbájdžán,2000,oil,155.716142,155.910864,163.622
+AZE,Ázerbájdžán,2000,gas,52.590529,52.616572,51.53
+AZE,Ázerbájdžán,2000,electricity,18.614653,18.614653,18.68
+AZE,Ázerbájdžán,2000,arrivals,512747,643003,681000
+AZE,Ázerbájdžán,2000,peak_gap,0.0,0.0,
+AZE,Ázerbájdžán,2000,shortage,0.0,0.0,
+AZE,Ázerbájdžán,2000,payroll,47.917905,0.0,
+AZE,Ázerbájdžán,2000,resources,16.99002,43.998516,
+AZE,Ázerbájdžán,2000,dividends,0.757725,24.437002,
+AZE,Ázerbájdžán,2000,ground,99.558197,98.350163,
+AZE,Ázerbájdžán,2000,rate,4316.737842,4462.807446,
+AZE,Ázerbájdžán,2000,debt,9.974288,10.76588,
+AZE,Ázerbájdžán,2001,imports,0.168415,2.449234,2.129887
+AZE,Ázerbájdžán,2001,exports,1.086302,2.243044,2.368581
+AZE,Ázerbájdžán,2001,oil,135.030105,134.051348,174.206
+AZE,Ázerbájdžán,2001,gas,52.747952,52.687489,50.514
+AZE,Ázerbájdžán,2001,electricity,18.499066,18.509852,18.96
+AZE,Ázerbájdžán,2001,arrivals,471147,680816,
+AZE,Ázerbájdžán,2001,peak_gap,0.0,0.0,
+AZE,Ázerbájdžán,2001,shortage,0.0,0.0,
+AZE,Ázerbájdžán,2001,payroll,50.450008,0.176463,
+AZE,Ázerbájdžán,2001,resources,14.935585,42.170968,
+AZE,Ázerbájdžán,2001,dividends,0.874179,23.559009,
+AZE,Ázerbájdžán,2001,ground,99.329404,97.591161,
+AZE,Ázerbájdžán,2001,rate,4007.575071,4454.406169,
+AZE,Ázerbájdžán,2001,debt,9.05433,10.353448,
+AZE,Ázerbájdžán,2002,imports,0.190498,2.641595,3.121181
+AZE,Ázerbájdžán,2002,exports,0.782561,1.728099,2.66704
+AZE,Ázerbájdžán,2002,oil,113.405941,99.252398,178.334
+AZE,Ázerbájdžán,2002,gas,52.920682,52.754249,46.852
+AZE,Ázerbájdžán,2002,electricity,18.482032,18.471404,18.68
+AZE,Ázerbájdžán,2002,arrivals,440266,721832,
+AZE,Ázerbájdžán,2002,peak_gap,14.605961,1.272894,
+AZE,Ázerbájdžán,2002,shortage,1.218396,0.106036,
+AZE,Ázerbájdžán,2002,payroll,54.243819,9.714221,
+AZE,Ázerbájdžán,2002,resources,11.922821,35.019399,
+AZE,Ázerbájdžán,2002,dividends,0.903855,19.770533,
+AZE,Ázerbájdžán,2002,ground,99.21255,97.276948,
+AZE,Ázerbájdžán,2002,rate,3851.478381,4589.540403,
+AZE,Ázerbájdžán,2002,debt,8.102819,10.44719,
+AZE,Ázerbájdžán,2003,imports,0.316206,2.869161,4.769352
+AZE,Ázerbájdžán,2003,exports,1.316305,2.524827,3.056572
+AZE,Ázerbájdžán,2003,oil,136.029297,134.203261,178.846
+AZE,Ázerbájdžán,2003,gas,53.074788,52.954426,46.706
+AZE,Ázerbájdžán,2003,electricity,18.649411,19.434385,21.26
+AZE,Ázerbájdžán,2003,arrivals,412082,773314,
+AZE,Ázerbájdžán,2003,peak_gap,0.0,0.0,
+AZE,Ázerbájdžán,2003,shortage,0.0,0.0,
+AZE,Ázerbájdžán,2003,payroll,56.519869,5.595054,
+AZE,Ázerbájdžán,2003,resources,12.350533,40.022334,
+AZE,Ázerbájdžán,2003,dividends,0.826205,22.361307,
+AZE,Ázerbájdžán,2003,ground,98.437839,95.057032,
+AZE,Ázerbájdžán,2003,rate,3665.732698,4706.568288,
+AZE,Ázerbájdžán,2003,debt,7.537797,9.390566,
+AZE,Ázerbájdžán,2004,imports,0.334471,3.329323,6.312227
+AZE,Ázerbájdžán,2004,exports,2.082156,3.585647,4.235084
+AZE,Ázerbájdžán,2004,oil,170.84878,172.670031,179.788
+AZE,Ázerbájdžán,2004,gas,53.800508,53.777743,45.505
+AZE,Ázerbájdžán,2004,electricity,19.09273,19.961803,21.72
+AZE,Ázerbájdžán,2004,arrivals,427818,843546,
+AZE,Ázerbájdžán,2004,peak_gap,0.0,0.121625,
+AZE,Ázerbájdžán,2004,shortage,0.0,0.010131,
+AZE,Ázerbájdžán,2004,payroll,56.493084,2.727457,
+AZE,Ázerbájdžán,2004,resources,13.309222,42.959531,
+AZE,Ázerbájdžán,2004,dividends,0.740369,23.821426,
+AZE,Ázerbájdžán,2004,ground,96.779015,90.494864,
+AZE,Ázerbájdžán,2004,rate,3548.77047,4782.287048,
+AZE,Ázerbájdžán,2004,debt,6.889745,8.349997,
+AZE,Ázerbájdžán,2004,gdp,34.758894,39.896228,44.817263
+AZE,Ázerbájdžán,2004,pop,3.711407,3.712,3.204284
+AZE,Ázerbájdžán,2004,unemployment,8.094421,8.314925,7.99
+KAZ,Kazachstán,2000,imports,0.375059,10.108561,8.980867
+KAZ,Kazachstán,2000,exports,6.030034,10.868211,10.353711
+KAZ,Kazachstán,2000,oil,404.05874,422.719961,410.737
+KAZ,Kazachstán,2000,gas,83.508857,83.548867,81.823
+KAZ,Kazachstán,2000,electricity,51.897238,51.897238,51.64
+KAZ,Kazachstán,2000,arrivals,1136355,1485926,1683000
+KAZ,Kazachstán,2000,peak_gap,0.0,0.0,
+KAZ,Kazachstán,2000,shortage,0.0,0.0,
+KAZ,Kazachstán,2000,payroll,45.949679,1.728706,
+KAZ,Kazachstán,2000,resources,12.528071,34.42002,
+KAZ,Kazachstán,2000,dividends,0.386723,19.060003,
+KAZ,Kazachstán,2000,ground,99.856965,99.144907,
+KAZ,Kazachstán,2000,rate,140.24674,146.373647,
+KAZ,Kazachstán,2000,debt,43.273384,44.856715,
+KAZ,Kazachstán,2001,imports,0.481779,10.907048,10.401585
+KAZ,Kazachstán,2001,exports,5.300334,10.768674,10.166981
+KAZ,Kazachstán,2001,oil,312.690479,337.984983,466.258
+KAZ,Kazachstán,2001,gas,83.755054,101.339499,82.304
+KAZ,Kazachstán,2001,electricity,51.453573,51.306485,55.38
+KAZ,Kazachstán,2001,arrivals,1014694,1498923,
+KAZ,Kazachstán,2001,peak_gap,0.0,0.0,
+KAZ,Kazachstán,2001,shortage,0.0,0.0,
+KAZ,Kazachstán,2001,payroll,49.136252,10.73293,
+KAZ,Kazachstán,2001,resources,9.630375,28.528659,
+KAZ,Kazachstán,2001,dividends,0.405204,15.840723,
+KAZ,Kazachstán,2001,ground,99.851055,98.814377,
+KAZ,Kazachstán,2001,rate,135.574225,154.669509,
+KAZ,Kazachstán,2001,debt,37.146413,39.860235,
+KAZ,Kazachstán,2002,imports,0.537606,13.673735,11.589313
+KAZ,Kazachstán,2002,exports,8.650566,17.392608,11.576896
+KAZ,Kazachstán,2002,oil,436.966907,545.701028,549.762
+KAZ,Kazachstán,2002,gas,84.021826,120.922202,100.022
+KAZ,Kazachstán,2002,electricity,52.164714,51.596288,58.33
+KAZ,Kazachstán,2002,arrivals,921465,1488674,
+KAZ,Kazachstán,2002,peak_gap,0.0,0.0,
+KAZ,Kazachstán,2002,shortage,0.0,0.0,
+KAZ,Kazachstán,2002,payroll,50.514759,1.179267,
+KAZ,Kazachstán,2002,resources,10.656142,36.772401,
+KAZ,Kazachstán,2002,dividends,0.371277,20.238395,
+KAZ,Kazachstán,2002,ground,99.764244,98.318607,
+KAZ,Kazachstán,2002,rate,127.876591,154.389538,
+KAZ,Kazachstán,2002,debt,32.157044,33.467762,
+KAZ,Kazachstán,2003,imports,0.611898,16.022651,13.272767
+KAZ,Kazachstán,2003,exports,8.040823,19.249293,14.928756
+KAZ,Kazachstán,2003,oil,448.505288,636.612042,598.344
+KAZ,Kazachstán,2003,gas,84.263674,144.462363,117.659
+KAZ,Kazachstán,2003,electricity,54.714548,56.35125,63.86
+KAZ,Kazachstán,2003,arrivals,958775,1571836,
+KAZ,Kazachstán,2003,peak_gap,0.0,0.0,
+KAZ,Kazachstán,2003,shortage,0.0,0.0,
+KAZ,Kazachstán,2003,payroll,53.493979,2.30281,
+KAZ,Kazachstán,2003,resources,9.50174,36.95087,
+KAZ,Kazachstán,2003,dividends,0.339831,20.307777,
+KAZ,Kazachstán,2003,ground,99.849644,98.534261,
+KAZ,Kazachstán,2003,rate,123.470329,149.144112,
+KAZ,Kazachstán,2003,debt,27.914943,28.734474,
+KAZ,Kazachstán,2004,imports,0.644511,18.465756,18.947366
+KAZ,Kazachstán,2004,exports,8.292867,22.507035,22.654792
+KAZ,Kazachstán,2004,oil,456.757387,714.975491,691.956
+KAZ,Kazachstán,2004,gas,83.715946,166.449487,164.019
+KAZ,Kazachstán,2004,electricity,55.91157,58.918421,66.95
+KAZ,Kazachstán,2004,arrivals,1037767,1698453,
+KAZ,Kazachstán,2004,peak_gap,0.0,0.0,
+KAZ,Kazachstán,2004,shortage,0.0,0.0,
+KAZ,Kazachstán,2004,payroll,55.816089,4.747758,
+KAZ,Kazachstán,2004,resources,8.82771,36.684464,
+KAZ,Kazachstán,2004,dividends,0.254447,20.06958,
+KAZ,Kazachstán,2004,ground,99.559027,97.730507,
+KAZ,Kazachstán,2004,rate,122.494609,146.132866,
+KAZ,Kazachstán,2004,debt,24.944289,25.274392,
+KAZ,Kazachstán,2004,gdp,48.593498,52.00767,49.289381
+KAZ,Kazachstán,2004,pop,2.282186,2.285067,2.251814
+KAZ,Kazachstán,2004,unemployment,8.985594,8.925142,8.4
+EGY,Egypt,2000,imports,1.936128,23.055082,22.779979
+EGY,Egypt,2000,exports,9.377958,16.553599,16.17496
+EGY,Egypt,2000,oil,473.506376,467.00651,452.605
+EGY,Egypt,2000,gas,206.085842,208.635392,202.125
+EGY,Egypt,2000,electricity,73.566509,74.374477,73.32
+EGY,Egypt,2000,arrivals,4284026,5435295,5506000
+EGY,Egypt,2000,peak_gap,0.0,0.0,
+EGY,Egypt,2000,shortage,0.0,0.0,
+EGY,Egypt,2000,payroll,29.591545,17.78404,
+EGY,Egypt,2000,resources,4.225822,8.257592,
+EGY,Egypt,2000,dividends,1.069691,5.587667,
+EGY,Egypt,2000,ground,97.628476,94.750859,
+EGY,Egypt,2000,rate,3.437732,3.523465,
+EGY,Egypt,2000,debt,69.619927,72.01279,
+EGY,Egypt,2001,imports,2.305637,23.447448,21.590296
+EGY,Egypt,2001,exports,9.391705,16.941488,16.90027
+EGY,Egypt,2001,oil,480.884253,461.689175,437.289
+EGY,Egypt,2001,gas,206.403397,239.667298,242.55
+EGY,Egypt,2001,electricity,72.626917,72.687351,80.71
+EGY,Egypt,2001,arrivals,3904539,5324490,
+EGY,Egypt,2001,peak_gap,40.250707,0.0,
+EGY,Egypt,2001,shortage,3.554741,0.0,
+EGY,Egypt,2001,payroll,29.027982,18.242193,
+EGY,Egypt,2001,resources,4.240993,8.105296,
+EGY,Egypt,2001,dividends,1.132038,5.455763,
+EGY,Egypt,2001,ground,95.523993,90.92621,
+EGY,Egypt,2001,rate,3.341122,3.60001,
+EGY,Egypt,2001,debt,66.744131,70.878664,
+EGY,Egypt,2002,imports,2.24756,24.664782,19.303371
+EGY,Egypt,2002,exports,8.619939,16.378125,15.595506
+EGY,Egypt,2002,oil,486.93431,454.783702,433.108
+EGY,Egypt,2002,gas,206.855222,233.54847,262.763
+EGY,Egypt,2002,electricity,74.985725,75.484977,86.23
+EGY,Egypt,2002,arrivals,3805222,5476252,
+EGY,Egypt,2002,peak_gap,0.0,0.0,
+EGY,Egypt,2002,shortage,0.0,0.0,
+EGY,Egypt,2002,payroll,30.293203,20.085711,
+EGY,Egypt,2002,resources,3.984234,7.809434,
+EGY,Egypt,2002,dividends,1.125339,5.25068,
+EGY,Egypt,2002,ground,93.316402,86.776174,
+EGY,Egypt,2002,rate,3.232977,3.661904,
+EGY,Egypt,2002,debt,64.961011,70.855462,
+EGY,Egypt,2003,imports,2.043282,24.962858,19.576923
+EGY,Egypt,2003,exports,9.969141,17.956079,17.5
+EGY,Egypt,2003,oil,491.798647,446.532581,431.153
+EGY,Egypt,2003,gas,207.285041,264.305625,289.713
+EGY,Egypt,2003,electricity,78.288587,84.927317,92.19
+EGY,Egypt,2003,arrivals,3853859,5823387,
+EGY,Egypt,2003,peak_gap,0.0,0.0,
+EGY,Egypt,2003,shortage,0.0,0.0,
+EGY,Egypt,2003,payroll,30.791669,20.791899,
+EGY,Egypt,2003,resources,3.604115,7.43309,
+EGY,Egypt,2003,dividends,1.068179,5.012864,
+EGY,Egypt,2003,ground,90.984445,82.027248,
+EGY,Egypt,2003,rate,3.170377,3.75328,
+EGY,Egypt,2003,debt,63.235069,68.783027,
+EGY,Egypt,2004,imports,2.007917,26.109578,23.311688
+EGY,Egypt,2004,exports,9.930816,17.790964,22.24026
+EGY,Egypt,2004,oil,500.50232,441.610353,405.197
+EGY,Egypt,2004,gas,207.366035,281.194783,317.625
+EGY,Egypt,2004,electricity,78.336998,87.694351,98.25
+EGY,Egypt,2004,arrivals,4021709,6458161,
+EGY,Egypt,2004,peak_gap,0.0,0.0,
+EGY,Egypt,2004,shortage,0.0,0.0,
+EGY,Egypt,2004,payroll,31.440321,22.381927,
+EGY,Egypt,2004,resources,3.430911,7.700727,
+EGY,Egypt,2004,dividends,0.983474,5.033529,
+EGY,Egypt,2004,ground,87.986068,75.994505,
+EGY,Egypt,2004,rate,3.245078,4.022616,
+EGY,Egypt,2004,debt,61.030129,68.229706,
+EGY,Egypt,2004,gdp,21.595848,12.786361,13.871871
+EGY,Egypt,2004,pop,8.752572,8.752643,8.74914
+EGY,Egypt,2004,unemployment,8.12034,8.295735,10.32
+UZB,Uzbekistán,2000,imports,0.30562,2.825168,2.668346
+UZB,Uzbekistán,2000,exports,0.155929,3.179906,3.393715
+UZB,Uzbekistán,2000,oil,78.774741,78.468398,87.644
+UZB,Uzbekistán,2000,gas,519.472399,520.26434,509.259
+UZB,Uzbekistán,2000,electricity,46.945449,47.015081,46.86
+UZB,Uzbekistán,2000,arrivals,110385,310281,302000
+UZB,Uzbekistán,2000,peak_gap,0.0,0.0,
+UZB,Uzbekistán,2000,shortage,0.0,0.0,
+UZB,Uzbekistán,2000,payroll,51.741275,0.412165,
+UZB,Uzbekistán,2000,resources,13.238985,40.665745,
+UZB,Uzbekistán,2000,dividends,0.620496,22.816983,
+UZB,Uzbekistán,2000,ground,96.387583,91.718791,
+UZB,Uzbekistán,2000,rate,263.099456,262.295423,
+UZB,Uzbekistán,2000,debt,28.204185,30.10528,
+UZB,Uzbekistán,2001,imports,0.260942,2.708752,3.089919
+UZB,Uzbekistán,2001,exports,0.146835,3.053236,3.383384
+UZB,Uzbekistán,2001,oil,67.265418,67.047994,83.881
+UZB,Uzbekistán,2001,gas,503.046668,523.283464,514.649
+UZB,Uzbekistán,2001,electricity,46.92035,47.09794,47.96
+UZB,Uzbekistán,2001,arrivals,125714,347940,
+UZB,Uzbekistán,2001,peak_gap,0.0,0.0,
+UZB,Uzbekistán,2001,shortage,0.0,0.0,
+UZB,Uzbekistán,2001,payroll,54.59926,1.575604,
+UZB,Uzbekistán,2001,resources,12.328683,40.730927,
+UZB,Uzbekistán,2001,dividends,0.281779,22.260873,
+UZB,Uzbekistán,2001,ground,92.678065,83.470085,
+UZB,Uzbekistán,2001,rate,333.612353,331.974204,
+UZB,Uzbekistán,2001,debt,22.534701,25.473942,
+UZB,Uzbekistán,2002,imports,0.267375,2.920344,2.715882
+UZB,Uzbekistán,2002,exports,0.202799,3.261949,2.995507
+UZB,Uzbekistán,2002,oil,68.016078,67.884331,84.128
+UZB,Uzbekistán,2002,gas,479.085211,496.348185,527.354
+UZB,Uzbekistán,2002,electricity,46.93824,47.445305,49.4
+UZB,Uzbekistán,2002,arrivals,129996,356443,
+UZB,Uzbekistán,2002,peak_gap,0.0,0.0,
+UZB,Uzbekistán,2002,shortage,0.0,0.0,
+UZB,Uzbekistán,2002,payroll,56.895515,5.343611,
+UZB,Uzbekistán,2002,resources,10.998287,38.448524,
+UZB,Uzbekistán,2002,dividends,0.251904,20.992032,
+UZB,Uzbekistán,2002,ground,89.031836,76.14572,
+UZB,Uzbekistán,2002,rate,416.856052,412.68493,
+UZB,Uzbekistán,2002,debt,16.477537,19.129499,
+UZB,Uzbekistán,2003,imports,0.182444,3.090839,3.265492
+UZB,Uzbekistán,2003,exports,0.206862,3.49243,3.87517
+UZB,Uzbekistán,2003,oil,68.543658,68.568943,83.372
+UZB,Uzbekistán,2003,gas,488.482749,511.457204,530.915
+UZB,Uzbekistán,2003,electricity,47.150463,47.914803,48.74
+UZB,Uzbekistán,2003,arrivals,134793,373723,
+UZB,Uzbekistán,2003,peak_gap,0.0,0.0,
+UZB,Uzbekistán,2003,shortage,0.0,0.0,
+UZB,Uzbekistán,2003,payroll,59.105514,9.8838,
+UZB,Uzbekistán,2003,resources,9.267603,36.237588,
+UZB,Uzbekistán,2003,dividends,0.186918,19.723158,
+UZB,Uzbekistán,2003,ground,85.795724,70.399313,
+UZB,Uzbekistán,2003,rate,490.051753,481.554791,
+UZB,Uzbekistán,2003,debt,12.972569,14.775275,
+UZB,Uzbekistán,2004,imports,0.182965,3.318965,4.187144
+UZB,Uzbekistán,2004,exports,0.257071,3.759027,5.027333
+UZB,Uzbekistán,2004,oil,68.975755,69.187599,76.956
+UZB,Uzbekistán,2004,gas,493.763555,516.488651,538.037
+UZB,Uzbekistán,2004,electricity,47.348718,47.991169,49.7
+UZB,Uzbekistán,2004,arrivals,138837,391439,
+UZB,Uzbekistán,2004,peak_gap,0.0,0.0,
+UZB,Uzbekistán,2004,shortage,0.0,0.0,
+UZB,Uzbekistán,2004,payroll,61.755322,12.567933,
+UZB,Uzbekistán,2004,resources,8.612818,35.803614,
+UZB,Uzbekistán,2004,dividends,0.159447,19.469287,
+UZB,Uzbekistán,2004,ground,81.751125,63.905491,
+UZB,Uzbekistán,2004,rate,529.662722,511.767113,
+UZB,Uzbekistán,2004,debt,11.307151,12.723329,
+UZB,Uzbekistán,2004,gdp,16.211911,15.771503,21.29577
+UZB,Uzbekistán,2004,pop,5.089471,5.08798,5.011874
+UZB,Uzbekistán,2004,unemployment,9.662361,9.612521,8.152
+SAU,Saúdská Arábie,2000,imports,3.155687,52.645675,46.926133
+SAU,Saúdská Arábie,2000,exports,87.52684,87.787348,82.259467
+SAU,Saúdská Arábie,2000,oil,5288.591612,5290.276556,5099.946
+SAU,Saúdská Arábie,2000,gas,484.92581,485.153349,473.195
+SAU,Saúdská Arábie,2000,electricity,138.726189,138.766557,138.69
+SAU,Saúdská Arábie,2000,arrivals,653848,609422,
+SAU,Saúdská Arábie,2000,peak_gap,0.0,0.0,
+SAU,Saúdská Arábie,2000,shortage,0.0,0.0,
+SAU,Saúdská Arábie,2000,payroll,27.478516,27.302652,
+SAU,Saúdská Arábie,2000,resources,38.886006,39.008378,
+SAU,Saúdská Arábie,2000,dividends,21.148426,21.214264,
+SAU,Saúdská Arábie,2000,ground,96.885119,94.037368,
+SAU,Saúdská Arábie,2000,rate,3.75,3.75,
+SAU,Saúdská Arábie,2000,debt,113.799717,114.508512,
+SAU,Saúdská Arábie,2001,imports,3.196379,55.089361,44.0584
+SAU,Saúdská Arábie,2001,exports,91.977576,91.486271,72.980533
+SAU,Saúdská Arábie,2001,oil,5447.351415,5445.126267,4974.114
+SAU,Saúdská Arábie,2001,gas,513.570719,527.393301,510.055
+SAU,Saúdská Arábie,2001,electricity,141.26444,141.588279,146.09
+SAU,Saúdská Arábie,2001,arrivals,716152,668217,
+SAU,Saúdská Arábie,2001,peak_gap,0.0,0.0,
+SAU,Saúdská Arábie,2001,shortage,0.0,0.0,
+SAU,Saúdská Arábie,2001,payroll,30.090639,29.979681,
+SAU,Saúdská Arábie,2001,resources,36.636125,36.730586,
+SAU,Saúdská Arábie,2001,dividends,19.727144,19.778009,
+SAU,Saúdská Arábie,2001,ground,93.283328,87.10663,
+SAU,Saúdská Arábie,2001,rate,3.75,3.75,
+SAU,Saúdská Arábie,2001,debt,111.591771,114.203166,
+SAU,Saúdská Arábie,2002,imports,3.107568,54.716817,44.8304
+SAU,Saúdská Arábie,2002,exports,103.441362,102.802937,77.641333
+SAU,Saúdská Arábie,2002,oil,5585.683467,5576.408215,4536.317
+SAU,Saúdská Arábie,2002,gas,492.221932,549.447762,538.65
+SAU,Saúdská Arábie,2002,electricity,148.772651,151.345993,154.91
+SAU,Saúdská Arábie,2002,arrivals,725802,668956,
+SAU,Saúdská Arábie,2002,peak_gap,0.0,0.0,
+SAU,Saúdská Arábie,2002,shortage,0.0,0.0,
+SAU,Saúdská Arábie,2002,payroll,31.401458,31.52696,
+SAU,Saúdská Arábie,2002,resources,36.754093,36.639553,
+SAU,Saúdská Arábie,2002,dividends,19.790665,19.72899,
+SAU,Saúdská Arábie,2002,ground,90.375043,82.520703,
+SAU,Saúdská Arábie,2002,rate,3.75,3.75,
+SAU,Saúdská Arábie,2002,debt,115.651714,115.630155,
+SAU,Saúdská Arábie,2003,imports,3.402268,57.056949,51.744267
+SAU,Saúdská Arábie,2003,exports,105.168984,104.25948,98.9568
+SAU,Saúdská Arábie,2003,oil,5708.246564,5690.781138,5355.612
+SAU,Saúdská Arábie,2003,gas,525.947579,568.497041,570.57
+SAU,Saúdská Arábie,2003,electricity,166.296296,169.525858,166.58
+SAU,Saúdská Arábie,2003,arrivals,701768,645238,
+SAU,Saúdská Arábie,2003,peak_gap,0.0,0.0,
+SAU,Saúdská Arábie,2003,shortage,0.0,0.0,
+SAU,Saúdská Arábie,2003,payroll,34.11576,34.51235,
+SAU,Saúdská Arábie,2003,resources,35.933462,35.650363,
+SAU,Saúdská Arábie,2003,dividends,19.348787,19.196349,
+SAU,Saúdská Arábie,2003,ground,88.188013,80.233146,
+SAU,Saúdská Arábie,2003,rate,3.75,3.75,
+SAU,Saúdská Arábie,2003,debt,110.363746,112.591042,
+SAU,Saúdská Arábie,2004,imports,3.645291,60.974944,62.3504
+SAU,Saúdská Arábie,2004,exports,113.922174,110.649748,131.920533
+SAU,Saúdská Arábie,2004,oil,5885.592356,5855.712108,5731.117
+SAU,Saúdská Arábie,2004,gas,543.084156,619.175399,623.96
+SAU,Saúdská Arábie,2004,electricity,171.229483,172.98104,173.41
+SAU,Saúdská Arábie,2004,arrivals,664319,608550,
+SAU,Saúdská Arábie,2004,peak_gap,0.0,0.0,
+SAU,Saúdská Arábie,2004,shortage,0.0,0.0,
+SAU,Saúdská Arábie,2004,payroll,36.311785,36.894909,
+SAU,Saúdská Arábie,2004,resources,35.637719,35.240383,
+SAU,Saúdská Arábie,2004,dividends,19.189541,18.975591,
+SAU,Saúdská Arábie,2004,ground,86.109971,78.358824,
+SAU,Saúdská Arábie,2004,rate,3.75,3.75,
+SAU,Saúdská Arábie,2004,debt,102.865533,105.115085,
+SAU,Saúdská Arábie,2004,gdp,19.105557,20.208888,17.747548
+SAU,Saúdská Arábie,2004,pop,21.2297,21.229827,21.583743
+SAU,Saúdská Arábie,2004,unemployment,7.284863,7.251991,5.822
+VEN,Venezuela,2000,imports,0.358946,24.721664,21.3
+VEN,Venezuela,2000,exports,33.700914,34.857176,34.711
+VEN,Venezuela,2000,oil,1916.269159,1920.983466,1864.142
+VEN,Venezuela,2000,gas,316.280584,316.414112,309.956
+VEN,Venezuela,2000,electricity,83.956594,84.060201,85.27
+VEN,Venezuela,2000,arrivals,572980,606861,602000
+VEN,Venezuela,2000,peak_gap,0.0,0.0,
+VEN,Venezuela,2000,shortage,0.0,0.0,
+VEN,Venezuela,2000,payroll,54.367351,7.499124,
+VEN,Venezuela,2000,resources,9.843783,34.099716,
+VEN,Venezuela,2000,dividends,0.651726,19.128309,
+VEN,Venezuela,2000,ground,99.949109,99.949109,
+VEN,Venezuela,2000,rate,701.38634,724.839019,
+VEN,Venezuela,2000,debt,61.678379,64.052929,
+VEN,Venezuela,2001,imports,0.377322,26.411325,23.892
+VEN,Venezuela,2001,exports,35.164473,36.489821,28.043
+VEN,Venezuela,2001,oil,1949.481384,1960.305136,1896.068
+VEN,Venezuela,2001,gas,317.208447,316.720952,328.482
+VEN,Venezuela,2001,electricity,84.005701,84.831408,90.11
+VEN,Venezuela,2001,arrivals,516700,601435,
+VEN,Venezuela,2001,peak_gap,0.048468,0.048109,
+VEN,Venezuela,2001,shortage,0.004054,0.004024,
+VEN,Venezuela,2001,payroll,57.628771,11.322611,
+VEN,Venezuela,2001,resources,10.004271,33.275098,
+VEN,Venezuela,2001,dividends,0.634628,18.540473,
+VEN,Venezuela,2001,ground,99.957802,99.957802,
+VEN,Venezuela,2001,rate,711.742504,788.72285,
+VEN,Venezuela,2001,debt,55.119906,58.650632,
+VEN,Venezuela,2002,imports,0.402098,26.029609,17.282
+VEN,Venezuela,2002,exports,35.93488,37.348531,27.794
+VEN,Venezuela,2002,oil,1975.46591,1992.38195,1775.874
+VEN,Venezuela,2002,gas,318.094381,316.957077,315.412
+VEN,Venezuela,2002,electricity,79.440068,84.618276,91.85
+VEN,Venezuela,2002,arrivals,477682,601630,
+VEN,Venezuela,2002,peak_gap,0.0,0.0,
+VEN,Venezuela,2002,shortage,0.0,0.0,
+VEN,Venezuela,2002,payroll,61.144083,16.185051,
+VEN,Venezuela,2002,resources,9.354413,33.107831,
+VEN,Venezuela,2002,dividends,0.539198,18.359162,
+VEN,Venezuela,2002,ground,99.880182,99.880182,
+VEN,Venezuela,2002,rate,768.329465,895.04989,
+VEN,Venezuela,2002,debt,49.065969,53.09263,
+VEN,Venezuela,2003,imports,0.423163,26.258519,13.995
+VEN,Venezuela,2003,exports,36.553124,38.0629,28.108
+VEN,Venezuela,2003,oil,1991.85192,2014.541283,1715.151
+VEN,Venezuela,2003,gas,318.274767,317.439465,279.986
+VEN,Venezuela,2003,electricity,86.474537,95.594375,91.95
+VEN,Venezuela,2003,arrivals,555769,699584,
+VEN,Venezuela,2003,peak_gap,0.0,0.0,
+VEN,Venezuela,2003,shortage,0.0,0.0,
+VEN,Venezuela,2003,payroll,63.776659,19.200394,
+VEN,Venezuela,2003,resources,9.250236,33.281891,
+VEN,Venezuela,2003,dividends,0.430417,18.390033,
+VEN,Venezuela,2003,ground,99.908286,99.908286,
+VEN,Venezuela,2003,rate,965.608854,1136.300454,
+VEN,Venezuela,2003,debt,39.298845,43.239645,
+VEN,Venezuela,2004,imports,0.470973,28.76954,21.518
+VEN,Venezuela,2004,exports,37.714829,39.4241,40.782
+VEN,Venezuela,2004,oil,2025.02612,2053.345646,1978.958
+VEN,Venezuela,2004,gas,322.347247,322.111324,315.296
+VEN,Venezuela,2004,electricity,90.562014,101.395888,98.55
+VEN,Venezuela,2004,arrivals,580627,764548,
+VEN,Venezuela,2004,peak_gap,0.0,0.0,
+VEN,Venezuela,2004,shortage,0.0,0.0,
+VEN,Venezuela,2004,payroll,64.526226,21.674779,
+VEN,Venezuela,2004,resources,8.548262,31.87345,
+VEN,Venezuela,2004,dividends,0.410246,17.59319,
+VEN,Venezuela,2004,ground,99.922043,99.922043,
+VEN,Venezuela,2004,rate,1106.133453,1366.240675,
+VEN,Venezuela,2004,debt,29.450644,34.03017,
+VEN,Venezuela,2004,gdp,20.529562,20.722007,2.926829
+VEN,Venezuela,2004,pop,7.409897,7.407598,7.396549
+VEN,Venezuela,2004,unemployment,13.987726,14.047903,15.07

@@ -122,7 +122,7 @@ internal sealed partial class PoliticalMonth
             state.ElectionCycle is not { EarlyElectionCalledOn: null } || state.NextElection.DayNumber - date.DayNumber < 96 ||
             pact.Months < 4 || a.ConfidenceLostOn != null) return a;
 
-        var majority = a.Seats.Values.Sum() / 2 + 1;
+        var majority = PoliticalBallots.Occupied(a) / 2 + 1;
         var danger = state.Society?.Civic?.Risk ?? 0;
         var seatsHeld = members.Sum(id => a.Seats.GetValueOrDefault(id));
         if (danger > .48 && seatsHeld < majority * 1.35 && Draw("unity") < danger * .4)
@@ -192,7 +192,7 @@ internal sealed partial class PoliticalMonth
         }
         // Independents hold real seats, especially in island parliaments.
         // Do not turn every unaffiliated legislator into a permanent no vote.
-        var independents = a.Seats.Where(x => country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true)
+        var independents = a.Seats.Where(x => !PoliticalBallots.Vacant(x.Key) && country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated == true)
             .Sum(x => x.Value);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
@@ -205,14 +205,14 @@ internal sealed partial class PoliticalMonth
             ConfidenceVotes = confidence ? votes : pact.ConfidenceVotes,
             Partners = partners
         };
-        if (budget) Record("Budget", $"{pact.Budget} · {votes}/{a.Seats.Values.Sum()}");
+        if (budget) Record("Budget", $"{pact.Budget} · {votes}/{PoliticalBallots.Occupied(a)}");
         if (exit)
         {
             Record("Coalition exit", $"{unrest} left the cabinet.", true);
             a = a with { Cabinet = partners };
         }
         if (!confidence) return a;
-        Record("Confidence vote", $"{votes}/{a.Seats.Values.Sum()}", true);
+        Record("Confidence vote", $"{votes}/{PoliticalBallots.Occupied(a)}", true);
         if (approved) return a;
         var eligible = parties.Where(p => p.Admitted && a.Seats.GetValueOrDefault(p.Id) > 0 && p.Id != sponsor)
             .OrderByDescending(p => a.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
@@ -236,7 +236,7 @@ internal sealed partial class PoliticalMonth
         var backing = parties.Where(p => p.Admitted && a.Seats.ContainsKey(p.Id) && p.Program.Liberties >= 42 &&
             p.Cohesion >= 40).Select(p => p.Id).ToArray();
         var mandate = (economy.Treasury.DebtRatio > .9 || economy.Funding?.Stress > .4 || economy.AnnualGrowth < -.025) &&
-            backing.Sum(id => a.Seats[id]) >= a.Seats.Values.Sum() / 2 + 1 && state.NextElection > date.AddMonths(6);
+            backing.Sum(id => a.Seats[id]) >= PoliticalBallots.Occupied(a) / 2 + 1 && state.NextElection > date.AddMonths(6);
         callEarly = !mandate;
         var supportPact = mandate ? new ConfidenceAgreement(backing, "Temporary reform mandate", date.AddDays(7)) : null;
         if (mandate) Record("Confidence vote", "A parliamentary majority supports a temporary government of experts.", true);

@@ -30,12 +30,14 @@ internal static class RegionalBalance
         // Transition economies differ in how quickly export recovery creates jobs.
         var absorption = country switch
         {
+            "DZA" => .51,
+            "IRN" => .19,
             "RUS" => .82,
             "KAZ" or "UKR" or "AZE" or "UZB" or "TKM" or "TJK" or "LTU" => .46,
             "BLR" or "LVA" or "EST" or "MDA" => .20,
             _ => 0
         };
-        var slack = Math.Clamp(.96 - openingEmployment, 0, .095);
+        var slack = Math.Clamp(.96 - openingEmployment, 0, country == "DZA" ? .26 : .095);
         return absorption * slack * Math.Clamp(years / 4, 0, 1) * Math.Clamp(1 - 2 * shortage, 0, 1);
     }
 

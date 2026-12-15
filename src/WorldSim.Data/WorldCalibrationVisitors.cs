@@ -45,6 +45,17 @@ internal sealed partial class WorldCalibration
                 target.Population * (.025 + .30 * target.Prosperity * target.Prosperity));
             var residual = visitors - measured[target.Id].Sum(l => l.AnnualOvernightDemand + l.AnnualDayDemand);
             if (residual <= 0) continue;
+            // Gross up only the residual estimated routes. Observed border
+            // counts are completed visits after fares and accommodation limits.
+            if (profile.Arrivals > 0)
+                residual *= target.Id switch
+                {
+                    "IRN" => 1.49,
+                    "UZB" => 1.26,
+                    "KAZ" => 1.36,
+                    "DZA" or "AZE" or "EGY" => 1.24,
+                    _ => 1
+                };
             var hub = target.Hub.Id;
             var settings = destinations[hub];
             var island = IslandEconomy.For(target.Id);
@@ -131,7 +142,7 @@ internal sealed partial class WorldCalibration
             // Leave the original gateway in place unless we have evidence beyond the national total.
             var archipelago = IslandEconomy.For(nation.Id);
             if (places.Length < 2 || nation.Id is "PLW" or "KIR" or "NRU" ||
-                archipelago == null && !RegionalProfile.LargeMarket(nation.Id) && !places.Any(r => RegionalProfile.For(r.Id) != null ||
+                archipelago == null && nation.Id != "IRN" && !RegionalProfile.LargeMarket(nation.Id) && !places.Any(r => RegionalProfile.For(r.Id) != null ||
                 _opening.Accommodation.ContainsKey(r.Id)))
             {
                 links.AddRange(markets);
@@ -234,6 +245,7 @@ internal sealed partial class WorldCalibration
                 links.Add(m with
                 {
                     ToRegionId = id,
+                    Purpose = id is "IR-26" or "IR-30" ? "Pilgrimage" : m.Purpose,
                     Mode = mode,
                     FareUsd = crossing ? (mode == "air" ? 30 : 12) + .045 * distance : m.FareUsd,
                     MonthlyCapacity = Count(annual * Math.Max(.17, destinations[id].SeasonWeights.Max() * 1.05)),
@@ -333,8 +345,10 @@ internal sealed partial class WorldCalibration
             {
                 DepartureRegionId = access == null ? null : departure.RegionId,
                 GatewayRegionId = transfer == null ? null : arrival.RegionId,
-                Access = access, Transfer = transfer,
-                Mode = mode, FareUsd = fare + .025 * ((access?.Km ?? 0) + (transfer?.Km ?? 0))
+                Access = access,
+                Transfer = transfer,
+                Mode = mode,
+                FareUsd = fare + .025 * ((access?.Km ?? 0) + (transfer?.Km ?? 0))
             };
         }
     }

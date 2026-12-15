@@ -104,11 +104,21 @@ public sealed record ForeignPrincipal(string Currency, double Principal, double 
 public sealed record FinancialSystem(double BusinessLoans, double ConsumerLoans, double Mortgages,
     double InsuredDeposits, double InterbankAssetsUsd, double InterbankFundingUsd, double ForeignRisk,
     double RunShare, double DefaultPremium, bool CreditBoom, string Condition);
+public sealed record ExchangeWindow(double Official, double Commercial, double Statistical);
+public sealed record OtherTrade(double Equipment, double Inputs, double ConsumerGoods, double Services, double Sales)
+{
+    public double Purchases => Equipment + Inputs + ConsumerGoods + Services;
+}
+
 public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, double IncomeUsd, double TransfersUsd,
     double InvestmentInUsd, double InvestmentOutUsd, double PortfolioUsd, double ReservesUsd,
     double InterventionUsd, double Target, double Independence, double Credibility, double Openness,
     double ExchangePressure, bool FloatingAfterCrisis, double Electricity, string PriceRegime)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExchangeWindow? Rates { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OtherTrade? Other { get; init; }
     public double TradeUsd => ExportsUsd - ImportsUsd;
     public double CurrentUsd => TradeUsd + IncomeUsd + TransfersUsd;
 }

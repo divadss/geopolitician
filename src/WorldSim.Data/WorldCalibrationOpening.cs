@@ -107,13 +107,25 @@ internal sealed partial class WorldCalibration
         {
             openingOil = origin.Extraction[0] / 12;
             openingGas = origin.Extraction[1] / 12;
+            // Separate opening non-resource momentum from the funded
+            // capacity programme. Avoid counting the same expansion twice.
+            if (country.Id is "IRN" or "EGY" or "KAZ")
+            {
+                trend *= country.Id == "KAZ" ? .66 : .68;
+                cycle *= .78;
+            }
+            // In high-slack economies, employment recovery already raises
+            // production. In the Caspian investment corridor, local construction
+            // demand precedes deliveries from the new fields.
+            if (country.Id == "DZA") trend *= .53;
+            if (country.Id == "AZE") trend += .018 * Math.Clamp(funded / .24, 0, 1);
             // Do not extrapolate an oil boom through the decline of mature fields.
             if (exporter.OilGrowth < -.04)
             {
                 trend *= .42;
                 cycle *= .32;
             }
-            else if (exporter.PublicTake > .1 && exporter.GasExpansion > 0 && exporter.GasExpansion < .25)
+            else if (exporter.PublicTake > .1 && exporter.GasExpansion is > .05 and < .25)
             {
                 // In established exporters with limited new capacity, part of
                 // opening momentum already belongs to physical extraction.
@@ -233,6 +245,23 @@ internal sealed partial class WorldCalibration
                     var second = rain.Second == 0 ? 0 : (rain.Second + 1) % 12 + 1;
                     var fraction = second == 0 ? 0 : .46;
                     var yield = demand * monthsProduced * Land(region) / average;
+                    if (DrylandProfile.For(nation.Id) is { } basin && supply?.Grant == null && rain.First == 0 && nation.Id != "SAU")
+                    {
+                        // Early grain in the south, later grain on the plateau,
+                        // autumn crops and a steady component in the same unit.
+                        var first = region.Latitude switch { < 27 => 4, < 32 => 5, < 36 => 6, _ => 7 };
+                        var crop = new StapleRegion(region.Id, demand, yield, first, 0,
+                            SecondHarvest: first + 4, SecondShare: .34)
+                        { ContinuousShare = .38 };
+                        double balance = 0, bridge = 0;
+                        for (var m = 1; m <= 12; m++)
+                        {
+                            balance += Math.Min(demand, yield / 12) - yield * crop.Fraction(m);
+                            bridge = Math.Max(bridge, balance);
+                        }
+                        yield return crop with { OpeningStock = bridge + demand * basin.Buffer };
+                        continue;
+                    }
                     // Bridge the longest cumulative deficit before the next crop. Allow
                     // for normal imports rather than stockpiling a full year's deficit.
                     var cover = 0d;

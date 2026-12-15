@@ -15,7 +15,11 @@ public sealed record Community(double Urban, string Specialization, double Clust
 
 public sealed record LocalResilience(double Tension, double Unrest, int Months, double Risk,
     double Groundwater, double Recycling, double Irrigation, double Desalination, double Construction,
-    double ElectricityShare, double WaterInvestment, double Congestion = 0, double VisitorWater = 0);
+    double ElectricityShare, double WaterInvestment, double Congestion = 0, double VisitorWater = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double IrrigationShortage { get; init; }
+}
 public sealed record CivilRelation(string Partner, bool Recognized, double Contact, double Commerce,
     double Dispute, double Border, bool Accord, int Breaches, double Mediation, int QuietMonths);
 public sealed record CivicEconomy(double Risk, double ReputationLoss, double IntegrationLoad, double TechCycle,

@@ -11,6 +11,7 @@ internal sealed class TourismMarket
     private readonly TourismDefinition _definition;
     private readonly IReadOnlyDictionary<string, int> _gateway;
     private readonly Scenario _scenario;
+    private readonly Dictionary<string, AccessState?> _openingControls;
     private readonly (int Index, TourismDestination Settings)[] _destinations;
     private readonly Route[] _routes;
     private readonly TourismCalibration[] _regions;
@@ -22,6 +23,7 @@ internal sealed class TourismMarket
         _definition = definition;
         _scenarioPopulation = [.. scenario.Countries.SelectMany(c => c.Regions.Select(r => r.Population))];
         _scenario = scenario;
+        _openingControls = scenario.Countries.ToDictionary(c => c.Id, AccessState.Open);
         _modeled = scenario.GlobalCalibration;
         var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();
         _regions = [.. scenario.Countries.SelectMany(country =>
@@ -150,8 +152,18 @@ internal sealed class TourismMarket
             var openBorder = from != to && world.Europe?.OpenBorder(from, to) == true;
             if (openBorder) demandFactor *= 1.04;
             if (from != to && (controls.ContainsKey(from) || controls.ContainsKey(to)))
-                demandFactor *= AccessModel.Permission(controls.GetValueOrDefault(from), controls.GetValueOrDefault(to),
+            {
+                var access = AccessModel.Permission(controls.GetValueOrDefault(from), controls.GetValueOrDefault(to),
                     false, AccessModel.Affinity(_scenario, world, from, to), openBorder: openBorder);
+                if (_modeled && DrylandProfile.For(to) != null && Exposure.For(to).Arrivals > 0)
+                {
+                    // Border counts include opening entry and exit controls.
+                    var initial = AccessModel.Permission(_openingControls.GetValueOrDefault(from),
+                        _openingControls.GetValueOrDefault(to), false, 0);
+                    access = Math.Min(1.6, access / Math.Max(.12, initial));
+                }
+                demandFactor *= access;
+            }
             var overnight = link.AnnualOvernightDemand * demandFactor;
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;

@@ -156,7 +156,8 @@ public sealed partial class WorldEngine
             var share = nominal > 0 ? Math.Clamp(investment / nominal, 0, 1) : 0;
             var observation = new CountryObservation(date, country.Id, pop, output, weights > 0 ? prices / weights : 1,
                 jobs / Math.Max(1, workforce), country.GovernmentSupport, country.Debt / result.Currencies[_countryCurrencies[index]].UnitsPerDollar,
-                demand > 0 ? shortfall / demand : 0, energy, births, deaths, migration, nominal);
+                // Do not classify floating-point dust as a month of food deprivation.
+                demand > 0 && shortfall > 1e-12 * demand ? shortfall / demand : 0, energy, births, deaths, migration, nominal);
             var birthRate = births * 12d / basis;
             var seniors = _pensions[index].BeneficiariesPerResident;
             var ages = DevelopmentModel.Age(old?.Ages, pop, births, deaths, migration, birthRate,

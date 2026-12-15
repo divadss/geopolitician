@@ -57,8 +57,24 @@ internal static class CivicExposure
         var grid = Math.Clamp(r.EnergyCoverage, 0, 1) * gridCoverage;
         var reserve = Math.Clamp((old?.Groundwater ?? 1) + .006 * (rain - .86) -
             .004 * Math.Max(0, scarcity - reuse - irrigation - plants * grid), 0, 1);
+        double pumping = 0, rationed = 0;
+        if (DrylandProfile.For(country.Id) is { } basin)
+        {
+            // Municipal/industrial draw has priority. Unmet irrigation affects
+            // next season's yield, pumping consumes power in the next dispatch.
+            var farms = basin.FarmWater * (1 - irrigation) * Math.Clamp(1.7 - .7 * rain, .65, 1.6);
+            var towns = (1 - basin.FarmWater) * (1 + .2 * stress);
+            var surface = Math.Max(0, (1 - .63 * scarcity) * rain + reuse + plants * grid);
+            var withdrawal = Math.Max(0, farms + towns - surface);
+            var stock = old?.Groundwater ?? 1;
+            var price = country.EconomyReport?.External.Electricity ?? 1;
+            pumping = Math.Min(withdrawal, .85 * grid * Math.Sqrt(stock) / Math.Max(.7, price));
+            rationed = Math.Clamp((withdrawal - pumping) / Math.Max(.01, farms), 0, 1);
+            reserve = Math.Clamp(stock + .004 * rain - .018 * pumping, 0, 1);
+        }
         return new(tension, unrest, unrest >= .06 ? months + 1 : 0, risk, reserve, reuse, irrigation,
-            plants, construction, .11 * plants + .025 * reuse, waterBudget);
+            plants, construction, .11 * plants + .025 * reuse + .025 * pumping, waterBudget)
+        { IrrigationShortage = rationed };
     }
 
     internal static (double Digital, double Royalties) ServiceSupply(CountryState c, CivicEconomy sector)

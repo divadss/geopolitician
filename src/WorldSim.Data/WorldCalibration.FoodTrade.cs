@@ -154,7 +154,8 @@ internal sealed partial class WorldCalibration
         {
             var route = routes[i];
             var buyer = _owners[route.ToRegionId].Id;
-            if ((ExporterProfile.For(buyer)?.Gulf != true && IslandEconomy.For(buyer) == null) || buyer == _owners[route.FromRegionId].Id ||
+            if ((ExporterProfile.For(buyer)?.Gulf != true && IslandEconomy.For(buyer) == null &&
+                buyer is not ("DZA" or "EGY" or "IRN")) || buyer == _owners[route.FromRegionId].Id ||
                 original.Contains((route.FromRegionId, route.ToRegionId))) continue;
             var profile = profiles[route.ToRegionId];
             var deficit = Math.Max(0, 1 - profile.AnnualHarvest / (12 * profile.MonthlyDemand));

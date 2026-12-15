@@ -291,7 +291,24 @@ internal sealed partial class PowerMarket
         {
             var i = fuel[k];
             var direct = Math.Max(0, opening.Use[k] - opening.Generation[i] / Conversion[i]) / 12;
-            b.Need[k] = direct * scale * Math.Pow(prices[k], -.16) * (k == 1 ? 1 + .18 * winter : 1)
+            // New distribution connections follow completed gas projects.
+            // Commissioned capacity alone is not a request for fuel. Only
+            // direct consumers switch, plants are counted by dispatch below.
+            if (k == 1 && old is { GasBuildMonths: > 0 } && exporter != null)
+            {
+                var connected = b.Id switch
+                {
+                    "IRN" => .54,
+                    "EGY" => .78,
+                    "SAU" => .13,
+                    "UZB" => .05,
+                    _ => 0
+                };
+                var stages = Math.Floor(old.GasBuildMonths / PowerConstruction.TrainMonths) / 4;
+                direct *= 1 + connected * stages * Math.Clamp((elapsed - 10) / 36d, 0, 1);
+            }
+            var domesticPrice = k == 1 ? old?.RetailGas ?? prices[k] : prices[k];
+            b.Need[k] = direct * scale * Math.Pow(domesticPrice, -.16) * (k == 1 ? 1 + .18 * winter : 1)
                 + b.Plants[i].Output / Conversion[i];
         }
         // The primary oil series includes refining losses. Only end use is expressed in products.

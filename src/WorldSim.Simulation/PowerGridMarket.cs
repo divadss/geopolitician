@@ -297,9 +297,31 @@ internal sealed partial class PowerMarket
         var gridCost = 1.55 * outage + (.16 + .6 * (b.Prices[4] - 1)) * b.Imports[4] / Math.Max(.001, total);
         var wholesale = Math.Clamp(baseCost + b.Weather + fx + gridCost, .4, 4);
         var discount = Math.Max(0, wholesale - (1.36 - .33 * b.Welfare)) * b.Welfare * b.Finance;
+        if (DrylandProfile.For(b.Id)?.PowerCeiling is { } retailCeiling)
+        {
+            // Retail support is paid only on delivered electricity. Forgone
+            // export margin is not a second transfer from the treasury.
+            var regulated = Math.Max(0, wholesale - retailCeiling) * b.Finance;
+            discount = Math.Max(discount, regulated * Math.Clamp(1 - outage, 0, 1));
+        }
         var relief = Math.Min(.018, discount * total * 45 / b.Gdp);
         discount = relief * b.Gdp / Math.Max(1e-10, total * 45);
         var price = wholesale - discount;
+        double? retailGas = null;
+        double gasSupport = 0;
+        if (DrylandProfile.For(b.Id)?.PowerCeiling is { } regulatedPrice && b.Gdp > 0)
+        {
+            // Only gas delivered to end users is eligible. Fuel burned by
+            // generators is already reflected in the electricity tariff.
+            var delivered = Math.Max(0, b.Fuels[1].Used - b.Plants[1].Output / Conversion[1]);
+            if (delivered > 0)
+            {
+                var reduction = Math.Max(0, b.Prices[1] - regulatedPrice) * b.Finance;
+                gasSupport = Math.Min(.004 * b.Gdp, delivered * FuelValue(1, reduction));
+                retailGas = b.Prices[1] - gasSupport / (delivered * UnitPrice[1]);
+                relief += gasSupport / b.Gdp;
+            }
+        }
         var poverty = Math.Clamp((.015 + .21 * (1 - Math.Sqrt(b.Wealth))) * price / b.Efficiency + .24 * outage, 0, 1);
         for (var i = 0; i < grid.Length; i++)
             grid[i] = grid[i] with { Price = price * (1 + .33 * (grid[i].Unserved / Math.Max(1e-10, grid[i].Demand) - outage)) };
@@ -317,6 +339,6 @@ internal sealed partial class PowerMarket
             b.Lng, b.Sent, b.AtSea, b.Fees, b.Quota, b.Compliance, b.Temperature, b.Runoff, b.Accident,
             [.. (old?.History ?? []).TakeLast(59), point], new(b.Paid, b.Earned, b.Fees), [.. b.Lines],
             [.. b.Contracts], b.Prices[1], b.Wholesale, b.Receive, b.Liquefy)
-        { GasBuildMonths = old?.GasBuildMonths ?? 0 };
+        { GasBuildMonths = old?.GasBuildMonths ?? 0, RetailGas = retailGas, GasSupportUsd = gasSupport };
     }
 }

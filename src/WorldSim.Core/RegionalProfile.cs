@@ -10,9 +10,20 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
     public static bool LargeMarket(string country) =>
         ExporterProfile.For(country)?.Gulf == true || country is "USA" or "CAN" or "BRA" or "AUS" or "MEX" or "IND" or "CHN" or "RUS";
 
+    // A regional production estimate alone does not imply a dense
+    // domestic passenger network or large labour catchment.
+    public static bool ModelRegions(string country) => LargeMarket(country) ||
+        country is "IRN" or "DZA" or "AZE" or "EGY" or "IRQ" or "UZB" or "PAK" or "SYR" or "TUR";
+
     // Broad regional clusters where comparable state accounts are missing. These are estimates.
     public static string? Specialization(string id) => AmericanState.For(id)?.Sector ?? ExporterProfile.LocalSector(id) ?? id switch
     {
+        "IRN-3216" or "DZ-16" or "EG-C" or "TR-34" or "IQ-BG" or "UZ-TK" or "SY-DI" or "PK-IS" => "Finance",
+        "IR-10" or "IR-06" or "DZ-30" or "AZ-BA" or "IQ-BA" or "UZ-QA" => "Energy",
+        "IR-04" or "IR-01" or "TR-16" or "TR-41" or "EG-ALX" or "PK-SD" => "Vehicles",
+        "IR-26" or "IR-30" or "EG-LX" or "TR-07" => "Tourism",
+        "IR-13" or "IR-19" or "IR-21" or "IR-27" or "IR-31" or "EG-BH" or "PK-PB" => "Agriculture",
+        "IR-15" or "IR-25" => "Mining",
         "CA-AB" or "CA-NT" or "CA-NL" or "AU-WA" or "AU-NT" or "BR-PA" or "RU-KHM" or "RU-YAN"
             or "RU-TYU" or "CN-SX" or "MX-CAM" or "IN-JH" => "Mining",
         "CA-ON" or "BR-SP" or "MX-NLE" or "MX-COA" or "IN-TN" or "RU-SAM" or "AU-VIC" => "Vehicles",

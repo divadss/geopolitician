@@ -50,7 +50,7 @@ internal sealed partial class PoliticalMonth
         var chamber = state.Assembly;
         if (chamber != null && country.Assembly is { } catalog)
         {
-            var total = chamber.Seats.Values.Sum();
+            var total = Math.Max(1, PoliticalBallots.Occupied(chamber));
             foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                 if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
                     list.Add(CreateParty(id, p, seats * 100d / total));

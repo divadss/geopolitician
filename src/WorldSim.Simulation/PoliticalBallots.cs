@@ -6,6 +6,11 @@ namespace WorldSim.Simulation;
 
 internal static class PoliticalBallots
 {
+    internal static bool Vacant(string id) => id is "vacant" or "vacant-seats" or "unallocated-seats" or "undecided";
+
+    internal static int Occupied(AssemblyState chamber) =>
+        chamber.Seats.Where(x => !Vacant(x.Key)).Sum(x => x.Value);
+
     internal static PoliticalSystem Law(PoliticalSystem system, string id, DateOnly poll) =>
         id == "ITA" ? system with
         {
@@ -105,7 +110,12 @@ internal static class PoliticalBallots
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         if (definition.Id == "USA" && life.Congress is { } congress)
             return FederalElections.House(life, congress, poll);
-        var result = chamber.Seats.Where(x => definition.Assembly!.Parties[x.Key].Unaffiliated).ToDictionary(StringComparer.Ordinal);
+        // Vacancies are seats to contest, not returning deputies. Iran's
+        // five minority constituencies have their own ballot (Art. 64).
+        var result = chamber.Seats.Where(x => !Vacant(x.Key) && (definition.Id != "IRN" || x.Key != "other-parties") &&
+            definition.Assembly!.Parties[x.Key].Unaffiliated).ToDictionary(StringComparer.Ordinal);
+        if (definition.Id == "IRN" && definition.Assembly!.Parties.ContainsKey("religious-minorities"))
+            result["religious-minorities"] = 5;
         var size = definition.Assembly!.Results.GetValueOrDefault(poll.Year)?.Size ?? chamber.Seats.Values.Sum();
         if (definition.Id == "ITA" && poll.Year >= 2022) size = 400;
         if (result.Values.Sum() > size)
@@ -113,7 +123,7 @@ internal static class PoliticalBallots
                 .ToDictionary(p => p.Key, p => (int)p.Value);
         if (partial)
         {
-            var held = chamber.Seats.Where(s => !result.ContainsKey(s.Key)).ToDictionary(s => s.Key, s => (double)s.Value);
+            var held = chamber.Seats.Where(s => !Vacant(s.Key) && !result.ContainsKey(s.Key)).ToDictionary(s => s.Key, s => (double)s.Value);
             foreach (var (id, count) in RegionalVoting.Apportion(held, (size - result.Values.Sum()) / 2))
                 result[id] = (int)count;
         }

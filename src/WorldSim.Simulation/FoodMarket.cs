@@ -32,7 +32,8 @@ internal sealed class FoodMarket
         if (scenario != null)
             foreach (var country in scenario.Countries)
             {
-                var months = IslandEconomy.For(country.Id)?.FoodMonths ?? ExporterProfile.For(country.Id)?.FoodReserve ?? 0;
+                var months = IslandEconomy.For(country.Id)?.FoodMonths ?? DrylandProfile.For(country.Id)?.Buffer
+                    ?? ExporterProfile.For(country.Id)?.FoodReserve ?? 0;
                 if (months > 0)
                     foreach (var region in country.Regions)
                         _reserveMonths[regionIndex[region.Id]] = months;
@@ -158,6 +159,7 @@ internal sealed class FoodMarket
             var shortfallRisk = Math.Clamp(1 - profile.YieldPotential, 0, 1);
             var stress = world.Regions[index].Community?.DroughtStress ?? 0;
             var resilience = 1 - .12 * shortfallRisk * Math.Clamp(stress, 0, 1);
+            resilience *= 1 - .32 * (region.Community?.Resilience?.IrrigationShortage ?? 0);
             var expectedHarvest = harvesting ? fraction * profile.AnnualHarvest * resilience * harvestProductivity * cultivation[index] * LocalYield(index) : 0;
             var harvest = expectedHarvest * (1 - (harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0));
             if (shortfall is not null && index == _shortfallIndex)
@@ -247,6 +249,8 @@ internal sealed class FoodMarket
                     world.Regions[index].Community?.DroughtStress ?? 0);
                 var reserve = _reserveMonths.GetValueOrDefault(index);
                 var target = profile.ContinuousShare > 0 ? reserve + extra : Math.Max(reserve, Math.Min(2, untilHarvest) + extra);
+                if (profile.ContinuousShare is > 0 and < .7 && reserve > 0)
+                    target += LeadTimeCover(profile, month.Month, demand[index], cultivation[index], 8);
                 if (profile.Island != null) islandReserve[index] = target;
                 // Keep the entire remaining season at the origin for discretionary sales.
                 offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(available - assistance.Received,
@@ -315,7 +319,12 @@ internal sealed class FoodMarket
         {
             var untilHarvest = profile.MonthsUntilNext(month.Month);
             if (profile.ContinuousShare > 0)
-                return Math.Max(0, available - domesticDemand * (1 + _reserveMonths.GetValueOrDefault(index)) - humanitarianReceipts);
+            {
+                var floor = _reserveMonths.GetValueOrDefault(index);
+                if (floor > 0 && profile.ContinuousShare < .7)
+                    floor += LeadTimeCover(profile, month.Month, domesticDemand, cultivation[index], 8);
+                return Math.Max(0, available - domesticDemand * (1 + floor) - humanitarianReceipts);
+            }
             var protection = profile.SecondHarvest == 0 ? .72 : 1;
             var reserve = _openingPopulation is null ? 0 : domesticDemand * protection * untilHarvest;
             return Math.Max(0, available - Math.Max(domesticDemand + reserve, humanitarianReceipts));
@@ -327,6 +336,19 @@ internal sealed class FoodMarket
         // Old stock goes first. Only the carry-over above a year's demand
         // incurs this estimated loss in kind, never the incoming harvest.
         return demand > 0 ? .004 * Math.Max(0, opening - circulated - 12 * demand) : 0;
+    }
+
+    // Largest cumulative shortfall through the planning horizon, in months of demand.
+    internal static double LeadTimeCover(StapleRegion profile, int month, double demand, double cultivation, int horizon = 3)
+    {
+        if (demand <= 0) return 0;
+        double gap = 0, peak = 0;
+        for (var ahead = 1; ahead <= horizon; ahead++)
+        {
+            gap += 1 - profile.Fraction((month + ahead - 1) % 12 + 1) * profile.AnnualHarvest * cultivation / demand;
+            peak = Math.Max(peak, gap);
+        }
+        return peak;
     }
 
     // One adjustment per harvest. Last season's sparse reserves encourage planting,
