@@ -308,7 +308,7 @@ internal sealed class FoodMarket
                 cultivation[index], losses[index], islandReserve[index]);
         }
         var shipments = _definition.Links.Select((link, index) =>
-            new FoodTradeFlow(link.FromRegionId, link.ToRegionId, routes[index].Capacity, flows[index]));
+            new FoodTradeFlow(link.FromRegionId, link.ToRegionId, routes[index].Capacity, flows[index], link.Shipping));
         return new(supplies, new(price, [.. shipments]));
 
         double ExportOffer(int index, StapleRegion profile, double available, double domesticDemand, double humanitarianReceipts)

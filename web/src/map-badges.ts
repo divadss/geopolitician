@@ -1,13 +1,14 @@
 import type { FeatureCollection, Point } from 'geojson'
 import type { GeoJSONSource, LayerSpecification, Map as MapLibreMap } from 'maplibre-gl'
+import { infrastructureIcon, siteSize } from './infrastructure-icons'
 
 export type Badge = {
-  kind: 'terminal' | 'passenger' | 'trade' | 'flag'
-  id: string; name: string; title: string; symbol: string
-  regionId?: string; restricted?: boolean
-}
+  kind: 'terminal' | 'passenger' | 'trade'
+  id: string; name: string; title: string
+  regionId?: string
+} & ({ site: 'airport' | 'port'; restricted: boolean } | { symbol: string })
 
-export const badgeLayers = ['traffic-badges', 'terminal-badges', 'flag-badges'] as const
+export const badgeLayers = ['traffic-badges', 'terminal-badges'] as const
 export type BadgeLayer = typeof badgeLayers[number]
 
 export const symbols: LayerSpecification[] = badgeLayers.map(id => ({
@@ -15,14 +16,14 @@ export const symbols: LayerSpecification[] = badgeLayers.map(id => ({
   layout: {
     visibility: 'none',
     'icon-image': ['get', 'icon'], 'icon-padding': 1,
-    'icon-allow-overlap': ['step', ['zoom'], false, 4, true],
+    'icon-size': id === 'terminal-badges' ? siteSize : 1,
+    'icon-allow-overlap': id === 'traffic-badges' ? ['step', ['zoom'], false, 4, true] : false,
     'icon-ignore-placement': id === 'traffic-badges',
-    'icon-offset': id === 'flag-badges' ? [0, 21] : [0, 0],
   },
 }))
 
 // Use the original screen-space spacing at any zoom. Only immediate neighbors
-// can intersect, even on a large display with many regional flags.
+// can intersect, even with dense traffic.
 export class Spacing {
   private cells = new Map<number, { x: number; y: number }>()
   constructor(private width: number, private height: number) {}
@@ -40,9 +41,14 @@ export class Spacing {
 }
 
 function icon(view: MapLibreMap, item: Badge) {
-  if (item.kind === 'flag') return item.symbol
-  const key = item.kind + (item.restricted ? '-restricted-' : '-') + item.symbol
+  const key = item.kind + '-' + ('site' in item ? (item.restricted ? 'restricted-' : '') + item.site : item.symbol)
   if (view.hasImage(key)) return key
+  // Food shipments also link to a terminal but remain moving traffic badges.
+  if ('site' in item) {
+    const site = infrastructureIcon(item.site, 'civil', item.restricted)
+    view.addImage(key, site.getContext('2d')!.getImageData(0, 0, site.width, site.height), { pixelRatio: 2 })
+    return key
+  }
   const canvas = document.createElement('canvas')
   const h = item.kind === 'terminal' ? 26 : 22
   const w = item.symbol.endsWith('%') ? 42 : h
@@ -51,7 +57,7 @@ function icon(view: MapLibreMap, item: Badge) {
   const ctx = canvas.getContext('2d')!
   ctx.scale(2, 2)
   ctx.fillStyle = item.kind === 'terminal' ? '#193228' : item.kind === 'trade' ? '#24292c' : '#192b3a'
-  ctx.strokeStyle = item.restricted ? '#f7c392' : item.kind === 'terminal' ? '#b6efbf' :
+  ctx.strokeStyle = item.kind === 'terminal' ? '#b6efbf' :
     item.kind === 'trade' ? '#e5c27e' : '#a7dbff'
   ctx.beginPath()
   ctx.roundRect(.5, .5, w - 1, h - 1, item.kind === 'passenger' ? 4 : h / 2)
@@ -64,26 +70,6 @@ function icon(view: MapLibreMap, item: Badge) {
   ctx.fillText(item.symbol, w / 2, h / 2, w - 3)
   view.addImage(key, ctx.getImageData(0, 0, canvas.width, canvas.height), { pixelRatio: 2 })
   return key
-}
-
-export async function addFlag(view: MapLibreMap, key: string, url: string, active: () => boolean) {
-  const img = new Image()
-  img.src = url.split('#')[0]!
-  await img.decode()
-  if (!active()) return
-  const canvas = document.createElement('canvas')
-  canvas.width = 60
-  canvas.height = 48
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#192630'
-  ctx.strokeStyle = '#c5d2d7'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.roundRect(1, 1, 58, 46, 8)
-  ctx.fill()
-  ctx.stroke()
-  ctx.drawImage(img, 6, 6, 48, 36)
-  view.addImage(key, ctx.getImageData(0, 0, 60, 48), { pixelRatio: 2 })
 }
 
 export function badgeBatch(view: MapLibreMap, layer: BadgeLayer) {

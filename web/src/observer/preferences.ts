@@ -1,5 +1,6 @@
 import { language } from '../format'
-import { regionCodes } from './region-codes'
+import { czechName } from './region-codes'
+export { czechName } from './region-codes'
 import { reactive, watch, watchEffect } from 'vue'
 import type { WorldEvent } from '../api'
 
@@ -49,31 +50,8 @@ export function priority(e: WorldEvent) {
 export function concerns(e: WorldEvent, ids: string[]) {
   return ids.includes(e.countryId) || !!e.partnerCountryId && ids.includes(e.partnerCountryId)
 }
-const cs = new Intl.DisplayNames(['cs'], { type: 'region' })
-const historicalNames: Record<string,string> = {
-  CSK:'Československo', USE:'Spojené státy evropské', CAT:'Katalánsko', TIB:'Tibet', QUE:'Québec',
-  BAS:'Baskicko', COR:'Korsika', FLA:'Vlámsko', ACE:'Aceh', KRD:'Irácký Kurdistán', SCO:'Skotsko', WLS:'Wales', CRN:'Cornwall',
-  XGL:'Grónsko', XFO:'Faerské ostrovy', XAL:'Alandy', GAL:'Galicie', CNY:'Kanárské ostrovy', BLX:'Baleáry', BRT:'Bretaň',
-  WAL:'Valonsko', BRU:'Brusel', BAV:'Bavorsko', VNT:'Benátsko', SRD:'Sardinie', SIC:'Sicílie', AZO:'Azory', MAD:'Madeira',
-  VOJ:'Vojvodina', ABK:'Abcházie', CHC:'Čečensko', TAT:'Tatarstán', BSH:'Baškortostán', SAK:'Jakutsko', KLG:'Kaliningrad',
-  XIN:'Sin-ťiang', XHK:'Hongkong', WPA:'Západní Papua', SBH:'Sabah', SRW:'Sarawak', BAL:'Balúčistán', SND:'Sindh',
-  NAG:'Nágáland', ASS:'Ásám', XSH:'Šanský stát', KAC:'Kačjinský stát', BOU:'Bougainville', XNC:'Nová Kaledonie',
-  XPF:'Francouzská Polynésie', WAU:'Západní Austrálie', SML:'Somaliland', ZAN:'Zanzibar', CAB:'Cabinda', KAT:'Katanga',
-  BIA:'Biafra', AMB:'Ambazonie', XPR:'Portoriko', HAW:'Havaj', ABT:'Alberta', SBR:'Jižní Brazílie', UIR:'Sjednocené Irsko',
-  ROM:'Rumunsko a Moldavsko', UKO:'Sjednocená Korea', ALK:'Albánie a Kosovo', NDF:'Severská federace', BNX:'Federace Beneluxu',
-  BTF:'Baltská federace', IBF:'Pyrenejská federace', EAF:'Východoafrická federace', SGB:'Senegambie',
-  CAM:'Středoamerická federace', GCO:'Velká Kolumbie', ANZ:'Australasijská federace', MSG:'Malajsie a Singapur',
-  ECF:'Východokaribská federace',
-  TLS:'Východní Timor', SRB:'Svazová republika Jugoslávie', KOS:'Kosovo',
-  MKD:'Republika Makedonie', SWZ:'Svazijsko', PSX:'Palestina',
-}
 export function displayCountry(c:{id:string;name:string;flag?:string|null}) {
   return prefs.language==='cs' ? czechName(c.id) ?? c.name : c.name
-}
-export function czechName(id?:string) {
-  if (id && Object.hasOwn(historicalNames,id)) return historicalNames[id]
-  const code = id && regionCodes[id]
-  return code ? cs.of(code) : undefined
 }
 export const compact = (value: number) => new Intl.NumberFormat(prefs.language, { notation: 'compact', maximumFractionDigits: 2 }).format(value)
 export function currency(usd: number, rates: { currency: string; unitsPerDollar: number }[]) {

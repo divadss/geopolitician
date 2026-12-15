@@ -15,6 +15,10 @@ Na mapě připadá jedna značka na zemi a obsazený námořní region. Počty l
 
 Generátor `scripts/prepare-formation-network.mjs` vychází z herního atlasu a katalogu civilní dopravy. Pro úzké průchody Rudého moře spojuje sousední vodní plochy přes mezery v rastru. Pro Antiguu a Barbudu, Barbados, DR Kongo, Ekvádor, Guyanu a Somálsko používá odhadovaný pobřežní region a nejbližší buňku spojenou s oceánem. Tyto regionální odhady vstupují i do kalibrace civilních přístavů.
 
+Vrstva **Vodní oblasti** zahrnuje také dvě samostatné sítě. Kaspické moře má osm sektorů podle stejného rastru jako oceán a po jednom přístavním regionu v každé z pěti pobřežních zemí. Každé z pěti severoamerických Velkých jezer má vlastní sektor, jehož hranici i plochu určuje polygon v `lakes.geojson`. Spoje mezi jezery představují vodní cesty včetně průplavů. Hra v těchto sítích nepředpokládá přechod oceánských flotil ani napojení na oceánské nákladní koridory.
+
+Přístavy a posádky jsou regionální herní odhady. U států s oceánským přístupem připadne na každý vnitrozemský přístav nejvýše 1 % námořního personálu, maximálně 200 lidí. U Ázerbájdžánu, Kazachstánu a Turkmenistánu obsahuje katalog `equipment-2000.tsv` lodě. Posádky pro ně hra vyčlení ze společných služeb do výše 1 % aktivního personálu s odpovídajícím podílem rozpočtu. Při načtení starší hry proběhne přidělení jednou a využije dostupné domácí skupiny.
+
 Ve World 2000 simulace jednou za 75 dní zvažuje běžnou plavbu do sousedního sektoru a zpět. Interval je herní odhad, termíny se mezi zeměmi liší. Podmínkou je volná skupina, dostupná domovská základna, rozpočet, funkční vláda a žádný aktivní požadavek z fronty. Návrat využívá obvyklé náklady a zpoždění přesunů. Domovská základna během cesty zůstává v evidenci.
 
 Počáteční průměrné stáří od 8 do 24,9 roku je reprodukovatelný odhad podle ID. Každý měsíc se přičte jeden měsíc a podíl investic na výdajích sníží průměrné stáří. Provozní příplatek je 0,9 % základních provozních výdajů za každý rok průměrného stáří nad osm let, nejvýše 35 % provozu a 55 % investic. Hradí se z investiční části stejného měsíčního rozpočtu. Mzdy a celková výše výdajů se tím nemění.

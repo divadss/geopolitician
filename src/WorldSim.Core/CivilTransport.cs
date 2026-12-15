@@ -7,6 +7,12 @@ public sealed record TerminalVolumes(double Passengers, double Energy, double Fo
 public sealed record CivilTerminal(string Id, string Name, string Mode, string RegionId, double Longitude, double Latitude,
     TerminalVolumes MonthlyCapacity, bool Estimated = false)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SmallLanding { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Caspian => Mode == "port" && RegionId is "AZ-BA" or "KZ-MAN" or "TM-B" or "IR-19" or "RU-DA";
+
     public double CapacityFor(PublicCapacityKind kind) => kind switch
     {
         PublicCapacityKind.Passengers => MonthlyCapacity.Passengers,
@@ -20,7 +26,11 @@ public sealed record TerminalConnection(string Traffic, string FromTerminalId, s
 public sealed record TerminalDisruption(string TerminalId, DateOnly Month, double LostShare);
 
 public sealed record CivilTransportDefinition(ImmutableArray<CivilTerminal> Terminals,
-    ImmutableArray<TerminalConnection> Connections, TerminalDisruption? Disruption);
+    ImmutableArray<TerminalConnection> Connections, TerminalDisruption? Disruption)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? TransitPorts { get; init; }
+}
 
 public sealed record TerminalActivity(string TerminalId, TerminalVolumes Available, TerminalVolumes Handled, string? CauseId);
 public sealed record TerminalMovement(string Traffic, string FromTerminalId, string ToTerminalId,

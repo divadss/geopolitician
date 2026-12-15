@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 // Cost, sailing time and throughput are game estimates, not charted navigation data.
 internal sealed class SeaPassages
 {
-    internal enum Basin { Atlantic, Baltic, Mediterranean, Black, Red, Gulf, Indian, EastAsia, PacificAmerica }
+    internal enum Basin { Atlantic, Baltic, Mediterranean, Black, Red, Gulf, Indian, EastAsia, PacificAmerica, Caspian }
     internal sealed record Leg(Basin A, Basin B, string Name, double Days, double Capacity, double Fee);
     private static readonly Leg[] Links =
     [

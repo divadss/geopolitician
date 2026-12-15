@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TerritoryIcon from './TerritoryIcon.vue'
 import { numberFormat } from './format'
 import { computed, ref, watch } from 'vue'
 import type { TerritoryProfile } from './api'
@@ -46,9 +47,6 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
       <dl v-if="profile.identity.administration || profile.identity.status !== 'Sovereign government'">
         <div><dt>Territorial status</dt><dd>{{ profile.identity.status }}</dd></div>
         <div v-if="profile.identity.administration"><dt>Administration</dt><dd>{{ profile.identity.administration }}</dd></div>
-        <div v-if="profile.identity.flagStatus && profile.identity.flagStatus !== 'Unverified or unavailable'">
-          <dt>Flag</dt><dd>{{ profile.identity.flagStatus }}</dd>
-        </div>
       </dl>
 
       <section v-if="profile.openingAdministration" aria-label="Opening civil administration">
@@ -71,7 +69,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
       </section>
 
       <template v-if="profile.terrain">
-        <h3>Terrain and access</h3>
+        <h3><TerritoryIcon name="terrain" />Terrain and access</h3>
         <dl>
           <div><dt>Mean elevation</dt><dd>{{ numbers.format(profile.terrain.meanElevation) }} m</dd></div>
           <div><dt>Land above 1,000 m</dt><dd>{{ percentages.format(profile.terrain.highlandShare) }}</dd></div>
@@ -102,7 +100,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
     </template>
 
     <template v-else-if="section === 'currency' && profile.currency">
-      <h3>Currency and monetary policy</h3>
+      <h3><TerritoryIcon name="perCapita" />Currency and monetary policy</h3>
       <dl>
         <div><dt>Currency</dt><dd>{{ profile.currency.activeName }}</dd></div>
         <div>
@@ -134,7 +132,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
     </template>
 
     <template v-else-if="section === 'diplomacy' && !regional">
-      <h3 v-if="eu || organizations?.length">International organizations</h3>
+      <h3 v-if="eu || organizations?.length"><TerritoryIcon name="diplomacy" />International organizations</h3>
       <ul v-if="eu || organizations?.length" class="profile-list">
         <li v-if="eu">
           <div class="flag" aria-hidden="true">

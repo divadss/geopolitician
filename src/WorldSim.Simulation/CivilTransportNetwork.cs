@@ -24,6 +24,9 @@ internal sealed class CivilTransportNetwork
         _countryIds = [.. _definition.Terminals.Select(terminal => owners[terminal.RegionId])];
         _disruptedTerminal = definition.Disruption is { } disruption ? terminalIndex.GetValueOrDefault(disruption.TerminalId, -1) : -1;
         var groups = new[] { new List<Binding>(), new List<Binding>(), new List<Binding>() };
+        var passengerRoutes = (scenario.Tourism?.Links ?? []).Index().ToLookup(item =>
+            (item.Item.Mode, item.Item.DepartureRegionId ?? item.Item.FromRegionId,
+                item.Item.GatewayRegionId ?? item.Item.ToRegionId));
         foreach (var connection in definition.Connections)
         {
             if (!terminalIndex.TryGetValue(connection.FromTerminalId, out var from) ||
@@ -35,13 +38,22 @@ internal sealed class CivilTransportNetwork
                 "food" => TerminalTraffic.Food,
                 _ => throw new InvalidDataException("Unknown terminal traffic.")
             };
-            var route = FindRoute(scenario, traffic, _definition.Terminals[from].RegionId, _definition.Terminals[to].RegionId);
+            var origin = _definition.Terminals[from];
+            var destination = _definition.Terminals[to];
+            if (traffic == TerminalTraffic.Passengers)
+            {
+                var mode = origin.Mode == "airport" ? "air" : "sea";
+                foreach (var (index, link) in passengerRoutes[(mode, origin.RegionId, destination.RegionId)])
+                    groups[(int)traffic].Add(new(index, from, to, connection, link.FareUsd / 1_000_000, 0,
+                        link.DepartureRegionId != null || link.GatewayRegionId != null ? link.ToRegionId : null));
+                continue;
+            }
+            var route = FindRoute(scenario, traffic, origin.RegionId, destination.RegionId);
             if (route < 0) continue;
             var price = traffic switch
             {
                 TerminalTraffic.Energy => RegionalEconomy.EnergyPriceUsd,
                 TerminalTraffic.Food => scenario.FoodMarket!.ReferencePriceUsd,
-                TerminalTraffic.Passengers => scenario.Tourism!.Links[route].FareUsd / 1_000_000,
                 _ => 0
             };
             var contractedEnergy = traffic == TerminalTraffic.Energy ? scenario.EnergyLinks[route].MonthlyUnits : 0;
@@ -78,7 +90,6 @@ internal sealed class CivilTransportNetwork
     {
         IEnumerable<(string From, string To)> routes = traffic switch
         {
-            TerminalTraffic.Passengers => scenario.Tourism!.Links.Select(link => (link.FromRegionId, link.GatewayRegionId ?? link.ToRegionId)),
             TerminalTraffic.Energy => scenario.EnergyLinks.Select(link => (link.FromRegionId, link.ToRegionId)),
             TerminalTraffic.Food => scenario.FoodMarket!.Links.Select(link => (link.FromRegionId, link.ToRegionId)),
             _ => throw new ArgumentOutOfRangeException(nameof(traffic))
@@ -272,9 +283,26 @@ internal sealed class CivilTransportNetwork
                     continue;
                 }
                 if (traffic == TerminalTraffic.Energy) _energyMovements.Add(binding.Route, _movements.Count);
-                _movements.Add(new(binding.Connection.Traffic, binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
+                var movement = new TerminalMovement(binding.Connection.Traffic, binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
                     requested[binding.Route], amount, cause, usual, delay, foregoneReceipts, deferred,
-                    DeferredCauseId: deferred > 0 ? cause : null));
+                    DeferredCauseId: deferred > 0 ? cause : null);
+                // Bindings for one physical flight are consecutive. Keep separate visitor
+                // flows but one manifest for the shared departure/arrival terminal pair.
+                if (traffic == TerminalTraffic.Passengers && index > 0 && bindings[index - 1].Connection == binding.Connection)
+                {
+                    var first = _movements[^1];
+                    _movements[^1] = first with
+                    {
+                        Requested = first.Requested + movement.Requested,
+                        Delivered = first.Delivered + amount,
+                        CauseId = first.CauseId ?? cause,
+                        WithoutRestriction = first.WithoutRestriction == null && usual == null ? null :
+                            (first.WithoutRestriction ?? first.Delivered) + (usual ?? amount),
+                        EquivalentDelayDays = Math.Max(first.EquivalentDelayDays, delay),
+                        ForegoneReceiptsMillionsUsd = first.ForegoneReceiptsMillionsUsd + foregoneReceipts
+                    };
+                }
+                else _movements.Add(movement);
             }
             return delivered;
         }

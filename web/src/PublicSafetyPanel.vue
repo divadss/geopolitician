@@ -126,7 +126,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
           <div><dt>Trust in courts</dt><dd>{{ number.format(latest.courtTrust) }} / 100</dd></div>
           <div v-if="report.summary.recordedPer100k !== null"><dt>Recorded per 100,000 in 12 months <small v-if="report.months.length">{{ month(report.months[0]!.month) }} – {{ month(report.months.at(-1)!.month) }}</small></dt>
             <dd>{{ number.format(report.summary.recordedPer100k) }}</dd></div>
-          <div v-else><dt>Recorded per 100,000 in 12 months</dt><dd>{{ report.months.length }} / 12 · Insufficient history</dd></div>
+          <div v-else><dt>Recorded per 100,000 in 12 months</dt><dd>{{ report.months.length }} / 12 months</dd></div>
         </dl>
         <details v-if="trends.length > 1" class="ballot">
           <summary>Monthly trends</summary>

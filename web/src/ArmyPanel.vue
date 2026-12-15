@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { numberFormat } from './format'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
 import type { RegionalArmy } from './api'
 import { flagAsset } from './map-assets'
 import { t } from './observer/locale'
 import { displayCountry } from './observer/preferences'
-import FleetDetail from './FleetDetail.vue'
+import { localPlace } from './observer/place-names'
+import CarrierAircraft from './CarrierAircraft.vue'
+import { equipmentNames } from './equipment'
 import EquipmentTable from './EquipmentTable.vue'
 
 const props = defineProps<{
@@ -15,6 +17,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ defense: [id: string, name: string]; ordered: [] }>()
 const army = shallowRef<RegionalArmy>()
+const countryName = computed(() => army.value ? displayCountry({ id: army.value.countryId, name: army.value.country }) : '')
 const error = ref('')
 const splitPersonnel = ref<number>()
 const mergePartner = ref('')
@@ -22,7 +25,44 @@ const selectedAction = ref<{ id: string; kind: 'army-split' | 'army-merge' }>()
 type Formation = RegionalArmy['formations'][number]
 const orderMessage = ref('')
 const orderPending = ref(false)
-const traveling = computed(() => army.value?.formations.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0) ?? 0)
+const orderForms = ref<HTMLFormElement[]>([])
+function cancelOrder() {
+  selectedAction.value = undefined
+  orderMessage.value = ''
+}
+watch([() => props.archiveDate, () => props.paused, () => props.canControl], cancelOrder)
+
+function beginOrder(id: string, kind: 'army-split' | 'army-merge') {
+  orderMessage.value = ''
+  splitPersonnel.value = undefined
+  mergePartner.value = ''
+  selectedAction.value = { id, kind }
+  void nextTick(() => orderForms.value[0]?.querySelector<HTMLElement>('input, select')?.focus())
+}
+const formations = computed(() => {
+  const all = army.value?.formations ?? []
+  return props.fleetOnly ? all.filter(item => item.branch === 'Navy' && item.personnel > 0) : all
+})
+const personnel = computed(() => {
+  if (!army.value) return 0
+  if (!props.fleetOnly) return army.value.personnel
+  return army.value.units.reduce((total, unit) => total + (unit.branch === 'Navy' ? unit.personnel : 0), 0)
+})
+const traveling = computed(() => formations.value.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0))
+const categories = ['SurfaceShips', 'AircraftCarriers', 'Submarines'] as const
+const vessels = computed(() => categories.map(category => {
+  const entries = army.value?.equipment.filter(item => item.category === category) ?? []
+  const count = entries.some(item => item.count != null)
+    ? entries.reduce((sum, item) => sum + (item.count ?? 0), 0) : null
+  return { category, count, entries }
+}))
+const inventory = computed(() => vessels.value.flatMap(item => item.entries)
+  .filter(item => item.count != null ? item.count > 0 : item.level != null))
+const equipment = computed(() => props.fleetOnly ? inventory.value : army.value?.equipment ?? [])
+const airDefense = computed(() => {
+  const defense = army.value?.airDefense
+  return !props.fleetOnly && defense && (defense.systems || defense.missileDefenseSystems) ? defense : null
+})
 const number = numberFormat()
 const branches: Record<string, string> = {
   Land: 'Ground forces', Navy: 'Naval forces', Air: 'Air forces', Joint: 'Joint services',
@@ -34,6 +74,11 @@ const unitTypes: Record<string, string> = {
   Navy: 'Crews and shore support',
   Air: 'Aircrew and ground support',
   Joint: 'Command, logistics and medical support',
+}
+
+function canEdit(item: Formation) {
+  return !props.fleetOnly && props.canControl && props.paused && army.value?.commandable &&
+    !item.movement && !item.mission && !item.equipmentCrew && !item.detachment
 }
 
 function partners(item: Formation) {
@@ -86,59 +131,95 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
 </script>
 
 <template>
-  <section class="security-panel" :aria-label="t(fleetOnly ? 'Naval fleet' : 'Regional army')">
+  <section class="security-panel force-panel" :class="{ naval: fleetOnly }" :aria-label="t(fleetOnly ? 'Naval fleet' : 'Regional army')">
     <p v-if="error" role="status">{{ error }}</p>
     <template v-else-if="army">
-      <h3 class="battle-participant" :class="{ 'fleet-country': fleetOnly }">
-        <svg v-if="army.flag" viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(army.flag)" width="100%" height="100%" /></svg>
-        <template v-if="fleetOnly">{{ displayCountry({ id: army.countryId, name: army.country }) }}</template>
-        <template v-else>{{ army.country }} · {{ army.region }}</template>
-      </h3>
+      <div class="force-summary">
+        <h3>
+          <svg v-if="army.flag" viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(army.flag)" width="100%" height="100%" /></svg>
+          {{ countryName }}
+        </h3>
+        <dl v-if="personnel" class="force-total">
+          <div>
+            <dt>{{ t(fleetOnly ? 'Naval personnel' : 'Total personnel') }}</dt>
+            <dd>{{ number.format(personnel) }}</dd>
+          </div>
+        </dl>
+      </div>
       <p v-if="army.seaAreaKm2">Sea region · {{ number.format(Math.round(army.seaAreaKm2)) }} km²</p>
-      <FleetDetail v-if="fleetOnly" :army="army" />
-      <template v-else>
-        <p v-if="army.personnel">
-          <strong>{{ number.format(army.personnel - traveling) }}</strong> stationed in the region
-          <template v-if="traveling"> · {{ number.format(traveling) }} in transit</template>
-        </p>
-        <p v-else>No active personnel from this country in the region.</p>
-        <template v-if="army.formations.length">
-          <h3>Formations</h3>
-          <ul aria-label="Formation roster">
-            <li v-for="item in army.formations" :key="item.id">
-              {{ item.equipmentCrew ? 'Equipment crew' : (branches[item.branch] ?? item.branch) }}<template v-if="item.detachment"> detachment</template> · {{ number.format(item.personnel) }}
-              <template v-if="item.movement">
-                · {{ movements[item.movement.purpose] }} {{ item.movement.destination }}
-              </template>
-              <template v-else-if="item.mission">
-                · {{ item.branch !== 'Land' ? 'Supporting' : item.mission.defending ? 'Defending' : 'Deployed in' }} {{ item.mission.region }}
-              </template>
-              <template v-else> · Stationed in {{ item.home }}</template>
-              <template v-if="item.fatigue > 0"> · Fatigue {{ Math.round(item.fatigue) }} / 100</template>
-              <template v-if="item.resting"> · Resting</template>
-              <template v-if="item.branch === 'Land' && !item.equipmentCrew"> · {{ item.mobility ?? 'Infantry' }}</template>
-              <template v-if="canControl && army.commandable && !item.movement && !item.mission">
-                <template v-if="paused && !item.equipmentCrew && !item.detachment">
-                  <button
-                    v-if="item.personnel > 1" type="button" class="text-button" :disabled="orderPending"
-                    @click="selectedAction = { id: item.id, kind: 'army-split' }; splitPersonnel = undefined"
-                  >Split</button>
-                  <button
-                    v-if="partners(item).length" type="button" class="text-button" :disabled="orderPending"
-                    @click="selectedAction = { id: item.id, kind: 'army-merge' }; mergePartner = ''"
-                  >Merge</button>
+      <p v-if="!personnel" role="status">
+        {{ t(fleetOnly ? 'No fleet from this country is present in this area.' : 'No active personnel from this country in the region.') }}
+      </p>
+      <dl v-if="fleetOnly && personnel" class="vessel-totals">
+        <div v-for="item in vessels" :key="item.category">
+          <dt>{{ t(equipmentNames[item.category]) }}</dt>
+          <dd>{{ item.count == null ? '—' : number.format(item.count) }}</dd>
+        </div>
+      </dl>
+      <p v-if="traveling" class="stationed">
+        <strong>{{ number.format(personnel - traveling) }}</strong> {{ t('stationed in the region') }}
+        · <strong>{{ number.format(traveling) }}</strong> {{ t('in transit') }}
+      </p>
+      <slot />
+      <template v-if="!fleetOnly || personnel">
+        <section v-if="formations.length" class="formations">
+          <h3>{{ t(fleetOnly ? 'Naval formations' : 'Formations') }} <span>{{ number.format(formations.length) }}</span></h3>
+          <table :aria-label="t(fleetOnly ? 'Naval formations' : 'Formation roster')">
+            <thead>
+              <tr>
+                <th scope="col">{{ t(fleetOnly ? 'Home base' : 'Service') }}</th>
+                <th scope="col">Status</th>
+                <th scope="col">Personnel</th>
+              </tr>
+            </thead>
+            <tbody v-for="item in formations" :key="item.id">
+              <tr>
+                <th scope="row">
+                  <template v-if="fleetOnly">{{ localPlace(item.home) }}</template>
+                  <template v-else>
+                    {{ t(item.equipmentCrew ? 'Equipment crew' : (branches[item.branch] ?? item.branch)) }}
+                    <small v-if="item.branch === 'Land' && !item.equipmentCrew">{{ t(item.mobility ?? 'Infantry') }}</small>
+                  </template>
+                  <small v-if="item.detachment">{{ t('detachment') }}</small>
+                </th>
+                <td>
+                  <span v-if="item.movement" class="active-status">
+                    {{ t(fleetOnly ? 'Sailing to' : movements[item.movement.purpose]) }} {{ localPlace(item.movement.destination) }}
+                  </span>
+                  <span v-else-if="item.mission" class="active-status">
+                    {{ t(item.branch !== 'Land' ? 'Supporting' : item.mission.defending ? 'Defending' : 'Deployed in') }} {{ localPlace(item.mission.region) }}
+                  </span>
+                  <span v-else-if="!item.resting" class="stationary">Stationed</span>
+                  <small v-if="item.resting">Resting</small>
+                  <small v-if="item.fatigue > 0">Fatigue {{ Math.round(item.fatigue) }} / 100</small>
+                </td>
+                <td class="strength">
+                  <strong>{{ number.format(item.personnel) }}</strong>
+                  <span v-if="formations.length > 1 && personnel" aria-hidden="true"><i :style="{ width: item.personnel / personnel * 100 + '%' }" /></span>
+                </td>
+              </tr>
+              <tr v-if="canEdit(item) && (item.personnel > 1 || partners(item).length)" class="orders">
+                <td colspan="3">
+                  <template v-if="selectedAction?.id !== item.id">
+                    <button
+                      v-if="item.personnel > 1" type="button" class="text-button" :disabled="orderPending"
+                      @click="beginOrder(item.id, 'army-split')"
+                    >Split</button>
+                    <button
+                      v-if="partners(item).length" type="button" class="text-button" :disabled="orderPending"
+                      @click="beginOrder(item.id, 'army-merge')"
+                    >Merge</button>
+                  </template>
                   <form
-                    v-if="selectedAction?.id === item.id && selectedAction.kind === 'army-split'"
-                    @submit.prevent="sendOrder('army-split', item, { personnel: splitPersonnel })"
+                    v-else ref="orderForms" class="formation-orders" @keydown.esc.stop.prevent="!orderPending && cancelOrder()"
+                    @submit.prevent="selectedAction.kind === 'army-split'
+                      ? sendOrder('army-split', item, { personnel: splitPersonnel })
+                      : sendOrder('army-merge', item, { mergeWith: mergePartner })"
                   >
-                    <label>Personnel to split off <input v-model.number="splitPersonnel" type="number" min="1" :max="item.personnel - 1" required></label>
-                    <button type="submit" :disabled="orderPending">Confirm split</button>
-                  </form>
-                  <form
-                    v-if="selectedAction?.id === item.id && selectedAction.kind === 'army-merge'"
-                    @submit.prevent="sendOrder('army-merge', item, { mergeWith: mergePartner })"
-                  >
-                    <label>Formation to merge
+                    <label v-if="selectedAction.kind === 'army-split'">Personnel to split off
+                      <input v-model.number="splitPersonnel" type="number" min="1" :max="item.personnel - 1" required>
+                    </label>
+                    <label v-else>Formation to merge
                       <select v-model="mergePartner" required>
                         <option value="" disabled>Choose a formation</option>
                         <option v-for="other in partners(item)" :key="other.id" :value="other.id">
@@ -146,15 +227,18 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
                         </option>
                       </select>
                     </label>
-                    <button type="submit" :disabled="orderPending">Confirm merge</button>
+                    <div>
+                      <button type="submit" :disabled="orderPending">{{ selectedAction.kind === 'army-split' ? 'Confirm split' : 'Confirm merge' }}</button>
+                      <button type="button" class="text-button" :disabled="orderPending" @click="cancelOrder">Cancel</button>
+                    </div>
                   </form>
-                </template>
-              </template>
-            </li>
-          </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
           <p v-if="orderMessage" role="status">{{ orderMessage }}</p>
-        </template>
-        <details v-if="army.units.length" class="security-relation">
+        </section>
+        <details v-if="!fleetOnly && army.units.length" class="service-details">
           <summary>Personnel by service</summary>
           <table aria-label="Types of units">
             <thead><tr><th scope="col">Service</th><th scope="col">Unit types</th><th scope="col">Personnel</th></tr></thead>
@@ -167,14 +251,14 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
             </tbody>
           </table>
         </details>
-        <section v-if="army.equipment.length || army.airDefense" class="army-equipment" aria-label="Regional equipment">
-          <h3>Regional equipment</h3>
-          <EquipmentTable :equipment="army.equipment" :air-defense="army.airDefense" />
+        <CarrierAircraft v-if="fleetOnly" :groups="army.carrierAirGroups" />
+        <section v-if="equipment.length || airDefense" :aria-label="t(fleetOnly ? 'Fleet equipment' : 'Regional equipment')">
+          <h3>{{ t(fleetOnly ? 'Fleet equipment' : 'Regional equipment') }}</h3>
+          <EquipmentTable :equipment="equipment" :air-defense="airDefense" :by-group="fleetOnly" />
         </section>
       </template>
       <button type="button" class="overview-link" @click="emit('defense', army.countryId, army.country)">
-        <template v-if="fleetOnly">National military overview</template>
-        <template v-else>{{ army.country }} military overview</template>
+        National military overview
         <span aria-hidden="true">&rarr;</span>
       </button>
     </template>
@@ -183,12 +267,46 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
 </template>
 
 <style scoped>
-.fleet-country { margin-block: 1rem .5rem; font-size: 1rem; gap: .55rem; }
-.fleet-country svg { width: 24px; height: 18px; }
-.army-equipment {
-  margin-block: 1.15rem;
-}
-.army-equipment h3 {
-  margin-bottom: .45rem;
+.force-panel { padding-top: 16px; --accent: var(--gold); overflow-wrap: anywhere; container-type: inline-size; }
+.force-panel.naval { --accent: #82d8ff; }
+:global(:root[data-theme=light] .force-panel.naval) { --accent: #08648f; }
+.force-summary, .force-panel h3 { display: flex; align-items: center; gap: 10px; }
+.force-summary { justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.force-summary h3 { min-width: 0; }
+.force-summary svg { width: 28px; height: 21px; flex: none; border-radius: 2px; }
+.force-panel .force-total { margin: 0; text-align: right; }
+.force-total > div, .vessel-totals > div { display: block; border: 0; padding: 0; }
+.force-total dd { color: var(--accent); font-size: 1.85em; font-weight: 650; line-height: 1.18; white-space: nowrap; }
+.vessel-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.vessel-totals > div { display: flex; align-items: start; flex-direction: column; gap: 2px; }
+.vessel-totals > div + div { border-left: 1px solid var(--line); padding-left: 10px; }
+.vessel-totals dd { font-weight: 600; font-size: 1.25em; }
+.stationed { padding-top: 8px; color: var(--muted); }
+.stationed strong { color: var(--text); }
+.force-panel > section { margin-top: 16px; }
+.force-panel h3 { font-size: 1.08em; }
+.force-panel .force-summary h3 { font-size: 1.24em; }
+.formations h3 span { color: var(--muted); font-weight: 500; font-size: .88em; }
+.force-panel :deep(table) { margin-top: 7px; }
+.force-panel :deep(th), .force-panel :deep(td) { padding: 7px 8px; vertical-align: middle; }
+.force-panel :deep(th[scope=row]) { color: var(--text); font-weight: 550; }
+.force-panel :deep(.equipment-inventory.grouped td) { padding-block: 4px; }
+.formations th:nth-child(2), .formations td:nth-child(2), .service-details :is(th,td):nth-child(2) { text-align: left; }
+.formations small { display: block; color: var(--muted); font-weight: 400; }
+.stationary { color: var(--muted); }
+.active-status { color: var(--mint); font-weight: 550; }
+.strength { width: 22%; white-space: nowrap; }
+.strength span { display: block; margin: 4px 0 0 auto; max-width: 6rem; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.strength i { display: block; background: var(--accent); height: 100%; }
+.formations .orders td { padding-block: 2px; }
+.orders .text-button { min-height: 32px; padding-inline: 8px; }
+.orders .text-button + .text-button { margin-left: .75rem; }
+.force-panel .service-details { margin-top: 0; }
+.service-details summary { padding: 8px 0; }
+.force-panel .overview-link { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: .97em; margin-top: 12px; padding: 8px; }
+.overview-link span { font-size: 1.25em; }
+@container (max-width: 400px) {
+  .force-panel :deep(th), .force-panel :deep(td) { padding-inline: 4px; }
+  .force-panel :deep(.equipment-inventory thead th:last-child) { overflow-wrap: normal; font-size: .92em; }
 }
 </style>

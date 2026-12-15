@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { formatMoney } from '../src/money.ts'
 import { budgetTotals } from '../src/budget.ts'
-import { mainTab, adjacentTab } from '../src/territory-tabs.ts'
+import { mainTab, adjacentTab, groups, primary, territoryTabLabels } from '../src/territory-tabs.ts'
 import { useBasemapOnly } from './map-fixture.mjs'
 
 test('budget totals reconcile grants, contributions, investment and interest', () => {
@@ -16,11 +16,14 @@ test('budget totals reconcile grants, contributions, investment and interest', (
 })
 
 test('touch navigation follows visible sections and the source of a detail', () => {
+  const sections = [...primary, ...groups.flatMap(group => group.tabs)]
+  expect([...sections].sort()).toEqual(Object.keys(territoryTabLabels).filter(key => key !== 'battle').sort())
   const items = ['overview', 'energy', 'tax', 'economy', 'politics', 'military', 'food']
   expect(adjacentTab('economy', items, 1)).toBe('politics')
-  expect(adjacentTab('tax', items, -1)).toBe('overview')
+  expect(adjacentTab('tax', items, -1)).toBe('military')
   expect(adjacentTab('politics', items, 1)).toBe('military')
-  expect(adjacentTab('military', items, 1)).toBeUndefined()
+  expect(adjacentTab('military', items, 1)).toBe('tax')
+  expect(adjacentTab('food', items, 1)).toBeUndefined()
   expect(adjacentTab('energy', items, 1)).toBe('food')
   expect(mainTab('battle', 'military')).toBe('military')
 })
@@ -53,8 +56,14 @@ test('mobile Czech map, search and light territory inspector retain the active s
   await search.getByText('Region · Česko').click()
   await expect(page.locator('.territory-title h2')).toContainText('Praha')
   const navigation = page.locator('.territory-navigation')
+  await expect(navigation.locator('.territory-tab > svg')).toHaveCount(6)
+  await expect(page.locator('.overview-indicators dt > svg')).toHaveCount(4)
   await navigation.getByRole('button', { name: 'Ekonomika' }).click()
-  await expect(page.locator('.section-links').first()).toContainText('Veřejné finance a daně')
+  await navigation.getByLabel('Další sekce').click()
+  for (const name of ['Území a obyvatelstvo', 'Veřejné finance a daně', 'Terminály']) {
+    await expect(navigation.getByRole('button', { name }).locator('svg')).toBeVisible()
+  }
+  await navigation.getByLabel('Další sekce').press('Escape')
   const header = page.locator('.territory-header')
   await expect(page.locator('.territory-body')).toBeVisible()
   await expect.poll(() => page.locator('.territory-body').evaluate(el => el.clientHeight)).toBeGreaterThan(500)
@@ -114,7 +123,9 @@ test('a settled month links the national overview, budget and tax accounts', asy
     await expect(budget.getByText(label, { exact: true }).locator('..').locator('dd')).toHaveText(amount(value))
   }
   await page.screenshot({ path: testInfo.outputPath('budget-light.png') })
-  await panel.getByText('Public finances and taxes').click()
+  const navigation = page.locator('.territory-navigation')
+  await navigation.getByLabel('More sections').click()
+  await navigation.getByRole('button', { name: 'Public finances and taxes' }).click()
   await expect(panel.getByLabel('Current taxes')).toBeVisible()
   await expect(panel.getByLabel('Current taxes')).toContainText(amount(totals.balance))
   await page.locator('.country-picker').selectOption('DEU')
@@ -149,6 +160,7 @@ test('a civic marker opens its regional timeline and the layer survives reload',
   await checkbox.check()
   await expect(layers.getByRole('status')).toContainText(/Affected regions\s*·\s*1/)
   await expect(page.locator('.civic-marker')).toHaveCount(1, { timeout:60000 })
+  await expect(page.locator('.civic-marker img')).toHaveJSProperty('naturalWidth', 72)
   await page.reload()
   await layers.locator('summary').click()
   await expect(checkbox).toBeChecked()

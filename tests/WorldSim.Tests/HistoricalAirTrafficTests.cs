@@ -51,7 +51,11 @@ public sealed class HistoricalAirTrafficTests
                 Assert.Equal(trips * fare / 1_000_000, flow.FareRevenueUsd, 9);
                 var movement = Assert.Single(transport.Movements, m => m.Traffic == "passengers" &&
                     m.FromTerminalId == airports[from].Id && m.ToTerminalId == airports[to].Id);
-                Assert.Equal(trips, movement.Delivered);
+                // The same flight also carries visitors whose journey starts or ends outside the airport region.
+                var booked = world.Tourism.Flows.Where(f => f.Mode == "air" &&
+                    (f.DepartureRegionId ?? f.FromRegionId) == from && (f.GatewayRegionId ?? f.ToRegionId) == to);
+                Assert.Contains(flow, booked);
+                Assert.Equal(booked.Sum(f => f.OvernightTrips + f.DayTrips), movement.Delivered);
             }
         }
         foreach (var region in destinations.Select(d => d.Item1).Append(london))
@@ -62,6 +66,43 @@ public sealed class HistoricalAirTrafficTests
             Assert.Equal(transport.Movements.Where(m => m.Traffic == "passengers" &&
                 (m.FromTerminalId == id || m.ToTerminalId == id)).Sum(m => m.Delivered), handled.Handled.Passengers);
         }
+    }
+
+    [Fact]
+    public void VisitorsUseCatalogAirportsAndContinueToTheirActualDestination()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "data");
+        var scenario = ScenarioLoader.Load(Path.Combine(root, "scenarios", "00-world.json"));
+        var sites = HistoricalInfrastructure.Load(Path.Combine(root, "catalogs", "transport-2000.json")).Sites
+            .Where(s => s.Kind == "airport").ToDictionary(s => s.Id);
+        var airports = scenario.CivilTransport!.Terminals.Where(t => t.Mode == "airport").ToDictionary(t => t.RegionId);
+        Assert.All(airports.Values, t =>
+        {
+            var site = sites[t.Id];
+            Assert.Equal(site.Latitude, t.Latitude, 3);
+            Assert.Equal(site.Longitude, t.Longitude, 3);
+        });
+        Assert.Equal(["CZ-10", "CZ-64"], airports.Keys.Where(id => id.StartsWith("CZ-", StringComparison.Ordinal)).Order());
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        while (world.Date < scenario.Start.AddMonths(1)) world = engine.Advance(world, true);
+        var flights = world.Tourism!.Flows.Where(f => f.Mode == "air").ToArray();
+        var manifests = world.CivilTransport!.Movements.Where(m => m.Traffic == "passengers")
+            .ToDictionary(m => (m.FromTerminalId, m.ToTerminalId));
+        foreach (var group in flights.GroupBy(f => (airports[f.DepartureRegionId ?? f.FromRegionId].Id,
+                     airports[f.GatewayRegionId ?? f.ToRegionId].Id)))
+            Assert.Equal(group.Sum(f => f.OvernightTrips + f.DayTrips), manifests[group.Key].Delivered);
+        Assert.Contains(flights, f => f.Access is { Mode: "road", Km: > 0 } && f.OvernightTrips > 0);
+        Assert.Contains(flights, f => f.Transfer is { Mode: "rail", Km: > 0 } && f.OvernightTrips > 0);
+        var arrivals = flights.Where(f => f.ToRegionId == "CZ-63" && f.OvernightTrips > 0).ToArray();
+        Assert.NotEmpty(arrivals);
+        Assert.All(arrivals, f =>
+        {
+            Assert.True(f.GatewayRegionId is "CZ-10" or "CZ-64");
+            Assert.True(f.Transfer is { Mode: "road" or "rail", Km: > 0 });
+        });
+        var stays = world.Tourism.Flows.Where(f => f.ToRegionId == "CZ-63").Sum(f => f.BedNights);
+        Assert.Equal(stays, world.Regions.Single(r => r.Id == "CZ-63").Accounts!.Tourism!.BedNights);
     }
 
     [Fact]

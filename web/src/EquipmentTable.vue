@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { ArmyEquipment, RegionalAirDefense } from './api'
 import EquipmentIcon from './EquipmentIcon.vue'
 import { equipmentNames, equipmentTypeNames } from './equipment'
@@ -9,29 +9,43 @@ import { prefs } from './observer/preferences'
 const props = defineProps<{ equipment: ArmyEquipment[]; airDefense?: RegionalAirDefense | null; byGroup?: boolean }>()
 
 const number = computed(() => new Intl.NumberFormat(prefs.language))
-type InventoryRow = ArmyEquipment & { readyCount?: number | null }
+type InventoryRow = ArmyEquipment & { readyCount?: number | null; span?: number }
 // Fleet totals are already in the summary. A category's rating can differ
 // from the tech power of the groups actually present in this area.
-const rows = computed<InventoryRow[]>(() => props.byGroup
-  ? props.equipment.flatMap<InventoryRow>(item => item.groups?.length
-    ? item.groups.map(group => ({
-      ...item, groups: null, type: group.type, count: group.count, level: group.techPower, readyCount: group.readyCount,
-    }))
-    : [item])
-  : props.equipment)
+function groupRows(item: ArmyEquipment) {
+  if (!item.groups?.length) return [item]
+  const result: InventoryRow[] = []
+  let head: InventoryRow | undefined
+  for (const group of item.groups) {
+    const row = { ...item, groups: null, type: group.type, count: group.count,
+      level: group.techPower, readyCount: group.readyCount, span: 0 }
+    if (!head || head.type !== row.type) head = row
+    head.span = (head.span ?? 0) + 1
+    result.push(row)
+  }
+  return result
+}
+const rows = computed<InventoryRow[]>(() => props.byGroup ? props.equipment.flatMap(groupRows) : props.equipment)
+const expanded = ref(new Set<string>())
+const keyOf = (item: InventoryRow) => [item.category, item.model, item.purchased, item.type, item.level].join('/')
+function toggle(item: InventoryRow) {
+  const key = keyOf(item)
+  if (expanded.value.has(key)) expanded.value.delete(key)
+  else expanded.value.add(key)
+}
 </script>
 
 <template>
-  <table class="equipment-inventory" aria-label="Equipment inventory">
+  <table class="equipment-inventory" :class="{ grouped: byGroup }" aria-label="Equipment inventory">
     <thead>
       <tr><th scope="col">Type</th><th scope="col">Quantity</th><th scope="col">Tech power</th></tr>
     </thead>
     <tbody>
-      <template v-for="item in rows" :key="[item.category, item.model, item.purchased, item.type, item.level].join('/')">
+      <template v-for="item in rows" :key="keyOf(item)">
         <tr>
-          <th scope="row">
+          <th v-if="item.span !== 0" scope="row" :rowspan="item.span">
             <span class="equipment-type">
-              <EquipmentIcon v-if="item.category !== 'Artillery'" :category="item.category" :model="item.model" :type="item.type" />
+              <EquipmentIcon :category="item.category" :model="item.model" :type="item.type" />
               <span>
                 {{ item.model ?? (byGroup && item.type ? equipmentTypeNames[item.type] : equipmentNames[item.category]) }}
                 <small v-if="item.purchased">Purchased</small>
@@ -45,39 +59,22 @@ const rows = computed<InventoryRow[]>(() => props.byGroup
           </td>
           <td>
             <span v-if="item.level != null" class="equipment-score">{{ item.level }}<span> / 100</span></span>
-            <span v-else-if="item.groups?.length">By type</span>
-            <span v-else-if="item.count === 0">Not applicable</span>
-            <span v-else>—</span>
+            <button
+              v-if="item.groups?.length" type="button" class="text-button breakdown"
+              :aria-expanded="expanded.has(keyOf(item))"
+              :aria-label="t(equipmentNames[item.category]) + ' ' + t(item.purchased ? 'purchase breakdown' : 'breakdown')"
+              @click="toggle(item)"
+            >{{ t(item.purchased ? 'Purchased groups' : 'By type') }}</button>
+            <span v-else-if="item.level == null">{{ item.count === 0 ? t('Not applicable') : '—' }}</span>
           </td>
         </tr>
-        <tr v-if="item.groups?.length">
+        <tr v-if="item.groups?.length && expanded.has(keyOf(item))">
           <td colspan="3" class="equipment-details">
-            <details>
-              <summary :aria-label="t(equipmentNames[item.category]) + ' ' + t(item.purchased ? 'purchase breakdown' : 'breakdown')">
-                {{ item.purchased ? 'Purchased groups' : 'Breakdown by type' }}
-              </summary>
-              <p>Compare tech power within the same type.</p>
-              <table :aria-label="t(equipmentNames[item.category]) + ' ' + t('tech groups')">
-                <thead>
-                  <tr><th scope="col">Type</th><th scope="col">Quantity</th><th scope="col">Tech power</th></tr>
-                </thead>
-                <tbody>
-                  <tr v-for="group in item.groups" :key="group.type + '/' + group.techPower">
-                    <th scope="row">
-                      <span class="equipment-type">
-                        <EquipmentIcon v-if="item.category !== 'Artillery'" :category="item.category" :model="item.model" :type="group.type" />
-                        <span>{{ equipmentTypeNames[group.type] }}</span>
-                      </span>
-                    </th>
-                    <td>
-                      {{ number.format(group.count) }}
-                      <small v-if="group.readyCount != null">{{ number.format(group.readyCount) }} crewed</small>
-                    </td>
-                    <td class="equipment-score">{{ group.techPower }}<span> / 100</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </details>
+            <p>Compare tech power within the same type.</p>
+            <EquipmentTable
+              :aria-label="t(equipmentNames[item.category]) + ' ' + t('tech groups')"
+              :equipment="[{ ...item, model: null, purchased: false }]" by-group
+            />
           </td>
         </tr>
       </template>
@@ -145,12 +142,10 @@ const rows = computed<InventoryRow[]>(() => props.byGroup
   width: 1.6rem;
   height: 1.4rem;
 }
-.equipment-inventory .equipment-details {
-  text-align: left;
-}
-.equipment-details summary {
-  cursor: pointer;
-}
+.equipment-inventory .breakdown { display: block; margin-inline-start: auto; padding: 2px 0; min-height: 28px; text-align: right; }
+.breakdown::before { content: '▸'; margin-inline-end: .3em; }
+.breakdown[aria-expanded=true]::before { content: '▾'; }
+.equipment-inventory td.equipment-details { background: var(--raised); text-align: left; }
 .equipment-details p {
   margin: .45rem 0;
   font-size: .85rem;

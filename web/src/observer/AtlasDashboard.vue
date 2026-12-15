@@ -55,7 +55,7 @@ const growth = computed(()=>rankCountries(props.rows,'growth',false).filter(r=>r
       <Spark v-if="k.line" :values="k.line" :label="t(k.label)" />
     </article>
   </div>
-  <p class="note">Published data only. Totals exclude missing accounts. Charts use months with complete territorial coverage.</p>
+  <p class="note">Totals use published accounts. Charts compare months with full territorial coverage.</p>
   <p v-if="!growth.length" class="scope-note">Annual comparisons appear after 13 monthly reports. <span>Available reports</span> · {{ historyLength }} / 13</p>
   <div v-if="growth.length" class="duo">
     <section v-for="descending in [true,false]" :key="String(descending)">

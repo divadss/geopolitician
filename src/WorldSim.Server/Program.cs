@@ -186,11 +186,19 @@ world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMe
         return views.Read(response, runner, run, date, achieved, territory, layers.Value, metric, since, fromView, overview == true);
     return run is null ? Results.NotFound() : Results.Ok(WorldViews.Create(runner, run, date.HasValue, achieved, territory, regionalMetrics ?? false));
 });
-world.MapGet("/infrastructure", (string id) =>
-    id == historicalScenarioId ? Results.Ok(new
+world.MapGet("/infrastructure", (string id, Worlds worlds) =>
+{
+    if (id != historicalScenarioId || worlds.Find(id) is not { } runner) return Results.NotFound();
+    var network = AirportNetwork.For(runner.Scenario);
+    var countries = runner.Scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, c.Name))).ToDictionary();
+    var additionalPorts = (runner.Scenario.CivilTransport?.Terminals ?? [])
+        .Where(t => t.Mode == "port" && !infrastructure.Sites.Any(s => s.Id == t.Id))
+        .Select(t => new HistoricalTransportSite(t.Id, "port", t.Name, countries[t.RegionId],
+            t.Longitude, t.Latitude, null, null));
+    return Results.Ok(new
     {
         infrastructure.ReferenceYear,
-        Sites = infrastructure.Sites.Select(site => new
+        Sites = infrastructure.Sites.Concat(additionalPorts).Select(site => new
         {
             site.Id,
             site.Kind,
@@ -198,6 +206,7 @@ world.MapGet("/infrastructure", (string id) =>
             site.Location,
             site.Longitude,
             site.Latitude,
+            Airport = network.GetValueOrDefault(site.Id),
             site.ContainerVesselCalls,
             Traffic = site.Traffic is { } traffic ? new
             {
@@ -211,7 +220,8 @@ world.MapGet("/infrastructure", (string id) =>
             ContainerThroughput = site.ContainerThroughput is { } containers ? new { containers.Year, containers.ContainerTeu } : null,
             CargoThroughput = site.CargoThroughput is { } cargo ? new { cargo.Year, cargo.CargoTonnes } : null
         })
-    }) : Results.NotFound());
+    });
+});
 world.MapGet("/journal", JournalViews.Read);
 world.MapGet("/rankings", RankingViews.Read);
 world.MapGet("/atlas", RankingViews.Map);

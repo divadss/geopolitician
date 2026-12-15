@@ -32,7 +32,7 @@ public sealed class HistoricalInfrastructureTests
         Assert.True(singaporePort.MonthlyCapacity.Food >= centralPopulation / 40_000d * 2.5);
         Assert.Contains(catalog.Sites, site => site.Id == "airport-hong-kong-chek-lap-kok");
         Assert.DoesNotContain(catalog.Sites, site => site.Id is "airport-kai-tak" or "port-tuas" or "airport-ber" or "airport-pkx");
-        Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "airport"));
+        Assert.Equal(501, catalog.Sites.Count(site => site.Kind == "airport"));
         Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "port"));
         Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "rail"));
         Assert.True(catalog.Sites.Count(site => site.Kind == "canal") >= 90);

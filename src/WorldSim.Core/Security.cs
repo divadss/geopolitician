@@ -135,7 +135,13 @@ public sealed record MobilizationPolicy(int MonthlyCallups, int MonthlyReleases,
 
 public sealed record MilitaryCompositionState(ImmutableArray<ServiceAccounts> Services,
     ImmutableArray<MilitaryPresence> Presence, int? UnassignedPersonnel, string Source, EvidenceStatus Evidence,
-    DateOnly? LastPresenceChange = null, ImmutableArray<ArmyFormation>? Formations = null, DateOnly? LastStaffingChange = null);
+    DateOnly? LastPresenceChange = null, ImmutableArray<ArmyFormation>? Formations = null, DateOnly? LastStaffingChange = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CarrierAirGroup>? CarrierAirGroups = null);
+
+public sealed record CarrierAirGroup(int Ship, string FormationId, int Fighters,
+    CarrierFlight? Flight = null, int CompletedFlights = 0, DateOnly? LastReturn = null);
+
+public sealed record CarrierFlight(int Count, string RegionId, DateOnly Departed, bool Returning = false);
 
 public sealed record ServiceAccounts(ServiceDefinition Plan, double? Approved, double? Spent = null,
     double? Payroll = null, double? Operations = null, double? Investment = null, double? SpentYearAgo = null);

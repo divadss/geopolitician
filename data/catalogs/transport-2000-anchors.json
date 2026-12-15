@@ -165,6 +165,24 @@
     ]
   },
   {
+    "id": "airport-cag",
+    "kind": "airport",
+    "name": "Cagliari Elmas Airport",
+    "location": "Cagliari, Italy",
+    "longitude": 9.05428,
+    "latitude": 39.251499,
+    "sources": [
+      {
+        "name": "ENAC, Annuario 2003, Cagliari Elmas commercial traffic 1994–2003",
+        "url": "https://www.enac.gov.it/app/uploads/2024/04/Annuario2003.pdf#page=158"
+      },
+      {
+        "name": "OurAirports, LIEE",
+        "url": "https://ourairports.com/airports/LIEE/"
+      }
+    ]
+  },
+  {
     "id": "airport-frankfurt",
     "kind": "airport",
     "name": "Frankfurt Airport",

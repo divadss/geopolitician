@@ -229,13 +229,21 @@ export interface TourismAccounts {
   causeId: string | null
 }
 
+export interface PassengerTransfer {
+  mode: 'road' | 'rail' | 'sea'
+  km: number
+}
+
 export interface PassengerRoute {
+  departure?: RouteEndpoint | null
   gateway?: RouteEndpoint | null
   from: RouteEndpoint
   to: RouteEndpoint
   operator: RouteEndpoint | null
   flow: {
     mode: 'air' | 'road' | 'sea' | 'rail'
+    access?: PassengerTransfer | null
+    transfer?: PassengerTransfer | null
     purpose?: string | null
     crossBorder: boolean
     overnightTrips: number
@@ -271,7 +279,8 @@ export interface FoodAccounts {
 
 export interface FoodMarket {
   unitPriceUsd: number
-  routes: { from: RouteEndpoint; to: RouteEndpoint; capacity: number; delivered: number }[]
+  routes: { from: RouteEndpoint; to: RouteEndpoint; capacity: number; delivered: number
+    shipping?: {fromPort: string; toPort: string; accessKm: number; transferKm: number} }[]
 }
 
 export interface MonthlyAccounts {
@@ -1093,6 +1102,7 @@ export interface WorldEvent {
 }
 
 export interface RouteEndpoint {
+  portId?: string
   id: string
   name: string
   longitude: number
@@ -1110,6 +1120,10 @@ export const infrastructureLabels: Record<InfrastructureKind, string> = {
 
 export interface HistoricalTransportSite {
   id: string
+  airport?: {
+    connections: string[]
+    transfers: { regionId: string; leg: PassengerTransfer }[]
+  } | null
   kind: InfrastructureKind
   name: string
   location: string
@@ -1137,6 +1151,7 @@ export type TerminalTraffic = 'passengers' | 'energy' | 'food'
 export type TerminalVolumes = Record<TerminalTraffic, number>
 
 export interface CivilTerminal {
+  smallLanding?: boolean
   id: string
   name: string
   mode: 'port' | 'airport'
@@ -1334,7 +1349,13 @@ export interface InterceptionOutcome {
   engagements: { regionId: string; region: string; source: 'AirDefense' | 'Fighters' | 'MissileDefense';
     defenseTechPower: number; targetTechPower: number; chance: number; attempts: number; shotDown: number }[] | null
 }
+export interface CarrierAirGroup {
+  ship: number; formationId: string; regionId: string; location: string; fighters: number; aboard: number
+  flight: { count: number; regionId: string; area: string; departed: string; returning: boolean } | null
+  completedFlights: number; lastReturn: string | null
+}
 export interface RegionalArmy {
+  carrierAirGroups: CarrierAirGroup[]
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
   revision: number; personnel: number; nationalPersonnel: number | null; commandable: boolean; seaAreaKm2: number | null
   units: { branch: string; personnel: number }[]
@@ -1505,6 +1526,7 @@ export interface SecurityProfile {
     readiness: number; spendingShare: number | null; weariness: number | null }[]
   equipment: ArmyEquipment[]
   navalPositions?: NavalPosition[]
+  carrierAirGroups: CarrierAirGroup[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string

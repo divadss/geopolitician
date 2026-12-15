@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { numberFormat, periodLabel, dateFormat } from '../format'
 import { type Country, type World, type WorldEvent } from '../api'
 import { indicators, rankCountries, formatValue, type Indicator, type RankedCountry } from '../rankings'
+import TerritoryIcon from '../TerritoryIcon.vue'
 import Spark from './AtlasSpark.vue'
 import { displayCountry, currency, priority, concerns } from './preferences'
 import { t } from './locale'
@@ -93,7 +94,7 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
       <button v-for="e of recent" :key="e.id" class="desk-row" @click="$emit('story',e)">{{ e.title }}<small>{{ date.format(new Date(e.date)) }}</small></button>
     </section>
     <details class="overview-disclosure">
-      <summary>Trends and global ranks</summary>
+      <summary><TerritoryIcon name="economy" />Trends and global ranks</summary>
       <p v-if="cards.some(c=>c.line.length>1)" class="note">Select a chart for its full history. Changes compare the same month a year ago.</p>
       <div class="tile-grid">
         <button v-for="c in cards" :key="c.k" class="data-tile" @click="$emit('trend',c.k)">
@@ -113,7 +114,7 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
       </div>
     </details>
     <details v-if="spending.length || suppliers.length || sectors.length" class="overview-disclosure">
-      <summary>Budget, sectors and suppliers</summary>
+      <summary><TerritoryIcon name="perCapita" />Budget, sectors and suppliers</summary>
       <small v-if="country.economyReport">{{ periodLabel(country.economyReport.month) }}</small>
       <div v-for="s of spending" :key="s.label" class="flow">{{ t(s.label) }} · {{ currency(s.v*1e6/country.unitsPerDollar,world.countries) }}<i :style="{width:s.width+'%'}" /></div>
       <button v-if="spending.length" class="overview-link" @click="$emit('budget')">Open public finances →</button>

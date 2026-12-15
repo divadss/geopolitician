@@ -171,7 +171,7 @@ const railRows = railFiles.flatMap(file => {
 })
 const canalRows = readCsv(join(input, 'canal.csv'))
 const groups = [
-  withOpeningAirportTraffic(chooseSites('airport', airports(), 500, 7)),
+  withOpeningAirportTraffic(chooseSites('airport', airports(), 501, 7)),
   withOpeningPortTraffic(chooseSites('port', ports(), 500, 12)),
   chooseSites('rail', datedSites('rail', railRows), 500, 2),
   chooseSites('canal', addCanals(canalRows), 500, 12),

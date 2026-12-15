@@ -167,7 +167,7 @@ function problem(e: unknown) {
 }
 const draft = computed<Order | undefined>(() => {
   const data = catalog.value
-  if (!visible.value || tab.value !== 'edit' || !canEdit.value || !data?.policy.enabled || props.paused ||
+  if (!visible.value || tab.value !== 'edit' || !canEdit.value || !data?.policy.enabled || (props.paused && !props.inline) ||
     !Number.isSafeInteger(amount.value) || amount.value <= 0 || busy.value || retry.value || paid.value) return
   return {
     id: crypto.randomUUID(), branch: data.branchId, version: data.policy.version, country: props.country,
@@ -233,7 +233,7 @@ function open() {
   metric.value = props.inline?.metric ?? 'perCapita'
   direction.value = 1
   amount.value = props.inline ? 0 : 100
-  void show(props.accountTool ?? (canEdit.value && !props.paused ? 'edit' : 'history'))
+  void show(props.accountTool ?? (canEdit.value && (props.inline || !props.paused) ? 'edit' : 'history'))
   dialog.value?.showModal()
 }
 defineExpose({ open })
@@ -368,9 +368,9 @@ function typeValue(event: Event) {
       <button :disabled="busy" @click="show('edit')">Check receipt</button>
       <button :disabled="busy || paused" @click="apply">Retry same payment</button>
     </template>
-    <p v-else-if="paused" role="status">The simulation is paused. Changes will be available when it resumes.</p>
     <p v-else-if="catalog && !catalog.policy.enabled">Interventions have been disabled by the administrator.</p>
     <template v-else-if="catalog && balance != null">
+      <p v-if="paused" role="status">Simulation paused. You can preview changes and confirm them when play resumes.</p>
       <div class="stat-value">
         <button type="button" aria-label="Decrease by 100 credits" :disabled="busy" @click="step(-100)">−</button>
         <input

@@ -95,7 +95,6 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         </tbody>
       </table>
       <small v-if="closed">Support includes views outside the legislature.</small>
-      <small v-else>Polls may differ from voter preferences.</small>
       <label>Party profile
         <select :value="party.id" @change="focus = ($event.target as HTMLSelectElement).value">
           <option v-for="p in bySupport" :key="p.id" :value="p.id">{{ p.name }}</option>

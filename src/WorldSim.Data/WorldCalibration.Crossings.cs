@@ -21,9 +21,8 @@ internal sealed partial class WorldCalibration
             if (!edge.SeaCrossing && !edge.FleetOnly && _land.ContainsKey(edge.From) && _land.ContainsKey(edge.To))
                 _land[Root(edge.From)] = Root(edge.To);
         foreach (var region in _regions) _land[region.Id] = Root(region.Id);
-        // Keep the straits distinct even where the atlas approximates a ferry as a land edge.
-        foreach (var r in _regions)
-            if (RegionalProfile.For(r.Id)?.Island is { } island) _land[r.Id] = island;
+        // Keep separate islands separate even if tourism statistics combine
+        // them into a single reporting area (e.g. the Canary Islands).
         // The Manama–Muharraq causeways already carried road traffic in 2000.
         // The sea gap in the atlas does not require a separate freight landing.
         if (_land.ContainsKey("BH-15") && _land.TryGetValue("BH-13", out var manama))
@@ -32,24 +31,43 @@ internal sealed partial class WorldCalibration
 
     private bool Water(string from, string to) => _land.Count > 0 && _land[from] != _land[to];
 
+    private readonly Dictionary<string, CivilTerminal> _gateways = [];
+    private readonly Dictionary<string, CivilTerminal> _portsByRegion = [];
+
+    private void IndexPorts()
+    {
+        if (_land.Count == 0) return;
+        foreach (var terminal in _world.CivilTransport?.Terminals ?? [])
+            if (terminal.Mode == "port") _portsByRegion.TryAdd(terminal.RegionId, terminal);
+        var ports = _portsByRegion.Values.Where(t => !t.Caspian).ToLookup(t => _land[t.RegionId]);
+        foreach (var r in _regions)
+        {
+            if (_portsByRegion.TryGetValue(r.Id, out var local) && !local.Caspian) { _gateways[r.Id] = local; continue; }
+            // No crossing to get to the port. Landlocked markets use a foreign
+            // port on their own land mass, with the same capacity as local users.
+            var site = ports[_land[r.Id]].Where(t => !t.SmallLanding || _owners[r.Id].Id == _owners[t.RegionId].Id)
+                .MinBy(t => (_owners[r.Id].Id == _owners[t.RegionId].Id ? 0 : 1,
+                Distance(r.Latitude, r.Longitude, t.Latitude, t.Longitude)));
+            if (site != null) _gateways[r.Id] = site;
+        }
+    }
+
     private (FoodMarketDefinition, CivilTransportDefinition) Crossings(FoodMarketDefinition market,
         TourismDefinition tourism, CivilTransportDefinition transport)
     {
         if (_land.Count == 0) return (market, transport);
         var sites = transport.Terminals.ToDictionary(t => t.Id);
         var connections = transport.Connections.ToBuilder();
-        var existing = connections.Select(c =>
+        var existing = connections.Where(c => sites[c.FromTerminalId].Mode == "port").Select(c =>
             (c.Traffic, sites[c.FromTerminalId].RegionId, sites[c.ToTerminalId].RegionId)).ToHashSet();
-        foreach (var link in tourism.Links.Where(l => l.Mode == "sea" &&
-            !existing.Contains(("passengers", l.FromRegionId, l.ToRegionId))))
-            connections.Add(new("passengers", Ferry(link.FromRegionId), Ferry(link.ToRegionId)));
+        foreach (var link in tourism.Links.Where(l => l.Mode == "sea"))
+        {
+            var a = link.DepartureRegionId ?? link.FromRegionId;
+            var b = link.GatewayRegionId ?? link.ToRegionId;
+            if (existing.Add(("passengers", a, b))) connections.Add(new("passengers", Ferry(a), Ferry(b)));
+        }
 
-        // A hinterland buyer or supplier uses a gateway on the same land mass.
-        // Small detached islands without an atlas port share one estimated landing.
-        (string Country, string Land) Key(string region) => (_owners[region].Id, _land[region]);
-        var ports = sites.Values.Where(t => t.Mode == "port" && t.MonthlyCapacity.Food > 0)
-            .GroupBy(t => Key(t.RegionId)).ToDictionary(g => g.Key, g => g.MaxBy(t => t.MonthlyCapacity.Food)!.Id);
-        var landing = _regions.GroupBy(r => Key(r.Id)).ToDictionary(g => g.Key, g => g.MaxBy(r => r.Population)!);
+        string? Gateway(string region) => _gateways.GetValueOrDefault(region)?.Id;
         var routes = market.Links.ToBuilder();
         foreach (var (index, link) in market.Links.Index())
         {
@@ -62,9 +80,21 @@ internal sealed partial class WorldCalibration
         }
         RegionalFoodTrade(market, routes);
         CalibrateFoodImports(market, routes, sites, Gateway, (from, to) => existing.Contains(("food", from, to)));
+        double Inland(string id, CivilTerminal port)
+        {
+            var region = _regionById[id];
+            return port.RegionId == id ? 0 : Math.Max(1, Math.Round(1.2 *
+                Distance(region.Latitude, region.Longitude, port.Latitude, port.Longitude)));
+        }
+        for (var i = 0; i < routes.Count; i++)
+        {
+            var link = routes[i];
+            if (link.Shipping is not { FromPort: { } a, ToPort: { } b }) continue;
+            routes[i] = link with { Shipping = new(a, b, Inland(link.FromRegionId, sites[a]), Inland(link.ToRegionId, sites[b])) };
+        }
         // A shared land mass has one storm season, irrespective of political borders.
         // Exclude continental masses and disconnected inland areas without a port.
-        var served = ports.Keys.Select(k => k.Land).ToHashSet();
+        var served = _portsByRegion.Keys.Select(r => _land[r]).ToHashSet();
         var islands = new Dictionary<string, IslandSupply>();
         foreach (var land in _regions.GroupBy(r => _land[r.Id]))
         {
@@ -85,38 +115,21 @@ internal sealed partial class WorldCalibration
         }, transport with
         {
             Terminals = [.. sites.Values],
+            TransitPorts = _nations.Where(n => n.TradePort == null && _gateways.TryGetValue(n.Hub.Id, out var via) &&
+                _owners[via.RegionId].Id != n.Id).ToDictionary(n => n.Id, n => _gateways[n.Hub.Id].Id),
             Connections = connections.ToImmutable()
         });
 
         string Ferry(string region)
         {
-            var r = _regionById[region];
-            var existingPort = sites.Values.FirstOrDefault(t => t.Mode == "port" && t.RegionId == region);
-            if (existingPort != null)
+            var id = _portsByRegion[region].Id;
+            var port = sites[id];
+            if (port.MonthlyCapacity.Passengers <= 0)
             {
-                if (existingPort.MonthlyCapacity.Passengers <= 0)
-                    sites[existingPort.Id] = existingPort with
-                    {
-                        MonthlyCapacity = existingPort.MonthlyCapacity with { Passengers = Count(.025 * r.Population) }
-                    };
-                return existingPort.Id;
+                var seats = Count(.025 * _regionById[region].Population);
+                sites[id] = port with { MonthlyCapacity = port.MonthlyCapacity with
+                    { Passengers = port.SmallLanding ? Math.Min(500, seats) : seats } };
             }
-            var id = "estimated-ferry-" + region;
-            sites.TryAdd(id, new(id, r.Name + " ferry terminal", "port", region, r.Longitude, r.Latitude,
-                new(Count(.025 * r.Population), 0, 0), Estimated: true));
-            return id;
-        }
-
-        string? Gateway(string region)
-        {
-            var key = Key(region);
-            if (ports.TryGetValue(key, out var port)) return port;
-            if (_owners[region].Port == null && _land[region] == _land[_owners[region].Hub.Id]) return null;
-            var r = landing[key];
-            var id = "estimated-landing-" + r.Id;
-            sites.Add(id, new(id, r.Name + " freight landing", "port", r.Id, r.Longitude, r.Latitude,
-                new(0, 0, Math.Max(.02, r.Population / 40_000d)), Estimated: true));
-            ports.Add(key, id);
             return id;
         }
     }

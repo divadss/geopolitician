@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { numberFormat, dateFormat, periodLabel } from './format'
+import TerritoryIcon from './TerritoryIcon.vue'
 import { budgetTotals } from './budget'
 import { computed, onMounted, ref } from 'vue'
 import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, EuropeanProfile, InfrastructureRecovery, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
@@ -25,17 +26,10 @@ const props = defineProps<{
   nationalOutput: number
   technology: TechnologyProgress | null
 }>()
-const sections = { production:'Production', households:'Living standards', budget:'Monthly budget accounts', trade:'Trade and suppliers', currency:'Currency and banking' }
-const links = ref<HTMLElement>()
-function goToSection(name: string) {
-  const panel = links.value?.closest('.territory-body')
-  const target = panel?.querySelector<HTMLElement>('[data-account="' + name + '"]')
-  if (!target) return
-  panel?.querySelectorAll<HTMLDetailsElement>('details[data-account]').forEach(item => { item.open = item === target })
-  target.scrollIntoView({ block:'start' })
-  target.querySelector<HTMLElement>('summary, h3')?.focus({ preventScroll:true })
-}
-onMounted(() => { if (props.openBudget) goToSection('budget') })
+const budgetSection = ref<HTMLElement>()
+onMounted(() => {
+  if (props.openBudget) budgetSection.value?.scrollIntoView({ block: 'start' })
+})
 const numbers = numberFormat({ maximumFractionDigits: 2 })
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
 const damagePercent = numberFormat({ style: 'percent', maximumFractionDigits: 4 })
@@ -100,11 +94,6 @@ const fiscal = computed(() => {
 </script>
 
 <template>
-  <nav v-if="!regional && month" ref="links" class="section-links accounts-links" aria-label="Economic sections">
-    <template v-for="(label, name) in sections" :key="name">
-      <button v-if="name !== 'budget' || budget" @click="goToSection(name)">{{ label }}</button>
-    </template>
-  </nav>
   <dl v-if="!regional" aria-label="National economic output">
     <div><dt>Monthly GDP</dt><dd>{{ money(nationalOutput) }}</dd></div>
     <div v-if="damageShare">
@@ -112,7 +101,7 @@ const fiscal = computed(() => {
     </div>
   </dl>
   <section v-if="regional && infrastructure" class="recovery">
-    <h3>Infrastructure recovery</h3>
+    <h3><TerritoryIcon name="development" />Infrastructure recovery</h3>
     <dl>
       <div><dt>Unrepaired war damage (% of capital)</dt><dd>{{ damagePercent.format(infrastructure.capitalShare) }}</dd></div>
       <div v-for="(value, label) in damagedSectors" :key="label">
@@ -142,7 +131,7 @@ const fiscal = computed(() => {
   </section>
   <slot name="markets" />
   <section v-if="accounts && regional" aria-label="Regional economic accounts">
-    <h3>{{ months.format(new Date(accounts.month + 'T00:00:00Z')) }} economic accounts</h3>
+    <h3><TerritoryIcon name="economy" />{{ months.format(new Date(accounts.month + 'T00:00:00Z')) }} economic accounts</h3>
     <table aria-label="Sector accounts">
       <thead><tr><th scope="col">Sector</th><th scope="col">Jobs</th><th scope="col">Hours used</th><th scope="col">Value added</th></tr></thead>
       <tbody>
@@ -191,8 +180,8 @@ const fiscal = computed(() => {
       </dl>
     </details>
   </section>
-  <section v-else-if="budget && !regional" class="budget-accounts" data-account="budget" aria-label="National budget accounts">
-    <h3 tabindex="-1">Monthly budget accounts</h3>
+  <section v-else-if="budget && !regional" ref="budgetSection" class="budget-accounts" aria-label="National budget accounts">
+    <h3 tabindex="-1"><TerritoryIcon name="perCapita" />Monthly budget accounts</h3>
     <p v-if="month" class="comparison-note">{{ periodLabel(month) }}</p>
     <dl>
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
@@ -227,7 +216,7 @@ const fiscal = computed(() => {
   <slot name="jurisdiction" />
   <slot name="currency" />
   <section v-if="publicProjects?.length" aria-label="Public construction">
-    <h3>Public construction</h3>
+    <h3><TerritoryIcon name="politics" />Public construction</h3>
     <details v-for="project in publicProjects" :key="project.id" class="ballot">
       <summary>{{ project.name }} · {{ project.completedOn ? 'In service' : 'Under construction' }}</summary>
       <dl>
@@ -243,7 +232,7 @@ const fiscal = computed(() => {
     </details>
   </section>
   <section v-if="publicMaintenance?.length" aria-label="Public maintenance">
-    <h3>Public maintenance</h3>
+    <h3><TerritoryIcon name="politics" />Public maintenance</h3>
     <details v-for="{ name, account } in publicMaintenance" :key="account.targetId + '/' + account.kind" class="ballot">
       <summary>{{ name }} · {{ percent.format(account.condition) }} of physical capacity available</summary>
       <dl>
@@ -254,7 +243,7 @@ const fiscal = computed(() => {
     </details>
   </section>
   <section v-if="banking && !regional" aria-label="Banking sector">
-    <h3>Banking sector</h3>
+    <h3><TerritoryIcon name="politics" />Banking sector</h3>
     <dl>
       <div><dt>Balance dated</dt><dd>{{ banking.balanceOn }}</dd></div>
       <div><dt>Total assets</dt><dd>{{ money(banking.balance.assets) }}</dd></div>
@@ -312,7 +301,7 @@ const fiscal = computed(() => {
     </details>
   </section>
   <section v-if="authorityFacility && !regional" aria-label="Monetary authority liquidity facility">
-    <h3>Monetary authority liquidity facility</h3>
+    <h3><TerritoryIcon name="perCapita" />Monetary authority liquidity facility</h3>
     <dl>
       <div><dt>Loans to banks in the monetary area</dt>
         <dd>{{ formatMoney(authorityFacility.accounts.loansToBanks, authorityFacility.currency, authorityFacility.unitsPerDollar) }}</dd></div>
@@ -334,17 +323,19 @@ const fiscal = computed(() => {
     </dl>
   </details>
   <section v-if="technology" aria-label="Technology">
-    <h3>Technology</h3>
+    <h3><TerritoryIcon name="technology" />Technology</h3>
     <p class="comparison-note">Opening benchmark 100</p>
     <table aria-label="Sector technology">
-      <thead><tr><th>Sector</th><th>In use</th><th>Available</th><th>World frontier</th><th>Share of frontier</th></tr></thead>
+      <thead><tr><th scope="col">Sector</th><th scope="col">Industry</th><th scope="col">Services</th></tr></thead>
       <tbody>
-        <tr v-for="[key, label] in ([['industry', 'Industry'], ['services', 'Services']] as const)" :key="key">
+        <tr v-for="[key, label] in ([['inUse', 'In use'], ['knowledge', 'Available'], ['frontier', 'World frontier']] as const)" :key="key">
           <th scope="row">{{ label }}</th>
-          <td>{{ numbers.format(100 * technology.inUse[key]) }}</td>
-          <td>{{ numbers.format(100 * technology.knowledge[key]) }}</td>
-          <td>{{ numbers.format(100 * technology.frontier[key]) }}</td>
-          <td>{{ percent.format(technology.inUse[key] / technology.frontier[key]) }}</td>
+          <td>{{ numbers.format(100 * technology[key].industry) }}</td>
+          <td>{{ numbers.format(100 * technology[key].services) }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Share of frontier</th>
+          <td v-for="sector in (['industry', 'services'] as const)" :key="sector">{{ percent.format(technology.inUse[sector] / technology.frontier[sector]) }}</td>
         </tr>
       </tbody>
     </table>

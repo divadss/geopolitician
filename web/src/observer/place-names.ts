@@ -1,23 +1,22 @@
 import { prefs, displayCountry } from './preferences'
 
-// Keep source names searchable even when a short local label is displayed.
-export const czechPlaces: Record<string,string> = {
-  Prague:'Praha', 'Central Bohemia':'Středočeský kraj', 'South Bohemia':'Jihočeský kraj',
-  'Budějovický Region':'Budějovický kraj', 'Brněnský Region':'Brněnský kraj',
-  'Ostravský Region':'Ostravský kraj', 'Jihlavský Region':'Jihlavský kraj',
-  'Prague-Ruzyně':'Praha-Ruzyně', 'Prague-Ruzyně Airport':'Letiště Praha-Ruzyně',
-  'Prague Main Railway Station':'Praha hlavní nádraží', 'Ostravský Region air terminal':'Letiště Ostravského kraje',
-  Vienna:'Vídeň', Wien:'Vídeň', Warsaw:'Varšava', Warszawa:'Varšava', Berlin:'Berlín',
-  Munich:'Mnichov', München:'Mnichov', Dresden:'Drážďany', Leipzig:'Lipsko', Nuremberg:'Norimberk',
-  Paris:'Paříž', London:'Londýn', Rome:'Řím', Roma:'Řím', Venice:'Benátky', Milan:'Milán',
-  Budapest:'Budapešť', Krakow:'Krakov', 'Kraków':'Krakov', Wroclaw:'Vratislav', 'Wrocław':'Vratislav',
-  Brussels:'Brusel', Moscow:'Moskva', Kyiv:'Kyjev', Kiev:'Kyjev', Athens:'Atény', Bucharest:'Bukurešť',
-  'Moscow Oblast':'Moskevská oblast', 'Kyiv Oblast':'Kyjevská oblast', 'Altai Krai':'Altajský kraj',
-  'Altai Republic':'Altajská republika', 'Almaty Region':'Almatinská oblast',
-  Copenhagen:'Kodaň', Lisbon:'Lisabon', Beijing:'Peking', Tokyo:'Tokio', Cairo:'Káhira',
-}
-export function localPlace(name:string) {
+import { czechPlaces } from './place-labels'
+export { czechPlaces } from './place-labels'
+
+export function localPlace(name:string): string {
+  if (prefs.language === 'cs' && name.endsWith(' landing')) return 'Přístaviště ' + localPlace(name.slice(0, -8))
+  if (prefs.language === 'cs' && name.startsWith('Caspian Sea ')) return name.replace('Caspian Sea ', 'Kaspické moře ')
   return prefs.language === 'cs' && Object.hasOwn(czechPlaces,name) ? czechPlaces[name]! : name
+}
+
+// A regional name can also identify its capital. Keep city labels unchanged.
+const czechRegions: Record<string, string> = {
+  'CZ-32': 'Plzeňský kraj', 'CZ-41': 'Karlovarský kraj', 'CZ-42': 'Ústecký kraj',
+  'CZ-51': 'Liberecký kraj', 'CZ-52': 'Královéhradecký kraj', 'CZ-53': 'Pardubický kraj',
+  'CZ-71': 'Olomoucký kraj', 'CZ-72': 'Zlínský kraj',
+}
+export function localRegion(region: {id: string; name: string}) {
+  return prefs.language === 'cs' ? czechRegions[region.id] ?? localPlace(region.name) : region.name
 }
 
 export function localLocation(label: string, countries: {id:string; name:string}[]) {

@@ -553,7 +553,10 @@ public sealed class WorldCalibrationTests
         var network = scenario.Security!.FormationNetwork!;
         var sea = network.SeaRegions!.Value.ToDictionary(item => item.Id, StringComparer.Ordinal);
         var area = sea.Values.First().AreaKm2;
-        Assert.All(sea.Values, item => Assert.Equal(area, item.AreaKm2, 6));
+        Assert.All(sea.Values.Where(item => item.Outline == null), item => Assert.Equal(area, item.AreaKm2, 6));
+        var lakes = sea.Values.Where(item => item.Outline != null).ToArray();
+        Assert.Equal(5, lakes.Length);
+        Assert.All(lakes, item => Assert.InRange(item.AreaKm2, 15_000, 95_000));
         Assert.DoesNotContain(sea.Keys, ArmyFormations.RegionOwners(scenario).ContainsKey);
 
         var engine = new WorldEngine(scenario);

@@ -64,16 +64,16 @@ const waterNeighbors = index => {
   return [cell(x - 1, y), cell(x + 1, y), y > 0 ? cell(x, y - 1) : -1,
     y + 1 < height ? cell(x, y + 1) : -1, passages.get(index)].filter(next => water[next] === 1)
 }
-// Only ports connected to open ocean enter the model's maritime network.
-const ocean = new Set([cell(40, 90)])
-const shoreline = [...ocean]
-for (const index of shoreline) {
-  for (const next of waterNeighbors(index)) {
-    if (ocean.has(next)) continue
-    ocean.add(next)
-    shoreline.push(next)
-  }
+function basin(longitude, latitude) {
+  const seed = cell(Math.floor(longitude + 180), row(latitude))
+  if (!water[seed]) throw Error('Basin seed is on land')
+  const cells = new Set([seed])
+  for (const index of cells) for (const next of waterNeighbors(index)) cells.add(next)
+  return cells
 }
+const ocean = basin(-139.5, 0.5)
+const caspian = basin(51.5, 40.5)
+if (!caspian.isDisjointFrom(ocean)) throw Error('Unexpected Caspian ocean link')
 
 const ports = new Map()
 for (const { longitude, latitude, kind } of sites) {
@@ -116,9 +116,11 @@ const coastalProxies = [
   'JO-AQ', 'KIR+00?', 'KN-12', 'MDG-5866', 'MV-01', 'MH-L', 'NIU', 'NR-11', 'PW-227', 'SB-GU',
   'SV-LI', 'ST-S', 'SC-21', 'TL-VI', 'TO-04', 'TT-CTT', 'TUV+00?', 'VC-01', 'VU-SEE', 'WS-TU',
 ]
-for (const id of coastalProxies) {
+const inlandPorts = ['AZ-BA', 'IR-19', 'KZ-MAN', 'RU-DA', 'TM-B']
+for (const id of [...coastalProxies, ...inlandPorts]) {
   const country = countries.find(c => c.regions.some(r => r.id === id))
-  if (country.regions.some(r => ports.has(r.id))) continue
+  const samples = inlandPorts.includes(id) ? caspian : ocean
+  if (samples === ocean && country.regions.some(r => ports.has(r.id))) continue
   const { geometry } = features.find(f => f.properties.id === id)
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   let best = Infinity
@@ -128,7 +130,7 @@ for (const id of coastalProxies) {
       for (let dx = -1; dx <= 1; dx++) {
         for (let dy = -1; dy <= 1; dy++) {
           const index = cell(Math.floor(lon + 180) + dx, row(lat) + dy)
-          if (!ocean.has(index)) continue
+          if (!samples.has(index)) continue
           const [x, y] = point(index)
           const distance = ((lon - x) * Math.cos(lat / toDegrees)) ** 2 + (lat - y) ** 2
           if (distance < best) {
@@ -139,13 +141,13 @@ for (const id of coastalProxies) {
       }
     }
   }
-  if (sample === undefined || best > 1) throw new Error('No adjacent ocean cell for ' + id)
+  if (sample === undefined || best > 1) throw new Error('No adjacent water cell for ' + id)
   ports.set(id, sample)
 }
 
 const candidates = Array.from({ length: columns * bands }, () => [])
 const seen = new Set()
-for (const start of ocean) {
+for (const start of [...ocean, ...caspian]) {
   if (seen.has(start)) continue
   const tile = slot(start)
   const patch = [start]
@@ -176,10 +178,14 @@ for (let index = 0; index < candidates.length; index++) {
     const [longitude, latitude] = point(index)
     return ((longitude - longitudeMidpoint) * Math.cos(latitudeMidpoint / toDegrees)) ** 2 + (latitude - latitudeMidpoint) ** 2
   }
-  const [longitude, latitude] = point(largest.patch.reduce((closest, next) =>
-    anchorDistance(next) < anchorDistance(closest) ? next : closest))
   const id = `sea-${band + 1}-${column + 1}`
-  seaRegions.push({ id, longitude, latitude, west, south, east, north })
+  // Keep the straight map legs around the Caspian peninsulas on the water.
+  const preferred = { 'sea-31-46': [48.5, 43.5], 'sea-31-47': [51.5, 42.5] }[id]
+  const [longitude, latitude] = preferred ?? point(largest.patch.reduce((closest, next) =>
+    anchorDistance(next) < anchorDistance(closest) ? next : closest))
+  if (!largest.patch.includes(cell(longitude + 179.5, latitude + 89.5))) throw Error('Sector anchor outside ' + id)
+  const name = caspian.has(largest.patch[0]) ? 'Caspian Sea' : undefined
+  seaRegions.push({ id, longitude, latitude, west, south, east, north, basin: name })
   for (const sample of largest.patch) regionByPoint.set(sample, id)
 }
 
@@ -231,8 +237,38 @@ const coastalCells = Object.fromEntries([...ports.keys()].sort().map(id => {
   return [id, nearby[0]]
 }))
 
+// The Great Lakes are polygons on top of the land atlas. Use their actual
+// outlines, including when receiving clicks, instead of flooding land cells.
+const lakes = (await read('web/public/maps/lakes.geojson')).features
+const lakeId = name => 'sea-lake-' + name.toLowerCase()
+for (const [name, longitude, latitude, port] of [
+  ['Superior', -87, 47.7, 'US-MN'], ['Michigan', -87, 43.8, 'US-IL'],
+  ['Huron', -82.5, 44.8, 'US-MI'], ['Erie', -81, 42.2, 'US-OH'], ['Ontario', -77.8, 43.6, 'CA-ON'],
+]) {
+  const basin = 'Lake ' + name
+  const { geometry } = lakes.find(lake => lake.properties.name === basin)
+  const [outline] = geometry.coordinates
+  if (geometry.type !== 'Polygon' || geometry.coordinates.length !== 1 || !ringContains(outline, longitude, latitude))
+    throw Error('Invalid lake sector ' + name)
+  const xs = outline.map(p => p[0]), ys = outline.map(p => p[1])
+  const id = lakeId(name)
+  seaRegions.push({ id, longitude, latitude, west: Math.min(...xs), south: Math.min(...ys),
+    east: Math.max(...xs), north: Math.max(...ys), basin, outline })
+  const center = regionCenters.get(port)
+  const distance = ([x, y]) => Math.hypot((x - center.longitude) * Math.cos(y / toDegrees), y - center.latitude)
+  const shore = outline.filter(([x, y]) => landAt(x, y)?.region === port).sort((a, b) => distance(a) - distance(b))[0]
+  if (!shore || ports.has(port)) throw Error('No distinct lake shore for ' + port)
+  coastalCells[port] = { longitude: shore[0], latitude: shore[1] }
+  inlandPorts.push(port)
+  links.push({ from: port, to: id, seaCrossing: true, fleetOnly: true,
+    seaDistanceKm: Math.round(111 * Math.hypot((shore[0] - longitude) * Math.cos(latitude / toDegrees), shore[1] - latitude)) })
+}
+for (const [from, to] of [['Superior', 'Huron'], ['Michigan', 'Huron'], ['Huron', 'Erie'], ['Erie', 'Ontario']])
+  links.push({ from: lakeId(from), to: lakeId(to), seaCrossing: true, fleetOnly: true })
+
 await writeFile(file('data/catalogs/formation-network-2000.json'),
-  '{\n  "ports": ' + JSON.stringify([...ports.keys()].sort()) +
+  '{\n  "ports": ' + JSON.stringify(Object.keys(coastalCells).sort()) +
+  ',\n  "inlandPorts": ' + JSON.stringify(inlandPorts.sort()) +
   ',\n  "coastalCells": ' + JSON.stringify(coastalCells) +
   ',\n  "seaRegions": [\n    ' + seaRegions.map(region => JSON.stringify(region)).join(',\n    ') + '\n  ]' +
   ',\n  "links": [\n    ' + links.map(link => JSON.stringify(link)).join(',\n    ') + '\n  ]\n}\n')

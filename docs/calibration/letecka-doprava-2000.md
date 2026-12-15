@@ -33,6 +33,12 @@ Například pro Prahu dává 456 924 osobocest v roce 1999 po úpravě o přestu
 
 Na cizím konci připisujeme návštěvy spádové oblasti letiště. Zejména u Narity simulace připisuje návštěvy prefektuře Čiba, přestože část cest pokračuje do Tokia. Souřadnice Changi odpovídají fyzickému letišti a leží východně od zjednodušeného pobřeží herní mapy. Přiřazení k jihovýchodu Singapuru je ruční. Hranice se nemění.
 
+## Letiště a další cesta do cíle
+
+World 2000 používá letiště z [katalogu civilní dopravy](../../data/catalogs/transport-2000.json). Při změně atlasu nebo seznamu letišť spustíme `node scripts/prepare-airport-regions.mjs`. Skript přiřazuje letiště podle regionálních polygonů a u části pobřežních a hraničních letišť podle místa uvedeného v katalogu. Pro jeden region slouží jeden terminál. Přednost mají výslovně kalibrovaná letiště, potom nejvyšší zaznamenaný počet cestujících. U dalších letišť se měsíční kapacita počítá z ročního provozu s 25% rezervou. Kde provoz chybí, používá se měsíční průměr přiřazené poptávky s 45% rezervou.
+
+Na obou koncích cesty má přednost místní letiště a poté nejbližší domácí letiště dostupné po zemi. Přes hranici se hledá letiště do 300 km na stejné pevnině. Přejezd po vodě se účtuje jako samostatná trajektová trasa mezi přístavy. Pravidla pro [námořní a železniční spoje](pristavy-a-spoje-2000.md) platí i pro přístup k terminálům. Cesty se stejnou dvojicí letišť společně čerpají jejich kapacitu. Noclehy a útraty náleží cílovému regionu.
+
 ## Obnova a ověření
 
 Po obnově ubytování příkazem `node scripts/prepare-regional-tourism-2000.mjs` spustíme `node scripts/prepare-airport-opening-2000.mjs`. Druhý příkaz ověří [výkazy a průzkumy](../../data/research/inbox/m3-airport-capacity/heathrow-international-passenger-visits-1999-2000/packet.json) a obnoví `data/catalogs/airport-opening-2000.json`. Při načtení historického světa mají tyto spoje přednost před obecnými odhady. Výsledný počet cest závisí na příjmu, cenách, sezóně, otevřenosti hranic, dostupnosti služeb, lůžek a terminálů.

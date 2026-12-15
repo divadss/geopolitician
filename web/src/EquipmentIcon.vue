@@ -22,6 +22,7 @@ defineProps<{ category: EquipmentCategory | 'AirDefense'; model: string | null; 
       <path d="M3 12h24l3 3-3 5H6l-4-4Zm6-1 2-5h8l2 2h10v2H20l-1 1Z" />
       <path d="M8 16h1m4 0h1m4 0h1m4 0h1" fill="none" stroke="#29444a" stroke-width="1.7" stroke-linecap="round" />
     </g>
+    <path v-else-if="category === 'Artillery'" d="M16 2 3 8l13 6 13-6ZM3 12l13 6 13-6v3l-13 6-13-6Z" />
     <g v-else-if="category === 'ArmoredVehicles'">
       <path d="M2 14l3-4h5l2-4h8l4 4h3l3 4v3H2Zm13-5h4V7h-4Z" fill-rule="evenodd" />
       <circle cx="7" cy="18" r="3" />

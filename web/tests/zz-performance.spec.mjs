@@ -259,7 +259,7 @@ test('dense traffic stays out of the marker DOM and routes remain keyboard acces
     JSON.stringify({ saver: false, tourDone: true, reduced: true })))
   await page.goto('/')
   await page.locator('.map-layers summary').first().click()
-  for (const name of ['Territory flags', 'Civil terminals', 'Passenger links'])
+  for (const name of ['Civil terminals', 'Passenger links'])
     await page.getByRole('checkbox', { name, exact: true }).check()
   await page.locator('.map-layers summary').first().click()
   const menu = page.locator('.map-keyboard')

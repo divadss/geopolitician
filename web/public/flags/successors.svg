@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Alternate history emblems. All symbols use the same presentation ratio as the atlas. -->
+  <symbol id="flag-arvenia" viewBox="0 0 640 480">
+    <path fill="#622798" d="M0 0h640v480H0z"/><path fill="#fff" d="M0 0l340 240L0 480z"/><path fill="#edb947" d="M0 120l170 120L0 360z"/>
+  </symbol>
+  <symbol id="flag-lydia" viewBox="0 0 640 480">
+    <path fill="#007562" d="M0 0h640v480H0z"/><path fill="#ffe59e" d="M0 180h640v120H0z"/><path fill="#fff" d="M320 45l160 195-160 195-160-195z"/>
+  </symbol>
+  <symbol id="flag-vesper" viewBox="0 0 640 480">
+    <path fill="#ed8a24" d="M0 0h640v480H0z"/><path fill="#173156" d="M0 300h640v180H0z"/><circle cx="320" cy="155" r="95" fill="#fff5ce"/>
+  </symbol>
   <symbol id="flag-cat" viewBox="0 0 640 480">
     <path fill="#fbd052" d="M0 0h640v480H0z"/><path stroke="#b62936" stroke-width="53.33" d="M0 80h640M0 186.67h640M0 293.33h640M0 400h640"/>
   </symbol>

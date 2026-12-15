@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed } from 'vue'
+import { localPlace } from './observer/place-names'
 import PortDetail from './PortDetail.vue'
 import type { CivilTransport, Country, Region, TerminalTraffic, TerminalVolumes } from './api'
 
@@ -34,7 +35,7 @@ const capacity = computed(() => {
 const routes = computed(() => props.transport?.movements.filter(row =>
   row.fromTerminalId === activeId.value || row.toTerminalId === activeId.value) ?? [])
 function routeName(from: string, to: string) {
-  return (names.value.get(from) ?? from) + ' → ' + (names.value.get(to) ?? to)
+  return localPlace(names.value.get(from) ?? from) + ' → ' + localPlace(names.value.get(to) ?? to)
 }
 function amount(volumes: TerminalVolumes | undefined, key: TerminalTraffic) {
   return volumes ? numbers.format(volumes[key]) : '—'
@@ -55,16 +56,16 @@ function label(traffic: TerminalTraffic) {
       <label v-if="terminals.length>1" class="territory-picker">
         <span class="eyebrow">Civil terminal</span>
         <select :value="activeId" @change="emit('terminal', ($event.target as HTMLSelectElement).value)">
-          <option v-for="item in terminals" :key="item.terminal.id" :value="item.terminal.id">{{ item.terminal.name }}</option>
+          <option v-for="item in terminals" :key="item.terminal.id" :value="item.terminal.id">{{ localPlace(item.terminal.name) }}</option>
         </select>
       </label>
-      <h3>{{ terminal.terminal.name }}</h3>
+      <h3>{{ localPlace(terminal.terminal.name) }}</h3>
       <p class="comparison-note">{{ terminal.terminal.mode === 'port' ? 'Civil port' : 'Civil airport' }}</p>
       <p v-if="terminal.activeRestriction === 'blockade'">Naval blockade in effect</p>
       <p v-else-if="terminal.activeRestriction === 'conflict'">Conflict disruption in effect</p>
       <PortDetail v-if="terminal.terminal.mode==='port' && transport?.maritime" :id="terminal.terminal.id" :month="transport.maritime" :names="names" />
       <table aria-label="Terminal capacity">
-        <thead><tr><th scope="col">Traffic</th><th scope="col">Normal</th><th scope="col">Available</th><th scope="col">Handled</th><th scope="col">Use</th></tr></thead>
+        <thead><tr><th scope="col">Traffic</th><th scope="col">Monthly capacity</th><th scope="col">Available</th><th scope="col">Handled</th><th scope="col">Use</th></tr></thead>
         <tbody>
           <tr v-for="row in capacity" :key="row.key">
             <th scope="row">{{ row.label }}</th>
@@ -111,7 +112,7 @@ function label(traffic: TerminalTraffic) {
     <p v-else-if="!transport" role="status">Loading terminals…</p>
     <template v-else>
       <p class="comparison-note">No civil port or airport in this territory.</p>
-      <button v-for="{terminal:item} in nearby" :key="item.id" class="desk-row" @click="emit('nearby',item.id,item.regionId)">{{ item.name }} →</button>
+      <button v-for="{terminal:item} in nearby" :key="item.id" class="desk-row" @click="emit('nearby',item.id,item.regionId)">{{ localPlace(item.name) }} →</button>
     </template>
   </section>
 </template>

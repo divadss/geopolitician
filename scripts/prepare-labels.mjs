@@ -1,7 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { czechName } from '../web/src/observer/region-codes.ts'
+import { czechPlaces } from '../web/src/observer/place-labels.ts'
 
-const [directory, baseDirectory] = process.argv.slice(2)
+const [directory, base] = process.argv.slice(2)
+const check = base === '--check'
+const baseDirectory = check ? directory : base
 if (!directory) throw new Error('Provide the directory containing countries.geojson and regions.geojson.')
 
 const worldWidth = 512
@@ -9,6 +13,7 @@ const maxLatitude = 85.05112878
 const angles = [0, -20, 20, -40, 40, -62, 62, -82, 82]
 const resolution = 25
 const shortCountryNames = new Map([['USA', 'United States'], ['CHN', 'China'], ['COD', 'DR Congo']])
+const shortCzechNames = new Map([['COD', 'DR Kongo'], ['COG', 'Kongo']])
 
 function mercator([longitude, latitude]) {
   const phi = Math.max(-maxLatitude, Math.min(maxLatitude, latitude)) * Math.PI / 180
@@ -175,9 +180,9 @@ function layoutVariants(name, measure) {
   return variants
 }
 
-function label({ properties, geometry }, national) {
+function label({ properties, geometry }, national, localized) {
   const { id, name } = properties
-  const displayName = (national ? shortCountryNames.get(id) : undefined) ?? name
+  const displayName = localized ?? (national ? shortCountryNames.get(id) : undefined) ?? name
   const measure = text => labelWidth(national ? text.toLocaleUpperCase('en') : text, national ? 0.19 : 0.06)
   const source = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   const parts = source.map(polygon => polygon.map(ring => ring.map(mercator)))
@@ -203,6 +208,23 @@ function label({ properties, geometry }, national) {
   }
 }
 
+// A boundary can change without a name change. Validate the entire rotated
+// rectangle, including every hole in the polygon, before reusing a placement.
+function fitsFeature(feature, point, national) {
+  const { angle, size, text } = point.properties
+  const lines = text.split('\n')
+  const width = Math.max(...lines.map(line => labelWidth(national ? line.toUpperCase() : line, national ? 0.19 : 0.06)))
+  const height = 1.45 + (lines.length - 1) * 1.12
+  const radians = -angle * Math.PI / 180
+  const cosine = Math.cos(radians)
+  const sine = Math.sin(radians)
+  const project = p => rotate(mercator(p), cosine, sine)
+  const [x, y] = project(point.geometry.coordinates)
+  const { type, coordinates } = feature.geometry
+  return (type === 'Polygon' ? [coordinates] : coordinates).some(polygon =>
+    fits(polygon.map(ring => ring.map(project)), { x, y }, size, width, height))
+}
+
 const layers = [['countries', 'country-labels', true], ['regions', 'region-labels', false]]
 const neutral = await readFile(path.join(directory, 'neutral.geojson'), 'utf8').catch(error => {
   if (error.code !== 'ENOENT') throw error
@@ -219,9 +241,28 @@ for (const [input, output, national] of layers) {
   const byId = new Map(cached.map(feature => [feature.properties.id, feature]))
   const labels = features.map(feature => {
     const previous = byId.get(feature.properties.id)
-    return previous?.properties.name === feature.properties.name ? previous : label(feature, national)
+    return previous?.properties.name === feature.properties.name && fitsFeature(feature, previous, national)
+      ? previous : label(feature, national)
   })
-  const collection = { type: 'FeatureCollection', features: labels }
-  await writeFile(path.join(directory, output + '.geojson'), JSON.stringify(collection) + '\n')
-  console.log('Placed ' + features.length + ' ' + output + ' inside their boundaries.')
+  async function save(file, points) {
+    for (const [i, point] of points.entries()) {
+      if (!fitsFeature(features[i], point, national)) throw new Error('Invalid placement: ' + file + ' ' + point.properties.id)
+    }
+    const target = path.join(directory, file + '.geojson')
+    const collection = { type: 'FeatureCollection', features: points }
+    if (check) {
+      const current = JSON.parse(await readFile(target, 'utf8'))
+      if (JSON.stringify(current) !== JSON.stringify(collection)) throw new Error('Rebuild stale map labels: ' + file)
+    } else await writeFile(target, JSON.stringify(collection) + '\n')
+    console.log('Verified ' + features.length + ' ' + file + ' inside their boundaries.')
+  }
+  await save(output, labels)
+  if (input === 'neutral' || !neutral) continue
+  const czech = features.map((feature, i) => {
+    const { id, name } = feature.properties
+    const translated = national ? shortCzechNames.get(id) ?? czechName(id) : czechPlaces[name]
+    return translated && translated !== labels[i].properties.text.replaceAll('\n', ' ')
+      ? label(feature, national, translated) : labels[i]
+  })
+  await save(output + '.cs', czech)
 }

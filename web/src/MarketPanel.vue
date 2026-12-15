@@ -86,9 +86,9 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <span class="track"><i :class="{ negative: row.points < 0 }" :style="{ width: (50 * Math.abs(row.points) / scale) + '%' }" /></span>
         <b>{{ delta.format(row.points) }} pp</b>
       </div>
-      <p>Contributions in percentage points. Values may differ by rounding.</p>
+      <p>Contributions in percentage points.</p>
     </details>
-    <details data-account="households">
+    <details>
       <summary>Households and living standards</summary>
       <dl>
         <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
@@ -114,7 +114,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Debt service</dt><dd>{{ money(group.debtService) }}</dd></div>
       </dl>
     </details>
-    <details data-account="production">
+    <details>
       <summary>Industries and businesses · {{ report.industries.length }}</summary>
       <select v-model="selected" aria-label="Industry breakdown">
         <option v-for="(item, i) in report.industries" :key="item.name" :value="i">{{ item.name }}</option>
@@ -200,7 +200,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         </template>
       </dl>
     </details>
-    <details data-account="trade">
+    <details>
       <summary>Trade and suppliers · {{ report.suppliers.length }}</summary>
       <dl>
         <div><dt>Exports / imports</dt><dd>{{ usd(foreign.exportsUsd) }} / {{ usd(foreign.importsUsd) }}</dd></div>
@@ -266,7 +266,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Domestic electricity</dt><dd>{{ fmt(100 * foreign.electricity) }}</dd></div>
       </dl>
     </details>
-    <details data-account="currency">
+    <details>
       <summary>Currency and financial stability</summary>
       <dl v-if="crisis">
         <div><dt>Banking stress</dt><dd>{{ pct(crisis.bankingStress) }}</dd></div>

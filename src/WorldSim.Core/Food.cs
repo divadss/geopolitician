@@ -22,7 +22,7 @@ public sealed record StapleRegion(string RegionId, double MonthlyDemand, double 
         if (SecondHarvest != 0) yield return SecondHarvest;
     }
 }
-public sealed record FoodCrossing(string? FromPort, string? ToPort);
+public sealed record FoodCrossing(string? FromPort, string? ToPort, double AccessKm = 0, double TransferKm = 0);
 public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity, FoodCrossing? Shipping = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
@@ -54,7 +54,9 @@ public sealed record HarvestWeatherDefinition(int Seed, ImmutableArray<HarvestWe
 public sealed record ObservedHarvest(string CountryId, DateOnly Month);
 public sealed record HarvestWeatherArea(string Id, string Name, ImmutableArray<string> RegionIds);
 
-public sealed record FoodTradeFlow(string FromRegionId, string ToRegionId, double Capacity, double Delivered);
+public sealed record FoodTradeFlow(string FromRegionId, string ToRegionId, double Capacity, double Delivered,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    FoodCrossing? Shipping = null);
 public sealed record FoodMarketState(double UnitPriceUsd, ImmutableArray<FoodTradeFlow> Flows);
 
 public sealed record FoodAccess(double OwnConsumption, double Lower, double Middle, double Upper);

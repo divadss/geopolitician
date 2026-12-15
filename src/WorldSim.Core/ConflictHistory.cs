@@ -11,7 +11,7 @@ public sealed record StationAgreement(string Guest, string Host, string Region, 
     string Basis, string? Government, double Support, double FeeUsd, DateOnly? Ended = null, string? Reason = null);
 public sealed record Posting(string Formation, string Region, DateOnly Since, int Personnel);
 public sealed record StationRegister(ImmutableArray<Station> Sites, ImmutableArray<StationAgreement> Agreements,
-    ImmutableArray<Posting> Postings);
+    ImmutableArray<Posting> Postings, bool InlandPortsAssigned = false);
 
 public sealed record ConflictMonth(DateOnly Date, int Days, int FrontDays, int Intensity, string Phase, double CostUsd);
 public sealed record PoliticalFaction(string Name, double Support, double Consent);

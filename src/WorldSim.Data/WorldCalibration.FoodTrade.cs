@@ -118,9 +118,8 @@ internal sealed partial class WorldCalibration
         {
             if (_opening.FoodSupply.GetValueOrDefault(country.Id)?.Imports is not { } imports) continue;
             var buyers = country.Country.Regions.Select(r => profiles[r.Id]).OrderBy(r => r.RegionId, StringComparer.Ordinal).ToArray();
-            var sellers = _nations.Where(n => imports.Suppliers.Contains(n.Id) && n.Port != null &&
-                    (!imports.EstimatedSuppliers || country.Port != null || !Water(n.Port.Id, country.Hub.Id)))
-                .SelectMany(n => n.Country.Regions.Where(r => !Water(n.Port!.Id, r.Id))
+            var sellers = _nations.Where(n => imports.Suppliers.Contains(n.Id) && gateway(n.Hub.Id) != null)
+                .SelectMany(n => n.Country.Regions.Where(r => gateway(r.Id) != null)
                     .Select(r => (n.Id, Region: r.Id, Surplus: profiles[r.Id].AnnualHarvest / 12 - profiles[r.Id].MonthlyDemand)))
                 .Where(r => r.Surplus > 0).OrderBy(r => r.Region, StringComparer.Ordinal).ToArray();
             var surplus = sellers.Sum(r => r.Surplus);
@@ -173,7 +172,7 @@ internal sealed partial class WorldCalibration
         foreach (var (id, capacity) in handling)
         {
             var site = sites[id];
-            if (site.Estimated && capacity > site.MonthlyCapacity.Food)
+            if (site.Estimated && !site.SmallLanding && capacity > site.MonthlyCapacity.Food)
                 sites[id] = site with { MonthlyCapacity = site.MonthlyCapacity with { Food = capacity } };
         }
 
@@ -194,7 +193,7 @@ internal sealed partial class WorldCalibration
                 else routes.Add(new(from, to, capacity));
                 return;
             }
-            if (gateway(from) is not { } origin || gateway(to) is not { } destination) return;
+            if (gateway(from) is not { } origin || gateway(to) is not { } destination || origin == destination) return;
             if (indices.TryGetValue((from, to), out var index))
             {
                 var link = routes[index];

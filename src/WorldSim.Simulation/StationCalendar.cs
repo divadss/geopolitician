@@ -8,7 +8,12 @@ internal sealed class StationCalendar(Scenario scenario)
     private readonly NavalGeography _sea = new(scenario.Security?.FormationNetwork);
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
-    private readonly ILookup<string, string> _terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(t => t.RegionId, t => t.Mode);
+    // Inland sites are assigned separately by AssignInlandPorts, including
+    // on legacy saves. A small civil landing does not qualify as a base.
+    private readonly ILookup<string, string> _terminals = (scenario.CivilTransport?.Terminals ?? [])
+        .Where(t => !t.SmallLanding && (t.Mode != "port" ||
+            scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true))
+        .ToLookup(t => t.RegionId, t => t.Mode);
     private readonly Dictionary<string, double> _quotes = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
 
     // Treaty context only. Windows, host regions and detachments are simulation estimates.
@@ -70,7 +75,65 @@ internal sealed class StationCalendar(Scenario scenario)
             }
             units[i] = f with { Composition = ArmyFormations.Apply(composition, formation, scenario.Start) };
         }
-        return Update(state with { Defense = units.ToImmutable(), Stations = new([], agreements.ToImmutable(), []) }, countries, scenario.Start, true);
+        var opening = state with { Defense = units.ToImmutable(), Stations = new([], agreements.ToImmutable(), []) };
+        return Update(AssignInlandPorts(opening, scenario.Start, true), countries, scenario.Start, true);
+    }
+
+    // Older runs already have their ocean deployments and financial history.
+    // Allocate local crews once, from idle personnel, without replaying the opening.
+    internal SecurityState AssignInlandPorts(SecurityState state, DateOnly date, bool opening = false)
+    {
+        if (state.Stations is not { InlandPortsAssigned: false } register ||
+            scenario.Security?.FormationNetwork?.InlandPorts is not { Length: > 0 } ports) return state;
+        var units = state.Defense.ToBuilder();
+        var controllers = ArmyFormations.Controllers(state);
+        foreach (var (index, force) in state.Defense.Index())
+        {
+            if (force.Composition is not { } roster || force.ActivePersonnel is not > 0) continue;
+            var homes = ports.Where(id => _owners.GetValueOrDefault(id) == force.CountryId &&
+                controllers.GetValueOrDefault(id, force.CountryId) == force.CountryId).ToArray();
+            if (homes.Length == 0) continue;
+            var groups = ArmyFormations.For(roster).ToBuilder();
+            var navy = roster.Services.FirstOrDefault(s => s.Plan.Branch == MilitaryBranch.Navy);
+            if (navy == null || groups.Any(g => g.Branch == MilitaryBranch.Navy && homes.Contains(g.Home))) continue;
+            // In countries with only inland ports the original estimate assigned
+            // the entire crew pool to other services despite a recorded fleet.
+            var inlandOnly = navy.Plan.Personnel == 0 && navy.Plan.SurfaceFleet > 0;
+            var branch = inlandOnly ? MilitaryBranch.Joint : MilitaryBranch.Navy;
+            var source = groups.Where(g => g.Branch == branch && g.Movement == null && g.Mission == null &&
+                g.DetachmentOf == null && g.EquipmentPurchaseId == null && g.RegionId == g.Home).MaxBy(g => g.Personnel);
+            if (source == null) continue;
+            // Scenario estimate per port, capped to keep ocean fleets at their original bases.
+            var crew = Math.Min((source.Personnel - 1) / homes.Length,
+                inlandOnly ? force.ActivePersonnel.Value / 100 : Math.Min(200, (navy.Plan.Personnel ?? 0) / 100));
+            if (crew <= 0) continue;
+            var total = crew * homes.Length;
+            if (inlandOnly)
+            {
+                var joint = roster.Services.Single(s => s.Plan.Branch == branch);
+                if (joint.Plan.Personnel is not > 0 || joint.Plan.Personnel <= total) continue;
+                var fraction = (double)total / joint.Plan.Personnel.Value;
+                var share = joint.Plan.BudgetShare * fraction;
+                var funds = joint.Approved * fraction;
+                roster = roster with { Services = roster.Services
+                    .Replace(joint, joint with { Approved = joint.Approved - funds, Plan = joint.Plan with
+                        { Personnel = joint.Plan.Personnel - total, BudgetShare = joint.Plan.BudgetShare - share } })
+                    .Replace(navy, navy with { Approved = navy.Approved + funds, Plan = navy.Plan with
+                        { Personnel = total, BudgetShare = navy.Plan.BudgetShare + share, PersonnelEvidence = EvidenceStatus.Estimated } }) };
+            }
+            groups[groups.IndexOf(source)] = source with { Personnel = source.Personnel - total };
+            foreach (var home in homes) groups.Add(new($"Navy-{home}", home, MilitaryBranch.Navy, crew));
+            var updated = force with { Composition = ArmyFormations.Apply(roster, groups, date) };
+            if (!opening)
+            {
+                var ledger = MaritimeAccounts.Account(updated, date, _quotes[_countries[force.CountryId].CurrencyId],
+                    force.Navy?.Yards ?? [], opening: true).Navy!;
+                updated = updated with { Navy = force.Navy is { } prior ? prior with { Fleets = ledger.Fleets } : ledger };
+            }
+            units[index] = updated;
+        }
+        var result = state with { Defense = units.ToImmutable(), Stations = register with { InlandPortsAssigned = true } };
+        return opening ? result : Reconcile(result, date);
     }
 
     internal SecurityState Reconcile(SecurityState state, DateOnly date)
@@ -301,7 +364,7 @@ internal sealed class StationCalendar(Scenario scenario)
         {
             Defense = units.ToImmutable(),
             Stations = new(sites.ToImmutable(), accords.ToImmutable(),
-            [.. postings.GroupBy(p => p.Formation).SelectMany(g => g.TakeLast(12))])
+            [.. postings.GroupBy(p => p.Formation).SelectMany(g => g.TakeLast(12))], previous.InlandPortsAssigned)
         };
     }
 }

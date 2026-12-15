@@ -216,6 +216,14 @@ Download the [Natural Earth v5.1.2 river GeoJSON](https://raw.githubusercontent.
 
     node scripts/prepare-rivers.mjs <river-source.geojson>
 
+### Port symbols
+
+The web build projects port symbols onto the atlas in Web Mercator. Shared regional edges are excluded from the coastline. A catalogued port within 8 km of a mapped waterway uses that reach when it is closer than the coast. This is a cartographic tolerance for simplified lines. Regional terminals use a local catalogued port or the regional shore. Inland ferry demand without a mapped port remains in the transport panel. These display points do not change simulation distances, historical site coordinates or terminal capacities.
+
+The supplementary layer contains the reaches needed by the port catalogue beyond the 500 ranked rivers. Regenerate it with four [Natural Earth 1:10m datasets](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) from the [v5.1.2 GeoJSON release](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson).
+
+    node scripts/prepare-port-rivers.mjs ne_10m_rivers_lake_centerlines.geojson ne_10m_rivers_europe.geojson ne_10m_rivers_north_america.geojson ne_10m_rivers_australia.geojson
+
 ## Landscape and settlement layers
 
 The physical and combined maps show mountains, plateaus, deserts, lowlands, islands and water names at zoom levels suited to their map extent. The additional lakes layer loads at regional zoom. Settlements use points joined against the final ADM1 boundaries. Selecting one opens its mapped administrative region. The label and lake geometry is generalized reference geography. Dated reservoirs built after 1999 are excluded where the input records a build year. [Natural Earth physical labels](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/) · [Lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) · [Populated places](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-populated-places/) · [Public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/)
@@ -228,7 +236,7 @@ node scripts/prepare-map-reference.mjs .local/map-reference .local/map-reference
 
 ## Historical transport infrastructure
 
-The [transport catalog](../data/catalogs/transport-2000.json) anchors the Earth atlas to 2000. It has 500 airports, 500 ports, 500 rail sites and 96 canals. Each point has a stable ID, category, display name, representative WGS 84 coordinates and repository provenance. Individually sourced anchors include Hamburg at Burchardkai, Singapore at Tanjong Pagar, the Chek Lap Kok airport in Hong Kong and Prague-Ruzyně Airport.
+The [transport catalog](../data/catalogs/transport-2000.json) anchors the Earth atlas to 2000. It has 501 airports, 500 ports, 500 rail sites and 96 canals. The [supplemental port register](../data/catalogs/island-ports-2000.json) covers additional island and coastal regions. See the [transport calibration](calibration/pristavy-a-spoje-2000.md) for site selection, small landings and transit. Each point has a stable ID, category, display name, representative WGS 84 coordinates and repository provenance. Individually sourced anchors include Hamburg at Burchardkai, Singapore at Tanjong Pagar, the Chek Lap Kok airport in Hong Kong and Prague-Ruzyně Airport.
 
 The [opening airport traffic catalog](../data/catalogs/airport-traffic-1999.json) joins the ICAO top 25 total-passenger and top 25 international-passenger tables into 39 separate airports. Passenger counts are embarkations plus disembarkations. Movements come from the total-passenger table. The reported counts retain the original table's rounded precision and preliminary status. Twelve major airports missing from the city-level air network are reserved as separate historical markers. Gimpo and Don Mueang receive their period traffic. The opening location and period names remain attached to the historical facility. [ICAO ANSConf-WP/58, Tables 3-1 and 3-2](https://www.icao.int/Meetings/ansconf2000/Documents/wp58e.pdf#page=65)
 
@@ -272,9 +280,15 @@ Use the [World Bank API](https://datahelpdesk.worldbank.org/knowledgebase/articl
 
 Country, regional and other territory labels are derived from the published polygons in Web Mercator. The preparation script fits horizontal or tilted text inside each territory, accounting for separate land areas and polygon holes. Long names can use two lines, and familiar short country names are used where they improve legibility. The renderer uses the fitted national positions at country zoom and applies collision placement to the region and other territory labels.
 
-To refresh only the labels after updating the published polygons, run:
+The English and Czech layouts are generated separately. The Czech files use the same country and place names as the interface, with the short map forms “Kongo” and “DR Kongo”. Settlement dots use the coordinates in `places.geojson`. Their names can move around the dot to avoid other map labels.
+
+Refresh the labels after changing the published polygons or translations. The second directory supplies cached English placements, which are checked against the current boundaries before reuse.
 
     node scripts/prepare-labels.mjs web/public/maps .local/sovereign-atlas
+
+Check the saved layouts and their rotated text bounds without writing any files.
+
+    node scripts/prepare-labels.mjs web/public/maps --check
 
 ## Election rules at the start of 2000
 

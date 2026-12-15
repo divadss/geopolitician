@@ -14,6 +14,8 @@ public sealed class MaritimeTests
     public void CommercialPassagesDivertOnlyTheUnservedShareAndKeepFiniteCapacity()
     {
         var open = new SeaPassages(Month, new Dictionary<string, double>());
+        Assert.Empty(open.Book(Caspian, Atlantic, 1));
+        Assert.Single(open.Book(Caspian, Caspian, 1));
         var split = open.Book(Atlantic, Indian, 1500).ToArray();
         Assert.Equal(1500, split.Sum(s => s.Slots));
         Assert.Contains(split, s => s.Via.Contains("Suez") && !s.Rerouted);
@@ -57,6 +59,115 @@ public sealed class MaritimeTests
         var booked = old.Composition!.Services.Single();
         Assert.Equal(100d, booked.Operations + booked.Investment + booked.Payroll);
         Assert.True(booked.Investment < young.Composition!.Services.Single().Investment);
+    }
+
+    [Fact]
+    public void CarrierFlightsKeepTheSameShipAcrossSaveAndReturnWithoutDuplicatingFighters()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        var opening = world.Security!.Defense.First(f => f.Composition?.CarrierAirGroups is { Length: > 1 }
+            && f.Composition.CarrierAirGroups.Value[0].Fighters > 0);
+        var roster = opening.Composition!;
+        var ships = roster.CarrierAirGroups!.Value;
+        var inventory = EquipmentRoster.DetailedAt(scenario.Security!, opening.CountryId, world.Date, opening);
+        Assert.Equal(inventory.Where(e => e.Category == EquipmentCategory.AircraftCarriers).Sum(e => e.Count ?? 0), ships.Length);
+        Assert.All(ships, g => Assert.Null(g.Flight));
+        var shore = roster.Presence.Select(p => p.RegionId).Distinct()
+            .Sum(id => EquipmentRoster.ForRegion(inventory, roster, id).Sum(EquipmentRoster.Fighters));
+        Assert.Equal(inventory.Sum(EquipmentRoster.Fighters), shore + ships.Sum(g => g.Fighters));
+
+        CarrierAirGroup FirstShip() => world.Security!.Defense.Single(d => d.CountryId == opening.CountryId)
+            .Composition!.CarrierAirGroups!.Value.Single(g => g.Ship == 1);
+        world = engine.Advance(world, true);
+        var launched = FirstShip();
+        Assert.NotNull(launched.Flight);
+        Assert.InRange(launched.Flight.Count, 1, launched.Fighters);
+        Assert.False(launched.Flight.Returning);
+        var force = world.Security!.Defense.Single(f => f.CountryId == opening.CountryId);
+        var parent = ArmyFormations.For(force.Composition!).Single(f => f.Id == launched.FormationId);
+        Assert.NotEqual(parent.RegionId, launched.Flight.RegionId);
+        var restored = JsonSerializer.Deserialize<DefenseState>(JsonSerializer.Serialize(force))!;
+        world = engine.RestoreSecurity(world with { Security = world.Security with { Defense = world.Security.Defense.Replace(force, restored) } });
+        Assert.Equal(launched, FirstShip());
+
+        // Move the parent while the flight is away. The flight keeps its own location.
+        var sea = new NavalGeography(scenario.Security!.FormationNetwork);
+        var destination = sea.Exits(parent.Home)[0].Id;
+        var moved = ArmyFormations.Apply(restored.Composition!, ArmyFormations.For(restored.Composition!)
+            .Select(f => f.Id == parent.Id ? f with { RegionId = destination, HomeRegionId = parent.Home } : f), world.Date);
+        var security = world.Security!;
+        world = world with { Security = security with { Defense = security.Defense.Replace(restored, restored with { Composition = moved }) } };
+        world = engine.Advance(world, true);
+        Assert.True(FirstShip().Flight!.Returning);
+        Assert.Equal(launched.Flight.RegionId, FirstShip().Flight!.RegionId);
+        world = engine.Advance(world, true);
+        Assert.Equal(launched with { Flight = null, CompletedFlights = 1, LastReturn = world.Date }, FirstShip());
+    }
+
+    [Fact]
+    public void InlandFleetsUseSeparateBasinsAndKeepTheirCrewsOnRestore()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var network = scenario.Security!.FormationNetwork!;
+        var inland = network.InlandPorts!.Value.ToHashSet();
+        var caspian = network.SeaRegions!.Value.Where(r => r.Basin == "Caspian Sea").Select(r => r.Id).ToHashSet();
+        var lakes = network.SeaRegions.Value.Where(r => r.Outline != null).Select(r => r.Id).ToHashSet();
+        Assert.Equal(8, caspian.Count);
+        Assert.Equal(10, inland.Count);
+        Assert.Empty(network.OceanPorts().Intersect(inland));
+        var routes = new FormationRoutes(scenario, network);
+        var sea = new NavalGeography(network);
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        var owners = ArmyFormations.RegionOwners(scenario);
+        foreach (var home in inland)
+        {
+            var force = world.Security!.Defense.Single(d => d.CountryId == owners[home]);
+            var group = Assert.Single(ArmyFormations.For(force.Composition!).Where(g =>
+                g.Home == home && g.Branch == MilitaryBranch.Navy));
+            Assert.Contains(force.Navy!.Fleets, f => f.Home == home);
+            Assert.Equal(force.ActivePersonnel, force.Composition!.Services.Sum(s => s.Plan.Personnel ?? 0));
+            var basin = caspian.Contains(Assert.Single(sea.Exits(home)).Id) ? caspian : lakes;
+            foreach (var destination in basin)
+            {
+                var route = Assert.IsType<FormationRoute>(routes.Find(group, destination, inland));
+                Assert.All(route.Regions.Skip(1), id => Assert.Contains(id, basin));
+            }
+            Assert.Null(routes.Find(group, basin == caspian ? lakes.First() : caspian.First(), inland));
+            Assert.Null(routes.Find(group, "sea-30-45", inland));
+        }
+        Assert.True(sea.IsWater("sea-30-45"));
+        var saved = world.Security!;
+        var iran = saved.Defense.Single(d => d.CountryId == "IRN");
+        var groups = ArmyFormations.For(iran.Composition!);
+        var crew = groups.Single(g => g.Home == "IR-19" && g.Branch == MilitaryBranch.Navy);
+        var origin = groups.Where(g => g.Branch == MilitaryBranch.Navy && g != crew).MaxBy(g => g.Personnel)!;
+        var legacy = iran with { Composition = ArmyFormations.Apply(iran.Composition!, groups.Remove(crew)
+            .Replace(origin, origin with { Personnel = origin.Personnel + crew.Personnel }), world.Date) };
+        var restored = engine.RestoreSecurity(world with { Security = saved with
+            { Defense = saved.Defense.Replace(iran, legacy), Stations = saved.Stations! with { InlandPortsAssigned = false } } });
+        Assert.True(restored.Security!.Stations!.InlandPortsAssigned);
+        var reloaded = engine.RestoreSecurity(restored);
+        foreach (var country in inland.Select(id => owners[id]).Distinct())
+        {
+            var before = saved.Defense.Single(d => d.CountryId == country);
+            var after = reloaded.Security!.Defense.Single(d => d.CountryId == country);
+            Assert.Equal(ArmyFormations.For(before.Composition!).OrderBy(g => g.Id),
+                ArmyFormations.For(after.Composition!).OrderBy(g => g.Id));
+            Assert.Equal(before.Navy!.Fleets.Sum(f => f.Personnel), after.Navy!.Fleets.Sum(f => f.Personnel));
+        }
+        var visited = false;
+        for (var day = 0; day < 80; day++)
+        {
+            world = engine.Advance(world, true);
+            var group = ArmyFormations.For(world.Security!.Defense.Single(f => f.CountryId == "KAZ").Composition!)
+                .Single(g => g.Branch == MilitaryBranch.Navy);
+            if (caspian.Contains(group.RegionId)) visited = true;
+            if (visited && group.RegionId == "KZ-MAN" && group.Movement == null) return;
+        }
+        Assert.Fail("No completed Caspian voyage.");
     }
 
     [Fact]

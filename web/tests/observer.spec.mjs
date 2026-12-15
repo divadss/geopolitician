@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test'
 import { useBasemapOnly } from './map-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { activitySize, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
+import { visibleNames } from '../src/map-labels.ts'
+import { territoryAnchors } from '../territory-anchors.mjs'
 
 const tileResponse = name => response => response.ok() && new URL(response.url()).pathname.startsWith('/maps/tiles/' + name + '/')
 const mapResponse = name => response => response.ok() && new URL(response.url()).pathname === '/maps/' + name
@@ -29,17 +32,8 @@ async function expectNoDataSources(panel) {
 }
 
 async function chooseAdditionalSection(scope, name) {
-  const subpages = {
-    Profile: ['Overview', 'Land and population'],
-    Tax: ['Economy', 'Public finances and taxes'],
-    Terminals: ['Transport', 'Terminals'],
-  }
-  if (subpages[name]) {
-    const [parent, link] = subpages[name]
-    await chooseAdditionalSection(scope, parent)
-    await scope.getByRole('navigation', { name: 'Related sections' }).getByRole('button', { name: link }).click()
-    return
-  }
+  if (name === 'Profile') name = 'Land and population'
+  if (name === 'Tax') name = 'Public finances and taxes'
   if (name === 'Services') name = 'Education and healthcare'
   const navigation = scope.getByRole('group', { name: 'Territory view' })
   const section = navigation.getByRole('button', { name, exact: true })
@@ -293,15 +287,7 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   await expect(page.getByRole('region', { name: 'Currency and monetary policy' }).getByText('Rwandan Franc')).toBeVisible()
   await mapLoaded
   await page.locator('summary').filter({ hasText: 'Map layers' }).click()
-  const flagLayer = page.getByRole('checkbox', { name: 'Territory flags', exact: true })
-  const mapFlags = page.getByLabel('Interactive political map').locator('.territory-flag-marker')
-  await expect(flagLayer).not.toBeChecked()
-  await expect(mapFlags).toHaveCount(0)
-  await flagLayer.check()
-  await expect(mapFlags.first()).toBeVisible()
-  await expect(mapFlags.filter({ has: page.locator('use[href$="#flag-rw-2000"]') }).first()).toBeAttached()
-  await flagLayer.uncheck()
-  await expect(mapFlags).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'Territory flags', exact: true })).toHaveCount(0)
 
   for (const [id, flag] of [['VAT', 'va-2000'], ['LCA', 'lc-2000']]) {
     await countries.selectOption(id)
@@ -555,6 +541,60 @@ test('loads physical tiles on demand and shows opening CTBT status', async ({ pa
   await expect(physical).toHaveValue('')
 })
 
+test('atlas display points stay within their territory, including islands and concave regions', async () => {
+  const read = async file => JSON.parse(await readFile(new URL('../public/maps/' + file, import.meta.url), 'utf8'))
+  const { countries } = await read('atlas.json')
+  const corrections = territoryAnchors()
+  expect(Object.keys(corrections)).toEqual(expect.arrayContaining(['IN-AN', 'IN-LD', 'IN-AP', 'IN-JK', 'NZL']))
+  for (const [file, entries] of [['countries', countries], ['regions', countries.flatMap(country => country.regions)]]) {
+    const boundaries = new Map((await read(file + '.geojson')).features.map(f => [f.properties.id, f.geometry]))
+    const outside = entries.filter(({ id, longitude, latitude }) => {
+      const position = corrections[id]?.slice(2) ?? [longitude, latitude]
+      return !containsPoint(boundaries.get(id), position)
+    })
+    expect(outside.map(entry => entry.id)).toEqual([])
+  }
+})
+
+test('all settlement anchors are inside their assigned region and country', async () => {
+  const load = async name => JSON.parse(await readFile(new URL('../public/maps/' + name + '.geojson', import.meta.url), 'utf8')).features
+  const byId = async name => new Map((await load(name)).map(feature => [feature.properties.id, feature]))
+  const regions = await byId('regions')
+  const countries = await byId('countries')
+  const places = await load('places')
+  expect(places.length).toBeGreaterThan(1000)
+  expect(places.find(place => place.properties.name === 'Mumbai').properties.id).toBe('IN-MH')
+  const misplaced = places.filter(place => {
+    const region = regions.get(place.properties.id)
+    const country = countries.get(region?.properties.countryId)
+    return !country || !containsPoint(region.geometry, place.geometry.coordinates) ||
+      !containsPoint(country.geometry, place.geometry.coordinates)
+  })
+  expect(misplaced.map(place => place.properties.name)).toEqual([])
+})
+
+test('switches map layouts with the language and preserves short and multiline Czech names', async ({ page }) => {
+  await useBasemapOnly(page)
+  const initial = page.waitForResponse(mapResponse('country-labels.geojson'))
+  await page.goto('/')
+  await initial
+  await page.getByRole('button', { name: 'Preferences', exact: true }).click()
+  const countryLabels = page.waitForResponse(mapResponse('country-labels.cs.geojson'))
+  await page.getByRole('dialog').getByLabel('Language').selectOption('cs')
+  const countries = (await (await countryLabels).json()).features
+  expect(countries).toHaveLength(198)
+  const label = id => countries.find(item => item.properties.id === id).properties
+  expect(label('COD').text).toBe('DR Kongo')
+  expect(label('COG').text).toBe('Kongo')
+  expect(label('CAF').text).toBe('Středoafrická\nrepublika')
+  await page.keyboard.press('Escape')
+  const regionalLabels = page.waitForResponse(mapResponse('region-labels.cs.geojson'))
+  await page.getByLabel('Úroveň území').selectOption('region')
+  const regions = (await (await regionalLabels).json()).features
+  expect(regions).toHaveLength(3470)
+  expect(regions.find(item => item.properties.id === 'CZ-10').properties.text).toBe('Praha')
+})
+
 test('opens a settlement’s region and loads detailed lakes at regional zoom', async ({ page, request }) => {
   test.setTimeout(60_000)
   await useBasemapOnly(page)
@@ -624,6 +664,30 @@ test('opens Crimea and Sevastopol under Ukrainian administration', async ({ page
   }
 })
 
+test('army forms can be cancelled without closing the panel or sending a command', async ({ page, request }) => {
+  const url = '/api/v1/worlds/m4-laboratory'
+  expect((await postCommand(request, url, { id: randomUUID(), kind: 'pause' })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByRole('button', { name: /Arvenia · North Coast · .* personnel/ }).click()
+  const army = page.getByRole('region', { name: 'Regional army' })
+  const split = army.getByRole('button', { name: 'Split', exact: true }).first()
+  const input = army.getByLabel('Personnel to split off')
+  let commands = 0
+  page.on('request', req => { if (req.url().endsWith('/commands')) commands++ })
+  await split.click()
+  await expect(input).toBeFocused()
+  await input.fill('1')
+  await page.keyboard.press('Escape')
+  await expect(input).toHaveCount(0)
+  await split.click()
+  await expect(input).toHaveValue('')
+  await army.getByRole('button', { name: 'Cancel' }).click()
+  await expect(input).toHaveCount(0)
+  await expect(army).toBeVisible()
+  expect(commands).toBe(0)
+})
+
 test('follows automatic journeys without offering movement orders', async ({ page, request }) => {
   const url = '/api/v1/worlds/m4-laboratory'
   for (const kind of ['pause', 'step']) expect((await postCommand(request, url, { id: randomUUID(), kind })).ok()).toBeTruthy()
@@ -638,8 +702,14 @@ test('follows automatic journeys without offering movement orders', async ({ pag
   await page.getByRole('button', { name: /Inspect journey · Arvenia · Land/ }).click()
   const panel = page.getByRole('complementary', { name: 'Army · North Coast' })
   await expect(panel.getByRole('button', { name: /Move formation|Move fleet|Confirm transfer/ })).toHaveCount(0)
-  await expect(panel.getByRole('button', { name: 'Following' })).toBeVisible()
-  await panel.getByRole('button', { name: 'Advance one day' }).click()
+  await expect(panel.getByRole('button', { name: /Advance one day|Pause world|\+1 day|Next month/ })).toHaveCount(0)
+  const tracked = panel.locator('.journeys article').filter({ hasText: 'Stop following' })
+  await expect(tracked).toHaveCount(1)
+  await tracked.getByRole('button', { name: 'Stop following' }).click()
+  await expect(panel.locator('.journeys .tracked')).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Follow on map' }).first().click()
+  await expect(tracked).toHaveCount(1)
+  await page.getByRole('region', { name: 'Simulation clock' }).getByRole('button', { name: '+1 day' }).click()
   await expect(panel.getByRole('progressbar').first()).not.toHaveAttribute('value', '0')
   await panel.getByText('Route and costs', { exact: false }).first().click()
   await expect(panel.getByText('Allowances', { exact: true }).first()).toBeVisible()
@@ -767,6 +837,7 @@ test('shows model inventories and keeps army snapshots read-only', async ({ page
   await badge.click()
   const sidebar = page.getByRole('complementary', { name: 'Army · North Coast' })
   await expect(sidebar).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Simulation clock' }).locator('.clock-actions')).toHaveCount(0)
   expect(await sidebar.boundingBox()).toMatchObject({ x: 852, width: 576 })
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'World atlas' })).toHaveJSProperty('inert', false)
@@ -783,7 +854,7 @@ test('shows model inventories and keeps army snapshots read-only', async ({ page
   }
   expect(icons.size).toBe(3)
   await expect(inventory.getByRole('rowheader', { name: 'Armored vehicles' })).toBeVisible()
-  await expect(sidebar.getByRole('list', { name: 'Formation roster' }).getByText(/Stationed in North Coast/)).toBeVisible()
+  await expect(sidebar.getByRole('table', { name: 'Formation roster' }).getByText('Stationed').first()).toBeVisible()
   await expect(sidebar.getByRole('button', { name: /Move formation|Move fleet|Split|Merge/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(sidebar).toHaveCount(0)
@@ -794,10 +865,14 @@ test('shows model inventories and keeps army snapshots read-only', async ({ page
   for (const name of ['Aircraft', 'Other surface ships', 'Aircraft carriers', 'Submarines']) {
     await expect(fleet.getByRole('rowheader', { name, exact: true }).locator('svg')).toBeVisible()
   }
-  await fleet.locator('summary[aria-label="Aircraft breakdown"]').click()
+  const breakdown = fleet.getByRole('button', { name: 'Aircraft breakdown' })
+  await expect(breakdown).toHaveAttribute('aria-expanded', 'false')
+  await breakdown.click()
   const aircraft = fleet.getByRole('table', { name: 'Aircraft tech groups' })
   await expect(aircraft.getByRole('columnheader', { name: 'Tech power' })).toBeVisible()
   await expect(aircraft.getByRole('rowheader', { name: 'Fighters' }).first()).toBeVisible()
+  await breakdown.click()
+  await expect(aircraft).toHaveCount(0)
   await expect(fleet.getByText('Estimated', { exact: true })).toHaveCount(0)
 
   await page.keyboard.press('Escape')
@@ -806,7 +881,7 @@ test('shows model inventories and keeps army snapshots read-only', async ({ page
   await expect(airDefense.getByRole('cell')).toHaveText(['4', '45 / 100'])
   await expect(airDefense.locator('svg')).toBeVisible()
   await expect(page.getByRole('rowheader', { name: 'Submarines', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: /Lydia military overview/ }).click()
+  await page.getByRole('button', { name: 'National military overview' }).click()
   const national = page.getByRole('region', { name: 'Military' })
   await expect(national.getByRole('heading', { name: 'National equipment inventory' })).toBeVisible()
   await expect(national.getByRole('rowheader', { name: 'Submarines', exact: true })).toBeVisible()
@@ -833,7 +908,7 @@ test('equipment investment settles automatically without a manual order panel or
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
   await page.getByRole('button', { name: /Arvenia · North Coast · .* personnel/ }).click()
-  await expect(page.getByRole('region', { name: 'Regional army' })).toContainText('stationed in the region')
+  await expect(page.getByRole('region', { name: 'Regional army' })).toContainText('Total personnel')
   await expect(page.getByRole('region', { name: 'Equipment procurement' })).toHaveCount(0)
   const army = await (await request.get(world + '/armies/ARV/ARV-01')).json()
   expect(army).not.toHaveProperty('procurement')
@@ -943,7 +1018,8 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.locator('.trade-marker[title*="energy units"]')).toHaveCount(0)
   await chooseAdditionalSection(page, 'Energy')
   const energy = page.getByLabel('Energy balance')
-  await expect(energy.getByText(coverage, { exact: true })).toBeVisible()
+  const detailedCoverage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 }).format(centralBohemia.energyCoverage)
+  await expect(energy.getByText(detailedCoverage, { exact: true })).toBeVisible()
   await expect(page.getByText('30 / 60 units', { exact: true })).toBeVisible()
   await expect(page.locator('.trade-marker')).toHaveCount(0)
   await expect(page.getByText('Energy disruption comparison', { exact: true })).toHaveCount(0)
@@ -952,7 +1028,8 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByRole('button', { name: 'Save snapshot', exact: true })).toHaveCount(0)
   await archive.selectOption('2000-01-01')
   await expect(clock).toHaveText('1 January 2000')
-  await expect(page.getByRole('button', { name: '+1 day' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '+1 day' })).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Simulation speed' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Back to live' }).click()
   await expect(clock).toHaveText('1 March 2000')
@@ -1040,13 +1117,15 @@ test('shares the confirmed date across two browser tabs', async ({ context, requ
 })
 
 test('explores historical transport infrastructure from the live atlas and the archive', async ({ page, request }) => {
+  test.setTimeout(100_000)
   await page.goto('/')
   const layers = page.locator('summary').filter({ hasText: 'Map layers' })
   await layers.click()
   await page.getByRole('checkbox', { name: 'Infrastructure' }).check()
   const picker = page.getByRole('combobox', { name: 'Find infrastructure' })
   const panel = page.getByRole('region', { name: 'Infrastructure' })
-  await expect(picker.locator('optgroup').nth(0).locator('option')).toHaveCount(500)
+  await expect(picker.locator('optgroup[label="Seaports"] option')).toHaveCount(690)
+  await expect(picker.locator('optgroup[label="Airports"] option')).toHaveCount(501)
   await expect(page.locator('.infrastructure-marker')).toHaveCount(0)
 
   await picker.selectOption('port-wpi-28930')
@@ -1064,6 +1143,7 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(picker).toHaveValue('port-wpi-28930')
   await picker.selectOption('port-hamburg')
   await expect(panel.getByRole('heading', { name: 'Port of Hamburg', exact: true })).toBeVisible()
+  await expect(panel.getByRole('button', { name: /Open terminal/ })).toBeVisible()
   await expect(panel.getByText('1,745', { exact: true })).toBeVisible()
   await expect(panel.getByText('3,750,000 TEU', { exact: true })).toBeVisible()
   await expect(panel.getByText('73,358,000 t', { exact: true })).toBeVisible()
@@ -1073,9 +1153,12 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(hamburgMarker).toHaveCSS('min-height', '24px', { timeout: 15_000 })
   await expect(hamburgMarker).toHaveCSS('width', '24px')
   await expect(hamburgMarker).toHaveCSS('height', '24px')
-  await expect(hamburgMarker).toHaveCSS('border-radius', '50%')
+  await expect(hamburgMarker).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(hamburgMarker).toHaveCSS('border-width', '0px')
+  await expect(hamburgMarker.locator('img')).toHaveJSProperty('naturalWidth', 48)
   await layers.click()
   await hamburgMarker.hover()
+  await expect(hamburgMarker).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await panel.getByRole('button', { name: 'Territory details' }).click()
   await hamburgMarker.click()
   await expect(panel.getByRole('heading', { name: 'Port of Hamburg', exact: true })).toBeVisible()
@@ -1091,6 +1174,23 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(page.getByTestId('simulation-date')).toHaveText('1 January 2000')
   await picker.selectOption('airport-prague-ruzyne')
   await expect(panel.getByRole('heading', { name: 'Prague-Ruzyn\u011B Airport' })).toBeVisible()
+  await expect(panel.getByText('516,667', { exact: true })).toBeVisible()
+  await expect(panel.getByText('By car · 39 km')).toBeVisible()
+  await expect(panel.getByText('Passengers handled')).toHaveCount(0)
+  await layers.click()
+  await panel.getByRole('button', { name: 'Territory details' }).click()
+  await page.getByRole('button', { name: 'Prague-Ruzyně Airport', exact: true }).click()
+  await expect(panel.getByText('516,667', { exact: true })).toBeVisible()
+  await panel.getByRole('button', { name: 'Show all connections' }).click()
+  await expect(panel.getByRole('button', { name: /London Heathrow/ })).toBeVisible()
+  await panel.getByRole('button', { name: /Open terminal/ }).click()
+  await expect(page.getByRole('table', { name: 'Terminal capacity' })).toContainText('516,667')
+  await page.getByRole('button', { name: '← Prague-Ruzyně Airport' }).click()
+  await expect(panel.getByText('516,667', { exact: true })).toBeVisible()
+  await layers.click()
+  await picker.selectOption('airport-nas')
+  await expect(panel.getByText('Nearest passenger terminals')).toBeVisible()
+  await expect(panel.getByText('Monthly passenger capacity')).toHaveCount(0)
   await picker.selectOption('airport-hong-kong-chek-lap-kok')
   await expect(panel.getByText(/Chek Lap Kok, Hong Kong/)).toBeVisible()
   await expect(panel.getByText('29,733,000', { exact: true })).toBeVisible()
@@ -1597,6 +1697,14 @@ test('opens the historical conflict and defense accounts without leaking later b
   }))
   const marker = page.getByRole('button', { name: /Battle in Tigray/ })
   await expect(marker).toBeVisible({ timeout: 30_000 })
+  await expect(marker.locator('img')).toHaveJSProperty('naturalWidth', 72)
+  expect((await marker.locator('img').boundingBox()).width).toBeLessThan(18)
+  expect((await marker.boundingBox()).width).toBeGreaterThanOrEqual(24)
+  const grouped = page.locator('.battle-group').filter({ hasText: 'Huambo' }).first()
+  await grouped.locator('summary').click()
+  await expect(grouped.getByRole('button', { name: /Huambo/ })).toBeVisible()
+  await expect(grouped.getByRole('button', { name: /Bié/ })).toBeVisible()
+  await grouped.locator('summary').click()
   await marker.click()
   const battle = page.getByRole('region', { name: 'Battle detail' })
   await expect(battle.getByRole('heading', { name: 'Tigray · Active' })).toBeVisible()
@@ -1694,6 +1802,7 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   const count = new Intl.NumberFormat('en').format(anchor.personnel)
   const marker = page.getByRole('button', { name: `Czechia · ${anchor.territory.name} · ${count} personnel` })
   await expect(marker).toHaveText(/^\d+(?:\.\d+)?k$/, { timeout: 25_000 })
+  await expect(marker.locator('.unit-icon')).toBeVisible()
   await expect(marker.locator('use')).toHaveAttribute('href', /#flag-cz$/)
   const territoryPanel = page.getByRole('complementary', { name: 'Territory details' })
   const territoryBounds = await territoryPanel.boundingBox()
@@ -1703,7 +1812,10 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   expect(await armyPanel.boundingBox()).toEqual(territoryBounds)
   await expect(territoryPanel).toHaveCount(0)
   const army = armyPanel.getByRole('region', { name: 'Regional army' })
-  await expect(army.getByRole('heading', { name: `Czechia · ${anchor.territory.name}` })).toBeVisible()
+  await expect(army.getByRole('heading', { name: 'Czechia', exact: true })).toBeVisible()
+  await expect(army.locator('.force-total dd')).toHaveText(count)
+  await expect(army.getByRole('table', { name: 'Formation roster' }).getByRole('columnheader'))
+    .toHaveText(['Service', 'Status', 'Personnel'])
   await army.getByText('Personnel by service', { exact: true }).click()
   await expect(army.getByRole('table', { name: 'Types of units' }).getByText('Ground forces')).toBeVisible()
   await expect(army.getByRole('columnheader', { name: 'Unit types', exact: true })).toBeVisible()
@@ -1714,6 +1826,7 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   const mobileArmy = page.getByRole('dialog', { name: 'Army · ' + anchor.territory.name })
   await expect(mobileArmy).toBeVisible()
   expect(await mobileArmy.boundingBox()).toMatchObject({ x: 0, y: 0, ...page.viewportSize() })
+  await expect.poll(() => mobileArmy.locator('.inspector-body').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
   const close = mobileArmy.getByRole('button', { name: 'Close army panel' })
   await expect(close).toBeFocused()
   await expect(page.locator('.atlas')).toHaveJSProperty('inert', true)
@@ -1721,6 +1834,75 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   const mobileTerritory = page.getByRole('dialog', { name: 'Territory details' })
   await expect(mobileTerritory.getByRole('heading', { name: 'Czechia', exact: true })).toBeVisible()
   await expect(mobileTerritory.getByRole('button', { name: 'Close details' })).toBeFocused()
+})
+
+test('map markers leave space for Indian place names and rotated labels across the date line', () => {
+  const label = (id, coordinates, properties) => ({ layer: { id }, geometry: { type: 'Point', coordinates }, properties })
+  const view = {
+    getZoom: () => 4, getBearing: () => 0, getCenter: () => ({ lng: 90 }),
+    project: ([x, y]) => ({ x: (x - 80) * 23, y: (24 - y) * 23 }),
+    queryRenderedFeatures: ({ layers }) => [
+      label('country-labels', [80, 24], { text: 'Indie', size: 4.3, angle: 0 }),
+      label('places', [73, 19], { name: 'Mumbai' }),
+      label('region-labels', [78, 12], { text: 'Tamil\nNadu', size: 1, angle: 0 }),
+      label('region-labels', [-179, 24], { text: 'Example', size: 2, angle: 90 }),
+    ].filter(f => layers.includes(f.layer.id)),
+  }
+  const covers = visibleNames(view, name => name)
+  expect(covers(0, 0, 42, 9)).toBe(false)
+  expect(covers(0, 45, 42, 9)).toBe(false)
+  expect(covers(-161, 115, 10, 9)).toBe(true)
+  expect(covers(-126, 115, 10, 9)).toBe(true)
+  expect(covers(-46, 299, 10, 9)).toBe(true)
+  expect(covers(101 * 23, 70, 10, 9)).toBe(true)
+  expect(covers(101 * 23 + 70, 0, 10, 9)).toBe(false)
+})
+
+test('overview ranks passenger and freight hubs separately and bounds activity sizes', () => {
+  const capacity = (id, mode, passengers, food = 0, energy = 0) =>
+    ({ id, mode, monthlyCapacity: { passengers, food, energy } })
+  const ranks = terminalRanks([
+    capacity('small', 'airport', 100), capacity('large', 'airport', 3000),
+    capacity('ferry', 'port', 10), capacity('cargo', 'port', 0, 3),
+    capacity('energy', 'port', 0, 0, 2), capacity('unused', 'port', 0),
+  ])
+  expect([...ranks].filter(([, rank]) => rank < hubLimit(0)).map(([id]) => id).sort())
+    .toEqual(['cargo', 'energy', 'ferry', 'large'])
+  expect(ranks.has('unused')).toBe(false)
+  const historical = siteRanks([
+    { id: 'rail' }, { id: 'air', traffic: { passengers: 1500 } },
+    { id: 'box', containerThroughput: { containerTeu: 300 } },
+    { id: 'bulk', cargoThroughput: { cargoTonnes: 500 } },
+  ])
+  expect([...historical.keys()].sort()).toEqual(['air', 'box', 'bulk'])
+  expect([0, 1, 2, 3, 4].map(hubLimit)).toEqual([1, 3, 8, 24, 64])
+  expect([0, 2, 4, 8, 13].map(activitySize)).toEqual([14, 17, 22, 28, 28])
+})
+
+test('fixed map sites share the layer key artwork and keep transparent hit areas', async ({ page }) => {
+  await page.goto('/')
+  const layers = page.locator('.map-layers')
+  await layers.locator('summary').click()
+  const keys = layers.locator('.site-key img')
+  await expect(keys).toHaveCount(9)
+  const artwork = await keys.evaluateAll(images => images.map(image => image.src))
+  expect(new Set(artwork).size).toBe(9)
+  await layers.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  const marker = page.locator('button.military-site').first()
+  await expect(marker).toBeVisible({ timeout: 15_000 })
+  expect(artwork).toContain(await marker.locator('img').first().getAttribute('src'))
+  await expect(marker).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(marker).toHaveCSS('border-width', '0px')
+  await expect(marker).toHaveCSS('min-height', '24px')
+  const icon = marker.locator('img').first()
+  const initialSize = await icon.evaluate(img => img.width)
+  expect(initialSize).toBeLessThan(24)
+  await marker.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(marker).toBeFocused()
+  await expect(marker).toHaveCSS('outline-style', 'solid')
+  await page.locator('.maplibregl-ctrl-zoom-in').click()
+  await expect.poll(() => icon.evaluate(img => img.width)).toBeGreaterThan(initialSize)
 })
 
 test('map overlay presets preserve the indicator and the chosen visibility', async ({ page }) => {
@@ -1818,7 +2000,7 @@ test('shows independent legislative and presidential schedules in country profil
   await country.selectOption('RUS')
   await page.getByText('Elections and mandates', { exact: true }).click()
   await expect(field('Political regime')).toHaveText('Electoral autocracy')
-  await expect(field('President')).toHaveText('Independent (national-conservative)')
+  await expect(field('Acting president')).toHaveText('Independent (national-conservative)')
   await expect(field('Next presidential election')).toHaveText('26 March 2000')
   await expect(field('Next legislative election')).toHaveText('7 December 2003')
 
@@ -2234,11 +2416,21 @@ test('keeps Czech regional indicators and rates without displaying data sources'
   await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
   await page.goto('/')
   await page.getByLabel('Vybrat stát', { exact: true }).selectOption('CZE')
-  await page.getByLabel('Vybrat region', { exact: true }).selectOption('CZ-10')
   const overview = page.locator('.territory-overview')
-  await expect(overview.getByText('Pokrytí vzdělání', { exact: true })).toBeVisible()
-  await overview.getByText('Výchozí míry porodnosti a úmrtnosti').click()
-  await expect(overview.getByText('Prague · 2000')).toBeVisible()
+  const rates = overview.getByRole('table', { name: 'Za rok na 1 000 obyvatel' })
+  const toggle = overview.getByText('Porodnost a úmrtnost na začátku hry', { exact: true })
+  await toggle.click()
+  await expect(rates.getByRole('rowheader')).toHaveCount(14)
+  await expect(rates.getByRole('row', { name: /Středočeský kraj/ }).getByRole('cell')).toHaveText(['8,9 ‰', '11,5 ‰'])
+  await expect(rates.getByRole('rowheader', { name: 'Ostravský kraj' })).toBeVisible()
+  await expect(rates).not.toContainText(/2000|Použito pro|Central Bohemia|Moravian-Silesian|Prague|\d,\d{3}/)
+  await expect(overview).not.toContainText(/účetním měsíci|Použito pro/)
+  await expect(overview.getByText('Index kupní síly', { exact: true })).toBeVisible()
+  await page.getByLabel('Vybrat region', { exact: true }).selectOption('CZ-10')
+  await expect(overview.getByText('Pokrytí poptávky po vzdělávání', { exact: true })).toBeVisible()
+  await toggle.click()
+  await expect(rates.getByRole('rowheader')).toHaveCount(1)
+  await expect(rates.getByRole('row', { name: /Praha/ }).getByRole('cell')).toHaveText(['8,0 ‰', '11,3 ‰'])
   await expect(overview).not.toContainText(/odhad|≈/i)
   await expectNoDataSources(overview)
 })
@@ -2266,8 +2458,10 @@ test('shows historical vital rates and monthly population changes in Overview', 
   await page.getByRole('button', { name: 'Overview', exact: true }).click()
   await expect(balance.getByText('Natural change', { exact: true })).toBeVisible()
   await balance.getByText('Opening birth and death rates').click()
-  await expect(balance.getByText('Prague · 2000')).toBeVisible()
-  await expect(balance.getByText(/deaths per 1,000 per year/)).toHaveCount(14)
+  const rates = balance.getByRole('table', { name: 'Annual rates per 1,000 residents' })
+  await expect(rates.getByRole('rowheader')).toHaveCount(14)
+  await expect(rates.getByRole('row', { name: /Central Bohemia/ }).getByRole('cell')).toHaveText(['8.9 ‰', '11.5 ‰'])
+  await expect(rates).not.toContainText(/2000|Applied to/)
   await expectNoDataSources(balance)
   const [profile, snapshot] = await Promise.all([
     request.get(openingPath + '/security?territory=CZE').then(response => response.json()),
@@ -2287,6 +2481,10 @@ test('shows historical vital rates and monthly population changes in Overview', 
   const settled = profile.vitalBalances.filter(item => item.record.month === snapshot.populationBalance.month)
   expect(snapshot.populationBalance.births).toBe(settled.reduce((sum, item) => sum + item.record.lastMonthBirths, 0))
   expect(snapshot.populationBalance.baselineDeaths).toBe(settled.reduce((sum, item) => sum + item.record.lastMonthDeaths, 0))
+  await expect(balance.locator('time')).toHaveAttribute('datetime', snapshot.populationBalance.month)
+  for (const [label, count] of [['Births', snapshot.populationBalance.births], ['Deaths from ordinary causes', snapshot.populationBalance.baselineDeaths]]) {
+    await expect(balance.getByText(label, { exact: true }).locator('..').getByRole('definition')).toHaveText(new Intl.NumberFormat('en').format(count))
+  }
   const natural = snapshot.populationBalance.births - snapshot.populationBalance.baselineDeaths
   await expect(balance.getByText('Natural change', { exact: true }).locator('..').getByRole('definition')).toHaveText(new Intl.NumberFormat('en').format(natural))
 })
@@ -2525,6 +2723,8 @@ test('opens the local fleet before the national overview and separates current c
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
   const marker = page.getByRole('button', { name: 'Lydia · Navy · Submarines 2', exact: true })
   await expect(marker).toBeVisible()
+  await expect(marker.locator('.unit-icon')).toBeVisible()
+  await expect(marker).toHaveText('100')
   await marker.click()
   const detail = page.getByRole('complementary', { name: 'Fleet · Capital Shore' })
   await expect(detail.getByRole('heading', { name: 'Lydia', exact: true })).toBeVisible()
@@ -2535,14 +2735,17 @@ test('opens the local fleet before the national overview and separates current c
   const local = await (await request.get(world + '/armies/LYD/LYD-02?date=2000-01-01')).json()
   const groups = ['SurfaceShips', 'AircraftCarriers', 'Submarines']
     .flatMap(category => local.equipment.find(entry => entry.category === category).groups)
-  await expect(vessels.getByRole('rowheader').locator('svg')).toHaveCount(groups.length)
+  await expect(vessels.getByRole('rowheader').locator('svg')).toHaveCount(new Set(groups.map(group => group.type)).size)
+  expect(await vessels.getByRole('rowheader').evaluateAll(headers => headers.reduce((n, th) => n + th.rowSpan, 0))).toBe(groups.length)
   await expect(vessels.getByRole('cell')).toHaveText(groups.flatMap(group => [String(group.count), group.techPower + ' / 100']))
   await expect(vessels.getByRole('rowheader', { name: 'Aircraft carriers' }).locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: 'Submarines' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: 'Patrol and support ships' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: 'Surface combatants' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: /^(Aircraft|Tanks|Armored vehicles)$/ })).toHaveCount(0)
-  await expect(detail.locator('.carrier-aviation')).toContainText('Presence')
+  expect(local.carrierAirGroups).toMatchObject([{ ship: 1, fighters: 1, aboard: 1, flight: null }])
+  await expect(detail.locator('.carrier-aviation')).toContainText('Aircraft carrier 1')
+  await expect(detail.locator('.carrier-aviation .totals b')).toHaveText(['1', '0'])
   await expect(detail.locator('.carrier-aviation svg')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Military', exact: true })).toHaveCount(0)
   await expect(detail.getByRole('region', { name: 'Regional equipment' })).toHaveCount(0)
@@ -2554,11 +2757,18 @@ test('opens the local fleet before the national overview and separates current c
   const value = label => fleet.getByText(label, { exact: true }).locator('..').getByRole('definition')
   await expect(value('Surface fleet')).toHaveText('6')
   await expect(value('Of which aircraft carriers')).toHaveText('1')
+  await expect(fleet.locator('.carrier-aviation .totals b')).toHaveText(['1', '0'])
   await expect(value('Submarines')).toHaveText('2')
   const inventory = page.getByRole('table', { name: 'Equipment inventory' })
-  await expect(inventory.getByRole('row', { name: 'Tanks 24 50 / 100', exact: true })).toBeVisible()
-  await expect(inventory.getByRole('row', { name: 'Other surface ships 5 55 / 100', exact: true })).toBeVisible()
-  await expect(inventory.getByRole('row', { name: 'Aircraft carriers 1 60 / 100', exact: true })).toBeVisible()
+  async function checkInventory(name, count, level) {
+    const row = inventory.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+    await expect(row.getByRole('cell').first()).toHaveText(String(count))
+    await expect(row.locator('.equipment-score')).toHaveText(level + ' / 100')
+    await expect(row.getByRole('button', { name: name + ' breakdown' })).toHaveAttribute('aria-expanded', 'false')
+  }
+  await checkInventory('Tanks', 24, 50)
+  await checkInventory('Other surface ships', 5, 55)
+  await checkInventory('Aircraft carriers', 1, 60)
   await expect(fleet.getByRole('table', { name: 'Fleet history' })).toHaveCount(0)
 
   let { date } = await (await request.get(world)).json()
@@ -2571,7 +2781,7 @@ test('opens the local fleet before the national overview and separates current c
   await expect(fleet.getByRole('table', { name: 'Fleet history' }).getByRole('row')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Lydia · Navy · Submarines 3', exact: true })).toBeVisible()
   await expect(value('Of which submarine spending')).toBeVisible()
-  await expect(inventory.getByRole('row', { name: 'Submarines 3 62 / 100', exact: true })).toBeVisible()
+  await checkInventory('Submarines', 3, 62)
   const state = await (await request.get(world + '/security?territory=LYD')).json()
   const navy = state.defense.composition.services.find(service => service.plan.branch === 'Navy')
   expect(navy.plan.submarinePersonnel).toBe(45)
@@ -2649,6 +2859,43 @@ async function advanceUntil(request, url, through) {
     date = (await response.json()).date
   }
 }
+
+test('shows airport transfers without creating regional airports', async ({ request, page }) => {
+  test.setTimeout(100_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const response = await request.get(world + '?layers=10')
+  expect(response.ok()).toBe(true)
+  const snapshot = await response.json()
+  const airports = snapshot.civilTransport.terminals.map(t => t.terminal).filter(t => t.mode === 'airport')
+  expect(airports.some(a => a.id.startsWith('estimated-air-'))).toBe(false)
+  const domestic = airports.filter(a => a.regionId.startsWith('CZ-'))
+  expect(domestic.map(a => a.id).sort()).toEqual(['airport-brq', 'airport-prague-ruzyne'])
+  const route = snapshot.passengerRoutes.find(r => r.flow.mode === 'air' && r.to.id === 'CZ-63' && r.flow.overnightTrips > 0)
+  const airport = domestic.find(a => a.regionId === route.gateway.id)
+  expect(route.gateway).toMatchObject({ longitude: airport.longitude, latitude: airport.latitude, name: airport.name })
+  expect(route.flow.transfer.mode).toMatch(/^(road|rail)$/)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Explore country').selectOption('CZE')
+  await page.getByLabel('Explore region').selectOption('CZ-63')
+  await chooseAdditionalSection(page, 'Tourism')
+  const rows = page.getByRole('table', { name: 'Passenger routes' }).getByRole('row').filter({ hasText: airport.name })
+  await expect(rows.first()).toContainText(/By (car|train) · \d+ km/)
+  await chooseAdditionalSection(page, 'Terminals')
+  const panel = page.getByRole('region', { name: 'Civil terminals' })
+  await expect(panel.getByText('No civil port or airport in this territory.')).toBeVisible()
+  await panel.getByRole('button', { name: /Prague-Ruzyně/ }).click()
+  await expect(panel.getByRole('columnheader', { name: 'Monthly capacity' })).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  await page.getByRole('checkbox', { name: 'Infrastructure' }).check()
+  await page.getByRole('combobox', { name: 'Find infrastructure' }).selectOption('airport-prague-ruzyne')
+  const airportDetail = page.getByRole('region', { name: 'Infrastructure' })
+  const prague = snapshot.civilTransport.terminals.find(t => t.terminal.id === 'airport-prague-ruzyne')
+  await expect(airportDetail.getByText('Passenger traffic · January 2000')).toBeVisible()
+  await expect(airportDetail.getByText('Passengers handled').locator('..')).toContainText(
+    prague.activity.handled.passengers.toLocaleString('en'))
+})
 
 test('keeps historical diplomacy details without document references', async ({ request, page }) => {
   test.setTimeout(120_000)
@@ -2827,6 +3074,16 @@ test('loads equal-area sea regions and rejects manual transfers', async ({ page,
   const owner = carriers[0].countryId
   const profile = await (await request.get(world + '/security?territory=' + owner + '&date=2000-01-01')).json()
   const local = summaries.filter(item => item.countryId === owner)
+  expect(profile.carrierAirGroups).toHaveLength(local.reduce((sum, item) => sum + item.aircraftCarriers, 0))
+  for (const marker of local.filter(item => item.aircraftCarriers > 0)) {
+    const area = await (await request.get(world + '/armies/' + owner + '/' + marker.territory.id + '?date=2000-01-01')).json()
+    expect(area.carrierAirGroups).toHaveLength(marker.aircraftCarriers)
+    expect(area.carrierAirGroups).toEqual(profile.carrierAirGroups.filter(group => group.regionId === marker.territory.id))
+    for (const group of area.carrierAirGroups) {
+      expect(group.aboard).toBe(group.fighters)
+      expect(group.flight).toBeNull()
+    }
+  }
   expect(local.reduce((sum, item) => sum + item.aircraftCarriers, 0)).toEqual(
     profile.equipment.filter(item => item.category === 'AircraftCarriers').reduce((sum, item) => sum + item.count, 0))
   expect(profile.navalPositions.reduce((sum, row) => sum + row.personnel, 0)).toEqual(
@@ -2847,11 +3104,24 @@ test('loads equal-area sea regions and rejects manual transfers', async ({ page,
   expect(fleet).toBeTruthy()
 
   await page.goto('/')
-  await page.getByText('Map layers', { exact: true }).click()
+  await page.locator('.map-layers > summary').click()
   const layer = page.waitForResponse(response => response.url().endsWith('/sea-regions') && response.ok(), { timeout: 20_000 })
   await page.getByLabel('Sea regions', { exact: true }).check()
   const { features } = await (await layer).json()
   expect(features).toHaveLength(network.seaRegions.length)
+  expect(features.filter(f => f.properties.name.startsWith('Caspian Sea '))).toHaveLength(8)
+  const lakes = features.filter(f => f.properties.lake)
+  expect(lakes).toHaveLength(5)
+  for (const lake of lakes) {
+    expect(lake.geometry.coordinates[0].length).toBeGreaterThan(5)
+    expect(lake.properties.areaKm2).toBeGreaterThan(15_000)
+  }
+  for (const port of network.inlandPorts) {
+    const roster = summaries.filter(item => item.territory.id === port)
+    expect(roster).toHaveLength(1)
+    expect(roster[0].aircraftCarriers ?? 0).toBe(0)
+    expect(roster[0].submarines ?? 0).toBe(0)
+  }
   const target = features.find(item => item.properties.id === destination)
   expect(target.properties.areaKm2).toBeCloseTo(features[0].properties.areaKm2, 6)
 

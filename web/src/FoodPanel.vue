@@ -2,6 +2,7 @@
 import { percentLabel, language, numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
 import { t } from './observer/locale'
+import { localPlace } from './observer/place-names'
 import type { FoodAccounts, FoodMarket, Region } from './api'
 import { formatMoney } from './money'
 
@@ -107,7 +108,7 @@ function units(value: number) {
     </template>
     <template v-else>
       <dl><div><dt>{{ partialMarket ? 'Stock in market regions' : 'Food stock' }}</dt><dd>{{ units(stock) }}</dd></div></dl>
-      <p v-if="partialMarket" class="scope-note">Totals cover participating regions only.</p>
+      <p v-if="partialMarket" class="scope-note">Totals for participating regions</p>
       <dl v-if="national && market">
         <div><dt>Food production</dt><dd>{{ units(national.harvest) }}</dd></div>
         <div v-if="national.demand"><dt>Domestic demand served</dt><dd>{{ percent(national.consumed / national.demand) }}</dd></div>
@@ -118,7 +119,7 @@ function units(value: number) {
         <div><dt>Exports</dt><dd>{{ units(national.exports) }}</dd></div>
         <div><dt>Market price per food unit</dt><dd>{{ formatMoney(market.unitPriceUsd, 'USD', 1) }}</dd></div>
       </dl>
-      <p v-else-if="!region" class="comparison-note">{{ period ? 'Regional accounts are incomplete.' : 'Detailed food accounts become available after the first month.' }}</p>
+      <p v-else-if="!region && !period" class="comparison-note">Detailed food accounts become available after the first month.</p>
       <details v-if="!region && shortages.length" open>
         <summary>Regional food shortages</summary>
         <div v-for="row in shortages" :key="row.id">
@@ -137,7 +138,16 @@ function units(value: number) {
       <p class="scope-note">Delivered / capacity</p>
       <dl>
         <div v-for="route in group.rows" :key="route.from.id + '/' + route.to.id">
-          <dt>{{ route.from.name }} → {{ route.to.name }}</dt>
+          <dt>
+            {{ localPlace(route.from.name) }} → {{ localPlace(route.to.name) }}
+            <template v-if="route.shipping">
+              <br><span class="comparison-note">
+                <template v-if="route.shipping.accessKm">{{ numbers.format(route.shipping.accessKm) }} km → </template>
+                {{ localPlace(route.shipping.fromPort) }} ⚓ {{ localPlace(route.shipping.toPort) }}
+                <template v-if="route.shipping.transferKm"> → {{ numbers.format(route.shipping.transferKm) }} km</template>
+              </span>
+            </template>
+          </dt>
           <dd>{{ numbers.format(route.delivered) }} / {{ units(route.capacity) }}</dd>
         </div>
       </dl>

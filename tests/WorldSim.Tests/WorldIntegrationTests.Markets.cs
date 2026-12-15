@@ -7,6 +7,36 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void CataloguePortsCarryInlandAndForeignTrafficThroughTheSameTerminals()
+    {
+        var civil = Scenario.CivilTransport!;
+        var ports = civil.Terminals.Where(t => t.Mode == "port").ToDictionary(t => t.Id);
+        Assert.DoesNotContain(ports.Keys, id => id.StartsWith("estimated-", StringComparison.Ordinal));
+        Assert.DoesNotContain(ports.Values, t => t.RegionId is "ES-M" or "AD-08" or "DE-BY");
+        Assert.Equal(5, ports.Values.Count(p => p.Caspian));
+        Assert.True(ports.ContainsKey(civil.TransitPorts!["CZE"]));
+        var owners = Scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, c.Id))).ToDictionary();
+        var food = Scenario.FoodMarket!.Links.Where(l => l.Shipping != null).ToArray();
+        Assert.All(food, l =>
+        {
+            Assert.True(ports.ContainsKey(l.Shipping!.FromPort!));
+            Assert.True(ports.ContainsKey(l.Shipping.ToPort!));
+            Assert.NotEqual(l.Shipping.FromPort, l.Shipping.ToPort);
+        });
+        Assert.Contains(food, l => l.Shipping!.TransferKm > 0 &&
+            owners[l.ToRegionId] != owners[ports[l.Shipping.ToPort!].RegionId]);
+        var world = February.Value;
+        var flows = world.FoodMarket!.Flows.Where(f => f is { Delivered: > 0, Shipping.TransferKm: > 0 });
+        Assert.Contains(flows.GroupBy(f => f.Shipping!.ToPort!), g => g.Select(f => f.ToRegionId).Distinct().Count() > 1);
+        Assert.All(world.CivilTransport!.Terminals.Where(t => ports.ContainsKey(t.TerminalId)),
+            t => Assert.True(t.Handled.Food <= t.Available.Food + 1e-6));
+        var ferry = Scenario.Tourism!.Links.Single(l => l.FromRegionId == "NZ-CAN" && l.ToRegionId == "NZ-AUK");
+        Assert.Equal("NZ-MBH", ferry.DepartureRegionId);
+        Assert.Equal("NZ-WGN", ferry.GatewayRegionId);
+        Assert.True(ferry.Access is { Mode: "road", Km: > 0 } && ferry.Transfer is { Mode: "road", Km: > 0 });
+    }
+
+    [Fact]
     public void GridBothDirectionsAndHistoricalContractsFollowTheSamePhysicalClose()
     {
         var world = February.Value;
@@ -137,6 +167,9 @@ public sealed partial class WorldIntegrationTests
         var tourism = Scenario.Tourism!;
         var link = tourism.Links.Single(l => l.FromRegionId == from && l.ToRegionId == to);
         Assert.Equal("sea", link.Mode);
+        var departure = Scenario.CivilTransport!.Terminals.Single(t =>
+            t.Mode == "port" && t.RegionId == (link.DepartureRegionId ?? from));
+        Assert.StartsWith("port-", departure.Id);
         var regions = world.Regions.Index().ToDictionary(x => x.Item.Id, x => x.Index);
         var market = new TourismMarket(Scenario, tourism, regions);
         var resources = Enumerable.Repeat(1e9, regions.Count).ToArray();
@@ -146,14 +179,14 @@ public sealed partial class WorldIntegrationTests
             if (!open) civil = civil with
             {
                 Terminals = [.. civil.Terminals.Select(t =>
-                t.Mode == "port" && t.RegionId == from ? t with { MonthlyCapacity = t.MonthlyCapacity with { Passengers = 0 } } : t)]
+                t.Id == departure.Id ? t with { MonthlyCapacity = t.MonthlyCapacity with { Passengers = 0 } } : t)]
             };
             var terminals = new CivilTransportNetwork(Scenario, civil).Open(world.Date, false);
             var settled = market.Close(world, world.Date, resources, resources, false, terminals);
             var flow = settled.State.Flows.Single(t => t.FromRegionId == from && t.ToRegionId == to);
             Assert.Equal(open, flow.FareRevenueUsd > 0);
             Assert.Equal(open, flow.SpendingUsd > 0);
-            Assert.Equal(open, terminals.Finish().Terminals.Single(t => t.TerminalId == "estimated-ferry-" + from)
+            Assert.Equal(open, terminals.Finish().Terminals.Single(t => t.TerminalId == departure.Id)
                 .Handled.Passengers > 0);
         }
     }

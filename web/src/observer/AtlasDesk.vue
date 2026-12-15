@@ -188,7 +188,7 @@ defineExpose({ open, pauseLevel })
           <button @click="open('help')">Quick tour</button>
           <details><summary>Glossary</summary>
             <p>GDP measures output. Annualized GDP multiplies the last monthly figure by twelve. Real growth adjusts for prices.</p>
-            <p>Year-on-year change compares the same month one year earlier. A dash indicates missing or incomparable data.</p>
+            <p>Year-on-year change compares the same month one year earlier.</p>
           </details>
         </div>
       </div>

@@ -180,7 +180,9 @@ internal sealed record TourismIndicators(long BedNights, long AvailableBedNights
     double VisitorValueAdded, double GrossValueAdded);
 internal sealed record ServiceIndicators(double? EducationCoverage, double? HealthcareCoverage);
 
-internal sealed record RouteEndpoint(string Id, string Name, double Longitude, double Latitude);
+internal sealed record RouteEndpoint(string Id, string Name, double Longitude, double Latitude,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? PortId = null);
 internal sealed record CivicMarkerView(string Id, RouteEndpoint Territory, string Kind, string Status);
 internal sealed record NuclearReserveView(RouteEndpoint Territory, int Available);
 internal sealed record BattleMarkerEntry(string Id, string War, string Status);
@@ -193,9 +195,12 @@ internal sealed record JourneyView(string Id, string CountryId, string Country, 
     double LegProgress, double DistanceKm, string? Mode, string? Waiting, int WaitingDays, int ElapsedDays, int Reroutes,
     double Fatigue, MovementCosts Costs, string CurrencyId, double UnitsPerDollar, IReadOnlyList<TransitPermit> Transit);
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
-internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
+internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    FoodCrossing? Shipping = null);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
-internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator, RouteEndpoint? Gateway);
+internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator,
+    RouteEndpoint? Gateway, RouteEndpoint? Departure);
 internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
 internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity, string? ActiveRestriction = null);
 internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements, MaritimeMonth? Maritime);
@@ -238,7 +243,8 @@ internal static class WorldViews
             var atlas = new AtlasIndex(source);
             var terminals = atlas.Terminals;
             atlas.Routes = source.CivilTransport?.Connections.ToDictionary(connection =>
-                    (connection.Traffic, terminals![connection.FromTerminalId].RegionId, terminals[connection.ToTerminalId].RegionId),
+                    (connection.Traffic == "passengers" ? terminals![connection.FromTerminalId].Mode == "airport" ? "air" : "sea"
+                        : connection.Traffic, terminals![connection.FromTerminalId].RegionId, terminals[connection.ToTerminalId].RegionId),
                 connection => (terminals![connection.FromTerminalId], terminals[connection.ToTerminalId]));
             return atlas;
         }
@@ -249,8 +255,10 @@ internal static class WorldViews
             var arrival = Territories[destination];
             if (Routes?.TryGetValue((traffic, source, destination), out var terminalsForRoute) == true)
             {
-                origin = origin with { Longitude = terminalsForRoute.From.Longitude, Latitude = terminalsForRoute.From.Latitude };
-                arrival = arrival with { Longitude = terminalsForRoute.To.Longitude, Latitude = terminalsForRoute.To.Latitude };
+                origin = origin with { Longitude = terminalsForRoute.From.Longitude, Latitude = terminalsForRoute.From.Latitude,
+                    PortId = traffic == "sea" ? terminalsForRoute.From.Id : null };
+                arrival = arrival with { Longitude = terminalsForRoute.To.Longitude, Latitude = terminalsForRoute.To.Latitude,
+                    PortId = traffic == "sea" ? terminalsForRoute.To.Id : null };
             }
             return (origin, arrival);
         }
@@ -453,13 +461,23 @@ internal static class WorldViews
         return new(data, summary, new(() => Build(runner, run, data, null, summary)),
             new(() => world.FoodMarket is { } market
                 ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
-                    territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered)).ToArray())
+                    territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered,
+                    flow.Shipping is { FromPort: { } a, ToPort: { } b } passage &&
+                        terminals?.TryGetValue(a, out var from) == true && terminals.TryGetValue(b, out var to)
+                        ? passage with { FromPort = from.Name, ToPort = to.Name } : null)).ToArray())
                 : null),
             new(() => world.Tourism?.Flows.Select(flow =>
             {
-                var (from, to) = atlas.Endpoints("passengers", flow.FromRegionId, flow.GatewayRegionId ?? flow.ToRegionId);
-                return new PassengerRouteView(from, flow.GatewayRegionId == null ? to : territories[flow.ToRegionId], flow,
-                    flow.OperatorRegionId is { } region ? territories[region] : null, flow.GatewayRegionId == null ? null : to);
+                var (origin, destination) = atlas.Endpoints(flow.Mode, flow.DepartureRegionId ?? flow.FromRegionId, flow.GatewayRegionId ?? flow.ToRegionId);
+                if (flow.Mode is "air" or "sea" && atlas.Routes?.TryGetValue((flow.Mode, origin.Id, destination.Id), out var connection) == true)
+                {
+                    if (flow.DepartureRegionId != null) origin = origin with { Name = connection.From.Name };
+                    if (flow.GatewayRegionId != null) destination = destination with { Name = connection.To.Name };
+                }
+                return new PassengerRouteView(flow.DepartureRegionId == null ? origin : territories[flow.FromRegionId],
+                    flow.GatewayRegionId == null ? destination : territories[flow.ToRegionId], flow,
+                    flow.OperatorRegionId is { } region ? territories[region] : null,
+                    flow.GatewayRegionId == null ? null : destination, flow.DepartureRegionId == null ? null : origin);
             }).ToArray() ?? []),
             new(() => world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
                 territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,

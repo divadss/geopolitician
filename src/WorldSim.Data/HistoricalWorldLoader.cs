@@ -173,6 +173,14 @@ internal static class HistoricalWorldLoader
         if (output != null) openingScenario = HistoricalRegionalOutput.Apply(openingScenario, output);
         if (scenario.GlobalCalibration && ReadCatalog<HistoricalAirTraffic.Catalog>(catalog, "airport-opening-2000.json") is { } air)
             openingScenario = HistoricalAirTraffic.Apply(openingScenario, air);
+        if (scenario.GlobalCalibration && ReadCatalog<Dictionary<string, string>>(catalog, "airport-regions-2000.json") is { } airportRegions)
+        {
+            var sites = HistoricalInfrastructure.Load(Path.Combine(catalog, "transport-2000.json"));
+            openingScenario = HistoricalAirTraffic.AddSites(openingScenario, airportRegions, sites);
+            if (ReadCatalog<Dictionary<string, string>>(catalog, "port-regions-2000.json") is { } portRegions)
+                openingScenario = HistoricalPorts.AddSites(openingScenario, portRegions, sites,
+                    ReadCatalog<HistoricalPorts.Port[]>(catalog, "island-ports-2000.json") ?? []);
+        }
         var evidence = ReadCatalog<OpeningAudit>(catalog, "opening-statistics-audit-2000.json");
         if (evidence == null || evidence.Opening != scenario.Start) return openingScenario;
         return openingScenario with { OpeningEvidence = evidence.ByRegion(openingScenario, output) };

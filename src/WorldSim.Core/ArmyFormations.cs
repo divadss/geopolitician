@@ -56,15 +56,33 @@ public sealed record FormationLink(string From, string To, bool SeaCrossing = fa
 
 public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, ImmutableArray<string>? Airfields = null,
     ImmutableArray<string>? Ports = null, double DistanceScale = 1, ImmutableArray<SeaRegion>? SeaRegions = null,
-    ImmutableDictionary<string, CoastalCell>? CoastalCells = null);
+    ImmutableDictionary<string, CoastalCell>? CoastalCells = null, ImmutableArray<string>? InlandPorts = null)
+{
+    // Ocean cargo corridors cannot use a berth in an isolated basin.
+    public IEnumerable<string> OceanPorts() => (Ports ?? []).Except(InlandPorts ?? [], StringComparer.Ordinal);
+}
 
 public sealed record CoastalCell(double Longitude, double Latitude);
 
-public sealed record SeaRegion(string Id, double Longitude, double Latitude, double West, double South, double East, double North)
+public sealed record SeaRegion(string Id, double Longitude, double Latitude, double West, double South, double East, double North,
+    string? Basin = null, double[][]? Outline = null)
 {
-    public string Name => "Sea " + Id[4..];
-    public double AreaKm2 => 6_371d * 6_371 * (East - West) * Math.PI / 180 *
-        (Math.Sin(North * Math.PI / 180) - Math.Sin(South * Math.PI / 180));
+    public string Name => Outline != null ? Basin! : (Basin ?? "Sea") + " " + Id[4..];
+    public double AreaKm2
+    {
+        get
+        {
+            const double radians = Math.PI / 180;
+            const double scale = 6_371d * 6_371 * radians;
+            if (Outline == null) return scale * (East - West) * (Math.Sin(North * radians) - Math.Sin(South * radians));
+            // Integrate in longitude and sin(latitude), the same equal-area projection as the grid.
+            var sum = 0d;
+            for (var i = 1; i < Outline.Length; i++)
+                sum += (Outline[i][0] - Outline[i - 1][0]) *
+                    (Math.Sin(Outline[i][1] * radians) + Math.Sin(Outline[i - 1][1] * radians));
+            return scale * Math.Abs(sum) / 2;
+        }
+    }
 }
 
 public sealed record BasingPermit(string CountryId, string RegionId, DateOnly From, DateOnly Until, string Basis);

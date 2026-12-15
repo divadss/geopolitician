@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { numberFormat, dateFormat } from './format'
+import { numberFormat, dateFormat, periodLabel } from './format'
 import { t } from './observer/locale'
+import TerritoryIcon, { type TerritoryIconName } from './TerritoryIcon.vue'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { WorldEvent } from './api'
-import { currency, prefs } from './observer/preferences'
+import { localPlace, localRegion } from './observer/place-names'
+import { currency, prefs, displayCountry } from './observer/preferences'
 import { computed, ref, watch } from 'vue'
 import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
 import type { Country, PopulationBalance, Region, World } from './api'
@@ -29,7 +31,20 @@ const number = numberFormat({ maximumFractionDigits: 1 })
 const population = numberFormat()
 const percentage = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const rates = numberFormat({ maximumFractionDigits: 3 })
-const month = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' })
+const perThousand = numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const calendarDate = dateFormat({ dateStyle: 'medium', timeZone: 'UTC' })
+const displayDate = (date: string) => calendarDate.format(new Date(date))
+const openingRates = computed(() => {
+  const regions = new Map(props.country.regions.map(region => [region.id, region]))
+  const order = new Intl.Collator(prefs.language)
+  return (props.populationBalance?.baselines ?? []).map(row => {
+    const { areaId, area, regional } = row.evidence
+    // A national rate can apply to multiple regions. Keep its actual geographic scope.
+    const region = regions.get(areaId)
+    const name = region ? localRegion(region) : regional ? localPlace(area) : displayCountry({ id: areaId, name: area })
+    return { ...row, name }
+  }).sort((a, b) => order.compare(a.name, b.name))
+})
 const territory = computed(() => props.region ?? props.country)
 const currentPopulation = computed(() => (!props.region && props.country.accounting?.population != null)
   ? props.country.accounting.population : territory.value.presentPopulation ?? territory.value.population)
@@ -37,34 +52,38 @@ const initiatives = computed(() => props.constitution?.processes.filter(p =>
   (p.members.includes(props.country.id) || p.id === props.country.id) &&
   (!props.region || !p.regions.length || p.regions.includes(props.region.id))) ?? [])
 const federation = computed(() => props.constitution?.federations.find(f => f.members.includes(props.country.id)))
+function memberName(id: string) {
+  const member = props.world?.countries.find(c => c.id === id)
+  return member ? displayCountry(member) : t(id === 'NIR' ? 'Northern Ireland' : id === 'IRL' ? 'Ireland' : id)
+}
 const migration = computed(() => territory.value.migration)
 const accounts = computed(() => props.region ? null : props.country.accounting)
 const editing = ref<InlineStatistic>()
 watch([() => !!props.intervention, () => prefs.currency], () => { editing.value = undefined })
-type Card = { name: string; value: string; unit?: string; stat?: InlineStatistic }
+type Card = { icon: TerritoryIconName; level?: number; name: string; value: string; unit?: string; stat?: InlineStatistic }
 const indicators = computed(() => {
   const people = currentPopulation.value
   const a = accounts.value
   const employment = a ? a.employed / Math.max(1, a.workforce) : territory.value.employment
   const satisfaction = a ? a.satisfactionTotal / Math.max(1, people) : territory.value.satisfaction
   const cards: Card[] = [
-    { name: 'Population', value: population.format(people), stat: { metric: 'population', value: people } },
+    { icon: 'population', name: 'Population', value: population.format(people), stat: { metric: 'population', value: people } },
   ]
   if (props.country.usesMoney) {
     const ranked = !props.region ? props.rows.find(r => r.id === props.country.id)?.perCapita : null
     const usd = ranked ?? (a?.nominalOutput ?? territory.value.nominalOutput) * 12e6 / props.country.unitsPerDollar / Math.max(1, people)
     const rate = prefs.currency === 'USD' ? 1 : props.world?.countries.find(c => c.currency === prefs.currency)?.unitsPerDollar
     cards.push({
-      name: 'Nominal GDP per capita',
+      icon: 'perCapita', name: 'Nominal GDP per capita',
       value: (prefs.currency !== 'USD' || prefs.language === 'cs') && props.world ? currency(usd, props.world.countries) : '$' + number.format(usd),
       stat: { metric: 'perCapita', value: usd * (rate ?? 1), unit: rate ? prefs.currency : 'USD' },
     })
   } else if (props.region?.stapleCoverage != null) {
-    cards.push({ name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) })
+    cards.push({ icon: 'food', level: props.region.stapleCoverage * 100, name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) })
   }
   cards.push(
-    { name: 'Employment', value: percentage.format(employment), stat: { metric: 'employment', value: employment * 100, unit: '%' } },
-    { name: 'Satisfaction', value: number.format(satisfaction), unit: '/ 100', stat: { metric: 'satisfaction', value: satisfaction, unit: '/ 100' } },
+    { icon: 'employment', level: employment * 100, name: 'Employment', value: percentage.format(employment), stat: { metric: 'employment', value: employment * 100, unit: '%' } },
+    { icon: 'satisfaction', level: satisfaction, name: 'Satisfaction', value: number.format(satisfaction), unit: '/ 100', stat: { metric: 'satisfaction', value: satisfaction, unit: '/ 100' } },
   )
   return cards
 })
@@ -84,24 +103,27 @@ const indicators = computed(() => {
 
     <section aria-labelledby="territory-indicators">
       <h3 id="territory-indicators" class="overview-heading">Key indicators</h3>
-      <small v-if="intervention?.paused" class="scope-note">Changes are available when the world is running.</small>
       <dl class="overview-indicators">
-        <div v-for="item in indicators" :key="item.name" :class="{ editing: editing && editing.metric === item.stat?.metric }">
+        <div v-for="item in indicators" :key="item.name" :data-indicator="item.icon" :class="{ editing: editing && editing.metric === item.stat?.metric }">
           <dt>
+            <TerritoryIcon :name="item.icon" />
             <button
               v-if="item.name === 'Nominal GDP per capita' && !region && rows.some(r => r.id === country.id && r.perCapita != null)"
               class="text-button indicator-link" :title="t('Current prices · monthly output × 12 per resident')" @click="emit('trend','perCapita')"
             >{{ item.name }}</button>
             <span v-else :title="item.stat?.metric === 'perCapita' ? t('Current prices · monthly output × 12 per resident') : undefined">{{ item.name }}</span>
             <button
-              v-if="intervention && item.stat && editing?.metric !== item.stat.metric" type="button" class="text-button edit-stat" style="color:var(--gold)"
-              :aria-label="t('Change for credits') + ' · ' + t(item.name)" :disabled="intervention.paused" @click="editing = item.stat"
+              v-if="intervention && item.stat && editing?.metric !== item.stat.metric" type="button" class="text-button edit-stat"
+              :title="t('Change for credits')" :aria-label="t('Change for credits') + ' · ' + t(item.name)" @click="editing = item.stat"
             >±</button>
           </dt>
           <dd v-if="intervention && editing && editing.metric === item.stat?.metric">
             <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
           </dd>
           <dd v-else>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small>
+            <span v-if="item.level != null" class="indicator-track" aria-hidden="true">
+              <span :style="{ width: Math.min(100, Math.max(0, item.level)) + '%' }" />
+            </span>
           </dd>
         </div>
       </dl>
@@ -112,34 +134,55 @@ const indicators = computed(() => {
 
     <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
     <section v-if="initiatives.length" class="overview-section" aria-label="Statehood and borders">
-      <h3 class="overview-heading">Statehood and borders</h3>
+      <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
       <div v-if="federation" class="overview-subsection">
         <h4>{{ federation.name }}</h4>
-        <p>Member state since {{ federation.since }} · Federal presidency {{ federation.chair }}</p>
+        <p>Member state since {{ displayDate(federation.since) }} · Federal presidency {{ memberName(federation.chair) }}</p>
         <p>Members · {{ federation.members.join(' · ') }}</p>
         <p>Cohesion {{ number.format(federation.cohesion) }}/100 · Common income tax target {{ percentage.format(federation.incomeTaxTarget) }}</p>
       </div>
       <details v-for="p in initiatives" :key="p.id" class="overview-disclosure">
         <summary>{{ p.name }} · {{ p.stage }}</summary>
-        <p>{{ p.kind }} · {{ p.updated }}</p>
+        <p>{{ p.kind }} · {{ displayDate(p.updated) }}</p>
         <p>{{ p.reason }}</p>
         <dl class="overview-facts">
           <div v-for="m in p.mandates" :key="m.member">
-            <dt>{{ m.member === 'NIR' ? 'Northern Ireland' : m.member === 'IRL' ? 'Ireland' : m.member }} · {{ m.consent ? 'Consent' : 'No consent' }}</dt>
-            <dd>{{ number.format(m.support) }}% support · {{ number.format(m.turnout) }}% turnout</dd>
+            <dt>{{ memberName(m.member) }} · {{ m.consent ? 'Consent' : 'No consent' }}</dt>
+            <dd>Support {{ percentage.format(m.support / 100) }} · {{ t('Turnout') }} {{ percentage.format(m.turnout / 100) }}</dd>
           </div>
         </dl>
         <p v-if="p.kind === 'Status referendum'">Support measures independence. The other options are US statehood and the current territorial status.</p>
         <p v-if="p.kind === 'Reunification'">Only Northern Ireland would change jurisdiction. Both parts of the island vote separately.</p>
-        <p v-if="p.kind === 'Recognition'">The model checks diplomatic support for an agreed change of status after ratification.</p>
+        <p v-if="p.kind === 'Recognition'">Recognition depends on diplomatic support after ratification.</p>
         <p>Ratification requires 55% support and 50% turnout in each vote.</p>
         <button v-if="p.eventId" class="overview-link" @click="emit('cause', p.eventId)">View decision →</button>
       </details>
     </section>
     <TerritoryGovernmentSummary v-if="!region" :country="country" @politics="emit('select', 'politics')" />
 
+    <section class="overview-section" aria-labelledby="territory-economy-summary">
+      <div class="overview-section-header">
+        <h3 id="territory-economy-summary"><TerritoryIcon name="economy" />Economy and resources</h3>
+        <button type="button" class="overview-link" @click="emit('select', 'economy')">
+          Open economy <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+      <dl class="overview-facts">
+        <div v-if="country.usesMoney">
+          <dt>Purchasing power index</dt><dd>{{ number.format(territory.purchasingPower) }}</dd>
+        </div>
+        <div v-if="region?.openingEvidence">
+          <dt>Education coverage</dt><dd>{{ percentage.format(region.educationCoverage) }}</dd>
+        </div>
+        <div><dt>Industrial energy coverage</dt><dd>{{ percentage.format(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
+        <div v-if="country.usesMoney && country.isState">
+          <dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percentage.format(country.policyRate) }}</dd>
+        </div>
+      </dl>
+    </section>
+
     <details v-if="!region && country.rural" class="overview-disclosure living-conditions">
-      <summary>Basic services and food</summary>
+      <summary><TerritoryIcon name="food" />Basic services and food</summary>
       <dl class="overview-facts">
         <div v-if="country.rural.electricity != null"><dt>Access to electricity</dt><dd>{{ percentage.format(country.rural.electricity) }}</dd></div>
         <div v-if="country.rural.drinkingWater != null"><dt>Basic drinking water</dt><dd>{{ percentage.format(country.rural.drinkingWater) }}</dd></div>
@@ -158,49 +201,56 @@ const indicators = computed(() => {
       </dl>
     </details>
     <section
-      v-if="(!region && country.separatePopulation) || currentPopulation !== territory.population || migration || migrationRoutes.length || populationBalance?.calibratedRegions || displacementRoutes.length"
+      v-if="(!region && country.separatePopulation) || currentPopulation !== territory.population || migration || migrationRoutes.length ||
+        openingRates.length || populationBalance?.month || populationBalance?.playerPopulation || populationBalance?.militaryDeaths || displacementRoutes.length"
       class="overview-section" aria-labelledby="territory-population-change"
     >
       <div class="overview-section-header">
-        <h3 id="territory-population-change">Population change</h3>
+        <h3 id="territory-population-change"><TerritoryIcon name="population" />Population change</h3>
       </div>
       <dl v-if="!region && country.separatePopulation" class="overview-facts">
         <div><dt>Comparable population</dt><dd>{{ population.format(currentPopulation - country.separatePopulation) }}</dd></div>
         <div><dt>Separately counted territories</dt><dd>{{ population.format(country.separatePopulation) }}</dd></div>
       </dl>
-      <dl v-if="currentPopulation !== territory.population" class="overview-facts">
+      <dl v-if="currentPopulation !== territory.population || populationBalance?.playerPopulation" class="overview-facts">
         <div v-if="populationBalance?.playerPopulation"><dt>Change in population from player interventions</dt><dd>{{ population.format(populationBalance.playerPopulation) }}</dd></div>
         <div><dt>Opening population</dt><dd>{{ population.format(territory.population) }}</dd></div>
+        <div><dt>Change since the start</dt><dd>{{ population.format(currentPopulation - territory.population) }}</dd></div>
       </dl>
-      <section v-if="populationBalance?.calibratedRegions" class="overview-subsection" aria-label="Population balance">
-        <div class="overview-section-header">
-          <h4>Births and deaths</h4>
-          <time v-if="populationBalance.month" :datetime="populationBalance.month">
-            {{ month.format(new Date(populationBalance.month + 'T00:00:00Z')) }}
-          </time>
-        </div>
-        <dl v-if="populationBalance.births != null && populationBalance.baselineDeaths != null" class="overview-facts">
-          <div><dt>Births</dt><dd>{{ population.format(populationBalance.births) }}</dd></div>
-          <div><dt>Deaths from ordinary causes</dt><dd>{{ population.format(populationBalance.baselineDeaths) }}</dd></div>
-          <div v-if="!region && country.rural?.underFiveRisk != null"><dt>Of which under age five</dt><dd>{{ population.format(country.rural.underFiveDeaths) }}</dd></div>
-          <div><dt>Natural change</dt><dd>{{ population.format(populationBalance.births - populationBalance.baselineDeaths) }}</dd></div>
-        </dl>
-        <p v-else>Monthly totals appear after the first accounting month.</p>
-        <details v-if="populationBalance.baselines.length" class="overview-disclosure">
-          <summary>Opening birth and death rates</summary>
-          <dl>
-            <div v-for="row in populationBalance.baselines" :key="row.evidence.areaId">
-              <dt>{{ row.evidence.area }} · {{ row.evidence.year }}</dt>
-              <dd>{{ rates.format(row.birthsPerThousand) }} births and {{ rates.format(row.deathsPerThousand) }} deaths per 1,000 per year</dd>
-              <dd>Applied to {{ population.format(row.regions) }} {{ row.regions === 1 ? 'region' : 'regions' }}</dd>
-            </div>
+      <section v-if="populationBalance && (populationBalance.month || openingRates.length)" class="overview-subsection" aria-label="Population balance">
+        <template v-if="populationBalance.month && populationBalance.births != null && populationBalance.baselineDeaths != null">
+          <div class="overview-section-header">
+            <h4>Births and deaths</h4>
+            <time :datetime="populationBalance.month">{{ periodLabel(populationBalance.month) }}</time>
+          </div>
+          <dl class="overview-facts">
+            <div><dt>Births</dt><dd>{{ population.format(populationBalance.births) }}</dd></div>
+            <div><dt>Deaths from ordinary causes</dt><dd>{{ population.format(populationBalance.baselineDeaths) }}</dd></div>
+            <div v-if="!region && country.rural?.underFiveRisk != null"><dt>Of which under age five</dt><dd>{{ population.format(country.rural.underFiveDeaths) }}</dd></div>
+            <div><dt>Natural change</dt><dd>{{ population.format(populationBalance.births - populationBalance.baselineDeaths) }}</dd></div>
           </dl>
+        </template>
+        <details v-if="openingRates.length" class="overview-disclosure vital-rates">
+          <summary>Opening birth and death rates</summary>
+          <table>
+            <caption>Annual rates per 1,000 residents</caption>
+            <thead>
+              <tr><th scope="col">Area</th><th scope="col">Birth rate</th><th scope="col">Death rate</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in openingRates" :key="row.evidence.areaId">
+                <th scope="row">{{ row.name }}</th>
+                <td>{{ perThousand.format(row.birthsPerThousand) }} ‰</td>
+                <td>{{ perThousand.format(row.deathsPerThousand) }} ‰</td>
+              </tr>
+            </tbody>
+          </table>
         </details>
       </section>
       <section v-if="migration || migrationRoutes.length" class="overview-subsection" aria-label="Migration">
         <div class="overview-section-header">
           <h4>Migration</h4>
-          <time v-if="migration" :datetime="migration.month">{{ month.format(new Date(migration.month + 'T00:00:00Z')) }}</time>
+          <time v-if="migration" :datetime="migration.month">{{ periodLabel(migration.month) }}</time>
         </div>
         <dl v-if="migration" class="overview-facts">
           <div><dt>Arrivals</dt><dd>{{ population.format(migration.arrivals) }}</dd></div>
@@ -212,7 +262,7 @@ const indicators = computed(() => {
           <summary>Migration routes</summary>
           <ul>
             <li v-for="route in migrationRoutes" :key="route.id">
-              <span>{{ route.from }} &rarr; {{ route.to }} &middot; {{ population.format(route.moved) }} of {{ population.format(route.requested) }} requested</span>
+              <span>{{ localPlace(route.from) }} &rarr; {{ localPlace(route.to) }} &middot; {{ t('Moved') }} {{ population.format(route.moved) }} · {{ t('Requested moves') }} {{ population.format(route.requested) }}</span>
               <button v-if="route.causeId" type="button" class="text-button" @click="emit('cause', route.causeId)">View dispatch</button>
             </li>
           </ul>
@@ -225,9 +275,9 @@ const indicators = computed(() => {
             <dt>Military deaths to date</dt><dd>{{ population.format(populationBalance.militaryDeaths) }}</dd>
           </div>
           <div v-for="route in displacementRoutes" :key="route.id">
-            <dt>{{ route.from }} &rarr; {{ route.to }}</dt>
+            <dt>{{ localPlace(route.from) }} &rarr; {{ localPlace(route.to) }}</dt>
             <dd>{{ population.format(route.away) }} away from home<br>
-              <small>Last month · {{ population.format(route.displaced) }} displaced · {{ population.format(route.returned) }} returned</small>
+              <small>Last month · {{ t('Newly displaced') }} {{ population.format(route.displaced) }} · {{ t('Returns home') }} {{ population.format(route.returned) }}</small>
             </dd>
           </div>
         </dl>
@@ -235,11 +285,11 @@ const indicators = computed(() => {
     </section>
 
     <details v-if="region?.community" class="overview-disclosure">
-      <summary>Local government and environment</summary>
+      <summary><TerritoryIcon name="development" />Local government and environment</summary>
       <dl class="overview-facts">
         <div v-if="region.specialization"><dt>Economic specialization</dt><dd>{{ region.specialization }}</dd></div>
         <div><dt>Local priority</dt><dd>{{ region.community.priority }}</dd></div>
-        <div><dt>Delegated services</dt><dd>{{ number.format(region.community.localBudget) }} M {{ country.currency }}</dd></div>
+        <div><dt>Local spending on public services</dt><dd>{{ number.format(region.community.localBudget) }} {{ t('million') }} {{ country.currency }}</dd></div>
         <div><dt>Delivery capacity</dt><dd>{{ percentage.format(region.community.delivery) }}</dd></div>
         <template v-if="region.community.resilience">
           <div><dt>Local tension</dt><dd>{{ percentage.format(region.community.resilience.tension) }}</dd></div>
@@ -251,9 +301,9 @@ const indicators = computed(() => {
           <div><dt>Irrigation savings</dt><dd>{{ percentage.format(region.community.resilience.irrigation) }}</dd></div>
           <div v-if="region.community.resilience.desalination"><dt>Desalination capacity</dt><dd>{{ percentage.format(region.community.resilience.desalination) }}</dd></div>
           <div v-if="region.community.resilience.construction"><dt>Desalination project</dt><dd>{{ percentage.format(region.community.resilience.construction) }}</dd></div>
-          <div v-if="region.community.resilience.waterInvestment"><dt>Water investment</dt><dd>{{ number.format(region.community.resilience.waterInvestment) }} M {{ country.currency }}</dd></div>
+          <div v-if="region.community.resilience.waterInvestment"><dt>Water investment</dt><dd>{{ number.format(region.community.resilience.waterInvestment) }} {{ t('million') }} {{ country.currency }}</dd></div>
         </template>
-        <div><dt>Specialization</dt><dd>{{ region.community.specialization }}</dd></div>
+        <div v-if="region.specialization !== region.community.specialization"><dt>Leading sector</dt><dd>{{ region.community.specialization }}</dd></div>
         <div><dt>Industry cluster strength</dt><dd>{{ percentage.format(region.community.cluster) }}</dd></div>
         <div><dt>Urban residents</dt><dd>{{ percentage.format(region.community.urban) }}</dd></div>
         <div><dt>Warming since opening</dt><dd>{{ rates.format(region.community.warming) }} °C</dd></div>
@@ -263,32 +313,7 @@ const indicators = computed(() => {
         <div><dt>Resources remaining</dt><dd>{{ percentage.format(region.community.resources) }}</dd></div>
         <div><dt>Pollution</dt><dd>{{ percentage.format(region.community.pollution) }}</dd></div>
       </dl>
-      <small>The local budget is included in public services.</small>
     </details>
 
-    <section class="overview-section" aria-labelledby="territory-economy-summary">
-      <div class="overview-section-header">
-        <h3 id="territory-economy-summary">Economy and resources</h3>
-        <button type="button" class="overview-link" @click="emit('select', 'economy')">
-          Open economy <span aria-hidden="true">&rarr;</span>
-        </button>
-      </div>
-      <dl class="overview-facts">
-        <div v-if="country.usesMoney">
-          <dt>Purchasing power</dt>
-          <dd>{{ number.format(territory.purchasingPower) }}
-          </dd>
-        </div>
-        <div v-if="region?.openingEvidence">
-          <dt>Education coverage</dt>
-          <dd>{{ percentage.format(region.educationCoverage) }}
-          </dd>
-        </div>
-        <div><dt>Industrial energy coverage</dt><dd>{{ percentage.format(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
-        <div v-if="country.usesMoney && country.isState">
-          <dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percentage.format(country.policyRate) }}</dd>
-        </div>
-      </dl>
-    </section>
   </div>
 </template>

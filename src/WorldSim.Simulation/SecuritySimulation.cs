@@ -11,6 +11,7 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
 
 internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition definition)
 {
+    private readonly CarrierAviation _carriers = new(scenario, definition);
     private readonly IntelligenceCalendar? _intelligence = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly StationCalendar? _stations = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly OverseasCalendar? _overseas = scenario is { Id: "world-2000", GlobalCalibration: true } &&
@@ -99,7 +100,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         if (_aid is not null) state = _aid.Pledge(state, scenario.Start);
         if (_sanctions is not null) state = _sanctions.Advance(state, scenario.Start, null, null);
         if (_intelligence != null) state = _intelligence.Advance(state, governments, scenario.Start, null);
-        return _transport?.Advance(state, governments, scenario.Start) ?? state;
+        return _carriers.Update(_transport?.Advance(state, governments, scenario.Start) ?? state, scenario.Start);
     }
 
     public SecurityState RestoreOpening(SecurityState? saved, ImmutableArray<CountryState> countries)
@@ -152,7 +153,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             (item.ActivePersonnel == 0 && previous.ActivePersonnel is > 0 ||
                 item.Mobilization is not null && previous.ServiceSystem is null);
         if (definition.Defense.All(item => stored.TryGetValue(item.CountryId, out var previous) && !NeedsOpeningPolicy(item, previous) && !NeedsDeployment(item) &&
-            !NeedsEstimates(previous) && (item.Mobilization is null || previous.ServiceSystem is not null) && (item.Governance is null || previous.Governance is not null))) return saved;
+            !NeedsEstimates(previous) && (item.Mobilization is null || previous.ServiceSystem is not null) && (item.Governance is null || previous.Governance is not null)))
+            return _carriers.Update(_stations?.AssignInlandPorts(saved, date) ?? saved, date);
 
         var opening = Open(countries).Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -235,7 +237,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                 }
             };
         }).ToImmutableArray();
-        return saved with { Defense = restored };
+        saved = saved with { Defense = restored };
+        return _carriers.Update(_stations?.AssignInlandPorts(saved, date) ?? saved, date);
     }
 
     public (SecurityState State, FoodAidAllocation[]? Regions) DeliverAid(WorldState world, SecurityState security, DateOnly month,
@@ -568,7 +571,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events, migration, changes);
             if (_evolution != null) current = _evolution.Record(state, current, date, events, currencies, changes);
             if (_stations != null) current = _stations.Reconcile(current, date);
-            return _transport?.Advance(current, governments, date, events, traffic) ?? current;
+            return _carriers.Update(_transport?.Advance(current, governments, date, events, traffic) ?? current, date, advance: true);
         }
     }
 

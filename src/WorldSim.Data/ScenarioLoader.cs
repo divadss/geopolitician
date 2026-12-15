@@ -469,13 +469,13 @@ public static class ScenarioLoader
         }
 
         var terminals = transport.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
-        var boundRoutes = new HashSet<(string Traffic, string From, string To)>();
+        var boundRoutes = new HashSet<(string Traffic, string Mode, string From, string To)>();
         foreach (var connection in transport.Connections)
         {
             if (string.IsNullOrEmpty(connection.FromTerminalId) || string.IsNullOrEmpty(connection.ToTerminalId) ||
                 !terminals.TryGetValue(connection.FromTerminalId, out var from)
                 || !terminals.TryGetValue(connection.ToTerminalId, out var to)
-                || from.Mode != to.Mode || from.Id == to.Id || !boundRoutes.Add((connection.Traffic, from.RegionId, to.RegionId))
+                || from.Mode != to.Mode || from.Id == to.Id || !boundRoutes.Add((connection.Traffic, from.Mode, from.RegionId, to.RegionId))
                 || !MatchesRoute(scenario, connection.Traffic, from, to))
             {
                 throw new InvalidDataException("A terminal connection must bind one distinct, compatible transport route.");
@@ -505,8 +505,9 @@ public static class ScenarioLoader
                 && scenario.FoodMarket?.Links.Count(link => link.FromRegionId == from.RegionId && link.ToRegionId == to.RegionId) == 1,
             "passengers" => PublicInvestmentData.CanHandle(scenario, from, PublicCapacityKind.Passengers)
                 && PublicInvestmentData.CanHandle(scenario, to, PublicCapacityKind.Passengers)
-                && scenario.Tourism?.Links.Count(link => link.FromRegionId == from.RegionId && (link.GatewayRegionId ?? link.ToRegionId) == to.RegionId
-                    && link.Mode == (from.Mode == "airport" ? "air" : "sea")) == 1,
+                && scenario.Tourism?.Links.Any(link => (link.DepartureRegionId ?? link.FromRegionId) == from.RegionId
+                    && (link.GatewayRegionId ?? link.ToRegionId) == to.RegionId
+                    && link.Mode == (from.Mode == "airport" ? "air" : "sea")) == true,
             _ => false
         };
 
@@ -579,14 +580,19 @@ public static class ScenarioLoader
         }
 
         var destinations = tourism.Destinations.Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
+        static bool InvalidLeg(PassengerTransfer? leg, string? airport) => leg is not null &&
+            (airport == null || leg.Mode is not ("road" or "rail" or "sea") || !double.IsFinite(leg.Km) || leg.Km <= 0);
         if (tourism.Links.Any(link => string.IsNullOrEmpty(link.FromRegionId) || string.IsNullOrEmpty(link.ToRegionId)
                 || link.FromRegionId == link.ToRegionId || !regions.ContainsKey(link.FromRegionId)
                 || !destinations.Contains(link.ToRegionId) || link.Mode is not ("air" or "road" or "rail" or "sea")
                 || link.MonthlyCapacity <= 0 || !double.IsFinite(link.AnnualOvernightDemand) || link.AnnualOvernightDemand < 0
                 || !double.IsFinite(link.AnnualDayDemand) || link.AnnualDayDemand < 0 || link.NightsPerStay is < 1 or > 365
                 || !double.IsFinite(link.FareUsd) || link.FareUsd < 0
-                || link.GatewayRegionId is { } gateway && (link.Mode != "air" || !regions.ContainsKey(gateway)
+                || link.GatewayRegionId is { } gateway && (link.Mode is not ("air" or "sea") || !regions.ContainsKey(gateway)
                     || gateway == link.FromRegionId || gateway == link.ToRegionId)
+                || link.DepartureRegionId is { } departure && (link.Mode is not ("air" or "sea") || !regions.ContainsKey(departure)
+                    || departure == link.FromRegionId || departure == link.ToRegionId || departure == link.GatewayRegionId)
+                || InvalidLeg(link.Access, link.DepartureRegionId) || InvalidLeg(link.Transfer, link.GatewayRegionId)
                 || link.OperatorRegionId is { } provider && !regions.ContainsKey(provider))
             || tourism.Links.Select(link => (link.FromRegionId, link.ToRegionId)).Distinct().Count() != tourism.Links.Length)
         {

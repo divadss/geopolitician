@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import { durationLabel, numberFormat, dateFormat } from './format'
+import { prefs } from './observer/preferences'
+import { t } from './observer/locale'
+import TerritoryIcon from './TerritoryIcon.vue'
 import type { Country } from './api'
 
 defineProps<{ country: Country }>()
 const emit = defineEmits<{ politics: [] }>()
-const numbers = numberFormat({ maximumFractionDigits: 1 })
+const percentage = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
 
 function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
 </script>
 
 <template>
-  <section class="overview-section" aria-labelledby="territory-government-summary">
+  <section class="overview-section government-overview" aria-labelledby="territory-government-summary">
     <div class="overview-section-header">
-      <h3 id="territory-government-summary">Government</h3>
+      <h3 id="territory-government-summary"><TerritoryIcon name="politics" />Government</h3>
       <button v-if="country.institutions" type="button" class="overview-link" @click="emit('politics')">
         Open politics <span aria-hidden="true">→</span>
       </button>
     </div>
     <dl class="overview-facts">
       <div><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
-      <div><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
+      <div><dt>Government support</dt><dd>{{ percentage.format(country.governmentSupport / 100) }}</dd></div>
       <div v-if="country.leader">
         <dt><span>{{ country.leader.title }}</span> <small>· Affiliation</small></dt><dd>{{ country.leader.affiliation }}</dd>
       </div>
@@ -38,7 +41,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
           </dd>
         </div>
         <div v-if="country.parliamentary.governingParties.length">
-          <dt>Governing parties</dt><dd>{{ country.parliamentary.governingParties.join(', ') }}</dd>
+          <dt>Governing parties</dt><dd>{{ country.parliamentary.governingParties.map(t).join(', ') }}</dd>
         </div>
       </template>
     </dl>
@@ -51,8 +54,8 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         </div>
         <template v-if="country.election">
           <div>
-            <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
-            <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ durationLabel(country.election.termYears, 'year') }}</dd>
+            <dt>{{ country.election.chamber }}{{ prefs.language === 'cs' ? ' · ' : ' ' }}{{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
+            <dd>{{ country.election.termIsMaximum ? t('Up to') + ' ' : '' }}{{ durationLabel(country.election.termYears, 'year') }}</dd>
           </div>
           <div v-if="country.election.nextElection">
             <dt>{{ country.election.rerun ? 'Legislative election rerun' : country.election.earlyElection ? 'Early legislative election' : 'Next legislative election' }}</dt>
@@ -94,9 +97,10 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
       </dl>
     </details>
     <details v-if="country.assembly" class="ballot assembly overview-disclosure">
-      <summary>{{ country.assembly.chamber }} seats</summary>
+      <summary>{{ prefs.language === 'cs' ? t(country.assembly.chamber) + ' · ' + t('Seats') : country.assembly.chamber + ' seats' }}</summary>
       <p class="assembly-summary">
-        {{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority
+        <template v-if="prefs.language === 'cs'">Počet mandátů {{ country.assembly.seats }} · K většině je potřeba {{ country.assembly.majority }}</template>
+        <template v-else>{{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority</template>
       </p>
       <p v-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>
       <p v-else-if="country.assembly.caretaker" class="assembly-summary">Independent caretaker government</p>
@@ -105,7 +109,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
         Government seats {{ country.assembly.governmentSeats }}
       </p>
       <p v-if="country.assembly.proposedParties?.length" class="assembly-summary">
-        Incoming government · {{ country.assembly.proposedParties.join(', ') }}
+        Incoming government · {{ country.assembly.proposedParties.map(t).join(', ') }}
       </p>
       <template v-if="country.assembly.confidence">
         <p class="assembly-summary">
@@ -113,7 +117,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
           {{ country.assembly.confidence.seatsWithSupport }}
         </p>
         <p v-if="!country.assembly.confidence.active" class="assembly-summary">
-          Confidence and supply · {{ country.assembly.confidence.parties.join(', ') }}
+          Confidence and supply · {{ country.assembly.confidence.parties.map(t).join(', ') }}
           <template v-if="country.assembly.confidence.effectiveOn">
             · {{ displayDate(country.assembly.confidence.effectiveOn) }}
           </template>

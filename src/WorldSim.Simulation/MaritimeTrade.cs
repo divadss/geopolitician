@@ -10,7 +10,8 @@ internal sealed class MaritimeTrade
     {
         public readonly CivilTerminal Site = terminal;
         public readonly string Owner = owner;
-        public readonly SeaPassages.Basin Area = SeaPassages.Area(owner, terminal.Longitude, terminal.Latitude);
+        public readonly SeaPassages.Basin Area = terminal.Caspian ? SeaPassages.Basin.Caspian :
+            SeaPassages.Area(owner, terminal.Longitude, terminal.Latitude);
         public readonly double Capacity = capacity;
         public double Used, Waiting;
         public PortReport Report(int days)
@@ -24,6 +25,7 @@ internal sealed class MaritimeTrade
 
     private readonly Dictionary<string, Port> _ports = [];
     private readonly Dictionary<string, Port[]> _byOwner;
+    private readonly Dictionary<string, Port[]> _industryPorts;
     private readonly List<SeaFreight> _shipments = [];
     private readonly SeaPassages _passages;
     private readonly DateOnly _month;
@@ -52,14 +54,18 @@ internal sealed class MaritimeTrade
                 (energy.Extraction[1] + energy.Use[1]) * 11 / 240 + energy.Use[2] * 6 / 240;
             foreach (var t in group)
             {
-                var cap = Math.Max(.25, (income.GetValueOrDefault(group.Key) * .045 + bulk) * Weight(t) / total);
+                var cap = t.SmallLanding ? .025 : Math.Max(.25, (income.GetValueOrDefault(group.Key) * .045 + bulk) * Weight(t) / total);
                 _ports.Add(t.Id, new(t, group.Key, cap * availability(t.Id), yards.GetValueOrDefault(t.RegionId)));
             }
         }
-        _byOwner = _ports.Values.GroupBy(p => p.Owner).ToDictionary(g => g.Key,
+        _byOwner = _ports.Values.Where(p => !p.Site.Caspian).GroupBy(p => p.Owner).ToDictionary(g => g.Key,
             g => g.OrderByDescending(p => p.Capacity).ThenBy(p => p.Site.Id, StringComparer.Ordinal).ToArray());
+        _industryPorts = new(_byOwner);
+        if (scenario.CivilTransport?.TransitPorts is { } transit)
+            foreach (var (country, id) in transit)
+                if (_ports.TryGetValue(id, out var port)) _industryPorts.TryAdd(country, [port]);
 
-        static double Weight(CivilTerminal t) => Math.Sqrt(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy);
+        static double Weight(CivilTerminal t) => t.SmallLanding ? 0 : Math.Sqrt(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy);
     }
 
     // A counterfactual starts with exactly the same handling and passage space
@@ -71,6 +77,7 @@ internal sealed class MaritimeTrade
         foreach (var (id, p) in source._ports)
             _ports.Add(id, new(p.Site, p.Owner, p.Capacity, null) { Used = p.Used });
         _byOwner = source._byOwner.ToDictionary(x => x.Key, x => x.Value.Select(p => _ports[p.Site.Id]).ToArray());
+        _industryPorts = source._industryPorts.ToDictionary(x => x.Key, x => x.Value.Select(p => _ports[p.Site.Id]).ToArray());
     }
 
     internal bool HasPort(string id) => _byOwner.ContainsKey(id);
@@ -108,8 +115,10 @@ internal sealed class MaritimeTrade
 
     internal (double Delivered, double Surcharge) Industry(string exporter, string importer, double value)
     {
-        if (value <= 0 || exporter == importer || !_byOwner.TryGetValue(exporter, out var origins) ||
-            !_byOwner.TryGetValue(importer, out var destinations)) return (value, 0);
+        if (value <= 0 || exporter == importer || !_industryPorts.TryGetValue(exporter, out var origins) ||
+            !_industryPorts.TryGetValue(importer, out var destinations) ||
+            origins.Length == 1 && destinations.Contains(origins[0]) ||
+            destinations.Length == 1 && origins.Contains(destinations[0])) return (value, 0);
 
         // Only the estimated seaborne share participates. Inland orders keep their existing transport.
         var nearby = origins[0].Area == destinations[0].Area &&

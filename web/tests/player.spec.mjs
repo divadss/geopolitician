@@ -114,6 +114,29 @@ test('player spends credits with preview, private receipt and public history', a
   await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
+test('panel width track stays under the pointer throughout a drag', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Panel size' }).click()
+  const slider = page.getByRole('slider', { name: 'Panel width' })
+  await slider.press('Home')
+  const track = await slider.boundingBox()
+  const y = track.y + track.height / 2
+  await page.mouse.move(track.x + 8, y)
+  await page.mouse.down()
+  for (const [fraction, width] of [[0.5, 47], [1, 60], [0, 34]]) {
+    await page.mouse.move(track.x + fraction * track.width, y, { steps: 6 })
+    await expect(slider).toHaveValue(String(width))
+    expect(await slider.boundingBox()).toEqual(track)
+    expect((await page.locator('aside.inspector').boundingBox()).width).toBeCloseTo(page.viewportSize().width * width / 100, 1)
+  }
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Expand', exact: true }).click()
+  await page.getByRole('button', { name: 'Restore size' }).click()
+  await expect(slider).toHaveValue('34')
+})
+
 test('inline statistics use signed 100-credit steps, typed targets and one explicit payment', async ({ page, request }) => {
   test.setTimeout(150000)
   const base = '/api/v1/worlds/world-2000'
@@ -141,16 +164,18 @@ test('inline statistics use signed 100-credit steps, typed targets and one expli
     expect((await run('pause')).ok()).toBe(true)
     await page.goto('/')
     await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
-    await expect(page.getByRole('button', { name: 'Change for credits · Population' })).toBeDisabled()
-    await expect(page.getByText('Changes are available when the world is running.')).toBeVisible()
-    expect((await run('play')).ok()).toBe(true)
     await change('Population')
+    await expect(editor).toContainText('Simulation paused')
     await expect(input).toBeEditable()
     await expect(page.locator('dialog.influence[open]')).toHaveCount(0)
     const original = await input.inputValue()
     const increase = await quote(() => plus.click())
     expect(increase.order).toMatchObject({ metric: 'population', credits: 100, direction: 1, country: 'CZE' })
     await expect(input).toHaveValue(String(increase.changes.find(c => c.metric === 'population').after))
+    await expect(confirm).toHaveCount(0)
+    expect(await (await request.get(api + '/mine')).json()).toHaveLength(0)
+    expect((await run('play')).ok()).toBe(true)
+    await expect(confirm).toBeEnabled()
     expect((await quote(() => plus.click())).order.credits).toBe(200)
     await expect(editor.getByRole('button', { name: 'Confirm for 200 credits' })).toBeDisabled()
     await expect(editor).toContainText('Short by 100 credits')

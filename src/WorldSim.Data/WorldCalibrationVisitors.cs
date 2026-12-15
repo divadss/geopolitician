@@ -106,9 +106,9 @@ internal sealed partial class WorldCalibration
                     .MinBy(r => (assigned.GetValueOrDefault(r.Id) + .4 * annual * (spend + 80)) /
                         Math.Max(.01, r.MonthlyOutputMillions))!;
                 assigned[source.Id] = assigned.GetValueOrDefault(source.Id) + annual * (spend + 80);
-                var rail = land && km < 1000 && RailMarkets.Contains(target.Id) && RailMarkets.Contains(n.Id);
+                var rail = km < 1000 && RailPairs.Contains((source.Id, hub));
                 var mode = rail ? "rail" : land && km < 1250 ? "road" :
-                    km < 550 && n.Port != null && target.Port != null ? "sea" : "air";
+                    km < 550 && n.TradePort != null && target.TradePort != null ? "sea" : "air";
                 var day = sameDay.HasValue && dayWeight > 0 ? dayTrips / annual : mode == "air" ? .025 : .32;
                 var connection = island != null && mode == "air" && km > 4500;
                 var fare = mode == "air" ? 30 + .045 * km + (connection ? 65 : 0) : 3 + .045 * km;
@@ -244,41 +244,114 @@ internal sealed partial class WorldCalibration
                 });
             }
         }
-        // Arrival airport and final destination may differ. The airline consumes terminal
-        // capacity at the airport, while lodging, employment and visitor spending accrue locally.
-        if (_owners.ContainsKey("PW-224"))
-            for (int i = firstEstimate; i < links.Count; i++)
-                if (links[i] is { Mode: "air", FromRegionId: "PW-227" } flight &&
-                    !links.Any(other => other.FromRegionId == "PW-224" && other.ToRegionId == flight.ToRegionId))
-                    links[i] = flight with { FromRegionId = "PW-224" };
-        var occupied = links.Select(l => (l.FromRegionId, l.ToRegionId)).ToHashSet();
-        var airports = _nations.Where(n => RegionalProfile.LargeMarket(n.Id)).ToDictionary(n => n.Id,
-            n => n.Country.Regions.Where(r => _workServices.AirportPassengers(r.Id) > 0 ||
-                r.Population > 2500000).ToArray());
-        var authored = original.Links.Select(l => (l.FromRegionId, l.ToRegionId)).ToHashSet();
-        for (int i = 0; i < links.Count; i++)
-        {
-            var l = links[i];
-            if (l.Mode == "air" && l.ToRegionId == "PW-227" && _owners[l.FromRegionId].Id != "PLW" &&
-                _owners.ContainsKey("PW-224") && occupied.Add((l.FromRegionId, "PW-224")))
-            {
-                links[i] = l with { GatewayRegionId = "PW-224" };
-                continue;
-            }
-            if (l.Mode != "air" || authored.Contains((l.FromRegionId, l.ToRegionId)) ||
-                !airports.TryGetValue(_owners[l.ToRegionId].Id, out var hubs)) continue;
-            var destination = _regionById[l.ToRegionId];
-            if (hubs.Contains(destination)) continue;
-            var via = hubs.Where(r => r.Id != l.FromRegionId && !Water(r.Id, destination.Id) &&
-                !occupied.Contains((l.FromRegionId, r.Id))).MinBy(r => Distance(r, destination));
-            if (via == null || Distance(via, destination) > 390) continue;
-            occupied.Add((l.FromRegionId, via.Id));
-            links[i] = l with { GatewayRegionId = via.Id, FareUsd = l.FareUsd + .025 * Distance(via, destination) };
-        }
         static double Trips(PassengerLink l) => l.AnnualOvernightDemand + l.AnnualDayDemand;
-        return original with { Destinations = [.. capacity.Select(x => destinations[x.RegionId])], Links = [.. links] };
+        return original with { Destinations = [.. capacity.Select(x => destinations[x.RegionId])], Links = [.. RoutePassengers(links)] };
     }
 
-    private static readonly HashSet<string> RailMarkets =
-        ["AUT", "BEL", "CHE", "CZE", "DEU", "DNK", "ESP", "FRA", "HUN", "ITA", "LUX", "NLD", "POL", "PRT", "SVK", "SWE"];
+    private IEnumerable<PassengerLink> RoutePassengers(IEnumerable<PassengerLink> links)
+    {
+        var airports = (_world.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "airport").ToArray();
+        var domestic = airports.ToLookup(t => _owners[t.RegionId].Id);
+        var cache = new Dictionary<string, CivilTerminal?>();
+        static double Km(RegionDefinition r, CivilTerminal airport) =>
+            Distance(r.Latitude, r.Longitude, airport.Latitude, airport.Longitude);
+        bool Crossing(string a, string b) => Water(a, b) &&
+            !((a, b) is ("PW-227", "PW-224") or ("PW-224", "PW-227"));
+        CivilTerminal? Airport(RegionDefinition r)
+        {
+            if (cache.TryGetValue(r.Id, out var existing)) return existing;
+            var local = domestic[_owners[r.Id].Id];
+            // Prefer a local airport, then a land connection within the country.
+            // A nearby cross-border airport can serve a country without one.
+            var result = local.FirstOrDefault(a => a.RegionId == r.Id)
+                ?? local.Where(a => !Crossing(r.Id, a.RegionId)).MinBy(a => Km(r, a))
+                ?? airports.Where(a => !Crossing(r.Id, a.RegionId) && Km(r, a) <= 300).MinBy(a => Km(r, a));
+            return cache[r.Id] = result;
+        }
+        static string Ground(string a, string b, double km) =>
+            km >= 60 && RailPairs.Contains((a, b)) ? "rail" : "road";
+
+        static PassengerTransfer? Leg(RegionDefinition r, CivilTerminal terminal)
+        {
+            if (r.Id == terminal.RegionId) return null;
+            var km = Math.Max(1, Math.Round(Km(r, terminal) * 1.2));
+            return new(Ground(r.Id, terminal.RegionId, km), km);
+        }
+
+        CivilTerminal? FerryPort(string from, string to)
+        {
+            // A through trip between the main islands uses the Cook Strait
+            // crossing even if a different cargo port is nearer to the city.
+            if (_owners[from].Id == "NZL" && _owners[to].Id == "NZL" &&
+                _portsByRegion.TryGetValue("NZ-MBH", out var picton) &&
+                _portsByRegion.TryGetValue("NZ-WGN", out var wellington))
+            {
+                if (!Water(from, "NZ-MBH") && !Water(to, "NZ-WGN")) return picton;
+                if (!Water(from, "NZ-WGN") && !Water(to, "NZ-MBH")) return wellington;
+            }
+            return _gateways.GetValueOrDefault(from);
+        }
+
+        foreach (var link in links)
+        {
+            var from = _regionById[link.FromRegionId];
+            var to = _regionById[link.ToRegionId];
+            var distance = Distance(from, to);
+            var ground = Ground(from.Id, to.Id, distance);
+            var water = Crossing(from.Id, to.Id) && ground != "rail";
+            if (!water && link.Mode != "air")
+            {
+                yield return link with { Mode = ground };
+                continue;
+            }
+
+            // Only a port reachable over land may serve a ferry passenger.
+            // Never insert an unbooked sailing as an airport transfer.
+            var departure = Airport(from);
+            var arrival = Airport(to);
+            var fly = departure != null && arrival != null && departure != arrival &&
+                departure.RegionId != to.Id && arrival.RegionId != from.Id;
+            if (water && (!fly || link.Mode != "air") &&
+                FerryPort(from.Id, to.Id) is { } embark && FerryPort(to.Id, from.Id) is { } disembark &&
+                embark != disembark && Distance(embark.Latitude, embark.Longitude, disembark.Latitude, disembark.Longitude) <= 550)
+            {
+                departure = embark;
+                arrival = disembark;
+            }
+            else if (!fly)
+            {
+                if (!water) yield return link with { Mode = ground, FareUsd = 3 + .045 * distance };
+                continue;
+            }
+            if (departure == null || arrival == null) continue;
+            var mode = departure.Mode == "port" ? "sea" : "air";
+            var fare = mode == link.Mode ? link.FareUsd : (mode == "air" ? 30 : 12) + .045 * distance;
+            var access = Leg(from, departure);
+            var transfer = Leg(to, arrival);
+            // Keep the spending, nights and travel budget in the original regions.
+            yield return link with
+            {
+                DepartureRegionId = access == null ? null : departure.RegionId,
+                GatewayRegionId = transfer == null ? null : arrival.RegionId,
+                Access = access, Transfer = transfer,
+                Mode = mode, FareUsd = fare + .025 * ((access?.Km ?? 0) + (transfer?.Km ?? 0))
+            };
+        }
+    }
+
+    // Each group lists regions on one documented passenger service or
+    // corridor in 2000. A station or a national rail total alone proves no link.
+    // Sources and regional aggregation: docs/calibration/pristavy-a-spoje-2000.md.
+    private static readonly HashSet<(string From, string To)> RailPairs = Corridors(
+        ["DE-BE", "DE-SN", "CZ-42", "CZ-10", "CZ-63", "CZ-64", "AT-9"],
+        ["CZ-10", "CZ-53", "CZ-64"],
+        ["CZ-32", "CZ-31", "CZ-63", "CZ-64"],
+        ["CZ-10", "CZ-71", "CZ-80"],
+        ["GB-LONDON", "FR-59", "BE-BRU"],
+        ["JP-13", "JP-14", "JP-23", "JP-26", "JP-27"],
+        ["IN-MH", "IN-DL"],
+        ["RU-MOS", "RU-YAR", "RU-KIR", "RU-PER", "RU-SVE", "RU-OMS", "RU-NVS"]);
+
+    private static HashSet<(string, string)> Corridors(params string[][] lines) =>
+        lines.SelectMany(line => line.SelectMany(a => line.Where(b => b != a).Select(b => (a, b)))).ToHashSet();
 }

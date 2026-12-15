@@ -37,6 +37,12 @@ public sealed class InterventionTests
             var runner = new WorldRunner(Source.Value, db, TimeProvider.System);
             var order = Order("support") with { Branch = runner.Current.BranchId };
             runner.Execute(new(Guid.NewGuid(), "pause", null));
+            var paused = runner.Current;
+            var draft = runner.Intervene(a, order, true);
+            Assert.NotEmpty(draft.Changes);
+            Assert.Same(paused, runner.Current);
+            Assert.Empty(db.Spending(a, 0));
+            Assert.Throws<InvalidOperationException>(() => runner.Intervene(a, order with { Branch = Guid.NewGuid() }, true));
             Assert.Throws<InvalidOperationException>(() => runner.Intervene(a, order, false));
             runner.Execute(new(Guid.NewGuid(), "play", null));
             var preview = runner.Intervene(a, order, true);

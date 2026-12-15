@@ -80,7 +80,6 @@ const preferenceGroups = computed(() => {
         </tbody>
       </table>
     </details>
-    <p v-if="region && !region.preferences && !region.ballot" class="scope-note">No local ballot or preference data.</p>
     <h3 v-if="region">{{ displayCountry(country) }} · National institutions</h3>
     <PoliticalLife
       v-if="country.politics" :key="country.id" :life="country.politics"

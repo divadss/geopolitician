@@ -79,7 +79,11 @@ internal static class SecurityData
                     regions.ContainsKey(sea.Id) || !seas.Add(sea.Id) ||
                     !Between(sea.West, -180, 180) || !Between(sea.East, -180, 180) || sea.West >= sea.East ||
                     !Between(sea.South, -90, 90) || !Between(sea.North, -90, 90) || sea.South >= sea.North ||
-                    !Between(sea.Longitude, sea.West, sea.East) || !Between(sea.Latitude, sea.South, sea.North)) ||
+                    !Between(sea.Longitude, sea.West, sea.East) || !Between(sea.Latitude, sea.South, sea.North) ||
+                    sea.Outline is { } ring && (string.IsNullOrWhiteSpace(sea.Basin) || ring.Length < 4 ||
+                        ring.Any(p => p is not { Length: 2 } || !Between(p[0], sea.West, sea.East) || !Between(p[1], sea.South, sea.North)) ||
+                        !ring[0].SequenceEqual(ring[^1]) || sea.AreaKm2 <= 0)) ||
+                (network.InlandPorts ?? []).Any(id => !ports.Contains(id) || network.CoastalCells?.ContainsKey(id) != true) ||
                 !double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
                 (network.Airfields ?? []).Concat(network.Ports ?? []).Any(item => !regions.ContainsKey(item)) ||
                 network.CoastalCells?.Any(item => !ports.Contains(item.Key) ||

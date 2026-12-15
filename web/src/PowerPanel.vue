@@ -33,17 +33,14 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
 
 <template>
   <section class="power" aria-label="Electricity and fuels">
-    <div v-if="region" class="local">
+    <div v-if="region && grid" class="local">
       <div class="line"><strong>{{ location(region) }}</strong><small>{{ period }}</small></div>
-      <template v-if="grid">
-        <p>Electricity generation</p>
-        <div class="total">{{ num(grid.generation) }} <small>TWh</small></div>
-        <p>Net transfer · {{ num(grid.netIn) }} TWh</p>
-        <p>Grid capacity · {{ num(grid.capacity) }} TWh · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
-        <p>Electricity price · {{ num(grid.price) }}</p>
-        <p v-if="p?.accident === region" class="alert">Industrial energy accident · {{ location(region) }}</p>
-      </template>
-      <p v-else class="note">Regional electricity figures are unavailable for this date.</p>
+      <p>Electricity generation</p>
+      <div class="total">{{ num(grid.generation) }} <small>TWh</small></div>
+      <p>Net transfer · {{ num(grid.netIn) }} TWh</p>
+      <p>Grid capacity · {{ num(grid.capacity) }} TWh · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
+      <p>Electricity price · {{ num(grid.price) }}</p>
+      <p v-if="p?.accident === region" class="alert">Industrial energy accident · {{ location(region) }}</p>
     </div>
     <component :is="region ? 'details' : 'div'">
       <summary v-if="region">{{ countryName }} · <span>National energy balance</span></summary>

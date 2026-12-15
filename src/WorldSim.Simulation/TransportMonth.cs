@@ -16,6 +16,7 @@ internal sealed class TransportMonth
     private readonly int[] _owners;
     private readonly double[] _rates;
     private readonly Dictionary<string, int> _index;
+    private readonly Dictionary<string, int> _portRegions;
     private readonly WorldState _world;
     private readonly TransportProfile[] _baseline;
     private readonly double[] _riverShare;
@@ -35,13 +36,21 @@ internal sealed class TransportMonth
         var owners = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, c.Id))).ToDictionary();
         foreach (var link in tourism.Links)
         {
+            var trips = link.AnnualOvernightDemand + link.AnnualDayDemand;
+            if (link.Access is { Mode: "road" } access)
+                Add(link.FromRegionId, link.DepartureRegionId!, access.Km * trips / 2.2);
+            if (link.Transfer is { Mode: "road" } transfer)
+                Add(link.GatewayRegionId!, link.ToRegionId, transfer.Km * trips / 2.2);
             var leg = VisitorLegKm(link.Mode, owners[link.FromRegionId] != owners[link.ToRegionId]);
-            if (leg == 0) continue;
-            var km = leg * (link.AnnualOvernightDemand + link.AnnualDayDemand);
-            result[link.FromRegionId] = result.GetValueOrDefault(link.FromRegionId) + km;
-            result[link.ToRegionId] = result.GetValueOrDefault(link.ToRegionId) + km;
+            if (leg > 0) Add(link.FromRegionId, link.ToRegionId, leg * trips);
         }
         return result;
+
+        void Add(string from, string to, double km)
+        {
+            result[from] = result.GetValueOrDefault(from) + km;
+            result[to] = result.GetValueOrDefault(to) + km;
+        }
     }
 
     internal static TransportProfile[] Opening(Scenario scenario)
@@ -106,6 +115,8 @@ internal sealed class TransportMonth
         _world = world;
         _regions = regions;
         _index = index;
+        _portRegions = (scenario.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "port" && index.ContainsKey(t.RegionId))
+            .ToDictionary(t => t.Id, t => index[t.RegionId]);
         _owners = owners;
         _presence = presence;
         _baseline = baseline;
@@ -172,17 +183,34 @@ internal sealed class TransportMonth
         var freight = new double[_regions.Length];
         foreach (var flow in tourism?.Flows ?? [])
         {
+            var trips = flow.OvernightTrips + flow.DayTrips;
+            if (flow.Access is { Mode: "road" } access)
+                Add(flow.FromRegionId, flow.DepartureRegionId!, access.Km * trips / 2.2);
+            if (flow.Transfer is { Mode: "road" } transfer)
+                Add(flow.GatewayRegionId!, flow.ToRegionId, transfer.Km * trips / 2.2);
             var leg = VisitorLegKm(flow.Mode, flow.CrossBorder);
-            if (leg == 0) continue;
-            var km = leg * (flow.OvernightTrips + flow.DayTrips);
-            carKm[_index[flow.FromRegionId]] += km;
-            carKm[_index[flow.ToRegionId]] += km;
+            if (leg > 0) Add(flow.FromRegionId, flow.ToRegionId, leg * trips);
+        }
+        void Add(string from, string to, double km)
+        {
+            carKm[_index[from]] += km;
+            carKm[_index[to]] += km;
         }
         foreach (var flow in food?.Flows ?? [])
         {
-            var work = flow.Delivered * 1000 * 80;
-            freight[_index[flow.FromRegionId]] += work;
-            freight[_index[flow.ToRegionId]] += work;
+            if (flow.Delivered <= 0) continue;
+            void Haul(string region, string? port, double km)
+            {
+                var tonnes = flow.Delivered * 1000;
+                if (km > 0 && port != null && _portRegions.TryGetValue(port, out var dock))
+                {
+                    freight[_index[region]] += tonnes * km / 2;
+                    freight[dock] += tonnes * km / 2;
+                }
+                else freight[_index[region]] += tonnes * 80;
+            }
+            Haul(flow.FromRegionId, flow.Shipping?.FromPort, flow.Shipping?.AccessKm ?? 0);
+            Haul(flow.ToRegionId, flow.Shipping?.ToPort, flow.Shipping?.TransferKm ?? 0);
         }
         var totals = new TransportFuel[_world.Countries.Length];
         var price = Math.Pow(Math.Clamp(_world.Power?.Prices[3] ?? 1, .4, 4), -.18);

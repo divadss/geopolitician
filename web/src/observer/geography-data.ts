@@ -1,5 +1,6 @@
 import { request, type AtlasCountry, type CivilTerminalView, type HistoricalInfrastructure, type HistoricalTransportSite } from '../api'
 import { mapAsset } from '../map-assets'
+import { sitePosition, terminalPosition } from '../port-points'
 
 export type Place = { properties: { name: string; territory: string }; geometry: { coordinates: [number, number] } }
 let cities: Promise<Place[]> | undefined
@@ -9,24 +10,30 @@ const infrastructure = new Map<string, Promise<HistoricalInfrastructure>>()
 const portCountries: Record<string, string> = {
   China: 'CHN', 'United States': 'USA', Türkiye: 'TUR', 'Côte d’Ivoire': 'CIV', 'St. Helena': 'GBR',
   'Christmas Island': 'AUS', 'Antigua & Barbuda': 'ATG', 'Trinidad & Tobago': 'TTO', Bahamas: 'BHS',
-  Montenegro: 'SRB', 'Congo - Brazzaville': 'COG', 'Congo - Kinshasa': 'COD', 'U.S. Virgin Islands': 'USA',
+  'Congo - Brazzaville': 'COG', 'Congo - Kinshasa': 'COD', 'U.S. Virgin Islands': 'USA',
   'St. Lucia': 'LCA', 'St. Vincent & Grenadines': 'VCT', 'Caribbean Netherlands': 'NLD', 'Myanmar (Burma)': 'MMR',
+}
+
+export function distanceKm(site: HistoricalTransportSite, terminal: CivilTerminalView['terminal']) {
+  const radians = Math.PI / 180
+  const a = Math.sin((terminal.latitude - site.latitude) * radians / 2) ** 2 +
+    Math.cos(site.latitude * radians) * Math.cos(terminal.latitude * radians) *
+    Math.sin((terminal.longitude - site.longitude) * radians / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)))
 }
 
 export function nearbyPorts(site: HistoricalTransportSite, terminals: CivilTerminalView[], countries: AtlasCountry[],
   index: Map<string, { country: AtlasCountry }>) {
+  site = sitePosition(site)
   const place = site.location.split(', ').at(-1)!
   const home = countries.find(c => c.name === place)?.id ?? portCountries[place]
     ?? countries.find(c => c.regions.some(r => r.name === place))?.id
-  const radians = Math.PI / 180
-  const nearby = terminals.flatMap(({ terminal }) => {
-    if (terminal.mode !== 'port') return []
+  const nearby = terminals.flatMap(row => {
+    const terminal = terminalPosition(row.terminal)
+    if (terminal?.mode !== 'port') return []
     const country = index.get(terminal.regionId)?.country
     if (!country) return []
-    const a = Math.sin((terminal.latitude - site.latitude) * radians / 2) ** 2 +
-      Math.cos(site.latitude * radians) * Math.cos(terminal.latitude * radians) *
-      Math.sin((terminal.longitude - site.longitude) * radians / 2) ** 2
-    const km = 2 * 6371 * Math.asin(Math.sqrt(a))
+    const km = distanceKm(site, terminal)
     return km <= 250 ? [{ terminal, country, km, domestic: home ? country.id === home : undefined }] : []
   }).sort((a, b) => a.km - b.km)
   // Keep the closest domestic option first, even when the foreign port is closer.

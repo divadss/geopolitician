@@ -15,11 +15,11 @@ internal static class SecurityViews
             Features = regions.Select(region => new
             {
                 Type = "Feature",
-                Properties = new { region.Id, region.Name, region.AreaKm2 },
+                Properties = new { region.Id, region.Name, region.AreaKm2, Lake = region.Outline != null },
                 Geometry = new
                 {
                     Type = "Polygon",
-                    Coordinates = new[] { new[]
+                    Coordinates = new[] { region.Outline ?? new[]
                     {
                         new[] { region.West, region.South }, new[] { region.East, region.South },
                         new[] { region.East, region.North }, new[] { region.West, region.North },
@@ -201,6 +201,7 @@ internal static class SecurityViews
                 run.Paused &&
                 force.Governance?.CanAuthorize != false && government.Institutions?.HasState != false,
             Formations = roster,
+            CarrierAirGroups = CarrierGroups(composition, LocationName, regionId),
             NationalEquipment = inventory.Concat(EquipmentRoster.PurchasesAt(force, run.World.Date)),
             Equipment = equipment,
             AirDefense = airDefense
@@ -211,6 +212,35 @@ internal static class SecurityViews
 
     private static SeaRegion? SeaRegionAt(Scenario scenario, string id) =>
         (scenario.Security?.FormationNetwork?.SeaRegions ?? []).FirstOrDefault(item => item.Id == id);
+
+    private static IEnumerable<object> CarrierGroups(MilitaryCompositionState? roster, Func<string, string> name, string? regionId = null)
+    {
+        if (roster?.CarrierAirGroups is not { Length: > 0 } groups) yield break;
+        var formations = ArmyFormations.For(roster).ToDictionary(f => f.Id);
+        foreach (var group in groups)
+        {
+            if (!formations.TryGetValue(group.FormationId, out var ship) || regionId != null && ship.RegionId != regionId) continue;
+            yield return new
+            {
+                group.Ship,
+                group.FormationId,
+                ship.RegionId,
+                Location = name(ship.RegionId),
+                group.Fighters,
+                Aboard = group.Fighters - (group.Flight?.Count ?? 0),
+                Flight = group.Flight is { } flight ? new
+                {
+                    flight.Count,
+                    flight.RegionId,
+                    Area = name(flight.RegionId),
+                    flight.Departed,
+                    flight.Returning
+                } : null,
+                group.CompletedFlights,
+                group.LastReturn
+            };
+        }
+    }
 
     private static IEnumerable<object> NavalPositions(Scenario scenario, DefenseState? defense,
         IReadOnlyDictionary<string, string> regions)
@@ -473,6 +503,7 @@ internal static class SecurityViews
                 Composition = units with
                 {
                     Formations = null,
+                    CarrierAirGroups = null,
                     Presence = ArmyFormations.RegionalPersonnel(defense),
                     UnassignedPersonnel = units.UnassignedPersonnel - (defense.RegionalStaff ?? []).Sum(p => p.Personnel)
                 }
@@ -512,6 +543,8 @@ internal static class SecurityViews
             Equipment = openingEquipment.Concat(EquipmentRoster.PurchasesAt(defense, run.World.Date)),
             NavalInventory = inventory,
             NavalPositions = NavalPositions(scenario, defense, regionNames),
+            CarrierAirGroups = CarrierGroups(defense?.Composition,
+                id => regionNames.GetValueOrDefault(id) ?? SeaRegionAt(scenario, id)?.Name ?? id),
             SpendingShare = output > 0 ? defense?.LastMonthlySpending / output : null,
             CivilianControl = countryState.Institutions?.Practice.Axes.CivilianControl,
             countryState.CrisisInvestmentRisk,

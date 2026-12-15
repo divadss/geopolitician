@@ -7,6 +7,7 @@ import { InlineIntervention, type InlineStatistic, type InterventionContext } fr
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
+import CarrierAircraft from './CarrierAircraft.vue'
 import type { Journey, BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
@@ -491,7 +492,6 @@ async function showDay(date: string) {
           <div v-if="profile.defense.lastPayroll != null"><dt>Of which payroll</dt><dd>{{ amount(profile.defense.lastPayroll, profile) }}</dd></div>
           <div v-if="profile.spendingShare != null"><dt>Share of monthly GDP</dt><dd>{{ percent.format(profile.spendingShare) }}</dd></div>
         </dl>
-        <p v-else>Defense accounts unavailable.</p>
         <section v-if="profile.defense?.governance" aria-label="Military authority">
           <h3>Military authority</h3>
           <dl>
@@ -551,6 +551,7 @@ async function showDay(date: string) {
               <dt>Of which submarine spending</dt><dd>{{ amount(navy.spent * navy.plan.includedSubmarineShare, profile) }}</dd>
             </div>
           </dl>
+          <CarrierAircraft :groups="profile.carrierAirGroups" />
           <table v-if="profile.navalInventory.length > 1" aria-label="Fleet history">
             <thead><tr><th scope="col">Date</th><th scope="col">Surface fleet</th><th scope="col">Aircraft carriers</th><th scope="col">Submarines</th></tr></thead>
             <tbody>
@@ -830,7 +831,7 @@ async function showDay(date: string) {
                 <template v-else>
                   <td>{{ score.format(item.towardPartner) }}
                     <button
-                      v-if="intervention" type="button" class="text-button" style="color:var(--gold)"
+                      v-if="intervention" type="button" class="text-button edit-stat"
                       :aria-label="t('Change opinion of') + ' ' + t(item.country)"
                       @click="editing = { metric: 'opinion', partner: item.countryId, value: item.towardPartner }"
                     >±</button>

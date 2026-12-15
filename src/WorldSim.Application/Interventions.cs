@@ -24,7 +24,7 @@ public sealed partial class WorldRunner
                     throw new InvalidOperationException("Identifikátor už byl použit pro jinou změnu.");
                 return known;
             }
-            if (_current.BranchId != order.Branch || _current.Paused)
+            if (_current.BranchId != order.Branch || (_current.Paused && !preview))
                 throw new InvalidOperationException("Změnu lze provést jen v běžícím živém světě.");
             var policy = store.Rules(Scenario.Id);
             var plan = _engine.Intervene(_current.World, order, policy);

@@ -5,7 +5,8 @@ public static class EquipmentRoster
     public static IReadOnlyList<EquipmentInventoryEntry> ForRegion(IReadOnlyList<EquipmentInventoryEntry> inventory,
         MilitaryCompositionState composition, string regionId)
     {
-        var national = inventory.ToLookup(item => item.Category);
+        var reserved = composition.CarrierAirGroups?.Sum(group => group.Fighters) ?? 0;
+        var national = (reserved > 0 ? ShoreInventory(inventory, reserved) : inventory).ToLookup(item => item.Category);
         var personnel = composition.Presence.Where(item => item.Personnel > 0).ToLookup(item => item.Branch);
         var services = composition.Services.ToDictionary(item => item.Plan.Branch, item => item.Plan);
         var result = new List<EquipmentInventoryEntry>();
@@ -48,6 +49,31 @@ public static class EquipmentRoster
             }
         }
         return result;
+    }
+
+    public static int Fighters(EquipmentInventoryEntry entry) =>
+        entry.Groups?.Where(g => g.Type == EquipmentType.Fighters).Sum(g => g.Count)
+        ?? (entry.Type == EquipmentType.Fighters ? entry.Count ?? 0 : 0);
+
+    // Reserve the entire ship's complement before apportioning aircraft to land regions.
+    // Aircraft in flight remain assigned to their ship.
+    private static IEnumerable<EquipmentInventoryEntry> ShoreInventory(IEnumerable<EquipmentInventoryEntry> inventory, int reserved)
+    {
+        foreach (var entry in inventory)
+        {
+            var take = Math.Min(reserved, Fighters(entry));
+            if (take == 0) { yield return entry; continue; }
+            reserved -= take;
+            var remaining = take;
+            var groups = entry.Groups?.Select(group =>
+            {
+                if (group.Type != EquipmentType.Fighters) return group;
+                var removed = Math.Min(remaining, group.Count);
+                remaining -= removed;
+                return group with { Count = group.Count - removed };
+            }).Where(g => g.Count > 0).ToArray();
+            yield return entry with { Count = entry.Count - take, Groups = groups };
+        }
     }
 
     private static int RegionalCount(int count, MilitaryPresence[] regions, int? servicePersonnel, string regionId)

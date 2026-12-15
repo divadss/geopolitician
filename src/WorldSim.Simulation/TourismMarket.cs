@@ -259,7 +259,8 @@ internal sealed class TourismMarket
             var link = route.Link;
             flows.Add(new(link.FromRegionId, link.ToRegionId, link.Mode, route.CrossBorder, booking.Limit,
                 booking.Requested, overnight, sameDay, nights, gross, tax, fare,
-                link.FareUsd > 0 ? world.Regions[route.Operator].Id : null, link.FareUsd > 0 && route.FareCrossBorder, link.Purpose, link.GatewayRegionId));
+                link.FareUsd > 0 ? world.Regions[route.Operator].Id : null, link.FareUsd > 0 && route.FareCrossBorder, link.Purpose, link.GatewayRegionId,
+                link.DepartureRegionId, link.Access, link.Transfer));
         }
 
         var allocations = new TourismAllocation?[regionCount];

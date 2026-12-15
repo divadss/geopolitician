@@ -18,7 +18,7 @@ internal sealed partial class WorldCalibration
     private readonly OpeningDiplomacy _openingDiplomacy;
     private readonly OpeningCalibration _opening;
 
-    private sealed record Nation(CountryDefinition Country, CurrencyDefinition Currency, RegionDefinition Hub, RegionDefinition? Port)
+    private sealed record Nation(CountryDefinition Country, CurrencyDefinition Currency, RegionDefinition Hub, RegionDefinition? Port, RegionDefinition? TradePort)
     {
         public string Id => Country.Id;
         public long Population { get; } = Country.Regions.Sum(region => region.Population);
@@ -34,10 +34,13 @@ internal sealed partial class WorldCalibration
         _openingDiplomacy = OpeningDiplomacy.Load(world.OpeningRelationsCatalog, path);
         _opening = OpeningCalibration.Load(world.OpeningCalibrationCatalog, path, world.Start);
         var currencies = world.Currencies.ToDictionary(item => item.Id, StringComparer.Ordinal);
-        var ports = (world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
+        var ports = (world.Security?.FormationNetwork?.OceanPorts() ?? []).ToHashSet(StringComparer.Ordinal);
+        var commercial = (world.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "port" && !t.SmallLanding && !t.Caspian)
+            .Select(t => t.RegionId).ToHashSet();
         _nations = world.Countries.Select(CalibrateOpening).Select(RegionalAccounts).Select(country => new Nation(country, currencies[country.CurrencyId],
             country.Regions.MaxBy(region => region.Population)!,
-            country.Regions.Where(region => ports.Contains(region.Id)).MaxBy(region => region.Population))).ToArray();
+            country.Regions.Where(region => ports.Contains(region.Id)).MaxBy(region => region.Population),
+            country.Regions.Where(region => commercial.Contains(region.Id)).MaxBy(region => region.Population))).ToArray();
         _regions = _nations.SelectMany(nation => nation.Country.Regions).ToArray();
         _regionById = _regions.ToDictionary(region => region.Id, StringComparer.Ordinal);
         _owners = _nations.SelectMany(nation => nation.Country.Regions.Select(region => (region.Id, nation)))
@@ -49,6 +52,7 @@ internal sealed partial class WorldCalibration
     private Scenario Apply()
     {
         MapLand();
+        IndexPorts();
         var routes = Routes();
         var passengerHubs = _nations.SelectMany(nation => nation.Country.Regions.OrderByDescending(region => region.Population)
             .ThenBy(region => region.Id, StringComparer.Ordinal).Take(3)).Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
@@ -309,7 +313,7 @@ internal sealed partial class WorldCalibration
                 var nights = !domestic && air ? stays?.ForeignNights ?? 4 : stays?.DomesticNights ?? (air ? 3 : 2);
                 if (domestic)
                 {
-                    var mode = air ? "air" : ferry ? "sea" : distance > 200 && country is "IND" or "CHN" or "RUS" ? "rail" : "road";
+                    var mode = air ? "air" : ferry ? "sea" : "road";
                     var popularity = AmericanState.For(to.Id) is { } us
                         ? Math.Clamp(us.Lodging * 4000 / Math.Max(1L, to.Population), .55, 2.8)
                         : RegionalProfile.Specialization(to.Id) == "Tourism" ? 1.8 : 1;
@@ -334,16 +338,16 @@ internal sealed partial class WorldCalibration
     private ImmutableArray<EnergyLink> EnergyRoutes()
     {
         var exported = _world.EnergyLinks.ToLookup(link => link.FromRegionId, StringComparer.Ordinal);
-        var destinations = _nations.Where(nation => nation.Port is { } port &&
+        var destinations = _nations.Where(nation => nation.TradePort is { } port &&
             port.EnergyProduction < port.EssentialEnergy + port.IndustrialEnergy).ToArray();
         var modeled = new List<EnergyLink>();
         foreach (var nation in _nations)
         {
-            if (nation.Port is not { } origin) continue;
+            if (nation.TradePort is not { } origin) continue;
             var surplus = origin.EnergyProduction - origin.EssentialEnergy - origin.IndustrialEnergy -
                 exported[origin.Id].Sum(link => link.MonthlyUnits);
             if (surplus <= 0.02) continue;
-            var recipient = Nearest(nation, destinations, other => other.Port!, 1, origin).FirstOrDefault()?.Port;
+            var recipient = Nearest(nation, destinations, other => other.TradePort!, 1, origin).FirstOrDefault()?.TradePort;
             if (recipient is null) continue;
             var deficit = recipient.EssentialEnergy + recipient.IndustrialEnergy - recipient.EnergyProduction;
             modeled.Add(new(origin.Id, recipient.Id, Math.Min(surplus * 0.08, deficit * 0.12)));
@@ -359,88 +363,57 @@ internal sealed partial class WorldCalibration
             .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var port = original.Terminals.Where(item => item.Mode == "port")
             .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        var coastalRegions = (_world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
-        foreach (var region in _regions)
+        foreach (var (region, site) in port)
         {
-            var passengers = _workServices.AirportPassengers(region.Id);
-            if (passengers <= 0) continue;
-            airport.TryAdd(region.Id, new("estimated-air-" + region.Id, region.Name + " air terminal", "airport", region.Id,
-                region.Longitude, region.Latitude, new(Count(passengers / 12d * 1.25), 0, 0), Estimated: true));
+            var capacity = Math.Max(.02, _regionById[region].Population / 40_000d * _workServices.PortCapacityFactor(region));
+            if (site.SmallLanding) capacity = Math.Min(.25, capacity);
+            port[region] = site with { MonthlyCapacity = site.MonthlyCapacity with
+                { Food = Math.Max(site.MonthlyCapacity.Food, capacity) } };
         }
-        foreach (var nation in _nations)
-        {
-            var hub = nation.Id == "PLW" && _regionById.TryGetValue("PW-224", out var airfield) ? airfield : nation.Hub;
-            airport.TryAdd(hub.Id, new("estimated-air-" + hub.Id, hub.Name + " air terminal", "airport", hub.Id,
-                hub.Longitude, hub.Latitude, new(Count(hub.Population * 0.032), 0, 0), Estimated: true));
-            if (nation.Port is not { } coast) continue;
-            var foodCapacity = Math.Max(0.02, coast.Population / 40_000d * _workServices.PortCapacityFactor(coast.Id));
-            if (port.TryGetValue(coast.Id, out var existing))
-                port[coast.Id] = existing with
-                {
-                    MonthlyCapacity = existing.MonthlyCapacity with
-                    { Food = Math.Max(existing.MonthlyCapacity.Food, foodCapacity) }
-                };
-            else port.Add(coast.Id, new("estimated-port-" + coast.Id, coast.Name + " freight terminal", "port", coast.Id,
-                coast.Longitude, coast.Latitude, new(0, 0, foodCapacity), Estimated: true));
-        }
-        var coasts = _nations.Where(nation => nation.Port is not null).ToArray();
+        var coasts = _nations.Where(nation => nation.TradePort is not null).ToArray();
         var foodPilots = (_world.FoodMarket?.Regions ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
         // Nearby islands may share the same deficit. Give import-dependent ports a
         // commercial connection to a surplus market, still subject to terminal capacity.
         var exporters = coasts.Where(n => _opening.Countries.GetValueOrDefault(n.Id)?.CerealTonnes >
-            .45 * n.Population && !foodPilots.Contains(n.Port!.Id)).ToArray();
+            .45 * n.Population && !foodPilots.Contains(n.TradePort!.Id)).ToArray();
+        var caspian = port.Values.Where(p => p.Caspian).ToArray();
+        var inland = caspian.SelectMany(a => caspian.Where(b => b.Id != a.Id).Select(b => (a.RegionId, b.RegionId)));
         portRoutes = [.. TwoWay(coasts.SelectMany(nation =>
-            Nearest(nation, coasts, other => other.Port!, 1, nation.Port)
+            Nearest(nation, coasts, other => other.TradePort!, 1, nation.TradePort)
                 .Concat(_opening.Countries.GetValueOrDefault(nation.Id)?.CerealTonnes < .2 * nation.Population
-                    ? Nearest(nation, exporters, other => other.Port!, 2, nation.Port) : [])
-                .Select(other => (nation.Port!.Id, other.Port!.Id))))
+                    ? Nearest(nation, exporters, other => other.TradePort!, 2, nation.TradePort) : [])
+                .Select(other => (nation.TradePort!.Id, other.TradePort!.Id))).Concat(inland))
             .Where(route => !foodPilots.Contains(route.From) && !foodPilots.Contains(route.To))];
         var boundEnergyRoutes = original.Connections.Where(item => item.Traffic == "energy")
             .Select(item => (From: original.Terminals.First(terminal => terminal.Id == item.FromTerminalId).RegionId,
                 To: original.Terminals.First(terminal => terminal.Id == item.ToTerminalId).RegionId)).ToHashSet();
-        var energyRoutes = energyLinks.Where(link => coastalRegions.Contains(link.FromRegionId) &&
-            coastalRegions.Contains(link.ToRegionId) && !boundEnergyRoutes.Contains((link.FromRegionId, link.ToRegionId))).ToArray();
+        var energyRoutes = energyLinks.Where(link => port.ContainsKey(link.FromRegionId) &&
+            port.ContainsKey(link.ToRegionId) && port[link.FromRegionId].Caspian == port[link.ToRegionId].Caspian &&
+            !boundEnergyRoutes.Contains((link.FromRegionId, link.ToRegionId))).ToArray();
         foreach (var group in energyRoutes.SelectMany(link => new[] { (Region: link.FromRegionId, link.MonthlyUnits),
             (Region: link.ToRegionId, link.MonthlyUnits) }).GroupBy(item => item.Region))
         {
             var region = _regionById[group.Key];
             var capacity = group.Sum(item => item.MonthlyUnits);
-            if (port.TryGetValue(region.Id, out var existing))
-                port[region.Id] = existing with
-                {
-                    MonthlyCapacity = existing.MonthlyCapacity with
-                    { Energy = Math.Max(existing.MonthlyCapacity.Energy, capacity) }
-                };
-            else port.Add(region.Id, new("estimated-port-" + region.Id, region.Name + " freight terminal", "port", region.Id,
-                region.Longitude, region.Latitude, new(0, capacity, 0), Estimated: true));
+            var existing = port[region.Id];
+            port[region.Id] = existing with { MonthlyCapacity = existing.MonthlyCapacity with
+                { Energy = Math.Max(existing.MonthlyCapacity.Energy, capacity) } };
         }
-        // An estimated airport also handles residents travelling abroad. Preserve surveyed capacities.
-        var traffic = tourism.Links.Where(l => l.Mode == "air")
-            .SelectMany(l => new[] { (Id: l.FromRegionId, Link: l), (Id: l.GatewayRegionId ?? l.ToRegionId, Link: l) });
-        foreach (var group in traffic.GroupBy(x => x.Id))
+        // Only size existing sites without a recorded capacity. Multiple catchments
+        // using the same two airports share one physical connection.
+        var flights = tourism.Links.Where(l => l.Mode == "air").ToArray();
+        foreach (var group in flights.SelectMany(l => new[] { (Id: l.DepartureRegionId ?? l.FromRegionId, Link: l),
+                     (Id: l.GatewayRegionId ?? l.ToRegionId, Link: l) }).GroupBy(x => x.Id))
         {
-            var origin = _regionById[group.Key];
-            airport.TryAdd(group.Key, new("estimated-air-" + group.Key, origin.Name + " air terminal", "airport",
-                group.Key, origin.Longitude, origin.Latitude, new(1, 0, 0), Estimated: true));
-            if (airport.TryGetValue(group.Key, out var a) && a.Id.StartsWith("estimated-air-", StringComparison.Ordinal) && _workServices.AirportPassengers(group.Key) <= 0)
-                airport[group.Key] = a with
-                {
-                    MonthlyCapacity = a.MonthlyCapacity with
-                    {
-                        Passengers = Math.Max(a.MonthlyCapacity.Passengers, Count(group.Sum(x =>
-                            x.Link.AnnualOvernightDemand + x.Link.AnnualDayDemand) * 1.45 / 12))
-                    }
-                };
+            var terminal = airport[group.Key];
+            if (terminal.MonthlyCapacity.Passengers > 0) continue;
+            var demand = group.Sum(x => x.Link.AnnualOvernightDemand + x.Link.AnnualDayDemand);
+            airport[group.Key] = terminal with { MonthlyCapacity = new(Count(demand * 1.45 / 12), 0, 0) };
         }
-        var connections = tourism.Links.Where(link => link.Mode == "air" &&
-                airport.ContainsKey(link.FromRegionId) && airport.ContainsKey(link.GatewayRegionId ?? link.ToRegionId))
-            .Select(link => new TerminalConnection("passengers", airport[link.FromRegionId].Id, airport[link.GatewayRegionId ?? link.ToRegionId].Id))
+        var connections = flights.Select(link => new TerminalConnection("passengers",
+                airport[link.DepartureRegionId ?? link.FromRegionId].Id, airport[link.GatewayRegionId ?? link.ToRegionId].Id))
             .Concat(portRoutes.Select(link => new TerminalConnection("food", port[link.From].Id, port[link.To].Id)))
             .Concat(energyRoutes.Select(link => new TerminalConnection("energy", port[link.FromRegionId].Id, port[link.ToRegionId].Id)));
-        if (airport.TryGetValue("PW-224", out var airai))
-            airport["PW-224"] = airai with { Name = "Palau International Airport · Airai" };
-        if (port.TryGetValue("PW-227", out var malakal))
-            port["PW-227"] = malakal with { Name = "Malakal Port · Koror" };
         var terminals = airport.Values.Concat(port.Values).ToDictionary(item => item.Id, StringComparer.Ordinal);
         return original with
         {
@@ -529,7 +502,7 @@ internal sealed partial class WorldCalibration
         var service = services.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var connected = transport.Connections.Where(item => item.Traffic == "passengers")
             .SelectMany(item => new[] { item.FromTerminalId, item.ToTerminalId }).ToHashSet(StringComparer.Ordinal);
-        var airports = transport.Terminals.Where(item => connected.Contains(item.Id)).ToLookup(item => _owners[item.RegionId].Id);
+        var airports = transport.Terminals.Where(item => item.Mode == "airport" && connected.Contains(item.Id)).ToLookup(item => _owners[item.RegionId].Id);
         var foodRoutes = transport.Connections.Where(item => item.Traffic == "food")
             .SelectMany(item => new[] { item.FromTerminalId, item.ToTerminalId }).ToHashSet(StringComparer.Ordinal);
         var freight = transport.Terminals.Where(item => item.Mode == "port" && foodRoutes.Contains(item.Id))
