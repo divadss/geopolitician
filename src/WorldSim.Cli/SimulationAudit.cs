@@ -396,8 +396,8 @@ internal static class SimulationAudit
                     Check(Balanced(bank.Assets, bank.LiabilitiesAndEquity), country.Id, "bank balance");
                 if (country.Budget is { } budget && prior.Institutions?.HasState != false)
                 {
-                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
-                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.EuropeanContribution + budget.Transfers + budget.Interest +
+                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.CompactGrants + budget.CompactProjects + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
+                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.CompactContribution + budget.EuropeanContribution + budget.Transfers + budget.Interest +
                         budget.BankEquityPurchase + budget.PrincipalRepaid + budget.ForeignFundPurchase + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
                     Check(budget.ForeignFundUsd >= 0 && budget.StabilizationFund >= 0 && budget.StabilizationFund <= budget.Cash, country.Id, "stabilization fund");
                     Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing +

@@ -9,7 +9,7 @@
   },
   "methodology": "Sum of estimated resident population for cell centers inside each opening-atlas region. Grid values are independent of simulated national totals.",
   "rasterPopulation": 6067975530,
-  "scenarioSha256": "1d8bff409c6ad20e6b39a75266def8c85c6139020bca2917f98941f2ff5fd25e",
+  "scenarioSha256": "ed9d5f32f9dc83db72ec59139c9b60309f10ff9574077cc95550a26931375f04",
   "nationalPopulation": {
     "KIR": {
       "population": 84494,
@@ -16779,31 +16779,31 @@
     },
     "PW-227": {
       "government": "PLW",
-      "openingPopulation": 6525,
+      "openingPopulation": 14160,
       "gridPopulation": 415,
       "samples": 150,
-      "basis": "Fallback regional allocation"
+      "basis": "Palau 2000 Census, grouped and scaled to the opening population"
     },
     "PW-224": {
       "government": "PLW",
-      "openingPopulation": 5921,
+      "openingPopulation": 2750,
       "gridPopulation": 558,
       "samples": 139,
-      "basis": "Fallback regional allocation"
+      "basis": "Palau 2000 Census, grouped and scaled to the opening population"
     },
     "PW-214": {
       "government": "PLW",
-      "openingPopulation": 3236,
+      "openingPopulation": 1239,
       "gridPopulation": 830,
       "samples": 63,
-      "basis": "Fallback regional allocation"
+      "basis": "Palau 2000 Census, grouped and scaled to the opening population"
     },
     "PW-222": {
       "government": "PLW",
-      "openingPopulation": 3496,
+      "openingPopulation": 1029,
       "gridPopulation": 344,
       "samples": 68,
-      "basis": "Fallback regional allocation"
+      "basis": "Palau 2000 Census, grouped and scaled to the opening population"
     },
     "PS-GZZ": {
       "government": "PSX",

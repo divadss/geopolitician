@@ -40,15 +40,20 @@ internal sealed partial class WorldCalibration
         foreach (var target in _nations.OrderByDescending(n => Exposure.For(n.Id).Arrivals ?? 0))
         {
             var profile = Exposure.For(target.Id);
-            var visitors = profile.Arrivals ?? (profile.Spending is > 0 ? profile.Spending.Value / 650 :
+            var visitors = profile.Arrivals ?? (target.Id switch { "COK" => 73000d, "NIU" => 2000d, _ => (double?)null })
+                ?? (profile.Spending is > 0 ? profile.Spending.Value / 650 :
                 target.Population * (.025 + .30 * target.Prosperity * target.Prosperity));
             var residual = visitors - measured[target.Id].Sum(l => l.AnnualOvernightDemand + l.AnnualDayDemand);
             if (residual <= 0) continue;
             var hub = target.Hub.Id;
             var settings = destinations[hub];
-            var stay = Math.Clamp(_opening.Accommodation.GetValueOrDefault(hub)?.ForeignNights ?? 5, 1, 21);
+            var island = IslandEconomy.For(target.Id);
+            var stay = Math.Clamp(_opening.Accommodation.GetValueOrDefault(hub)?.ForeignNights ?? island?.Stay ?? 5, 1, 21);
             var spend = profile.Spending is > 0 ? Math.Clamp(profile.Spending.Value / visitors, 65, 2600)
                 : 130 + target.Prosperity * 550;
+            // International receipts already include local tax. The market
+            // books it separately when visitors actually travel.
+            if (island != null && profile.Spending > 0) spend /= 1 + target.Country.SalesTaxRate;
             if (!pilots.Contains(hub))
                 destinations[hub] = settings with
                 {
@@ -57,7 +62,7 @@ internal sealed partial class WorldCalibration
                     OvernightSpendUsd = spend / stay,
                     DaySpendUsd = spend * .12,
                     VisitorServiceShare = Math.Clamp(residual * spend / 1e6 * target.Currency.UnitsPerDollar /
-                        Math.Max(.001, target.Hub.MonthlyOutputMillions * 3), .05, .72)
+                        Math.Max(.001, target.Hub.MonthlyOutputMillions * 3), .05, island == null ? .72 : .94)
                 };
             // Gravity model. Keep the principal distant markets alongside nearby ones.
             var origins = _nations.Where(n => n != target && !reserved.Contains((n.Hub.Id, hub))).Select(n =>
@@ -69,7 +74,7 @@ internal sealed partial class WorldCalibration
                 var restricted = (n.Id, target.Id) is ("ISR", "SYR" or "LBN") or ("SYR" or "LBN", "ISR");
                 var weight = restricted ? 0 : Math.Pow(trips + 1, .54) * Math.Pow(income, .56)
                     / Math.Pow(1 + km / 1500, 1.42) * (land ? 1.65 : 1);
-                return (n, km, land, weight);
+                return (n, km, land, weight: weight * IslandEconomy.RouteWeight(target.Id, n.Id));
             }).Where(x => x.weight > 0).OrderByDescending(x => x.weight).ToArray();
             var partners = origins.Take(12).Concat(origins.Where(x => x.land || x.km < 450).Take(5))
                 .Concat(origins.Where(x => x.km > 3000).Take(4)).Distinct().ToArray();
@@ -88,7 +93,16 @@ internal sealed partial class WorldCalibration
                 var dayTrips = sameDay.HasValue && dayWeight > 0 ?
                     residual * sameDay.Value * weight * Nearby(km, land) / dayWeight : 0;
                 if (sameDay.HasValue && dayWeight > 0) annual = annual * (1 - sameDay.Value) + dayTrips;
-                var source = originsByCountry[n.Id].Where(r => !reserved.Contains((r.Id, hub)))
+                var candidates = originsByCountry[n.Id].Where(r => !reserved.Contains((r.Id, hub)));
+                if (island != null)
+                {
+                    // A long-haul catchment must support the outbound fares and
+                    // the spending at the destination, even in the peak season.
+                    var hubs = candidates.Where(r => _workServices.AirportPassengers(r.Id) is not > 0 ||
+                        _workServices.AirportPassengers(r.Id) >= annual * 2).Take(4).ToArray();
+                    if (hubs.Length > 0) candidates = hubs;
+                }
+                var source = candidates
                     .MinBy(r => (assigned.GetValueOrDefault(r.Id) + .4 * annual * (spend + 80)) /
                         Math.Max(.01, r.MonthlyOutputMillions))!;
                 assigned[source.Id] = assigned.GetValueOrDefault(source.Id) + annual * (spend + 80);
@@ -96,11 +110,12 @@ internal sealed partial class WorldCalibration
                 var mode = rail ? "rail" : land && km < 1250 ? "road" :
                     km < 550 && n.Port != null && target.Port != null ? "sea" : "air";
                 var day = sameDay.HasValue && dayWeight > 0 ? dayTrips / annual : mode == "air" ? .025 : .32;
-                var fare = mode == "air" ? 30 + .045 * km : 3 + .045 * km;
+                var connection = island != null && mode == "air" && km > 4500;
+                var fare = mode == "air" ? 30 + .045 * km + (connection ? 65 : 0) : 3 + .045 * km;
                 var purpose = target.Id is "ISR" or "PSX" or "VAT" or "SAU" or "IND" && km > 1800 ?
                     "Pilgrimage" : target.Id is "SGP" or "LUX" or "HKG" || km > 4000 && target.Prosperity > .8 ?
                     "Business" : mode is "road" or "rail" ? "Culture" : "Leisure";
-                links.Add(new(source.Id, hub, mode, Count(annual * .17), annual * (1 - day), annual * day, stay, fare,
+                links.Add(new(source.Id, hub, mode, Count(annual * (connection ? .12 : .17)), annual * (1 - day), annual * day, stay, fare,
                     Purpose: purpose));
             }
         }
@@ -114,7 +129,9 @@ internal sealed partial class WorldCalibration
                 !markets.Any(m => reserved.Contains((m.FromRegionId, r.Id)))).ToArray();
             // Population alone is a poor proxy for accommodation (especially in small economies).
             // Leave the original gateway in place unless we have evidence beyond the national total.
-            if (places.Length < 2 || !RegionalProfile.LargeMarket(nation.Id) && !places.Any(r => RegionalProfile.For(r.Id) != null ||
+            var archipelago = IslandEconomy.For(nation.Id);
+            if (places.Length < 2 || nation.Id is "PLW" or "KIR" or "NRU" ||
+                archipelago == null && !RegionalProfile.LargeMarket(nation.Id) && !places.Any(r => RegionalProfile.For(r.Id) != null ||
                 _opening.Accommodation.ContainsKey(r.Id)))
             {
                 links.AddRange(markets);
@@ -134,6 +151,7 @@ internal sealed partial class WorldCalibration
                 var beds = _opening.Accommodation.GetValueOrDefault(r.Id)?.Beds ?? info?.Beds;
                 var importance = r.Id is "IT-RM" or "IT-VE" or "IT-FI" or "IT-BZ" ? 5 :
                     info?.Resort == true || RegionalProfile.Specialization(r.Id) == "Tourism" ? 3.8 : r.Id == nation.Hub.Id ? 1.65 : .8;
+                if (archipelago != null) return Math.Max(1, r.MonthlyOutputMillions);
                 var weight = Math.Pow(r.Population / 500000d, .79) * 500000 * average * importance;
                 return Math.Max(1, actual ?? (beds is > 0 ? .7 * beds.Value * 32 + .3 * weight : weight));
             }
@@ -171,6 +189,7 @@ internal sealed partial class WorldCalibration
             }
             var unitSpend = exposure.Spending is > 0 ? Math.Clamp(exposure.Spending.Value / baseline, 65, 2600)
                 : 130 + nation.Prosperity * 550;
+            if (archipelago != null && exposure.Spending > 0) unitSpend /= 1 + nation.Country.SalesTaxRate;
             var overnightShare = markets.Sum(m => m.AnnualOvernightDemand) / total;
             // Spend per inbound visit already includes the lower outlay of day visitors.
             var staySpend = exposure.Spending > 0 && nationalCount > 0
@@ -181,7 +200,7 @@ internal sealed partial class WorldCalibration
                 var info = RegionalProfile.For(id);
                 var historic = _opening.Accommodation.GetValueOrDefault(id);
                 var annual = total * Score(place) / sum;
-                var nights = Math.Clamp(historic?.ForeignNights ?? (int)Math.Round(info?.Stay ?? 5), 1, 21);
+                var nights = Math.Clamp(historic?.ForeignNights ?? (int)Math.Round(info?.Stay ?? archipelago?.Stay ?? 5d), 1, 21);
                 var local = destinations[id];
                 var winter = id is "US-FL" or "US-AZ" or "US-HI" or "MX-ROO";
                 var seasonal = info?.Resort == true || info?.Island != null || winter || id is "US-CO" or "US-UT";
@@ -198,7 +217,7 @@ internal sealed partial class WorldCalibration
                     OvernightSpendUsd = staySpend / nights,
                     DaySpendUsd = staySpend * .12,
                     VisitorServiceShare = Math.Clamp(annual * unitSpend / 1e6 * nation.Currency.UnitsPerDollar /
-                        Math.Max(.001, place.MonthlyOutputMillions * 3), .05, .72),
+                        Math.Max(.001, place.MonthlyOutputMillions * 3), .05, archipelago == null ? .72 : .94),
                     SeasonWeights = [.. weights]
                 };
             }
@@ -207,7 +226,7 @@ internal sealed partial class WorldCalibration
                 var m = markets[index];
                 var share = annual / Trips(m);
                 var info = RegionalProfile.For(id);
-                var crossing = (info?.Island != null || RegionalProfile.LargeMarket(nation.Id) &&
+                var crossing = (info?.Island != null || (archipelago != null || RegionalProfile.LargeMarket(nation.Id)) &&
                     m.Mode is "road" or "rail") && Water(m.FromRegionId, id);
                 var distance = Distance(_regionById[m.FromRegionId], _regionById[id]);
                 var mode = crossing ? distance < 550 ? "sea" : "air" :
@@ -221,12 +240,17 @@ internal sealed partial class WorldCalibration
                     AnnualOvernightDemand = m.AnnualOvernightDemand * share,
                     AnnualDayDemand = m.AnnualDayDemand * share,
                     NightsPerStay = Math.Clamp(_opening.Accommodation.GetValueOrDefault(id)?.ForeignNights ??
-                        (int)Math.Round(info?.Stay ?? m.NightsPerStay), 1, 21)
+                        (int)Math.Round(info?.Stay ?? archipelago?.Stay ?? (double)m.NightsPerStay), 1, 21)
                 });
             }
         }
         // Arrival airport and final destination may differ. The airline consumes terminal
         // capacity at the airport, while lodging, employment and visitor spending accrue locally.
+        if (_owners.ContainsKey("PW-224"))
+            for (int i = firstEstimate; i < links.Count; i++)
+                if (links[i] is { Mode: "air", FromRegionId: "PW-227" } flight &&
+                    !links.Any(other => other.FromRegionId == "PW-224" && other.ToRegionId == flight.ToRegionId))
+                    links[i] = flight with { FromRegionId = "PW-224" };
         var occupied = links.Select(l => (l.FromRegionId, l.ToRegionId)).ToHashSet();
         var airports = _nations.Where(n => RegionalProfile.LargeMarket(n.Id)).ToDictionary(n => n.Id,
             n => n.Country.Regions.Where(r => _workServices.AirportPassengers(r.Id) > 0 ||
@@ -235,6 +259,12 @@ internal sealed partial class WorldCalibration
         for (int i = 0; i < links.Count; i++)
         {
             var l = links[i];
+            if (l.Mode == "air" && l.ToRegionId == "PW-227" && _owners[l.FromRegionId].Id != "PLW" &&
+                _owners.ContainsKey("PW-224") && occupied.Add((l.FromRegionId, "PW-224")))
+            {
+                links[i] = l with { GatewayRegionId = "PW-224" };
+                continue;
+            }
             if (l.Mode != "air" || authored.Contains((l.FromRegionId, l.ToRegionId)) ||
                 !airports.TryGetValue(_owners[l.ToRegionId].Id, out var hubs)) continue;
             var destination = _regionById[l.ToRegionId];

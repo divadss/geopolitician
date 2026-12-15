@@ -140,7 +140,7 @@ public sealed class WorldDynamicsTests
             pensions += actual.PensionPayments;
         }
         Assert.Equal(pensions, budget.Pensions.Payments, 8);
-        Assert.Equal(budget.Revenue + budget.EuropeanGrants - budget.EuropeanContribution - budget.PublicConsumption - budget.Transfers - budget.Interest - budget.PublicInvestment,
+        Assert.Equal(budget.Revenue + budget.CompactNet + budget.EuropeanGrants - budget.EuropeanContribution - budget.PublicConsumption - budget.Transfers - budget.Interest - budget.PublicInvestment,
             budget.Balance, 8);
         Assert.True(Country(observed, "SVK").Budget!.Pensions!.Payments > 0);
     }

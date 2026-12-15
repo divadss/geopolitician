@@ -70,6 +70,7 @@ internal static class JournalViews
                 };
             }
             var state = world.Countries.First(c => c.Id == key);
+            var currency = runner.Scenario.At(world).Countries.First(c => c.Id == state.Id).CurrencyId;
             // No internal scoring, growth multipliers or undisclosed decisions in the observer view.
             var d = state.Development;
             return new
@@ -103,6 +104,7 @@ internal static class JournalViews
                         s.LocalBudget,
                         s.Urban,
                         s.WaterStress,
+                        s.ReefHealth,
                         s.Civic,
                         s.Pollution,
                         s.Resources,
@@ -114,7 +116,7 @@ internal static class JournalViews
                         s.Relations,
                         s.Talks,
                         Forums = (world.Forums ?? []).Where(f => f.Members.Contains(state.Id)),
-                        Currency = runner.Scenario.At(world).Countries.First(c => c.Id == state.Id).CurrencyId
+                        Currency = IslandEconomy.Issuer(currency) ?? currency
                     }
                 }
             };

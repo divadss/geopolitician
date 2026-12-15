@@ -159,7 +159,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 }
                 attractiveness = Math.Clamp(attractiveness + jobs + .35 * housing, 0, 1);
             }
-            var freeMovement = from != to && world.Europe?.LabourAccess(from, to) == true;
+            var freeMovement = from != to && (world.Europe?.LabourAccess(from, to) == true || IslandEconomy.LabourAccess(from, to));
             if (from != to)
             {
                 var diaspora = networks.GetValueOrDefault(from)?.GetValueOrDefault(to)?.Residents ?? 0;
@@ -434,7 +434,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var ties = Math.Min(1, abroad * 100d / Math.Max(1L, openingPopulation[origin]));
             var pending = networks.GetValueOrDefault(host)?.GetValueOrDefault(origin)?.PendingReturns ?? 0;
             var returns = Math.Min(2, pending * 1_000d / Math.Max(1L, openingPopulation[origin]));
-            var movement = europe?.LabourAccess(origin, host) == true ? .25 : 0;
+            var movement = (europe?.LabourAccess(origin, host) == true || IslandEconomy.LabourAccess(origin, host)) ? .25 : 0;
             return DistanceSquared(_countryLocations[origin], _countryLocations[host]) / (1 + (ReturnPriority(host) ? 1.65 : 1) * (ties + returns) + movement);
         }
         var hosts = entries.ToDictionary(p => p.Key, p => p.Value.Sum(s => s.Remaining));

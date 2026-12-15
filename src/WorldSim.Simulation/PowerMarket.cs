@@ -340,6 +340,7 @@ internal sealed partial class PowerMarket
         for (var k = 0; k < 4; k++)
         {
             var days = k switch { 0 => 26 + 55 * b.Wealth, 1 => 14 + Math.Abs(latitude) * .62, 2 => 45, _ => 18 + 14 * b.Wealth };
+            if (k == 3 && IslandEconomy.For(b.Id) is { } island) days = island.FuelDays;
             // Accumulate before winter and draw down in the heating season.
             var target = days / 30 * b.Need[k];
             if (k == 1) target = days / 30 * opening.Use[k] / 12 * scale *

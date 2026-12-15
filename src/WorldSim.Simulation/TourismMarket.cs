@@ -9,6 +9,7 @@ internal sealed class TourismMarket
 {
     private const double PerMillion = 1_000_000;
     private readonly TourismDefinition _definition;
+    private readonly IReadOnlyDictionary<string, int> _gateway;
     private readonly Scenario _scenario;
     private readonly (int Index, TourismDestination Settings)[] _destinations;
     private readonly Route[] _routes;
@@ -17,6 +18,7 @@ internal sealed class TourismMarket
 
     public TourismMarket(Scenario scenario, TourismDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
     {
+        _gateway = regionIndex;
         _definition = definition;
         _scenarioPopulation = [.. scenario.Countries.SelectMany(c => c.Regions.Select(r => r.Population))];
         _scenario = scenario;
@@ -131,6 +133,17 @@ internal sealed class TourismMarket
             var to = _regions[route.To].CountryId;
             if (_modeled && route.CrossBorder)
             {
+                if (IslandEconomy.For(to) is { } island)
+                {
+                    var community = world.Regions[route.To].Community;
+                    var reef = community?.ReefHealth ?? .9;
+                    var access = link.GatewayRegionId is { } via ? world.Regions[_gateway[via]].Community : community;
+                    var transfer = access?.Resilience?.Congestion ?? 0;
+                    if (link.GatewayRegionId is { } terminal)
+                        demandFactor *= RegionalBalance.IslandTransfer(world.Regions[_gateway[terminal]], world.Regions[route.To]);
+                    demandFactor *= Math.Clamp(1 + island.ReefDependence * (reef - .9)
+                        - .2 * Math.Max(0, (community?.Stress ?? 0) - .2) - .22 * transfer, .2, 1.12);
+                }
                 var pool = alternatives[(from, link.Purpose ?? "Other")];
                 demandFactor *= permissions[index] * (1 + Math.Min(.28, .55 * pool.Lost / Math.Max(1, pool.Open)));
             }

@@ -93,6 +93,17 @@ public sealed record BudgetAccounts(
     public double EuropeanGrants { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double EuropeanContribution { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CompactGrants { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CompactProjects { get; init; }
+    // Aid in kind, outside the recipient treasury.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CompactMaterials { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CompactContribution { get; init; }
+    [JsonIgnore]
+    public double CompactNet => CompactGrants + CompactProjects - CompactContribution;
     // A subset of Cash. Deposits and withdrawals are financing operations.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double StabilizationFund { get; init; }
@@ -100,7 +111,7 @@ public sealed record BudgetAccounts(
     public double ForeignFundUsd { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ForeignFundPurchase { get; init; }
-    public double PrimaryBalance => Revenue + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
+    public double PrimaryBalance => Revenue + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }
 

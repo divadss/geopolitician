@@ -76,7 +76,10 @@ const fiscal = computed(() => {
   return [
     ['Revenue', account.revenue],
     ...(account.europeanGrants ? [['EU grants received', account.europeanGrants] as const] : []),
+    ...(account.compactGrants ? [['Compact operating grants', account.compactGrants] as const] : []),
+    ...(account.compactProjects ? [['Compact project funding', account.compactProjects] as const] : []),
     ['Total revenue', totals.income],
+    ...(account.compactContribution ? [['Compact contributions', account.compactContribution] as const] : []),
     ...(account.europeanContribution ? [['EU budget contribution', account.europeanContribution] as const] : []),
     ['Public-service purchases', account.publicConsumption],
     ...(account.publicInvestment ? [['Public construction spending', account.publicInvestment] as const] : []),
@@ -89,6 +92,7 @@ const fiscal = computed(() => {
     ['Principal repaid', account.principalRepaid],
     ...(account.foreignFundPurchase ? [['Net foreign fund purchases', account.foreignFundPurchase] as const] : []),
     ['Closing cash reserve', account.cash],
+    ...(account.compactMaterials ? [['Imported materials paid by the US', account.compactMaterials] as const] : []),
     ...(account.foreignFundUsd ? [['Foreign fund assets', account.foreignFundUsd * props.unitsPerDollar] as const] : []),
     ...(account.stabilizationFund ? [['Of which, stabilization fund', account.stabilizationFund] as const] : []),
   ] as const

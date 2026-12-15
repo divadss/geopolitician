@@ -727,7 +727,7 @@ internal static class WorldViews
             var nationalServices = schoolDemand == 0 && careDemand == 0 ? null : new ServiceIndicators(
                 schoolDemand > 0 ? (double)admitted / schoolDemand : null, careDemand > 0 ? (double)treated / careDemand : null);
             var safety = SafetyViews.Summary(state.Safety, residents);
-            countries.Add(new(state.Id, definition.Name, currency.Id, currency.UnitsPerDollar, referenceExchangeRate,
+            countries.Add(new(state.Id, definition.Name, IslandEconomy.Issuer(currency.Id) ?? currency.Id, currency.UnitsPerDollar, referenceExchangeRate,
                 currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
                 area, people, state.GovernmentSupport,
                 laborForce > 0 ? employment / laborForce : 0,

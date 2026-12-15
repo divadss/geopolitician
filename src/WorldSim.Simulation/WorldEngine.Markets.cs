@@ -74,6 +74,13 @@ public sealed partial class WorldEngine
             accounts[seller].Royalties += invoice * licenceShare;
             Record(seller, buyer, invoice);
         }
+        foreach (var (index, country) in world.Countries.Index())
+            if (country.Budget is { CompactNet: not 0 } budget)
+            {
+                accounts[index].Transfers += (budget.CompactNet + budget.CompactMaterials) / Rate(index);
+                if (budget.CompactMaterials > 0)
+                    Record(_countryIndex["USA"], index, budget.CompactMaterials / Rate(index));
+            }
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
                 accounts[_countryIndex[id]].Transfers += account.Net;
@@ -344,11 +351,11 @@ public sealed partial class WorldEngine
                 homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
             var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
             if (flow.Mobility is not null) labour = labour with { Mobility = flow.Mobility };
-            if (flow.Mobility != null && ExporterProfile.For(country.Id) is { ContractShare: > .3 } profile)
+            if (flow.Mobility != null && WorkPermits.ResidentGroups(country.Id))
                 labour = labour with
                 {
                     Residents = ResidentWorkforce.Split(labour, country.Development!.Observation.Population,
-                        flow.ForeignResidents, profile, country.Institutions?.Practice.Ownership.Industry.Public ?? .5)
+                        flow.ForeignResidents, WorkPermits.WageRatio(country.Id), country.Institutions?.Practice.Ownership.Industry.Public ?? .5)
                 };
             // Annualize only missing months at opening. A single harvest month is not an annual GDP estimate.
             var comparable = ComparableHistory(world, country, month);
@@ -396,10 +403,10 @@ public sealed partial class WorldEngine
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0);
+                _cashIssuers[currency] >= 0 || PegApplies(_currencyAnchors[currency], old?.External), observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0);
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
-            var commonCurrency = shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
+            var commonCurrency = _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             if (commonCurrency)
                 external = external with { Target = .02, FloatingAfterCrisis = false };
             var funding = FundingCycle.Close(country, nominal,

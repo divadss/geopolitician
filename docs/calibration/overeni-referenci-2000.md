@@ -64,7 +64,7 @@ Z 63 836 obyvatel ve věku od 15 let patřilo 58,6 % do pracovní síly. Mezi za
 | [Šalomounovy ostrovy, tabulka P1.1](https://prdrse4all.spc.int/system/files/2009_census_report_on_basic_tables_-_volumn_2_0.pdf#page=29) | 21. 11. 1999 | 409 042 | 440 469 | Devět provincií a Honiara zvlášť |
 | [Vanuatu, tabulka 1.1](https://vbos.gov.vu/sites/default/files/2009%20Census%20Basic%20Tables%20Report%20-%20Vol1.pdf#page=11) | 16. 11. 1999 | 186 678 | 186 281 | Šest provincií včetně měst |
 
-Pro Vanuatu používáme [referenční datum národního úřadu](https://vnso.gov.vu/index.php/en/census-and-surveys/census-report). Sběr pokračoval do 30. listopadu. U Palau nelze šestnáct států sčítání bezpečně přiřadit ke čtyřem herním oblastem, proto zde zachováváme dosavadní regionální rozdělení.
+Pro Vanuatu používáme [referenční datum národního úřadu](https://vnso.gov.vu/index.php/en/census-and-surveys/census-report). Sběr pokračoval do 30. listopadu. U Palau nebylo možné přiřadit státy sčítání podle původních polygonů. Pozdější [kalibrace Palau](palau-2000.md) používá čtyři hospodářské oblasti se součty za seskupené státy.
 
 | Zdroj a věková skupina | Pracovní síla | Zaměstnaní | Nezaměstnaní | Podíl pracovní síly na všech obyvatelích |
 | --- | ---: | ---: | ---: | ---: |

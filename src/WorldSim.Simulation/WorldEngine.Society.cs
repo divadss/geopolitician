@@ -41,7 +41,7 @@ public sealed partial class WorldEngine
             var conflict = relations.Select(t => t.Dispute).DefaultIfEmpty().Max();
             if ((world.Security?.Disputes ?? []).Any(x => x.WarSince <= date && x.PeaceOn == null &&
                 (x.SideA == c.Id || x.SideB == c.Id))) conflict = 1;
-            double risk = 0, peak = 0;
+            double risk = 0, peak = 0, reefs = 0, reefWeight = 0;
             var grids = world.Power?.Countries.GetValueOrDefault(c.Id)?.Regions.ToDictionary(g => g.Region);
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
             foreach (var j in ids)
@@ -70,6 +70,11 @@ public sealed partial class WorldEngine
                 regions[j] = region with { Community = community };
                 urban += community.Urban * weight;
                 stress += community.Stress * weight;
+                if (community.ReefHealth is { } health)
+                {
+                    reefs += health * weight;
+                    reefWeight += weight;
+                }
                 pollution += community.Pollution * weight;
                 stock += community.Resources * weight;
                 access += community.Delivery * weight;
@@ -134,6 +139,7 @@ public sealed partial class WorldEngine
                 decision, 1 + (enterprise - 50) * .0014 + cooperation - .15 * civic.Risk +
                     .25 * civic.VentureCapital / Math.Max(.001, e.Industries.Sum(x => x.Investment)),
                 1 + (consumer - 50) * .00055 - .054 * civic.Risk, civic);
+            if (reefWeight > 0) society = society with { ReefHealth = reefs / reefWeight };
             countries[i] = c with { Society = society };
         }
         security = disputes.Apply(security);
@@ -211,6 +217,9 @@ public sealed partial class WorldEngine
         var rainfall = Math.Clamp(1 + RuralProfile.Season(rains, month.Month) + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
             - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
+        var island = IslandEconomy.For(country.Id);
+        if (island != null)
+            supply = Unit(supply - island.Atoll * (.10 + .20 * Math.Max(0, 1 - rainfall)));
         var visitors = RegionalBalance.VisitorLoad(a.Tourism, residents);
         var congestion = RegionalBalance.Congestion(r, residents);
         var visitorWater = visitors * (.42 + .18 * Math.Max(0, seasonal) + .25 * deficit);
@@ -262,9 +271,17 @@ public sealed partial class WorldEngine
             _ => 0
         }) + .009 * (cluster - .5) + .008 * (delivery - .58) - .005 * pollution -
             .013 * stress - .08 * (1 - resources) * extraction, .94, 1.02);
+        double? reef = null;
+        if (island != null)
+        {
+            var health = old?.ReefHealth ?? .9;
+            var heat = Math.Max(0, warming + .15 * seasonal - .18);
+            reef = Unit(health + .024 * (1 - health) * delivery -
+                .004 * pollution - .005 * visitors * (1 - treated) - .012 * heat);
+        }
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
             delivery, attraction * (1 - .38 * resilience.Risk), harvestFactor * (1 - .09 * stress),
-            productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience);
+            productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience, reef);
     }
 
     internal static int NextDryMonths(int previous, double rainfall) => rainfall < .9 ? Math.Min(12, previous + 1) : 0;

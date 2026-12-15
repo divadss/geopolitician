@@ -6,8 +6,11 @@ public sealed record IslandSupply(string Land, int PeakMonth, double Exposure);
 public sealed record StapleRegion(string RegionId, double MonthlyDemand, double AnnualHarvest, int HarvestMonth, double OpeningStock,
     IslandSupply? Island = null, int SecondHarvest = 0, double SecondShare = 0, double YieldPotential = 1)
 {
-    public double Fraction(int month) => month == HarvestMonth ? 1 - SecondShare :
-        month == SecondHarvest ? SecondShare : 0;
+    // A continuous component supplies the same aggregate staple throughout the year.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double ContinuousShare { get; init; }
+    public double Fraction(int month) => ContinuousShare / 12 + (1 - ContinuousShare) *
+        (month == HarvestMonth ? 1 - SecondShare : month == SecondHarvest ? SecondShare : 0);
     public int MonthsUntilNext(int month)
     {
         var main = (HarvestMonth - month + 11) % 12;

@@ -9,7 +9,9 @@ public sealed record Community(double Urban, string Specialization, double Clust
     double Water, double Stress, double Resources, double Pollution, double LocalBudget,
     string Priority, double Delivery, double Attractiveness, double HarvestFactor, double Productivity, int DryMonths = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    double DroughtStress = 0, LocalResilience? Resilience = null);
+    double DroughtStress = 0, LocalResilience? Resilience = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    double? ReefHealth = null);
 
 public sealed record LocalResilience(double Tension, double Unrest, int Months, double Risk,
     double Groundwater, double Recycling, double Irrigation, double Desalination, double Construction,
@@ -26,6 +28,8 @@ public sealed record Society(DateOnly Published, double LivingStandard, double A
     double BusinessConfidence, double Urban, double WaterStress, double Resources, double Pollution,
     double GenerationShift, double Mobility, double LocalBudget, ImmutableArray<SocialStratum> Strata,
     ImmutableArray<DiplomaticMemory> Relations, Negotiation? Talks, string Priority, string Reason,
-    string? DecisionId, double EnterpriseInvestment, double Consumption, CivicEconomy? Civic = null);
+    string? DecisionId, double EnterpriseInvestment, double Consumption, CivicEconomy? Civic = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    double? ReefHealth = null);
 public sealed record CooperationForum(string Name, string Focus, ImmutableArray<string> Members, DateOnly Founded,
     double Cohesion, int Agreements, int FractureYears = 0);

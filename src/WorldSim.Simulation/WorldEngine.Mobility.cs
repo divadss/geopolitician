@@ -47,7 +47,7 @@ public sealed partial class WorldEngine
                 if (access <= 0 || communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, link.Host))) continue;
                 var settled = link.Residents - link.TemporaryWorkers - link.PendingReturns;
                 var employed = (settled - .38 * Math.Min(settled, link.Integrating)) * .45 * destination.Development!.Observation.Employment;
-                var wage = pool.Wage * (ExporterProfile.For(link.Host)?.ContractWage ?? .78);
+                var wage = pool.Wage * WorkPermits.WageRatio(link.Host);
                 var earnings = wage * (employed + link.TemporaryWorkers);
                 var amount = wage * (employed * .075 + link.TemporaryWorkers * .31) * access;
                 pool.Earnings += earnings;
@@ -82,7 +82,7 @@ public sealed partial class WorldEngine
                 communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, destination.Id))) continue;
             var affinity = source.Access is null && destination.Access is null ? 0 :
                 AccessModel.Affinity(_scenario, world, source.Id, destination.Id);
-            var labourAccess = opening.Europe?.LabourAccess(source.Id, destination.Id) == true;
+            var labourAccess = (opening.Europe?.LabourAccess(source.Id, destination.Id) == true || IslandEconomy.LabourAccess(source.Id, destination.Id));
             var openBorder = opening.Europe?.OpenBorder(source.Id, destination.Id) == true;
             var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity, labourAccess, openBorder);
             permission *= Math.Min(CivilRelations.Access(source, destination.Id), CivilRelations.Access(destination, source.Id));

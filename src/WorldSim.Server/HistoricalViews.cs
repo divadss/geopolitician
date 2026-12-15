@@ -42,10 +42,12 @@ internal static class HistoricalViews
         var simulatedCash = datedConversion?.Anchor == "EUR" && world.Date >= new DateOnly(2002, 1, 1) &&
             (source != "GRC" || world.Europe?.Countries.GetValueOrDefault(source)?.EuroSince > new DateOnly(2001, 1, 1));
         var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
-        var monetaryArea = datedConversion?.Anchor ?? country.CurrencyId;
-        var memberCountries = scenario.Countries.Where(candidate => candidate.CurrencyId == monetaryArea ||
+        var issuer = IslandEconomy.Issuer(country.CurrencyId);
+        var monetaryArea = issuer ?? datedConversion?.Anchor ?? country.CurrencyId;
+        var memberCountries = scenario.Countries.Where(candidate =>
+            (IslandEconomy.Issuer(candidate.CurrencyId) ?? candidate.CurrencyId) == monetaryArea ||
             EuropeanUnion.Conversion(history, world, MonetarySource(candidate))?.Anchor == monetaryArea);
-        var authority = datedConversion is null ? openingCurrency.Authority :
+        var authority = datedConversion is null && issuer is null ? openingCurrency.Authority :
             history.Currencies[MonetarySource(memberCountries.First(member => member.CurrencyId == monetaryArea))].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies.GetValueOrDefault(governmentId);
@@ -73,19 +75,19 @@ internal static class HistoricalViews
             },
             Currency = new
             {
-                activeCurrency.Id,
+                Id = issuer ?? activeCurrency.Id,
                 activeCurrency.PolicyRate,
                 activeCurrency.UnitsPerDollar,
-                openingCurrency.ActiveName,
+                ActiveName = issuer == null ? openingCurrency.ActiveName : openingCurrency.HistoricalName,
                 Authority = authority,
                 HistoricalAuthority = openingCurrency.HistoricalAuthority?.Name,
                 OpeningCashIssuer = openingCurrency.OpeningCashIssuer?.Name,
-                Regime = datedConversion is not null ? "Shared monetary policy" : openingCurrency.Regime,
+                Regime = datedConversion is not null || issuer != null ? "Shared monetary policy" : openingCurrency.Regime,
                 HistoricalRegime = datedConversion is null ? openingCurrency.HistoricalRegime : null,
                 openingCurrency.HistoricalCode,
                 openingCurrency.HistoricalName,
                 Cash = simulatedCash ? ["EUR"] : monetaryChanges.LastOrDefault(change => change.Cash is not null)?.Cash ?? openingCurrency.Cash,
-                OfficialCurrency = datedConversion?.Anchor ?? monetaryChanges.LastOrDefault(change => change.OfficialCurrency is not null)?.OfficialCurrency,
+                OfficialCurrency = issuer ?? datedConversion?.Anchor ?? monetaryChanges.LastOrDefault(change => change.OfficialCurrency is not null)?.OfficialCurrency,
                 PaymentsAuthority = monetaryChanges.LastOrDefault(change => change.PaymentsAuthority is not null)?.PaymentsAuthority,
                 openingCurrency.Deviation,
                 openingCurrency.MinorUnits,

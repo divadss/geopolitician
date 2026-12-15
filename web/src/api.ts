@@ -355,6 +355,10 @@ export interface BudgetAccounts {
   foreignFundUsd?: number
   foreignFundPurchase?: number
   europeanGrants?: number
+  compactGrants?: number
+  compactProjects?: number
+  compactMaterials?: number
+  compactContribution?: number
   europeanContribution?: number
   revenue: number
   publicConsumption: number

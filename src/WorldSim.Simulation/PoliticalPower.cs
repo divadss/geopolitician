@@ -73,7 +73,7 @@ internal sealed partial class PoliticalMonth
             (1 - .55 * society.Education) * (1 - access.Grievance);
         var approval = Score(.48 * memory + .32 * state.GovernmentSupport + .2 * (state.Society?.LivingStandard ?? memory)
             + persuasion - 16 * (access?.Grievance ?? 0) - (scandal ? 11 : 0));
-        if (economy.Labour.Residents is { } residents && regime == opening)
+        if (economy.Labour.Residents is { } residents && regime == opening && ExporterProfile.For(country.Id) != null)
         {
             var arrears = (state.Budget?.PaymentArrears ?? 0) / Math.Max(1, state.Budget?.Revenue ?? 0);
             var citizens = ResidentWorkforce.CitizenApproval(residents, approval, arrears);

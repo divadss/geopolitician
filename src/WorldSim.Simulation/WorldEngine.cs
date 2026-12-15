@@ -19,6 +19,7 @@ public sealed partial class WorldEngine
     private readonly int[][] _outboundEnergyRoutes;
     private readonly double[]? _domesticEnergy;
     private readonly int[] _currencyAnchors;
+    private readonly int[] _cashIssuers;
     private readonly Conversion[] _datedCurrencyConversions;
     private readonly int _euro;
     private readonly int _dollar;
@@ -67,6 +68,10 @@ public sealed partial class WorldEngine
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
         _regionCountries = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         _currencyAnchors = [.. scenario.Currencies.Select(currency => currency.Peg is { } peg ? currencies[peg.Anchor] : -1)];
+        // Preserve separate accounting slots for existing saves. An economy
+        // using another state's cash cannot devalue it or change its policy rate.
+        _cashIssuers = [.. scenario.Currencies.Select(unit => IslandEconomy.Issuer(unit.Id) is { } issuer
+            ? currencies.GetValueOrDefault(issuer, -1) : -1)];
         _dollar = currencies.GetValueOrDefault("USD", -1);
         _euro = currencies.GetValueOrDefault("EUR", -1);
         _datedCurrencyConversions = scenario.History?.MonetaryCalendar is { } calendar
@@ -567,6 +572,7 @@ public sealed partial class WorldEngine
         var tradeContacts = new HashSet<TradeContact>(state.Technology?.TradeContacts ?? []);
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
         var customs = _customs?.Review(state, date, events);
+        var compact = CompactPayments(state, month);
         var europeanBudget = EuropeanBudget(state, month, movedRegions);
         var europe = state.Europe is { } union
             ? EuropeanIntegration.Close(union, _scenario, state, date, europeanBudget, customs?.TradeVote, events) : null;
@@ -847,8 +853,11 @@ public sealed partial class WorldEngine
             var availableCash = (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0);
             var earmarkedCredit = bankIntervention?.TreasuryDebtIssued ?? 0;
             var funds = europeanBudget?.Accounts.GetValueOrDefault(previous.Id);
-            var grants = (funds?.Received ?? 0) * currency.UnitsPerDollar;
-            var dues = (funds?.Contribution ?? 0) * currency.UnitsPerDollar;
+            var payment = compact?.GetValueOrDefault(previous.Id) ?? default;
+            var euGrants = (funds?.Received ?? 0) * currency.UnitsPerDollar;
+            var euDues = (funds?.Contribution ?? 0) * currency.UnitsPerDollar;
+            var grants = euGrants + (payment.Operating + payment.Projects) * currency.UnitsPerDollar;
+            var dues = euDues + payment.Contribution * currency.UnitsPerDollar;
             var saving = levy.HasValue ? ResourceFinance.Saving(previous.Id, month, resourceReceipts, cleanRevenue) : 0;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
@@ -858,8 +867,12 @@ public sealed partial class WorldEngine
             {
                 Revenue = cleanRevenue,
                 Transfers = transfers,
-                EuropeanGrants = grants,
-                EuropeanContribution = dues,
+                EuropeanGrants = euGrants,
+                EuropeanContribution = euDues,
+                CompactGrants = payment.Operating * currency.UnitsPerDollar,
+                CompactProjects = payment.Projects * currency.UnitsPerDollar,
+                CompactMaterials = payment.Materials * currency.UnitsPerDollar,
+                CompactContribution = payment.Contribution * currency.UnitsPerDollar,
                 NewBorrowing = budget.NewBorrowing + (policy.Credit is null ? earmarkedCredit : 0),
                 BankEquityPurchase = equityPurchase,
                 PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase,
@@ -874,7 +887,10 @@ public sealed partial class WorldEngine
                     StabilizationFund = ResourceFinance.Balance(previous.Budget?.StabilizationFund ?? 0,
                         saving, budget, previous.Budget?.PaymentArrears ?? 0)
                 };
-            if (levy.HasValue || previous.Budget?.ForeignFundUsd > 0)
+            if (_scenario.Id == "world-2000" && IslandEconomy.Compact(previous.Id))
+                budget = CloseCompactFund(previous.Id, month, budget, previous.Budget, currency.UnitsPerDollar,
+                    _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0);
+            else if (levy.HasValue || previous.Budget?.ForeignFundUsd > 0)
                 budget = ResourceFinance.Invest(previous.Id, month, budget, previous.Budget, saving, currency.UnitsPerDollar,
                     _dollar >= 0 ? state.Currencies[_dollar].PolicyRate : 0);
             var approvalChange = (randomEvents?.Get("approval", index).Delta ?? 0) +
@@ -1269,6 +1285,7 @@ public sealed partial class WorldEngine
         }
         for (var index = 0; index < currencies.Count; index++)
         {
+            if (_cashIssuers[index] >= 0) continue;
             var currency = currencies[index];
             if (!inflation.TryGetValue(currency.Id, out var aggregate) || aggregate.Weight <= 0) continue;
             var monthlyInflation = aggregate.WeightedChange / aggregate.Weight;
@@ -1313,6 +1330,12 @@ public sealed partial class WorldEngine
                 UnitsPerDollar = anchor.UnitsPerDollar * conversion.Ratio,
                 PolicyRate = anchor.PolicyRate
             };
+        }
+        for (int i = 0; i < _cashIssuers.Length; i++)
+        {
+            if (_cashIssuers[i] < 0) continue;
+            var cash = currencies[_cashIssuers[i]];
+            currencies[i] = currencies[i] with { UnitsPerDollar = cash.UnitsPerDollar, PolicyRate = cash.PolicyRate };
         }
         return currencies.MoveToImmutable();
     }

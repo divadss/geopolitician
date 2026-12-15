@@ -2047,6 +2047,21 @@ test('shows Ugandan access and nutrition separately from power supply', async ({
   await expect(services.getByText('Foreign transit port')).toBeVisible()
 })
 
+test('shows settled Compact grants in the Palau budget', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  const path = '/api/v1/worlds/world-2000'
+  if ((await (await request.get(path)).json()).date === '2000-01-01') {
+    expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
+  }
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('PLW')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  const budget = page.getByRole('region', { name: 'National budget accounts' })
+  await expect(budget.getByText('Compact operating grants')).toBeVisible()
+  await expect(budget).not.toContainText('EU grants received')
+})
+
 test('separates resident groups in the Qatari labour market', async ({ page, request }) => {
   test.setTimeout(90_000)
   const path = '/api/v1/worlds/world-2000'

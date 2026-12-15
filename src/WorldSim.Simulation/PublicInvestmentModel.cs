@@ -134,13 +134,16 @@ internal sealed class PublicInvestmentModel
                         + spending * world.Currencies[_regionCurrencies[region]].UnitsPerDollar;
             }
 
+            if (canSpend && budget is { CompactGrants: > 0, PaymentArrears: <= 0 })
+                remainingUsd += (.18 * budget.CompactGrants + budget.CompactProjects) / rate;
             if (budget is null || remainingUsd <= 0) continue;
             var domesticRegions = (accountingRegions ?? _openingRegions)[country];
             var annualOutput = 12 * domesticRegions.Sum(index =>
                 world.Regions[index].NominalOutput * rate / world.Currencies[_regionCurrencies[index]].UnitsPerDollar);
             var canStart = government.Assembly?.Caretaker != true && government.Debt <= annualOutput * _definition.DebtToAnnualOutputLimit;
             var works = !_regionalTransport ? null : TransportConstruction.Plan(world, domesticRegions, _regionCurrencies, month,
-                remainingUsd * .25 * transportPriority, canStart, _seed);
+                remainingUsd * .25 * transportPriority, canStart, _seed,
+                government.Id == "PLW" && budget.CompactGrants > 0, IslandEconomy.For(government.Id) != null);
             if (works != null)
             {
                 transport.Add(works.Region, works);

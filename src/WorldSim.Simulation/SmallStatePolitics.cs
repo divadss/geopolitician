@@ -9,6 +9,11 @@ internal sealed partial class PoliticalMonth
     {
         switch (country.Id)
         {
+            case "PLW":
+                names[1] = "Traditional leaders";
+                names[2] = "State delegates";
+                weights[2] *= 1.65;
+                break;
             case "FSM":
                 names[2] = "State delegations";
                 weights[2] *= 1.8;
@@ -70,13 +75,26 @@ internal sealed partial class PoliticalMonth
         var key = $"division/{bill.Title}/{bill.Proposed:yyyy-MM-dd}";
         var court = .6 * power.Loyalty + .4 * power.Legitimacy;
         var local = .7 * power.Approval + .3 * power.Legitimacy;
-        if (country.Id is "TON" or "FSM" or "VAT" or "NRU" or "TUV")
+        if (country.Id is "TON" or "FSM" or "VAT" or "NRU" or "TUV" or "PLW")
         {
             total = chamber.Seats.Values.Sum();
             yes = 0;
             division.Clear();
             foreach (var (group, seats) in chamber.Seats)
             {
+                // Palau elects one delegate per state. The atlas groups the
+                // sixteen constituencies into four economic regions.
+                if (country.Id == "PLW" && seats == 16 && prior is { Regions.Length: 4 })
+                {
+                    int votes = 0;
+                    foreach (var r in prior.Regions)
+                    {
+                        var count = r.Id switch { "PW-227" => 5, "PW-224" => 3, _ => 4 };
+                        votes += MembersSupporting(key + group + r.Id, count, .75 * local + .25 * r.Authority);
+                    }
+                    yes += division[group] = votes;
+                    continue;
+                }
                 var backing = group switch
                 {
                     "nobles-representatives" => court + 6,

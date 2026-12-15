@@ -121,6 +121,12 @@ internal sealed partial class WorldCalibration
                 cycle *= .8;
             }
         }
+        if (IslandEconomy.For(country.Id) is { } small)
+        {
+            // Short pre-opening booms in construction or export markets should not compound forever.
+            cycle = Math.Clamp(.25 * cycle + 1.65 * Math.Min(0, small.DomesticGrowth), -.08, .08);
+            trend = Math.Max(0, small.DomesticGrowth);
+        }
         return _workServices.CalibrateLabor(country with
         {
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
@@ -245,6 +251,14 @@ internal sealed partial class WorldCalibration
                         var expected = yield / demand * (1 - buffer);
                         var shortage = Math.Clamp(nextCycle - expected - cover, 0, 2.5);
                         cover += shortage;
+                    }
+                    if (IslandEconomy.For(nation.Id) is { } island)
+                    {
+                        var later = (month + 5) % 12 + 1;
+                        yield return new(region.Id, demand, yield, month, demand * island.FoodMonths,
+                            SecondHarvest: later, SecondShare: .46)
+                        { ContinuousShare = .78 };
+                        continue;
                     }
                     var reserve = .75 + .75 * (rural?.Electricity ?? .6);
                     // A pledged donor cannot turn incoming cargo into relief. Keep

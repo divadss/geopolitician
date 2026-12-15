@@ -52,6 +52,15 @@ internal static class RegionalBalance
         return Math.Clamp((t.BedNights + .5 * t.DayTrips) / (30 * (double)people), 0, 2);
     }
 
+    internal static double IslandTransfer(RegionState port, RegionState destination)
+    {
+        static double Capacity(RegionState r) => Math.Clamp(
+            .72 + .005 * (r.Transport?.MotorwayQuality ?? 60)
+            - .45 * (r.Community?.Resilience?.Congestion ?? 0)
+            - .55 * (r.Community?.Resilience?.Risk ?? 0), 0, 1);
+        return Math.Min(Capacity(port), Capacity(destination));
+    }
+
     internal static double Congestion(RegionState region, long people)
     {
         var visitors = VisitorLoad(region.Accounts?.Tourism, people);

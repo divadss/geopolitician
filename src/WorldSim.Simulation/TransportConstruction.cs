@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 internal sealed record TransportConstruction(int Region, TransportProject Project, double Limit, int Currency)
 {
     internal static TransportConstruction? Plan(WorldState world, int[] domestic, int[] currencies, DateOnly month,
-        double limitUsd, bool canStart, int seed)
+        double limitUsd, bool canStart, int seed, bool compactRoad = false, bool island = false)
     {
         if (limitUsd <= 0) return null;
         var best = 0d;
@@ -22,11 +22,20 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
                 break;
             }
             if (!canStart || n.Activity is not { } a) continue;
+            // Local works on Babeldaob. The off-island component of the
+            // contract is excluded from both domestic GDP and treasury outlays.
+            if (compactRoad && r.Id == "PW-224" && month.Year <= 2006 && n.Project == null &&
+                !domestic.Any(j => world.Regions[j].Transport?.Project is { CompletedOn: null }))
+            {
+                target = i;
+                project = new("motorwayQuality", month, 72, 5.4);
+                break;
+            }
             var annualUsd = 12 * r.NominalOutput / world.Currencies[currencies[i]].UnitsPerDollar;
             var road = a.CarKm + a.RoadTonneKm * 1.6;
             var rail = a.RailTonneKm * 3 + a.RoadTonneKm * 1.3 + .24 * a.CarKm;
             Consider("motorwayAccess", road, n.MotorwayAccess, .008, 42);
-            Consider("railAccess", rail, n.RailAccess, .007, 48);
+            if (n.RailAccess > 0 || !island) Consider("railAccess", rail, n.RailAccess, .007, 48);
             Consider("motorwayQuality", road * n.MotorwayAccess / 100, n.MotorwayQuality, .003, 24);
             Consider("railQuality", rail * n.RailAccess / 100, n.RailQuality, .003, 30);
 

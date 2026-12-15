@@ -27,7 +27,7 @@ internal static class PoliticalBallots
             "FSM" => "Nonpartisan federal constituencies",
             "TON" => "Separate popular and noble elections",
             "MCO" => "Parallel",
-            "TUV" or "NRU" => "Nonpartisan constituencies",
+            "TUV" or "NRU" or "PLW" => "Nonpartisan constituencies",
             "PSX" => "Interim council",
             "GBR" or "USA" or "CAN" or "IND" or "PAK" or "BGD" or "NGA" or "GHA" or "KEN" or "MYS" => "Plurality",
             "AUS" or "FJI" => "Alternative vote",

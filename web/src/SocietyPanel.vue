@@ -2,7 +2,7 @@
 import { numberFormat } from './format'
 export interface Society {
   published: string; administration: number; livingStandard: number; householdConfidence: number; businessConfidence: number
-  localBudget: number; currency: string; urban: number; waterStress: number; pollution: number; resources: number
+  localBudget: number; currency: string; urban: number; waterStress: number; reefHealth?: number; pollution: number; resources: number
   generationShift: number; mobility: number; priority: string; reason: string; decisionId: string | null
   civic?: { risk: number; reputationLoss: number; integrationLoad: number; ventureCapital: number; techCycle: number
     digitalExportsUsd: number; royaltiesUsd: number; riskPremium: number; dependency: number; autonomy: number
@@ -43,6 +43,9 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
           <dt>Local services</dt><dd>{{ score(report.localBudget) }} M {{ report.currency }}</dd>
           <dt>Urban residents</dt><dd>{{ percent(report.urban) }}</dd>
           <dt>Water stress</dt><dd>{{ percent(report.waterStress) }}</dd>
+          <template v-if="report.reefHealth != null">
+            <dt>Coral reef health</dt><dd>{{ percent(report.reefHealth) }}</dd>
+          </template>
           <dt>Pollution</dt><dd>{{ percent(report.pollution) }}</dd>
           <dt>Resources left</dt><dd>{{ percent(report.resources) }}</dd>
         </dl>

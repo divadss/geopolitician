@@ -369,7 +369,7 @@ internal sealed partial class WorldCalibration
         }
         foreach (var nation in _nations)
         {
-            var hub = nation.Hub;
+            var hub = nation.Id == "PLW" && _regionById.TryGetValue("PW-224", out var airfield) ? airfield : nation.Hub;
             airport.TryAdd(hub.Id, new("estimated-air-" + hub.Id, hub.Name + " air terminal", "airport", hub.Id,
                 hub.Longitude, hub.Latitude, new(Count(hub.Population * 0.032), 0, 0), Estimated: true));
             if (nation.Port is not { } coast) continue;
@@ -437,6 +437,10 @@ internal sealed partial class WorldCalibration
             .Select(link => new TerminalConnection("passengers", airport[link.FromRegionId].Id, airport[link.GatewayRegionId ?? link.ToRegionId].Id))
             .Concat(portRoutes.Select(link => new TerminalConnection("food", port[link.From].Id, port[link.To].Id)))
             .Concat(energyRoutes.Select(link => new TerminalConnection("energy", port[link.FromRegionId].Id, port[link.ToRegionId].Id)));
+        if (airport.TryGetValue("PW-224", out var airai))
+            airport["PW-224"] = airai with { Name = "Palau International Airport · Airai" };
+        if (port.TryGetValue("PW-227", out var malakal))
+            port["PW-227"] = malakal with { Name = "Malakal Port · Koror" };
         var terminals = airport.Values.Concat(port.Values).ToDictionary(item => item.Id, StringComparer.Ordinal);
         return original with
         {
@@ -472,7 +476,11 @@ internal sealed partial class WorldCalibration
                 .OrderByDescending(r => r.Population).ThenBy(r => r.Id, StringComparer.Ordinal).ToArray();
             return places.Skip(1).Select((r, i) => (r.Id, places.Take(i + 1).MinBy(p => Distance(r, p))!.Id));
         });
-        var links = routes.Concat(TwoWay(local)).Concat(TwoWay(workplaces)).Concat(DomesticConnections()).Distinct().Select(route =>
+        var compact = from origin in _nations
+                      from host in _nations
+                      where IslandEconomy.LabourAccess(origin.Id, host.Id)
+                      select (origin.Hub.Id, host.Hub.Id);
+        var links = routes.Concat(TwoWay(compact)).Concat(TwoWay(local)).Concat(TwoWay(workplaces)).Concat(DomesticConnections()).Distinct().Select(route =>
         {
             var scale = Math.Min(_regionById[route.From].Population, _regionById[route.To].Population);
             var capacity = Count(scale * 0.00032);
