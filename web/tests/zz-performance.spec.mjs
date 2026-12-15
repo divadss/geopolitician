@@ -51,6 +51,8 @@ test('shares detailed geography while panning and keeps regions selectable', asy
   const menu = page.locator('summary').filter({ hasText: 'Map layers' })
   await menu.click()
   await page.getByRole('checkbox', { name: 'Political names' }).uncheck()
+  // Port approaches have their own river geometry. Isolate the shared political layer.
+  await page.getByRole('checkbox', { name: 'Rivers', exact: true }).uncheck()
   const infrastructure = page.getByRole('checkbox', { name: 'Infrastructure', exact: true })
   await infrastructure.check()
   await page.getByRole('combobox', { name: 'Find infrastructure' }).selectOption('airport-prague-ruzyne')

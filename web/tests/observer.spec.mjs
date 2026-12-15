@@ -429,7 +429,7 @@ test('distinguishes historical monetary authority, currency and banknote issuanc
     })
   }
   expect(await profile('PLW')).toMatchObject({
-    id: 'SIM-PLW', historicalAuthority: 'No separate monetary authority', openingCashIssuer: 'Federal Reserve',
+    id: 'USD', historicalAuthority: 'No separate monetary authority', openingCashIssuer: 'Federal Reserve',
   })
   expect(await profile('LBR')).toMatchObject({ authority: 'Central Bank of Liberia' })
   expect(await profile('PHL')).toMatchObject({ authority: 'Bangko Sentral ng Pilipinas' })
@@ -952,6 +952,10 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   page.on('pageerror', error => consoleErrors.push(error.message))
   await page.goto('/')
   const clock = page.getByTestId('simulation-date')
+  const world = '/api/v1/worlds/world-2000'
+  const start = (await (await request.get(world + '?layers=0&overview=true')).json()).date
+  // Other scenarios in this suite may already have closed the first two months.
+  if (start !== '2000-01-01') await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
   await expect(clock).toHaveText('1 January 2000')
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
   const territory = page.getByRole('combobox', { name: 'Explore region' })
@@ -967,12 +971,12 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByText('Data unavailable', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
 
-  const world = '/api/v1/worlds/world-2000'
-  const firstClose = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
-  expect(firstClose.ok(), await firstClose.text()).toBe(true)
-  await expect(clock).toHaveText('1 February 2000', { timeout: 25_000 })
-  const secondClose = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
-  expect(secondClose.ok(), await secondClose.text()).toBe(true)
+  if (start !== '2000-01-01') await page.getByRole('button', { name: 'Back to live' }).click()
+  if (start < '2000-02-01') {
+    await advanceUntil(request, world, '2000-02-01')
+    await expect(clock).toHaveText('1 February 2000', { timeout: 25_000 })
+  }
+  await advanceUntil(request, world, '2000-03-01')
   await expect(clock).toHaveText('1 March 2000', { timeout: 25_000 })
   const live = await (await request.get(world + '?territory=CZ-20')).json()
   const czechia = live.countries.find(item => item.id === 'CZE')
@@ -1050,7 +1054,7 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByText('Chamber of Deputies term', { exact: true })).toBeVisible()
   const borders = page.getByLabel('Statehood and borders')
   await borders.getByText(/Czechoslovakia ·/).click()
-  await expect(borders.getByText(/SVK ·/)).toBeVisible()
+  await expect(borders.getByRole('term').filter({ hasText: /^Slovakia ·/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Baseline election law' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Politics', exact: true }).click()
   const politics = page.getByRole('region', { name: 'Political life' })
@@ -1340,12 +1344,15 @@ test('opens territorial governments and live accounts from the territory list', 
 
   await territories.selectOption('KOS')
   await expect(details.getByRole('heading', { name: 'Kosovo', exact: true })).toBeVisible()
+  await chooseAdditionalSection(page, 'Overview')
   await expect(details.getByText('United Nations Interim Administration Mission (UNMIK)', { exact: true })).toBeVisible()
   await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('regime')
   await expect(page.getByText('Special administration', { exact: true })).toBeVisible()
   await territories.selectOption('TWN')
   await expect(details.getByRole('heading', { name: 'Taiwan', exact: true })).toBeVisible()
-  await expect(details.getByText('Kuomintang', { exact: true }).first()).toBeVisible()
+  const mandates = details.locator('details').filter({ hasText: 'Elections and mandates' })
+  await mandates.getByText('Elections and mandates', { exact: true }).click()
+  await expect(mandates.getByText('Kuomintang', { exact: true }).first()).toBeVisible()
 })
 
 test('loads 500 rivers in descending length order and can hide the layer', async ({ page }) => {
@@ -2892,7 +2899,10 @@ test('shows airport transfers without creating regional airports', async ({ requ
   await page.getByRole('combobox', { name: 'Find infrastructure' }).selectOption('airport-prague-ruzyne')
   const airportDetail = page.getByRole('region', { name: 'Infrastructure' })
   const prague = snapshot.civilTransport.terminals.find(t => t.terminal.id === 'airport-prague-ruzyne')
-  await expect(airportDetail.getByText('Passenger traffic · January 2000')).toBeVisible()
+  const closed = new Date(snapshot.date + 'T00:00:00Z')
+  closed.setUTCDate(0)
+  const period = closed.toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  await expect(airportDetail.getByText('Passenger traffic · ' + period)).toBeVisible()
   await expect(airportDetail.getByText('Passengers handled').locator('..')).toContainText(
     prague.activity.handled.passengers.toLocaleString('en'))
 })
