@@ -17,6 +17,7 @@ internal sealed class CooperationClimate
         _relations = security?.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         _pairs = BilateralDiplomacy.IndexDisputes(security?.Disputes ?? [],
             (rules?.Disputes ?? []).Where(d => d.Modeled).Select(d => d.Id).ToHashSet());
+        _blocked.UnionWith(WarCoalition.Hostilities(security));
         foreach (var d in security?.Disputes ?? [])
         {
             if (d.SideA == d.SideB || d.DomesticOpposition != null || d.PeaceOn != null) continue;

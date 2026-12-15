@@ -22,7 +22,7 @@ public sealed partial class WorldEngine
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
     {
         var month = world.Date.AddMonths(-1);
-        var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
+        var wars = WarCoalition.Hostilities(world.Security);
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();
@@ -62,7 +62,7 @@ public sealed partial class WorldEngine
             {
                 var partner = world.Countries[j];
                 var key = BilateralDiplomacy.Key(country.Id, partner.Id);
-                if (disputes.GetValueOrDefault(key) is { WarSince: not null, PeaceOn: null }) continue;
+                if (wars.Contains(key)) continue;
                 var weight = weights[index] / total;
                 if (restrictions.Contains((country.Id, partner.Id)) || restrictions.Contains((partner.Id, country.Id)))
                     weight *= .45;

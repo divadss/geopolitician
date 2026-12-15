@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import TerritoryIcon from './TerritoryIcon.vue'
 import { budgetTotals } from './budget'
@@ -258,7 +259,7 @@ const fiscal = computed(() => {
         <dt>Facility interest awaiting payment</dt><dd>{{ money(banking.balance.centralBankInterestPayable) }}</dd>
       </div>
       <div><dt>Equity</dt><dd>{{ money(banking.balance.equity) }}</dd></div>
-      <div><dt>Rate on new loans</dt><dd>{{ percent.format(banking.newLoanRate) }}</dd></div>
+      <div><dt>Rate on new loans</dt><dd>{{ percent.format(banking.newLoanRate) }}<CreditButton metric="loanPremium" /></dd></div>
       <div><dt>Average rate on performing loans</dt><dd>{{ percent.format(banking.portfolioRate) }}</dd></div>
       <div><dt>Deposit rate</dt><dd>{{ percent.format(banking.depositRate) }}</dd></div>
       <div v-if="banking.capitalConstrained"><dt>Credit conditions</dt><dd>Constrained by bank capital</dd></div>

@@ -84,6 +84,8 @@ In a paired 187-day replay with a single loaded scenario, the two engine builds 
 
 ### Browser and shared world overview
 
+The [Web Workers study](WEB-WORKERS.md) compares local processing with worker round trips for atlas search, regional map data and world updates. It includes a reproducible browser benchmark and Czech and English input timings.
+
 MapLibre has its own content-hashed bundle. The entry and its map dependency measured 126.34 and 285.02 kB with gzip after adding the binary protocol. The previous combined entry measured 404.60 kB. The first visit loads both files. Subsequent application updates can reuse the map library while the same asset is cached. These are bundle sizes, excluding styles, tiles and other requests.
 
 Infrastructure uses a MapLibre symbol layer and one HTML button for the last focused site. Multiple civic events use clustered points and an accessible event picker. The camera updates visible counts without rebuilding those markers. The browser test exercises 101 civic events with zero individual HTML map markers. It checks click selection and keyboard access. Hardware frame times still require a device benchmark.
@@ -154,6 +156,32 @@ The original tiling comparison, before overview simplification, used the same Ch
 | Equator | 0 | 0 | 3 |
 
 The Playwright performance tests compare all 13 regional metrics with the full regional API for all 3,470 regions and reconstruct a complete response from a daily update. They run against the test server's temporary database.
+
+### Opt-in SIMD comparison for World 2000
+
+Run from the repository root in Release on an idle machine with hardware acceleration. The CLI writes CSV to standard output and reports the vector width, input sizes and SHA-256 checks to standard error. The public engine constructor keeps the scalar implementation. Only the benchmark opts into SIMD. A machine without hardware acceleration can run the game and the fallback tests, but the benchmark refuses to compare two scalar runs.
+
+```powershell
+dotnet build src/WorldSim.Cli -c Release
+dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll benchmark-simd data/scenarios/00-world.json 367
+dotnet test tests/WorldSim.Tests -c Release --filter FullyQualifiedName~SimdTests
+```
+
+The two engines share the scenario and advance independently with shocks enabled. Warm-up covers up to 367 days per engine. Six timed pairs start from a fresh world and alternate the first implementation. Only advancing time is measured. Scenario loading, initial state creation, serialization, SQLite and the browser are excluded. The command stops on any mismatch between the two final world fingerprints in a pair.
+
+Two shorter measurements use the warm-up world's settled data. The delivery benchmark splits shipment volumes by shipping mode and repeatedly adds them to a route buffer. The polling benchmark repeatedly normalizes each region's published party shares. These workloads reproduce the array sizes and arithmetic of the inner loops. They omit the surrounding market and survey calculations. Each sample resets the buffers outside the timed interval. After 12 warm-up pairs the command records 12 alternating pairs, reporting milliseconds per pass averaged over 1,024 delivery passes or 128 polling passes.
+
+The delivery calculation adds the two sources before updating the route. Polls retain the original sum order and multiply each weight by 100 before division. Both loops finish remaining elements with scalar arithmetic. Tests compare IEEE 754 bit patterns for short and incomplete vectors, rounding-sensitive values, missing sea deliveries and zero totals.
+
+[Local measurements](calibration/simd-world-2000.csv) on Windows, AMD Ryzen 9 3900X, .NET 11.0.0 Release, four doubles per vector. Medians are calculated separately for the two columns. Of the 3,470 regional lists, 2,520 fit at least one full vector.
+
+| Workload | Scalar median | SIMD median | Pairs faster with SIMD |
+|---|---:|---:|---:|
+| Add deliveries on 32,222 routes | 32.72 µs | 13.52 µs | 12 / 12 |
+| Normalize 3,470 regional lists once | 34.50 µs | 25.84 µs | 12 / 12 |
+| Advance 367 days | 5.416 s | 5.450 s | 3 / 6 |
+
+The final world on 2 January 2001 matched in all six pairs and the warm-up (SHA-256 `7B2D309FBE34DD0B5DA580887F025B4F59FAED511FF65F15A01FFDA52DCD6A79`). The small loops consistently took less time. The full run ranged from 5.8% faster to 6.0% slower with SIMD. These results do not establish an overall speedup, so the prototype remains opt-in.
 
 ## Earlier small-world reference
 

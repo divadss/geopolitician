@@ -1,6 +1,6 @@
 # Průvodce atlasem World 2000
 
-Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nastavení a sledované země se ukládají do tohoto prohlížeče. Zprávy a vysvětlení vytvořená simulací jsou v původním jazyce.
+Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nastavení a sledované země se ukládají do tohoto prohlížeče. Přepnutí jazyka změní i názvy zemí, popisky mapy a překlady zpráv včetně starších záznamů. U zpráv bez českého překladu se zobrazí původní znění. Země lze hledat i podle původního názvu nebo kódu.
 
 ## Mapa a vyhledávání
 
@@ -10,6 +10,14 @@ Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nas
 - Na počítači lze změnit šířku panelu. Na telefonu mění svislý tah v záhlaví jeho výšku, vodorovný tah přepíná karty.
 - **Režim soustředění** skryje ovládací prvky. Vrátíte je tlačítkem v rohu nebo klávesou **Esc**.
 
+## Členství v mezinárodních organizacích
+
+V profilu státu otevřete **Diplomacie → Mezinárodní organizace** a rozbalte název organizace. Oddíl **Dopad na stát v simulaci** vysvětluje práva a závazky podle stavu k vybranému datu. U OSN například rozlišuje hlasování ve Valném shromáždění a místo v Radě bezpečnosti. U EU ukazuje poslední uzavřený měsíc s platbami, u OPEC dohodnutou kvótu a skutečnou těžbu. V detailu MMF najdete čerpanou částku a zůstatek dluhu v měně státu. U Světové banky jsou úvěry, splátky a účel projektu v přehledu za uzavřený měsíc.
+
+Rozhodnutí přijímají vlády v simulaci. Rozbalením řádku nic neodsouhlasíte. Při změně uloženého data se obnoví i tehdejší práva a poslední výsledky. U pozastavených práv zůstává členství v přehledu. OECD, APEC a SAARC jsou pouze v historickém katalogu. Přehled pravidel a použitých odhadů je v [popisu modelu](calibration/organizations.md).
+
+Váha společného členství se používá pouze při odhadu výchozích vztahů mezi dvěma státy. Váhy společných organizací se sčítají nejvýše do uvedeného limitu. U dvojic s přímo zadaným vztahem má přednost zadaná hodnota.
+
 ## Co znamenají čísla
 
 **Přehled světa** používá dostupné účty. U globální nezaměstnanosti je základem pracovní síla regionů. Do světových grafů vstupují jen měsíce s úplným pokrytím. Anualizované HDP je dvanáctinásobek měsíčního výkonu. Podíly odvětví vycházejí z hrubé přidané hodnoty bez daní z produktů.
@@ -18,7 +26,17 @@ Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nas
 
 **Žebříčky** umí porovnat až pět zemí a vykreslit ukazatel na mapě. Filtry zachovávají světové pořadí, světový průměr i medián. Organizace vycházejí z členství při zahájení scénáře. U populace, HDP, reálného HDP a HDP na obyvatele lze přehrát až 13 publikovaných měsíců. Export během přehrávání obsahuje jen tyto čtyři ukazatele k zobrazenému datu. Delší vývoj dvou zemí najdete v deníku.
 
+## Válečné koalice
+
+V profilu zapojené země otevřete **Diplomacie → Válečné koalice**. U každé strany číslo se znaménkem plus udává počet dalších států. Po rozbalení uvidíte, kdo podepsal společné vyhlášení války, kdo se připojil později, kdy a z jakého důvodu. Vojenský přehled uchovává tyto informace i po uzavření míru.
+
+Vlády vyjednávají samostatně. Každých 30 dní mohou spojenci přizvat další země. Člen obranného paktu může nejprve poskytnout pomoc a teprve později schválit vstup. Jedna válka tak může postupně zasáhnout i několik kontinentů. Skutečnou účast v konkrétní bitvě najdete v jejím denním přehledu.
+
+V přehledu **Diplomacie → Válečné koalice** rozbalte název koalice. U členů uvidíte důvod vstupu, datum a podporu míru. Přímá účast se počítá od prvního zaznamenaného zapojení. Přislíbená pomoc má vlastní seznam. Odchod ponechá v historii datum i důvod. V přehledu konfliktu najdete i jednotlivé regiony s místními účastníky a jejich příměřími.
+
 ## Zprávy, archiv a oprávnění
+
+Hromadné vstupy do jedné války mají společnou zprávu. Rozbalením zobrazíte jednotlivé země. Vyhledávání a filtry pracují i s původními událostmi uvnitř skupiny.
 
 **Zpravodajství** třídí poslední dostupné zprávy do pěti stupňů podle typu a územního dosahu. Ve starších zprávách lze listovat v deníku. U událostí s doloženou příčinou se dá projít řetězec předchozích událostí.
 

@@ -48,7 +48,8 @@ export function priority(e: WorldEvent) {
   return e.regionId ? 1 : 0
 }
 export function concerns(e: WorldEvent, ids: string[]) {
-  return ids.includes(e.countryId) || !!e.partnerCountryId && ids.includes(e.partnerCountryId)
+  return ids.includes(e.countryId) || !!e.partnerCountryId && ids.includes(e.partnerCountryId) ||
+    !!e.reports?.some(r => ids.includes(r.countryId) || !!r.partnerCountryId && ids.includes(r.partnerCountryId))
 }
 export function displayCountry(c:{id:string;name:string;flag?:string|null}) {
   return prefs.language==='cs' ? czechName(c.id) ?? c.name : c.name

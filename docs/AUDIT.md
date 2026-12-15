@@ -1,3 +1,7 @@
+[Výsledky po úpravách koalic](AUDIT-COALITIONS-AFTER.md) zahrnují změny obchodních omezení, přímé účasti a mírových dohod.
+
+[Audit světové války a koalic z 15. prosince 2026](AUDIT-COALITIONS.md) porovnává deset běžných simulací s vyvolanými krizemi a zátěžovými testy až 97 států.
+
 [Výsledky po opravách a nové srovnání všech zemí](calibration/opravy-auditu.md) navazují na níže uvedený původní stav.
 
 [Aktuální průřezový audit World 2000 z 13. prosince 2026](AUDIT-2026-12-13.md) zahrnuje i srovnání jednotlivých zemí.

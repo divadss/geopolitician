@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reportText } from './observer/reports'
 import { percentLabel, numberFormat, dateFormat, periodLabel } from './format'
 import { loadInfrastructure, nearbyPorts } from './observer/geography-data'
 import ClockProgress from './ClockProgress.vue'
@@ -11,7 +12,7 @@ import AtlasDesk from './observer/AtlasDesk.vue'
 import { prefs, star, displayCountry } from './observer/preferences'
 import { t } from './observer/locale'
 import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
-import { localPlace, localRegion, localLocation } from './observer/place-names'
+import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
 import { civicBadge } from './map-points'
 import { siteImage } from './infrastructure-icons'
@@ -19,6 +20,8 @@ import { eventImage } from './event-icons'
 import { accessible, metricAvailable } from './map-metrics'
 import MapCanvas from './MapCanvas.vue'
 import AccountPanel from './AccountPanel.vue'
+import CreditButton from './CreditButton.vue'
+import { creditEditor, panelActions, type Shortcut } from './interventions'
 import { panels } from './panels'
 import { preload, cancelPreload } from './preload'
 import JournalPanel from './JournalPanel.vue'
@@ -62,7 +65,7 @@ const world = shallowRef<World>()
 const militaryOnMap = computed(() => world.value?.militaryMarkers.map(territoryMarker) ?? [])
 const battlesOnMap = computed(() => world.value?.battleMarkers.map(territoryMarker) ?? [])
 const civicOnMap = computed(() => world.value?.civicMarkers.map(territoryMarker) ?? [])
-const reservesOnMap = computed(() => world.value?.nuclearReserves.map(territoryMarker) ?? [])
+const reservesOnMap = computed(() => world.value?.nuclearReserves.filter(item => item.available > 0).map(territoryMarker) ?? [])
 const journeysOnMap = computed(() => world.value?.journeys.map(item => ({
   ...item, path: item.path.map(territoryPoint), destination: territoryPoint(item.destination),
 })) ?? [])
@@ -141,13 +144,14 @@ const balance = ref<number | null>(null)
 const accountPanel = ref<InstanceType<typeof AccountPanel>>()
 const loadInterventions = () => import('./InterventionPanel.vue')
 const InterventionPanel = shallowRef<Awaited<ReturnType<typeof loadInterventions>>['default']>()
-const interventions = ref<{ open(): void }>()
-async function intervene() {
+const interventions = ref<{ open(shortcut?: Shortcut): void }>()
+async function intervene(shortcut?: Shortcut) {
   const target = selected.value
+  const viewDate = date.value
   try {
     InterventionPanel.value ??= (await loadInterventions()).default
     await nextTick()
-    if (target === selected.value) interventions.value?.open()
+    if (target === selected.value && viewDate === date.value) interventions.value?.open(shortcut)
   } catch (reason) { report(reason) }
 }
 function interventionApplied() {
@@ -256,6 +260,7 @@ const interventionContext = computed(() => country.value && scenario.value?.id =
   date: date.value, balance: balance.value, admin: canControl.value, paused: world.value.paused,
 } : undefined)
 const inlineContext = computed(() => balance.value != null && !date.value ? interventionContext.value : undefined)
+provide(creditEditor, { available: computed(() => !!inlineContext.value), open: intervene })
 const atlasCountries = computed(() => {
   const states = world.value?.constitution?.states ?? []
   const originals = states.length ? [...(atlas.value?.countries ?? [])] : atlas.value?.countries ?? []
@@ -298,7 +303,13 @@ const atlasIndex = computed(() => {
   }
   return entries
 })
+watch(atlasCountries, indexCountryNames)
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
+const flagLabel = computed(() => {
+  const entry = atlasEntry.value
+  const name = entry?.region?.flag ? localRegion(entry.region) : entry ? displayCountry(entry.country) : selectedName.value
+  return prefs.language === 'cs' ? t('Flag') + ' · ' + name : name + ' flag'
+})
 const selectedFlag = computed(() => atlasEntry.value?.region?.flag || atlasEntry.value?.country.flag || country.value?.flag)
 const otherTerritory = computed(() => atlas.value?.territories.find(item => item.id === selected.value))
 const territory = computed(() => atlasEntry.value?.region ? region.value : region.value ?? country.value)
@@ -310,7 +321,7 @@ const sizeControls = ref(false)
 const sheet = ref(2)
 const lens = ref<Lens>('growth')
 const { rows, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
-  useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens, computed(() => metric.value === 'thematic'))
+  useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens, computed(() => metric.value === 'thematic'), t, displayCountry)
 provide(rankingKey, rankings)
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
 const relative = computed(() => metric.value === 'thematic' && lens.value !== 'relations' && lens.value !== 'borders')
@@ -826,7 +837,7 @@ function closeArmy() {
   void nextTick(() => {
     closingArmy = false
     if (modalInspector.value) panelClose.value?.focus({ preventScroll: true })
-    else if (!target || !map.value?.focusArmyMarker(target.regionId, target.fleet ? target.countryId : undefined))
+    else if (!target || !map.value?.focusArmyMarker(target.regionId, target.countryId, target.fleet))
       countryPicker.value?.focus({ preventScroll: true })
   })
 }
@@ -932,7 +943,8 @@ function openNews(entry: WorldEvent) {
 }
 
 function keyboard(event: KeyboardEvent) {
-  if (event.target instanceof Element && event.target.closest('dialog')) return
+  // A refresh of a quote can remove the focused input while the modal stays open.
+  if (document.querySelector('dialog:modal') || (event.target instanceof Element && event.target.closest('dialog'))) return
   if (event.key==='Escape' && immersive.value) { toggleFocus(); return }
   if (!modalInspector.value && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
     event.preventDefault()
@@ -1079,11 +1091,11 @@ onUnmounted(() => {
           @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
         >
           <option value="">Find a territory</option>
-          <optgroup v-if="world?.constitution?.federations.length" label="Federations">
-            <option v-for="f in world.constitution.federations" :key="f.id" :value="f.id">{{ f.name }} · Presidency</option>
+          <optgroup v-if="world?.constitution?.federations.length" :label="t('Federations')">
+            <option v-for="f in world.constitution.federations" :key="f.id" :value="f.id">{{ displayCountry(f) }} · Presidency</option>
           </optgroup>
           <option v-for="item in atlasCountries" :key="item.id" :value="item.id">{{ displayCountry(item) }}</option>
-          <optgroup v-if="atlas.territories.length" label="Geographic areas">
+          <optgroup v-if="atlas.territories.length" :label="t('Geographic areas')">
             <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
           </optgroup>
         </select>
@@ -1145,6 +1157,7 @@ onUnmounted(() => {
             :administration-regions="showAdministration ? world?.administration?.filter(item => item.administrator !== item.recognizedTerritory).map(item => item.regionId) ?? [] : []"
             :occupations="showAdministration ? world?.occupations ?? [] : []"
             :contested-regions="showAdministration ? world?.contestedControl?.map(item => item.regionId) ?? [] : []"
+            :opposition-regions="showAdministration ? world?.oppositionRegions ?? [] : []"
             :cessions="sovereignty" :constitution="world?.constitution"
             :nuclear-reserves="showMilitary ? reservesOnMap : []"
             @journey="followJourney" @fleet="openFleet"
@@ -1250,7 +1263,7 @@ onUnmounted(() => {
                 <p v-if="scenario?.hasSecurity && stationCount && mapZoom < 4" class="map-layer-hint">Bases appear at zoom 4.
                   <button class="text-button" @click="map?.zoomToSites(); closeLayers()">Zoom in</button>
                 </p>
-                <label v-if="world?.administration?.length || world?.occupations?.length || world?.contestedControl?.length"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>
+                <label v-if="world?.administration?.length || world?.occupations?.length || world?.contestedControl?.length || world?.oppositionRegions?.length"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>
                 <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
                 <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals
                   <span class="site-key"><img :src="siteImage('port', 'civil')" alt=""><img :src="siteImage('airport', 'civil')" alt=""></span>
@@ -1268,7 +1281,7 @@ onUnmounted(() => {
                   @change="selectInfrastructure(($event.target as HTMLSelectElement).value)"
                 >
                   <option value="">Find a site</option>
-                  <optgroup v-for="group in infrastructureGroups" :key="group.kind" :label="infrastructureLabels[group.kind]">
+                  <optgroup v-for="group in infrastructureGroups" :key="group.kind" :label="t(infrastructureLabels[group.kind])">
                     <option v-for="site in group.sites" :key="site.id" :value="site.id">
                       {{ localPlace(site.name) }}
                     </option>
@@ -1301,7 +1314,8 @@ onUnmounted(() => {
             <span v-if="showSeaRegions && selectedSea">{{ localPlace(selectedSea.name) }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
             <div v-if="showAdministration && world?.occupations?.length" class="legend">Striped regions indicate military occupation</div>
             <div v-if="showAdministration && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
-            <div v-if="physicalLayer" class="legend" :aria-label="physicalLayers[physicalLayer].label">
+            <div v-if="showAdministration && world?.oppositionRegions?.length" class="legend">Purple borders indicate majority control by the domestic opposition</div>
+            <div v-if="physicalLayer" class="legend" :aria-label="t(physicalLayers[physicalLayer].label)">
               <div v-for="(color, label) in physicalLayers[physicalLayer].colors" :key="label"><i :style="{ background: color }" />{{ label }}</div>
             </div>
             <div v-if="basemap !== 'political' && (rivers || lakes)" class="legend" aria-label="Water">
@@ -1311,7 +1325,7 @@ onUnmounted(() => {
             <div v-if="metric !== 'none'" class="legend">
               <div class="scope-label">
                 <span>{{ relative ? (locked ? 'Locked scale' : 'Relative rank') : 'Fixed scale' }}</span>
-                · {{ regionMetric ? 'Regions' : 'Countries' }} ({{ coverage }}) · {{ world?.date }}
+                · {{ regionMetric ? 'Regions' : 'Countries' }} ({{ coverage }})<template v-if="date && world"> · {{ world.date }}</template>
               </div>
               <div v-for="(label, index) in legend" :key="label"><i :style="{ background: mapPalette[index] }" />{{ label }}</div>
               <div><i class="missing" />Data unavailable</div>
@@ -1334,7 +1348,7 @@ onUnmounted(() => {
                   </svg>
                   <h2 id="army-title">{{ t(armyTarget.fleet ? 'Fleet ·' : 'Army ·') }} {{ localPlace(armyTarget.name) }}</h2>
                 </div>
-                <div class="inspector-meta"><time :datetime="world.date">{{ displayDate(world.date) }}</time></div>
+                <div v-if="date" class="inspector-meta"><time :datetime="world.date">{{ displayDate(world.date) }}</time></div>
               </div>
             </header>
             <div ref="inspectorBody" class="inspector-body">
@@ -1454,7 +1468,7 @@ onUnmounted(() => {
                 <div class="territory-title">
                   <div
                     v-if="selectedFlag" class="flag" role="img"
-                    :aria-label="(atlasEntry?.region?.flag ? atlasEntry.region.name : atlasEntry?.country.name ?? selectedName) + ' flag'"
+                    :aria-label="flagLabel"
                   >
                     <svg viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(selectedFlag, atlasEntry?.region?.flagSprite)" width="100%" height="100%" /></svg>
                   </div>
@@ -1473,7 +1487,7 @@ onUnmounted(() => {
                       <span v-if="otherTerritory">Geographic area</span>
                       <span v-else>{{ atlasEntry?.region || region ? 'Region' : atlasEntry?.country.administration ?? 'Country' }}</span>
                       <span v-if="world?.constitution?.states.some(s => s.id === selected)">Simulated national flag</span>
-                      <time v-if="territory && world" :datetime="world.date">{{ date ? 'Snapshot · ' : '' }}{{ displayDate(world.date) }}</time>
+                      <time v-if="date && territory && world" :datetime="world.date">Snapshot · {{ displayDate(world.date) }}</time>
                     </p>
                   </div>
                 </div>
@@ -1514,6 +1528,12 @@ onUnmounted(() => {
                 <h3 v-if="tab !== 'battle' && !primary.includes(tab)" class="territory-topic-title">
                   <TerritoryIcon :name="tab" />{{ territoryTabLabels[tab] }}
                 </h3>
+                <details v-if="inlineContext && panelActions[tab]" :key="tab" class="country-credits">
+                  <summary>{{ t('Change for credits') }}</summary>
+                  <div>
+                    <CreditButton v-for="id in panelActions[tab]" :key="id" :metric="id" expanded />
+                  </div>
+                </details>
                 <TerritoryOverview
                   v-if="tab === 'overview'" :key="selected" :country="country" :region="region"
                   :intervention="inlineContext" :migration-routes="loadedTerritory === selected && world ? world.migrationRoutes : []"
@@ -1540,7 +1560,7 @@ onUnmounted(() => {
                 >
                   <template #treaties>
                     <TerritoryProfilePanel
-                      v-if="tab === 'diplomacy' && !region && historicalProfile"
+                      v-if="tab === 'diplomacy' && !region && historicalProfile" :key="selected"
                       :profile="historicalProfile" :regional="false" section="diplomacy" :focus-europe="focusEurope"
                     />
                   </template>
@@ -1587,7 +1607,7 @@ onUnmounted(() => {
                     v-if="country.energy.origin" v-model:carrier="powerCarrier" :energy="country.energy"
                     :region="region?.id" :country-name="displayCountry(country)" :location="dispatchLocation" @map="setLens"
                   />
-                  <h4 v-if="country.energy.origin"><span v-if="region">{{ localPlace(region.name) }} · </span>Energy contracts · model units</h4>
+                  <h4 v-if="country.energy.origin"><span v-if="region">{{ localRegion(region) }} · </span>Energy contracts · model units</h4>
                   <dl aria-label="Energy balance">
                     <template v-if="region?.accounts?.energyHouseholdDemand != null">
                       <div><dt>Household energy demand</dt><dd>{{ numbers.format(region.accounts.energyHouseholdDemand) }} units</dd></div>
@@ -1598,7 +1618,7 @@ onUnmounted(() => {
                       <div><dt>Household energy supplied</dt><dd>{{ numbers.format(country.energy.household.use) }} units</dd></div>
                     </template>
                     <div><dt>Industrial energy coverage</dt><dd>{{ percent(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
-                    <div><dt>Energy stock</dt><dd>{{ numbers.format(region?.energyStock ?? country.energy.stock) }} units</dd></div>
+                    <div><dt>Energy stock</dt><dd>{{ numbers.format(region?.energyStock ?? country.energy.stock) }} units<CreditButton metric="energyStock" /></dd></div>
                     <div v-if="region?.accounts?.domesticEnergyNet">
                       <dt>{{ region.accounts.domesticEnergyNet > 0 ? 'Received from other regions' : 'Sent to other regions' }}</dt>
                       <dd>{{ numbers.format(Math.abs(region.accounts.domesticEnergyNet)) }} units</dd>
@@ -1654,7 +1674,7 @@ onUnmounted(() => {
                     <p v-else-if="!country.budget" class="comparison-note">Collections and balance appear after the first monthly close.</p>
                     <dl aria-label="Current taxes">
                       <div><dt>Current sales tax</dt><dd>{{ percent(country.salesTaxRate) }}</dd></div>
-                      <div><dt>Current income tax</dt><dd>{{ percent(country.incomeTaxRate) }}</dd></div>
+                      <div><dt>Current income tax</dt><dd>{{ percent(country.incomeTaxRate) }}<CreditButton metric="incomeTax" /></dd></div>
                       <template v-if="country.budget || country.economyReport">
                         <div><dt>Income tax collected</dt><dd>{{ formatMoney(country.incomeTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
                         <div><dt>Sales tax collected</dt><dd>{{ formatMoney(country.salesTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
@@ -1676,7 +1696,7 @@ onUnmounted(() => {
               <article v-if="cause" ref="causeCard" class="cause" tabindex="-1">
                 <span class="eyebrow">{{ displayDate(cause.date) }}</span>
                 <h3>{{ cause.title }}</h3>
-                <p>{{ cause.explanation }}</p>
+                <p>{{ reportText(cause.explanation) }}</p>
                 <button v-if="cause.type === 'european_decision' && country?.id === cause.countryId" @click="showEuropeanDecision">View EU status →</button>
                 <button v-if="cause.causeId && journal" @click="journal.chainOf(cause.id)">Why did this happen?</button>
                 <button v-if="cause.causeId" class="text-button" @click="openCause(cause.causeId)">Trace the cause →</button>
@@ -1716,3 +1736,9 @@ onUnmounted(() => {
     </main>
   </div>
 </template>
+
+<style scoped>
+.country-credits { margin-block: 4px 10px; font-size: 13px }
+.country-credits summary { color: var(--gold); cursor: pointer; padding: 6px 0 }
+.country-credits > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 5px }
+</style>

@@ -46,9 +46,9 @@ internal static class ParticipationCalendar
 
     public static IEnumerable<ParticipationRequest> Requests(DisputeState dispute, BattleState battle, FrontDefinition front, DateOnly date)
     {
-        yield return new(battle.Id, battle.RegionId, dispute.SideA, ConflictSide.A, front.ParticipationA, battle.MoraleA ?? 50);
+        yield return new(battle.Id, battle.RegionId, battle.LocalParties?.SideA ?? dispute.SideA, ConflictSide.A, front.ParticipationA, battle.MoraleA ?? 50);
         var opposition = dispute.DomesticOpposition;
-        yield return new(battle.Id, battle.RegionId, opposition?.Id ?? dispute.SideB, ConflictSide.B, front.ParticipationB,
+        yield return new(battle.Id, battle.RegionId, opposition?.Id ?? battle.LocalParties?.SideB ?? dispute.SideB, ConflictSide.B, front.ParticipationB,
             battle.MoraleB ?? 50, opposition?.Readiness, opposition?.Name);
         foreach (var member in front.Coalition ?? [])
         {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localRegion } from './observer/place-names'
 import { percentLabel } from './format'
 import { computed, ref, shallowRef } from 'vue'
 import type { PoliticalReport } from './api'
@@ -32,7 +33,7 @@ const results = computed(() => props.life.regions.map(r => {
   values.sort((a, b) => b.total - a.total)
   const total = values.reduce((n, p) => n + p.total, 0)
   const winner = total && values[0]?.total !== values[1]?.total ? values[0] : null
-  return { id: r.id, name: r.name, winner, share: winner ? 100 * winner.total / total : 0 }
+  return { id: r.id, name: localRegion(r), winner, share: winner ? 100 * winner.total / total : 0 }
 }))
 const selected = computed(() => results.value.find(r => r.id === current.value) ?? results.value[0])
 const shapes = computed(() => {

@@ -89,7 +89,7 @@ internal static class MarketDynamics
 
     public static HousingMarket Housing(HousingMarket? old, long population, long openingCapacity, double investment,
         double reference, double rate, double employment, double creditShare, double householdSize = 2.55, double damage = 0, double annualPressure = 0,
-        double location = 1, double visitorLoad = 0, double? initialRent = null, double incomeLevel = 1)
+        double location = 1, double visitorLoad = 0, double? initialRent = null, double incomeLevel = 1, double construction = 1)
     {
         var required = Math.Max(1, population / householdSize);
         var openingHomes = old?.Homes ?? Math.Max(required, openingCapacity / householdSize);
@@ -102,6 +102,7 @@ internal static class MarketDynamics
         var financed = Math.Clamp(1.8 * intensity / (1 + 3 * Math.Max(0, rate)), 0, 1);
         var overcrowding = Math.Max(0, required / openingHomes - 1);
         built += openingHomes * Math.Clamp(annualPressure + overcrowding - .01, 0, .09) / 12 * tight * financed;
+        built *= construction;
         var homes = Math.Max(1, openingHomes * .9995 + built);
         var usable = Math.Max(1, homes * (1 - damage) * (1 - Math.Min(.07, .16 * visitorLoad)));
         var vacancy = Math.Max(0, 1 - required / usable);

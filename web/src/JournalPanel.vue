@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { reportText } from './observer/reports'
 import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
 import { chartMetric, federalMetric, metrics, type Metric } from './observer/trend-metrics'
-import { displayCountry } from './observer/preferences'
+import { displayCountry, prefs } from './observer/preferences'
 import MigrationReports from './observer/MigrationReports.vue'
 import Spark from './observer/AtlasSpark.vue'
 import { rankingKey } from './observer/atlas'
@@ -96,7 +97,7 @@ const busy = ref(false)
 const metric = ref<Metric>('population')
 const indexed = ref(false)
 const months = ref(60)
-const sorted = computed(() => [...props.countries].sort((a, b) => a.name.localeCompare(b.name, 'en')))
+const sorted = computed(() => [...props.countries].sort((a, b) => displayCountry(a).localeCompare(displayCountry(b), prefs.language)))
 const federations = computed(() => [edition.value?.primary, edition.value?.comparison]
   .flatMap(p => p?.name ? [{ id: p.id, name: p.name }] : []))
 function name(id: string) {
@@ -284,7 +285,7 @@ function format(n?: number) {
             <article v-for="(link, i) of chain.links" :key="link.id" class="cause-step">
               <small>{{ i + 1 }} / {{ chain.links.length }} · {{ link.date }} · {{ name(link.countryId) }}</small>
               <h3><button @click="openEntry(link)">{{ link.title }}</button></h3>
-              <p>{{ link.explanation }}</p>
+              <p>{{ reportText(link.explanation) }}</p>
             </article>
           </template>
         </section>
@@ -328,7 +329,7 @@ function format(n?: number) {
               <MigrationReports v-if="story.reports" :location-name="id=>countries.flatMap(c=>c.regions).find(r=>r.id===id)?.name ?? name(id)" :reports="story.reports" @story="openEntry" @trace="trace" />
               <template v-else>
                 <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
-                <p>{{ story.explanation }}</p>
+                <p>{{ reportText(story.explanation) }}</p>
                 <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
               </template>
             </article>

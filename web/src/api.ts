@@ -128,6 +128,21 @@ export interface TerritoryProfile {
     memberSince: string | null
     participationStatus: string | null
     participationStatusSince: string | null
+    active?: boolean
+    settlement?: {
+      month: string; grantsPaid: number; grantsReceived: number; lent: number; receivable: number; borrowed: number; outstanding: number
+      servicePaid: number; serviceReceived: number; projects: string[]; fundDraw: number | null; fundBalance: number | null
+      currency: string; quota: number | null; production: number | null; reduction: number | null
+    } | null
+    actions?: { on: string; decision: string; yes: number; total: number; partner: string | null }[]
+    agreementPartner?: string | null
+    agreementOn?: string | null
+    successorSince?: string | null
+    openingTies: { weight: number; limit: number } | null
+    councilSeat: 'Permanent' | 'Elected' | null
+    blocCohesion: number | null
+    pactCredibility: number | null
+    programMonths: number | null
     flag: string | null
   }[]
   assurances?: { name: string; kind: string; since: string; provider: boolean; recipient: boolean }[]
@@ -235,6 +250,7 @@ export interface PassengerTransfer {
 }
 
 export interface PassengerRoute {
+  routeId?: string | null
   departure?: RouteEndpoint | null
   gateway?: RouteEndpoint | null
   from: RouteEndpoint
@@ -894,7 +910,7 @@ export interface CountryProgress {
     capitalUsd: number; contagion: number; financialCentre?: string; shiftedUsd: number; hostedUsd: number
     loanBalanceUsd: number; aidUsd: number; serviceUsd: number; investmentAppeal: number; netBorrowingUsd: number
     investors: { partner: string; capitalUsd: number; newInvestmentUsd: number; exposureUsd: number; stress: number; influence: number }[]
-    programs: { recipient: string; started: string; purpose: string; outstandingUsd: number; disbursedUsd: number
+    programs: { organization?: string; recipient: string; started: string; purpose: string; outstandingUsd: number; disbursedUsd: number
       principalUsd: number; interestUsd: number; grantUsd: number; months: number; arrears: number }[]
   }
 }
@@ -1283,6 +1299,7 @@ export interface World {
   administration: RegionalAdministration[]
   occupations: RegionalOccupation[]
   contestedControl: { regionId: string; since: string; claimants: string[] }[]
+  oppositionRegions?: string[]
   nuclearReserves: NuclearReserveMarker[]
   date: string
   revision: number
@@ -1421,7 +1438,7 @@ export interface ServiceMonth {
 }
 
 export interface NuclearAffairs {
-  reports?: { eventId: string; diplomaticAlert?: boolean; on: string; partner: string | null; carePressure: number }[]
+  reports?: { eventId: string; diplomaticAlert?: boolean; usedBy?: string | null; on: string; partner: string | null; carePressure: number }[]
   settledMonth: string | null
   marketShock: number
   position: {
@@ -1452,11 +1469,16 @@ export interface Site {
   civilJobs:number; publicSupport:number; history:{date:string; personnel:number; status:string}[]
 }
 export interface ConflictEpisode {
+  initiator?: string | null
+  partners?: { countryId: string; ally: string; sponsor: string; on: string; basis: string; jointDeclaration: boolean
+    leftOn?: string | null; exitReason?: string; consent?: number; jointPeace?: boolean }[]
+  assistance?: { countryId: string; decision: string }[]
   participants?: string[]
   onNationalTerritory: boolean
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
-  fronts:{id:string; regionId:string; status:string; activeDays:number; outcome?:string; pauseReason?:string}[]
+  fronts:{id:string; regionId:string; status:string; activeDays:number; localParties?: {sideA:string; sideB:string}; openedOn?:string; closedOn?:string; outcome?:string; pauseReason?:string}[]
   chronicle?:{
+    participants?: string[]
     seaContactDays?: number; lastSeaContact?: string
     firstContact?:string; lastContact?:string; phase:string; days:number; frontDays:number; rounds:number; grievance:number
     pauses:number; resumptions:number; consentA:number; consentB:number; serviceDeaths:number; civilDeaths:number
@@ -1522,6 +1544,13 @@ export interface SecurityProfile {
   burden?:{trauma:number; protests:number; informality:number; recovery:number; missing:number; captive:number; disabled:number
     indirectDeaths:number; aidUsd:number; reparationsUsd:number; hostFeesUsd:number; emergencyDebtUsd:number} | null
   nuclearAffairs: NuclearAffairs | null
+  civilConflicts?: {
+    warId: string; country: string; phase: string; objective: string; opposition: string
+    since: string; asOf: string; transferOn?: string; restorationOn?: string; resolvedOn?: string
+    viability: number; recognition: number
+    regions: { regionId: string; region: string; government: number; opposition: number; foreign: number
+      support: number; administration: number; infrastructure: number; safety: number; intensity: number }[]
+  }[]
   peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
     readiness: number; spendingShare: number | null; weariness: number | null }[]
   equipment: ArmyEquipment[]
@@ -1567,7 +1596,7 @@ export interface SecurityProfile {
     rule: string; version: number; legalEffect: string; membershipSource: string; status: string;
     requiredFor: number | null; vetoes: string[]; mediationOffered: boolean | null;
     votes: { countryId: string; country: string; choice: string; permanent: boolean; reason: string }[] }[]
-  memberships: { organization: string; record: { id: string; effectiveOn: string; status: string;
+  memberships: { organization: string; record: { id: string; bodyId: string; effectiveOn: string; status: string;
     admittedOn: string | null; reason: string; source: string; historical: boolean } }[]
   foodAid: { id: string; pledgedOn: string; donor: string; recipient: string; origin: string; destination: string;
     purpose: string; pledgedUnits: number; delivered: number; monthlyCapacity: number; status: string;
@@ -1613,6 +1642,7 @@ export interface SecurityProfile {
   relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number; modeled?: boolean;
     objective: string; counterpartObjective: string
     initiator?: string | null
+    signatories?: string[]
     councils?: DefenseCouncil[] | null
     politics?: { cause: string; pressure: number; months: number; regionalStrain: number
       timeline: { on: string; decision: string }[]
@@ -1693,6 +1723,7 @@ export interface AccountHistory {
     partner?: string | null
     party?: string | null
     partyName?: string | null
+    targetName?: string | null
     direction: number
     metric: string
     label: string

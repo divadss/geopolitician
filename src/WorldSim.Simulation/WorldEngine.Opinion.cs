@@ -67,7 +67,7 @@ public sealed partial class WorldEngine
             var (a, b, since, id) = crisis;
             var state = world.Security!;
             var dispute = Pair(_scenario, state, a, b);
-            if (dispute is { WarSince: not null, PeaceOn: null }) continue;
+            if (state.Disputes.Any(d => d.Opposes(a, b))) continue;
             var attitude = BilateralDiplomacy.Score(a, b, null, dispute, state.DiplomaticRelations).FromFirst;
             if (attitude > -100 || world.Countries.Count(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState != false) != 2 ||
                 world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true)
@@ -80,15 +80,27 @@ public sealed partial class WorldEngine
                 continue;
             }
             var days = world.Date.DayNumber - since.DayNumber;
-            // Keep only elapsed time in the save. Replaying a day uses the same cabinet decision.
+            // An older checkpoint may already be past the consultation window.
             if (days >= 5 || days >= 2 && RandomEventCalendar.Sample(_scenario.EventSeed, world.Date,
                 "opinion-crisis", a + "/" + b) < 1d / (6 - days))
                 world = Declare(world, a, b, id);
+            else if (crisis.Invited == null && _scenario.Id == "world-2000")
+            {
+                var events = world.Events.ToBuilder();
+                var invited = new CoalitionDiplomacy(_scenario, state, world.Constitution, world.Countries.ToDictionary(c => c.Id),
+                    state.Defense.ToDictionary(f => f.CountryId), world.Date, events).Invite(a, b);
+                if (!invited.IsEmpty)
+                {
+                    events.Add(new(id + "/invitations", "coalition_consultation", world.Date, a, null,
+                        "Joint declaration talks opened", string.Join(", ", invited), id, PartnerCountryId: b));
+                    world = world with { Events = events.ToImmutable() };
+                }
+                remaining.Add(crisis with { Invited = invited });
+            }
             else remaining.Add(crisis);
         }
         // Both directions may be pending. A single declaration closes both.
-        var open = remaining.Where(c => Pair(_scenario, world.Security!, c.Country, c.Partner)
-            is not { WarSince: not null, PeaceOn: null }).ToImmutableArray();
+        var open = remaining.Where(c => !world.Security!.Disputes.Any(d => d.Opposes(c.Country, c.Partner))).ToImmutableArray();
         return world with { Security = world.Security! with { OpinionCrises = open.IsEmpty ? null : open } };
     }
 
@@ -98,7 +110,7 @@ public sealed partial class WorldEngine
         if (a == b || world.Countries.Any(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState == false) ||
             world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true) return world;
         var dispute = Pair(_scenario, state, a, b);
-        if (dispute is { WarSince: not null, PeaceOn: null }) return world;
+        if (state.Disputes.Any(d => d.Opposes(a, b))) return world;
         var key = BilateralDiplomacy.Key(a, b);
         if (dispute == null)
         {
@@ -118,7 +130,7 @@ public sealed partial class WorldEngine
         var previous = dispute.EarlierWars ?? [];
         if (dispute.WarSince is { } start && dispute.PeaceOn is { } end)
             previous = previous.Add(new(dispute.ActiveWarId ?? dispute.Id, start, dispute.WarStartKnown, end,
-                dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign));
+                dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
         var opened = _security!.Declaration(dispute.Id, world.Date, episode);
         var reason = $"{a} → {b} · −100";
@@ -126,6 +138,8 @@ public sealed partial class WorldEngine
         {
             Initiator = a,
             Councils = null,
+            Partners = null,
+            Refusals = null,
             Campaign = null,
             Politics = dispute.Politics is { } politics ? politics with { Responses = [] } : null,
             EarlierWars = previous,
@@ -139,11 +153,19 @@ public sealed partial class WorldEngine
             Decision = reason,
             Escalation = null
         };
+        var events = world.Events.ToBuilder();
+        if (_scenario.Id == "world-2000")
+            war = new CoalitionDiplomacy(_scenario, state, world.Constitution, world.Countries.ToDictionary(c => c.Id),
+                state.Defense.ToDictionary(f => f.CountryId), world.Date, events).Negotiate(war, opening: true,
+                    cause == null ? null : state.OpinionCrises?.FirstOrDefault(c => c.EventId == cause));
+        var signatories = (war.Partners ?? []).Select(m => m.CountryId).Prepend(a);
+        events.Add(new(episode, "war_opened", world.Date, a, null,
+            war.Partners == null ? "Vyhlášení války" : "Joint declaration of war",
+            war.Partners == null ? reason : $"{string.Join(" + ", signatories)} → {b}", cause, PartnerCountryId: b));
         return world with
         {
             Security = IntelligenceCalendar.OnDeclaration(state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date),
-            Events = world.Events.Add(new(episode, "war_opened", world.Date, a, null,
-                "Vyhlášení války", reason, cause, PartnerCountryId: b))
+            Events = events.ToImmutable()
         };
     }
 

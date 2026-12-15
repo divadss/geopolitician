@@ -134,6 +134,9 @@ public sealed partial class WorldEngine
                     accounts[home].Transfers += community.SavingsBroughtHomeUsd;
                     accounts[host].Transfers -= community.SavingsBroughtHomeUsd;
                 }
+        var sanctioned = (opening.Organizations?.Actions ?? []).Where(a => a.Decision == "Investment sanctions")
+            .Select(a => a.Country).ToHashSet();
+        var un = sanctioned.Count > 0 ? OrganizationPolicy.Roster(_scenario, opening, "UN") : null;
         for (var buyer = 0; buyer < contracts.Length; buyer++)
             foreach (var contract in contracts[buyer])
             {
@@ -146,6 +149,9 @@ public sealed partial class WorldEngine
                 var openness = (target.Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100;
                 if (target.Access != null) openness = Math.Max(openness * target.Access.FinancialAccess, .75 * target.Access.ZoneShare);
                 openness *= source.Access?.FinancialAccess ?? 1;
+                if (OrganizationPolicy.Shared(opening, "ASEAN", source.Id, target.Id) ||
+                    OrganizationPolicy.Shared(opening, "GCC", source.Id, target.Id))
+                    openness = Math.Min(1, openness * 1.15);
                 var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
                 // Tag matched shares of existing non-loan assets and wholesale funding.
                 var assets = Math.Max(0, .1 * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);
@@ -163,6 +169,7 @@ public sealed partial class WorldEngine
                 var fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment)
                     * amount * .065 * openness * (1 - risk) * (1 - .6 * stress)
                     * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
+                if (sanctioned.Contains(target.Id) && un!.Contains(source.Id)) fdi = 0;
                 accounts[buyer].Link(source.Id, fdi, claim, stress);
                 accounts[buyer].Inward += fdi;
                 accounts[seller].Outward += fdi;
@@ -245,8 +252,9 @@ public sealed partial class WorldEngine
     {
         var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
         var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities);
-        partnerships = _scenario.Id == "world-2000" ? Partnerships(world, flows) : null;
+        partnerships = _scenario.Id == "world-2000" ? Partnerships(opening, world, flows) : null;
         var links = partnerships;
+        var imf = OrganizationPolicy.Roster(_scenario, opening, "IMF");
         var countries = world.Countries.ToArray();
         var regions = world.Regions.ToArray();
         if (_scenario.Id == "world-2000") SettleHouseholdFlows(opening, world, moved, flows, regions);
@@ -310,7 +318,8 @@ public sealed partial class WorldEngine
                 var housing = MarketDynamics.Housing(previousHousing, (long)Math.Round(residents * (1 + .12 * (country.Society?.Civic?.IntegrationLoad ?? 0))), dwellings?.GetValueOrDefault(region.Id) ?? residents,
                     a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure, regionalData?.Price / 119600d ?? localCost,
                     _scenario.GlobalCalibration ? RegionalBalance.VisitorLoad(a.Tourism, residents) : 0,
-                    regionalData?.Rent / 602d, regionalData?.PerCapita / 30000d ?? 1);
+                    regionalData?.Rent / 602d, regionalData?.PerCapita / 30000d ?? 1,
+                    world.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Construction ?? 1);
                 regions[i] = region with { Housing = housing };
                 homes.Add(housing);
                 nominal += region.NominalOutput * factor;
@@ -369,7 +378,7 @@ public sealed partial class WorldEngine
                 priorOutput = EconomicFinance.AnnualNominal(old.History, _openingOutput[index]) / 12;
             var treasury = EconomicFinance.Treasury(country, taxes, nominal, priorOutput, d.Education, d.Health,
                 ResearchSpending(opening.Technology?.Countries[index], world.Technology?.Countries[index], month,
-                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal)
+                    observation.RealOutputUsd, _scenario.Currencies[currency].UnitsPerDollar), defense, annualNominal, imf.Contains(country.Id))
                 with
             { ObservedMonths = Math.Min(12, comparable.Length + 1) };
             var finance = EconomicFinance.Finance(country, housingMarket, flow.Claims, flow.Funding, flow.AtRisk / Math.Max(.001, flow.Claims), nominal);
@@ -496,6 +505,7 @@ public sealed partial class WorldEngine
                 - (country.Budget?.DebtRelief ?? 0) + (country.ForeignPrincipal?.Revaluation ?? 0)) / openingDebt;
             countries[index] = country with
             {
+                GovernmentSupport = treasury.ProgramMonths == 12 ? Math.Max(0, country.GovernmentSupport - 1) : country.GovernmentSupport,
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
                     ? BondMaturities.Close(BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
                 EconomyReport = report,

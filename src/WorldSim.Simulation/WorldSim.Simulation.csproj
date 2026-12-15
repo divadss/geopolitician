@@ -6,6 +6,7 @@
     <EmbeddedResource Include="../../data/catalogs/livelihoods-2000.json" LogicalName="livelihoods-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/industrial-accounts-2000.json" LogicalName="industrial-accounts-2000.json" />
     <InternalsVisibleTo Include="WorldSim.Tests" />
+    <InternalsVisibleTo Include="WorldSim.Cli" />
     <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
   </ItemGroup>
 </Project>

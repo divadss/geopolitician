@@ -160,7 +160,8 @@ public sealed record PreviousConflictEpisode(string Id, DateOnly BeganOn, bool S
     string Decision, ImmutableArray<BattleState> Battles, ConflictHistory? Chronicle = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Initiator = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<DefenseCouncil>? Councils = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WarPartner>? Partners = null);
 
 public sealed record FrontDefinition(string RegionId, double ParticipationA, double ParticipationB,
     double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,
@@ -302,9 +303,15 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     ImmutableArray<IntelligenceService>? Intelligence = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    ImmutableArray<OpinionCrisis>? OpinionCrises = null);
+    ImmutableArray<OpinionCrisis>? OpinionCrises = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ImmutableArray<CivilConflict>? CivilConflicts = null);
 
-public sealed record OpinionCrisis(string Country, string Partner, DateOnly Since, string EventId);
+public sealed record OpinionCrisis(string Country, string Partner, DateOnly Since, string EventId)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Invited { get; init; }
+}
 
 public sealed record CivilBulletin(CivilDamageReport Report, string CountryId, string? RegionId);
 
@@ -324,7 +331,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] MovementAccount? Travel = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NavyLedger? Navy = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefenseIndustryMonth? Industry = null, SocialBurden? Burden = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<MilitaryPresence>? RegionalStaff = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<MilitaryPresence>? RegionalStaff = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ActivityDiscount = 0);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 
@@ -337,7 +345,9 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ConflictPolitics? Politics = null, ConflictHistory? Chronicle = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Initiator = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<DefenseCouncil>? Councils = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WarPartner>? Partners = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CoalitionRefusal>? Refusals = null);
 
 public sealed record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
     double Score, int ActiveDays, double ExhaustionA, double ExhaustionB, ImmutableArray<double> RecentScores,
@@ -348,7 +358,8 @@ public sealed record BattleState(string Id, string RegionId, string Administrato
     OpeningCeasefire? OpeningAgreement = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PeakExhaustionA = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PeakExhaustionB = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PauseReason = null, bool Dynamic = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PauseReason = null, bool Dynamic = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalParties? LocalParties = null)
 {
     public bool IsStalemate => RecentScores.Length == (Dynamic ? 22 : 8) &&
         RecentScores.Max() - RecentScores.Min() <= (Dynamic ? 1.5 : 4);

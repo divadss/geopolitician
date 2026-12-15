@@ -4,7 +4,6 @@ namespace WorldSim.Simulation;
 
 internal sealed class TradeImpactAccounting(Scenario scenario, SecurityDefinition definition)
 {
-    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly TradeCaseDefinition[] _cases = [.. (definition.TradeCases ?? [])
         .Where(item => item.Panel?.RestrictionId is not null)];
 
@@ -22,27 +21,28 @@ internal sealed class TradeImpactAccounting(Scenario scenario, SecurityDefinitio
             var id = item.Panel!.RestrictionId!;
             var restriction = records.FirstOrDefault(row => row.Id == id && row.ImplementedOn is not null);
             if (restriction is null) continue;
-            var baseline = actual;
+            var selected = sanctions.StapleRoutes(item.Respondent, item.Complainant);
+            double capacity = 0, delivered = 0;
+            foreach (var index in selected)
+            {
+                var flow = actual.Flows[index];
+                capacity += flow.Capacity;
+                delivered += flow.Delivered;
+            }
+            var baseline = (Capacity: capacity, Delivered: delivered);
             if (restriction.LastSettledMonth == month && restriction.LastContractUnitsRestricted > 0)
             {
                 var capacities = definition.Links.Select(link => link.MonthlyCapacity).ToArray();
                 sanctions.Settle(security, month, capacities, out _, SanctionInstrument.Staples, excluding: id);
-                baseline = market.Close(opening, month, harvestShortfallEnabled, terminals, aid, capacities,
-                    recordTerminals: false, harvestAdjustments: harvestAdjustments, populationChanges: presence).Market;
+                baseline = market.CompareTrade(opening, month, harvestShortfallEnabled, terminals, aid, capacities,
+                    harvestAdjustments, presence, selected);
             }
 
-            var actualFlows = actual.Flows.Where(MatchesBilateralRoute).ToArray();
-            var baselineFlows = baseline.Flows.Where(MatchesBilateralRoute).ToArray();
-            var delivered = actualFlows.Sum(flow => flow.Delivered);
-            var baselineDelivered = baselineFlows.Sum(flow => flow.Delivered);
-            var shortfall = Math.Max(0, baselineDelivered - delivered);
+            var shortfall = Math.Max(0, baseline.Delivered - delivered);
             var foregoneValue = shortfall * definition.ReferencePriceUsd;
-            impacts.Add(new(item.Id, month, actualFlows.Sum(flow => flow.Capacity), delivered,
-                baselineFlows.Sum(flow => flow.Capacity), baselineDelivered, foregoneValue,
+            impacts.Add(new(item.Id, month, capacity, delivered,
+                baseline.Capacity, baseline.Delivered, foregoneValue,
                 foregoneValue * item.Panel.ReplacementPremium!.Value));
-
-            bool MatchesBilateralRoute(FoodTradeFlow flow) => _owners[flow.FromRegionId] == item.Respondent &&
-                _owners[flow.ToRegionId] == item.Complainant;
         }
         return security with { TradeImpacts = [.. impacts] };
     }

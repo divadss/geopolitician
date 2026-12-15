@@ -137,6 +137,60 @@ test('panel width track stays under the pointer throughout a drag', async ({ pag
   await expect(slider).toHaveValue('34')
 })
 
+test('country shortcuts preserve the territory and partner and preview during pause', async ({ page, request }) => {
+  test.setTimeout(90000)
+  const base = '/api/v1/worlds/world-2000'
+  const admin = await (await request.get('/api/v1/session')).json()
+  expect((await request.post(base + '/commands', {
+    headers: { 'X-WorldSim-CSRF': admin.csrfToken }, data: { id: randomUUID(), kind: 'pause' },
+  })).ok()).toBe(true)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  const panel = page.locator('dialog.influence[open]')
+  const actions = page.locator('.country-credits')
+  const preview = async action => {
+    const response = page.waitForResponse(r => r.url().endsWith('/interventions/preview'))
+    await action()
+    const result = await response
+    expect(result.ok()).toBe(true)
+    return (await result.json()).order
+  }
+  await actions.locator('summary').click()
+  expect(await preview(() => actions.locator('[data-metric="admissions"]').click()))
+    .toMatchObject({ country: 'CZE', metric: 'admissions', credits: 100 })
+  await expect(panel.getByText('Immediate effect')).toBeVisible()
+  await expect(panel.getByRole('button', { name: /Confirm for/ })).toHaveCount(0)
+  expect((await preview(() => panel.getByRole('button', { name: '25', exact: true }).click())).credits).toBe(25)
+  const desired = panel.getByLabel(/Target value/)
+  expect(await preview(async () => {
+    await desired.fill('1.1')
+    await desired.press('Tab')
+  })).toMatchObject({ metric: 'admissions', credits: 2000, direction: 1 })
+  await page.keyboard.press('Escape')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-10')
+  if (!await actions.locator('button').first().isVisible()) await actions.locator('summary').click()
+  expect(await preview(() => actions.locator('[data-metric="fertility"]').click()))
+    .toMatchObject({ country: 'CZE', region: 'CZ-10', metric: 'fertility' })
+  await page.keyboard.press('Escape')
+  const national = await preview(() => actions.locator('[data-metric="support"]').click())
+  expect(national.metric).toBe('support')
+  expect(national.region ?? null).toBeNull()
+  await page.keyboard.press('Escape')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('')
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  const relations = page.getByRole('region', { name: 'Bilateral relations' })
+  await relations.getByRole('searchbox').fill('SVK')
+  await relations.locator('[data-metric="trust"]').click()
+  await expect(panel.getByLabel('Indicator')).toHaveValue('trust')
+  await expect(panel.getByRole('combobox').last()).toHaveValue('SVK')
+  await panel.getByLabel('Indicator').selectOption('seats')
+  await expect(panel.getByRole('combobox').last()).toHaveValue(/:CZ-/)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(await (await request.get(base + '/interventions/mine')).json()).toHaveLength(0)
+})
+
 test('inline statistics use signed 100-credit steps, typed targets and one explicit payment', async ({ page, request }) => {
   test.setTimeout(150000)
   const base = '/api/v1/worlds/world-2000'

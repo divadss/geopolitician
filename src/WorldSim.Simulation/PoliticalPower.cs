@@ -41,6 +41,8 @@ internal sealed partial class PoliticalMonth
     {
         var old = prior?.Power;
         var (opening, pillar) = Profile(country);
+        if (state.NationalOffice?.Affiliation == CivilTransition.Civilian)
+            opening = pillar = CivilTransition.Civilian;
         var competition = axes.Competition;
         var original = country.InstitutionEvidence?.Competition?.Estimate * 100 ?? InstitutionProfiles.Opening(country).Practice.Axes.Competition;
         var regime = opening;
@@ -50,8 +52,13 @@ internal sealed partial class PoliticalMonth
                 competition >= 50 ? "Hybrid government" : competition >= 28 ? "Electoral autocracy" :
                 opening is "Electoral democracy" or "Liberal democracy" ? "Personalist rule" : opening;
         if (competition >= original && opening == "Liberal democracy") regime = opening;
+        var interim = state.NationalOffice?.Affiliation == CivilTransition.Interim ||
+            state.ParliamentaryOffices?.HeadOfGovernment.Affiliation == CivilTransition.Interim ||
+            state.ExecutiveCycle?.Officeholder.Acting == true && old?.Pillar == CivilTransition.Interim;
+        if (interim) regime = "Transitional government";
         if (old is not null && regime != old.Regime) Record("Regime transition", $"{old.Regime} → {regime}", true);
         if (regime != opening) pillar = competition >= 60 ? "Elected government" : "Executive circle";
+        if (interim) pillar = CivilTransition.Interim;
         var stress = society.Pressure?.Severity ?? 0;
         var capture = economy.Industries.Average(b => b.Concentration) * 100;
         var patronage = Adjust(old?.Patronage ?? 85 - .7 * axes.ExecutiveChecks,

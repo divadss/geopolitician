@@ -251,6 +251,11 @@ public sealed class MarketTests
         Assert.Equal("D", defaulted.Rating);
         Assert.True(defaulted.Restructured > 0);
         Assert.Equal(12, defaulted.ProgramMonths);
+        var excluded = EconomicFinance.Treasury(stressed, receipts, 100, 100, .5, .5, 0, 0, member: false);
+        Assert.Equal(0, excluded.ProgramMonths);
+        var ineligible = EconomicFinance.Review(new(0, 1, 1), new(.05, .06, 0, 90),
+            report with { Treasury = defaulted }, 100, member: false);
+        Assert.Equal(0, ineligible.Credit!.Value.FundLimit);
         Assert.Equal(0, defaulted.FundDraw);
         var terms = EconomicFinance.Review(new(0, 1, 1), new(.05, .06, 0, 90), report with { Treasury = defaulted }, 100);
         Assert.Equal(2.5, terms.Credit!.Value.Limit);

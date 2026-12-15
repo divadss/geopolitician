@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { localCountry } from './observer/place-names'
+import { displayCountry } from './observer/preferences'
+import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
 import { ref } from 'vue'
 import { request } from './api'
@@ -64,24 +67,24 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
         Consultation partner
         <select v-model="respondent" required>
           <option value="" disabled>Choose a WTO member</option>
-          <option v-for="partner in docket.consultationPartners" :key="partner.id" :value="partner.id">{{ partner.name }}</option>
+          <option v-for="partner in docket.consultationPartners" :key="partner.id" :value="partner.id">{{ displayCountry(partner) }}</option>
         </select>
       </label>
       <button type="submit" :disabled="pending || !respondent">Open consultations</button>
     </form>
-    <section v-for="item in docket.cases" :key="item.id" class="security-relation" :aria-label="item.title">
+    <section v-for="item in docket.cases" :key="item.id" class="security-relation" :aria-label="t(item.title)">
       <h4>{{ item.title }}</h4>
-      <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>
+      <p>{{ localCountry(item.complainantName) }} (complainant) · {{ localCountry(item.respondentName) }} (respondent)</p>
       <dl v-if="item.progress">
         <div><dt>Consultations requested</dt><dd>{{ item.progress.requestedOn }}</dd></div>
         <div><dt>Dispute duration</dt><dd>{{ durationLabel(item.elapsedDays ?? 0, 'day') }}</dd></div>
         <div v-if="item.progress.repliedOn"><dt>Reply filed</dt><dd>{{ item.progress.repliedOn }}</dd></div>
         <div v-if="item.progress.talksOn"><dt>Consultations began</dt><dd>{{ item.progress.talksOn }}</dd></div>
         <div v-if="item.progress.complainantAgreedOn">
-          <dt>{{ item.complainantName }} confirmed settlement</dt><dd>{{ item.progress.complainantAgreedOn }}</dd>
+          <dt>{{ localCountry(item.complainantName) }} confirmed settlement</dt><dd>{{ item.progress.complainantAgreedOn }}</dd>
         </div>
         <div v-if="item.progress.respondentAgreedOn">
-          <dt>{{ item.respondentName }} confirmed settlement</dt><dd>{{ item.progress.respondentAgreedOn }}</dd>
+          <dt>{{ localCountry(item.respondentName) }} confirmed settlement</dt><dd>{{ item.progress.respondentAgreedOn }}</dd>
         </div>
         <div v-if="item.progress.settledOn"><dt>Settled by agreement</dt><dd>{{ item.progress.settledOn }}</dd></div>
         <div v-else-if="item.progress.panelRequestedOn"><dt>Panel requested</dt><dd>{{ item.progress.panelRequestedOn }}</dd></div>
@@ -94,7 +97,7 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
           <template v-if="item.progress.panel.appeal">
             <div>
               <dt>Appeal filed</dt>
-              <dd>{{ item.progress.panel.appeal.filedOn }} · {{ item.progress.panel.appeal.filedBy === item.complainant ? item.complainantName : item.respondentName }}</dd>
+              <dd>{{ item.progress.panel.appeal.filedOn }} · {{ item.progress.panel.appeal.filedBy === item.complainant ? localCountry(item.complainantName) : localCountry(item.respondentName) }}</dd>
             </div>
             <div v-if="item.progress.panel.appeal.reportedOn">
               <dt>Appeal report circulated</dt>
@@ -129,7 +132,7 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
       <p v-else>Awaiting a request for consultations.</p>
       <details v-if="item.impact">
         <summary>Monthly trade impact</summary>
-        <p>{{ item.impact.month.slice(0, 7) }} · {{ item.respondentName }} → {{ item.complainantName }}</p>
+        <p>{{ item.impact.month.slice(0, 7) }} · {{ localCountry(item.respondentName) }} → {{ localCountry(item.complainantName) }}</p>
         <dl>
           <div><dt>Route capacity</dt><dd>{{ numbers.format(item.impact.capacity) }} / {{ numbers.format(item.impact.capacityWithoutRestriction) }} units without the measure</dd></div>
           <div><dt>Delivered</dt><dd>{{ numbers.format(item.impact.delivered) }} / {{ numbers.format(item.impact.deliveredWithoutRestriction) }} units without the measure</dd></div>

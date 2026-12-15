@@ -160,14 +160,21 @@ internal sealed partial class PowerMarket
         var construction = pending ?? new PowerConstruction();
         var before = world.Power?.Prices ?? [1, 1, 1, 1, 1];
         var books = new Dictionary<string, Book>(StringComparer.Ordinal);
+        var producers = OrganizationPolicy.Roster(_scenario, world, "OPEC");
+        // Median of members' preferred utilisation. Fiscal pressure favours greater production.
+        var proposals = world.Countries.Where(c => producers.Contains(c.Id)).Select(c =>
+            .90 + .16 * (before[0] - 1) + .04 * (c.EconomyReport?.Funding?.Stress ?? 0)
+            - .02 * (1 - (c.GovernmentSupport / 100))).Order().ToArray();
+        var quota = proposals.Length < 2 ? 0 : Math.Clamp(proposals[proposals.Length / 2], .72, 1);
         foreach (var (index, country) in _scenario.Countries.Index())
         {
             if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
             var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction);
-            Prepare(b, world, world.Countries[index], month, before, events, transport?[index] ?? default);
+            Prepare(b, world, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default);
             books.Add(b.Id, b);
         }
         var network = OpenNetwork(books, month);
+        var wars = WarCoalition.Hostilities(world.Security);
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
         var prices = new double[5];
         for (var k = 0; k < 5; k++)
@@ -179,7 +186,7 @@ internal sealed partial class PowerMarket
             var target = 1 + 2.8 * imbalance + (k == 4 ? 0 : .35 * (1 - cover));
             prices[k] = Math.Clamp(.84 * before[k] + .16 * target, .45, 3.5);
             foreach (var b in books.Values) b.Prices[k] = prices[k];
-            Trade(k, books, flows, shipping, world, disputes, month, prices[k], network, customs);
+            Trade(k, books, flows, shipping, world, disputes, wars, month, prices[k], network, customs);
             if (k == 4) break;
             foreach (var b in books.Values)
             {
@@ -210,7 +217,7 @@ internal sealed partial class PowerMarket
         return (temperature, Math.Clamp(.72 * (old?.Runoff ?? 1) + .28 * (.55 + .9 * rain) - .012 * temperature, .45, 1.4));
     }
 
-    private void Prepare(Book b, WorldState world, CountryState state, DateOnly month, double[] prices,
+    private void Prepare(Book b, WorldState world, CountryState state, DateOnly month, double[] prices, double quota,
         ImmutableArray<WorldEvent>.Builder events, TransportFuel transport)
     {
         var d = b.Country;
@@ -396,9 +403,9 @@ internal sealed partial class PowerMarket
             b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
                 (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion));
             var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);
-            if (k == 0 && b.Id is "DZA" or "IDN" or "IRN" or "IRQ" or "KWT" or "LBY" or "NGA" or "QAT" or "SAU" or "ARE" or "VEN")
+            if (k == 0 && quota > 0)
             {
-                b.Quota = b.Capacity[k] * Math.Clamp(.90 + .16 * (prices[k] - 1), .72, 1);
+                b.Quota = b.Capacity[k] * quota;
                 b.Compliance = Math.Clamp(.55 + .38 * b.Finance - .12 * Draw("quota"), 0, 1);
                 extraction -= Math.Max(0, extraction - b.Quota) * b.Compliance;
             }

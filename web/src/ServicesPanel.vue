@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { localRegion } from './observer/place-names'
+import CreditButton from './CreditButton.vue'
 import { percentLabel, numberFormat, dateFormat } from './format'
 import { computed, ref } from 'vue'
 import type { Country, HealthcareRoute, Region, ServiceCapacity } from './api'
@@ -36,10 +38,10 @@ const percent = percentLabel
   <section aria-label="Public services">
     <dl v-if="!region && summary" aria-label="National service coverage">
       <div v-if="summary.educationCoverage !== null">
-        <dt>School intake coverage</dt><dd>{{ percent(summary.educationCoverage) }}</dd>
+        <dt>School intake coverage</dt><dd>{{ percent(summary.educationCoverage) }}<CreditButton metric="education" /></dd>
       </div>
       <div v-if="summary.healthcareCoverage !== null">
-        <dt>Resident healthcare coverage</dt><dd>{{ percent(summary.healthcareCoverage) }}</dd>
+        <dt>Resident healthcare coverage</dt><dd>{{ percent(summary.healthcareCoverage) }}<CreditButton metric="health" /></dd>
       </div>
     </dl>
 
@@ -48,7 +50,7 @@ const percent = percentLabel
       <p class="comparison-note">{{ month(school.intakeMonth) }} annual intake.</p>
       <dl>
         <div><dt>Applicants</dt><dd>{{ numbers.format(school.capacity.demand) }}</dd></div>
-        <div v-for="[label, value] in capacityRows(school.capacity)" :key="label"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        <div v-for="[label, value] in capacityRows(school.capacity)" :key="label"><dt>{{ label }}</dt><dd>{{ value }}<CreditButton v-if="label === 'Physical capacity'" metric="schoolPlaces" /></dd></div>
         <div><dt>Admitted</dt><dd>{{ numbers.format(school.admitted) }}</dd></div>
         <div><dt>Applicants without places</dt><dd>{{ numbers.format(school.unmetDemand) }}</dd></div>
       </dl>
@@ -61,7 +63,7 @@ const percent = percentLabel
       <p class="comparison-note">{{ month(care.month) }} monthly treatments.</p>
       <dl>
         <div><dt>Resident demand</dt><dd>{{ numbers.format(care.capacity.demand) }}</dd></div>
-        <div v-for="[label, value] in capacityRows(care.capacity)" :key="label"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        <div v-for="[label, value] in capacityRows(care.capacity)" :key="label"><dt>{{ label }}</dt><dd>{{ value }}<CreditButton v-if="label === 'Staff (full-time equivalents)'" metric="medicalStaff" /></dd></div>
         <div><dt>Local treatments for residents</dt><dd>{{ numbers.format(care.treatedLocally) }}</dd></div>
         <div><dt>Treatments outside the region</dt><dd>{{ numbers.format(care.treatedElsewhere) }}</dd></div>
         <div><dt>Treatments for residents</dt><dd>{{ numbers.format(care.residentTreatments) }}</dd></div>
@@ -82,7 +84,7 @@ const percent = percentLabel
         <thead><tr><th scope="col">Residence to provider</th><th scope="col">Treatments / limit</th><th scope="col">Travel</th></tr></thead>
         <tbody>
           <tr v-for="route in routes.filter(r=>showUnused || r.treated)" :key="route.residence.id + '/' + route.provider.id">
-            <th scope="row">{{ route.residence.name }} → {{ route.provider.name }}</th>
+            <th scope="row">{{ localRegion(route.residence) }} → {{ localRegion(route.provider) }}</th>
             <td>{{ numbers.format(route.treated) }} / {{ numbers.format(route.capacity) }}</td>
             <td>{{ route.travelMinutes }} min</td>
           </tr>

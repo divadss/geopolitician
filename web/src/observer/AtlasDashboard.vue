@@ -7,6 +7,9 @@ import { type RankedCountry, formatValue, rankCountries } from '../rankings'
 import Spark from './AtlasSpark.vue'
 import { compact, currency, displayCountry } from './preferences'
 import { t } from './locale'
+function memberName(id: string) {
+  return displayCountry(props.world.countries.find(c => c.id === id) ?? { id, name: id })
+}
 const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[] }>()
 defineEmits<{ inspect: [id:string] }>()
 const historyLength = computed(() => Math.max(0, ...props.rows.map(r => r.history.length)))
@@ -47,7 +50,7 @@ const totals = computed(() => {
 const growth = computed(()=>rankCountries(props.rows,'growth',false).filter(r=>r.rank!=null))
 </script>
 <template>
-  <p class="scope-note">World coverage · {{ rows.length }} · {{ world.date }}</p>
+  <p class="scope-note">World coverage · {{ rows.length }}</p>
   <div class="tile-grid">
     <article v-for="k in totals" :key="k.label" class="data-tile">
       <small>{{ t(k.label) }}</small><strong>{{ k.value }}</strong>
@@ -67,6 +70,6 @@ const growth = computed(()=>rankCountries(props.rows,'growth',false).filter(r=>r
   </div>
   <h3>Changes of sovereignty</h3>
   <p v-if="!world.constitution?.states.length && !world.constitution?.federations.length">No new states or federations recorded.</p>
-  <button v-for="s of world.constitution?.states" :key="s.id" class="desk-row" @click="$emit('inspect',s.id)">{{ s.parent }} → {{ s.name }} <time>{{ s.since }}</time></button>
-  <button v-for="f of world.constitution?.federations" :key="f.id" class="desk-row" @click="$emit('inspect',f.chair)">{{ f.members.join(' · ') }} → {{ f.name }} <time>{{ f.since }}</time></button>
+  <button v-for="s of world.constitution?.states" :key="s.id" class="desk-row" @click="$emit('inspect',s.id)">{{ memberName(s.parent) }} → {{ displayCountry(s) }} <time>{{ s.since }}</time></button>
+  <button v-for="f of world.constitution?.federations" :key="f.id" class="desk-row" @click="$emit('inspect',f.chair)">{{ f.members.map(memberName).join(' · ') }} → {{ displayCountry(f) }} <time>{{ f.since }}</time></button>
 </template>

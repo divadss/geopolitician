@@ -16,6 +16,35 @@ public sealed class EuropeanUnionTests
         JsonSerializer.SerializeToElement(HistoricalViews.Find(Earth.Value, world, id));
 
     [Fact]
+    public void OrganizationProfileSeparatesOpeningTiesFromCurrentParticipation()
+    {
+        static JsonElement Organization(WorldState world, string country, string id) =>
+            Profile(world, country).GetProperty("Organizations").EnumerateArray().Single(o => o.GetProperty("Id").GetString() == id);
+
+        var opening = new WorldEngine(Earth.Value).Create();
+        Assert.Equal("Permanent", Organization(opening, "FRA", "UN").GetProperty("CouncilSeat").GetString());
+        Assert.Equal("Elected", Organization(opening, "CAN", "UN").GetProperty("CouncilSeat").GetString());
+        Assert.Equal(JsonValueKind.Null, Organization(opening, "CZE", "UN").GetProperty("CouncilSeat").ValueKind);
+        Assert.Equal(JsonValueKind.Null, Organization(opening, "CUB", "OAS").GetProperty("OpeningTies").ValueKind);
+        Assert.False(Organization(opening, "CZE", "OECD").GetProperty("Active").GetBoolean());
+        Assert.DoesNotContain(opening.Blocs!.Value, b => !OrganizationPolicy.Active(b.Id));
+
+        var blocs = opening.Blocs!.Value;
+        var efta = blocs.Single(b => b.Id == "EFTA");
+        var after = opening with
+        {
+            Blocs = blocs.Replace(efta, efta with { Members = efta.Members.Remove("CHE"), Former = ["CHE"], Cohesion = 52 })
+        };
+        var former = Organization(after, "CHE", "EFTA");
+        Assert.Equal("Former member", former.GetProperty("ParticipationStatus").GetString());
+        Assert.Equal(JsonValueKind.Null, former.GetProperty("BlocCohesion").ValueKind);
+        Assert.Equal(14, former.GetProperty("OpeningTies").GetProperty("Weight").GetInt32());
+        Assert.Equal(52, Organization(after, "NOR", "EFTA").GetProperty("BlocCohesion").GetDouble());
+        Assert.Equal(3, Organization(after, "NOR", "EFTA").GetProperty("MemberCount").GetInt32());
+        Assert.Equal(4, Organization(opening, "NOR", "EFTA").GetProperty("MemberCount").GetInt32());
+    }
+
+    [Fact]
     public void MonthlyCloseFundsProgrammesOnceAndPreservesTheOpeningProfile()
     {
         var engine = new WorldEngine(Earth.Value);

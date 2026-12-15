@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { numberFormat } from './format'
 export interface Society {
   published: string; administration: number; livingStandard: number; householdConfidence: number; businessConfidence: number
@@ -29,25 +30,25 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
       <article>
         <h3>Households and firms</h3>
         <dl>
-          <dt>Living standard</dt><dd>{{ score(report.livingStandard) }}</dd>
-          <dt>Household confidence</dt><dd>{{ score(report.householdConfidence) }}</dd>
-          <dt>Business confidence</dt><dd>{{ score(report.businessConfidence) }}</dd>
-          <dt>Social mobility</dt><dd>{{ percent(report.mobility) }}</dd>
+          <dt>Living standard</dt><dd>{{ score(report.livingStandard) }}<CreditButton national metric="livingStandard" /></dd>
+          <dt>Household confidence</dt><dd>{{ score(report.householdConfidence) }}<CreditButton national metric="consumer" /></dd>
+          <dt>Business confidence</dt><dd>{{ score(report.businessConfidence) }}<CreditButton national metric="businessConfidence" /></dd>
+          <dt>Social mobility</dt><dd>{{ percent(report.mobility) }}<CreditButton national metric="mobility" /></dd>
           <dt>Generational shift</dt><dd>{{ score(report.generationShift) }} pts</dd>
         </dl>
       </article>
       <article>
         <h3>Public services and resources</h3>
         <dl>
-          <dt>Administration</dt><dd>{{ score(report.administration) }}</dd>
+          <dt>Administration</dt><dd>{{ score(report.administration) }}<CreditButton national metric="administration" /></dd>
           <dt>Local services</dt><dd>{{ score(report.localBudget) }} M {{ report.currency }}</dd>
-          <dt>Urban residents</dt><dd>{{ percent(report.urban) }}</dd>
-          <dt>Water stress</dt><dd>{{ percent(report.waterStress) }}</dd>
+          <dt>Urban residents</dt><dd>{{ percent(report.urban) }}<CreditButton national metric="urban" /></dd>
+          <dt>Water stress</dt><dd>{{ percent(report.waterStress) }}<CreditButton national metric="waterStress" /></dd>
           <template v-if="report.reefHealth != null">
             <dt>Coral reef health</dt><dd>{{ percent(report.reefHealth) }}</dd>
           </template>
-          <dt>Pollution</dt><dd>{{ percent(report.pollution) }}</dd>
-          <dt>Resources left</dt><dd>{{ percent(report.resources) }}</dd>
+          <dt>Pollution</dt><dd>{{ percent(report.pollution) }}<CreditButton national metric="pollution" /></dd>
+          <dt>Resources left</dt><dd>{{ percent(report.resources) }}<CreditButton national metric="resources" /></dd>
         </dl>
       </article>
     </div>

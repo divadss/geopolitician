@@ -8,12 +8,12 @@ public sealed partial class WorldEngine
     // Keep historical rosters intact. Regional economic treaties have a separate living membership.
     internal ImmutableArray<EconomicBloc> ReviewBlocs(WorldState previous, WorldState world, ImmutableArray<WorldEvent>.Builder events)
     {
-        if (previous.Blocs is { } current && world.Date.Month != 1) return current;
+        if (previous.Blocs is { } current && world.Date.Month != 1) return current.All(b => OrganizationPolicy.Active(b.Id)) ? current : [.. current.Where(b => OrganizationPolicy.Active(b.Id))];
         var states = world.Countries.ToDictionary(c => c.Id);
         var result = ImmutableArray.CreateBuilder<EconomicBloc>();
         foreach (var treaty in _scenario.History?.Organizations ?? [])
         {
-            if (treaty.Id is not ("EU" or "EFTA" or "MERCOSUR" or "ASEAN" or "GCC" or "SAARC" or "APEC")) continue;
+            if (treaty.Id is not ("EU" or "EFTA" or "MERCOSUR" or "ASEAN" or "GCC")) continue;
             if (treaty.Id == "EU" && world.Europe is { } europe)
             {
                 result.Add(europe.Bloc());

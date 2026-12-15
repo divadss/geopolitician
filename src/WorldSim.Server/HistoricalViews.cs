@@ -1,4 +1,5 @@
 using WorldSim.Core;
+using WorldSim.Data;
 
 namespace WorldSim.Server;
 
@@ -161,6 +162,37 @@ internal static class HistoricalViews
             };
         }
 
+        object? Settlement(string body)
+        {
+            var state = world.Countries.FirstOrDefault(c => c.Id == governmentId);
+            if (state?.EconomyReport is not { } economy || world.Organizations == null) return null;
+            var sent = state.Progress?.Finance.Programs.Where(p => p.Organization == body).ToArray() ?? [];
+            var received = world.Countries.SelectMany(c => c.Progress?.Finance.Programs ?? [])
+                .Where(p => p.Organization == body && p.Recipient == governmentId).ToArray();
+            var oil = body == "OPEC" ? world.Power?.Countries.GetValueOrDefault(governmentId) : null;
+            var fund = body == "IMF" ? economy.Treasury : null;
+            if (sent.Length + received.Length == 0 && oil == null && fund == null && body != "ASEAN") return null;
+            return new
+            {
+                economy.Month,
+                GrantsPaid = sent.Sum(p => p.GrantUsd),
+                GrantsReceived = received.Sum(p => p.GrantUsd),
+                Lent = sent.Sum(p => p.DisbursedUsd),
+                Receivable = sent.Sum(p => p.OutstandingUsd),
+                Borrowed = received.Sum(p => p.DisbursedUsd),
+                Outstanding = received.Sum(p => p.OutstandingUsd),
+                ServicePaid = received.Sum(p => p.InterestUsd + p.PrincipalUsd),
+                ServiceReceived = sent.Sum(p => p.InterestUsd + p.PrincipalUsd),
+                Projects = received.Select(p => p.Purpose).Distinct(),
+                FundDraw = fund?.FundDraw,
+                FundBalance = fund?.FundBalance,
+                Currency = activeCurrency.Id,
+                Quota = oil?.Quota,
+                Production = oil?.Fuels[0].Production,
+                Reduction = body == "ASEAN" ? OrganizationPolicy.AseanReduction(scenario.Start, economy.Month) : (double?)null
+            };
+        }
+
         IEnumerable<object> Organization(HistoricalOrganization organization)
         {
             var seats = datedRosters.GetValueOrDefault(organization.Id)?.Seats
@@ -168,28 +200,50 @@ internal static class HistoricalViews
             var alliance = organization.Id == "NATO"
                 ? world.Security?.DefensePacts?.FirstOrDefault(p => p.Id == "natoTreaty") : null;
             var european = organization.Id == "EU" ? world.Europe : null;
+            var bloc = world.Blocs?.FirstOrDefault(b => b.Id == organization.Id && b.Id != "EU");
+            var suspension = world.Organizations?.Suspensions.FirstOrDefault(a => a.Body == organization.Id && a.Country == governmentId);
+            var active = OrganizationPolicy.Active(organization.Id);
+            var former = bloc?.Former.Contains(governmentId) == true;
             var baseline = european?.Countries.Where(p => p.Value.Member).Select(p => p.Key)
-                ?? alliance?.Members.AsEnumerable() ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
+                ?? alliance?.Members.AsEnumerable() ?? bloc?.Members.AsEnumerable()
+                ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
             var updates = memberships.GetValueOrDefault(organization.Id);
             var membership = updates?.GetValueOrDefault(governmentId);
             var restriction = organization.Restrictions?.GetValueOrDefault(governmentId);
-            if (!baseline.Contains(governmentId) && restriction is null && membership is null) yield break;
+            if (!baseline.Contains(governmentId) && restriction is null && membership is null && !former) yield break;
 
             var count = baseline.Count() + (organization.OtherMembers?.Count ?? 0);
             count += updates?.Values.Sum(item => (item.Status is MembershipStatus.Member or MembershipStatus.Suspended ? 1 : 0) -
                 (baseline.Contains(item.CountryId) ? 1 : 0)) ?? 0;
+            var councilSeat = organization.Id == "UN" ? scenario.Security?.VotingBodies?.FirstOrDefault(body => body.Id == "unsc")
+                ?.EligibleSeats(world.Date, world.Security?.Memberships ?? []).FirstOrDefault(seat => seat.CountryId == governmentId) : null;
             yield return new
             {
                 organization.Id,
-                organization.Name,
-                organization.Governance,
+                Name = organization.Id == "OAU" && world.Organizations?.AfricanUnion != null ? "African Union" : organization.Name,
+                Governance = organization.Id == "OAU" && world.Organizations?.AfricanUnion != null ? null : organization.Governance,
+                Active = active,
+                Settlement = active ? Settlement(organization.Id) : null,
+                Actions = world.Organizations?.Actions.Where(a => a.Body == organization.Id && a.On <= world.Date &&
+                    (a.Country == governmentId || a.Country == "*" && !former)) ?? [],
+                AgreementPartner = organization.Id == "EFTA" && !former ? world.Organizations?.EftaPartner : null,
+                AgreementOn = organization.Id == "EFTA" && !former ? world.Organizations?.AgreementOn : null,
+                SuccessorSince = organization.Id == "OAU" ? world.Organizations?.AfricanUnion : null,
                 MemberCount = count,
                 MemberSince = european?.Countries.GetValueOrDefault(governmentId)?.Admitted ??
                     alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.Joined)?.On ?? membership?.AdmittedOn ??
                     (organization.MemberSince?.TryGetValue(governmentId, out var since) == true ? since :
                         !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
-                ParticipationStatus = membership?.Status.ToString() ?? restriction?.Status,
-                ParticipationStatusSince = membership?.EffectiveOn ?? restriction?.Since,
+                ParticipationStatus = former ? (bloc?.Dissolved != null ? "Dissolved" : "Former member") :
+                    suspension != null ? "Suspended" : membership?.Status.ToString() ?? restriction?.Status,
+                ParticipationStatusSince = former ? bloc?.Dissolved : suspension?.On ?? membership?.EffectiveOn ?? restriction?.Since,
+                OpeningTies = OpeningOrganizationTies.Participants(organization, scenario.Start).Contains(governmentId)
+                    ? new { Weight = OpeningOrganizationTies.Weight(organization.Id), OpeningOrganizationTies.Limit } : null,
+                CouncilSeat = councilSeat == null ? null : councilSeat.Permanent ? "Permanent" : "Elected",
+                BlocCohesion = former || !active || suspension != null ? null : bloc?.Cohesion,
+                PactCredibility = alliance?.Credibility,
+                ProgramMonths = organization.Id == "IMF"
+                    ? world.Countries.FirstOrDefault(c => c.Id == governmentId)?.EconomyReport?.Treasury.ProgramMonths : null,
                 Flag = history.Territories.GetValueOrDefault(organization.Id)?.Flag
             };
         }

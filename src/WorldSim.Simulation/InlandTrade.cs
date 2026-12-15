@@ -7,12 +7,11 @@ internal sealed class InlandTrade
 {
     private readonly Dictionary<string, (string Country, string Id, string Name, double Capacity)[]> ports = [];
     private readonly HashSet<(string, string)> borders = [];
-    private readonly string[] owners;
+    private readonly (int Index, string From, string To)[] _overseasFood;
 
     internal InlandTrade(Scenario scenario)
     {
         var regions = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id))).ToArray();
-        owners = regions.Select(r => r.Country).ToArray();
         var byId = regions.ToDictionary(r => r.Id, r => r.Country);
         foreach (var (a, b) in Exposure.LandCrossings(scenario))
         {
@@ -59,6 +58,9 @@ internal sealed class InlandTrade
                 }, sites[k].MonthlyCapacity.Food)).ToArray();
             if (options.Length > 0) ports.Add(c.Id, options);
         }
+        _overseasFood = [.. (scenario.FoodMarket?.Links ?? []).Index()
+            .Select(p => (p.Index, From: byId[p.Item.FromRegionId], To: byId[p.Item.ToRegionId]))
+            .Where(p => Overseas(p.From, p.To))];
     }
 
     internal (string Port, double Availability)? Gateway(WorldState world, string country)
@@ -90,13 +92,10 @@ internal sealed class InlandTrade
     internal void LimitFood(WorldState world, CapacitatedLink[] routes)
     {
         var states = world.Countries.ToDictionary(c => c.Id);
-        for (int i = 0; i < routes.Length; i++)
+        foreach (var (i, from, to) in _overseasFood)
         {
             var route = routes[i];
-            var from = owners[route.From];
-            var to = owners[route.To];
-            if (Overseas(from, to))
-                routes[i] = route with { Capacity = route.Capacity * Factor(states[from], states[to]) };
+            routes[i] = route with { Capacity = route.Capacity * Factor(states[from], states[to]) };
         }
     }
 }

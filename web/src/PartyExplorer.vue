@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { localRegion } from './observer/place-names'
+import { t } from './observer/locale'
+import CreditButton from './CreditButton.vue'
 import { computed, ref } from 'vue'
 import { numberFormat } from './format'
 import type { PoliticalReport, PartySystem } from './api'
@@ -17,6 +20,7 @@ const party = computed(() => props.life.parties.find(p => p.id === props.partyId
 const other = computed(() => props.life.parties.find(p => p.id !== party.value.id && p.id === compare.value)
   ?? props.life.parties.find(p => p.id !== party.value.id))
 const org = computed(() => party.value.organization)
+const home = computed(() => props.life.regions.find(r => r.id === org.value?.home))
 const impact = computed(() => props.model.changes.find(x => x.party === party.value.id))
 const comparison = computed(() => props.model.relations.find(r => (r.a === other.value?.id && r.b === party.value.id)
   || (r.b === other.value?.id && r.a === party.value.id)))
@@ -53,13 +57,13 @@ const rows = computed(() => {
       <h4>{{ party.name }}</h4>
       <p>{{ org.ideology }} · {{ org.character }} · {{ org.status }}</p>
       <small>{{ org.origin }} · {{ org.since }}</small>
-      <p v-if="org.home">{{ life.regions.find(r => r.id === org?.home)?.name ?? org.home }}</p>
+      <p v-if="org.home">{{ home ? localRegion(home) : org.home }}</p>
       <p v-if="org.parent">Split from · {{ name(org.parent) }} · {{ org.defectors }} MPs</p>
       <p v-if="org.bloc">Electoral alliance · {{ org.bloc }}</p>
       <p v-if="org.listPartner">Joint list · {{ name(org.listPartner) }}</p>
       <dl>
         <div><dt>Members</dt><dd>{{ n(org.members) }}</dd></div>
-        <div><dt>Active members</dt><dd>{{ n(org.activists) }}</dd></div>
+        <div><dt>Active members</dt><dd>{{ n(org.activists) }}<CreditButton v-if="org.members" :party="party.id" :subject="party.name" metric="activists" /></dd></div>
         <div><dt>Mean member age</dt><dd>{{ n(org.memberAge) }}</dd></div>
         <div><dt>Core / floating</dt><dd>{{ n(org.core) }}% / {{ n(100 - org.core) }}%</dd></div>
         <div><dt>Reputation / rejection</dt><dd>{{ n(org.reputation) }} / {{ n(org.opposition) }}</dd></div>
@@ -134,7 +138,7 @@ const rows = computed(() => {
         <circle
           v-for="p in life.parties" :key="p.id" :cx="28+2.64*p.program.market!" :cy="172-1.52*p.program.progress!"
           :r="p.id === party.id ? 7 : 5" :fill="color(p.id)" :stroke="p.id === party.id ? 'white' : '#10202b'"
-          :opacity="p.id === party.id || p.id === other.id ? 1 : .6" role="button" tabindex="0" :aria-label="p.name"
+          :opacity="p.id === party.id || p.id === other.id ? 1 : .6" role="button" tabindex="0" :aria-label="t(p.name)"
           @click="emit('select',p.id)" @keydown.enter="emit('select',p.id)" @keydown.space.prevent="emit('select',p.id)"
         >
           <title>{{ p.name }}</title>

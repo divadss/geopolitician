@@ -35,7 +35,7 @@ public sealed partial class InterventionMarket
         var value = Math.Abs(raw) >= 100 - 1e-10 && Math.Abs(raw - edge) < Math.Abs(_delta / _order.Credits) - 1e-10
             ? edge : Valid(raw, -100, 100);
         Record("opinion", score.FromFirst, value, "b.");
-        _war = value <= -100 && score.FromFirst > -100 && dispute is not { WarSince: not null, PeaceOn: null };
+        _war = value <= -100 && score.FromFirst > -100 && !_security.Disputes.Any(d => d.Opposes(a, b));
         var relations = _security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         var stored = string.CompareOrdinal(a, b) < 0 ? new BilateralScore(value, score.FromSecond) : new(score.FromSecond, value);
         _security = _security with { DiplomaticRelations = relations.SetItem(BilateralDiplomacy.Key(a, b), stored) };
@@ -52,7 +52,7 @@ public sealed partial class InterventionMarket
         var party = life.Parties.FirstOrDefault(p => p.Id == _order.Party) ?? throw Invalid();
         if (life.Parties.Length < 2) throw Invalid();
         var index = life.Parties.IndexOf(party);
-        var target = Change(party.Support);
+        var target = Change(party.Support, unit: "%");
         double[] Distribute(double[] values, double desired)
         {
             var rest = values.Where((_, i) => i != index).Sum();
@@ -134,7 +134,7 @@ public sealed partial class InterventionMarket
                 };
                 break;
             case "debt":
-                var value = Change(c.Debt, double.MaxValue, unit: "mil.");
+                var value = Change(c.Debt, double.MaxValue, unit: "mil. " + _scenario.Countries[_index].CurrencyId);
                 _country = c with { Debt = value, ForeignPrincipal = c.ForeignPrincipal?.Scale(_factor) };
                 if (e != null)
                 {
@@ -269,7 +269,16 @@ public sealed partial class InterventionMarket
     private void Power()
     {
         var book = _power?.Countries.GetValueOrDefault(_country.Id) ?? throw Invalid();
-        if (_metric.Id == "efficiency")
+        if (_metric.Id == "grid")
+        {
+            var ids = _targets.Select(i => _definitions[i].Id).ToHashSet();
+            Change(book.Regions.Where(g => ids.Contains(g.Region)).Sum(g => g.Capacity), double.MaxValue, unit: "TWh/měs.");
+            book = book with
+            {
+                Regions = [.. book.Regions.Select(g => ids.Contains(g.Region) ? g with { Capacity = g.Capacity * _factor } : g)]
+            };
+        }
+        else if (_metric.Id == "efficiency")
             book = book with { Efficiency = Change(book.Efficiency, 1.95, .1, "×") };
         else if (_metric.Id == "generation")
         {

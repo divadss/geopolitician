@@ -49,6 +49,18 @@ internal sealed class ConflictEvolution(Scenario scenario)
             + 12 * (Draw(d.Id, date, party) - .5), 0, 100);
         var consentA = Vote(h.ConsentA, a.GovernmentSupport, "delegation-a");
         var consentB = Vote(h.ConsentB, support, "delegation-b");
+        if (remote)
+        {
+            double Review(double consent, string? goal) => Math.Clamp(consent + (goal switch
+            {
+                CivilTransition.Stabilize => 12,
+                "Seek a settlement" => 8,
+                CivilTransition.Limited when h.Days >= 15 => 5,
+                _ => 0
+            }), 0, 100);
+            consentA = Review(consentA, d.Politics?.GoalA);
+            consentB = Review(consentB, d.Politics?.GoalB);
+        }
         var grievance = Math.Clamp(h.Grievance * .98 + (h.QuietDays == 0 ? 1 : -1) + .04 * pressure, 0, 100);
         return d with
         {
@@ -126,7 +138,7 @@ internal sealed class ConflictEvolution(Scenario scenario)
             {
                 var autonomy = d.DomesticOpposition != null && totalDays > 0 && old.ConsentB > 50;
                 var observer = totalDays > 0 && (d.MediationOfferedOn != null || old.Grievance > 40);
-                var score = d.Battles.Select(b => b.Score).DefaultIfEmpty().Average();
+                var score = d.Battles.Where(b => b.LocalParties == null).Select(b => b.Score).DefaultIfEmpty().Average();
                 var payer = d.DomesticOpposition == null && Math.Abs(score) > 25 ? (score > 0 ? d.SideB : d.SideA) : null;
                 agreement = new(totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" : "Mutual recognition",
                     autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, payer == null ? 0 : old.CostUsd * .12);

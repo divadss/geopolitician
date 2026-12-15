@@ -22,8 +22,7 @@ public sealed partial class WorldEngine
             if (!_countryIndex.TryGetValue(id, out var i)) continue;
             var recipient = opening.Countries[i];
             if (recipient.Institutions is { HasState: false } or { UsesMoney: false } ||
-                opening.Security?.Disputes.Any(d => d.WarSince <= month && d.PeaceOn == null &&
-                    (d.SideA == id && d.SideB == "USA" || d.SideB == id && d.SideA == "USA")) == true) continue;
+                opening.Security?.Disputes.Any(d => d.WarSince <= month && d.Opposes(id, "USA")) == true) continue;
             var (annual, ceiling, end) = id switch
             {
                 "PLW" => (8, 4, 2009),

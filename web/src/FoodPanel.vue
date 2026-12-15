@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { percentLabel, language, numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
 import { t } from './observer/locale'
-import { localPlace } from './observer/place-names'
+import { localPlace, localRegion } from './observer/place-names'
 import type { FoodAccounts, FoodMarket, Region } from './api'
 import { formatMoney } from './money'
 
@@ -36,7 +37,7 @@ const shortages = computed(() => props.marketRegions.flatMap(r => {
   const account = r.localFood ?? r.accounts?.food
   if (!account || account.demand <= 0) return []
   const b = balance(account)
-  return b.gap > 1e-6 ? [{ id: r.id, name: r.name, ...b, share: b.gap / account.demand,
+  return b.gap > 1e-6 ? [{ id: r.id, name: localRegion(r), ...b, share: b.gap / account.demand,
     closing: account.closingStock }] : []
 }).sort((a, b) => b.share - a.share))
 const routes = computed(() => props.market?.routes.filter(route =>
@@ -81,13 +82,14 @@ function units(value: number) {
 </script>
 
 <template>
-  <section :aria-label="hasMarket ? 'Food market' : 'Food accounts'">
-    <h3>{{ hasMarket ? 'Food market' : 'Food accounts' }}</h3>
+  <section :aria-label="t(hasMarket ? 'Food market' : 'Food accounts')">
+    <h3>{{ t(hasMarket ? 'Food market' : 'Food accounts') }}</h3>
     <p v-if="period" class="scope-note">{{ periodLabel(period) }} · Settled</p>
     <template v-if="food && local">
       <dl>
+        <div><dt>Food stock</dt><dd>{{ units(stock) }}<CreditButton metric="food" /></dd></div>
         <div><dt>Opening food stock</dt><dd>{{ units(local.opening) }}</dd></div>
-        <div><dt>Food production</dt><dd>{{ units(food.harvest) }}</dd></div>
+        <div><dt>Food production</dt><dd>{{ units(food.harvest) }}<CreditButton metric="crops" /></dd></div>
         <div v-if="food.demand > 0"><dt>Domestic demand served</dt><dd>{{ percent(food.consumed / food.demand) }}</dd></div>
         <template v-if="hasMarket">
           <div><dt>Imports</dt><dd>{{ units(food.imports) }}</dd></div>
@@ -107,7 +109,7 @@ function units(value: number) {
       <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did food supply change? →</button>
     </template>
     <template v-else>
-      <dl><div><dt>{{ partialMarket ? 'Stock in market regions' : 'Food stock' }}</dt><dd>{{ units(stock) }}</dd></div></dl>
+      <dl><div><dt>{{ partialMarket ? 'Stock in market regions' : 'Food stock' }}</dt><dd>{{ units(stock) }}<CreditButton v-if="!partialMarket" metric="food" /></dd></div></dl>
       <p v-if="partialMarket" class="scope-note">Totals for participating regions</p>
       <dl v-if="national && market">
         <div><dt>Food production</dt><dd>{{ units(national.harvest) }}</dd></div>
@@ -139,7 +141,7 @@ function units(value: number) {
       <dl>
         <div v-for="route in group.rows" :key="route.from.id + '/' + route.to.id">
           <dt>
-            {{ localPlace(route.from.name) }} → {{ localPlace(route.to.name) }}
+            {{ localRegion(route.from) }} → {{ localRegion(route.to) }}
             <template v-if="route.shipping">
               <br><span class="comparison-note">
                 <template v-if="route.shipping.accessKm">{{ numbers.format(route.shipping.accessKm) }} km → </template>

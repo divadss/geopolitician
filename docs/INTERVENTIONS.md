@@ -2,7 +2,9 @@
 
 Tlačítkem **±** u hlavních ukazatelů nebo v tabulce diplomatických vztahů upravíš hodnotu přímo na místě. Každé **+** nebo **−** posune návrh o změnu za 100 kreditů podle aktuálního ceníku daného území. Opačným krokem poslední posun vrátíš. Můžeš také přepsat číslo a zkontrolovat výsledek po zaokrouhlení ceny na celé kredity. Zaměstnanost zadávej v procentech. Kredity se odečtou až po potvrzení. Tlačítko **Zrušit** nebo klávesa **Esc** návrh zahodí.
 
-V detailu země nebo regionu otevře **Změnit za kredity** úplnou nabídku ukazatelů a historii. U regionu lze přepnout na celou zemi. Zvol směr, částku a zkontroluj dopad. U celé země lze také zadat velikost změny a nechat ji přepočítat na celé kredity.
+V panelu země rozbal **Změnit za kredity** pod záložkami. Nabídka se mění podle tématu. Například v ekonomice najdeš ceny bydlení, nájemné, volná místa i rekvalifikace. Tlačítka **±** u dalších hodnot otevřou stejný formulář s předvoleným ukazatelem a případně stranou, partnerem, spojem nebo přístavem. V záhlaví panelu zůstává úplný katalog a historie.
+
+Zkontroluj území. U regionálních ukazatelů můžeš přepnout z vybraného regionu na celou zemi. Celostátní změny platí pro celou zemi i při otevření z regionu. Zvol směr a částku, případně zadej velikost změny. Jakmile se zobrazí náhled, můžeš zadat i cílovou hodnotu. Před potvrzením zkontroluj dosažitelný výsledek po zaokrouhlení a zbývající kredity.
 
 - **100 kreditů** se připíše při první přihlášené návštěvě každého dne v pásmu Europe/Prague. Ušetřené kredity zůstávají na účtu.
 - Každá platba účinkuje ihned. Není potřeba vybrat cílovou částku. Počet zásahů ani denní útrata nemají vlastní strop. Rozhoduje zůstatek, rozsah ukazatele a dostupnost cíle.
@@ -32,7 +34,19 @@ Dokud mezi státy bez fronty nedošlo k boji, přispívá jejich konflikt k neji
 
 ## Dostupné statistiky
 
-[Katalog simulace](../src/WorldSim.Simulation/InterventionMarket.cs) obsahuje 65 ukazatelů v ekonomice, demografii, politice, diplomacii, společnosti, obchodu, zdrojích, bydlení a dopravě. U 31 lze určit region. Dostupnost závisí na zemi a datu. Některé účty jsou k dispozici až po první měsíční uzávěrce. Procentní změna nulového základu, změna měnové sazby u sdílené měny a zásah do společného cla jedním členem se odmítnou bez platby.
+[Katalog simulace](../src/WorldSim.Simulation/InterventionMarket.cs) obsahuje 77 ukazatelů. U 39 lze určit region. Dostupnost závisí na zemi a datu. Některé účty jsou k dispozici až po první měsíční uzávěrce. Procentní změna nulového základu, změna měnové sazby u sdílené měny a zásah do společného cla jedním členem se odmítnou bez platby.
+
+| Záložka | Nový zásah | Výchozí kladný krok za 100 kreditů v celé zemi |
+|---|---|---|
+| Přehled a obyvatelstvo | Limit přijetí migrantů a atraktivita pro stěhování | Limit × 1,00478 nebo atraktivita +0,2 procentního bodu |
+| Ekonomika | Tempo výstavby bytů, rekvalifikace, přirážka k úroku nových úvěrů | Výstavba × 1,00478, rekvalifikace × 1,00958 nebo přirážka +0,05 procentního bodu |
+| Školství a zdravotnictví | Fyzická kapacita při zápisu nebo úvazky ve zdravotnictví | × 1,00478 |
+| Cestovní ruch a doprava | Nabídka lůžkonocí nebo počet míst na konkrétním odchozím spoji | × 1,00958, místa se zaokrouhlují na celé číslo |
+| Terminály a jídlo | Překládka jídla ve vybraném přístavu | × 1,00958 |
+| Energie | Přenosová kapacita sítě | × 1,00478 |
+| Politika | Podíl aktivních členů vybrané strany | +0,2 procentního bodu při zachování počtu členů |
+
+Uvedené násobky jsou zaokrouhlené. Nová pravidla se ukládají do světa. Přijetí migrantů, výstavba, zápisy a využití dopravy dál závisí na poptávce a ostatních omezeních. Násobek překládky nemění zásoby jídla. Sazby dříve sjednaných půjček zůstávají stejné. Pokud se po zaokrouhlení počet míst nebo aktivních členů nezmění, nákup se neprovede.
 
 Změny stavů a souvisejících aktuálních ukazatelů jsou okamžité. Při změně HDP se upraví nominální i reálný výkon, při změně populace také věkové skupiny, pracovní síla a údaje na obyvatele. Změny sazeb a násobků se projeví v příslušném toku při jeho běžném výpočtu. Například změna porodnosti dnes neupraví již narozené děti. Aktuální hodnoty dál podléhají vývoji simulace.
 
@@ -46,7 +60,7 @@ Rozhraní používá adresu `/api/v1/worlds/world-2000/interventions`. Veřejné
 
 | Metoda a cesta | Účel |
 |---|---|
-| GET `?country=CZE` | Větev, verze pravidel, katalog, strany a partneři |
+| GET `?country=CZE` | Větev, verze pravidel, katalog, strany, partneři a dostupné spoje a přístavy v `targets`. Parametr `region` doplní místní ceny. |
 | POST `/preview` | Výpočet bez zápisu a bez rezervace |
 | POST na základní adresu | Potvrzení s identifikátorem požadavku, větví a verzí pravidel |
 | GET `/receipt/{request}` | Ověření jedné vlastní žádosti bez účtování |

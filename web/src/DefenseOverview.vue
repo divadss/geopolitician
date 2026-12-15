@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayCountry } from './observer/preferences'
 import { durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
 import type { SecurityProfile } from './api'
@@ -61,7 +62,7 @@ function display(value?: number | null, format = number) {
       <summary>Compare countries</summary>
       <select v-model="selected" aria-label="Compare defense with">
         <option value="">Select a country</option>
-        <option v-for="other in profile.peers" :key="other.countryId" :value="other.countryId">{{ other.name }}</option>
+        <option v-for="other in profile.peers" :key="other.countryId" :value="other.countryId">{{ displayCountry({ id: other.countryId, name: other.name }) }}</option>
       </select>
       <table v-if="peer" aria-label="Defense comparison">
         <thead><tr><th>Indicator</th><th>{{ profile.countryId }}</th><th>{{ peer.countryId }}</th></tr></thead>

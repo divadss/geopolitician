@@ -9,16 +9,27 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
         var risk = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var dispute in security?.Disputes ?? [])
         {
-            if (dispute.PeaceOn is not null || dispute.Escalation is not { IsEmpty: false } reviews) continue;
+            if (dispute.PeaceOn is not null) continue;
+            if (dispute.WarSince != null)
+            {
+                var days = dispute.Chronicle?.Days ?? 0;
+                var quiet = dispute.Chronicle?.QuietDays ?? 0;
+                var stress = Math.Clamp(.025 + .0007 * days - .0006 * quiet, .005, .15);
+                foreach (var member in dispute.Members())
+                {
+                    var direct = dispute.Chronicle?.Participants?.Contains(member.CountryId) == true;
+                    Update(member.CountryId, stress * (direct ? .8 : .25));
+                }
+            }
+            if (dispute.Escalation is not { IsEmpty: false } reviews) continue;
             var latest = reviews[^1];
-            if (dispute.Campaign is { } campaign)
+            if (dispute.Campaign != null)
             {
                 var history = dispute.Chronicle;
                 var pressure = history?.FirstContact == null ? .025 :
                     Math.Clamp(.06 + .001 * (history?.Days ?? 0) - .001 * (history?.QuietDays ?? 0), .025, .16);
                 Update(dispute.SideA, pressure);
                 Update(dispute.SideB, pressure);
-                foreach (var ally in campaign.Allies) Update(ally, pressure * .25);
                 continue;
             }
             if (dispute is { WarSince: not null, DomesticOpposition: null, Battles.IsEmpty: true } &&

@@ -468,6 +468,19 @@ public sealed partial class WorldIntegrationTests
             Assert.Empty(war.Councils!.Value);
             return;
         }
+        var consultation = Assert.Single(war.Councils!.Value);
+        Assert.True(consultation.Consulting);
+        Assert.False(consultation.Activated);
+        Assert.Empty(consultation.Decisions);
+        Assert.DoesNotContain(next.Events, e => e.Type == "collective_defense");
+        // Trigger the treaty review with recorded contact, without depending on the random campaign date.
+        war = war with { Chronicle = war.Chronicle! with { FirstContact = next.Date } };
+        next = engine.Advance(next with { Security = next.Security with
+        {
+            Disputes = [.. next.Security.Disputes.Select(d => d.Id == war.Id ? war : d)]
+        } }, true);
+        war = next.Security!.Disputes.Single(d => d.Id == war.Id);
+        Assert.Single(next.Events, e => e.Type == "defense_requested");
         var council = Assert.Single(war.Councils!.Value);
         Assert.True(council.Activated);
         Assert.Equal(defender, council.Defender);
@@ -511,7 +524,8 @@ public sealed partial class WorldIntegrationTests
         countries["DEU"] = countries["DEU"] with { GovernmentSupport = 100 };
         countries["CAN"] = countries["CAN"] with { GovernmentSupport = 12 };
         forces["DEU"] = forces["DEU"] with { Governance = null, Service = null };
-        war = war with { SideB = "FJI", Initiator = "FJI" };
+        war = war with { SideB = "FJI", Initiator = "FJI",
+            Chronicle = new(w.Date, w.Date, "Open conflict", 1, 1, 1, 0, 0, 0, 0, [], []) };
         var outside = allies.Review(state with
         {
             Disputes = [war],
@@ -578,9 +592,10 @@ public sealed partial class WorldIntegrationTests
         var d = security.Disputes.Single(d => d.Initiator == "SVK" && d.WarSince == February.Value.Date);
         var session = Assert.Single(d.Councils!.Value);
         Assert.Equal(pact.Name, session.Treaty);
-        Assert.Equal("CZE", Assert.Single(session.Decisions).CountryId);
+        Assert.True(session.Consulting);
+        Assert.Empty(session.Decisions);
         var payment = new ForeignResponse("CZE", "FJI", CollectiveDefense.Finance, pact.Name, world.Date, 0);
-        var updated = d with { Councils = [session with { Decisions = [payment] }] };
+        var updated = d with { Councils = [session with { Consulting = false, Activated = true, Decisions = [payment] }] };
         world = world with { Security = security with { Disputes = security.Disputes.Replace(d, updated) } };
         while (world.Date.Month == 2) world = engine.Advance(world, true);
         var accounts = world.Security!.Defense.ToDictionary(f => f.CountryId, f => f.Burden!.AidUsd);

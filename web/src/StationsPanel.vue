@@ -4,6 +4,7 @@ import {computed,ref} from 'vue'
 import type {ConflictEpisode, SecurityProfile} from './api'
 import {prefs} from './observer/preferences'
 import {formatMoney} from './money'
+import WarCoalitions from './WarCoalitions.vue'
 
 export type StationFilters = {
   scope: 'region' | 'country' | 'world'
@@ -38,7 +39,7 @@ function inScope(e: ConflictEpisode) {
   if (scope.value === 'world') return true
   if (scope.value === 'region') return e.fronts.some(f => f.regionId === props.territoryId)
   const country = props.profile.countryId
-  return e.sideA === country || e.sideB === country || e.participants?.includes(country) || e.onNationalTerritory
+  return e.sideA === country || e.sideB === country || e.participants?.includes(country) || e.assistance?.some(a => a.countryId === country) || e.onNationalTerritory
 }
 const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) && (status.value === 'past'
   ? !!e.end : !e.end && (status.value === 'open' || e.chronicle?.phase === 'Frozen')))
@@ -106,6 +107,7 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
       <details v-for="e in episodes" :key="e.id" :open="restore?.episode === e.id">
         <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · <span>{{ e.chronicle?.phase ?? (e.fronts.length ? 'Opening conflict' : e.start ? 'Diplomatic standoff' : 'Political crisis') }}</span></summary>
         <strong>{{ e.name }}</strong>
+        <WarCoalitions :episode="e" :location="location" />
         <p v-if="e.start||e.end">{{ e.start }} <b v-if="e.end">{{ e.end }}</b></p>
         <template v-if="e.chronicle">
           <p v-if="scope === 'region'" class="note">Statistics cover the whole conflict.</p>
@@ -127,7 +129,7 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
           <p>Service / civilian deaths <b>{{ num(e.chronicle.serviceDeaths) }} / {{ num(e.chronicle.civilDeaths) }}</b></p>
           <p>Injuries / displacements <b>{{ num(e.chronicle.injured) }} / {{ num(e.chronicle.displaced) }}</b></p>
           <p>Capital damage <b>{{ usd(e.chronicle.capitalLossUsd) }}</b></p>
-          <p>Additional spending <b>{{ usd(e.chronicle.costUsd) }}</b></p>
+          <p>Estimated conflict costs <b>{{ usd(e.chronicle.costUsd) }}</b></p>
           <article v-if="e.chronicle.agreement">
             <strong>{{ e.chronicle.agreement.terms }}</strong>
             <p v-if="e.chronicle.agreement.observers">International observer mission</p>
@@ -147,6 +149,8 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
         </template>
         <article v-for="f in e.fronts" :key="f.id">
           <button type="button" :data-battle="f.id" @click="inspect(e.id,f.id,f.regionId)">{{ location(f.regionId) }} · {{ f.status }}</button>
+          <p v-if="f.localParties">{{ location(f.localParties.sideA) }} · {{ location(f.localParties.sideB) }}</p>
+          <p v-if="f.openedOn">{{ f.openedOn }} <span v-if="f.closedOn">– {{ f.closedOn }}</span> · <span>Days of fighting</span> <b>{{ f.activeDays }}</b></p>
           <p v-if="f.outcome||f.pauseReason">{{ f.outcome ?? f.pauseReason }}</p>
         </article>
       </details>

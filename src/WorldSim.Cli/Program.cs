@@ -106,10 +106,10 @@ while (args.Length >= 5 && (args[^2] == "--calibration" ||
 }
 var seed = 0;
 var seededAudit = args.Length == 4 && args[0] is ("audit" or "audit-all") && int.TryParse(args[3], CultureInfo.InvariantCulture, out seed);
-if (!ScenarioCalibration.IsValid(calibration) || args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "profile" or "audit" or "audit-all")
+if (!ScenarioCalibration.IsValid(calibration) || args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "benchmark-simd" or "profile" or "audit" or "audit-all")
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
-    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|profile|audit|audit-all] <scenario.json> <days> [audit-seed] [--calibration historical|free|no-migration|no-vitals] [--food-report new.csv]");
+    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|benchmark-simd|profile|audit|audit-all] <scenario.json> <days> [audit-seed] [--calibration historical|free|no-migration|no-vitals] [--food-report new.csv]");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
     Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html|--refresh-comparisons]");
     return 2;
@@ -122,6 +122,8 @@ if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
     Console.Error.WriteLine("The requested duration exceeds the supported calendar.");
     return 2;
 }
+
+if (args[0] == "benchmark-simd") return SimdBenchmark.Run(scenario, days);
 
 var engine = new WorldEngine(scenario);
 if (args[0] == "profile")

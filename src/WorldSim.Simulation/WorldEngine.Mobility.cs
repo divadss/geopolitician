@@ -82,7 +82,7 @@ public sealed partial class WorldEngine
                 communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, destination.Id))) continue;
             var affinity = source.Access is null && destination.Access is null ? 0 :
                 AccessModel.Affinity(_scenario, world, source.Id, destination.Id);
-            var labourAccess = (opening.Europe?.LabourAccess(source.Id, destination.Id) == true || IslandEconomy.LabourAccess(source.Id, destination.Id));
+            var labourAccess = OrganizationPolicy.LabourAccess(opening, source.Id, destination.Id);
             var openBorder = opening.Europe?.OpenBorder(source.Id, destination.Id) == true;
             var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity, labourAccess, openBorder);
             permission *= Math.Min(CivilRelations.Access(source, destination.Id), CivilRelations.Access(destination, source.Id));

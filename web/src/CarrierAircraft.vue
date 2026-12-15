@@ -7,31 +7,32 @@ import { t } from './observer/locale'
 import { localPlace } from './observer/place-names'
 
 const props = defineProps<{ groups: CarrierAirGroup[] }>()
-const aboard = computed(() => props.groups.reduce((n, g) => n + g.aboard, 0))
-const flying = computed(() => props.groups.reduce((n, g) => n + (g.flight?.count ?? 0), 0))
+const activeGroups = computed(() => props.groups.filter(group => group.aboard || group.flight?.count))
+const aboard = computed(() => activeGroups.value.reduce((n, g) => n + g.aboard, 0))
+const flying = computed(() => activeGroups.value.reduce((n, g) => n + (g.flight?.count ?? 0), 0))
 const num = numberFormat().format
 const day = dateFormat({ dateStyle: 'medium', timeZone: 'UTC' }).format
 const place = (name: string) => name.startsWith('Sea ') ? t('Sea region ·') + ' ' + name.slice(4) : localPlace(name)
 </script>
 
 <template>
-  <section v-if="groups.length" class="carrier-aviation" aria-label="Carrier aircraft">
+  <section v-if="activeGroups.length" class="carrier-aviation" aria-label="Carrier aircraft">
     <header>
       <EquipmentIcon category="Aircraft" :model="null" />
       <strong>Carrier aircraft</strong>
       <span>Fighters · {{ num(aboard + flying) }}</span>
     </header>
     <div class="totals">
-      <span>On board <b>{{ num(aboard) }}</b></span>
-      <span>In flight <b>{{ num(flying) }}</b></span>
+      <span v-if="aboard">On board <b>{{ num(aboard) }}</b></span>
+      <span v-if="flying">In flight <b>{{ num(flying) }}</b></span>
     </div>
-    <div v-for="group in groups" :key="group.ship" class="ship">
+    <div v-for="group in activeGroups" :key="group.ship" class="ship">
       <div>
         <strong>Aircraft carrier {{ group.ship }}</strong>
         <span>{{ place(group.location) }}</span>
       </div>
-      <span>On board {{ group.aboard }} / {{ group.fighters }}</span>
-      <p v-if="group.flight">
+      <span v-if="group.aboard">On board {{ group.aboard }} / {{ group.fighters }}</span>
+      <p v-if="group.flight?.count">
         {{ group.flight.returning ? 'Returning to ship' : 'On patrol' }} · {{ group.flight.count }} · {{ place(group.flight.area) }}
       </p>
       <small v-if="group.lastReturn">

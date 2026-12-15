@@ -58,6 +58,14 @@ internal static class CivicContinuity
         return c;
     }
 
+    private const int SuspensionMonths = 6;
+
+    // The final month before a possible suspension of state authority.
+    internal static bool AuthorityAtRisk(CountryState c) =>
+        c.Institutions is { HasState: true, Transition: null, SuspendedPractice: null } &&
+        c.ElectionCycle?.ReviewOn == null && c.Politics?.Power is { CrisisMonths: >= SuspensionMonths - 1, Stability: < 15 } &&
+        c.Society is { Administration: < 25 } && c.Safety is { SenseOfSafety: < 25 } && c.GovernmentSupport < 15;
+
     internal static CountryState Authority(CountryState c, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         if (c.Institutions is not { Transition: null } s) return c;
@@ -81,9 +89,7 @@ internal static class CivicContinuity
                 }
             }, date);
         }
-        if (!s.HasState || c.ElectionCycle?.ReviewOn != null || c.Politics?.Power is not { CrisisMonths: >= 6, Stability: < 15 } ||
-            c.Society is not { Administration: < 25 } || c.Safety is not { SenseOfSafety: < 25 } ||
-            c.GovernmentSupport >= 15) return c;
+        if (!AuthorityAtRisk(c) || c.Politics!.Power.CrisisMonths < SuspensionMonths) return c;
 
         var local = s.Practice.Axes.MarketCoordination < 50;
         var ownership = local ? new OwnershipShares(.15, 0, .2, .65) : new OwnershipShares(.75, 0, .2, .05);

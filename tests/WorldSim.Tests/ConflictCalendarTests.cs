@@ -149,7 +149,8 @@ public sealed class ConflictCalendarTests
         var rules = scenario.Security!;
         var security = world.Security!;
         var dispute = security.Disputes.Single(d => d.Id == "relations-CZE-SVK") with
-        { WarSince = scenario.Start, Initiator = "SVK" };
+        { WarSince = scenario.Start, Initiator = "SVK",
+            Chronicle = new(scenario.Start, scenario.Start, "Open conflict", 1, 1, 1, 0, 0, 0, 0, [], []) };
         var calendar = new ConflictCalendar(scenario, rules);
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var countries = world.Countries.ToDictionary(c => c.Id);

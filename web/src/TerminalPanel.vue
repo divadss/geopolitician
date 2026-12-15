@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed } from 'vue'
 import { localPlace } from './observer/place-names'
@@ -69,7 +70,7 @@ function label(traffic: TerminalTraffic) {
         <tbody>
           <tr v-for="row in capacity" :key="row.key">
             <th scope="row">{{ row.label }}</th>
-            <td>{{ amount(terminal.terminal.monthlyCapacity, row.key) }}</td>
+            <td>{{ amount(terminal.terminal.monthlyCapacity, row.key) }}<CreditButton v-if="row.key === 'food' && terminal.terminal.mode === 'port' && terminal.terminal.monthlyCapacity.food" :target="terminal.terminal.id" :subject="terminal.terminal.name" metric="portFood" /></td>
             <td>{{ amount(terminal.activity?.available, row.key) }}</td>
             <td>{{ amount(terminal.activity?.handled, row.key) }}</td>
             <td>{{ utilization(row.key) }}</td>

@@ -34,7 +34,8 @@ internal static class InterventionEndpoints
                 Policy = policy,
                 RegionalPrices = region == null ? null : InterventionMarket.RegionalPrices(scenario, run.World, country, region, policy),
                 Metrics = InterventionMarket.Catalog.Values.OrderBy(m => m.Group).ThenBy(m => m.Label),
-                Parties = nation.Politics?.Parties.Select(p => new { p.Id, p.Name }) ?? [],
+                Targets = InterventionMarket.TransportTargets(scenario, run.World, country),
+                Parties = nation.Politics?.Parties.Select(p => new { p.Id, p.Name, Members = p.Organization?.Members ?? 0 }) ?? [],
                 Partners = scenario.Countries.Where(c => c.Id != country)
                     .Select(c => new { c.Id, c.Name }).OrderBy(c => c.Name)
             });

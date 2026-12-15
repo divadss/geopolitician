@@ -43,7 +43,8 @@ internal sealed class CommercialNetwork
         for (var b = 0; b < hubs.Length; b++)
         {
             var buyer = scenario.Countries[b].Id;
-            var links = scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer, []) ?? [];
+            var links = (scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer, []) ?? [])
+                .DistinctBy(link => link.PartnerId).ToDictionary(link => link.PartnerId);
             var candidates = new List<Pair>();
             var to = hubs[b];
             for (var s = 0; s < hubs.Length; s++)
@@ -59,7 +60,7 @@ internal sealed class CommercialNetwork
                 var capacity = values.GetValueOrDefault((s, b));
                 var basket = capacity > 0 && scenario.Id == "world-2000" ? IndustrialAccounts.Route(seller, buyer) : null;
                 candidates.Add(new(from, to, capacity, distance,
-                    links.FirstOrDefault(link => link.PartnerId == seller), BilateralDiplomacy.Key(buyer, seller), basket));
+                    links.GetValueOrDefault(seller), BilateralDiplomacy.Key(buyer, seller), basket));
             }
             _markets[b] = [.. candidates];
         }
@@ -122,6 +123,7 @@ internal sealed class CommercialNetwork
             committed[_owners[pair.To]] += amount;
         }
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
+        var wars = WarCoalition.Hostilities(world.Security);
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();
@@ -129,7 +131,9 @@ internal sealed class CommercialNetwork
         {
             var buyer = world.Countries[b];
             var prior = buyer.EconomyReport?.Suppliers ?? [];
-            var opening = prior.Where(c => c.ReviewOn > world.Date).ToDictionary(c => c.Supplier);
+            // Expired contracts still identify established suppliers, but no longer set prices.
+            var suppliers = prior.ToDictionary(c => c.Supplier);
+            var residents = buyer.Progress?.Diaspora.ToDictionary(x => x.Host, x => x.Residents);
             var freedom = buyer.Institutions?.Practice.Axes.Economic.Trade ?? 60;
             if (buyer.Institutions?.UsesMoney == false) continue;
             // The input basket covers machinery, steel and vehicles, not all merchandise.
@@ -141,17 +145,19 @@ internal sealed class CommercialNetwork
                 financing *= (1 - .6 * access.Isolation) * (1 - .8 * access.Isolation * (1 - cover));
             }
             var target = Math.Max(0, volume[b] * (.035 + .020 * freedom / 100) * financing - committed[b]);
-            var options = new List<(double Score, Offer Contract)>();
+            const int supplierLimit = 4;
+            var options = new List<(double Score, Offer Contract)>(supplierLimit);
             foreach (var pair in _markets[b])
             {
                 var seller = world.Countries[_owners[pair.From]];
                 var spare = room[_owners[pair.From]];
                 if (seller.Institutions?.UsesMoney == false || pair.Base <= 0 && (target <= 0 || spare <= 0)) continue;
-                var old = opening.GetValueOrDefault(seller.Id);
+                var previous = suppliers.GetValueOrDefault(seller.Id);
+                var old = previous?.ReviewOn > world.Date ? previous : null;
                 var dispute = disputes.GetValueOrDefault(pair.Key);
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
-                    world.Security?.DiplomaticRelations).FromFirst;
-                var quota = affinity <= -85 || dispute is { WarSince: not null, PeaceOn: null } ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
+                    world.Security?.DiplomaticRelations, pair.Key).FromFirst;
+                var quota = affinity <= -85 || wars.Contains(pair.Key) ? 0 : affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
                 // Separate binding restrictions from routine delivery friction. Only
                 // unrestricted partners can expand their orders in response to tariffs.
                 var sectorAccess = TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
@@ -185,7 +191,7 @@ internal sealed class CommercialNetwork
                 // Recent seaborne fees and delays influence supplier choice without
                 // compounding the same freight bill in each subsequent quote.
                 var expectedFreight = old == null ? freight : .5 * (old.Freight + freight);
-                var diaspora = buyer.Progress?.Diaspora.FirstOrDefault(x => x.Host == seller.Id)?.Residents ?? 0;
+                var diaspora = residents?.GetValueOrDefault(seller.Id) ?? 0;
                 expectedFreight *= 1 - Math.Min(.15, diaspora * 3d / Math.Max(1L, buyer.Development?.Observation.Population ?? 0));
                 var price = (origin.Accounts?.NextPrices.Industry ?? 1) * _rates[_currencies[originId]] /
                     world.Currencies[_currencies[originId]].UnitsPerDollar;
@@ -204,14 +210,23 @@ internal sealed class CommercialNetwork
                     var reserved = manufacturing[originCountry] * .072 - spare;
                     score *= StockScore(availableUsd[originCountry] - reserved, amount);
                 }
-                if (pair.Base <= 0 && old is null && prior.Length > 0 && prior.All(c => c.Supplier != seller.Id))
+                if (pair.Base <= 0 && previous is null && prior.Length > 0)
                     amount *= .5; // New sources ramp up before the first full contract.
                 var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, pair.Base > 0,
                     old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement, restricted || quota == 0);
                 if (pair.Base > 0) yield return contract;
-                else if (quota > 0) options.Add((score * (old is null ? 1 : 3), contract));
+                else if (quota > 0)
+                {
+                    // Retain only the four winning bids. Equal scores keep catalog order.
+                    var rank = score * (old is null ? 1 : 3);
+                    var position = options.Count;
+                    while (position > 0 && rank.CompareTo(options[position - 1].Score) > 0) position--;
+                    if (position == supplierLimit) continue;
+                    if (options.Count == supplierLimit) options.RemoveAt(supplierLimit - 1);
+                    options.Insert(position, (rank, contract));
+                }
             }
-            foreach (var selected in options.OrderByDescending(c => c.Score).Take(4))
+            foreach (var selected in options)
             {
                 room[_owners[selected.Contract.Route.From]] -= selected.Contract.Route.Capacity;
                 yield return selected.Contract;

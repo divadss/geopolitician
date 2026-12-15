@@ -1,0 +1,601 @@
+case,seed,months,firstCrisis,transfer,insurgency,civilWar,restoration,stable,finalPhase,finalViability
+Afghanistan,0,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,73.88
+Afghanistan,1,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.81
+Afghanistan,2,42,3,2002-02-01,False,True,,2002-11-01,Civil authority restored,73.91
+Afghanistan,3,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,69.60
+Afghanistan,4,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,73.65
+Afghanistan,5,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.25
+Afghanistan,6,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,73.51
+Afghanistan,7,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,69.06
+Afghanistan,8,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,71.36
+Afghanistan,9,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,67.74
+Afghanistan,10,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,76.23
+Afghanistan,11,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.08
+Afghanistan,12,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,68.60
+Afghanistan,13,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,72.51
+Afghanistan,14,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.42
+Afghanistan,15,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.22
+Afghanistan,16,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,74.30
+Afghanistan,17,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.77
+Afghanistan,18,42,2,2002-01-01,True,True,,2003-03-01,Civil authority restored,65.30
+Afghanistan,19,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.33
+Afghanistan,20,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,72.29
+Afghanistan,21,42,2,2002-01-01,False,True,,2003-01-01,Civil authority restored,71.65
+Afghanistan,22,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,64.62
+Afghanistan,23,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,74.53
+Afghanistan,24,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,72.93
+Afghanistan,25,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,71.34
+Afghanistan,26,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,68.45
+Afghanistan,27,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,68.32
+Afghanistan,28,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.60
+Afghanistan,29,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,71.44
+Afghanistan,30,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,73.32
+Afghanistan,31,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,67.91
+Afghanistan,32,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,68.93
+Afghanistan,33,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,75.48
+Afghanistan,34,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,73.31
+Afghanistan,35,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,64.61
+Afghanistan,36,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.40
+Afghanistan,37,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.28
+Afghanistan,38,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.54
+Afghanistan,39,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.15
+Afghanistan,40,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.04
+Afghanistan,41,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,68.32
+Afghanistan,42,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,66.14
+Afghanistan,43,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,72.41
+Afghanistan,44,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,75.61
+Afghanistan,45,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,66.45
+Afghanistan,46,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,72.98
+Afghanistan,47,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.54
+Afghanistan,48,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,74.92
+Afghanistan,49,42,2,2002-01-01,True,True,,2003-05-01,Civil authority restored,62.85
+Afghanistan,50,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,71.37
+Afghanistan,51,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.09
+Afghanistan,52,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.30
+Afghanistan,53,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,72.01
+Afghanistan,54,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.94
+Afghanistan,55,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,67.97
+Afghanistan,56,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,71.82
+Afghanistan,57,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,73.61
+Afghanistan,58,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.58
+Afghanistan,59,42,2,2002-01-01,False,True,,2003-01-01,Civil authority restored,67.83
+Afghanistan,60,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,67.60
+Afghanistan,61,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.10
+Afghanistan,62,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,66.87
+Afghanistan,63,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.18
+Afghanistan,64,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,67.01
+Afghanistan,65,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,71.48
+Afghanistan,66,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,72.94
+Afghanistan,67,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,73.17
+Afghanistan,68,42,2,2002-01-01,False,True,,2003-01-01,Civil authority restored,68.88
+Afghanistan,69,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.35
+Afghanistan,70,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.16
+Afghanistan,71,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,74.05
+Afghanistan,72,42,2,2002-01-01,False,True,,2002-11-01,Civil authority restored,72.65
+Afghanistan,73,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,68.30
+Afghanistan,74,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.65
+Afghanistan,75,42,2,2002-01-01,True,True,,2003-03-01,Civil authority restored,70.03
+Afghanistan,76,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,72.84
+Afghanistan,77,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,75.01
+Afghanistan,78,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,67.01
+Afghanistan,79,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,72.93
+Afghanistan,80,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,71.95
+Afghanistan,81,42,2,2002-01-01,False,True,,2002-11-01,Civil authority restored,72.20
+Afghanistan,82,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,69.57
+Afghanistan,83,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.25
+Afghanistan,84,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,69.16
+Afghanistan,85,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,70.00
+Afghanistan,86,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,74.78
+Afghanistan,87,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,68.30
+Afghanistan,88,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,72.24
+Afghanistan,89,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,72.93
+Afghanistan,90,42,2,2002-01-01,False,True,,2002-11-01,Civil authority restored,74.11
+Afghanistan,91,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,70.48
+Afghanistan,92,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,67.59
+Afghanistan,93,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,71.94
+Afghanistan,94,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,73.42
+Afghanistan,95,42,3,2002-02-01,False,True,,2002-12-01,Civil authority restored,73.14
+Afghanistan,96,42,2,2002-01-01,True,True,,2003-01-01,Civil authority restored,70.71
+Afghanistan,97,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,68.99
+Afghanistan,98,42,2,2002-01-01,True,True,,2002-12-01,Civil authority restored,71.12
+Afghanistan,99,42,2,2002-01-01,False,True,,2002-12-01,Civil authority restored,74.43
+Iraq,0,41,1,2003-05-01,True,True,,,Civil reconstruction,52.42
+Iraq,1,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,53.27
+Iraq,2,41,2,2003-06-01,True,True,,2004-06-01,Civil authority restored,54.68
+Iraq,3,41,1,2003-05-01,True,True,,,Insurgency,48.58
+Iraq,4,41,2,2003-06-01,True,True,,2004-08-01,Civil authority restored,53.97
+Iraq,5,41,1,2003-05-01,True,True,,2005-07-01,Civil authority restored,52.03
+Iraq,6,41,1,2003-05-01,True,True,,2005-09-01,Civil authority restored,57.95
+Iraq,7,41,1,2003-05-01,True,True,,,Insurgency,45.18
+Iraq,8,41,1,2003-05-01,True,True,,,Insurgency,47.83
+Iraq,9,41,1,2003-05-01,True,True,,,Civil reconstruction,49.24
+Iraq,10,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,55.62
+Iraq,11,41,2,2003-06-01,False,True,,2004-05-01,Civil authority restored,57.79
+Iraq,12,41,1,2003-05-01,True,True,,,Insurgency,43.85
+Iraq,13,41,2,2003-06-01,True,True,,2006-07-01,Civil authority restored,53.65
+Iraq,14,41,1,2003-05-01,True,True,,2006-04-01,Civil authority restored,50.78
+Iraq,15,41,1,2003-05-01,True,True,,2005-01-01,Civil authority restored,52.58
+Iraq,16,41,1,2003-05-01,True,True,,2005-08-01,Civil authority restored,54.98
+Iraq,17,41,1,2003-05-01,True,True,,,Insurgency,44.96
+Iraq,18,41,1,2003-05-01,False,True,2003-11-01,2004-08-01,Civil authority restored,47.10
+Iraq,19,41,1,2003-05-01,True,True,,2006-03-01,Civil authority restored,51.12
+Iraq,20,41,2,2003-06-01,True,True,,2004-05-01,Civil authority restored,57.02
+Iraq,21,41,1,2003-05-01,True,True,,,Insurgency,44.72
+Iraq,22,41,2,2003-06-01,True,True,,,Civil reconstruction,50.79
+Iraq,23,41,1,2003-05-01,True,True,,2005-11-01,Civil authority restored,54.49
+Iraq,24,41,2,2003-06-01,True,True,,2004-05-01,Civil authority restored,53.20
+Iraq,25,41,1,2003-05-01,True,True,,2006-02-01,Civil authority restored,54.61
+Iraq,26,41,1,2003-05-01,True,True,,,Insurgency,48.96
+Iraq,27,41,1,2003-05-01,True,True,,,Insurgency,46.72
+Iraq,28,41,1,2003-05-01,True,True,,,Civil reconstruction,49.52
+Iraq,29,41,1,2003-05-01,True,True,,2006-04-01,Civil authority restored,53.40
+Iraq,30,41,1,2003-05-01,True,True,,2005-02-01,Civil authority restored,56.42
+Iraq,31,41,1,2003-05-01,True,True,,,Insurgency,47.09
+Iraq,32,41,1,2003-05-01,True,True,,2006-02-01,Civil authority restored,49.19
+Iraq,33,41,2,2003-06-01,False,True,,2004-06-01,Civil authority restored,57.78
+Iraq,34,41,1,2003-05-01,True,True,,2005-05-01,Civil authority restored,56.30
+Iraq,35,41,2,2003-06-01,True,True,,,Civil reconstruction,48.23
+Iraq,36,41,1,2003-05-01,True,True,,,Insurgency,49.17
+Iraq,37,41,1,2003-05-01,True,True,,2006-06-01,Civil authority restored,50.59
+Iraq,38,41,1,2003-05-01,True,True,,2006-03-01,Civil authority restored,53.31
+Iraq,39,41,1,2003-05-01,True,True,,2005-06-01,Civil authority restored,52.15
+Iraq,40,41,1,2003-05-01,True,True,,,Insurgency,45.38
+Iraq,41,41,1,2003-05-01,True,True,,,Civil reconstruction,52.34
+Iraq,42,41,2,2003-06-01,True,True,,2004-07-01,Civil authority restored,51.60
+Iraq,43,41,1,2003-05-01,True,True,,2006-06-01,Civil authority restored,54.40
+Iraq,44,41,1,2003-05-01,True,True,,2005-10-01,Civil authority restored,56.83
+Iraq,45,41,1,2003-05-01,True,True,,,Insurgency,40.80
+Iraq,46,41,1,2003-05-01,True,True,,2006-03-01,Civil authority restored,52.57
+Iraq,47,41,1,2003-05-01,True,True,,2006-02-01,Civil authority restored,54.17
+Iraq,48,41,1,2003-05-01,True,True,,2005-06-01,Civil authority restored,56.13
+Iraq,49,41,1,2003-05-01,True,True,,,Insurgency,40.06
+Iraq,50,41,1,2003-05-01,True,True,,,Insurgency,49.59
+Iraq,51,41,1,2003-05-01,True,True,,,Civil reconstruction,50.41
+Iraq,52,41,1,2003-05-01,True,True,,2006-01-01,Civil authority restored,52.24
+Iraq,53,41,2,2003-06-01,True,True,,2004-05-01,Civil authority restored,58.30
+Iraq,54,41,1,2003-05-01,True,True,,,Insurgency,48.94
+Iraq,55,41,2,2003-06-01,True,True,,,Civil reconstruction,55.09
+Iraq,56,41,1,2003-05-01,True,True,,,Civil reconstruction,54.56
+Iraq,57,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,55.32
+Iraq,58,41,1,2003-05-01,True,True,,2005-08-01,Civil authority restored,53.50
+Iraq,59,41,1,2003-05-01,True,True,,,Civil reconstruction,48.91
+Iraq,60,41,1,2003-05-01,True,True,,,Civil reconstruction,47.68
+Iraq,61,41,1,2003-05-01,True,True,,2005-11-01,Civil authority restored,53.27
+Iraq,62,41,2,2003-06-01,True,True,,2004-05-01,Civil authority restored,51.88
+Iraq,63,41,1,2003-05-01,True,True,,,Insurgency,42.64
+Iraq,64,41,2,2003-06-01,False,True,,,Civil reconstruction,54.48
+Iraq,65,41,1,2003-05-01,True,True,,2006-07-01,Civil authority restored,51.92
+Iraq,66,41,2,2003-06-01,True,True,,2004-12-01,Civil authority restored,53.14
+Iraq,67,41,1,2003-05-01,True,True,,2006-01-01,Civil authority restored,57.21
+Iraq,68,41,1,2003-05-01,True,True,,,Insurgency,46.84
+Iraq,69,41,1,2003-05-01,True,True,,,Civil reconstruction,50.28
+Iraq,70,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,51.32
+Iraq,71,41,1,2003-05-01,True,True,,2005-12-01,Civil authority restored,53.91
+Iraq,72,41,1,2003-05-01,True,True,,2005-06-01,Civil authority restored,53.90
+Iraq,73,41,2,2003-06-01,True,True,,,Civil reconstruction,54.97
+Iraq,74,41,1,2003-05-01,True,True,,,Insurgency,47.62
+Iraq,75,41,2,2003-06-01,True,True,,2004-09-01,Civil authority restored,53.48
+Iraq,76,41,1,2003-05-01,True,True,,2005-09-01,Civil authority restored,54.40
+Iraq,77,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,56.98
+Iraq,78,41,1,2003-05-01,True,True,,,Insurgency,47.51
+Iraq,79,41,1,2003-05-01,True,True,,2006-02-01,Civil authority restored,55.16
+Iraq,80,41,1,2003-05-01,True,True,,2005-11-01,Civil authority restored,52.90
+Iraq,81,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,53.60
+Iraq,82,41,1,2003-05-01,True,True,,,Insurgency,41.97
+Iraq,83,41,1,2003-05-01,True,True,,,Insurgency,47.21
+Iraq,84,41,1,2003-05-01,True,True,,,Civil reconstruction,51.72
+Iraq,85,41,1,2003-05-01,True,True,,2005-06-01,Civil authority restored,51.65
+Iraq,86,41,2,2003-06-01,True,True,,2004-05-01,Civil authority restored,55.97
+Iraq,87,41,1,2003-05-01,True,True,2003-12-01,,Civil reconstruction,48.88
+Iraq,88,41,1,2003-05-01,True,True,,,Civil reconstruction,50.45
+Iraq,89,41,1,2003-05-01,True,True,2003-11-01,2004-06-01,Civil authority restored,52.25
+Iraq,90,41,1,2003-05-01,True,True,,2005-04-01,Civil authority restored,55.61
+Iraq,91,41,1,2003-05-01,True,True,,2005-05-01,Civil authority restored,54.79
+Iraq,92,41,1,2003-05-01,True,True,,,Insurgency,45.20
+Iraq,93,41,2,2003-06-01,False,True,,2004-09-01,Civil authority restored,54.09
+Iraq,94,41,1,2003-05-01,True,True,,2006-06-01,Civil authority restored,52.31
+Iraq,95,41,2,2003-06-01,True,True,,2004-05-01,Civil authority restored,53.51
+Iraq,96,41,1,2003-05-01,True,True,,,Insurgency,46.76
+Iraq,97,41,2,2003-06-01,True,True,,,Civil reconstruction,54.04
+Iraq,98,41,1,2003-05-01,True,True,,2006-03-01,Civil authority restored,52.28
+Iraq,99,41,1,2003-05-01,True,True,,2005-03-01,Civil authority restored,55.10
+Kosovo,0,39,,,False,False,,2000-01-01,Civil authority restored,72.52
+Kosovo,1,39,,,False,False,,2000-01-01,Civil authority restored,70.65
+Kosovo,2,39,,,False,False,,1999-12-01,Civil authority restored,71.52
+Kosovo,3,39,,,False,False,,2000-01-01,Civil authority restored,71.24
+Kosovo,4,39,,,False,False,,2000-01-01,Civil authority restored,72.06
+Kosovo,5,39,,,False,False,,2000-01-01,Civil authority restored,69.96
+Kosovo,6,39,,,False,False,,1999-12-01,Civil authority restored,74.91
+Kosovo,7,39,,,False,False,,2000-01-01,Civil authority restored,68.97
+Kosovo,8,39,,,False,False,,2000-01-01,Civil authority restored,70.30
+Kosovo,9,39,,,False,False,,2000-01-01,Civil authority restored,68.59
+Kosovo,10,39,,,False,False,,2000-01-01,Civil authority restored,74.43
+Kosovo,11,39,,,False,False,,2000-01-01,Civil authority restored,71.41
+Kosovo,12,39,,,False,False,,2000-01-01,Civil authority restored,69.02
+Kosovo,13,39,,,False,False,,2000-01-01,Civil authority restored,72.14
+Kosovo,14,39,,,False,False,,2000-01-01,Civil authority restored,70.80
+Kosovo,15,39,,,False,False,,2000-01-01,Civil authority restored,69.99
+Kosovo,16,39,,,False,False,,2000-01-01,Civil authority restored,72.66
+Kosovo,17,39,,,False,False,,2000-01-01,Civil authority restored,70.54
+Kosovo,18,39,,,False,False,,2000-01-01,Civil authority restored,68.27
+Kosovo,19,39,,,False,False,,1999-12-01,Civil authority restored,69.30
+Kosovo,20,39,,,False,False,,2000-01-01,Civil authority restored,72.13
+Kosovo,21,39,,,False,False,,2000-01-01,Civil authority restored,70.39
+Kosovo,22,39,,,False,False,,2000-01-01,Civil authority restored,67.51
+Kosovo,23,39,,,False,False,,2000-01-01,Civil authority restored,73.24
+Kosovo,24,39,,,False,False,,2000-01-01,Civil authority restored,71.71
+Kosovo,25,39,,,False,False,,2000-01-01,Civil authority restored,71.20
+Kosovo,26,39,,,False,False,,2000-01-01,Civil authority restored,70.17
+Kosovo,27,39,,,False,False,,2000-01-01,Civil authority restored,72.60
+Kosovo,28,39,,,False,False,,2000-01-01,Civil authority restored,69.00
+Kosovo,29,39,,,False,False,,2000-01-01,Civil authority restored,70.36
+Kosovo,30,39,,,False,False,,2000-01-01,Civil authority restored,73.39
+Kosovo,31,39,,,False,False,,2000-01-01,Civil authority restored,71.89
+Kosovo,32,39,,,False,False,,2000-01-01,Civil authority restored,68.86
+Kosovo,33,39,,,False,False,,2000-01-01,Civil authority restored,73.65
+Kosovo,34,39,,,False,False,,2000-01-01,Civil authority restored,72.30
+Kosovo,35,39,,,False,False,,2000-01-01,Civil authority restored,66.31
+Kosovo,36,39,,,False,False,,1999-12-01,Civil authority restored,71.77
+Kosovo,37,39,,,False,False,,2000-01-01,Civil authority restored,68.66
+Kosovo,38,39,,,False,False,,2000-01-01,Civil authority restored,71.59
+Kosovo,39,39,,,False,False,,2000-01-01,Civil authority restored,68.21
+Kosovo,40,39,,,False,False,,2000-01-01,Civil authority restored,71.10
+Kosovo,41,39,,,False,False,,2000-01-01,Civil authority restored,68.18
+Kosovo,42,39,,,False,False,,2000-01-01,Civil authority restored,69.72
+Kosovo,43,39,,,False,False,,2000-01-01,Civil authority restored,72.10
+Kosovo,44,39,,,False,False,,2000-01-01,Civil authority restored,73.16
+Kosovo,45,39,,,False,False,,2000-01-01,Civil authority restored,66.86
+Kosovo,46,39,,,False,False,,2000-01-01,Civil authority restored,72.67
+Kosovo,47,39,,,False,False,,2000-01-01,Civil authority restored,71.28
+Kosovo,48,39,,,False,False,,2000-01-01,Civil authority restored,72.68
+Kosovo,49,39,,,False,False,,1999-12-01,Civil authority restored,66.63
+Kosovo,50,39,,,False,False,,2000-01-01,Civil authority restored,71.64
+Kosovo,51,39,,,False,False,,2000-01-01,Civil authority restored,70.65
+Kosovo,52,39,,,False,False,,2000-01-01,Civil authority restored,69.15
+Kosovo,53,39,,,False,False,,2000-01-01,Civil authority restored,73.06
+Kosovo,54,39,,,False,False,,2000-01-01,Civil authority restored,70.87
+Kosovo,55,39,,,False,False,,2000-01-01,Civil authority restored,69.07
+Kosovo,56,39,,,False,False,,2000-01-01,Civil authority restored,73.78
+Kosovo,57,39,,,False,False,,2000-01-01,Civil authority restored,72.23
+Kosovo,58,39,,,False,False,,2000-01-01,Civil authority restored,70.97
+Kosovo,59,39,,,False,False,,2000-01-01,Civil authority restored,66.07
+Kosovo,60,39,,,False,False,,2000-01-01,Civil authority restored,70.18
+Kosovo,61,39,,,False,False,,2000-01-01,Civil authority restored,71.19
+Kosovo,62,39,,,False,False,,2000-01-01,Civil authority restored,68.68
+Kosovo,63,39,,,False,False,,2000-01-01,Civil authority restored,70.04
+Kosovo,64,39,,,False,False,,2000-01-01,Civil authority restored,69.39
+Kosovo,65,39,,,False,False,,2000-01-01,Civil authority restored,69.80
+Kosovo,66,39,,,False,False,,1999-12-01,Civil authority restored,71.49
+Kosovo,67,39,,,False,False,,2000-01-01,Civil authority restored,72.53
+Kosovo,68,39,,,False,False,,2000-01-01,Civil authority restored,67.51
+Kosovo,69,39,,,False,False,,2000-01-01,Civil authority restored,72.55
+Kosovo,70,39,,,False,False,,2000-01-01,Civil authority restored,70.36
+Kosovo,71,39,,,False,False,,2000-01-01,Civil authority restored,72.24
+Kosovo,72,39,,,False,False,,2000-01-01,Civil authority restored,70.90
+Kosovo,73,39,,,False,False,,2000-01-01,Civil authority restored,71.90
+Kosovo,74,39,,,False,False,,2000-01-01,Civil authority restored,69.70
+Kosovo,75,39,,,False,False,,2000-01-01,Civil authority restored,72.01
+Kosovo,76,39,,,False,False,,2000-01-01,Civil authority restored,72.36
+Kosovo,77,39,,,False,False,,2000-01-01,Civil authority restored,73.84
+Kosovo,78,39,,,False,False,,2000-01-01,Civil authority restored,69.13
+Kosovo,79,39,,,False,False,,2000-01-01,Civil authority restored,74.95
+Kosovo,80,39,,,False,False,,2000-01-01,Civil authority restored,71.40
+Kosovo,81,39,,,False,False,,2000-01-01,Civil authority restored,69.95
+Kosovo,82,39,,,False,False,,2000-01-01,Civil authority restored,68.57
+Kosovo,83,39,,,False,False,,2000-01-01,Civil authority restored,69.39
+Kosovo,84,39,,,False,False,,2000-01-01,Civil authority restored,71.08
+Kosovo,85,39,,,False,False,,2000-01-01,Civil authority restored,69.54
+Kosovo,86,39,,,False,False,,2000-01-01,Civil authority restored,73.67
+Kosovo,87,39,,,False,False,,2000-01-01,Civil authority restored,68.49
+Kosovo,88,39,,,False,False,,2000-01-01,Civil authority restored,69.81
+Kosovo,89,39,,,False,False,,2000-01-01,Civil authority restored,72.37
+Kosovo,90,39,,,False,False,,2000-01-01,Civil authority restored,72.87
+Kosovo,91,39,,,False,False,,2000-01-01,Civil authority restored,71.53
+Kosovo,92,39,,,False,False,,2000-01-01,Civil authority restored,70.11
+Kosovo,93,39,,,False,False,,2000-01-01,Civil authority restored,70.54
+Kosovo,94,39,,,False,False,,2000-01-01,Civil authority restored,72.03
+Kosovo,95,39,,,False,False,,2000-01-01,Civil authority restored,70.68
+Kosovo,96,39,,,False,False,,2000-01-01,Civil authority restored,73.02
+Kosovo,97,39,,,False,False,,2000-01-01,Civil authority restored,69.02
+Kosovo,98,39,,,False,False,,2000-01-01,Civil authority restored,71.29
+Kosovo,99,39,,,False,False,,2000-01-01,Civil authority restored,73.83
+Libya,0,44,2,2011-06-01,True,True,,,Insurgency,53.49
+Libya,1,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,52.75
+Libya,2,44,2,2011-06-01,False,True,2011-12-01,2012-08-01,Civil authority restored,52.33
+Libya,3,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.84
+Libya,4,44,2,2011-06-01,True,True,2012-05-01,,Civil reconstruction,55.15
+Libya,5,44,1,2011-05-01,False,True,2011-12-01,2012-12-01,Civil authority restored,51.19
+Libya,6,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,57.83
+Libya,7,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,51.63
+Libya,8,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.97
+Libya,9,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.67
+Libya,10,44,1,2011-05-01,False,True,2011-12-01,2012-10-01,Civil authority restored,53.99
+Libya,11,44,1,2011-05-01,False,True,2011-12-01,2012-08-01,Civil authority restored,53.61
+Libya,12,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,51.31
+Libya,13,44,2,2011-06-01,False,True,2011-12-01,,Civil reconstruction,51.76
+Libya,14,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.67
+Libya,15,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,52.22
+Libya,16,44,1,2011-06-01,True,True,,2013-08-01,Civil authority restored,56.27
+Libya,17,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.38
+Libya,18,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.58
+Libya,19,44,1,2011-05-01,False,True,2011-12-01,2013-03-01,Civil authority restored,52.17
+Libya,20,44,2,2011-06-01,True,True,,2014-11-01,Civil authority restored,54.54
+Libya,21,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,50.92
+Libya,22,44,2,2011-06-01,True,True,2011-12-01,,Civil reconstruction,48.63
+Libya,23,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,56.19
+Libya,24,44,2,2011-06-01,False,True,2011-12-01,2012-10-01,Civil authority restored,51.36
+Libya,25,44,1,2011-06-01,True,True,,2014-11-01,Civil authority restored,53.24
+Libya,26,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,51.88
+Libya,27,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.95
+Libya,28,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.06
+Libya,29,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,53.84
+Libya,30,44,1,2011-05-01,False,True,2011-12-01,2012-08-01,Civil authority restored,56.02
+Libya,31,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.01
+Libya,32,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,51.45
+Libya,33,44,2,2011-06-01,True,True,,,Civil reconstruction,53.57
+Libya,34,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,54.00
+Libya,35,44,2,2011-06-01,False,True,2012-02-01,,Civil reconstruction,44.37
+Libya,36,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.25
+Libya,37,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.21
+Libya,38,44,1,2011-05-01,False,True,2011-12-01,2012-11-01,Civil authority restored,54.35
+Libya,39,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,50.97
+Libya,40,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,51.88
+Libya,41,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.54
+Libya,42,44,1,2011-06-01,True,True,2011-12-01,,Civil reconstruction,51.16
+Libya,43,44,1,2011-05-01,False,True,2011-12-01,2012-10-01,Civil authority restored,53.51
+Libya,44,44,2,2011-06-01,True,True,,2014-01-01,Civil authority restored,55.22
+Libya,45,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,49.21
+Libya,46,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.90
+Libya,47,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,56.02
+Libya,48,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,54.38
+Libya,49,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,45.62
+Libya,50,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.47
+Libya,51,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.65
+Libya,52,44,1,2011-05-01,False,True,2011-12-01,2013-09-01,Civil authority restored,54.30
+Libya,53,44,2,2011-06-01,True,True,,2013-10-01,Civil authority restored,54.79
+Libya,54,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.83
+Libya,55,44,2,2011-06-01,False,True,2011-12-01,,Civil reconstruction,51.44
+Libya,56,44,2,2011-06-01,True,True,,,Insurgency,51.63
+Libya,57,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,53.05
+Libya,58,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,53.82
+Libya,59,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,46.46
+Libya,60,44,1,2011-06-01,True,True,2011-12-01,,Civil reconstruction,51.95
+Libya,61,44,1,2011-05-01,False,True,2011-12-01,2014-08-01,Civil authority restored,55.69
+Libya,62,44,2,2011-06-01,True,True,,2014-10-01,Civil authority restored,49.80
+Libya,63,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,50.85
+Libya,64,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.36
+Libya,65,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.66
+Libya,66,44,2,2011-06-01,False,True,2011-12-01,2012-10-01,Civil authority restored,52.14
+Libya,67,44,1,2011-06-01,True,True,,2014-02-01,Civil authority restored,54.76
+Libya,68,44,1,2011-05-01,True,True,2011-12-01,,Insurgency,46.28
+Libya,69,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,55.52
+Libya,70,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.75
+Libya,71,44,1,2011-05-01,False,True,2011-12-01,2012-10-01,Civil authority restored,54.44
+Libya,72,44,1,2011-05-01,False,True,2011-12-01,2012-08-01,Civil authority restored,53.07
+Libya,73,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.47
+Libya,74,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.99
+Libya,75,44,2,2011-06-01,False,True,2011-12-01,,Civil reconstruction,56.12
+Libya,76,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,54.06
+Libya,77,44,1,2011-05-01,False,True,2011-12-01,2012-08-01,Civil authority restored,56.87
+Libya,78,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,50.82
+Libya,79,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,55.04
+Libya,80,44,1,2011-05-01,False,True,2011-12-01,2013-12-01,Civil authority restored,55.97
+Libya,81,44,1,2011-05-01,False,True,2011-12-01,2012-09-01,Civil authority restored,51.77
+Libya,82,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,48.84
+Libya,83,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.49
+Libya,84,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,53.93
+Libya,85,44,1,2011-05-01,False,True,2011-12-01,2012-10-01,Civil authority restored,51.15
+Libya,86,44,2,2011-06-01,False,True,2011-12-01,2012-09-01,Civil authority restored,54.50
+Libya,87,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,50.47
+Libya,88,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,51.46
+Libya,89,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,57.52
+Libya,90,44,1,2011-05-01,False,True,2011-12-01,2012-10-01,Civil authority restored,54.30
+Libya,91,44,1,2011-05-01,False,True,2011-12-01,2012-08-01,Civil authority restored,53.62
+Libya,92,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,52.41
+Libya,93,44,2,2011-06-01,True,True,,,Insurgency,47.10
+Libya,94,44,1,2011-05-01,False,True,2011-12-01,2012-11-01,Civil authority restored,51.92
+Libya,95,44,2,2011-06-01,True,True,2011-12-01,2012-09-01,Civil authority restored,51.61
+Libya,96,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,54.20
+Libya,97,44,2,2011-06-01,True,True,,,Insurgency,41.91
+Libya,98,44,1,2011-05-01,False,True,2011-12-01,,Civil reconstruction,55.41
+Libya,99,44,1,2011-05-01,False,True,2011-12-01,2012-10-01,Civil authority restored,54.93
+Falklands,0,39,,,False,False,,1983-01-01,Civil authority restored,85.03
+Falklands,1,39,,,False,False,,1983-01-01,Civil authority restored,82.18
+Falklands,2,39,,,False,False,,1983-01-01,Civil authority restored,83.78
+Falklands,3,39,,,False,False,,1983-01-01,Civil authority restored,82.80
+Falklands,4,39,,,False,False,,1983-01-01,Civil authority restored,84.41
+Falklands,5,39,,,False,False,,1983-01-01,Civil authority restored,81.48
+Falklands,6,39,,,False,False,,1983-01-01,Civil authority restored,86.72
+Falklands,7,39,,,False,False,,1983-01-01,Civil authority restored,82.18
+Falklands,8,39,,,False,False,,1983-01-01,Civil authority restored,82.25
+Falklands,9,39,,,False,False,,1983-01-01,Civil authority restored,80.86
+Falklands,10,39,,,False,False,,1983-01-01,Civil authority restored,86.03
+Falklands,11,39,,,False,False,,1983-02-01,Civil authority restored,83.17
+Falklands,12,39,,,False,False,,1983-01-01,Civil authority restored,81.62
+Falklands,13,39,,,False,False,,1983-01-01,Civil authority restored,83.84
+Falklands,14,39,,,False,False,,1983-01-01,Civil authority restored,82.41
+Falklands,15,39,,,False,False,,1983-01-01,Civil authority restored,82.46
+Falklands,16,39,,,False,False,,1983-01-01,Civil authority restored,84.53
+Falklands,17,39,,,False,False,,1983-01-01,Civil authority restored,83.09
+Falklands,18,39,,,False,False,,1983-01-01,Civil authority restored,80.28
+Falklands,19,39,,,False,False,,1983-01-01,Civil authority restored,81.85
+Falklands,20,39,,,False,False,,1983-01-01,Civil authority restored,83.91
+Falklands,21,39,,,False,False,,1983-01-01,Civil authority restored,82.47
+Falklands,22,39,,,False,False,,1983-01-01,Civil authority restored,79.58
+Falklands,23,39,,,False,False,,1983-01-01,Civil authority restored,84.75
+Falklands,24,39,,,False,False,,1983-01-01,Civil authority restored,83.28
+Falklands,25,39,,,False,False,,1983-01-01,Civil authority restored,83.35
+Falklands,26,39,,,False,False,,1983-01-01,Civil authority restored,82.52
+Falklands,27,39,,,False,False,,1983-01-01,Civil authority restored,84.13
+Falklands,28,39,,,False,False,,1983-01-01,Civil authority restored,81.18
+Falklands,29,39,,,False,False,,1983-01-01,Civil authority restored,82.65
+Falklands,30,39,,,False,False,,1983-01-01,Civil authority restored,84.90
+Falklands,31,39,,,False,False,,1983-01-01,Civil authority restored,83.51
+Falklands,32,39,,,False,False,,1983-01-01,Civil authority restored,80.57
+Falklands,33,39,,,False,False,,1983-01-01,Civil authority restored,85.63
+Falklands,34,39,,,False,False,,1983-01-01,Civil authority restored,84.20
+Falklands,35,39,,,False,False,,1983-01-01,Civil authority restored,78.31
+Falklands,36,39,,,False,False,,1983-01-01,Civil authority restored,83.56
+Falklands,37,39,,,False,False,,1983-01-01,Civil authority restored,81.97
+Falklands,38,39,,,False,False,,1983-01-01,Civil authority restored,83.58
+Falklands,39,39,,,False,False,,1983-01-01,Civil authority restored,80.65
+Falklands,40,39,,,False,False,,1983-01-01,Civil authority restored,82.86
+Falklands,41,39,,,False,False,,1983-02-01,Civil authority restored,81.48
+Falklands,42,39,,,False,False,,1983-01-01,Civil authority restored,81.46
+Falklands,43,39,,,False,False,,1983-01-01,Civil authority restored,83.63
+Falklands,44,39,,,False,False,,1983-01-01,Civil authority restored,85.24
+Falklands,45,39,,,False,False,,1983-01-01,Civil authority restored,79.30
+Falklands,46,39,,,False,False,,1983-02-01,Civil authority restored,84.52
+Falklands,47,39,,,False,False,,1983-01-01,Civil authority restored,82.93
+Falklands,48,39,,,False,False,,1983-01-01,Civil authority restored,84.57
+Falklands,49,39,,,False,False,,1983-01-01,Civil authority restored,78.69
+Falklands,50,39,,,False,False,,1983-01-01,Civil authority restored,83.69
+Falklands,51,39,,,False,False,,1983-01-01,Civil authority restored,82.30
+Falklands,52,39,,,False,False,,1983-01-01,Civil authority restored,82.37
+Falklands,53,39,,,False,False,,1983-01-01,Civil authority restored,84.58
+Falklands,54,39,,,False,False,,1983-01-01,Civil authority restored,83.07
+Falklands,55,39,,,False,False,,1983-01-01,Civil authority restored,81.68
+Falklands,56,39,,,False,False,,1983-01-01,Civil authority restored,85.35
+Falklands,57,39,,,False,False,,1983-01-01,Civil authority restored,83.92
+Falklands,58,39,,,False,False,,1983-01-01,Civil authority restored,82.52
+Falklands,59,39,,,False,False,,1983-02-01,Civil authority restored,79.64
+Falklands,60,39,,,False,False,,1983-01-01,Civil authority restored,81.73
+Falklands,61,39,,,False,False,,1983-01-01,Civil authority restored,83.30
+Falklands,62,39,,,False,False,,1983-01-01,Civil authority restored,80.41
+Falklands,63,39,,,False,False,,1983-02-01,Civil authority restored,82.61
+Falklands,64,39,,,False,False,,1983-01-01,Civil authority restored,81.03
+Falklands,65,39,,,False,False,,1983-01-01,Civil authority restored,82.60
+Falklands,66,39,,,False,False,,1983-01-01,Civil authority restored,83.39
+Falklands,67,39,,,False,False,,1983-01-01,Civil authority restored,84.80
+Falklands,68,39,,,False,False,,1983-01-01,Civil authority restored,80.37
+Falklands,69,39,,,False,False,,1983-01-01,Civil authority restored,84.08
+Falklands,70,39,,,False,False,,1983-01-01,Civil authority restored,82.65
+Falklands,71,39,,,False,False,,1983-01-01,Civil authority restored,84.24
+Falklands,72,39,,,False,False,,1983-01-01,Civil authority restored,82.75
+Falklands,73,39,,,False,False,,1983-01-01,Civil authority restored,83.46
+Falklands,74,39,,,False,False,,1983-01-01,Civil authority restored,82.03
+Falklands,75,39,,,False,False,,1983-01-01,Civil authority restored,83.63
+Falklands,76,39,,,False,False,,1983-02-01,Civil authority restored,84.34
+Falklands,77,39,,,False,False,,1983-01-01,Civil authority restored,85.79
+Falklands,78,39,,,False,False,,1983-01-01,Civil authority restored,81.41
+Falklands,79,39,,,False,False,,1983-01-01,Civil authority restored,86.57
+Falklands,80,39,,,False,False,,1983-01-01,Civil authority restored,83.53
+Falklands,81,39,,,False,False,,1983-01-01,Civil authority restored,82.09
+Falklands,82,39,,,False,False,,1983-01-01,Civil authority restored,80.70
+Falklands,83,39,,,False,False,,1983-01-01,Civil authority restored,81.45
+Falklands,84,39,,,False,False,,1983-01-01,Civil authority restored,82.91
+Falklands,85,39,,,False,False,,1983-01-01,Civil authority restored,81.47
+Falklands,86,39,,,False,False,,1983-01-01,Civil authority restored,85.18
+Falklands,87,39,,,False,False,,1983-01-01,Civil authority restored,80.75
+Falklands,88,39,,,False,False,,1983-01-01,Civil authority restored,82.31
+Falklands,89,39,,,False,False,,1983-01-01,Civil authority restored,84.45
+Falklands,90,39,,,False,False,,1983-01-01,Civil authority restored,84.52
+Falklands,91,39,,,False,False,,1983-01-01,Civil authority restored,83.13
+Falklands,92,39,,,False,False,,1983-01-01,Civil authority restored,81.70
+Falklands,93,39,,,False,False,,1983-02-01,Civil authority restored,82.44
+Falklands,94,39,,,False,False,,1983-01-01,Civil authority restored,83.82
+Falklands,95,39,,,False,False,,1983-01-01,Civil authority restored,82.51
+Falklands,96,39,,,False,False,,1983-01-01,Civil authority restored,84.68
+Falklands,97,39,,,False,False,,1983-01-01,Civil authority restored,81.63
+Falklands,98,39,,,False,False,,1983-01-01,Civil authority restored,83.20
+Falklands,99,39,,,False,False,,1983-01-01,Civil authority restored,85.37
+Vietnam,0,132,3,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,59.05
+Vietnam,1,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,56.99
+Vietnam,2,132,6,1965-10-01,True,True,1973-04-01,1973-10-01,Civil authority restored,58.67
+Vietnam,3,132,3,1965-07-01,False,True,1973-04-01,1973-12-01,Civil authority restored,55.96
+Vietnam,4,132,3,1965-09-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.13
+Vietnam,5,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,56.03
+Vietnam,6,132,5,1965-09-01,True,True,1973-04-01,1973-11-01,Civil authority restored,61.35
+Vietnam,7,132,3,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,55.26
+Vietnam,8,132,2,1965-07-01,False,True,1973-04-01,1973-11-01,Civil authority restored,55.64
+Vietnam,9,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,55.00
+Vietnam,10,132,5,1965-09-01,False,True,1973-04-01,1973-11-01,Civil authority restored,60.39
+Vietnam,11,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.00
+Vietnam,12,132,3,1965-09-01,False,True,1973-04-01,1973-12-01,Civil authority restored,54.04
+Vietnam,13,132,4,1965-09-01,False,True,1973-04-01,1973-11-01,Civil authority restored,57.13
+Vietnam,14,132,3,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,56.57
+Vietnam,15,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,57.10
+Vietnam,16,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,59.63
+Vietnam,17,132,2,1965-06-01,False,True,1973-04-01,1973-12-01,Civil authority restored,56.67
+Vietnam,18,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,54.11
+Vietnam,19,132,2,1965-09-01,True,True,1973-04-01,1973-10-01,Civil authority restored,55.71
+Vietnam,20,132,3,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,58.75
+Vietnam,21,132,2,1965-08-01,False,True,1973-04-01,1974-01-01,Civil authority restored,55.42
+Vietnam,22,132,3,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,53.11
+Vietnam,23,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.69
+Vietnam,24,132,4,1965-08-01,False,True,1973-04-01,1973-11-01,Civil authority restored,57.85
+Vietnam,25,132,3,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.36
+Vietnam,26,132,2,1965-07-01,False,True,1973-04-01,1974-01-01,Civil authority restored,55.05
+Vietnam,27,132,4,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,57.83
+Vietnam,28,132,2,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,55.41
+Vietnam,29,132,3,1965-07-01,True,True,1973-04-01,1973-10-01,Civil authority restored,57.26
+Vietnam,30,132,4,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,59.69
+Vietnam,31,132,4,1965-08-01,False,True,1973-04-01,1974-01-01,Civil authority restored,56.64
+Vietnam,32,132,2,1965-09-01,False,True,1973-04-01,1973-11-01,Civil authority restored,54.49
+Vietnam,33,132,3,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,59.58
+Vietnam,34,132,3,1965-09-01,True,True,1973-04-01,1973-10-01,Civil authority restored,58.90
+Vietnam,35,132,3,1965-08-01,False,True,1973-04-01,1974-01-01,Civil authority restored,50.77
+Vietnam,36,132,5,1965-09-01,False,True,1973-04-01,1973-12-01,Civil authority restored,56.53
+Vietnam,37,132,2,1965-06-01,True,True,1973-04-01,1973-12-01,Civil authority restored,55.80
+Vietnam,38,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.25
+Vietnam,39,132,2,1965-07-01,True,True,1973-04-01,1973-10-01,Civil authority restored,55.50
+Vietnam,40,132,3,1965-09-01,False,True,1973-04-01,1974-01-01,Civil authority restored,55.98
+Vietnam,41,132,2,1965-07-01,False,True,1973-04-01,1973-12-01,Civil authority restored,55.26
+Vietnam,42,132,3,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,55.50
+Vietnam,43,132,3,1965-07-01,True,True,1973-04-01,1973-10-01,Civil authority restored,58.11
+Vietnam,44,132,4,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,60.18
+Vietnam,45,132,2,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,51.80
+Vietnam,46,132,2,1965-06-01,False,True,1973-04-01,1973-12-01,Civil authority restored,58.07
+Vietnam,47,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,57.02
+Vietnam,48,132,3,1965-10-01,True,True,1973-04-01,1973-11-01,Civil authority restored,59.37
+Vietnam,49,132,3,1965-08-01,False,True,1973-04-01,1974-02-01,Civil authority restored,51.51
+Vietnam,50,132,3,1965-07-01,False,True,1973-04-01,1973-12-01,Civil authority restored,56.59
+Vietnam,51,132,3,1965-07-01,True,True,1973-04-01,1973-12-01,Civil authority restored,56.30
+Vietnam,52,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,56.89
+Vietnam,53,132,3,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,59.36
+Vietnam,54,132,3,1965-09-01,False,True,1973-04-01,1974-01-01,Civil authority restored,56.39
+Vietnam,55,132,3,1965-08-01,False,True,1973-04-01,1973-11-01,Civil authority restored,54.78
+Vietnam,56,132,4,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.69
+Vietnam,57,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.65
+Vietnam,58,132,3,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,57.44
+Vietnam,59,132,2,1965-06-01,False,True,1973-04-01,1973-12-01,Civil authority restored,52.73
+Vietnam,60,132,3,1965-08-01,False,True,1973-04-01,1973-11-01,Civil authority restored,55.08
+Vietnam,61,132,2,1965-08-01,True,True,1973-04-01,1973-11-01,Civil authority restored,57.67
+Vietnam,62,132,3,1965-09-01,True,True,1973-04-01,1973-11-01,Civil authority restored,55.28
+Vietnam,63,132,2,1965-06-01,False,True,1973-04-01,1974-04-01,Civil authority restored,54.97
+Vietnam,64,132,2,1965-07-01,False,True,1973-04-01,1973-11-01,Civil authority restored,53.72
+Vietnam,65,132,2,1965-07-01,False,True,1973-04-01,1973-11-01,Civil authority restored,56.18
+Vietnam,66,132,5,1965-09-01,True,True,1973-04-01,1973-10-01,Civil authority restored,57.57
+Vietnam,67,132,3,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,59.57
+Vietnam,68,132,2,1965-06-01,False,True,1973-04-01,1974-03-01,Civil authority restored,53.67
+Vietnam,69,132,3,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,57.48
+Vietnam,70,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,56.43
+Vietnam,71,132,3,1965-09-01,True,True,1973-04-01,1973-11-01,Civil authority restored,58.91
+Vietnam,72,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,57.89
+Vietnam,73,132,3,1965-09-01,False,True,1973-04-01,1974-01-01,Civil authority restored,56.51
+Vietnam,74,132,2,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,56.01
+Vietnam,75,132,4,1965-08-01,False,True,1973-04-01,1973-10-01,Civil authority restored,57.61
+Vietnam,76,132,3,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,58.89
+Vietnam,77,132,4,1965-08-01,True,True,1973-05-01,1973-11-01,Civil authority restored,60.80
+Vietnam,78,132,3,1965-07-01,False,True,1973-04-01,1973-12-01,Civil authority restored,54.24
+Vietnam,79,132,4,1965-08-01,True,True,1973-04-01,1973-12-01,Civil authority restored,60.37
+Vietnam,80,132,3,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,57.71
+Vietnam,81,132,2,1965-07-01,True,True,1973-04-01,1973-10-01,Civil authority restored,56.73
+Vietnam,82,132,2,1965-08-01,False,True,1973-04-01,1974-01-01,Civil authority restored,53.70
+Vietnam,83,132,2,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,55.17
+Vietnam,84,132,3,1965-07-01,True,True,1973-04-01,1973-12-01,Civil authority restored,57.05
+Vietnam,85,132,2,1965-07-01,True,True,1973-04-01,1973-10-01,Civil authority restored,55.91
+Vietnam,86,132,4,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,60.13
+Vietnam,87,132,2,1965-07-01,False,True,1973-04-01,1974-01-01,Civil authority restored,53.93
+Vietnam,88,132,2,1965-06-01,False,True,1973-04-01,1973-12-01,Civil authority restored,55.82
+Vietnam,89,132,4,1965-08-01,True,True,1973-04-01,1973-12-01,Civil authority restored,59.03
+Vietnam,90,132,3,1965-10-01,True,True,1973-04-01,1973-10-01,Civil authority restored,59.00
+Vietnam,91,132,3,1965-08-01,True,True,1973-04-01,1973-10-01,Civil authority restored,57.97
+Vietnam,92,132,2,1965-09-01,True,True,1973-04-01,1973-12-01,Civil authority restored,54.98
+Vietnam,93,132,3,1965-07-01,False,True,1973-04-01,1973-12-01,Civil authority restored,56.11
+Vietnam,94,132,2,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,57.83
+Vietnam,95,132,4,1965-09-01,True,True,1973-04-01,1973-10-01,Civil authority restored,57.22
+Vietnam,96,132,4,1965-08-01,False,True,1973-04-01,1974-01-01,Civil authority restored,57.52
+Vietnam,97,132,3,1965-08-01,False,True,1973-04-01,1973-12-01,Civil authority restored,55.52
+Vietnam,98,132,3,1965-07-01,False,True,1973-04-01,1973-11-01,Civil authority restored,56.91
+Vietnam,99,132,3,1965-07-01,True,True,1973-04-01,1973-11-01,Civil authority restored,60.04

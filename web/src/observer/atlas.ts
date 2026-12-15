@@ -22,7 +22,8 @@ export const rankingKey: InjectionKey<{
 }> = Symbol('rankings')
 
 export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>,
-  selected: Ref<string | undefined>, lens: Ref<Lens>, thematic: Ref<boolean> = shallowRef(true)) {
+  selected: Ref<string | undefined>, lens: Ref<Lens>, thematic: Ref<boolean> = shallowRef(true),
+  translate = (text: string) => text, countryName = (country: { id: string; name: string }) => country.name) {
   const snapshot = shallowRef<RankingSnapshot>()
   const overview = shallowRef<MapSnapshot>()
   const tableOpen = shallowRef(false)
@@ -106,8 +107,8 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
         values.set(r.countryId,r.towardPartner)
         display.set(r.countryId,String(r.towardPartner))
       }
-      const label = world.value?.countries.find(c => c.id === selected.value)?.name
-      return { values, display, label: label ? 'Relations · ' + label : 'Select a country', bounds:[-50,-10,10,50], legend:['Hostile','Cool','Neutral','Friendly','Close relations'] }
+      const country = world.value?.countries.find(c => c.id === selected.value)
+      return { values, display, label: country ? translate('Relations') + ' · ' + countryName(country) : 'Select a country', bounds:[-50,-10,10,50], legend:['Hostile','Cool','Neutral','Friendly','Close relations'] }
     }
     if (key === 'borders') {
       const legend = ['Monitoring','Negotiations','Ratified','Settled']
@@ -116,7 +117,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
         for (const id of [...p.members,p.id]) {
           if (value <= (values.get(id) ?? -1)) continue
           values.set(id,value)
-          display.set(id,p.name + ' · ' + p.stage)
+          display.set(id,countryName(p) + ' · ' + translate(p.stage))
         }
       }
       return { values, display, label:'Territorial changes', bounds:[1,2,3], legend }

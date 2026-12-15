@@ -155,6 +155,7 @@ onUnmounted(() => pending?.abort())
               {{ country(payment.country) }}<template v-if="payment.partner"> → {{ country(payment.partner) }}</template>
               <template v-if="payment.region"> · {{ payment.regionName || payment.region }}</template>
               <template v-if="payment.party"> · {{ payment.partyName || payment.party }}</template>
+              <template v-if="payment.targetName"> · {{ payment.targetName }}</template>
             </small>
             <small><time :datetime="payment.appliedAt">{{ dates.format(new Date(payment.appliedAt)) }}</time></small>
           </summary>

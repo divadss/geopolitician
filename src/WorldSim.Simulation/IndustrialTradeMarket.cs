@@ -44,8 +44,7 @@ internal sealed class IndustrialTradeMarket(
             orders[LocalMarket(i)] += demand[i];
         }
 
-        var wars = (world.Security?.Disputes ?? []).Where(dispute => dispute.WarSince is not null && dispute.PeaceOn is null)
-            .Select(dispute => BilateralDiplomacy.Key(dispute.SideA, dispute.SideB)).ToHashSet(StringComparer.Ordinal);
+        var wars = WarCoalition.Hostilities(world.Security);
         var terms = new List<CommercialNetwork.Offer>();
         var openRoutes = new List<CapacitatedLink>();
         var candidates = network?.Match(world, offers, changedOwners, customs, transport) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));

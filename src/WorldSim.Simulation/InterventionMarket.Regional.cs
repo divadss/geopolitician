@@ -274,6 +274,8 @@ public sealed partial class InterventionMarket
             _ => multiple ? "×" : "b."
         };
         var next = Change(value, multiple ? double.MaxValue : max, unit: unit);
+        if (key is "employment" or "unemployment")
+            Record(key == "employment" ? "unemployment" : "employment", 1 - value, 1 - next, "share");
         foreach (var i in targets)
         {
             var r = _regions[i];

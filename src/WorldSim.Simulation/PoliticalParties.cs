@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Numerics;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -175,9 +176,17 @@ internal sealed partial class PoliticalMonth
         })];
     }
 
-    private static void Normalize(double[] shares)
+    internal static void Normalize(double[] shares, bool useSimd = false)
     {
+        // Keep the original reduction order and multiply before dividing.
         var total = shares.Sum();
-        for (int i = 0; i < shares.Length; i++) shares[i] = total > 0 ? shares[i] * 100 / total : 100d / shares.Length;
+        var i = 0;
+        if (useSimd && Vector.IsHardwareAccelerated && total > 0)
+        {
+            var divisor = new Vector<double>(total);
+            for (; i <= shares.Length - Vector<double>.Count; i += Vector<double>.Count)
+                (new Vector<double>(shares, i) * 100d / divisor).CopyTo(shares, i);
+        }
+        for (; i < shares.Length; i++) shares[i] = total > 0 ? shares[i] * 100 / total : 100d / shares.Length;
     }
 }

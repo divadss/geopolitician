@@ -12,6 +12,30 @@ internal sealed class ConflictCharges
     internal double Cost;
     internal readonly HashSet<string> Participants = new(StringComparer.Ordinal);
 
+    // Daily fraction of the variable budget. Preserve full days for ordinary two-party wars.
+    internal static Dictionary<string, double> Activity(SecurityState state)
+    {
+        var load = new Dictionary<string, double>();
+        var updates = state.BattleUpdates.IsDefaultOrEmpty ? null : state.BattleUpdates.ToDictionary(b => b.BattleId);
+        foreach (var war in state.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null))
+        {
+            var coalition = war.Members().Any();
+            var duration = Math.Min(.25, (war.Chronicle?.Days ?? 0) / 720d);
+            foreach (var b in war.Battles)
+            {
+                if (updates?.GetValueOrDefault(b.Id) is not { Calculation: not null } day) continue;
+                foreach (var p in day.Participation ?? [])
+                    Account(p.CountryId, Math.Sqrt(p.AllocatedShare) * (1 + duration));
+            }
+            foreach (var id in war.Campaign?.Engaged ?? [])
+                Account(id, .35 + duration);
+
+            void Account(string id, double share) =>
+                load[id] = Math.Min(1, load.GetValueOrDefault(id) + (coalition ? share : 1));
+        }
+        return load;
+    }
+
     internal static Dictionary<string, ConflictCharges> Allocate(SecurityState before, SecurityState after,
         DateOnly date, IReadOnlyDictionary<string, BattleDay> updates, Dictionary<string, DefenseState> forces,
         Func<string, double> rate, List<ServiceChange>? changes)
@@ -58,10 +82,11 @@ internal sealed class ConflictCharges
             Split(weights, (now?.Injuries ?? 0) - (prior?.Injuries ?? 0), (c, n) => c.Injured += n);
             Split(weights, moved, (c, n) => c.Displaced += n);
         }
+        var activity = Activity(after);
         foreach (var (country, weights) in personnel)
         {
             if (!forces.TryGetValue(country, out var f)) continue;
-            var cost = .25 * (f.ApprovedMonthlyBudget ?? 0) / rate(country) / DateTime.DaysInMonth(date.Year, date.Month);
+            var cost = .25 * activity.GetValueOrDefault(country, 1) * (f.ApprovedMonthlyBudget ?? 0) / rate(country) / DateTime.DaysInMonth(date.Year, date.Month);
             var total = weights.Values.Sum();
             foreach (var (id, weight) in weights) charges[id].Cost += cost * (weight / total);
         }

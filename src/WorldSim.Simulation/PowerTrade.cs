@@ -7,7 +7,7 @@ internal sealed partial class PowerMarket
     private sealed record Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score);
 
     private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
-        WorldState world, Dictionary<string, DisputeState> disputes, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
+        WorldState world, Dictionary<string, DisputeState> disputes, HashSet<string> wars, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
     {
         var end = month.AddMonths(1);
         var active = (world.Security?.Sanctions ?? []).Where(a => a.ImplementedOn < end && !(a.EndedOn <= month))
@@ -23,7 +23,7 @@ internal sealed partial class PowerMarket
         var partners = Atlas.Partners[k];
         double Access(string a, string b)
         {
-            if (disputes.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { WarSince: not null, PeaceOn: null }) return 0;
+            if (wars.Contains(BilateralDiplomacy.Key(a, b))) return 0;
             return 1 - bans.GetValueOrDefault((a, b));
         }
         foreach (var b in books.Values)

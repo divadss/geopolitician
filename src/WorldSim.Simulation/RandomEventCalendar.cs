@@ -297,8 +297,7 @@ internal sealed class RandomEventCalendar
                 "state" => country.Institutions?.HasState == false ? 0 : 1,
                 "civicIssue" => country.Safety?.Issues.Any(issue => (target.Region < 0 || issue.RegionId == _regions[target.Region].Id)
                     && issue.Status != "Resolved") == true ? 1 : 0,
-                "conflict" => world.Security is { } security && security.Disputes.Any(dispute => dispute.WarSince is not null &&
-                    dispute.PeaceOn is null && (dispute.SideA == country.Id || dispute.SideB == country.Id)) ? 1 : 0,
+                "conflict" => world.Security is { } security && security.Disputes.Any(dispute => dispute.Involves(country.Id)) ? 1 : 0,
                 "relation" => diplomacy is { } pair ? (pair.Score.FromFirst + pair.Score.FromSecond) / 2 : null,
                 "sharedBorder" => diplomacy is { } border ? (border.SharedBorder ? 1 : 0) : null,
                 "bilateralDispute" => diplomacy is { } relationship ? (HasDispute(relationship.Dispute) ? 1 : 0) : null,

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { prefs } from './observer/preferences'
+import { localCountry } from './observer/place-names'
+import { t } from './observer/locale'
 import { durationLabel } from './format'
 import { ref } from 'vue'
 import { request } from './api'
@@ -44,7 +47,7 @@ async function submit(kind: Action, item: CeasefireCase, offerId?: string) {
 <template>
   <section class="security-relation" aria-label="Ceasefire negotiations">
     <h3>Ceasefire negotiations</h3>
-    <section v-for="item in cases" :key="item.id" class="security-relation" :aria-label="item.name + ' ceasefire'">
+    <section v-for="item in cases" :key="item.id" class="security-relation" :aria-label="prefs.language === 'cs' ? t('Ceasefire') + ' · ' + t(item.name) : item.name + ' ceasefire'">
       <h4>{{ item.name }}</h4>
       <fieldset v-if="item.canPropose" class="formation-orders" :disabled="!editable || pending">
         <legend>Propose a ceasefire</legend>
@@ -64,7 +67,7 @@ async function submit(kind: Action, item: CeasefireCase, offerId?: string) {
       </fieldset>
       <div v-for="entry in item.offers" :key="entry.offer.id" class="security-relation">
         <dl>
-          <div><dt>Proposal</dt><dd>{{ entry.proposer }} to {{ entry.recipient }} · {{ entry.offer.proposedOn }}</dd></div>
+          <div><dt>Proposal</dt><dd>{{ localCountry(entry.proposer) }} to {{ localCountry(entry.recipient) }} · {{ entry.offer.proposedOn }}</dd></div>
           <div><dt>Applies to</dt><dd>{{ entry.scope }}</dd></div>
           <div><dt>Duration</dt><dd>{{ durationLabel(entry.offer.days, 'day') }}</dd></div>
           <div><dt>Status</dt><dd>{{ entry.status }}</dd></div>

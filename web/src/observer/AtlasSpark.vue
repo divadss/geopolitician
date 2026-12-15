@@ -10,7 +10,7 @@ const points = computed(() => {
 })
 </script>
 <template>
-  <svg v-if="values.length > 1" class="spark" viewBox="0 0 160 42" preserveAspectRatio="none" role="img" :aria-label="label+' · '+t('Monthly trend')">
+  <svg v-if="values.length > 1" class="spark" viewBox="0 0 160 42" preserveAspectRatio="none" role="img" :aria-label="t(label)+' · '+t('Monthly trend')">
     <polygon :points="'0,42 ' + points + ' 160,42'" fill="currentColor" opacity=".12" />
     <polyline :points="points" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
   </svg>

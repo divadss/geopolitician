@@ -43,12 +43,16 @@ internal static class SimulationProfile
                 Console.WriteLine(FormattableString.Invariant($"{state.Date:yyyy-MM-dd},month.{phase},{ms:F3},"));
         }
 
-        // Keep the CSV machine-readable and the correctness check outside the timed interval.
+        Console.Error.WriteLine($"World SHA-256 {Fingerprint(state)}");
+    }
+
+    internal static string Fingerprint(WorldState state)
+    {
         using var hash = SHA256.Create();
         using var sink = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
         JsonSerializer.Serialize(sink, state, FingerprintOptions);
         sink.FlushFinalBlock();
-        Console.Error.WriteLine($"World SHA-256 {Convert.ToHexString(hash.Hash!)}");
+        return Convert.ToHexString(hash.Hash!);
     }
 
     // ImmutableDictionary enumeration follows the per-process string hash.

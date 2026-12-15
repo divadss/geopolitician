@@ -3,8 +3,10 @@ using WorldSim.Core;
 
 namespace WorldSim.Data;
 
-internal sealed partial class WorldCalibration
+public static class OpeningOrganizationTies
 {
+    public const int Limit = 38;
+
     private static readonly Dictionary<string, int> OrganizationWeights = new(StringComparer.Ordinal)
     {
         ["NATO"] = 26,
@@ -13,21 +15,26 @@ internal sealed partial class WorldCalibration
         ["ASEAN"] = 17,
         ["MERCOSUR"] = 17,
         ["EFTA"] = 14,
-        ["APEC"] = 7,
-        ["OECD"] = 6,
         ["OAS"] = 5,
         ["OAU"] = 4,
-        ["SAARC"] = 4,
         ["OPEC"] = 3,
         ["OSCE"] = 2
     };
 
+    public static int Weight(string id) => OrganizationWeights.GetValueOrDefault(id);
+
+    public static IEnumerable<string> Participants(HistoricalOrganization organization, DateOnly start) =>
+        Weight(organization.Id) == 0 || organization.EffectiveSince > start ? [] :
+        organization.Members.Where(country =>
+            (organization.MemberSince?.GetValueOrDefault(country) ?? organization.EffectiveSince) <= start &&
+            (organization.Restrictions?.GetValueOrDefault(country) is not { } restriction || restriction.Since > start));
+}
+
+internal sealed partial class WorldCalibration
+{
     private Dictionary<string, ImmutableArray<BilateralRelationship>> Relationships(SecurityDefinition security)
     {
-        var affiliations = (_world.History?.Organizations ?? []).Where(item => item.EffectiveSince <= _world.Start &&
-            OrganizationWeights.ContainsKey(item.Id)).SelectMany(item => item.Members
-            .Where(id => (item.MemberSince?.GetValueOrDefault(id) ?? item.EffectiveSince) <= _world.Start &&
-                (item.Restrictions?.GetValueOrDefault(id) is not { } restriction || restriction.Since > _world.Start))
+        var affiliations = (_world.History?.Organizations ?? []).SelectMany(item => OpeningOrganizationTies.Participants(item, _world.Start)
             .Select(id => (Country: id, Organization: item.Id))).ToLookup(item => item.Country, item => item.Organization, StringComparer.Ordinal);
         var contacts = (security.FormationNetwork?.Links ?? []).Where(item => !item.SeaCrossing &&
             _owners.ContainsKey(item.From) && _owners.ContainsKey(item.To))
@@ -58,8 +65,8 @@ internal sealed partial class WorldCalibration
                 var distance = Distance(nation.Hub, partner.Hub);
                 var affinity = 8 - (Math.Abs(axis.Competition - other.Competition) +
                     Math.Abs(axis.MarketCoordination - other.MarketCoordination)) * 0.09;
-                var ties = Math.Min(38, affiliations[nation.Id].Intersect(affiliations[partner.Id], StringComparer.Ordinal)
-                    .Sum(id => OrganizationWeights[id]));
+                var ties = Math.Min(OpeningOrganizationTies.Limit, affiliations[nation.Id].Intersect(affiliations[partner.Id], StringComparer.Ordinal)
+                    .Sum(OpeningOrganizationTies.Weight));
                 var shared = 2 + affinity + 8 * Math.Exp(-distance / 2_500) + ties +
                     (contacts.Contains((nation.Id, partner.Id)) ? 5 : 0) + (exchanges.Contains((nation.Id, partner.Id)) ? 4 : 0);
                 return new BilateralRelationship(partner.Id, Direction(nation, partner, shared), Direction(partner, nation, shared));

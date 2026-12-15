@@ -70,6 +70,7 @@ internal sealed class PublicServiceModel
         foreach (var (index, settings) in _profiles)
         {
             var previous = world.Regions[index];
+            var player = world.Security?.PlayerEffects?.GetValueOrDefault(previous.Id);
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
             // The census already includes newcomers. Only additional language and intake work is added.
             var onboarding = governments.GetValueOrDefault(_countryIds[index])?.Society?.Civic?.IntegrationLoad ?? 0;
@@ -102,7 +103,7 @@ internal sealed class PublicServiceModel
                 var schoolPopulation = IntakeScale(vital.GetValueOrDefault(settings.RegionId), month.Year,
                     present, _regions[index].Population);
                 var places = AdjustCapacity(Prepare(education, appropriation * school, lostFte, schoolPopulation * (1 + .4 * onboarding), settings.RegionId,
-                    PublicCapacityKind.Education, investment, operation * school), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
+                    PublicCapacityKind.Education, investment, operation * school, player?.SchoolPlaces ?? 1), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
                     * (1 - InfrastructureLedger.Services(previous)));
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 var cause = effect.Cause;
@@ -119,7 +120,7 @@ internal sealed class PublicServiceModel
             if (settings.Healthcare is { } healthcare)
             {
                 var care = AdjustCapacity(Prepare(healthcare, appropriation * clinic, 0, present * (1 + .18 * onboarding), settings.RegionId,
-                    PublicCapacityKind.Healthcare, investment, operation * clinic), randomEvents?.Get("care", index).Factor ?? 1);
+                    PublicCapacityKind.Healthcare, investment, operation * clinic, staffingFactor: player?.MedicalStaff ?? 1), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 care = care with
                 {
@@ -235,7 +236,8 @@ internal sealed class PublicServiceModel
     }
 
     private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte, double presence,
-        string region, PublicCapacityKind kind, PublicInvestmentModel.Month? investment, double operationShare)
+        string region, PublicCapacityKind kind, PublicInvestmentModel.Month? investment, double operationShare,
+        double buildingFactor = 1, double staffingFactor = 1)
     {
         var physical = investment?.AddedCapacity(region, kind) ?? 0;
         var operation = investment?.OperatingService(region, kind) ?? default;
@@ -243,7 +245,7 @@ internal sealed class PublicServiceModel
         var staff = (settings.StaffFte - lostFte) + Math.Ceiling(operation.Capacity * 1000 / settings.UnitsPerFte) / 1000;
         var funded = (int)Math.Min(int.MaxValue, Math.Round(settings.FundedUnits * operationShare) + operation.Capacity);
         return new((int)Math.Min(int.MaxValue, Math.Round(settings.Demand * presence)), funded,
-            (int)((settings.PhysicalUnits + physical) * condition), staff, settings.UnitsPerFte,
+            (int)Math.Min(int.MaxValue, (settings.PhysicalUnits + physical) * condition * buildingFactor), staff * staffingFactor, settings.UnitsPerFte,
             appropriation * settings.PublicBudgetShare + operation.Funding);
     }
 

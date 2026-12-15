@@ -6,6 +6,62 @@ namespace WorldSim.Tests;
 
 public sealed class FoodReserveTradeTests
 {
+    [Fact]
+    public void RemainingSupplyIsRedistributedInRouteOrderAfterOneBuyerFillsUp()
+    {
+        CapacitatedLink[] routes =
+        [
+            new(1, 1, 0), new(0, 0, 6), new(1, 1, CapacityAllocator.QuantityTolerance),
+            new(0, 1, 9), new(1, 0, 6)
+        ];
+        double[] offers = [6, 12], needs = [6, 9], received = [1, 2], sent = [3, 4];
+        var flows = CapacityAllocator.Allocate(routes, offers, needs, received, sent);
+
+        // The first seller offers 2.4 and 3.6. The first buyer can accept only
+        // 6 of 8.4, leaving some supply for a second round.
+        Assert.Equal(0, flows[0]);
+        Assert.Equal(12d / 7, flows[1], 12);
+        Assert.Equal(0, flows[2]);
+        Assert.Equal(30d / 7, flows[3], 12);
+        Assert.Equal(30d / 7, flows[4], 12);
+        Assert.Equal(0, offers[0], 12);
+        Assert.Equal(33d / 7, needs[1], 12);
+        Assert.Equal(7, received[0], 12);
+        Assert.Equal(9, sent[0], 12);
+    }
+
+    [Fact]
+    public void OverlappingRestrictionsAffectOnlyMatchingRoutesAndRespectTheirEffectiveDates()
+    {
+        var fixture = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
+        var source = fixture.Countries[0];
+        var target = fixture.Countries[1];
+        var a = source.Regions[0].Id;
+        var b = target.Regions[0].Id;
+        var month = new DateOnly(2000, 1, 1);
+        var scenario = fixture with
+        {
+            FoodMarket = new(1, [], [new(a, b, 62), new(b, a, 31), new(a, b, 124)], null)
+        };
+        var first = new EnergySanction("a", source.Id, target.Id, month, month, month.AddMonths(1),
+            month.AddMonths(2), .5, "Limit", Instrument: SanctionInstrument.Staples);
+        var rules = new EnergySanctions(scenario, [first, first with { Id = "b" }]);
+        var state = new SecurityState([], [], Sanctions: [
+            new("b", month, month.AddDays(10)), new("a", month, month, EndedOn: month.AddDays(20))]);
+        double[] volumes = [62, 31, 124];
+        var closed = rules.Settle(state, month, volumes, out var causes, SanctionInstrument.Staples);
+
+        // Ten days under A, ten under both, eleven under B.
+        Assert.Equal([26d, 31, 52], volumes);
+        Assert.Equal([0, 2], rules.StapleRoutes(source.Id, target.Id).ToArray());
+        Assert.Null(causes![1]);
+        Assert.Equal(60, closed.Sanctions!.Value.Single(s => s.Id == "a").LastContractUnitsRestricted);
+        Assert.Equal(48, closed.Sanctions.Value.Single(s => s.Id == "b").LastContractUnitsRestricted);
+        double[] comparison = [62, 31, 124];
+        Assert.Same(state, rules.Settle(state, month, comparison, out _, SanctionInstrument.Staples, excluding: "a"));
+        Assert.Equal([41d, 31, 82], comparison);
+    }
+
     [Theory]
     [InlineData(0, 1, 0, 0, false)]
     [InlineData(.75, 1, .75, 0, false)]
@@ -44,10 +100,14 @@ public sealed class FoodReserveTradeTests
             recordTerminals: record, populationChanges: new Dictionary<string, long>());
         var actual = Close(true);
         var comparison = Close(false);
+        var selected = food.CompareTrade(world, month, false, terminals, null, [1, 1],
+            null, new Dictionary<string, long>(), [1]);
         var result = terminals.Finish();
         Assert.Equal(urgent, actual.Market.Flows[0].Delivered, 8);
         Assert.Equal(reserve, actual.Market.Flows[1].Delivered, 8);
         Assert.Equal(actual.Market.Flows.ToArray(), comparison.Market.Flows.ToArray());
+        Assert.Equal(comparison.Market.Flows[1].Capacity, selected.Capacity);
+        Assert.Equal(comparison.Market.Flows[1].Delivered, selected.Delivered);
         var volume = urgent + reserve;
         Assert.Equal(volume, actual.Supplies[0]!.Value.Exports, 8);
         Assert.Equal(reserve, actual.Supplies[2]!.Value.Imports, 8);

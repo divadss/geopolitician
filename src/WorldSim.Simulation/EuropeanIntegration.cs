@@ -28,7 +28,7 @@ internal static class EuropeanIntegration
             countries[id] = new(stage, scenario.Start, stage == Member ? catalog.CouncilVotes[id] : 0,
                 stage == Member ? catalog.ParliamentSeats[id] : 0, catalog.Schengen.Contains(id),
                 c.CurrencyId == "EUR" || converted != null, eea && efta?.Former.Contains(id) != true,
-                stage == Negotiating ? 30 : stage == Invited ? 15 : 0,
+                stage == Member ? 100 : stage == Negotiating ? 30 : stage == Invited ? 15 : 0,
                 ConvergenceMonths: id == "GRC" ? 21 : 0, EuroSince: converted?.On, EuroRatio: converted?.Peg?.Ratio);
         }
         return new(countries, bloc?.Cohesion ?? 70, bloc?.FractureYears ?? 0, bloc?.Dissolved);
@@ -76,6 +76,16 @@ internal static class EuropeanIntegration
             var country = states[id];
             var support = Opinion(country, settlement?.Accounts.GetValueOrDefault(id));
             var row = prior with { Support = support };
+            if (prior.Member)
+            {
+                // Older saves used zero for full members, reserving alignment for candidates.
+                var alignment = prior.Alignment == 0 ? 100 : prior.Alignment;
+                var breach = country.ElectionCycle?.SuspendedOn != null ||
+                    country.Institutions?.Practice.Axes.ExecutiveChecks < 25;
+                var lag = country.Institutions?.Laws.Axes.Economic.Contracts < 50;
+                var change = breach ? -10 : lag || country.Society?.Administration < 35 ? -1 : 2;
+                row = row with { Alignment = Math.Clamp(alignment + change, 1, 100) };
+            }
             if (prior.Member && (voting || prior.DelegationSupport == null))
                 row = row with { DelegationSupport = Mandate(country) };
             if (date.Month == 1)

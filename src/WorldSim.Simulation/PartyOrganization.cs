@@ -76,7 +76,7 @@ internal sealed partial class PoliticalMonth
         var target = society.Observation.Population * p.Support / 100 *
             (.003 + p.Cohesion / 4800) * (status is "Banned" or "Exiled" ? .2 : 1);
         var members = civic ? 0 : (long)Math.Clamp(Math.Round(a.Members * .975 + target * .025), 0, society.Observation.Population);
-        var activists = (long)Math.Round(members * (.02 + p.Cohesion / 900));
+        var activists = (long)Math.Round(members * Math.Clamp(.02 + p.Cohesion / 900 + a.ActivistAdjustment, 0, 1));
         var dues = members * (.35 + p.Loyalty / 180);
         var grant = !civic && p.Admitted && state.Assembly?.Seats.ContainsKey(p.Id) == true ?
             society.Observation.Population * p.Support * .00005 * power.Competition / 100 : 0;

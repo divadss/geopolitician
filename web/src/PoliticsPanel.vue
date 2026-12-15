@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from './observer/locale'
+import { localRegion } from './observer/place-names'
 import { displayCountry } from './observer/preferences'
 import { numberFormat, dateFormat } from './format'
 import { computed } from 'vue'
@@ -46,7 +48,7 @@ const preferenceGroups = computed(() => {
 
 <template>
   <section class="politics-profile" aria-label="Political profile">
-    <h3 v-if="region">{{ region.name }} · Regional politics</h3>
+    <h3 v-if="region">{{ localRegion(region) }} · Regional politics</h3>
     <details v-if="region?.ballot" class="assembly" open>
       <summary>Regional ballots</summary>
       <p class="comparison-note">{{ region.ballot.allocation }}</p>
@@ -64,7 +66,7 @@ const preferenceGroups = computed(() => {
       </table>
     </details>
     <details class="assembly" :open="!!region?.preferences">
-      <summary>Public preferences <span v-if="region">· {{ region.preferences ? region.name : displayCountry(country) }}</span></summary>
+      <summary>Public preferences <span v-if="region">· {{ region.preferences ? localRegion(region) : displayCountry(country) }}</span></summary>
       <dl>
         <div><dt>Economic freedom</dt><dd>{{ score(preferences.economicFreedom) }}</dd></div>
         <div v-for="[key, label] in social" :key="key"><dt>{{ label }}</dt><dd>{{ score(preferences[key]) }}</dd></div>
@@ -125,7 +127,7 @@ const preferenceGroups = computed(() => {
         <thead><tr><th scope="col">Axis</th><th scope="col">Law</th><th scope="col">Practice</th></tr></thead>
         <tbody>
           <tr v-for="[key, label, low, high] in politicalAxes" :key="key">
-            <th scope="row" :aria-label="label"><details><summary>{{ label }}</summary><small>0 · {{ low }}<br>100 · {{ high }}</small></details></th>
+            <th scope="row" :aria-label="t(label)"><details><summary>{{ label }}</summary><small>0 · {{ low }}<br>100 · {{ high }}</small></details></th>
             <td>{{ axesScore(profile.laws.axes, key) }}</td><td>{{ axesScore(profile.practice.axes, key) }}</td>
           </tr>
         </tbody>

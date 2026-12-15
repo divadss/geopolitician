@@ -1,4 +1,14 @@
-import type { EquipmentCategory, EquipmentType } from './api'
+import type { ArmyEquipment, EquipmentCategory, EquipmentType, RegionalAirDefense } from './api'
+
+export function visibleEquipment(items: ArmyEquipment[]) {
+  // A null quantity can still carry a known technology rating.
+  return items.filter(item => item.count !== 0)
+    .map(item => item.groups ? { ...item, groups: item.groups.filter(group => group.count > 0) } : item)
+}
+
+export function hasAirDefense(item: RegionalAirDefense) {
+  return item.systems > 0 || item.missileDefenseSystems > 0
+}
 
 export const equipmentNames: Record<EquipmentCategory, string> = {
   Tanks: 'Tanks',

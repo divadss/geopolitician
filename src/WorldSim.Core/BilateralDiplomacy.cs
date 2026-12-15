@@ -22,11 +22,11 @@ public static class BilateralDiplomacy
             .ToDictionary(dispute => Key(dispute.SideA, dispute.SideB), StringComparer.Ordinal);
 
     public static BilateralScore Score(string first, string second, BilateralRelationship? opening,
-        DisputeState? dispute, IReadOnlyDictionary<string, BilateralScore>? settled)
+        DisputeState? dispute, IReadOnlyDictionary<string, BilateralScore>? settled, string? pairKey = null)
     {
         if (dispute is not null)
             return dispute.SideA == first ? new(dispute.AttitudeA, dispute.AttitudeB) : new(dispute.AttitudeB, dispute.AttitudeA);
-        if (settled?.TryGetValue(Key(first, second), out var current) == true)
+        if (settled?.TryGetValue(pairKey ?? Key(first, second), out var current) == true)
             return string.CompareOrdinal(first, second) < 0 ? current : new(current.FromSecond, current.FromFirst);
         return opening is null ? default : new(opening.TowardPartner, opening.FromPartner);
     }

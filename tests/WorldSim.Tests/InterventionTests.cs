@@ -134,6 +134,80 @@ public sealed class InterventionTests
     }
 
     [Fact]
+    public void CapacityReceiptsAndModifiersSurviveRestart()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            using var db = new SqliteRunStore(Path.Combine(dir.FullName, "test.db"));
+            var accounts = new SqliteAccountStore(db);
+            var player = accounts.SignIn("test", "capacity", "Alice", DateTimeOffset.UtcNow, new DateOnly(2026, 12, 12));
+            var runner = new WorldRunner(Source.Value, db, TimeProvider.System);
+            runner.Execute(new(Guid.NewGuid(), "play", null));
+            var branch = runner.Current.BranchId;
+            var port = InterventionMarket.TransportTargets(Source.Value, runner.Current.World, "USA").First(t => t.Metric == "portFood");
+            var order = Order("portFood", 50) with { Branch = branch, Country = "USA", Target = port.Id };
+            var handling = runner.Intervene(player, order, false);
+            var admissions = runner.Intervene(player, Order("admissions", 50) with { Branch = branch }, false);
+            var reload = new WorldRunner(Source.Value, db, TimeProvider.System);
+            var world = reload.Current.World;
+            Assert.Equal(handling.Changes[0].After, world.Security!.PlayerEffects![port.Region].PortFood![port.Id]);
+            Assert.Equal(admissions.Changes[0].After, world.Countries.Single(c => c.Id == "CZE").PlayerEffect!.Admissions);
+            Assert.Equal(port.Name, reload.Intervene(player, order, false).TargetName);
+            Assert.Throws<InvalidOperationException>(() => reload.Intervene(player, order with { Target = "different" }, false));
+            Assert.Equal(2, db.Spending(player, 0).Count);
+        }
+        finally { DeleteTestDatabase(dir); }
+    }
+
+    [Fact]
+    public void CapacityOrdersPersistAndAffectOnlyTheSelectedServicesAtSettlement()
+    {
+        var scenario = Source.Value;
+        var engine = new WorldEngine(scenario);
+        var original = engine.Create();
+        var targets = InterventionMarket.TransportTargets(scenario, original, "USA").ToArray();
+        var port = targets.First(t => t.Metric == "portFood");
+        var route = targets.First(t => t.Metric == "seats");
+        var order = Order("portFood", 1000) with { Country = "USA", Target = port.Id };
+        Assert.Throws<InvalidOperationException>(() => engine.Intervene(original, order with { Country = "CZE" }, Rules));
+        Assert.Throws<InvalidOperationException>(() => engine.Intervene(original, order with { Region = "US-CO" }, Rules));
+        Assert.Throws<InvalidOperationException>(() => engine.Intervene(original, order with { Metric = "beds" }, Rules));
+        Assert.Throws<InvalidOperationException>(() => engine.Intervene(original, order with { Target = null }, Rules));
+        var changed = engine.Intervene(original, order, Rules);
+        Assert.Equal(port.Name, changed.Receipt.TargetName);
+        var seats = engine.Intervene(changed.World, order with { Metric = "seats", Target = route.Id }, Rules);
+        var state = seats.World;
+        foreach (var metric in new[] { "beds", "admissions", "loanPremium", "medicalStaff" })
+            state = engine.Intervene(state, Order(metric, 1000), Rules).World;
+        Assert.Null(original.Security!.PlayerEffects?.GetValueOrDefault(port.Region)?.PortFood);
+        Assert.Null(original.Countries.Single(c => c.Id == "CZE").PlayerEffect);
+        Assert.Equal(original.Tourism, state.Tourism);
+        Assert.Equal(original.CivilTransport, state.CivilTransport);
+        var baseline = original;
+        while (state.Date.Month == original.Date.Month)
+        {
+            baseline = engine.Advance(baseline, true);
+            state = engine.Advance(state, true);
+        }
+        var reference = baseline.CivilTransport!.Terminals.Single(t => t.TerminalId == port.Id);
+        var actual = state.CivilTransport!.Terminals.Single(t => t.TerminalId == port.Id);
+        Assert.True(actual.Available.Food > reference.Available.Food);
+        Assert.Equal(reference.Available.Passengers, actual.Available.Passengers);
+        var position = scenario.Tourism!.Links.Index().Single(x => InterventionMarket.RouteKey(x.Index, x.Item) == route.Id).Index;
+        Assert.True(state.Tourism!.Flows[position].PassengerCapacity > baseline.Tourism!.Flows[position].PassengerCapacity);
+        var czech = state.Countries.Single(c => c.Id == "CZE");
+        Assert.NotNull(czech.PlayerEffect);
+        Assert.True(czech.Banking!.NewLoanRate > baseline.Countries.Single(c => c.Id == "CZE").Banking!.NewLoanRate);
+        Assert.True(state.Migration!.AdmissionLimits!["CZE"] > baseline.Migration!.AdmissionLimits!["CZE"]);
+        var prague = state.Regions.Single(r => r.Id == "CZ-10");
+        var prior = baseline.Regions.Single(r => r.Id == "CZ-10");
+        Assert.True(prague.Accounts!.Tourism!.AvailableBedNights > prior.Accounts!.Tourism!.AvailableBedNights);
+        Assert.True(prague.PublicServices!.Healthcare!.Capacity.StaffFte > prior.PublicServices!.Healthcare!.Capacity.StaffFte);
+        Assert.True(engine.CanRestore(state));
+    }
+
+    [Fact]
     public void CatalogCanBeUsedInSettledEconomiesWithoutBreakingTheNextMonth()
     {
         var engine = new WorldEngine(Source.Value);
@@ -152,7 +226,9 @@ public sealed class InterventionTests
                     {
                         Country = code,
                         Direction = direction,
-                        Party = metric == "party" ? country.Politics?.Parties.FirstOrDefault()?.Id : null,
+                        Party = metric is "party" or "activists" ? country.Politics?.Parties.FirstOrDefault()?.Id : null,
+                        Target = metric is "seats" or "portFood"
+                            ? InterventionMarket.TransportTargets(Source.Value, world, code).FirstOrDefault(t => t.Metric == metric)?.Id : null,
                         Partner = metric is "trust" or "opinion" ? "JPN" : null
                     };
                     InterventionPlan result;
@@ -161,6 +237,14 @@ public sealed class InterventionTests
                     Assert.Contains(result.Receipt.Changes, change => change.Metric == metric);
                     Assert.All(result.Receipt.Changes, c => Assert.True(double.IsFinite(c.After) && c.After != c.Before));
                     world = result.World;
+                    if (metric == "activists")
+                    {
+                        var before = country.Politics!.Parties.Single(p => p.Id == order.Party).Organization!;
+                        var after = world.Countries.Single(c => c.Id == code).Politics!.Parties.Single(p => p.Id == order.Party).Organization!;
+                        Assert.Equal(before.Members, after.Members);
+                        Assert.NotEqual(before.Activists, after.Activists);
+                        Assert.InRange(after.Activists, 0, after.Members);
+                    }
                     if (metric == "party")
                     {
                         var life = world.Countries.First(c => c.Id == code).Politics!;
@@ -301,7 +385,9 @@ public sealed class InterventionTests
         Assert.Empty(episode.Battles);
         Assert.True(episode.Chronicle!.Days > 0 && episode.Chronicle.CostUsd > 0);
         Assert.Equal(0, episode.Chronicle.FrontDays);
-        Assert.Equal(0, episode.Chronicle.CivilDeaths);
+        // Confirmed inland disruption now reaches the civilian ledger even without a front.
+        Assert.True(episode.Chronicle.CivilDeaths > 0);
+        Assert.Contains(world.Security!.CivilConflicts ?? [], c => c.CountryId == to && c.WarId == id);
         Assert.True(episode.Campaign!.MaritimeDays > 0);
         Assert.True(episode.Chronicle.ServiceDeaths > 0);
         Assert.True(world.Countries.First(c => c.Id == from).CrisisInvestmentRisk > 0);
@@ -312,14 +398,18 @@ public sealed class InterventionTests
             Assert.Equal(ArmyFormations.LocalPresence(unit.Composition).Sum(p => p.Personnel),
                 world.Security.Stations!.Sites.Where(site => site.Country == unit.CountryId).Sum(site => site.Permanent + site.Temporary));
         }
-        // Both delegations now accept. An agreement is recorded once and the detachments return.
+        // All delegations accept. An agreement is recorded once and the detachments return.
         var security = world.Security!;
         world = world with
         {
             Security = security with
             {
                 Disputes = security.Disputes.Replace(episode,
-            episode with { Chronicle = episode.Chronicle with { Rounds = 10, ConsentA = 100, ConsentB = 100 } })
+            episode with
+            {
+                Partners = [.. episode.Members().Select(m => m with { Consent = 100 })],
+                Chronicle = episode.Chronicle with { Rounds = 10, ConsentA = 100, ConsentB = 100 }
+            })
             }
         };
         var peace = new List<WorldEvent>();

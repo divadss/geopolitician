@@ -26,10 +26,11 @@ internal sealed class CivilDamageNews(Scenario scenario)
             {
                 var old = previous.Disputes.FirstOrDefault(d => d.Id == dispute.Id)?.Campaign;
                 var sea = campaign.MaritimeDays > (old?.MaritimeDays ?? 0);
-                foreach (var id in new[] { origin, campaign.Defender })
+                foreach (var id in campaign.Engaged)
                 {
-                    if (!campaign.Engaged.Contains(id) || !_countries.TryGetValue(id, out var country) ||
-                        Draw($"{campaign.Id}/{id}") >= .035 || !published.Add(id)) continue;
+                    var exposure = id == origin || id == campaign.Defender ? .035 : .0035;
+                    if (!_countries.TryGetValue(id, out var country) ||
+                        Draw($"{campaign.Id}/{id}") >= exposure || !published.Add(id)) continue;
                     var notice = Publish(dispute.Id, id, null, sea && Draw($"source/{campaign.Id}/{id}") < .5);
                     foreach (var region in country.Regions) yield return (region.Id, notice);
                 }

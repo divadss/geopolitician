@@ -33,6 +33,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     public Dictionary<string, (double Share, string Cause)> Reservations { get; } = new();
 
     private Dictionary<string, DisputeState>? _disputes;
+    private DisputeState[]? _coalitions;
     private HashSet<string>? _closed;
 
     public bool Open(CivilTerminal? site)
@@ -95,7 +96,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             .OrderByDescending(item => item.WarSince is not null).DistinctBy(item => BilateralDiplomacy.Key(item.SideA, item.SideB))
             .ToDictionary(item => BilateralDiplomacy.Key(item.SideA, item.SideB), StringComparer.Ordinal);
         var dispute = _disputes.GetValueOrDefault(BilateralDiplomacy.Key(guest, host));
-        if (dispute?.WarSince is not null) return null;
+        _coalitions ??= [.. state.Disputes.Where(d => d.PeaceOn == null && (d.Partners != null || d.Councils is { Length: > 0 }))];
+        if (dispute?.WarSince is not null || _coalitions.Any(w => w.Opposes(guest, host))) return null;
         var rules = scenario.Security!;
         if ((rules.Sanctions ?? []).Any(rule => rule.Issuer == host && rule.Target == guest &&
             state.Sanctions?.Any(item => item.Id == rule.Id && item.ImplementedOn <= date && item.EndedOn is null) == true)) return null;

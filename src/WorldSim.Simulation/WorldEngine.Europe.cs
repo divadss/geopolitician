@@ -61,6 +61,7 @@ public sealed partial class WorldEngine
                 (1 - .5 * (country.EconomyReport?.Funding?.Stress ?? 0)), 0, 1);
             if (status.Member)
             {
+                capacity *= status.Alignment switch { > 0 and < 50 => 0, >= 50 and < 75 => .5, _ => 1 };
                 var farms = ids.Sum(j => Dollars(j, Math.Max(0, world.Regions[j].Accounts?.Production.Agriculture ??
                     world.Regions[j].NominalOutput * .03)));
                 var damage = ids.Sum(j => Dollars(j, world.Regions[j].NominalOutput * (world.Regions[j].District?.Damage ?? 0)));

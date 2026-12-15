@@ -39,8 +39,7 @@ public sealed partial class WorldEngine
             var basis = Math.Max(1, d.Observation.Population);
             var relations = CivilRelations.Close(_scenario, world, c, _countryIndex, events);
             var conflict = relations.Select(t => t.Dispute).DefaultIfEmpty().Max();
-            if ((world.Security?.Disputes ?? []).Any(x => x.WarSince <= date && x.PeaceOn == null &&
-                (x.SideA == c.Id || x.SideB == c.Id))) conflict = 1;
+            if ((world.Security?.Disputes ?? []).Any(x => x.Involves(c.Id))) conflict = 1;
             double risk = 0, peak = 0, reefs = 0, reefWeight = 0;
             var grids = world.Power?.Countries.GetValueOrDefault(c.Id)?.Regions.ToDictionary(g => g.Region);
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { reportText } from './observer/reports'
+import { t } from './observer/locale'
+import { localRegion } from './observer/place-names'
+import CreditButton from './CreditButton.vue'
 import { percentLabel, durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
 import FederalResults from './FederalResults.vue'
@@ -49,8 +53,8 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <h3>{{ power.regime }}</h3>
     <div class="metrics">
       <div v-for="[title, value] in [['Stability', power.stability], ['Legitimacy', power.legitimacy], ['Trust', life.trust]] as const" :key="title">
-        <small>{{ title }}</small><strong>{{ n(value) }}</strong>
-        <meter min="0" max="100" :value="value" :aria-label="title" />
+        <small>{{ title }}</small><strong>{{ n(value) }}<CreditButton v-if="title !== 'Trust'" :metric="title === 'Stability' ? 'stability' : 'legitimacy'" /></strong>
+        <meter min="0" max="100" :value="value" :aria-label="t(title)" />
       </div>
     </div>
     <p v-if="power.crisisMonths" class="warning">Leadership crisis · {{ durationLabel(power.crisisMonths, 'month') }}</p>
@@ -65,7 +69,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <summary>{{ closed ? 'Representation and opinion blocs' : 'Parties, seats and polls' }}</summary>
       <template v-if="assembly">
         <p>{{ assembly.chamber }} · {{ n(assembly.seats) }} seats</p>
-        <svg class="chamber" viewBox="0 0 300 145" role="img" :aria-label="assembly.groups.map(g => g.name + ' ' + g.seats).join(', ')">
+        <svg class="chamber" viewBox="0 0 300 145" role="img" :aria-label="assembly.groups.map(g => t(g.name) + ' ' + g.seats).join(', ')">
           <path
             v-for="segment in arcs" :key="segment.id" :d="segment.d" fill="none"
             :stroke="color(segment.id)" :stroke-width="segment.cabinet ? 36 : 24"
@@ -90,7 +94,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <tbody>
           <tr v-for="p in bySupport" :key="p.id">
             <th scope="row">{{ p.name }}<small v-if="!p.admitted">Outside ballot</small></th>
-            <td>{{ pct(p.support) }}</td><td v-if="!closed">{{ pct(p.poll) }}</td>
+            <td>{{ pct(p.support) }}<CreditButton :party="p.id" :subject="p.name" metric="party" /></td><td v-if="!closed">{{ pct(p.poll) }}</td>
           </tr>
         </tbody>
       </table>
@@ -113,7 +117,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       </dl>
       <h4>Programme · 0–100</h4>
       <div v-for="(value, key) of party.program" :key="key" class="row">
-        <span>{{ axes[key] }}</span><meter min="0" max="100" :value="value" :aria-label="axes[key]" />{{ n(value) }}
+        <span>{{ axes[key] }}</span><meter min="0" max="100" :value="value" :aria-label="t(axes[key] ?? key)" />{{ n(value) }}
       </div>
     </details>
     <details class="assembly" :open="!!region">
@@ -128,7 +132,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       </table>
       <template v-for="r of region ? [region] : life.regions" :key="r.id">
         <details>
-          <summary>{{ r.name }} · authority {{ n(r.authority) }}</summary>
+          <summary>{{ localRegion(r) }} · authority {{ n(r.authority) }}</summary>
           <p>{{ n(r.eligible) }} eligible</p>
           <p v-if="r.council">Regional majority · {{ r.council }}</p>
           <p v-if="r.mayor">Municipal leadership · {{ r.mayor }}</p>
@@ -157,7 +161,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
           <article v-for="(c, i) in [...model.cabinets].reverse()" :key="i">
             <small>{{ c.since }} · {{ durationLabel(duration(c.since, model.cabinets[model.cabinets.length-i]?.since ?? life.asOf), 'day') }}</small>
             <div>{{ c.arrangement }} · {{ c.premier }}</div>
-            <small>{{ c.parties.map(name).join(' · ') }}</small>
+            <small>{{ c.parties.map(id => t(name(id))).join(' · ') }}</small>
           </article>
         </details>
       </template>
@@ -199,11 +203,11 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <p>{{ power.leader.name }} · age {{ power.leader.age }}</p>
       <dl>
         <div><dt>Health / ambition</dt><dd>{{ n(power.leader.health) }} / {{ n(power.leader.ambition) }}</dd></div>
-        <div><dt>Elite loyalty</dt><dd>{{ n(power.loyalty) }}</dd></div>
-        <div><dt>Media control</dt><dd>{{ n(power.mediaControl) }}</dd></div>
-        <div><dt>Patronage / corruption</dt><dd>{{ n(power.patronage) }} / {{ n(power.corruption) }}</dd></div>
+        <div><dt>Elite loyalty</dt><dd>{{ n(power.loyalty) }}<CreditButton metric="loyalty" /></dd></div>
+        <div><dt>Media control</dt><dd>{{ n(power.mediaControl) }}<CreditButton metric="media" /></dd></div>
+        <div><dt>Patronage / corruption</dt><dd>{{ n(power.patronage) }} / {{ n(power.corruption) }}<CreditButton metric="corruption" /></dd></div>
         <div><dt>Strongest lobby</dt><dd>{{ power.lobby }}</dd></div>
-        <div><dt>Pressure for reform</dt><dd>{{ n(power.reformPressure) }}</dd></div>
+        <div><dt>Pressure for reform</dt><dd>{{ n(power.reformPressure) }}<CreditButton metric="reform" /></dd></div>
       </dl>
       <table aria-label="Power blocs">
         <thead><tr><th>Bloc and ally</th><th>Influence</th><th>Loyalty</th></tr></thead>
@@ -216,7 +220,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <details v-if="life.history.length" class="assembly">
       <summary>Political history</summary>
       <article v-for="(item, i) of [...life.history].reverse()" :key="i">
-        <small>{{ item.date }} · {{ item.kind }}</small><div>{{ item.detail }}</div>
+        <small>{{ item.date }} · {{ item.kind }}</small><div>{{ reportText(item.detail) }}</div>
       </article>
     </details>
   </section>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { computed } from 'vue'
 import { durationLabel, numberFormat, periodLabel } from './format'
 import type { Country } from './api'
@@ -38,7 +39,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
       <p>Electricity generation</p>
       <div class="total">{{ num(grid.generation) }} <small>TWh</small></div>
       <p>Net transfer · {{ num(grid.netIn) }} TWh</p>
-      <p>Grid capacity · {{ num(grid.capacity) }} TWh · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
+      <p>Grid capacity · {{ num(grid.capacity) }} TWh<CreditButton metric="grid" /> · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
       <p>Electricity price · {{ num(grid.price) }}</p>
       <p v-if="p?.accident === region" class="alert">Industrial energy accident · {{ location(region) }}</p>
     </div>
@@ -80,7 +81,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           <summary>Fuel stocks and refining</summary>
           <article v-for="(f,i) in p.fuels" :key="i">
             <div class="line"><strong>{{ t(carriers[i]!) }}</strong><b>{{ num(f.reserveDays) }} {{ t('days') }}</b></div>
-            <p>Production · {{ num(f.production) }} / {{ num(f.capacity) }} TWh</p>
+            <p>Production · {{ num(f.production) }} / {{ num(f.capacity) }} TWh<CreditButton v-if="i < 3 && f.capacity" :metric="i === 0 ? 'oilProduction' : i === 1 ? 'gasProduction' : 'coalProduction'" /></p>
             <p>Used · {{ num(f.used) }} / {{ num(f.demand) }} TWh</p>
             <p>Imports · {{ num(f.imports) }} TWh · Exports · {{ num(f.exports) }} TWh</p>
             <p>Stock · {{ num(f.opening) }} → {{ num(f.closing) }} TWh</p>
@@ -133,8 +134,9 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         </details>
         <details>
           <summary>Power plants and investment</summary>
+          <p>{{ t('Power generation capacity') }} · {{ num(p.plants.reduce((sum, plant) => sum + plant.capacity, 0)) }} TWh<CreditButton metric="generation" /></p>
           <p>Investment · {{ num(p.investmentUsd) }} M USD · Jobs · {{ num(Math.round(p.jobs)) }}</p>
-          <p>Efficiency index · {{ num(p.efficiency) }}</p>
+          <p>Efficiency index · {{ num(p.efficiency) }}<CreditButton metric="efficiency" /></p>
           <template v-for="(g,i) in p.plants" :key="i">
             <article v-if="g.capacity || g.building">
               <div class="line"><strong>{{ t(sources[i]!) }}</strong>{{ location(g.region) }}</div>

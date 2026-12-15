@@ -63,8 +63,10 @@ public sealed partial class WorldIntegrationTests
             {
                 Assert.All(b.Regions, g => Assert.InRange(Math.Abs(g.NetIn), 0, g.Capacity + 1e-8));
                 Assert.Equal(0, b.Regions.Sum(g => g.NetIn), 7);
-                Assert.Equal(b.Generation + b.Imports + b.Storage.Sum(s => s.Discharge),
-                    b.Used + b.Lost + b.Spill + b.Exports + b.Storage.Sum(s => s.Charge), 7);
+                // Rounding each side separately can split equal balances at a decimal midpoint.
+                var supply = b.Generation + b.Imports + b.Storage.Sum(s => s.Discharge);
+                var use = b.Used + b.Lost + b.Spill + b.Exports + b.Storage.Sum(s => s.Charge);
+                Assert.InRange(Math.Abs(supply - use), 0, 1e-10);
             }
         }
     }

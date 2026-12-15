@@ -23,8 +23,13 @@ internal static class CivilRelations
     internal static bool Closed(string a, string b) =>
         Pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { Recognized: false, InitialContact: < .3, Tension: > .6 };
 
-    internal static CivilRelation? Link(CountryState country, string partner) =>
-        country.Society?.Civic?.Relations.FirstOrDefault(x => x.Partner == partner);
+    internal static CivilRelation? Link(CountryState country, string partner)
+    {
+        if (country.Society?.Civic is { } civic)
+            foreach (var link in civic.Relations)
+                if (link.Partner == partner) return link;
+        return null;
+    }
 
     internal static double Autonomy(string id) => id switch
     {
@@ -43,7 +48,10 @@ internal static class CivilRelations
         var old = c.Society?.Civic;
         var active = (world.Security?.Disputes ?? []).Where(d => d.DomesticOpposition == null &&
             (d.SideA == c.Id || d.SideB == c.Id)).ToLookup(d => d.SideA == c.Id ? d.SideB : d.SideA);
-        var partners = Partners[c.Id].Concat(active.Select(g => g.Key))
+        var opponents = (world.Security?.Disputes ?? []).Where(d => d.DomesticOpposition == null && d.Involves(c.Id))
+            .SelectMany(d => d.Members().Select(m => m.CountryId).Append(d.SideA).Append(d.SideB).Where(id => d.Opposes(c.Id, id)))
+            .ToHashSet(StringComparer.Ordinal);
+        var partners = Partners[c.Id].Concat(active.Select(g => g.Key)).Concat(opponents)
             .Concat((old?.Relations ?? []).Where(r => r.Dispute > .02 || r.Accord || r.Breaches > 0).Select(r => r.Partner))
             .Concat(c.EconomyReport!.Suppliers.OrderByDescending(x => x.DeliveredUsd).Take(4).Select(x => x.Supplier))
             .Where(x => x != c.Id && index.ContainsKey(x)).Distinct().Order(StringComparer.Ordinal);
@@ -55,7 +63,7 @@ internal static class CivilRelations
             var before = Link(c, id);
             var opinion = AccessModel.Affinity(scenario, world, c.Id, id) / 100;
             var mutual = Math.Min(opinion, AccessModel.Affinity(scenario, world, id, c.Id) / 100);
-            var war = active[id].Any(d => d.WarSince <= world.Date && d.PeaceOn == null);
+            var war = opponents.Contains(id);
             var calm = war || mutual < -.35 ? 0 : (before?.QuietMonths ?? 0) + 1;
             var dispute = before?.Dispute ?? seed?.Tension ?? 0;
             var peace = before?.Accord ?? seed?.Treaty ?? false;

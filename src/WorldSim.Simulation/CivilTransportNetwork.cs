@@ -82,9 +82,9 @@ internal sealed class CivilTransportNetwork
     }
 
     public TerminalMonth Open(DateOnly month, bool disruptionEnabled, ImmutableArray<ConflictTerminalExposure>? conflict = null,
-        PublicInvestmentModel.Month? investment = null) =>
+        PublicInvestmentModel.Month? investment = null, ImmutableDictionary<string, RegionalEffect>? effects = null) =>
         new(this, month, disruptionEnabled && _disruptedTerminal >= 0 && _definition.Disruption?.Month == month
-            ? _definition.Disruption : null, conflict, investment);
+            ? _definition.Disruption : null, conflict, investment, effects);
 
     private static int FindRoute(Scenario scenario, TerminalTraffic traffic, string from, string to)
     {
@@ -114,12 +114,15 @@ internal sealed class CivilTransportNetwork
         private readonly Dictionary<int, int> _energyMovements = [];
         private readonly double[,] _handled;
         private readonly PublicInvestmentModel.Month? _investment;
+        private readonly ImmutableDictionary<string, RegionalEffect>? _effects;
 
         public TerminalMonth(CivilTransportNetwork network, DateOnly month, TerminalDisruption? disruption,
-            ImmutableArray<ConflictTerminalExposure>? conflict, PublicInvestmentModel.Month? investment)
+            ImmutableArray<ConflictTerminalExposure>? conflict, PublicInvestmentModel.Month? investment,
+            ImmutableDictionary<string, RegionalEffect>? effects = null)
         {
             _network = network;
             _investment = investment;
+            _effects = effects;
             _date = month.AddMonths(1);
             var days = DateTime.DaysInMonth(month.Year, month.Month);
             var exposure = (conflict ?? []).ToDictionary(item => item.TerminalId, StringComparer.Ordinal);
@@ -470,6 +473,8 @@ internal sealed class CivilTransportNetwork
                 _ => PublicCapacityKind.Food
             };
             var capacity = terminal.CapacityFor(kind) + (_investment?.AddedCapacity(terminal.Id, kind) ?? 0);
+            if (traffic == TerminalTraffic.Food)
+                capacity *= _effects?.GetValueOrDefault(terminal.RegionId)?.PortFood?.GetValueOrDefault(terminal.Id, 1) ?? 1;
             capacity *= _investment?.Condition(terminal.Id, kind) ?? 1;
             if (restricted) capacity *= 1 - _losses[index].LostShare;
             return traffic == TerminalTraffic.Passengers ? Math.Floor(Math.BitIncrement(capacity)) : capacity;

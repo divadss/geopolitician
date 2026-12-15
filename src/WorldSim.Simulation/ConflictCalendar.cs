@@ -121,6 +121,13 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             var goalA = Goal(a, forces.GetValueOrDefault(a.Id), dispute.ObjectiveA);
             var goalB = domestic ? (a.GovernmentSupport > 55 ? "Seek a settlement" : dispute.ObjectiveB)
                 : Goal(b, forces.GetValueOrDefault(b.Id), dispute.ObjectiveB);
+            if (dispute.Campaign is { } campaign && security.CivilConflicts?.FirstOrDefault(c =>
+                c.CountryId == campaign.Defender && c.ResolvedOn == null) is { } civil)
+            {
+                var home = civil.TransferOn != null ? "Seek a settlement" : "Preserve civil authority";
+                if (goalA != "Seek a settlement") goalA = a.Id == civil.CountryId ? home : civil.Objective;
+                if (goalB != "Seek a settlement") goalB = b.Id == civil.CountryId ? home : civil.Objective;
+            }
             if (goalA != old?.GoalA || goalB != old?.GoalB)
                 politics = Mark(politics, date, $"{goalA} / {goalB}");
             politics = politics with { GoalA = goalA, GoalB = goalB };

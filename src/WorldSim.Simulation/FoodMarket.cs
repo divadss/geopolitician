@@ -1,3 +1,6 @@
+using System.Collections.Immutable;
+using System.Numerics;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -10,6 +13,8 @@ internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Ma
 
 internal sealed class FoodMarket
 {
+    internal bool UseSimd { get; init; }
+
     private readonly InlandTrade? _inland;
     private readonly Dictionary<int, double> _reserveMonths = [];
     private readonly double[] _baseDemand;
@@ -69,8 +74,60 @@ internal sealed class FoodMarket
         bool recordTerminals = true, IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments = null,
         IReadOnlyDictionary<string, long>? populationChanges = null, int[]? owners = null)
     {
-        var routes = stapleCapacities is null ? _routes :
-            _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
+        var supplies = new FoodSupply?[world.Regions.Length];
+        var (routes, flows, price) = Clear(world, month, shortfallEnabled, terminals, aid, stapleCapacities,
+            recordTerminals, harvestAdjustments, populationChanges, owners, supplies);
+        var shipments = ImmutableArray.CreateBuilder<FoodTradeFlow>(routes.Length);
+        for (var i = 0; i < routes.Length; i++)
+        {
+            var link = _definition.Links[i];
+            shipments.Add(new(link.FromRegionId, link.ToRegionId, routes[i].Capacity, flows[i], link.Shipping));
+        }
+        return new(supplies, new(price, shipments.MoveToImmutable()));
+    }
+
+    // The comparison still clears the entire network, since other buyers compete for
+    // the same stock and port capacity. Only the disputed routes need a report.
+    internal (double Capacity, double Delivered) CompareTrade(WorldState world, DateOnly month, bool shortfallEnabled,
+        CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid, double[] stapleCapacities,
+        IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments, IReadOnlyDictionary<string, long>? populationChanges,
+        ReadOnlySpan<int> selected)
+    {
+        var (routes, flows, _) = Clear(world, month, shortfallEnabled, terminals, aid, stapleCapacities,
+            false, harvestAdjustments, populationChanges, owners: null, supplies: null);
+        double capacity = 0, delivered = 0;
+        foreach (var i in selected)
+        {
+            capacity += routes[i].Capacity;
+            delivered += flows[i];
+        }
+        return (capacity, delivered);
+    }
+
+    private (CapacitatedLink[] Routes, double[] Flows, double Price) Clear(WorldState world, DateOnly month,
+        bool shortfallEnabled, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid,
+        double[]? stapleCapacities, bool recordTerminals, IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments,
+        IReadOnlyDictionary<string, long>? populationChanges, int[]? owners, FoodSupply?[]? supplies)
+    {
+        var routes = _routes;
+        if (stapleCapacities != null)
+        {
+            routes = new CapacitatedLink[_routes.Length];
+            for (var i = 0; i < routes.Length; i++)
+                routes[i] = _routes[i] with { Capacity = stapleCapacities[i] };
+        }
+        if (owners != null && _inland != null && WarCoalition.Hostilities(world.Security) is { Count: > 0 } wars)
+        {
+            // Commercial routes only. Humanitarian assistance is accounted for separately.
+            if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
+            foreach (var (i, route) in routes.Index())
+            {
+                var a = owners[route.From];
+                var b = owners[route.To];
+                if (a != b && wars.Contains(BilateralDiplomacy.Key(world.Countries[a].Id, world.Countries[b].Id)))
+                    routes[i] = route with { Capacity = 0 };
+            }
+        }
         if (_inland != null)
         {
             if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
@@ -285,11 +342,11 @@ internal sealed class FoodMarket
             var inland = CapacityAllocator.Allocate(spare, offers, restock, imports, exports);
             var overseas = sea == null ? null :
                 Allocate(sea, offers, restock, imports, exports, terminals, recordTerminals, flows);
-            for (var i = 0; i < flows.Length; i++) flows[i] += inland[i] + (overseas?[i] ?? 0);
+            AddDeliveries(flows, inland, overseas, UseSimd);
         }
         var scarcity = needs.Sum() / totalDemand;
         var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity) * (1 + .4 * (world.Security?.NuclearAffairs?.MarketShock ?? 0));
-        var supplies = new FoodSupply?[count];
+        if (supplies is null) return (routes, flows, price);
         foreach (var (index, _) in _profiles)
         {
             var localPrice = price;
@@ -311,9 +368,7 @@ internal sealed class FoodMarket
                 normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance,
                 cultivation[index], losses[index], islandReserve[index]);
         }
-        var shipments = _definition.Links.Select((link, index) =>
-            new FoodTradeFlow(link.FromRegionId, link.ToRegionId, routes[index].Capacity, flows[index], link.Shipping));
-        return new(supplies, new(price, [.. shipments]));
+        return (routes, flows, price);
 
         double ExportOffer(int index, StapleRegion profile, double available, double domesticDemand, double humanitarianReceipts)
         {
@@ -359,6 +414,22 @@ internal sealed class FoodMarket
         // Empty granaries and an undersized local harvest justify a faster response.
         var extra = Math.Clamp(1 - harvestCoverage, 0, .07) * Math.Clamp(1 - monthsInStock, 0, 1);
         return Math.Clamp(previous * (1 + adjustment) + previous * extra, .10, 1.50);
+    }
+
+    internal static void AddDeliveries(double[] flows, double[] inland, double[]? overseas, bool useSimd)
+    {
+        var i = 0;
+        if (useSimd && Vector.IsHardwareAccelerated)
+        {
+            // Cast only whole vectors. The scalar tail uses the same grouping of additions.
+            var result = MemoryMarshal.Cast<double, Vector<double>>(flows.AsSpan());
+            var land = MemoryMarshal.Cast<double, Vector<double>>(inland.AsSpan());
+            var sea = MemoryMarshal.Cast<double, Vector<double>>(overseas.AsSpan());
+            for (var j = 0; j < result.Length; j++)
+                result[j] += land[j] + (overseas is null ? Vector<double>.Zero : sea[j]);
+            i = result.Length * Vector<double>.Count;
+        }
+        for (; i < flows.Length; i++) flows[i] += inland[i] + (overseas?[i] ?? 0);
     }
 
     private static double[] Allocate(CapacitatedLink[] routes, double[] offers, double[] needs, double[] imports, double[] exports,

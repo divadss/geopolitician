@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { reportText } from './observer/reports'
+import { displayCountry } from './observer/preferences'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { request, type Country, type WorldEvent } from './api'
 
@@ -20,7 +22,7 @@ const list = ref(false)
 const data = shallowRef<Chronicle>()
 const failed = ref(false)
 const retry = ref(0)
-const names = computed(() => new Map(props.countries.map(c => [c.id, c.name])))
+const names = computed(() => new Map(props.countries.map(c => [c.id, displayCountry(c)])))
 watch([year, local, () => props.selected], () => { section.value = '' })
 watch([year, local, section, () => props.selected], () => { page.value = 0 })
 watch([year, local, section, page, retry, () => props.selected, () => props.revision], async (_, __, cleanup) => {
@@ -72,7 +74,7 @@ watch([year, local, section, page, retry, () => props.selected, () => props.revi
           <div>
             <small>{{ names.get(story.countryId) ?? 'World' }}<template v-if="story.partnerCountryId"> · {{ names.get(story.partnerCountryId) }}</template></small>
             <h4><button @click="emit('open', story)">{{ story.title }}</button></h4>
-            <p>{{ story.explanation }}</p>
+            <p>{{ reportText(story.explanation) }}</p>
             <button v-if="story.causeId" @click="emit('trace', story.id)">Trace decisions</button>
           </div>
         </article>

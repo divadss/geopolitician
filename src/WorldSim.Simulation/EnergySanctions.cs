@@ -9,8 +9,10 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
     private readonly Dictionary<string, string> _tradeCases = (scenario.Security?.TradeCases ?? [])
         .Where(item => item.Panel?.RestrictionId is not null)
         .ToDictionary(item => item.Panel!.RestrictionId!, item => item.Id, StringComparer.Ordinal);
-    private readonly (string From, string To)[] _owners = Routes(scenario);
-    private readonly (string From, string To)[] _stapleOwners = StapleRoutes(scenario);
+    private readonly Dictionary<(SanctionInstrument, string, string), int[]> _routes = IndexRoutes(scenario, definitions);
+
+    internal ReadOnlySpan<int> StapleRoutes(string from, string to) =>
+        _routes.GetValueOrDefault((SanctionInstrument.Staples, from, to));
 
     public SecurityState Advance(SecurityState security, DateOnly date, IReadOnlyDictionary<string, CountryState>? governments,
         ImmutableArray<WorldEvent>.Builder? events)
@@ -33,33 +35,37 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
         if (security.Sanctions is not { IsEmpty: false } records) return security;
         var restricted = new Dictionary<string, double>(StringComparer.Ordinal);
         var origins = new string?[flows.Length];
-        var owners = instrument == SanctionInstrument.Staples ? _stapleOwners : _owners;
         var days = DateTime.DaysInMonth(month.Year, month.Month);
         var active = records.Where(item => item.Id != excluding && _definitions[item.Id].Instrument == instrument && item.ImplementedOn is { } implemented &&
             implemented.DayNumber < month.DayNumber + days && (item.EndedOn is null || item.EndedOn > month))
             .OrderBy(item => item.ImplementedOn).ThenBy(item => item.Id, StringComparer.Ordinal)
-            .ToLookup(item => (_definitions[item.Id].Issuer, _definitions[item.Id].Target));
-        for (var index = 0; index < owners.Length; index++)
+            .GroupBy(item => (_definitions[item.Id].Issuer, _definitions[item.Id].Target));
+        foreach (var group in active)
         {
-            var matches = active[owners[index]].ToArray();
-            if (matches.Length == 0 || flows[index] <= 0) continue;
-            var daily = flows[index] / days;
-            double settled = 0;
-            for (var offset = 0; offset < days; offset++)
+            var matches = group.ToArray();
+            var (issuer, target) = group.Key;
+            foreach (var index in _routes[(instrument, issuer, target)])
             {
-                var date = month.AddDays(offset);
-                var remaining = daily;
-                foreach (var item in matches.Where(item => item.ImplementedOn <= date && (item.EndedOn is null || item.EndedOn > date)))
+                if (flows[index] <= 0) continue;
+                var daily = flows[index] / days;
+                double settled = 0;
+                for (var offset = 0; offset < days; offset++)
                 {
-                    var lost = remaining * _definitions[item.Id].RestrictedShare;
-                    if (lost <= 0) continue;
-                    remaining -= lost;
-                    restricted[item.Id] = restricted.GetValueOrDefault(item.Id) + lost;
-                    origins[index] ??= EventId(item.ImplementedOn!.Value, "sanction_in_effect", item.Id);
+                    var date = month.AddDays(offset);
+                    var remaining = daily;
+                    foreach (var item in matches)
+                    {
+                        if (item.ImplementedOn > date || item.EndedOn <= date) continue;
+                        var lost = remaining * _definitions[item.Id].RestrictedShare;
+                        if (lost <= 0) continue;
+                        remaining -= lost;
+                        restricted[item.Id] = restricted.GetValueOrDefault(item.Id) + lost;
+                        origins[index] ??= EventId(item.ImplementedOn!.Value, "sanction_in_effect", item.Id);
+                    }
+                    settled += remaining;
                 }
-                settled += remaining;
+                flows[index] = settled;
             }
-            flows[index] = settled;
         }
         routeCauses = origins;
         if (excluding is not null) return security;
@@ -103,21 +109,22 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
         return record;
     }
 
-    private static (string From, string To)[] Routes(Scenario scenario)
+    private static Dictionary<(SanctionInstrument, string, string), int[]> IndexRoutes(
+        Scenario scenario, ImmutableArray<EnergySanction> definitions)
     {
-        var owners = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
-            .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
-        return [.. scenario.EnergyLinks.Select(link => (owners[link.FromRegionId], owners[link.ToRegionId]))];
+        // Only pairs with a configured restriction need an index. Keep catalog order
+        // within each pair so overlapping measures accumulate the same quantities.
+        var routes = definitions.Select(d => (d.Instrument, d.Issuer, d.Target)).Distinct()
+            .ToDictionary(key => key, _ => new List<int>());
+        var owners = ArmyFormations.RegionOwners(scenario);
+        foreach (var (index, link) in scenario.EnergyLinks.Index())
+            routes.GetValueOrDefault((SanctionInstrument.Energy, owners[link.FromRegionId], owners[link.ToRegionId]))?.Add(index);
+        foreach (var (index, link) in (scenario.FoodMarket?.Links ?? []).Index())
+            routes.GetValueOrDefault((SanctionInstrument.Staples, owners[link.FromRegionId], owners[link.ToRegionId]))?.Add(index);
+        return routes.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
     }
 
     private static string EventId(DateOnly date, string type, string id) => FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{id}");
-
-    private static (string From, string To)[] StapleRoutes(Scenario scenario)
-    {
-        if (scenario.FoodMarket is not { } market) return [];
-        var owners = ArmyFormations.RegionOwners(scenario);
-        return [.. market.Links.Select(link => (owners[link.FromRegionId], owners[link.ToRegionId]))];
-    }
 
     private static string RestrictionName(EnergySanction restriction) =>
         restriction.Instrument == SanctionInstrument.Staples ? "Commercial staple restriction" : "Energy restriction";

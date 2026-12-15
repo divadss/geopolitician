@@ -69,21 +69,25 @@ public sealed partial class WorldEngine
             var help = programs[c.Id];
             // These are transfers already settled in the external accounts. Use the
             // humanitarian share first, then the earmarked part of development aid.
-            var grants = links[i].AidUsd;
+            var worksFunding = help.Where(p => p.Purpose == "Infrastructure").Sum(p => p.DisbursedUsd + p.GrantUsd);
+            var relief = help.Where(p => p.Purpose is "Humanitarian aid" or "Reconstruction").Sum(p => p.GrantUsd);
+            var grants = help.Where(p => p.Organization == null).Sum(p => p.GrantUsd);
             var humanitarian = Math.Max(0, personnel.GetValueOrDefault(c.Id)?.AidUsd ?? 0);
-            var reimbursed = repairs.Pay(c.Id, ids, regions, Math.Max(0, grants) + humanitarian,
+            var reimbursed = repairs.Pay(c.Id, ids, regions, Math.Max(0, grants) + humanitarian + relief,
                 j => world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
-            var earmarked = Math.Max(0, reimbursed - .25 * humanitarian);
+            var emergencySpent = Math.Min(relief, Math.Max(0, reimbursed - .25 * humanitarian));
+            var earmarked = Math.Max(0, reimbursed - .25 * humanitarian - emergencySpent);
             var health = help.Where(p => p.Purpose == "Healthcare").Sum(p => p.GrantUsd)
                 * (grants > 0 ? 1 - earmarked / grants : 0);
-            var school = Math.Max(0, grants - earmarked - health);
+            var school = Math.Max(0, grants - earmarked - health) + help.Where(p => p.Purpose == "Education").Sum(p => p.DisbursedUsd);
+            health += help.Where(p => p.Purpose == "Healthcare").Sum(p => p.DisbursedUsd) + (relief - emergencySpent);
             var income = Math.Max(.001, o.NominalOutputUsd);
             var eu = world.Europe?.Settlement?.Accounts.GetValueOrDefault(c.Id);
             // Cohesion and pre-accession projects favour less productive districts. Match them
             // against local delivery capacity, without booking the same grant a second time.
             double Need(int j) => population[j] * Math.Clamp(1 - (opening.Regions[j].District?.Divergence ?? 0), .25, 2);
-            var needs = eu == null ? 0 : ids.Sum(Need);
-            var finance = Math.Clamp(help.Sum(p => p.DisbursedUsd) / income, 0, .05);
+            var needs = eu == null && worksFunding == 0 ? 0 : ids.Sum(Need);
+            var finance = Math.Clamp(help.Where(p => p.Organization == null || p.Purpose == "Reconstruction").Sum(p => p.DisbursedUsd) / income, 0, .05);
             var foreign = Math.Clamp(links[i].CapitalUsd / (12 * income), 0, 1);
             double Weighted(Func<DistrictProfile, double> read) =>
                 ids.Sum(j => read(regions[j].District!) * population[j]) / people;
@@ -115,7 +119,7 @@ public sealed partial class WorldEngine
                 var loss = Damage(shock?.Type) * (1.2 - .4 * (r.Community?.Delivery ?? .5));
                 var priorDamage = before?.Damage ?? 0;
                 var delivery = r.Community?.Delivery ?? .5;
-                var districtAid = needs > 0 ? (eu!.Regional + eu.PreAccession) * Need(j) / needs : 0;
+                var districtAid = needs > 0 ? ((eu?.Regional ?? 0) + (eu?.PreAccession ?? 0) + worksFunding) * Need(j) / needs : 0;
                 var localOutput = Math.Max(.001, r.NominalOutput / world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
                 var works = Math.Min(.04, districtAid / localOutput) * delivery;
                 var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare + .0007 * d.Health +

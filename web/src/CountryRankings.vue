@@ -136,9 +136,9 @@ function download() {
   const escape = (v: string) => '"' + v.replaceAll('"', '""') + '"'
   const exported = replay.value ? historicalKeys : keys
   const date = replay.value || data.value?.date
-  const headers = ['Rank', 'Country ID', 'Country', 'Date', ...exported.map(k => indicators[k][0] + ' (' + indicators[k][1] + ')')]
+  const headers = ['Rank', 'Country ID', 'Country', 'Date'].map(t).concat(exported.map(k => t(indicators[k][0]) + ' (' + t(indicators[k][1]) + ')'))
   const csv = [headers.map(escape).join(','), ...visible.value.map(({ rank, row }) =>
-    [rank, row.id, escape(row.name), date, ...exported.map(k => {
+    [rank, row.id, escape(displayCountry(row)), date, ...exported.map(k => {
       const value = row[k]
       if (value == null) return ''
       const unit = indicators[k][2]
@@ -188,7 +188,7 @@ function spark(row: RankedCountry) {
             <option v-for="key in keys" :key="key" :value="key">{{ indicators[key][0] }}</option>
           </select>
         </label>
-        <button :aria-label="ascending ? 'Sort descending' : 'Sort ascending'" @click="ascending = !ascending">{{ ascending ? '↑ Low first' : '↓ High first' }}</button>
+        <button :aria-label="t(ascending ? 'Sort descending' : 'Sort ascending')" @click="ascending = !ascending">{{ ascending ? '↑ Low first' : '↓ High first' }}</button>
         <label>Country<input v-model="search" aria-label="Find a ranked country" placeholder="Name or code" type="search"></label>
         <label>Government
           <select v-model="regime" :disabled="!!replay" aria-label="Filter by government">

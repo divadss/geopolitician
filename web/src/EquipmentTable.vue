@@ -65,7 +65,7 @@ function toggle(item: InventoryRow) {
               :aria-label="t(equipmentNames[item.category]) + ' ' + t(item.purchased ? 'purchase breakdown' : 'breakdown')"
               @click="toggle(item)"
             >{{ t(item.purchased ? 'Purchased groups' : 'By type') }}</button>
-            <span v-else-if="item.level == null">{{ item.count === 0 ? t('Not applicable') : '—' }}</span>
+            <span v-else-if="item.level == null">—</span>
           </td>
         </tr>
         <tr v-if="item.groups?.length && expanded.has(keyOf(item))">

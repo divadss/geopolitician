@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localCountry } from './observer/place-names'
 import type { IntelligenceService } from './api'
 
 defineProps<{ service: IntelligenceService; country: string }>()
@@ -15,7 +16,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
       </span>
     </summary>
     <section v-for="crisis in service.crises" :key="crisis.country + '/' + crisis.partner" class="notice">
-      <strong>{{ crisis.country }} → {{ crisis.partner }}</strong>
+      <strong>{{ localCountry(crisis.country) }} → {{ localCountry(crisis.partner) }}</strong>
       <p><span>Diplomatic crisis since</span> {{ crisis.since }}</p>
     </section>
     <p v-if="!service.quality">The service is inactive.</p>
@@ -30,14 +31,14 @@ defineProps<{ service: IntelligenceService; country: string }>()
       <section
         v-for="r in service.reports" :key="[r.subject, r.concerned, r.kind].join('/')" class="notice"
       >
-        <strong>{{ r.subjectName }}</strong>
+        <strong>{{ localCountry(r.subjectName) }}</strong>
         <p v-if="r.kind === 'activity'">Expenses alone do not confirm movement.</p>
         <p v-else-if="r.confirmedOn">Earlier warning followed by war</p>
         <p v-else>Heightened risk of conflict</p>
         <dl>
-          <div v-if="r.concerned !== country"><dt>Ally concerned</dt><dd>{{ r.concernedName }}</dd></div>
+          <div v-if="r.concerned !== country"><dt>Ally concerned</dt><dd>{{ localCountry(r.concernedName) }}</dd></div>
           <div v-if="r.activityMonth"><dt>Reporting month</dt><dd>{{ r.activityMonth.slice(0, 7) }}</dd></div>
-          <div><dt>Reported by</dt><dd>{{ r.source === country ? 'Own service' : r.sourceName }}</dd></div>
+          <div><dt>Reported by</dt><dd>{{ r.source === country ? 'Own service' : localCountry(r.sourceName) }}</dd></div>
           <div v-if="r.treaty"><dt>Shared under</dt><dd>{{ r.treaty }}</dd></div>
           <div><dt>Report confidence</dt><dd>{{ r.confidence }} / 100</dd></div>
           <div v-if="r.firstOn !== r.on"><dt>First report</dt><dd>{{ r.firstOn }}</dd></div>

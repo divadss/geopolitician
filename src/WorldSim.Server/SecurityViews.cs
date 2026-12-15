@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Application;
 using WorldSim.Core;
 
@@ -322,6 +323,8 @@ internal static class SecurityViews
                 dispute.Decision,
                 dispute.Politics,
                 Initiator = dispute.Initiator == null ? null : names.GetValueOrDefault(dispute.Initiator),
+                Signatories = dispute.Initiator == null ? [] : (dispute.Partners ?? [])
+                    .Where(p => p.JointDeclaration && p.On <= run.World.Date).Select(p => p.CountryId).Prepend(dispute.Initiator).ToArray(),
                 Councils = dispute.Councils?.Where(c => c.On <= run.World.Date),
                 Objective = first ? dispute.Politics?.GoalA ?? dispute.ObjectiveA : dispute.Politics?.GoalB ?? dispute.ObjectiveB,
                 CounterpartObjective = first ? dispute.Politics?.GoalB ?? dispute.ObjectiveB : dispute.Politics?.GoalA ?? dispute.ObjectiveA,
@@ -461,6 +464,21 @@ internal static class SecurityViews
                         .SelectMany(d => (d.Councils ?? []).Where(c => c.Treaty == p.Name && c.On <= run.World.Date)
                             .Select(c => new { d.Id, d.Initiator, c.Treaty, c.On, c.Defender, c.Activated, c.Decisions }))
                 }),
+            CivilConflicts = (security.CivilConflicts ?? []).Where(c => c.AsOf <= run.World.Date &&
+                (national ? c.CountryId == country.Id || c.Sponsor == country.Id : c.Regions.Any(r => r.RegionId == territory)))
+                .Select(c => new
+                {
+                    c.WarId, Country = names.GetValueOrDefault(c.CountryId, c.CountryId),
+                    c.Since, c.AsOf, c.Phase, c.Recognition, c.Viability, c.Opposition, c.Objective,
+                    c.TransferOn, c.RestorationOn, c.ResolvedOn,
+                    Regions = c.Regions.Where(r => national || r.RegionId == territory)
+                        .OrderByDescending(r => r.Opposition).Select(r => new
+                        {
+                            r.RegionId, Region = regionNames.GetValueOrDefault(r.RegionId, r.RegionId),
+                            r.Government, r.Opposition, r.Foreign, r.Support, r.Administration,
+                            r.Infrastructure, r.Safety, r.Intensity
+                        })
+                }),
             NuclearAffairs = security.NuclearAffairs is { } affairs && affairs.Countries.TryGetValue(country.Id, out var position)
                 ? new
                 {
@@ -473,6 +491,7 @@ internal static class SecurityViews
                             r.EventId,
                             r.On,
                             r.DiplomaticAlert,
+                            UsedBy = r.UsedBy is { } actor ? names.GetValueOrDefault(actor) ?? actor : null,
                             Partner = names.GetValueOrDefault(r.CountryA == country.Id ? r.CountryB : r.CountryA),
                             CarePressure = r.CarePressure(run.World.Date)
                         }),
@@ -713,10 +732,13 @@ internal static class SecurityViews
                     Domestic = d.DomesticOpposition != null,
                     Start = p.StartKnown ? (DateOnly?)p.BeganOn : null,
                     End = (DateOnly?)p.EndedOn,
-                    Participants = Participants(p.Chronicle, p.Campaign, p.Battles),
+                    p.Initiator,
+                    Partners = Partners(p.Partners, p.Councils),
+                    Assistance = Assistance(p.Councils),
+                    Participants = Participants(p.Chronicle, p.Campaign, p.Battles, Partners(p.Partners, p.Councils)),
                     OnNationalTerritory = p.Battles.Any(b => regionIds.Contains(b.RegionId)),
                     p.Chronicle,
-                    Fronts = p.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason })
+                    Fronts = p.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason, b.LocalParties, b.OpenedOn, b.ClosedOn })
                 })
                 .Append(new
                 {
@@ -727,10 +749,13 @@ internal static class SecurityViews
                     Domestic = d.DomesticOpposition != null,
                     Start = d.WarStartKnown ? d.WarSince : null,
                     End = d.PeaceOn,
-                    Participants = Participants(d.Chronicle, d.Campaign, d.Battles),
+                    d.Initiator,
+                    Partners = Partners(d.Partners, d.Councils),
+                    Assistance = Assistance(d.Councils),
+                    Participants = Participants(d.Chronicle, d.Campaign, d.Battles, Partners(d.Partners, d.Councils)),
                     OnNationalTerritory = d.Battles.Any(b => regionIds.Contains(b.RegionId)),
                     d.Chronicle,
-                    Fronts = d.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason })
+                    Fronts = d.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason, b.LocalParties, b.OpenedOn, b.ClosedOn })
                 })),
             BasingPermits = (runner.Scenario.Security?.BasingPermits ?? []).Where(item => item.From <= run.World.Date &&
                 (item.RegionId == territory || territory == country.Id && (item.CountryId == country.Id || regionIds.Contains(item.RegionId))))
@@ -776,12 +801,22 @@ internal static class SecurityViews
             Relations = relations
         });
 
-        static IEnumerable<string> Participants(ConflictHistory? history, OverseasCampaign? campaign, IEnumerable<BattleState> battles)
+        IEnumerable<ForeignResponse> Assistance(ImmutableArray<DefenseCouncil>? councils) =>
+            (councils ?? []).Where(c => c.Activated && c.On <= run.World.Date).SelectMany(c => c.Decisions)
+                .Where(r => r.Decision is "Humanitarian assistance" or "Financial assistance");
+
+        IEnumerable<WarPartner> Partners(ImmutableArray<WarPartner>? partners, ImmutableArray<DefenseCouncil>? councils) =>
+            WarCoalition.Members(partners, councils).Where(p => p.On <= run.World.Date)
+                .OrderBy(p => p.On).ThenBy(p => p.CountryId, StringComparer.Ordinal);
+
+        static IEnumerable<string> Participants(ConflictHistory? history, OverseasCampaign? campaign, IEnumerable<BattleState> battles,
+            IEnumerable<WarPartner> partners)
         {
             IEnumerable<string> countries = history?.Participants ?? [];
             if (campaign is not null)
                 countries = countries.Append(campaign.Defender).Concat(campaign.Initiators).Concat(campaign.Allies).Concat(campaign.Engaged);
-            return countries.Concat(battles.SelectMany(b => (b.Coalition ?? []).Select(x => x.CountryId))).Distinct();
+            return countries.Concat(battles.SelectMany(b => (b.Coalition ?? []).Select(x => x.CountryId)))
+                .Concat(partners.Select(p => p.CountryId)).Distinct();
         }
     }
 
@@ -1092,6 +1127,8 @@ internal static class SecurityViews
             if (battle is null) continue;
             var countries = runner.Scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
             var region = runner.Scenario.Countries.SelectMany(country => country.Regions).First(row => row.Id == battle.RegionId);
+            var first = battle.LocalParties?.SideA ?? dispute.SideA;
+            var second = battle.LocalParties?.SideB ?? dispute.SideB;
             return Results.Ok(new
             {
                 Date = cutoff,
@@ -1099,12 +1136,12 @@ internal static class SecurityViews
                 WarId = warId,
                 War = dispute.Name,
                 Region = region.Name,
-                SideA = countries[dispute.SideA].Name,
-                SideB = dispute.DomesticOpposition?.Name ?? countries[dispute.SideB].Name,
-                SideACountryId = dispute.SideA,
-                SideBCountryId = dispute.DomesticOpposition is null ? dispute.SideB : null,
-                SideAFlag = countries[dispute.SideA].Flag,
-                SideBFlag = dispute.DomesticOpposition is null ? countries[dispute.SideB].Flag : null,
+                SideA = countries[first].Name,
+                SideB = dispute.DomesticOpposition?.Name ?? countries[second].Name,
+                SideACountryId = first,
+                SideBCountryId = dispute.DomesticOpposition is null ? second : null,
+                SideAFlag = countries[first].Flag,
+                SideBFlag = dispute.DomesticOpposition is null ? countries[second].Flag : null,
                 ObjectiveA = TerritoryObjective(dispute.ObjectiveA),
                 dispute.ObjectiveB,
                 battle.PreviousBattleId,

@@ -77,7 +77,8 @@ internal sealed class TourismMarket
 
         foreach (var (index, settings) in _destinations)
         {
-            bedCapacity[index] = (long)settings.Beds * days;
+            var factor = world.Security?.PlayerEffects?.GetValueOrDefault(settings.RegionId)?.Beds ?? 1;
+            bedCapacity[index] = (long)Math.Round((long)settings.Beds * days * factor);
             results[index].Participates = true;
         }
 
@@ -168,7 +169,9 @@ internal sealed class TourismMarket
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;
             var loss = losses?.GetValueOrDefault((link.FromRegionId, link.ToRegionId)) ?? 0;
-            var limit = (int)Math.Floor(link.MonthlyCapacity * (1 - loss));
+            var seats = world.Security?.PlayerEffects?.GetValueOrDefault(link.FromRegionId)?.Seats;
+            var capacity = seats?.GetValueOrDefault(InterventionMarket.RouteKey(index, link), link.MonthlyCapacity) ?? link.MonthlyCapacity;
+            var limit = (int)Math.Floor(capacity * (1 - loss));
             var capacityRatio = Fit(limit, requested);
             requests[index] = new(overnight * capacityRatio, sameDay * capacityRatio, requested, limit, nightPriceUsd, dayPriceUsd);
             plannedBedNights[route.To] += requests[index].Overnight * link.NightsPerStay;

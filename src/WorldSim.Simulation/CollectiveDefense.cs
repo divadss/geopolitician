@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed class CollectiveDefense(Scenario scenario)
 {
-    internal const string Military = "Joined defensive coalition";
+    internal const string Military = WarCoalition.Military;
     internal const string Relief = "Humanitarian assistance";
     internal const string Finance = "Financial assistance";
     internal const string Declined = "Declined allied assistance";
@@ -16,7 +16,8 @@ internal sealed class CollectiveDefense(Scenario scenario)
         [.. t.Providers.Union(t.Recipients).Order(StringComparer.Ordinal)], 75, []))];
 
     public SecurityState Review(SecurityState security, Dictionary<string, CountryState> countries,
-        Dictionary<string, DefenseState> forces, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+        Dictionary<string, DefenseState> forces, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
+        ConstitutionalState? constitution = null)
     {
         var annual = date is { Day: 1, Month: 1 } && date > scenario.Start;
         if (!annual && security.DefensePacts != null && !security.Disputes.Any(Pending)) return security;
@@ -27,47 +28,85 @@ internal sealed class CollectiveDefense(Scenario scenario)
         double Affinity(string a, string b) => BilateralDiplomacy.Score(a, b,
             scenario.Security!.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b),
             pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)), security.DiplomaticRelations).FromFirst;
-        bool Enemies(string a, string b) => pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b))
-            is { WarSince: not null, PeaceOn: null };
+        bool Enemies(string a, string b) => disputes.Any(d => d.Opposes(a, b));
 
         foreach (var (index, d) in security.Disputes.Index())
         {
             if (!Pending(d)) continue;
+            var consulted = d.Councils ?? [];
+            var refusals = (d.Refusals ?? []).ToDictionary(r => r.CountryId);
             var councils = ImmutableArray.CreateBuilder<DefenseCouncil>();
             var decisions = new Dictionary<string, ForeignResponse>(StringComparer.Ordinal);
             var defender = d.Initiator == d.SideA ? d.SideB : d.SideA;
             var attacker = d.Initiator!;
             var episode = d.ActiveWarId ?? d.Id;
+            var signatories = d.Members().Where(m => m.Ally == attacker).Select(m => m.CountryId).Prepend(attacker)
+                .ToHashSet(StringComparer.Ordinal);
+            bool ConflictingObligation(string id) =>
+                pacts.Any(other => other.DissolvedOn == null && other.Since <= date && other.Members.Contains(id) &&
+                    signatories.Overlaps(other.Members)) ||
+                constitution?.Federations.Any(f => f.Members.Contains(id) && signatories.Overlaps(f.Members)) == true;
             // Hear external claims first. One government can make only one commitment per episode.
             foreach (var i in Enumerable.Range(0, pacts.Count).OrderBy(n => pacts[n].Members.Contains(attacker)))
             {
                 var pact = pacts[i];
                 if (pact.DissolvedOn != null || !pact.Members.Contains(defender) || pact.Since > d.WarSince ||
                     pact.Id == "japanTreaty" && defender != "JPN") continue;
-                var external = !pact.Members.Contains(attacker);
+                var external = !signatories.Overlaps(pact.Members);
                 var session = $"{date:yyyyMMdd}/council/{episode}/{pact.Id}";
-                events.Add(new(session, "defense_council", date, defender, null,
-                    "Emergency treaty consultations", pact.Name, null, PartnerCountryId: attacker));
+                var prior = consulted.FirstOrDefault(c => c.Treaty == pact.Name);
+                if (prior is { Consulting: false })
+                {
+                    councils.Add(prior);
+                    foreach (var vote in prior.Decisions) decisions[vote.CountryId] = vote;
+                    continue;
+                }
+                if (prior == null)
+                    events.Add(new(session, "defense_council", date, defender, null,
+                        "Emergency treaty consultations", pact.Name, null, PartnerCountryId: attacker));
+                if (external)
+                {
+                    // A declaration alone can open consultations. A mandate for assistance needs contact and consent.
+                    var request = d.Chronicle?.FirstContact != null && countries.TryGetValue(defender, out var cabinet)
+                        && cabinet.Institutions?.HasState != false && cabinet.GovernmentSupport >= 25 &&
+                        forces.GetValueOrDefault(defender)?.Governance?.CanAuthorize != false;
+                    if (!request)
+                    {
+                        councils.Add(prior ?? new(pact.Name, date, defender, false, [], Consulting: true));
+                        continue;
+                    }
+                    events.Add(new(session + "/request", "defense_requested", date, defender, null,
+                        "Collective assistance requested", pact.Name, null, PartnerCountryId: attacker));
+                }
                 if (external)
                     events.Add(new(session + "/activation", "collective_defense", date, defender, null,
                         pact.Id == "natoTreaty" ? "NATO Article 5 invoked" : "Collective defense invoked",
-                        pact.Name, session, PartnerCountryId: attacker));
+                        pact.Name, session + "/request", PartnerCountryId: attacker));
 
                 var votes = ImmutableArray.CreateBuilder<ForeignResponse>();
                 foreach (var id in pact.Members)
                 {
                     if (id == defender || id == attacker || decisions.ContainsKey(id) ||
+                        d.Partners?.Any(m => m.CountryId == id) == true ||
                         !countries.TryGetValue(id, out var member)) continue;
                     var decision = !external ? (member.Institutions?.HasState == false ? "Neutral" : "Offered mediation") :
-                        Enemies(id, defender) ? Declined :
+                        Enemies(id, defender) || ConflictingObligation(id) ? Declined :
                         Decide(member, forces.GetValueOrDefault(id), pact, Affinity(id, defender), d);
+                    if (decision == Declined)
+                    {
+                        var ties = Affinity(id, defender);
+                        var score = .55 * member.GovernmentSupport + .35 * pact.Credibility + .25 * ties
+                            - .35 * (forces.GetValueOrDefault(id)?.Service?.Weariness ?? 0);
+                        refusals[id] = new(id, defender, score, date, ConflictingObligation(id) || Enemies(id, defender)
+                            ? "Conflicting obligations" : "Insufficient support");
+                    }
                     var partner = decision == "Economic sanctions" ? attacker : defender;
                     var mediation = decision switch { "Offered mediation" => 5, "Backed diplomatic consultations" => 2, _ => 0 };
                     var response = new ForeignResponse(id, partner, decision, pact.Name, date, mediation);
                     votes.Add(response);
                     decisions.Add(id, response);
                     events.Add(new(session + "/" + id, decision == Declined ? "allied_refusal" : "foreign_response",
-                        date, id, null, decision, pact.Name, session, PartnerCountryId: partner));
+                        date, id, null, decision, pact.Name, external ? session + "/activation" : session, PartnerCountryId: partner));
                 }
                 councils.Add(new(pact.Name, date, defender, external, votes.ToImmutable()));
                 if (external && votes.Count > 0)
@@ -77,7 +116,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
                 }
             }
             var politics = d.Politics;
-            if (councils.Count > 0)
+            if (councils.Any(c => c.On == date && !c.Consulting))
             {
                 politics ??= new(d.Name, 0, 0, d.ObjectiveA, d.ObjectiveB, [], []);
                 politics = politics with
@@ -85,16 +124,17 @@ internal sealed class CollectiveDefense(Scenario scenario)
                     Responses = [.. politics.Responses.Where(r => !decisions.ContainsKey(r.CountryId)),
                     .. decisions.Values]
                 };
-                foreach (var c in councils)
+                foreach (var c in councils.Where(c => c.On == date && !c.Consulting))
                     politics = ConflictCalendar.Mark(politics, date, c.Treaty);
             }
-            disputes[index] = d with { Councils = councils.ToImmutable(), Politics = politics };
+            disputes[index] = d with { Councils = councils.ToImmutable(), Politics = politics,
+                Refusals = refusals.Count > 0 ? [.. refusals.Values] : null };
         }
 
         if (annual)
         {
             var atWar = disputes.Where(d => d.WarSince != null && d.PeaceOn == null)
-                .SelectMany(d => new[] { d.SideA, d.SideB }).ToHashSet();
+                .SelectMany(d => d.Members().Select(m => m.CountryId).Append(d.SideA).Append(d.SideB)).ToHashSet();
             var changed = new HashSet<string>();
             bool Unavailable(string id) => atWar.Contains(id) || changed.Contains(id);
             for (var i = 0; i < pacts.Count; i++)
@@ -109,7 +149,9 @@ internal sealed class CollectiveDefense(Scenario scenario)
         }
         return security with { DefensePacts = pacts.ToImmutable(), Disputes = disputes.ToImmutable() };
 
-        static bool Pending(DisputeState d) => d.WarSince != null && d.PeaceOn == null && d.Councils == null &&
+        bool Pending(DisputeState d) => d.WarSince != null && d.PeaceOn == null &&
+            (d.Councils == null || d.Councils.Value.Any(c => c.Consulting) && d.Chronicle?.FirstContact != null &&
+                (d.Chronicle.FirstContact == date.AddDays(-1) || date.Day == 1)) &&
             d.DomesticOpposition == null && d.SideA != d.SideB && (d.Initiator == d.SideA || d.Initiator == d.SideB);
     }
 
@@ -211,15 +253,14 @@ internal sealed class CollectiveDefense(Scenario scenario)
 
     public static FrontDefinition IncludeAllies(DisputeState dispute, FrontDefinition front)
     {
-        if (dispute.Councils is not { Length: > 0 } councils) return front;
+        if (dispute.Councils is not { Length: > 0 } && dispute.Partners is not { Length: > 0 }) return front;
         var mandates = front.Coalition ?? [];
-        foreach (var council in councils.Where(c => c.Activated))
-            foreach (var vote in council.Decisions.Where(r => r.Decision == Military))
-            {
-                if (mandates.Any(m => m.CountryId == vote.CountryId)) continue;
-                mandates = mandates.Add(new(vote.CountryId, council.Defender == dispute.SideA ? ConflictSide.A : ConflictSide.B,
-                    council.On, null, .05, council.Treaty));
-            }
+        foreach (var member in dispute.Members())
+        {
+            if (mandates.Any(m => m.CountryId == member.CountryId)) continue;
+            mandates = mandates.Add(new(member.CountryId, member.Ally == dispute.SideA ? ConflictSide.A : ConflictSide.B,
+                member.On, null, member.JointDeclaration ? .1 : member.Sponsor == member.Ally ? .06 : .03, member.Basis));
+        }
         return front with { Coalition = mandates };
     }
 

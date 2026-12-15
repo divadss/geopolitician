@@ -1,0 +1,403 @@
+seed,branch,date,start,firstContact,lastContact,peace,phase,partnersUSA,partnersAFG,regionalBattles,occupiedAFG,kabulControl,domesticWars,governmentTerm,leader,authority,serviceDeaths,civilDeaths,displaced,agreement,nuclearUse
+2000,war,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,war,2001-10-07,2001-10-07,,,,,,,0,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,war,2001-10-08,2001-10-07,,,,Diplomatic standoff,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2000,war,2001-10-25,2001-10-07,2001-10-25,2001-10-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2000,war,2001-10-27,2001-10-07,2001-10-25,2001-10-26,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,1208,"",False
+2000,war,2001-11-01,2001-10-07,2001-10-25,2001-10-26,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,1208,"",False
+2000,war,2001-11-05,2001-10-07,2001-10-25,2001-11-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,1208,"",False
+2000,war,2001-11-06,2001-10-07,2001-10-25,2001-11-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,1208,"",False
+2000,war,2001-11-13,2001-10-07,2001-10-25,2001-11-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,1208,"",False
+2000,war,2001-11-17,2001-10-07,2001-10-25,2001-11-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,2,0,1208,"",False
+2000,war,2001-11-20,2001-10-07,2001-10-25,2001-11-19,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2000,war,2001-11-22,2001-10-07,2001-10-25,2001-11-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2000,war,2001-11-23,2001-10-07,2001-10-25,2001-11-22,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2000,war,2001-11-25,2001-10-07,2001-10-25,2001-11-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2000,war,2001-11-26,2001-10-07,2001-10-25,2001-11-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2000,war,2001-11-30,2001-10-07,2001-10-25,2001-11-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,2416,"",False
+2000,war,2001-12-01,2001-10-07,2001-10-25,2001-11-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,2416,"",False
+2000,war,2001-12-03,2001-10-07,2001-10-25,2001-12-03,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,2416,"",False
+2000,war,2001-12-04,2001-10-07,2001-10-25,2001-12-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,2416,"",False
+2000,war,2001-12-05,2001-10-07,2001-10-25,2001-12-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,2416,"",False
+2000,war,2001-12-07,2001-10-07,2001-10-25,2001-12-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,2416,"",False
+2000,war,2001-12-08,2001-10-07,2001-10-25,2001-12-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,2416,"",False
+2000,war,2001-12-22,2001-10-07,2001-10-25,2001-12-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,2416,"",False
+2000,war,2001-12-31,2001-10-07,2001-10-25,2001-12-31,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,2416,"",False
+2000,war,2002-01-01,2001-10-07,2001-10-25,2001-12-31,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,2416,"",False
+2000,war,2002-01-08,2001-10-07,2001-10-25,2002-01-08,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,9,0,2416,"",False
+2000,war,2002-01-09,2001-10-07,2001-10-25,2002-01-08,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,9,0,2416,"",False
+2000,war,2002-01-14,2001-10-07,2001-10-25,2002-01-14,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,2416,"",False
+2000,war,2002-01-15,2001-10-07,2001-10-25,2002-01-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,2416,"",False
+2000,war,2002-01-16,2001-10-07,2001-10-25,2002-01-16,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,20732,"",False
+2000,war,2002-01-17,2001-10-07,2001-10-25,2002-01-16,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,20732,"",False
+2000,war,2002-02-01,2001-10-07,2001-10-25,2002-01-16,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,20732,"",False
+2000,war,2002-02-12,2001-10-07,2001-10-25,2002-02-12,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,12,0,20732,"",False
+2000,war,2002-02-13,2001-10-07,2001-10-25,2002-02-12,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,12,0,20732,"",False
+2000,war,2002-02-14,2001-10-07,2001-10-25,2002-02-14,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,12,0,20732,"",False
+2000,war,2002-02-15,2001-10-07,2001-10-25,2002-02-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,12,0,20732,"",False
+2000,war,2002-02-17,2001-10-07,2001-10-25,2002-02-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,20732,"",False
+2000,war,2002-02-18,2001-10-07,2001-10-25,2002-02-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,20732,"",False
+2000,war,2002-02-20,2001-10-07,2001-10-25,2002-02-20,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,20732,"",False
+2000,war,2002-02-21,2001-10-07,2001-10-25,2002-02-20,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,20732,"",False
+2000,war,2002-02-22,2001-10-07,2001-10-25,2002-02-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,20732,"",False
+2000,war,2002-02-23,2001-10-07,2001-10-25,2002-02-22,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,20732,"",False
+2000,war,2002-02-26,2001-10-07,2001-10-25,2002-02-26,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,20732,"",False
+2000,war,2002-02-27,2001-10-07,2001-10-25,2002-02-26,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,20732,"",False
+2000,war,2002-03-01,2001-10-07,2001-10-25,2002-02-26,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,20732,"",False
+2000,war,2002-03-04,2001-10-07,2001-10-25,2002-03-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,20732,"",False
+2000,war,2002-03-05,2001-10-07,2001-10-25,2002-03-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,20732,"",False
+2000,war,2002-03-07,2001-10-07,2001-10-25,2002-03-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,20732,"",False
+2000,war,2002-03-09,2001-10-07,2001-10-25,2002-03-08,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,20732,"",False
+2000,war,2002-03-16,2001-10-07,2001-10-25,2002-03-16,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,20732,"",False
+2000,war,2002-03-17,2001-10-07,2001-10-25,2002-03-16,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,20732,"",False
+2000,war,2002-03-18,2001-10-07,2001-10-25,2002-03-18,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,20732,"",False
+2000,war,2002-03-19,2001-10-07,2001-10-25,2002-03-18,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,20732,"",False
+2000,war,2002-03-21,2001-10-07,2001-10-25,2002-03-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,20,0,20732,"",False
+2000,war,2002-03-22,2001-10-07,2001-10-25,2002-03-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,20,0,20732,"",False
+2000,war,2002-04-01,2001-10-07,2001-10-25,2002-03-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,20,0,20732,"",False
+2000,war,2002-04-04,2001-10-07,2001-10-25,2002-04-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,20,0,20732,"",False
+2000,war,2002-04-05,2001-10-07,2001-10-25,2002-04-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,20,0,20732,"",False
+2000,war,2002-04-06,2001-10-07,2001-10-25,2002-04-06,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,20732,"",False
+2000,war,2002-04-07,2001-10-07,2001-10-25,2002-04-06,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,20732,"",False
+2000,war,2002-04-08,2001-10-07,2001-10-25,2002-04-08,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,20732,"",False
+2000,war,2002-04-09,2001-10-07,2001-10-25,2002-04-08,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,20732,"",False
+2000,war,2002-04-14,2001-10-07,2001-10-25,2002-04-14,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,20732,"",False
+2000,war,2002-04-15,2001-10-07,2001-10-25,2002-04-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,20732,"",False
+2000,war,2002-04-23,2001-10-07,2001-10-25,2002-04-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,20732,"",False
+2000,war,2002-04-24,2001-10-07,2001-10-25,2002-04-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,20732,"",False
+2000,war,2002-04-25,2001-10-07,2001-10-25,2002-04-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,20732,"",False
+2000,war,2002-04-26,2001-10-07,2001-10-25,2002-04-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,20732,"",False
+2000,war,2002-04-30,2001-10-07,2001-10-25,2002-04-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,20732,"",False
+2000,war,2002-05-01,2001-10-07,2001-10-25,2002-04-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,20732,"",False
+2000,war,2002-05-07,2001-10-07,2001-10-25,2002-05-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,20732,"",False
+2000,war,2002-05-10,2001-10-07,2001-10-25,2002-05-09,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,27,0,21940,"",False
+2000,war,2002-05-12,2001-10-07,2001-10-25,2002-05-12,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,28,0,39048,"",False
+2000,war,2002-05-13,2001-10-07,2001-10-25,2002-05-12,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,28,0,39048,"",False
+2000,war,2002-05-16,2001-10-07,2001-10-25,2002-05-16,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,39048,"",False
+2000,war,2002-05-17,2001-10-07,2001-10-25,2002-05-16,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,39048,"",False
+2000,war,2002-05-24,2001-10-07,2001-10-25,2002-05-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,39048,"",False
+2000,war,2002-05-26,2001-10-07,2001-10-25,2002-05-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,39048,"",False
+2000,war,2002-05-28,2001-10-07,2001-10-25,2002-05-28,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,39048,"",False
+2000,war,2002-05-29,2001-10-07,2001-10-25,2002-05-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,39048,"",False
+2000,war,2002-05-30,2001-10-07,2001-10-25,2002-05-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,39048,"",False
+2000,war,2002-05-31,2001-10-07,2001-10-25,2002-05-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,39048,"",False
+2000,war,2002-06-01,2001-10-07,2001-10-25,2002-05-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,39048,"",False
+2000,war,2002-06-06,2001-10-07,2001-10-25,2002-06-06,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,39048,"",False
+2000,war,2002-06-07,2001-10-07,2001-10-25,2002-06-06,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,39048,"",False
+2000,war,2002-06-15,2001-10-07,2001-10-25,2002-06-15,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,33,0,39048,"",False
+2000,war,2002-06-16,2001-10-07,2001-10-25,2002-06-15,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,33,0,39048,"",False
+2000,war,2002-06-17,2001-10-07,2001-10-25,2002-06-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,39048,"",False
+2000,war,2002-06-18,2001-10-07,2001-10-25,2002-06-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,39048,"",False
+2000,war,2002-06-23,2001-10-07,2001-10-25,2002-06-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,35,0,39048,"",False
+2000,war,2002-06-24,2001-10-07,2001-10-25,2002-06-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,35,0,39048,"",False
+2000,war,2002-07-01,2001-10-07,2001-10-25,2002-06-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,35,0,39048,"",False
+2000,war,2002-07-07,2001-10-07,2001-10-25,2002-07-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,36,0,39048,"",False
+2000,war,2002-07-08,2001-10-07,2001-10-25,2002-07-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,36,0,39048,"",False
+2000,war,2002-07-19,2001-10-07,2001-10-25,2002-07-19,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,37,0,39048,"",False
+2000,war,2002-07-20,2001-10-07,2001-10-25,2002-07-19,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,37,0,39048,"",False
+2000,war,2002-07-29,2001-10-07,2001-10-25,2002-07-29,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,39048,"",False
+2000,war,2002-07-31,2001-10-07,2001-10-25,2002-07-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,39048,"",False
+2000,war,2002-08-01,2001-10-07,2001-10-25,2002-07-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,39048,"",False
+2000,war,2002-08-29,2001-10-07,2001-10-25,2002-08-29,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,39048,"",False
+2000,war,2002-08-30,2001-10-07,2001-10-25,2002-08-29,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,39048,"",False
+2000,war,2002-09-01,2001-10-07,2001-10-25,2002-08-29,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,39048,"",False
+2000,war,2002-09-05,2001-10-07,2001-10-25,2002-09-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,39048,"",False
+2000,war,2002-09-06,2001-10-07,2001-10-25,2002-09-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,39048,"",False
+2000,war,2002-09-10,2001-10-07,2001-10-25,2002-09-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,39048,"",False
+2000,war,2002-09-11,2001-10-07,2001-10-25,2002-09-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,39048,"",False
+2000,war,2002-09-17,2001-10-07,2001-10-25,2002-09-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,39048,"",False
+2000,war,2002-09-18,2001-10-07,2001-10-25,2002-09-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,39048,"",False
+2000,war,2002-09-22,2001-10-07,2001-10-25,2002-09-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,39048,"",False
+2000,war,2002-09-23,2001-10-07,2001-10-25,2002-09-22,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,39048,"",False
+2000,war,2002-09-30,2001-10-07,2001-10-25,2002-09-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,39048,"",False
+2000,war,2002-10-01,2001-10-07,2001-10-25,2002-09-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,39048,"",False
+2000,war,2002-10-02,2001-10-07,2001-10-25,2002-10-02,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,39048,"",False
+2000,war,2002-10-03,2001-10-07,2001-10-25,2002-10-02,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,39048,"",False
+2000,war,2002-10-07,2001-10-07,2001-10-25,2002-10-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,45,0,39048,"",False
+2000,control,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-11-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-11-13,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-12-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-12-05,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-12-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2001-12-22,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-01-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-02-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-03-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-04-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-05-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-06-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-07-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-08-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-09-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-10-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2000,control,2002-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,war,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,war,2001-10-07,2001-10-07,,,,,,,0,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,war,2001-10-08,2001-10-07,,,,Diplomatic standoff,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2001,war,2001-10-23,2001-10-07,2001-10-23,2001-10-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2001,war,2001-10-24,2001-10-07,2001-10-23,2001-10-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2001,war,2001-10-25,2001-10-07,2001-10-23,2001-10-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2001,war,2001-10-26,2001-10-07,2001-10-23,2001-10-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2001,war,2001-10-29,2001-10-07,2001-10-23,2001-10-29,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,0,"",False
+2001,war,2001-10-30,2001-10-07,2001-10-23,2001-10-29,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,0,"",False
+2001,war,2001-10-31,2001-10-07,2001-10-23,2001-10-31,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,2,0,1208,"",False
+2001,war,2001-11-01,2001-10-07,2001-10-23,2001-10-31,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,2,0,1208,"",False
+2001,war,2001-11-10,2001-10-07,2001-10-23,2001-11-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,3,0,1208,"",False
+2001,war,2001-11-11,2001-10-07,2001-10-23,2001-11-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,0,1208,"",False
+2001,war,2001-11-13,2001-10-07,2001-10-23,2001-11-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,0,1208,"",False
+2001,war,2001-11-18,2001-10-07,2001-10-23,2001-11-18,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2001,war,2001-11-19,2001-10-07,2001-10-23,2001-11-18,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2001,war,2001-11-27,2001-10-07,2001-10-23,2001-11-27,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2001,war,2001-11-28,2001-10-07,2001-10-23,2001-11-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2001,war,2001-12-01,2001-10-07,2001-10-23,2001-11-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2001,war,2001-12-05,2001-10-07,2001-10-23,2001-12-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,5,0,1208,"",False
+2001,war,2001-12-06,2001-10-07,2001-10-23,2001-12-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,5,0,1208,"",False
+2001,war,2001-12-07,2001-10-07,2001-10-23,2001-12-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,5,0,1208,"",False
+2001,war,2001-12-22,2001-10-07,2001-10-23,2001-12-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,5,0,1208,"",False
+2001,war,2001-12-24,2001-10-07,2001-10-23,2001-12-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2001,war,2001-12-25,2001-10-07,2001-10-23,2001-12-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2001,war,2002-01-01,2001-10-07,2001-10-23,2001-12-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2001,war,2002-01-02,2001-10-07,2001-10-23,2002-01-02,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,1208,"",False
+2001,war,2002-01-03,2001-10-07,2001-10-23,2002-01-02,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,1208,"",False
+2001,war,2002-01-11,2001-10-07,2001-10-23,2002-01-11,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,1208,"",False
+2001,war,2002-01-13,2001-10-07,2001-10-23,2002-01-12,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,9,0,1208,"",False
+2001,war,2002-01-23,2001-10-07,2001-10-23,2002-01-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,1208,"",False
+2001,war,2002-01-24,2001-10-07,2001-10-23,2002-01-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,1208,"",False
+2001,war,2002-01-30,2001-10-07,2001-10-23,2002-01-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2001,war,2002-01-31,2001-10-07,2001-10-23,2002-01-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2001,war,2002-02-01,2001-10-07,2001-10-23,2002-01-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2001,war,2002-02-05,2001-10-07,2001-10-23,2002-02-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2001,war,2002-02-06,2001-10-07,2001-10-23,2002-02-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2001,war,2002-02-22,2001-10-07,2001-10-23,2002-02-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,1208,"",False
+2001,war,2002-02-23,2001-10-07,2001-10-23,2002-02-22,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,1208,"",False
+2001,war,2002-02-27,2001-10-07,2001-10-23,2002-02-27,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2001,war,2002-02-28,2001-10-07,2001-10-23,2002-02-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2001,war,2002-03-01,2001-10-07,2001-10-23,2002-02-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2001,war,2002-03-07,2001-10-07,2001-10-23,2002-03-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2001,war,2002-03-08,2001-10-07,2001-10-23,2002-03-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2001,war,2002-03-11,2001-10-07,2001-10-23,2002-03-11,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,15,0,1208,"",False
+2001,war,2002-03-12,2001-10-07,2001-10-23,2002-03-11,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,15,0,1208,"",False
+2001,war,2002-03-24,2001-10-07,2001-10-23,2002-03-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,2416,"",False
+2001,war,2002-03-25,2001-10-07,2001-10-23,2002-03-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,2416,"",False
+2001,war,2002-04-01,2001-10-07,2001-10-23,2002-03-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,16,0,2416,"",False
+2001,war,2002-04-03,2001-10-07,2001-10-23,2002-04-03,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,2416,"",False
+2001,war,2002-04-04,2001-10-07,2001-10-23,2002-04-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,2416,"",False
+2001,war,2002-04-05,2001-10-07,2001-10-23,2002-04-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,2416,"",False
+2001,war,2002-04-06,2001-10-07,2001-10-23,2002-04-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,2416,"",False
+2001,war,2002-04-08,2001-10-07,2001-10-23,2002-04-08,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,2416,"",False
+2001,war,2002-04-09,2001-10-07,2001-10-23,2002-04-08,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,2416,"",False
+2001,war,2002-04-10,2001-10-07,2001-10-23,2002-04-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,2416,"",False
+2001,war,2002-04-13,2001-10-07,2001-10-23,2002-04-12,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,21,0,2416,"",False
+2001,war,2002-04-24,2001-10-07,2001-10-23,2002-04-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,2416,"",False
+2001,war,2002-04-25,2001-10-07,2001-10-23,2002-04-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,2416,"",False
+2001,war,2002-05-01,2001-10-07,2001-10-23,2002-04-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,2416,"",False
+2001,war,2002-05-03,2001-10-07,2001-10-23,2002-05-03,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,2416,"",False
+2001,war,2002-05-04,2001-10-07,2001-10-23,2002-05-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,2416,"",False
+2001,war,2002-05-09,2001-10-07,2001-10-23,2002-05-09,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,24,0,2416,"",False
+2001,war,2002-05-11,2001-10-07,2001-10-23,2002-05-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,2416,"",False
+2001,war,2002-05-13,2001-10-07,2001-10-23,2002-05-13,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,2416,"",False
+2001,war,2002-05-15,2001-10-07,2001-10-23,2002-05-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,2416,"",False
+2001,war,2002-05-17,2001-10-07,2001-10-23,2002-05-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,2416,"",False
+2001,war,2002-05-18,2001-10-07,2001-10-23,2002-05-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,2416,"",False
+2001,war,2002-05-21,2001-10-07,2001-10-23,2002-05-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,28,0,2416,"",False
+2001,war,2002-05-22,2001-10-07,2001-10-23,2002-05-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,28,0,2416,"",False
+2001,war,2002-05-30,2001-10-07,2001-10-23,2002-05-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,2416,"",False
+2001,war,2002-05-31,2001-10-07,2001-10-23,2002-05-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,2416,"",False
+2001,war,2002-06-01,2001-10-07,2001-10-23,2002-05-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,2416,"",False
+2001,war,2002-06-10,2001-10-07,2001-10-23,2002-06-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,2416,"",False
+2001,war,2002-06-11,2001-10-07,2001-10-23,2002-06-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,2416,"",False
+2001,war,2002-06-15,2001-10-07,2001-10-23,2002-06-15,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,2416,"",False
+2001,war,2002-06-16,2001-10-07,2001-10-23,2002-06-15,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,2416,"",False
+2001,war,2002-06-28,2001-10-07,2001-10-23,2002-06-28,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,31,0,2416,"",False
+2001,war,2002-06-29,2001-10-07,2001-10-23,2002-06-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,31,0,2416,"",False
+2001,war,2002-07-01,2001-10-07,2001-10-23,2002-06-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,31,0,2416,"",False
+2001,war,2002-07-04,2001-10-07,2001-10-23,2002-07-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,2416,"",False
+2001,war,2002-07-05,2001-10-07,2001-10-23,2002-07-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,2416,"",False
+2001,war,2002-07-07,2001-10-07,2001-10-23,2002-07-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,33,0,2416,"",False
+2001,war,2002-07-08,2001-10-07,2001-10-23,2002-07-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,33,0,2416,"",False
+2001,war,2002-07-14,2001-10-07,2001-10-23,2002-07-14,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,33,0,3624,"",False
+2001,war,2002-07-15,2001-10-07,2001-10-23,2002-07-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,33,0,3624,"",False
+2001,war,2002-07-17,2001-10-07,2001-10-23,2002-07-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,3624,"",False
+2001,war,2002-07-18,2001-10-07,2001-10-23,2002-07-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,3624,"",False
+2001,war,2002-07-20,2001-10-07,2001-10-23,2002-07-20,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,36,0,3624,"",False
+2001,war,2002-07-21,2001-10-07,2001-10-23,2002-07-20,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,36,0,3624,"",False
+2001,war,2002-07-22,2001-10-07,2001-10-23,2002-07-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,36,0,3624,"",False
+2001,war,2002-07-24,2001-10-07,2001-10-23,2002-07-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,37,0,3624,"",False
+2001,war,2002-07-25,2001-10-07,2001-10-23,2002-07-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,3624,"",False
+2001,war,2002-07-26,2001-10-07,2001-10-23,2002-07-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,3624,"",False
+2001,war,2002-08-01,2001-10-07,2001-10-23,2002-08-01,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,3624,"",False
+2001,war,2002-08-02,2001-10-07,2001-10-23,2002-08-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,39,0,3624,"",False
+2001,war,2002-08-09,2001-10-07,2001-10-23,2002-08-09,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,40,0,3624,"",False
+2001,war,2002-08-10,2001-10-07,2001-10-23,2002-08-09,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,40,0,3624,"",False
+2001,war,2002-08-14,2001-10-07,2001-10-23,2002-08-14,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,3624,"",False
+2001,war,2002-08-15,2001-10-07,2001-10-23,2002-08-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,3624,"",False
+2001,war,2002-08-25,2001-10-07,2001-10-23,2002-08-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,3624,"",False
+2001,war,2002-08-26,2001-10-07,2001-10-23,2002-08-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,3624,"",False
+2001,war,2002-09-01,2001-10-07,2001-10-23,2002-08-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,3624,"",False
+2001,war,2002-09-22,2001-10-07,2001-10-23,2002-09-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,3624,"",False
+2001,war,2002-09-23,2001-10-07,2001-10-23,2002-09-22,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,3624,"",False
+2001,war,2002-10-01,2001-10-07,2001-10-23,2002-10-01,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,44,0,3624,"",False
+2001,war,2002-10-02,2001-10-07,2001-10-23,2002-10-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,44,0,3624,"",False
+2001,war,2002-10-07,2001-10-07,2001-10-23,2002-10-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,44,0,3624,"",False
+2001,control,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-11-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-11-13,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-12-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-12-05,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-12-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2001-12-22,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-01-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-02-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-03-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-04-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-05-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-06-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-07-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-08-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-09-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-10-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2001,control,2002-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,war,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,war,2001-10-07,2001-10-07,,,,,,,0,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,war,2001-10-08,2001-10-07,,,,Diplomatic standoff,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2002,war,2001-10-21,2001-10-07,2001-10-21,2001-10-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2002,war,2001-10-22,2001-10-07,2001-10-21,2001-10-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2002,war,2001-10-23,2001-10-07,2001-10-21,2001-10-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2002,war,2001-10-24,2001-10-07,2001-10-21,2001-10-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2002,war,2001-11-01,2001-10-07,2001-10-21,2001-10-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False
+2002,war,2001-11-04,2001-10-07,2001-10-21,2001-11-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,0,"",False
+2002,war,2001-11-05,2001-10-07,2001-10-21,2001-11-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,0,0,"",False
+2002,war,2001-11-06,2001-10-07,2001-10-21,2001-11-06,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,2,0,0,"",False
+2002,war,2001-11-08,2001-10-07,2001-10-21,2001-11-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,0,0,"",False
+2002,war,2001-11-09,2001-10-07,2001-10-21,2001-11-09,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,3,0,1208,"",False
+2002,war,2001-11-10,2001-10-07,2001-10-21,2001-11-09,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,0,1208,"",False
+2002,war,2001-11-13,2001-10-07,2001-10-21,2001-11-13,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2002,war,2001-11-14,2001-10-07,2001-10-21,2001-11-13,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,0,1208,"",False
+2002,war,2001-11-28,2001-10-07,2001-10-21,2001-11-28,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2002,war,2001-11-29,2001-10-07,2001-10-21,2001-11-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2002,war,2001-12-01,2001-10-07,2001-10-21,2001-12-01,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2002,war,2001-12-02,2001-10-07,2001-10-21,2001-12-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2002,war,2001-12-05,2001-10-07,2001-10-21,2001-12-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2002,war,2001-12-07,2001-10-07,2001-10-21,2001-12-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,0,1208,"",False
+2002,war,2001-12-21,2001-10-07,2001-10-21,2001-12-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,1208,"",False
+2002,war,2001-12-22,2001-10-07,2001-10-21,2001-12-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,0,1208,"",False
+2002,war,2001-12-24,2001-10-07,2001-10-21,2001-12-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,1208,"",False
+2002,war,2001-12-25,2001-10-07,2001-10-21,2001-12-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,1208,"",False
+2002,war,2002-01-01,2001-10-07,2001-10-21,2001-12-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,1208,"",False
+2002,war,2002-01-03,2001-10-07,2001-10-21,2002-01-03,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,1208,"",False
+2002,war,2002-01-04,2001-10-07,2001-10-21,2002-01-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,8,0,1208,"",False
+2002,war,2002-01-08,2001-10-07,2001-10-21,2002-01-08,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,1208,"",False
+2002,war,2002-01-09,2001-10-07,2001-10-21,2002-01-08,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,10,0,1208,"",False
+2002,war,2002-01-11,2001-10-07,2001-10-21,2002-01-11,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2002,war,2002-01-12,2001-10-07,2001-10-21,2002-01-11,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2002,war,2002-01-16,2001-10-07,2001-10-21,2002-01-16,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,11,0,1208,"",False
+2002,war,2002-01-18,2001-10-07,2001-10-21,2002-01-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,13,0,1208,"",False
+2002,war,2002-01-20,2001-10-07,2001-10-21,2002-01-20,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2002,war,2002-01-21,2001-10-07,2001-10-21,2002-01-20,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2002,war,2002-01-23,2001-10-07,2001-10-21,2002-01-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2002,war,2002-01-24,2001-10-07,2001-10-21,2002-01-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2002,war,2002-02-01,2001-10-07,2001-10-21,2002-01-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,14,0,1208,"",False
+2002,war,2002-02-03,2001-10-07,2001-10-21,2002-02-03,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,15,0,1208,"",False
+2002,war,2002-02-04,2001-10-07,2001-10-21,2002-02-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,15,0,1208,"",False
+2002,war,2002-02-07,2001-10-07,2001-10-21,2002-02-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,1208,"",False
+2002,war,2002-02-08,2001-10-07,2001-10-21,2002-02-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,1208,"",False
+2002,war,2002-02-20,2001-10-07,2001-10-21,2002-02-20,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,1208,"",False
+2002,war,2002-02-21,2001-10-07,2001-10-21,2002-02-20,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,17,0,1208,"",False
+2002,war,2002-02-24,2001-10-07,2001-10-21,2002-02-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,1208,"",False
+2002,war,2002-02-25,2001-10-07,2001-10-21,2002-02-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,1208,"",False
+2002,war,2002-02-26,2001-10-07,2001-10-21,2002-02-26,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,18,0,1208,"",False
+2002,war,2002-02-28,2001-10-07,2001-10-21,2002-02-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,1208,"",False
+2002,war,2002-03-01,2001-10-07,2001-10-21,2002-02-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,19,0,1208,"",False
+2002,war,2002-03-04,2001-10-07,2001-10-21,2002-03-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,21,0,1208,"",False
+2002,war,2002-03-05,2001-10-07,2001-10-21,2002-03-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,21,0,1208,"",False
+2002,war,2002-03-10,2001-10-07,2001-10-21,2002-03-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,1208,"",False
+2002,war,2002-03-11,2001-10-07,2001-10-21,2002-03-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,1208,"",False
+2002,war,2002-03-30,2001-10-07,2001-10-21,2002-03-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,1208,"",False
+2002,war,2002-03-31,2001-10-07,2001-10-21,2002-03-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,1208,"",False
+2002,war,2002-04-01,2001-10-07,2001-10-21,2002-03-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,22,0,1208,"",False
+2002,war,2002-04-02,2001-10-07,2001-10-21,2002-04-02,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,1208,"",False
+2002,war,2002-04-03,2001-10-07,2001-10-21,2002-04-02,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,1208,"",False
+2002,war,2002-04-04,2001-10-07,2001-10-21,2002-04-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,1208,"",False
+2002,war,2002-04-05,2001-10-07,2001-10-21,2002-04-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,23,0,1208,"",False
+2002,war,2002-04-17,2001-10-07,2001-10-21,2002-04-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,1208,"",False
+2002,war,2002-04-18,2001-10-07,2001-10-21,2002-04-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,25,0,1208,"",False
+2002,war,2002-04-19,2001-10-07,2001-10-21,2002-04-19,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,1208,"",False
+2002,war,2002-04-20,2001-10-07,2001-10-21,2002-04-19,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,1208,"",False
+2002,war,2002-05-01,2001-10-07,2001-10-21,2002-04-19,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,1208,"",False
+2002,war,2002-05-08,2001-10-07,2001-10-21,2002-05-08,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,26,0,1208,"",False
+2002,war,2002-05-10,2001-10-07,2001-10-21,2002-05-09,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,27,0,1208,"",False
+2002,war,2002-05-15,2001-10-07,2001-10-21,2002-05-15,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,28,0,1208,"",False
+2002,war,2002-05-16,2001-10-07,2001-10-21,2002-05-15,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,28,0,1208,"",False
+2002,war,2002-05-17,2001-10-07,2001-10-21,2002-05-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,1208,"",False
+2002,war,2002-05-18,2001-10-07,2001-10-21,2002-05-17,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,29,0,1208,"",False
+2002,war,2002-05-21,2001-10-07,2001-10-21,2002-05-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,1208,"",False
+2002,war,2002-05-22,2001-10-07,2001-10-21,2002-05-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,30,0,1208,"",False
+2002,war,2002-05-29,2001-10-07,2001-10-21,2002-05-29,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,31,0,1208,"",False
+2002,war,2002-05-31,2001-10-07,2001-10-21,2002-05-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,31,0,1208,"",False
+2002,war,2002-06-01,2001-10-07,2001-10-21,2002-06-01,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,1208,"",False
+2002,war,2002-06-02,2001-10-07,2001-10-21,2002-06-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,32,0,1208,"",False
+2002,war,2002-06-05,2001-10-07,2001-10-21,2002-06-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,1208,"",False
+2002,war,2002-06-06,2001-10-07,2001-10-21,2002-06-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,1208,"",False
+2002,war,2002-06-13,2001-10-07,2001-10-21,2002-06-13,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,34,0,1208,"",False
+2002,war,2002-06-15,2001-10-07,2001-10-21,2002-06-14,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,35,0,1208,"",False
+2002,war,2002-06-16,2001-10-07,2001-10-21,2002-06-16,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,35,0,1208,"",False
+2002,war,2002-06-17,2001-10-07,2001-10-21,2002-06-16,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,35,0,1208,"",False
+2002,war,2002-06-18,2001-10-07,2001-10-21,2002-06-18,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,37,0,1208,"",False
+2002,war,2002-06-19,2001-10-07,2001-10-21,2002-06-18,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,37,0,1208,"",False
+2002,war,2002-06-28,2001-10-07,2001-10-21,2002-06-28,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,1208,"",False
+2002,war,2002-06-29,2001-10-07,2001-10-21,2002-06-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,1208,"",False
+2002,war,2002-07-01,2001-10-07,2001-10-21,2002-06-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,1208,"",False
+2002,war,2002-07-10,2001-10-07,2001-10-21,2002-07-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,2416,"",False
+2002,war,2002-07-11,2001-10-07,2001-10-21,2002-07-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,38,0,2416,"",False
+2002,war,2002-07-12,2001-10-07,2001-10-21,2002-07-12,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,40,0,2416,"",False
+2002,war,2002-07-14,2001-10-07,2001-10-21,2002-07-13,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,3624,"",False
+2002,war,2002-07-18,2001-10-07,2001-10-21,2002-07-18,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,3624,"",False
+2002,war,2002-07-19,2001-10-07,2001-10-21,2002-07-18,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,41,0,3624,"",False
+2002,war,2002-07-20,2001-10-07,2001-10-21,2002-07-20,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,3624,"",False
+2002,war,2002-07-21,2001-10-07,2001-10-21,2002-07-20,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,42,0,3624,"",False
+2002,war,2002-07-23,2001-10-07,2001-10-21,2002-07-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,3624,"",False
+2002,war,2002-07-24,2001-10-07,2001-10-21,2002-07-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,3624,"",False
+2002,war,2002-08-01,2001-10-07,2001-10-21,2002-07-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,43,0,3624,"",False
+2002,war,2002-08-11,2001-10-07,2001-10-21,2002-08-11,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,44,0,3624,"",False
+2002,war,2002-08-12,2001-10-07,2001-10-21,2002-08-11,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,44,0,3624,"",False
+2002,war,2002-08-18,2001-10-07,2001-10-21,2002-08-18,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,45,0,3624,"",False
+2002,war,2002-08-19,2001-10-07,2001-10-21,2002-08-18,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,45,0,3624,"",False
+2002,war,2002-08-27,2001-10-07,2001-10-21,2002-08-27,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,46,0,3624,"",False
+2002,war,2002-08-28,2001-10-07,2001-10-21,2002-08-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,46,0,3624,"",False
+2002,war,2002-08-30,2001-10-07,2001-10-21,2002-08-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,47,0,3624,"",False
+2002,war,2002-08-31,2001-10-07,2001-10-21,2002-08-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,47,0,3624,"",False
+2002,war,2002-09-01,2001-10-07,2001-10-21,2002-08-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,47,0,3624,"",False
+2002,war,2002-09-08,2001-10-07,2001-10-21,2002-09-08,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,48,0,3624,"",False
+2002,war,2002-09-09,2001-10-07,2001-10-21,2002-09-08,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,48,0,3624,"",False
+2002,war,2002-09-15,2001-10-07,2001-10-21,2002-09-15,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,48,0,3624,"",False
+2002,war,2002-09-16,2001-10-07,2001-10-21,2002-09-15,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,48,0,3624,"",False
+2002,war,2002-09-23,2001-10-07,2001-10-21,2002-09-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,50,0,3624,"",False
+2002,war,2002-09-24,2001-10-07,2001-10-21,2002-09-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,50,0,3624,"",False
+2002,war,2002-09-26,2001-10-07,2001-10-21,2002-09-26,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,50,0,3624,"",False
+2002,war,2002-09-30,2001-10-07,2001-10-21,2002-09-29,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,53,0,3624,"",False
+2002,war,2002-10-01,2001-10-07,2001-10-21,2002-09-29,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,53,0,3624,"",False
+2002,war,2002-10-05,2001-10-07,2001-10-21,2002-10-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,54,0,3624,"",False
+2002,war,2002-10-06,2001-10-07,2001-10-21,2002-10-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,54,0,3624,"",False
+2002,war,2002-10-07,2001-10-07,2001-10-21,2002-10-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,54,0,3624,"",False
+2002,control,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-11-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-11-13,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-12-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-12-05,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-12-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2001-12-22,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-01-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-02-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-03-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-04-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-05-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-06-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-07-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-08-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-09-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-10-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False
+2002,control,2002-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False

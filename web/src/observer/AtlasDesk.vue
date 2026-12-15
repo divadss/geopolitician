@@ -116,7 +116,7 @@ defineExpose({ open, pauseLevel })
   <Teleport to="body">
     <dialog ref="dialog" class="desk" :class="{ narrow: ['settings','search','help'].includes(page) }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
       <header>
-        <div><small>Geopolitician · {{ world.date }}</small><h2 id="desk-title">{{ t(pages[page]) }}</h2></div>
+        <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ t(pages[page]) }}</h2></div>
         <button aria-label="Close tools" @click="close">×</button>
       </header>
       <div v-if="shown" class="desk-content">
@@ -134,8 +134,8 @@ defineExpose({ open, pauseLevel })
           <template v-else>
             <p v-if="!watched.length">Star a country in its overview to follow it here.</p>
             <div v-for="r of watched" :key="r.id" class="watch-row">
-              <button :aria-label="t('Unfollow')+' '+r.name" @click="star(prefs.stars.includes(r.id)?r.id:r.members!.find(m=>prefs.stars.includes(m))!)">★</button>
-              <button class="desk-row" @click="inspect(r.chair ?? r.id)">{{ displayCountry(r) }} <Spark :label="r.name" :values="r.history.map(h=>h.realOutputUsd)" /><small>GDP {{ formatValue(r,'growth') }}</small></button>
+              <button :aria-label="t('Unfollow')+' '+displayCountry(r)" @click="star(prefs.stars.includes(r.id)?r.id:r.members!.find(m=>prefs.stars.includes(m))!)">★</button>
+              <button class="desk-row" @click="inspect(r.chair ?? r.id)">{{ displayCountry(r) }} <Spark :label="displayCountry(r)" :values="r.history.map(h=>h.realOutputUsd)" /><small>GDP {{ formatValue(r,'growth') }}</small></button>
             </div>
             <button @click="close();emit('events',true)">Watchlist reports</button>
           </template>
@@ -154,7 +154,7 @@ defineExpose({ open, pauseLevel })
           <button v-if="world2000" @click="close();emit('journal','chronicle')">Open chronicle</button>
           <h3>Changes of sovereignty</h3>
           <article v-for="m of milestones" :key="m.id" class="story">
-            <small>{{ m.since }}</small><h3>{{ m.name }}</h3>
+            <small>{{ m.since }}</small><h3>{{ displayCountry(m) }}</h3>
             <button v-if="dates.some(d=>d<m.since)" @click="jump(dates.filter(d=>d<m.since).at(-1)!)">Before</button>
             <button v-if="dates.some(d=>d>=m.since)" @click="jump(dates.find(d=>d>=m.since)!)">After</button>
             <button v-else-if="snapshot" @click="jump('')">Back to live</button>

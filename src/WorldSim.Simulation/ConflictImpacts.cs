@@ -15,6 +15,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
 
     private readonly CivilDamageNews _news = new(scenario);
+    private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
 
     public SecurityState Accumulate(SecurityState state, DateOnly date, MigrationState? migration,
         ImmutableArray<WorldEvent>.Builder events, SecurityState previousDay)
@@ -105,6 +106,55 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             }
             state = state with { NuclearAffairs = affairs };
         }
+        // A regional civil burden is separate from the military ledger. Use one maximum
+        // per region/day even if several governments share the same overseas campaign.
+        if (scenario.Id == "world-2000")
+        {
+            foreach (var war in state.Disputes)
+            {
+                if (war.PeaceOn != null || war.Campaign is not { Engaged.IsEmpty: false } campaign ||
+                    !campaign.Engaged.Contains(campaign.Defender) || !_countries.TryGetValue(campaign.Defender, out var host)) continue;
+                var previous = previousDay.Disputes.FirstOrDefault(d => d.Id == war.Id)?.Campaign;
+                if (campaign.MaritimeDays > (previous?.MaritimeDays ?? 0)) continue;
+                var situation = state.CivilConflicts?.FirstOrDefault(c => c.CountryId == host.Id && c.ResolvedOn == null);
+                var local = situation?.Regions.ToDictionary(r => r.RegionId);
+                var areas = host.Regions.Select(r => r.Id);
+                if (state.Administration is { Length: > 0 } administration)
+                {
+                    areas = areas.Except(administration.Where(a => a.Sovereign != null && a.Sovereign != host.Id)
+                        .Select(a => a.RegionId)).Union(administration.Where(a => a.Sovereign == host.Id).Select(a => a.RegionId));
+                }
+                foreach (var id in areas)
+                {
+                    var area = local?.GetValueOrDefault(id);
+                    var burden = area == null ? .12 : .08 + .002 * area.Intensity + .001 * (100 - area.Administration);
+                    Exposure(id, burden, war);
+                }
+            }
+            foreach (var civil in state.CivilConflicts ?? [])
+                if (civil.ResolvedOn == null && civil.Phase is CivilTransition.CivilWar or CivilTransition.Uprising)
+                    foreach (var r in civil.Regions)
+                        if (r.Intensity >= 15 && !((state.Administration ?? []).Any(a => a.RegionId == r.RegionId &&
+                            a.Sovereign != null && a.Sovereign != civil.CountryId)))
+                            Exposure(r.RegionId, .001 * r.Intensity, null);
+        }
+
+        void Exposure(string region, double weight, DisputeState? war)
+        {
+            if (!_policies.ContainsKey(region)) return;
+            var old = records.GetValueOrDefault(region) ?? new(region, 0, []);
+            var prior = weights.GetValueOrDefault(region);
+            var cause = war?.ActiveWarId ?? war?.Id;
+            Register(region, weight, war?.Id);
+            records[region] = old with
+            {
+                WeightedDays = old.WeightedDays + Math.Max(0, weight - prior),
+                IncidentCauseId = weight > prior ? cause ?? old.IncidentCauseId : old.IncidentCauseId,
+                Reports = war == null ? old.Reports : (old.Reports ?? []).Add(new(date, war.Id, "civil", cause!))
+            };
+            weights[region] = Math.Max(prior, weight);
+        }
+
         // The largest interruption per region and day wins. Background bulletins can
         // displace residents, but carry no estimate of direct casualties.
         var direct = new Dictionary<string, double>(weights);

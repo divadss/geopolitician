@@ -7,12 +7,13 @@ import { fileURLToPath } from 'node:url'
 import { request } from '@playwright/test'
 import { fixtureSignIn, identityFixture } from './identity-fixture.mjs'
 
-export default async function startServer(config) {
+export default async function startServer(config, prepareDatabase) {
   const root = fileURLToPath(new URL('../../', import.meta.url))
   const address = config.projects[0].use.baseURL
   const storageState = config.projects[0].use.storageState
-  const identity = await identityFixture(address)
   const database = path.join(root, '.local', 'browser-' + randomUUID() + '.db')
+  if (prepareDatabase) await prepareDatabase(root, database)
+  const identity = await identityFixture(address)
   const child = spawn('dotnet', [
     process.env.WORLDSIM_TEST_SERVER ?? 'src/WorldSim.Server/bin/Release/net11.0/WorldSim.Server.dll',
     '--Database', database, '--urls', address,

@@ -253,6 +253,7 @@ internal sealed class Accounts
                     order.Partner,
                     order.Party,
                     PartyName = partyName,
+                    receipt.TargetName,
                     order.Direction,
                     order.Metric,
                     Label = Label(order.Metric),

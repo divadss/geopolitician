@@ -8,14 +8,13 @@ public sealed partial class WorldEngine
     private sealed record CommunitySettlement(ImmutableArray<MigrationCommunity>[] Links, double[] Skills,
         long[] Issued, long[] Expired, HashSet<string> Wars);
 
-    private CommunitySettlement SettleCommunities(WorldState world, EuropeanUnion? openingEurope)
+    private CommunitySettlement SettleCommunities(WorldState world, WorldState opening)
     {
         var countries = world.Countries;
         var skilled = new double[countries.Length];
         var issued = new long[countries.Length];
         var expired = new long[countries.Length];
-        var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince <= world.Date && d.PeaceOn == null && d.DomesticOpposition == null)
-            .Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)).ToHashSet(StringComparer.Ordinal);
+        var wars = WarCoalition.Hostilities(world.Security);
         var links = countries.Select(c => (c.Progress?.Diaspora ?? []).Where(x => x.Residents > 0 && _countryIndex.ContainsKey(x.Host))
             .ToDictionary(x => x.Host, x => x with
             {
@@ -33,7 +32,7 @@ public sealed partial class WorldEngine
             {
                 // A regional scenario may keep the full migration catalog with only a subset of countries.
                 if (!_countryIndex.TryGetValue(m.Home, out var home) || !_countryIndex.ContainsKey(m.Host)) continue;
-                var share = IslandEconomy.LabourAccess(m.Home, m.Host) ? 0 : WorkPermits.ContractShare(m.Host);
+                var share = OrganizationPolicy.LabourAccess(opening, m.Home, m.Host) ? 0 : WorkPermits.ContractShare(m.Host);
                 links[home].TryAdd(m.Host, new(m.Host, m.Residents, (long)(m.Residents * .30), 0, 0, 0, 0,
                     (long)(m.Residents * share)));
             }
@@ -122,7 +121,7 @@ public sealed partial class WorldEngine
                 }
                 var access = wars.Contains(BilateralDiplomacy.Key(home.Id, id)) || home.Access?.Exit >= .9 || host.Access?.Entry >= .9
                     ? 0 : (1 - (home.Access?.Exit ?? 0)) * (1 - (host.Access?.Entry ?? 0));
-                if (access > 0 && (openingEurope?.LabourAccess(home.Id, id) == true || IslandEconomy.LabourAccess(home.Id, id)))
+                if (access > 0 && OrganizationPolicy.LabourAccess(opening, home.Id, id))
                 {
                     // They remain residents, but their jobs no longer depend on a temporary permit.
                     communities[id] = community with { TemporaryWorkers = 0, PendingReturns = 0 };

@@ -8,7 +8,7 @@ import { t } from './observer/locale'
 import { displayCountry } from './observer/preferences'
 import { localPlace } from './observer/place-names'
 import CarrierAircraft from './CarrierAircraft.vue'
-import { equipmentNames } from './equipment'
+import { equipmentNames, hasAirDefense, visibleEquipment } from './equipment'
 import EquipmentTable from './EquipmentTable.vue'
 
 const props = defineProps<{
@@ -50,18 +50,17 @@ const personnel = computed(() => {
 })
 const traveling = computed(() => formations.value.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0))
 const categories = ['SurfaceShips', 'AircraftCarriers', 'Submarines'] as const
+const inventory = computed(() => visibleEquipment(army.value?.equipment ?? []))
 const vessels = computed(() => categories.map(category => {
-  const entries = army.value?.equipment.filter(item => item.category === category) ?? []
+  const entries = inventory.value.filter(item => item.category === category && (item.count != null || item.level != null))
   const count = entries.some(item => item.count != null)
     ? entries.reduce((sum, item) => sum + (item.count ?? 0), 0) : null
   return { category, count, entries }
-}))
-const inventory = computed(() => vessels.value.flatMap(item => item.entries)
-  .filter(item => item.count != null ? item.count > 0 : item.level != null))
-const equipment = computed(() => props.fleetOnly ? inventory.value : army.value?.equipment ?? [])
+}).filter(item => item.entries.length))
+const equipment = computed(() => props.fleetOnly ? vessels.value.flatMap(item => item.entries) : inventory.value)
 const airDefense = computed(() => {
   const defense = army.value?.airDefense
-  return !props.fleetOnly && defense && (defense.systems || defense.missileDefenseSystems) ? defense : null
+  return !props.fleetOnly && defense && hasAirDefense(defense) ? defense : null
 })
 const number = numberFormat()
 const branches: Record<string, string> = {
@@ -150,7 +149,7 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
       <p v-if="!personnel" role="status">
         {{ t(fleetOnly ? 'No fleet from this country is present in this area.' : 'No active personnel from this country in the region.') }}
       </p>
-      <dl v-if="fleetOnly && personnel" class="vessel-totals">
+      <dl v-if="fleetOnly && personnel && vessels.length" class="vessel-totals">
         <div v-for="item in vessels" :key="item.category">
           <dt>{{ t(equipmentNames[item.category]) }}</dt>
           <dd>{{ item.count == null ? '—' : number.format(item.count) }}</dd>
@@ -277,7 +276,7 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
 .force-panel .force-total { margin: 0; text-align: right; }
 .force-total > div, .vessel-totals > div { display: block; border: 0; padding: 0; }
 .force-total dd { color: var(--accent); font-size: 1.85em; font-weight: 650; line-height: 1.18; white-space: nowrap; }
-.vessel-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.vessel-totals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 10px; }
 .vessel-totals > div { display: flex; align-items: start; flex-direction: column; gap: 2px; }
 .vessel-totals > div + div { border-left: 1px solid var(--line); padding-left: 10px; }
 .vessel-totals dd { font-weight: 600; font-size: 1.25em; }

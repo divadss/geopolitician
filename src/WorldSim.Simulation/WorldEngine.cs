@@ -52,8 +52,13 @@ public sealed partial class WorldEngine
     private readonly Dictionary<string, double> _openingFoodStock;
     private readonly RandomEventCalendar? _randomEvents;
 
-    public WorldEngine(Scenario scenario)
+    private readonly bool _useSimd;
+
+    public WorldEngine(Scenario scenario) : this(scenario, useSimd: false) { }
+
+    internal WorldEngine(Scenario scenario, bool useSimd)
     {
+        _useSimd = useSimd;
         _scenario = scenario;
         if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0) _power = new(scenario);
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
@@ -116,7 +121,8 @@ public sealed partial class WorldEngine
             .Select(group => group.ToArray())];
         _inland = scenario.GlobalCalibration && scenario.Id == "world-2000" ? new InlandTrade(scenario) : null;
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex, scenario.Start, scenario.GlobalCalibration
-            ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null, _inland, scenario.Id == "world-2000" ? scenario : null) : null;
+            ? _regions.ToDictionary(region => region.Id, region => region.Population, StringComparer.Ordinal) : null, _inland, scenario.Id == "world-2000" ? scenario : null)
+            { UseSimd = useSimd } : null;
         if (scenario.GlobalCalibration && scenario.Id == "world-2000")
         {
             _customs = new CustomsUnion(scenario);
@@ -361,7 +367,8 @@ public sealed partial class WorldEngine
             var security = state.Security;
             if (_security is not null && security is not null)
                 security = _security.Advance(security, dayCountries, date,
-                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration, civil: state.CivilTransport, currencies: state.Currencies);
+                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration, civil: state.CivilTransport,
+                    currencies: state.Currencies, constitution: state.Constitution);
             var daily = state with
             {
                 Date = date,
@@ -425,7 +432,7 @@ public sealed partial class WorldEngine
             }
             exposure = [.. terminalLosses.Values];
         }
-        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, exposure, investment);
+        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, exposure, investment, state.Security?.PlayerEffects);
         if (yards != null && terminals != null) terminals.StartShipping(_scenario, state, month, yards);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
         using var importBuffer = new Scratch(_regions.Length);
@@ -433,10 +440,19 @@ public sealed partial class WorldEngine
         var imports = importBuffer.Values;
         var exports = exportBuffer.Values;
         var energyFlows = new double[_energyRoutes.Length];
+        var embargoes = _scenario.Id == "world-2000" ? WarCoalition.Hostilities(state.Security) : null;
+        bool Blocked(int i)
+        {
+            if (embargoes is not { Count: > 0 }) return false;
+            var link = _energyRoutes[i];
+            var a = _regionCountries[link.From];
+            var b = _regionCountries[link.To];
+            return a != b && embargoes.Contains(BilateralDiplomacy.Key(state.Countries[a].Id, state.Countries[b].Id));
+        }
         for (var index = 0; index < _energyRoutes.Length; index++)
         {
             var route = _energyRoutes[index];
-            energyFlows[index] = route.Units * (shockActive && route.ShockSource ? 1 - shock!.LostShare : 1);
+            energyFlows[index] = Blocked(index) ? 0 : route.Units * (shockActive && route.ShockSource ? 1 - shock!.LostShare : 1);
             if (_regionCountries[route.From] != _regionCountries[route.To]) energyFlows[index] *= 1 - .25 * marketShock;
         }
         string?[]? restrictedRoutes = null;
@@ -465,7 +481,7 @@ public sealed partial class WorldEngine
                 - region.IndustrialEnergy - committed[index])))
                 .ToDictionary(item => item.Id, item => item.Quantity, StringComparer.Ordinal);
             terminals.RecoverDeferredEnergy(previousMovements, energyFlows, surplus,
-                index => restrictedRoutes?[index] is null && (!shockActive || !_energyRoutes[index].ShockSource));
+                index => !Blocked(index) && restrictedRoutes?[index] is null && (!shockActive || !_energyRoutes[index].ShockSource));
         }
         var restrictedImporters = new Dictionary<int, string>();
         for (var index = 0; index < _energyRoutes.Length; index++)
@@ -833,6 +849,9 @@ public sealed partial class WorldEngine
                     Math.Min(8, 80 * (state.Regions[j].Infrastructure?.CapitalShare ?? 0))) / people;
             if (securityStateForApproval.GetValueOrDefault(previous.Id) is { } strain)
                 approvalTarget -= 12 * strain.Protests + 4 * strain.Trauma;
+            if (state.Security?.CivilConflicts?.FirstOrDefault(c => c.CountryId == previous.Id &&
+                c.ResolvedOn == null) is { } civil)
+                approvalTarget -= Math.Max(0, 50 - civil.Viability) * .25;
             if (previous.EconomyReport is { } social)
                 approvalTarget -= 4 * social.Households.ConsumptionPressure + 2 * social.Households.Poverty;
             // Voters adapt to prosperity. Beyond the opening mandate, satisfaction gains
@@ -981,7 +1000,8 @@ public sealed partial class WorldEngine
             funded = funded with { Transport = transport with { Exposure = [] } };
         if (randomEvents is not null) funded = randomEvents.ApplyRelations(funded);
         var settledTransport = terminals?.Finish();
-        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration, regions, settledTransport, currencies) : null;
+        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration, regions,
+            settledTransport, currencies, state.Constitution) : null;
         if (settledTransport?.Maritime is { } maritime)
         {
             foreach (var group in maritime.Shipments.Where(s => s.Rerouted || s.HeldUsd > 0).GroupBy(s => s.From))
@@ -1012,7 +1032,7 @@ public sealed partial class WorldEngine
         if (!_scenario.GlobalCalibration) return result;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies));
         timer.Next("development");
-        var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state.Europe) : null;
+        var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state) : null;
         var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, out var links);
         timer.Next("markets");
         var society = CloseSociety(state, markets, movedRegions);
@@ -1033,7 +1053,7 @@ public sealed partial class WorldEngine
         published = CloseReconstruction(published, movedRegions, funded, state.Currencies);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");
-        return reviewedWorld;
+        return CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld));
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])), index);
@@ -1045,6 +1065,7 @@ public sealed partial class WorldEngine
     private FiscalPolicy[] PlanFiscalPolicies(WorldState state, DateOnly month, int[][]? accountingRegions,
         IReadOnlyDictionary<string, DefenseReview?>? reviews, out double[] regionalFunding)
     {
+        var imf = OrganizationPolicy.Roster(_scenario, state, "IMF");
         var plans = new FiscalPolicy[_countryRegions.Length];
         regionalFunding = new double[_regions.Length];
         var residents = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
@@ -1075,7 +1096,7 @@ public sealed partial class WorldEngine
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
                 };
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)
-                plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index], state.Countries[index].Maturities);
+                plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index], state.Countries[index].Maturities, imf.Contains(country.Id));
             if (reviews?.GetValueOrDefault(country.Id) is { ServiceCut: > 0 } review)
                 plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
             plans[index] = plan;
@@ -1137,7 +1158,8 @@ public sealed partial class WorldEngine
         var savings = _scenario.Countries[countryIndex].OpeningDemand?.GrossSavingShare ?? 0;
         var capitalBudget = _scenario.GlobalCalibration ? Math.Max(0, nominalOutput) * savings * 0.18 : 0;
         return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,
-            creditFactor, businessOutput, previouslyPaid, capitalBudget, government.EconomyReport?.Finance, government.Society?.Civic?.RiskPremium ?? 0), surpluses, totalSurplus);
+            creditFactor, businessOutput, previouslyPaid, capitalBudget, government.EconomyReport?.Finance,
+            (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0)), surpluses, totalSurplus);
     }
 
     private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,

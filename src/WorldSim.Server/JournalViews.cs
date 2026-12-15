@@ -126,9 +126,23 @@ internal static class JournalViews
     // Keep originals available for map navigation, traces and raw exports.
     // Group before pagination so no country-month is split across pages.
     private static WorldEvent[][] Group(IEnumerable<WorldEvent> events) =>
-        events.GroupBy(e => e.Type is "residential_migration" or "political_migration"
-            ? (e.CountryId, e.Date.Year, e.Date.Month, "") : (e.CountryId, 0, 0, e.Id))
-            .Select(g => g.ToArray()).ToArray();
+        events.GroupBy(GroupKey).Select(g => g.ToArray()).ToArray();
+
+    private static string GroupKey(WorldEvent e)
+    {
+        if (e.Type is "residential_migration" or "political_migration")
+            return $"migration/{e.CountryId}/{e.Date:yyyyMM}";
+        if (e.Type is "war_entry" or "negotiation" && e.Id.Contains("/talks/", StringComparison.Ordinal))
+        {
+            var talk = e.Type == "war_entry" ? e.CauseId ?? e.Id : e.Id;
+            return "talks/" + talk[..talk.LastIndexOf('/')];
+        }
+        if (e.Type is "foreign_response" or "allied_refusal" && e.CauseId?.Contains("/council/", StringComparison.Ordinal) == true)
+            return "council/" + e.CauseId;
+        if (e.Type is "coalition_joined" or "coalition_left" && e.Id.EndsWith("-" + e.CountryId, StringComparison.Ordinal))
+            return "roster/" + e.Id[..^(1 + e.CountryId.Length)];
+        return "event/" + e.Id;
+    }
 
     private static EventView Describe(Scenario scenario, WorldEvent[] reports)
     {
@@ -137,7 +151,13 @@ internal static class JournalViews
         return lead with
         {
             Reports = [.. reports.Select(r => WorldViews.DescribeEvent(scenario, r))],
-            Title = "Monthly migration reports",
+            Title = lead.Type switch
+            {
+                "war_entry" or "negotiation" => "Coalition negotiations and entries",
+                "foreign_response" or "allied_refusal" => "Allied responses",
+                "coalition_joined" or "coalition_left" => "Regional participation changes",
+                _ => "Monthly migration reports"
+            },
             Explanation = $"{reports.Length} · {lead.CountryId}",
             RegionId = null,
             CauseId = null
@@ -217,10 +237,11 @@ internal static class JournalViews
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "strategic_crisis_report"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact"
             or "fictional_nuclear_use" or "fictional_bombardment" or "nuclear_economic_shock"
-            or "nuclear_crisis_report" or "collective_defense" or "overseas_arrival" or "campaign_joined"
+            or "nuclear_crisis_report" or "nuclear_use" or "collective_defense" or "overseas_arrival" or "campaign_joined"
             or "overseas_contact" or "offshore_contact" or "intelligence_warning" => "International",
-        "defense_council" or "foreign_response" or "allied_refusal" or "defense_founded" or "defense_membership"
+        "coalition_consultation" or "defense_requested" or "separate_armistice" or "defense_council" or "foreign_response" or "allied_refusal" or "defense_founded" or "defense_membership"
             or "defense_dissolved" => "Diplomacy",
+        "civil_conflict_phase" or "civil_transfer" => "Government",
         "technology_milestone" => "Technology",
         "constitutional_change" or "national_priority" or "cabinet_review" or "political_change" or "cabinet_formed" => "Government",
         "supply_chain" or "business_cycle" or "funding_squeeze" or "debt_distress" or "currency_float"
@@ -242,10 +263,12 @@ internal static class JournalViews
     private static int Significance(WorldEvent e) => e.Type switch
     {
         "war_opened" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" or "state_collapse" => 6,
-        "nuclear_crisis_report" or "fictional_nuclear_use" or "strategic_crisis_report" => 6,
+        "nuclear_crisis_report" or "nuclear_use" or "fictional_nuclear_use" or "strategic_crisis_report" => 6,
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,
         "collective_defense" or "defense_founded" or "defense_dissolved" or "campaign_joined" or "overseas_contact" => 5,
+        "civil_transfer" => 6,
+        "civil_conflict_phase" or "war_entry" or "war_withdrawal" or "separate_armistice" or "defense_requested" => 4,
         "allied_refusal" or "defense_membership" or "defense_council" => 4,
         "debt_distress" or "financial_stress" or "currency_float" => 5,
         "living_costs_confidence_crisis" or "technology_milestone" or "political_change" => 4,
@@ -254,7 +277,7 @@ internal static class JournalViews
         "tariff_dispute" or "opinion_crisis" => 4,
         "opinion_crisis_closed" => 3,
         "business_cycle" or "player_intervention" or "intelligence_warning" => 2,
-        "national_priority" or "negotiation" => 1,
+        "national_priority" or "negotiation" or "coalition_consultation" => 1,
         _ when e.Type.Contains("reform", StringComparison.Ordinal) => 2,
         _ when e.Type.Contains("election", StringComparison.Ordinal) || e.Type.Contains("peace", StringComparison.Ordinal) ||
             e.Type.Contains("war_", StringComparison.Ordinal) => 3,

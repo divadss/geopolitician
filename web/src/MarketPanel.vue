@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { displayCountry } from './observer/preferences'
+import CreditButton from './CreditButton.vue'
 import { numberFormat } from './format'
 import { computed, ref } from 'vue'
 import { formatMoney } from './money'
@@ -42,7 +44,7 @@ const group = computed(() => living.value.groups[fifth.value])
 const deliveries = computed(() => props.report.suppliers.reduce((sum, item) => sum + item.deliveredUsd, 0))
 const customs = computed(() => props.report.customs)
 const rate = numberFormat({ style: 'percent', maximumFractionDigits: 2 }).format
-const partner = (id: string) => props.countries.find(country => country.id === id)?.name ?? id
+const partner = (id: string) => displayCountry({ id, name: props.countries.find(country => country.id === id)?.name ?? id })
 const series = computed(() => props.report.history)
 const maximum = computed(() => Math.max(.001, ...series.value.map(p => p.real)))
 const focus = ref<number | null>(null)
@@ -59,8 +61,8 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <div>Real GDP · year<strong>{{ pct(report.annualGrowth) }}</strong></div>
       <div>GDP · 3 months<strong>{{ pct(report.quarterGrowth) }}</strong></div>
       <div>Inflation · year<strong>{{ pct(report.inflation) }}</strong></div>
-      <div>Unemployment<strong>{{ pct(work.workforce > 0 ? work.unemployed / work.workforce : null) }}</strong></div>
-      <div v-if="isState">Debt / output<strong>{{ pct(tax.debtRatio) }}</strong></div>
+      <div>Unemployment<strong>{{ pct(work.workforce > 0 ? work.unemployed / work.workforce : null) }}<CreditButton metric="unemployment" /></strong></div>
+      <div v-if="isState">Debt / output<strong>{{ pct(tax.debtRatio) }}<CreditButton metric="debt" /></strong></div>
       <div v-if="isState">Credit rating<strong>{{ tax.rating }}</strong></div>
     </div>
     <p v-if="report.annualGrowth == null">Annual comparisons appear after 13 monthly reports.</p>
@@ -149,9 +151,9 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         </template>
         <div><dt>Unemployed / long-term</dt><dd>{{ count(work.unemployed) }} / {{ count(work.longTerm) }}</dd></div>
         <div><dt>Youth unemployment</dt><dd>{{ pct(work.youthRate) }}</dd></div>
-        <div><dt>Vacancies</dt><dd>{{ count(work.vacancies) }}</dd></div>
-        <div><dt>Qualified workforce</dt><dd>{{ pct(work.skilledShare) }}</dd></div>
-        <div><dt>Skills gap / retrained</dt><dd>{{ count(work.skillShortage) }} / {{ count(work.retrained) }}</dd></div>
+        <div><dt>Vacancies</dt><dd>{{ count(work.vacancies) }}<CreditButton metric="vacancies" /></dd></div>
+        <div><dt>Qualified workforce</dt><dd>{{ pct(work.skilledShare) }}<CreditButton metric="skilled" /></dd></div>
+        <div><dt>Skills gap / retrained</dt><dd>{{ count(work.skillShortage) }} / {{ count(work.retrained) }}<CreditButton metric="retraining" /></dd></div>
         <div><dt>Commuters</dt><dd>{{ count(work.commuters) }}</dd></div>
         <div><dt>Net skilled migration</dt><dd>{{ count(work.skilledMigration) }}</dd></div>
         <div><dt>Jobs automated</dt><dd>{{ count(work.automated) }}</dd></div>
@@ -281,7 +283,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Prices / inflation target</dt><dd>{{ foreign.priceRegime }} / {{ pct(foreign.target) }}</dd></div>
         <div><dt>Central bank independence</dt><dd>{{ pct(foreign.independence) }}</dd></div>
         <div><dt>Credibility</dt><dd>{{ pct(foreign.credibility) }}</dd></div>
-        <div><dt>Foreign exchange reserves</dt><dd>{{ usd(foreign.reservesUsd) }}</dd></div>
+        <div><dt>Foreign exchange reserves</dt><dd>{{ usd(foreign.reservesUsd) }}<CreditButton metric="reserves" /></dd></div>
         <div><dt>Net sales of reserves</dt><dd>{{ usd(foreign.interventionUsd) }}</dd></div>
         <div v-if="foreign.floatingAfterCrisis"><dt>Exchange rate regime</dt><dd>Floating after reserve depletion</dd></div>
         <template v-if="report.funding">
@@ -331,9 +333,9 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
   <details v-if="home" class="housing">
     <summary>Housing · {{ home.phase }}</summary>
     <dl>
-      <div><dt>Dwellings / completed</dt><dd>{{ count(home.homes) }} / {{ count(home.built) }}</dd></div>
+      <div><dt>Dwellings / completed</dt><dd>{{ count(home.homes) }}<CreditButton metric="homes" /> / {{ count(home.built) }}<CreditButton metric="construction" /></dd></div>
       <div><dt>Vacancy rate</dt><dd>{{ pct(home.vacancy) }}</dd></div>
-      <div><dt>Price / rent index · opening = 100</dt><dd>{{ fmt(home.price * 100) }} / {{ fmt(home.rent * 100) }}</dd></div>
+      <div><dt>Price / rent index · opening = 100</dt><dd>{{ fmt(home.price * 100) }}<CreditButton metric="housePrice" /> / {{ fmt(home.rent * 100) }}<CreditButton metric="rent" /></dd></div>
       <div><dt>Rent / income</dt><dd>{{ pct(home.rentBurden) }}</dd></div>
       <div><dt>Mortgage payments / income</dt><dd>{{ pct(home.mortgageBurden) }}</dd></div>
     </dl>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import { t } from './observer/locale'
 import TerritoryIcon, { type TerritoryIconName } from './TerritoryIcon.vue'
@@ -136,13 +137,13 @@ const indicators = computed(() => {
     <section v-if="initiatives.length" class="overview-section" aria-label="Statehood and borders">
       <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
       <div v-if="federation" class="overview-subsection">
-        <h4>{{ federation.name }}</h4>
+        <h4>{{ displayCountry(federation) }}</h4>
         <p>Member state since {{ displayDate(federation.since) }} · Federal presidency {{ memberName(federation.chair) }}</p>
-        <p>Members · {{ federation.members.join(' · ') }}</p>
+        <p>Members · {{ federation.members.map(memberName).join(' · ') }}</p>
         <p>Cohesion {{ number.format(federation.cohesion) }}/100 · Common income tax target {{ percentage.format(federation.incomeTaxTarget) }}</p>
       </div>
       <details v-for="p in initiatives" :key="p.id" class="overview-disclosure">
-        <summary>{{ p.name }} · {{ p.stage }}</summary>
+        <summary>{{ displayCountry(p) }} · {{ p.stage }}</summary>
         <p>{{ p.kind }} · {{ displayDate(p.updated) }}</p>
         <p>{{ p.reason }}</p>
         <dl class="overview-facts">
@@ -176,7 +177,7 @@ const indicators = computed(() => {
         </div>
         <div><dt>Industrial energy coverage</dt><dd>{{ percentage.format(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
         <div v-if="country.usesMoney && country.isState">
-          <dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percentage.format(country.policyRate) }}</dd>
+          <dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percentage.format(country.policyRate) }}<CreditButton metric="interest" /></dd>
         </div>
       </dl>
     </section>

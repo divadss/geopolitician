@@ -5,6 +5,8 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PoliticalMonth
 {
+    internal bool UseSimd { get; init; }
+
     private double[] response = [], organization = [], ideology = [];
     private double deciding;
 
@@ -161,9 +163,9 @@ internal sealed partial class PoliticalMonth
                     ground[i] = Appeal(appeal);
                     alignment[i] = Appeal(appeal - distance);
                 }
-                Normalize(swing);
-                Normalize(ground);
-                Normalize(alignment);
+                Normalize(swing, UseSimd);
+                Normalize(ground, UseSimd);
+                Normalize(alignment, UseSimd);
                 for (var i = 0; i < tactics.Length; i++)
                 {
                     if (tactics[i] < 0) continue;

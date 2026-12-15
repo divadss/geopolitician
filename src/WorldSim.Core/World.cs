@@ -132,7 +132,8 @@ public sealed record CountryState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CountryProgress? Progress = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ForeignPrincipal? ForeignPrincipal = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AccessState? Access = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondMaturities? Maturities = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondMaturities? Maturities = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NationalEffect? PlayerEffect = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null);
@@ -156,7 +157,8 @@ public sealed record WorldState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PowerSystem? Power = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WorldRecord>? Records = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EconomicBloc>? Blocs = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EuropeanUnion? Europe = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EuropeanUnion? Europe = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OrganizationPolicy? Organizations = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

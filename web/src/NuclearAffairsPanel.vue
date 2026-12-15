@@ -16,7 +16,11 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
   <section class="nuclear-affairs" aria-label="Nuclear diplomacy">
     <h3>Nuclear diplomacy</h3>
     <div v-for="report in affairs.reports" :key="report.eventId" class="notice">
-      <template v-if="report.diplomaticAlert">
+      <template v-if="report.usedBy">
+        <strong><span>Nuclear use confirmed</span> · {{ report.usedBy }}</strong>
+        <p>Foreign occupation threatened the state's survival. Emergency international talks begin.</p>
+      </template>
+      <template v-else-if="report.diplomaticAlert">
         <strong>Intercontinental missile crisis</strong>
         <p>Diplomatic consultations continue. No launch has been confirmed.</p>
       </template>

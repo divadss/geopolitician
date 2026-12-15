@@ -1,6 +1,6 @@
 import type { PassengerRoute, RouteEndpoint } from './api'
 import { t } from './observer/locale'
-import { localPlace } from './observer/place-names'
+import { localRegion } from './observer/place-names'
 
 type Leg = { from: RouteEndpoint; to: RouteEndpoint; mode: PassengerRoute['flow']['mode']; km?: number }
 const modes = { road: 'By car', rail: 'By train', sea: 'By ferry', air: 'By plane' }
@@ -18,5 +18,5 @@ export function legLabel(leg: Pick<Leg, 'mode' | 'km'>) {
 }
 
 export function itinerary(route: PassengerRoute) {
-  return [localPlace(route.from.name), ...passengerLegs(route).map(leg => localPlace(leg.to.name))].join(' → ')
+  return [localRegion(route.from), ...passengerLegs(route).map(leg => localRegion(leg.to))].join(' → ')
 }

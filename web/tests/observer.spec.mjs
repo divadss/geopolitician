@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { useBasemapOnly } from './map-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { activitySize, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
+import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { territoryAnchors } from '../territory-anchors.mjs'
 
@@ -56,6 +56,21 @@ test('finds both directions of opening diplomacy for every country', async ({ pa
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   const relations = page.getByRole('region', { name: 'Bilateral relations' })
+  const partners = relations.getByRole('rowheader')
+  const alphabetical = diplomacy.relationships.map(item => item.country).sort((a, b) => a.localeCompare(b, 'en'))
+  await expect(partners).toHaveText(alphabetical.slice(0, 12))
+  for (const [label, key] of [['Toward partner', 'towardPartner'], ['From partner', 'fromPartner']]) {
+    const header = relations.getByRole('columnheader', { name: label })
+    for (const direction of ['descending', 'ascending']) {
+      await header.getByRole('button').click()
+      await expect(header).toHaveAttribute('aria-sort', direction)
+      const sorted = diplomacy.relationships.toSorted((a, b) =>
+        (direction === 'descending' ? b[key] - a[key] : a[key] - b[key]) || a.country.localeCompare(b.country, 'en'))
+      await expect(partners).toHaveText(sorted.slice(0, 12).map(item => item.country))
+    }
+  }
+  await relations.getByRole('button', { name: 'Partner', exact: true }).click()
+  await expect(partners).toHaveText(alphabetical.slice(0, 12))
   await relations.getByRole('searchbox', { name: 'Find a country' }).fill('SVK')
   await expect(relations.getByRole('row', { name: /Slovakia/ }).getByRole('cell')).toHaveText(['+74', '+77'])
   await relations.getByRole('searchbox', { name: 'Find a country' }).fill('NZL')
@@ -197,6 +212,31 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   await expect(food.getByText('8.56 food units', { exact: true })).toBeVisible()
   await expect(food.getByText('7.56 food units', { exact: true })).toBeVisible()
   await page.unrouteAll({ behavior: 'wait' })
+})
+
+test('coalition entries fold into one dispatch and remain searchable by country', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const reports = ['CAN', 'CZE', 'AUS'].flatMap(countryId => {
+      const talk = { id: 'talk/' + countryId, type: 'negotiation', date: snapshot.date, countryId: 'FJI',
+        partnerCountryId: countryId, title: 'Coalition agreement reached', explanation: 'Agreement' }
+      return [talk, { ...talk, id: talk.id + '/entry', type: 'war_entry', title: 'Joined an ongoing war',
+        countryId, partnerCountryId: 'SVK', causeId: talk.id }]
+    })
+    snapshot.events = [{ ...reports[1], title: 'Coalition negotiations and entries', reports }]
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Events', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'World dispatches' })
+  await expect(panel.locator('.dispatch-list button')).toHaveCount(0)
+  await expect(panel.locator('summary')).toContainText('Countries joining · 3')
+  await panel.locator('summary').click()
+  await expect(panel.locator('li')).toHaveCount(3)
+  await panel.getByRole('searchbox').fill('Czechia')
+  await expect(panel.getByRole('button', { name: /Joined an ongoing war/ })).toHaveCount(1)
 })
 
 test('combines dispatch search, country, region and type across the available news', async ({ page }) => {
@@ -345,8 +385,10 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   await countries.selectOption('CUB')
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   const international = page.getByRole('region', { name: 'International status' })
-  await international.getByText('Organization of American States', { exact: true }).click()
-  await expect(international.getByText('Government excluded from participation since 1962-01-31')).toBeVisible()
+  const oas = international.getByRole('row').filter({ hasText: 'Organization of American States' })
+  await expect(oas.getByRole('cell')).toHaveText(['Government excluded from participation', '1962-01-31'])
+  await oas.getByRole('button').click()
+  await expect(international.getByText('Member since 1952-07-16')).toBeVisible()
 })
 
 test('shows opening civil administration at the scope of each territory', async ({ page, request }) => {
@@ -593,6 +635,8 @@ test('switches map layouts with the language and preserves short and multiline C
   const regions = (await (await regionalLabels).json()).features
   expect(regions).toHaveLength(3470)
   expect(regions.find(item => item.properties.id === 'CZ-10').properties.text).toBe('Praha')
+  expect(regions.find(item => item.properties.id === 'CZ-51').properties.text.replaceAll('\n', ' ')).toBe('Liberecký kraj')
+  expect(regions.find(item => item.properties.id === 'DE-BY').properties.text).toBe('Bavorsko')
 })
 
 test('opens a settlement’s region and loads detailed lakes at regional zoom', async ({ page, request }) => {
@@ -672,6 +716,7 @@ test('army forms can be cancelled without closing the panel or sending a command
   await page.getByRole('button', { name: /Arvenia · North Coast · .* personnel/ }).click()
   const army = page.getByRole('region', { name: 'Regional army' })
   const split = army.getByRole('button', { name: 'Split', exact: true }).first()
+  await expect(page.locator('.inspector-header')).toHaveText('Army · North Coast')
   const input = army.getByLabel('Personnel to split off')
   let commands = 0
   page.on('request', req => { if (req.url().endsWith('/commands')) commands++ })
@@ -825,6 +870,49 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   await expect(page.getByRole('combobox', { name: 'Explore region' }).locator('option[value="LYD-01"]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   await expect(page.getByText('Cede to the occupying state · Included in peace agreement')).toBeVisible()
+})
+
+test('hides empty equipment categories, groups and entire inventories', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.route('**/armies/ARV/ARV-01*', async route => {
+    const response = await route.fetch()
+    const army = await response.json()
+    army.equipment = [{ category: 'Tanks', count: 0 }, { category: 'Aircraft', count: null, level: 50 },
+      { category: 'Artillery', count: 7, groups: [
+        { type: 'RocketArtillery', count: 0, techPower: 40 },
+        { type: 'TowedArtillery', count: 7, techPower: 35 },
+      ] }]
+    await route.fulfill({ response, json: army })
+  })
+  await page.route('**/armies/LYD/LYD-01*', async route => {
+    const response = await route.fetch()
+    const army = await response.json()
+    army.equipment = [{ category: 'Tanks', count: 0 }]
+    army.airDefense = { systems: 0, missileDefenseSystems: 0 }
+    await route.fulfill({ response, json: army })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByRole('button', { name: /Arvenia · North Coast · .* personnel/ }).click()
+  const inventory = page.getByRole('table', { name: 'Equipment inventory' })
+  await expect(inventory.getByRole('rowheader')).toHaveText(['Aircraft', 'Artillery'])
+  await inventory.getByRole('button', { name: 'Artillery breakdown' }).click()
+  await expect(inventory.getByRole('table').getByRole('rowheader')).toHaveText(['Towed artillery'])
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Lydia · Industrial Valley · .* personnel/ }).click()
+  await expect(page.getByRole('table', { name: 'Formation roster' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Regional equipment' })).toHaveCount(0)
+  await page.route('**/security?*', async route => {
+    const response = await route.fetch()
+    const profile = await response.json()
+    profile.equipment = profile.equipment.map(item => ({ ...item, count: 0 }))
+    await route.fulfill({ response, json: profile })
+  })
+  await page.getByRole('button', { name: 'National military overview' }).click()
+  await expect(page.getByRole('region', { name: 'Naval fleet' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'National equipment inventory' })).toHaveCount(0)
+  await expect(inventory).toHaveCount(0)
 })
 
 test('shows model inventories and keeps army snapshots read-only', async ({ page, request }) => {
@@ -1004,6 +1092,16 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByRole('heading', { name: 'Industry constrained by energy supplies' })).toBeVisible()
   await page.getByRole('button', { name: 'Trace the cause' }).click()
   await expect(page.getByRole('heading', { name: 'Energy exports disrupted' })).toBeVisible()
+  await page.getByRole('button', { name: 'Preferences', exact: true }).click()
+  await page.getByRole('dialog').getByLabel('Language').selectOption('cs')
+  await page.keyboard.press('Escape')
+  const cause = page.locator('article.cause')
+  await expect(cause.getByRole('heading')).toHaveText('Výpadek vývozu energie')
+  await expect(cause).toContainText(/Smluvní dodávky byly sníženy o \d+ % do .* 2000 včetně/)
+  await page.getByRole('button', { name: 'Nastavení', exact: true }).click()
+  await page.getByRole('dialog').getByLabel('Jazyk').selectOption('en')
+  await page.keyboard.press('Escape')
+  await expect(cause).toContainText('Contracted deliveries were reduced by')
 
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'February 2000 economic accounts' })).toBeVisible()
@@ -1488,6 +1586,39 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
 })
 
+test('a later ally can inspect both sides and dates of a joint war in diplomacy', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route('**/security?*', async route => {
+    const response = await route.fetch()
+    const profile = await response.json()
+    profile.episodes = [{
+      id: 'group', name: 'Coalition test', sideA: 'FJI', sideB: 'SVK', initiator: 'FJI', start: '1999-10-01',
+      fronts: [], participants: ['CAN', 'CZE'], assistance: [{ countryId: 'POL', decision: 'Financial assistance' }],
+      partners: [
+        { countryId: 'AUS', ally: 'SVK', sponsor: 'SVK', jointDeclaration: false, on: '1999-11-15', basis: 'Test pact',
+          leftOn: '1999-12-10', exitReason: 'Separate armistice' },
+        { countryId: 'CAN', ally: 'FJI', sponsor: 'FJI', jointDeclaration: true, on: '1999-10-01', basis: 'Diplomatic agreement' },
+        { countryId: 'CZE', ally: 'SVK', sponsor: 'SVK', jointDeclaration: false, on: '1999-11-30', basis: 'Test pact' },
+      ],
+    }]
+    await route.fulfill({ response, json: profile })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Diplomacy')
+  const wars = page.getByRole('region', { name: 'War coalitions' })
+  await wars.locator('summary').first().click()
+  await expect(wars.locator('summary').first()).toContainText('Slovakia +1')
+  await expect(wars.getByText('Separate armistice')).toBeVisible()
+  await wars.getByText('Assistance pledged').click()
+  await expect(wars.getByText('Financial assistance')).toBeVisible()
+  await expect(wars.getByRole('table')).toHaveCount(2)
+  await expect(wars.getByRole('row').filter({ hasText: 'Canada' }).getByRole('cell')).toHaveText(['Joint declaration of war', '1999-10-01'])
+  await expect(wars.getByRole('row').filter({ hasText: 'Czechia' }).getByRole('cell')).toHaveText(['Test pact', '1999-11-30'])
+  await page.setViewportSize({ width: 390, height: 780 })
+  await expect.poll(() => wars.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+})
+
 test('European integration stays within diplomacy and settled national budgets', async ({ page, request }) => {
   test.setTimeout(120_000)
   await useBasemapOnly(page)
@@ -1506,12 +1637,26 @@ test('European integration stays within diplomacy and settled national budgets',
   await country.selectOption('CZE')
   await chooseAdditionalSection(page, 'Diplomacy')
   const status = page.getByRole('region', { name: 'International status' })
-  await status.getByText('European Union · Accession negotiations', { exact: true }).click()
+  const organizations = status.getByRole('table', { name: 'International organizations' })
+  await expect(organizations.getByRole('columnheader')).toHaveText(['Organization', 'Status', 'Since'])
+  await expect(organizations.locator('svg, img')).toHaveCount(0)
+  await expect(organizations.getByRole('row').filter({ hasText: 'United Nations' }).getByRole('cell'))
+    .toHaveText(['Member', '1993-01-19'])
+  const europe = organizations.getByRole('row').filter({ hasText: 'European Union' })
+  await expect(europe.getByRole('cell')).toHaveText(['Accession negotiations', '—'])
+  await europe.getByRole('button').click()
+  await expect(organizations).toContainText('The country can receive pre-accession aid.')
+  await expect(organizations).not.toContainText('Net EU transfers')
   await expect(status.getByText('Europe Agreement', { exact: true })).toBeVisible()
   await expect(status.getByText('Council votes', { exact: true })).toHaveCount(0)
   await country.selectOption('FRA')
   await chooseAdditionalSection(page, 'Diplomacy')
-  await status.getByText('European Union · Member state', { exact: true }).click()
+  await expect(europe).toContainText('Member state')
+  await europe.getByRole('button').click()
+  await expect(organizations).toContainText('trades duty-free within the EU')
+  await expect(organizations).toContainText('shares monetary policy with the euro area')
+  await organizations.getByRole('button', { name: 'United Nations', exact: true }).click()
+  await expect(organizations).toContainText('permanent Security Council seat')
   await expect(status.getByText('10 / 87', { exact: true })).toBeVisible()
   await status.getByText('Current members · 15', { exact: true }).click()
   await expect(status.getByText(/Austria, Belgium/)).toBeVisible()
@@ -1533,8 +1678,60 @@ test('European integration stays within diplomacy and settled national budgets',
   const diplomacy = page.getByRole('button', { name: 'Diplomacie', exact: true })
   if (!await diplomacy.isVisible()) await page.getByLabel('Další sekce').click()
   await diplomacy.click()
-  await page.getByText('Evropská unie · Přístupová jednání', { exact: true }).click()
+  const orgs = page.getByRole('table', { name: 'Mezinárodní organizace' })
+  await expect(orgs.locator('[data-organization="OECD"]')).toHaveCount(0)
+  await expect(orgs.getByRole('columnheader')).toHaveText(['Organizace', 'Stav', 'Od'])
+  await expect(orgs.getByRole('row').filter({ hasText: 'Evropská unie' })).toContainText('Přístupová jednání')
+  await orgs.getByRole('button', { name: 'Evropská unie' }).click()
   await expect(page.getByText('Evropská dohoda', { exact: true })).toBeVisible()
+  await expect(orgs).toContainText('Stát může čerpat předvstupní pomoc.')
+  await orgs.getByRole('button', { name: 'Organizace spojených národů' }).click()
+  await expect(orgs).toContainText('K tomuto datu nemá místo v Radě bezpečnosti OSN.')
+  await orgs.getByRole('button', { name: 'Světová obchodní organizace' }).click()
+  await expect(orgs).toContainText('konzultace k obchodnímu sporu')
+  const nato = orgs.getByRole('button', { name: 'Severoatlantická aliance' })
+  await nato.click()
+  await expect(orgs).toContainText('požádat spojence o pomoc')
+  await expect(orgs).toContainText('Váha v odhadu · 26')
+  await expect(orgs).toContainText('Severoatlantická rada rozhoduje konsenzem.')
+  await orgs.locator('[data-organization="IMF"]').click()
+  await expect(orgs).toContainText('Přijetí programu sníží podporu vlády')
+  await orgs.locator('[data-organization="IBRD"]').click()
+  await expect(orgs).toContainText('patnáctileté rozvojové úvěry')
+  await page.setViewportSize({ width: 390, height: 780 })
+  await expect.poll(() => orgs.evaluate(el => el.scrollWidth <= el.parentElement.clientWidth + 1)).toBe(true)
+  await nato.click()
+  await expect(orgs).not.toContainText('požádat spojence o pomoc')
+})
+
+test('membership effects use the selected government and settled month', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  await useBasemapOnly(page)
+  const url = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, url, '2000-02-01')
+  await page.goto('/')
+  const list = page.getByRole('table', { name: 'International organizations' })
+  async function expand(country, id) {
+    await page.getByRole('combobox', { name: 'Explore country' }).selectOption(country)
+    await chooseAdditionalSection(page, 'Diplomacy')
+    await list.locator('[data-organization="' + id + '"]').click()
+    return list.locator('.membership-effects')
+  }
+  const eu = await expand('FRA', 'EU')
+  await expect(eu).toContainText('Net EU transfers')
+  await expect(eu).toContainText('Paid to the EU')
+  await expect(await expand('SAU', 'OPEC')).toContainText('Actual production')
+  await expect(await expand('THA', 'ASEAN')).toContainText('Industrial tariff reduction')
+  await expect(list.locator('[data-organization="APEC"]')).toHaveCount(0)
+  await expect(await expand('USA', 'IBRD')).toContainText('Loans provided')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await expect(await expand('CUB', 'OAS')).toContainText('Participation is restricted')
+  await expect(list).not.toContainText('Weight in the estimate')
+  await expect(await expand('NOR', 'EFTA')).toContainText('reduced by 20%')
+  await expect(list).toContainText('Bloc cohesion')
+  await expect(await expand('BRA', 'MERCOSUR')).toContainText('90% on industrial goods')
+  await expect(await expand('TUV', 'UN')).toContainText('no vote until admitted')
+  await expect(list).not.toContainText('has a vote on proposals')
 })
 
 test('selects Greenland within Denmark and shows the Cyprus areas under their sovereigns', async ({ page, request }) => {
@@ -1794,6 +1991,64 @@ test('opens the historical conflict and defense accounts without leaking later b
   if (live.date >= '2000-03-01') expect(aid.status).toBe('Fulfilled')
 })
 
+test('army badges rank totals by country before hiding competing regional badges', () => {
+  const row = (countryId, id, personnel, service = 'Army') => ({ countryId, territory: { id }, personnel, service })
+  const markers = [
+    row('SVK', 'shared', 60), row('CZE', 'shared', 35), row('CZE', 'shared', 40),
+    row('SVK', 'other', 24), row('AUT', 'other', 0),
+    { ...row('AUT', 'shared', 500), approximateSite: true },
+    { ...row('SVK', 'other', 500, 'Navy'), national: true },
+  ]
+  const totals = (items, scale) => armyBadges(items, scale).map(m => [m.countryId, m.personnel])
+  for (const items of [markers, [...markers].reverse()]) {
+    expect(totals(items, 'country')).toEqual([['SVK', 84], ['CZE', 75]])
+    expect(totals(items, 'region')).toEqual([['CZE', 75], ['SVK', 24]])
+    expect(totals(items, 'detail')).toEqual([['CZE', 75], ['SVK', 60], ['SVK', 24]])
+    const summary = row('CZE', 'shared', 95, 'Summary')
+    expect(totals([summary, ...items], 'country')).toEqual([['CZE', 95], ['SVK', 84]])
+    expect(totals([...items, summary], 'country')).toEqual([['CZE', 95], ['SVK', 84]])
+  }
+})
+
+test('army badges show one national total even for a selected country at world scale', async ({ page, request }) => {
+  const world = '/api/v1/worlds/world-2000'
+  const snapshot = await (await request.get(world + '?date=2000-01-01')).json()
+  const rows = snapshot.militaryMarkers.filter(m => m.countryId === 'USA' && !m.approximateSite && !m.national && m.personnel > 0)
+  expect(rows.length).toBeGreaterThan(1)
+  const total = new Intl.NumberFormat('en').format(rows.reduce((sum, m) => sum + m.personnel, 0))
+
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const selected = page.waitForResponse(response => response.ok() && new URL(response.url()).searchParams.get('territory') === 'USA')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('USA')
+  await selected
+  await expect(page.getByRole('heading', { name: 'United States of America', exact: true }).first()).toBeVisible()
+  const badge = page.locator('.national-summary').filter({ has: page.locator('use[href$="#flag-us"]') })
+  await expect(badge).toHaveAccessibleName(new RegExp(' · ' + total + ' personnel$'))
+  await expect(badge.locator('use')).toHaveCount(1)
+  await expect(page.locator('[data-army-region]')).toHaveCount(0)
+})
+
+test('army badges keep only the largest country total in a shared region at intermediate zoom', async ({ page }) => {
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=DEU/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const host = snapshot.militaryMarkers.find(m => m.countryId === 'DEU' && m.territory.id === 'DE-NW' && !m.national && !m.approximateSite)
+    if (host) {
+      const guest = { ...host, countryId: 'CZE', country: 'Czechia', flag: 'cz' }
+      snapshot.militaryMarkers = [{ ...host, personnel: 6000 }, { ...guest, personnel: 3500 }, { ...guest, personnel: 4000 }]
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('DEU')
+  await page.getByRole('button', { name: 'Show on map' }).click()
+  const badge = page.locator('[data-army-region="DE-NW"]')
+  await expect(badge).toHaveText('7.5k')
+  await expect(badge).toHaveAccessibleName(/^Czechia · .+ · 7,500 personnel$/)
+  await expect(badge.locator('use')).toHaveAttribute('href', /#flag-cz$/)
+})
+
 test('opens a regional army with a compact badge and reconciled personnel', async ({ page, request }) => {
   test.setTimeout(60_000)
   const world = '/api/v1/worlds/world-2000'
@@ -1805,6 +2060,7 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   await page.goto('/')
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Show on map' }).click()
   const anchor = [...markers].sort((a, b) => b.personnel - a.personnel)[0]
   const count = new Intl.NumberFormat('en').format(anchor.personnel)
   const marker = page.getByRole('button', { name: `Czechia · ${anchor.territory.name} · ${count} personnel` })
@@ -1812,10 +2068,12 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   await expect(marker.locator('.unit-icon')).toBeVisible()
   await expect(marker.locator('use')).toHaveAttribute('href', /#flag-cz$/)
   const territoryPanel = page.getByRole('complementary', { name: 'Territory details' })
+  await expect(territoryPanel.locator('.inspector-header time')).toHaveText('Snapshot · 1 January 2000')
   const territoryBounds = await territoryPanel.boundingBox()
   await marker.click()
   const armyPanel = page.getByRole('complementary', { name: 'Army · ' + anchor.territory.name })
   await expect(armyPanel).toBeVisible()
+  await expect(armyPanel.locator('.inspector-header time')).toHaveText('1 January 2000')
   expect(await armyPanel.boundingBox()).toEqual(territoryBounds)
   await expect(territoryPanel).toHaveCount(0)
   const army = armyPanel.getByRole('region', { name: 'Regional army' })
@@ -2442,6 +2700,37 @@ test('keeps Czech regional indicators and rates without displaying data sources'
   await expectNoDataSources(overview)
 })
 
+test('Czech country panels localize settled results, accessible labels and partner searches', async ({ page, request }) => {
+  test.setTimeout(120_000)
+  await useBasemapOnly(page)
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-03-01')
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('CZE')
+  const nav = page.locator('.territory-navigation')
+  await nav.getByRole('button', { name: 'Ekonomika' }).click()
+  const panel = page.locator('.territory-body')
+  await expect(panel).toContainText('Dovezené vstupy')
+  await expect(panel).not.toContainText(/Imported inputs|Opening route|Germany|Other services/)
+  await nav.getByRole('button', { name: 'Politika' }).click()
+  const politics = panel.getByRole('region', { name: 'Politický život' })
+  await politics.getByText('Strany, mandáty a průzkumy').click()
+  await expect(politics.getByRole('meter', { name: 'Občanské svobody' })).toBeVisible()
+  await expect(politics).toContainText('Středočeský kraj')
+  await expect(politics).not.toContainText(/seats renewed|Pending|Social protection|Elected government/)
+  await nav.getByRole('button', { name: 'Diplomacie' }).click()
+  const relations = panel.locator('.bilateral-relations')
+  for (const search of ['nemecko', 'Germany', 'DEU']) {
+    await relations.getByRole('searchbox').fill(search)
+    await expect(relations.getByRole('rowheader', { name: 'Německo' })).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Nastavení', exact: true }).click()
+  await page.getByRole('dialog').getByLabel('Jazyk').selectOption('en')
+  await page.keyboard.press('Escape')
+  await expect(relations.getByRole('rowheader', { name: 'Germany' })).toBeVisible()
+  await expect(page.getByLabel('Explore country', { exact: true })).toHaveValue('CZE')
+})
+
 test('shows historical vital rates and monthly population changes in Overview', async ({ page, request }) => {
   test.setTimeout(60_000)
   const openingPath = '/api/v1/worlds/world-2000'
@@ -2752,7 +3041,7 @@ test('opens the local fleet before the national overview and separates current c
   await expect(vessels.getByRole('rowheader', { name: /^(Aircraft|Tanks|Armored vehicles)$/ })).toHaveCount(0)
   expect(local.carrierAirGroups).toMatchObject([{ ship: 1, fighters: 1, aboard: 1, flight: null }])
   await expect(detail.locator('.carrier-aviation')).toContainText('Aircraft carrier 1')
-  await expect(detail.locator('.carrier-aviation .totals b')).toHaveText(['1', '0'])
+  await expect(detail.locator('.carrier-aviation .totals b')).toHaveText(['1'])
   await expect(detail.locator('.carrier-aviation svg')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Military', exact: true })).toHaveCount(0)
   await expect(detail.getByRole('region', { name: 'Regional equipment' })).toHaveCount(0)
@@ -2764,7 +3053,7 @@ test('opens the local fleet before the national overview and separates current c
   const value = label => fleet.getByText(label, { exact: true }).locator('..').getByRole('definition')
   await expect(value('Surface fleet')).toHaveText('6')
   await expect(value('Of which aircraft carriers')).toHaveText('1')
-  await expect(fleet.locator('.carrier-aviation .totals b')).toHaveText(['1', '0'])
+  await expect(fleet.locator('.carrier-aviation .totals b')).toHaveText(['1'])
   await expect(value('Submarines')).toHaveText('2')
   const inventory = page.getByRole('table', { name: 'Equipment inventory' })
   async function checkInventory(name, count, level) {
@@ -3038,7 +3327,8 @@ test('World 2000 opens the fleet for the clicked country and area in Czech', asy
     page.waitForResponse(response => response.url().endsWith(endpoint) && response.ok()),
     marker.click(),
   ])
-  const panel = page.getByRole('complementary', { name: 'Flotila · ' + area.region })
+  const regionName = area.region === 'New South Wales' ? 'Nový Jižní Wales' : area.region
+  const panel = page.getByRole('complementary', { name: 'Flotila · ' + regionName })
   await expect(panel.getByRole('heading', { name: 'Austrálie', exact: true })).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Celostátní přehled armády' })).toBeVisible()
   await expect(panel.locator('dl > div').filter({ hasText: 'Personál námořnictva' }).getByRole('definition'))
@@ -3051,7 +3341,7 @@ test('World 2000 opens the fleet for the clicked country and area in Czech', asy
   await expect(ships.getByRole('rowheader').first().locator('svg')).toBeVisible()
   await expect(panel.getByLabel('Armáda podle státu')).toHaveCount(0)
   await page.setViewportSize({ width: 390, height: 780 })
-  const mobile = page.getByRole('dialog', { name: 'Flotila · ' + area.region })
+  const mobile = page.getByRole('dialog', { name: 'Flotila · ' + regionName })
   await expect(mobile.getByRole('button', { name: 'Zavřít detail flotily' })).toBeFocused()
   await expect.poll(() => mobile.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
   await expect.poll(() => mobile.locator('.equipment-inventory').evaluate(el => el.scrollWidth <= el.parentElement.clientWidth + 1)).toBe(true)

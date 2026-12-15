@@ -220,7 +220,8 @@ internal static class EnterpriseEconomy
         var need = Math.Clamp(.22 + .13 * tech + .02 * d.Milestones.Length, .2, .8);
         var skilled = old?.SkilledShare ?? .14 + .42 * d.Education;
         var migration = country.Progress?.SkillBalance ?? d.Observation.NetMigration * .78 * Math.Clamp(skilled + .1, 0, 1);
-        var retrained = Math.Min(unemployed * .04, Math.Max(0, need - skilled) * workforce * .025) * d.Education;
+        var retrained = Math.Min(unemployed * .04, Math.Max(0, need - skilled) * workforce * .025) * d.Education
+            * (country.PlayerEffect?.Retraining ?? 1);
         skilled = Math.Clamp(skilled + (retrained + migration - skilled * d.Observation.NetMigration * .78) /
             Math.Max(1, workforce) + (.16 + .5 * d.Education - skilled) * .004, .05, .95);
         var missing = workforce * Math.Max(0, need - skilled);

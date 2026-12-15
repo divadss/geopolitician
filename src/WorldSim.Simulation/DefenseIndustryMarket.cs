@@ -10,7 +10,8 @@ internal sealed partial class DefenseIndustryMarket
     private readonly Scenario _scenario;
     private readonly Dictionary<string, CountryDefinition> _countries;
     private readonly Dictionary<string, string> _currency;
-    private readonly Dictionary<string, string[]> _partners;
+    private readonly record struct Partner(string Key, BilateralRelationship? Opening);
+    private readonly Dictionary<string, Dictionary<string, Partner>> _partners;
 
     internal DefenseIndustryMarket(Scenario scenario)
     {
@@ -22,10 +23,15 @@ internal sealed partial class DefenseIndustryMarket
         var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var large = scenario.Countries.OrderByDescending(c => c.Regions.Sum(r => r.MonthlyOutputMillions * r.IndustrialShare)
             / rates[c.CurrencyId]).Take(8).Select(c => c.Id).ToArray();
-        _partners = scenario.Countries.ToDictionary(c => c.Id, c => trade[c.Id]
-            .OrderByDescending(l => l.MonthlyValueUsdMillions).Select(l => owner[l.FromRegionId]).Distinct().Take(10)
-            .Concat((scenario.Security?.OpeningRelationships?.GetValueOrDefault(c.Id, []) ?? []).Select(r => r.PartnerId))
-            .Concat(large).Where(id => id != c.Id).Distinct().ToArray());
+        _partners = scenario.Countries.ToDictionary(c => c.Id, c =>
+        {
+            var ties = (scenario.Security?.OpeningRelationships?.GetValueOrDefault(c.Id, []) ?? [])
+                .DistinctBy(r => r.PartnerId).ToDictionary(r => r.PartnerId);
+            return trade[c.Id].OrderByDescending(l => l.MonthlyValueUsdMillions)
+                .Select(l => owner[l.FromRegionId]).Distinct().Take(10)
+                .Concat(ties.Keys).Concat(large).Where(id => id != c.Id).Distinct()
+                .ToDictionary(id => id, id => new Partner(BilateralDiplomacy.Key(c.Id, id), ties.GetValueOrDefault(id)));
+        });
     }
 
     private sealed class Book(DefenseState force, CountryState government, RegionDefinition[] regions, double budget,
@@ -41,7 +47,8 @@ internal sealed partial class DefenseIndustryMarket
         public IndustryPartnership? Program;
         public double Imports, Exports, Domestic;
         public string Id => Force.CountryId;
-        public double Room => Math.Max(0, Firms.Sum(f => f.Capacity) - Exports - Domestic);
+        private readonly double _capacity = firms.Sum(f => f.Capacity);
+        public double Room => Math.Max(0, _capacity - Exports - Domestic);
         public double Open => (Government.Institutions?.Practice.Axes.Economic.Trade ?? 50) / 100;
     }
 
@@ -53,6 +60,7 @@ internal sealed partial class DefenseIndustryMarket
         var regions = world.Regions.ToDictionary(r => r.Id);
         var governments = world.Countries.ToDictionary(c => c.Id);
         var books = new Dictionary<string, Book>(StringComparer.Ordinal);
+        var wars = WarCoalition.Hostilities(security);
         var disputes = BilateralDiplomacy.IndexDisputes(security.Disputes, new HashSet<string>());
         var materials = world.Commodities?.MaterialCost ?? 1;
         foreach (var force in forces)
@@ -99,15 +107,20 @@ internal sealed partial class DefenseIndustryMarket
             if (buyer.Budget <= 0) continue;
             var old = buyer.Force.Industry;
             var prior = (old?.Deals ?? []).Where(d => d.Buyer == buyer.Id).ToDictionary(d => d.Seller);
-            var ties = _scenario.Security?.OpeningRelationships?.GetValueOrDefault(buyer.Id, []) ?? [];
+            var partners = _partners[buyer.Id];
             var offers = new List<(Book Seller, double Score, double Relation)>();
-            foreach (var id in _partners[buyer.Id].Concat(prior.Keys).Distinct())
+            foreach (var (id, partner) in partners) Consider(id, partner);
+            // A saved contract can outlive the scenario's original set of partners.
+            foreach (var id in prior.Keys)
+                if (!partners.ContainsKey(id)) Consider(id, new(BilateralDiplomacy.Key(buyer.Id, id), null));
+
+            void Consider(string id, Partner partner)
             {
-                if (!books.TryGetValue(id, out var seller)) continue;
-                var dispute = disputes.GetValueOrDefault(BilateralDiplomacy.Key(buyer.Id, id));
-                var relation = BilateralDiplomacy.Score(buyer.Id, id, ties.FirstOrDefault(r => r.PartnerId == id),
-                    dispute, security.DiplomaticRelations);
-                var reason = Restriction(dispute is { WarSince: not null, PeaceOn: null }, relation, seller.Open, buyer.Open);
+                if (!books.TryGetValue(id, out var seller)) return;
+                var dispute = disputes.GetValueOrDefault(partner.Key);
+                var relation = BilateralDiplomacy.Score(buyer.Id, id, partner.Opening,
+                    dispute, security.DiplomaticRelations, partner.Key);
+                var reason = Restriction(wars.Contains(partner.Key), relation, seller.Open, buyer.Open);
                 if (reason != null)
                 {
                     var ban = new IndustryRestriction(id, buyer.Id, reason);
@@ -116,9 +129,9 @@ internal sealed partial class DefenseIndustryMarket
                     if (prior.ContainsKey(id))
                         events.Add(new($"industry-ban-{buyer.Id}-{id}-{month:yyyyMM}", "IndustryEmbargo", month.AddMonths(1),
                             buyer.Id, null, "Export embargo", "An existing public contract was suspended.", null, PartnerCountryId: id));
-                    continue;
+                    return;
                 }
-                if (seller.Room <= 0 || seller.Budget <= 0) continue;
+                if (seller.Room <= 0 || seller.Budget <= 0) return;
                 var affinity = Math.Min(relation.FromFirst, relation.FromSecond);
                 var score = affinity + seller.Open * 15 - 22 * (seller.Cost - 1) + (prior.ContainsKey(id) ? 12 : 0);
                 offers.Add((seller, score, affinity));

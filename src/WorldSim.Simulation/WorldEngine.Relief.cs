@@ -36,9 +36,8 @@ public sealed partial class WorldEngine
                     (aid?[to].Received ?? 0) + (aid?[to].Sent ?? 0);
                 if (gap <= CapacityAllocator.QuantityTolerance) continue;
                 var donor = world.Countries[owners[from]];
-                if (donor.Institutions?.HasState != true || world.Security?.Disputes.Any(d => d.PeaceOn == null &&
-                    d.WarSince != null && (d.SideA == donor.Id && d.SideB == programme.CountryId ||
-                    d.SideB == donor.Id && d.SideA == programme.CountryId)) == true) continue;
+                if (donor.Institutions?.HasState != true ||
+                    world.Security?.Disputes.Any(d => d.Opposes(donor.Id, programme.CountryId)) == true) continue;
 
                 var surplus = world.Regions[from].FoodStock + supply.Harvest - supply.Exports -
                     (aid?[from].Sent ?? 0) - 3 * supply.Demand;
@@ -163,9 +162,8 @@ public sealed partial class WorldEngine
             if (surplus <= 0) continue;
             var affinity = AccessModel.Affinity(_scenario, world, donor.Id, recipient.Id);
             var patron = _scenario.Countries[owners[to]].Access?.Patron == donor.Id;
-            if (affinity < (patron ? 0 : 20) || world.Security?.Disputes.Any(d => d.PeaceOn == null &&
-                d.WarSince != null && (d.SideA == donor.Id && d.SideB == recipient.Id ||
-                d.SideB == donor.Id && d.SideA == recipient.Id)) == true) continue;
+            if (affinity < (patron ? 0 : 20) ||
+                world.Security?.Disputes.Any(d => d.Opposes(donor.Id, recipient.Id)) == true) continue;
             var available = capacities?[i] ?? route.MonthlyCapacity;
             var amount = Math.Min(available * (patron ? .6 : .32), Math.Min(gap, surplus));
             if (amount <= 1e-6) continue;

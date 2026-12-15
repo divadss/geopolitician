@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { czechName } from '../web/src/observer/region-codes.ts'
-import { czechPlaces } from '../web/src/observer/place-labels.ts'
+import { czechPlaces, czechRegions } from '../web/src/observer/place-labels.ts'
 
 const [directory, base] = process.argv.slice(2)
 const check = base === '--check'
@@ -260,7 +260,7 @@ for (const [input, output, national] of layers) {
   if (input === 'neutral' || !neutral) continue
   const czech = features.map((feature, i) => {
     const { id, name } = feature.properties
-    const translated = national ? shortCzechNames.get(id) ?? czechName(id) : czechPlaces[name]
+    const translated = national ? shortCzechNames.get(id) ?? czechName(id) : czechRegions[id] ?? czechPlaces[name]
     return translated && translated !== labels[i].properties.text.replaceAll('\n', ' ')
       ? label(feature, national, translated) : labels[i]
   })

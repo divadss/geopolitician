@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
 using WorldSim.Application;
 using WorldSim.Core;
+using WorldSim.Simulation;
 
 namespace WorldSim.Server;
 
@@ -200,7 +201,7 @@ internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, doubl
     FoodCrossing? Shipping = null);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
 internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator,
-    RouteEndpoint? Gateway, RouteEndpoint? Departure);
+    RouteEndpoint? Gateway, RouteEndpoint? Departure, string? RouteId);
 internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
 internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity, string? ActiveRestriction = null);
 internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements, MaritimeMonth? Maritime);
@@ -212,7 +213,7 @@ internal sealed record WorldView(
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
     IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers, IReadOnlyList<JourneyView> Journeys,
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
-    IReadOnlyList<RegionalControlDispute> ContestedControl,
+    IReadOnlyList<RegionalControlDispute> ContestedControl, IReadOnlyList<string> OppositionRegions,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
     object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null);
@@ -474,7 +475,7 @@ internal static class WorldViews
                         terminals?.TryGetValue(a, out var from) == true && terminals.TryGetValue(b, out var to)
                         ? passage with { FromPort = from.Name, ToPort = to.Name } : null)).ToArray())
                 : null),
-            new(() => world.Tourism?.Flows.Select(flow =>
+            new(() => world.Tourism?.Flows.Select((flow, index) =>
             {
                 var (origin, destination) = atlas.Endpoints(flow.Mode, flow.DepartureRegionId ?? flow.FromRegionId, flow.GatewayRegionId ?? flow.ToRegionId);
                 if (flow.Mode is "air" or "sea" && atlas.Routes?.TryGetValue((flow.Mode, origin.Id, destination.Id), out var connection) == true)
@@ -482,10 +483,14 @@ internal static class WorldViews
                     if (flow.DepartureRegionId != null) origin = origin with { Name = connection.From.Name };
                     if (flow.GatewayRegionId != null) destination = destination with { Name = connection.To.Name };
                 }
+                var link = scenario.Tourism?.Links.ElementAtOrDefault(index);
+                var routeId = link != null && link.FromRegionId == flow.FromRegionId && link.ToRegionId == flow.ToRegionId &&
+                    link.Mode == flow.Mode && InterventionMarket.OffersSeats(link)
+                    ? InterventionMarket.RouteKey(index, link) : null;
                 return new PassengerRouteView(flow.DepartureRegionId == null ? origin : territories[flow.FromRegionId],
                     flow.GatewayRegionId == null ? destination : territories[flow.ToRegionId], flow,
                     flow.OperatorRegionId is { } region ? territories[region] : null,
-                    flow.GatewayRegionId == null ? null : destination, flow.DepartureRegionId == null ? null : origin);
+                    flow.GatewayRegionId == null ? null : destination, flow.DepartureRegionId == null ? null : origin, routeId);
             }).ToArray() ?? []),
             new(() => world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
                 territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
@@ -904,7 +909,10 @@ internal static class WorldViews
             (double)run.ClockRemainder / SimulationClock.Day, 0, countries,
             common?.Events ?? JournalViews.Recent(runner, scenario, world), routes, null,
             [], [], null, civicMarkers, battleMarkers, [], common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
-            world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
+            world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [],
+            (world.Security?.CivilConflicts ?? []).Where(c => c.AsOf <= world.Date && c.ResolvedOn == null)
+                .SelectMany(c => c.Regions).Where(r => r.Opposition > 50).Select(r => r.RegionId).ToArray(),
+            (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||
                 item.FromCountryId == territoryId || item.ToCountryId == territoryId)

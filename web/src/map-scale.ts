@@ -1,4 +1,36 @@
-import type { CivilTerminal, HistoricalTransportSite } from './api'
+import type { CivilTerminal, HistoricalTransportSite, MilitaryMarker } from './api'
+
+// Sum before ranking so the first badge to claim space represents the largest total.
+export function armyBadges(markers: readonly MilitaryMarker[], scale: 'country' | 'region' | 'detail') {
+  const groups = new Map<string, { anchor: MilitaryMarker; personnel: number }>()
+  for (const item of markers) {
+    if (item.national || item.approximateSite || item.personnel <= 0) continue
+    if (scale !== 'country') {
+      // Fleets at sea have their own markers.
+      if (item.service === 'Summary' || (item.service === 'Navy' && item.territory.id.startsWith('sea-'))) continue
+    }
+    const key = scale === 'country' ? item.countryId : JSON.stringify([item.countryId, item.territory.id])
+    const group = groups.get(key)
+    // A server total already includes this country's regional rows.
+    if (!group || item.service === 'Summary') {
+      groups.set(key, { anchor: item, personnel: item.personnel })
+    } else if (group.anchor.service !== 'Summary') {
+      group.personnel += item.personnel
+      if (item.personnel > group.anchor.personnel) group.anchor = item
+    }
+  }
+  const ranked = [...groups.values()].map(({ anchor, personnel }) =>
+    anchor.personnel === personnel ? anchor : { ...anchor, personnel })
+    .sort((a, b) => b.personnel - a.personnel || a.countryId.localeCompare(b.countryId) ||
+      a.territory.id.localeCompare(b.territory.id))
+  if (scale !== 'region') return ranked
+  const seen = new Set<string>()
+  return ranked.filter(({ territory }) => {
+    if (seen.has(territory.id)) return false
+    seen.add(territory.id)
+    return true
+  })
+}
 
 // Keep ranks global so a small facility cannot replace a major one on a pan.
 // Rank different units separately and use the best rank for multi-use ports.

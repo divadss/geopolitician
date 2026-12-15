@@ -1,0 +1,141 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// Each round uses the signatories at its start. A new partner can invite others
+// in the next round, never recursively on the day it enters.
+internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState security, ConstitutionalState? constitution,
+    Dictionary<string, CountryState> countries, Dictionary<string, DefenseState> forces, DateOnly date,
+    ImmutableArray<WorldEvent>.Builder events)
+{
+    private readonly List<DisputeState> _wars = [.. security.Disputes.Where(d =>
+        d.WarSince != null && d.PeaceOn == null && d.DomesticOpposition == null)];
+    private Dictionary<string, DisputeState>? _pairs;
+
+    public bool Opposed(string a, string b) => _wars.Any(w => w.Opposes(a, b));
+
+    public static bool Due(DisputeState war, DateOnly date) =>
+        war.WarSince is { } start && war.PeaceOn == null && war.DomesticOpposition == null &&
+        war.SideA != war.SideB && date > start && (date.DayNumber - start.DayNumber) % 30 == 0 &&
+        (war.Campaign != null || war.Battles.IsEmpty || war.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null));
+
+    private BilateralScore Relations(string a, string b)
+    {
+        _pairs ??= BilateralDiplomacy.IndexDisputes(security.Disputes,
+            scenario.Security!.Disputes.Where(d => d.Modeled).Select(d => d.Id).ToHashSet(StringComparer.Ordinal));
+        var key = BilateralDiplomacy.Key(a, b);
+        var pair = _pairs.GetValueOrDefault(key);
+        var opening = pair == null && security.DiplomaticRelations?.ContainsKey(key) != true
+            ? scenario.Security!.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b) : null;
+        return BilateralDiplomacy.Score(a, b, opening, pair, security.DiplomaticRelations);
+    }
+
+    private bool Authorized(string id) => countries.TryGetValue(id, out var government) &&
+        government.Institutions?.HasState != false && government.GovernmentSupport >= 45 &&
+        forces.GetValueOrDefault(id) is { ActivePersonnel: > 0 } force &&
+        force.Governance?.CanAuthorize != false && force.Governance?.CanContinue != false;
+
+    // An invitation is observable during the crisis. Cabinets still have to approve at declaration.
+    public ImmutableArray<string> Invite(string sponsor, string target)
+    {
+        if (!Authorized(sponsor)) return [];
+        return [.. countries.Keys.Where(id => id != sponsor && id != target && Authorized(id) &&
+            Relations(id, target).FromFirst <= -60 && Relations(id, sponsor).FromFirst >= 0 &&
+            !Opposed(id, sponsor) && !Opposed(id, target)).Order(StringComparer.Ordinal)];
+    }
+
+    public DisputeState Negotiate(DisputeState war, bool opening, OpinionCrisis? crisis = null)
+    {
+        if (war.DomesticOpposition != null || war.SideA == war.SideB ||
+            opening && (war.Initiator == null || !Authorized(war.Initiator))) return war;
+        var episode = war.ActiveWarId ?? war.Id;
+        var sides = war.Members().ToDictionary(p => p.CountryId, p => p.Ally, StringComparer.Ordinal);
+        sides.Add(war.SideA, war.SideA);
+        sides.Add(war.SideB, war.SideB);
+        var sponsors = sides.Where(s => (!opening || s.Key == war.Initiator) && Authorized(s.Key))
+            .OrderBy(s => s.Key, StringComparer.Ordinal).GroupBy(s => s.Value).ToArray();
+        var pacts = (security.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date)
+            .OrderBy(p => p.Id, StringComparer.Ordinal).SelectMany(p => p.Members.Select(id => (id, pact: p)))
+            .ToLookup(x => x.id, x => x.pact, StringComparer.Ordinal);
+        var reserved = (scenario.Security!.Disputes.FirstOrDefault(d => d.Id == war.Id)?.Fronts ?? [])
+            .SelectMany(f => f.Coalition ?? []).Select(m => m.CountryId).ToHashSet(StringComparer.Ordinal);
+        var partners = war.Partners ?? [];
+        var refusals = (war.Refusals ?? []).ToDictionary(r => r.CountryId);
+        var proposals = new List<(string Country, string Sponsor, string Ally, string Basis, double Score, double Draw)>();
+        bool Incompatible(string a, string b) => pacts[a].Any(p => p.Members.Contains(b)) ||
+            constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true;
+        foreach (var id in countries.Keys.Order(StringComparer.Ordinal))
+        {
+            if (crisis?.Invited?.Contains(id) == false || sides.ContainsKey(id) || partners.Any(p => p.CountryId == id) || reserved.Contains(id) || !Authorized(id) ||
+                war.Campaign is { } campaign && (campaign.Initiators.Contains(id) || campaign.Allies.Contains(id))) continue;
+            var offers = new List<(string Sponsor, string Ally, string Basis, double Score)>();
+            foreach (var side in sponsors)
+            {
+                var ally = side.Key;
+                var opponent = ally == war.SideA ? war.SideB : war.SideA;
+                var hostility = -Relations(id, opponent).FromFirst;
+                var defending = !opening && war.Initiator == opponent && war.Chronicle?.FirstContact != null;
+                if (hostility < 60 && (!defending || !pacts.Contains(id) || hostility < -35)) continue;
+                if (Opposed(id, opponent) || sides.Any(s => s.Value == ally ? Opposed(id, s.Key) :
+                    Incompatible(id, s.Key))) continue;
+                foreach (var (sponsor, _) in side)
+                {
+                    var pact = pacts[id].FirstOrDefault(p => p.Members.Contains(sponsor) &&
+                        (p.Id != "japanTreaty" || sponsor == "JPN"));
+                    var defensive = defending && pact != null && sponsor == ally &&
+                        war.Councils?.Any(c => c.Activated && c.Treaty == pact.Name) == true;
+                    // Solidarity with an ally of an ally is voluntary, not an invocation of its treaty.
+                    var voluntary = defending && pact != null && sponsor != ally && countries[id].GovernmentSupport >= 65;
+                    if (!defensive && !voluntary && hostility < 60) continue;
+                    var ties = Relations(id, sponsor);
+                    var affinity = Math.Min(ties.FromFirst, ties.FromSecond);
+                    if (affinity < (voluntary ? 65 : pact == null ? 40 : 0)) continue;
+                    var willingness = .55 * countries[id].GovernmentSupport + .35 * (defensive ? pact!.Credibility : voluntary ? .5 * pact!.Credibility : hostility)
+                        + .25 * affinity - .35 * (forces[id].Service?.Weariness ?? 0);
+                    offers.Add((sponsor, ally, defensive ? pact!.Name : voluntary ? "Voluntary support" : "Diplomatic agreement", willingness));
+                }
+            }
+            if (offers.Count == 0) continue;
+            var offer = offers.MaxBy(o => o.Score);
+            var draw = RandomEventCalendar.Sample(scenario.EventSeed, date, "coalition-talks", $"{episode}/{id}");
+            if (refusals.TryGetValue(id, out var refusal) && refusal.Ally == offer.Ally &&
+                (date.DayNumber - refusal.On.DayNumber < 90 || offer.Score < refusal.Score + 8)) continue;
+            proposals.Add((id, offer.Sponsor, offer.Ally, offer.Basis, offer.Score, draw));
+        }
+
+        // Resolve competing offers simultaneously. Incompatible candidates cannot win by country code.
+        var acceptedThisRound = new List<(string Id, string Ally)>();
+        foreach (var offer in proposals.OrderByDescending(o => o.Score + (o.Draw - .5) * 32).ThenByDescending(o => o.Draw))
+        {
+            var id = offer.Country;
+            var conflict = acceptedThisRound.Any(p => p.Ally == offer.Ally ? Opposed(p.Id, id) : Incompatible(p.Id, id));
+            var accepted = !conflict && offer.Score + (offer.Draw - .5) * 32 >= 64;
+            var talk = $"{date:yyyyMMdd}/talks/{episode}/{id}";
+            var target = offer.Ally == war.SideA ? war.SideB : war.SideA;
+            events.Add(new(talk, "negotiation", date, offer.Sponsor, null,
+                    accepted ? "Coalition agreement reached" : conflict ? "Conflicting obligations" : "Insufficient support",
+                    $"{offer.Sponsor} + {id} · {target} · {offer.Basis}", crisis?.Invited is { Length: > 0 }
+                        ? crisis.EventId + "/invitations" : null, PartnerCountryId: id));
+            if (!accepted)
+            {
+                refusals[id] = new(id, offer.Ally, offer.Score, date, conflict ? "Conflicting obligations" : "Insufficient support");
+                continue;
+            }
+            refusals.Remove(id);
+            partners = partners.Add(new(id, offer.Ally, offer.Sponsor, date, offer.Basis, opening,
+                JointPeace: opening && offer.Score >= 90));
+            acceptedThisRound.Add((id, offer.Ally));
+            events.Add(new(talk + "/entry", "war_entry", date, id, null,
+                opening ? "Joint declaration of war" : "Joined an ongoing war",
+                $"{offer.Ally} + {id} · {target} · {offer.Basis}", talk, PartnerCountryId: target));
+        }
+        if (partners.Length > (war.Partners?.Length ?? 0))
+            war = war with { Partners = partners };
+        if (war.Refusals != null || refusals.Count > 0)
+            war = war with { Refusals = refusals.Count == 0 ? null : [.. refusals.Values] };
+        _wars.RemoveAll(d => d.Id == war.Id);
+        _wars.Add(war);
+        return war;
+    }
+}

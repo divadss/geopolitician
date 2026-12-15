@@ -10,7 +10,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
     {
         var closingDate = date.AddDays(-1);
         var newResults = state.Disputes.Where(dispute => dispute.DomesticOpposition is null)
-            .SelectMany(dispute => dispute.Battles.Where(battle => battle.ClosedOn == closingDate && Math.Abs(battle.Score) == 100)
+            .SelectMany(dispute => dispute.Battles.Where(battle => battle.LocalParties == null && battle.ClosedOn == closingDate && Math.Abs(battle.Score) == 100)
                 .Select(battle => (Dispute: dispute, Battle: battle))).ToArray();
         if (newResults.Length == 0 && state.Occupations is not { IsEmpty: false } &&
             state.ContestedControl is not { IsEmpty: false }) return state;

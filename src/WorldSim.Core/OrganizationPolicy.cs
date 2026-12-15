@@ -1,0 +1,65 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+public sealed record OrganizationAction(string Body, string Country, DateOnly On, string Decision,
+    int Yes = 0, int Total = 0, string? Partner = null);
+
+public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actions,
+    ImmutableArray<OrganizationAction> Suspensions, DateOnly? AfricanUnion,
+    string? EftaPartner, DateOnly? AgreementOn)
+{
+    public static bool Active(string id) => id is not ("APEC" or "SAARC" or "OECD");
+
+    public static HashSet<string> Roster(Scenario scenario, WorldState world, string body)
+    {
+        if (!Active(body)) return [];
+        var votes = scenario.Security?.VotingBodies?.FirstOrDefault(b => b.Id == body);
+        if (votes != null)
+            return [.. votes.EligibleSeats(world.Date, world.Security?.Memberships ?? []).Select(s => s.CountryId)];
+        var catalog = scenario.History?.Organizations.FirstOrDefault(o => o.Id == body);
+        if (catalog == null || catalog.EffectiveSince > world.Date) return [];
+        var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
+        HashSet<string> members = bloc == null
+            ? [.. catalog.Members.Where(id => !(catalog.MemberSince?.GetValueOrDefault(id) > world.Date)
+                && !(catalog.Restrictions?.GetValueOrDefault(id)?.Since <= world.Date))]
+            : [.. bloc.Members];
+        foreach (var change in world.Security?.Memberships ?? [])
+            if (change.BodyId == body && change.EffectiveOn <= world.Date)
+            {
+                if (change.Status == MembershipStatus.Member) members.Add(change.CountryId);
+                else members.Remove(change.CountryId);
+            }
+        foreach (var action in world.Organizations?.Suspensions ?? [])
+            if (action.Body == body) members.Remove(action.Country);
+        return members;
+    }
+
+    public static double AseanReduction(DateOnly start, DateOnly month) =>
+        Math.Clamp(.20 + .05 * (month.Year - start.Year), .20, .80);
+
+    public static IEnumerable<OrganizationAction> Remedies(Scenario scenario, WorldState world)
+    {
+        if (world.Security?.TradeCases is not { Length: > 0 } cases) yield break;
+        var members = Roster(scenario, world, "WTO");
+        foreach (var dispute in cases)
+        {
+            if (dispute.SettledOn != null || dispute.Panel is not { AdoptedOn: not null, ImplementationDueOn: { } due,
+                ClosedOn: null, ImplementedOn: null } panel || due >= world.Date) continue;
+            var item = (scenario.Security?.TradeCases ?? []).Concat(world.Security.ModeledTradeCases ?? [])
+                .FirstOrDefault(d => d.Id == dispute.CaseId && d.BodyId == "WTO");
+            if (item == null || !members.Contains(item.Respondent) || !members.Contains(item.Complainant)) continue;
+            yield return panel.Reviews?.LastOrDefault(r => r.ReportedOn <= world.Date)?.Compliant == false
+                ? new("WTO", item.Complainant, world.Date, "Authorized retaliation", Partner: item.Respondent)
+                : new("WTO", item.Respondent, world.Date, "Compensation", Partner: item.Complainant);
+        }
+    }
+
+    public static bool LabourAccess(WorldState world, string a, string b) =>
+        world.Europe?.LabourAccess(a, b) == true || IslandEconomy.LabourAccess(a, b)
+        || Shared(world, "GCC", a, b) || Shared(world, "MERCOSUR", a, b);
+
+    public static bool Shared(WorldState world, string body, string a, string b) =>
+        world.Blocs?.Any(x => x.Id == body && x.Dissolved == null && x.Members.Contains(a) && x.Members.Contains(b)) == true &&
+        world.Organizations?.Suspensions.Any(x => x.Body == body && (x.Country == a || x.Country == b)) != true;
+}

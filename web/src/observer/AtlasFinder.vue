@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { reportText } from './reports'
 import { computed, ref, shallowRef, onMounted } from 'vue'
 import { type AtlasCountry, type World, type WorldEvent, type Scenario, type HistoricalInfrastructure } from '../api'
 import { loadPlaces, loadInfrastructure, type Place } from './geography-data'
-import { localPlace, czechPlaces, localLocation } from './place-names'
+import { localPlace, localRegion, czechPlaces, localLocation } from './place-names'
 import { metricAvailable, metrics, type Metric } from '../map-metrics'
 import { organizations } from './geography'
 import { czechName, displayCountry, fold } from './preferences'
@@ -39,18 +40,18 @@ const primary = computed(() => {
   return list
 })
 const regions = computed(() => props.atlas.flatMap(c => c.regions.map(r =>
-  entry(localPlace(r.name), t('Region') + ' · ' + displayCountry(c), () => emit('inspect',r.id),
+  entry(localRegion(r), t('Region') + ' · ' + displayCountry(c), () => emit('inspect',r.id),
     [r.name,czechPlaces[r.name],r.id,...(r.aliases ?? [])].join(' ')))))
 const parties = computed(() => {
   const names = new Map(props.world.countries.map(c => [c.id, displayCountry(c)]))
   return (props.directory ?? []).flatMap(p => p.names.map(name =>
-    entry(name,t('Party')+' · '+(names.get(p.id) ?? p.id),()=>emit('inspect',p.id,true))))
+    entry(t(name),t('Party')+' · '+(names.get(p.id) ?? p.id),()=>emit('inspect',p.id,true),name)))
 })
 const groups = computed(() => [
-  ...(props.world.constitution?.federations ?? []).map(f => entry(f.name,f.id,()=>emit('inspect',f.chair))),
+  ...(props.world.constitution?.federations ?? []).map(f => entry(displayCountry(f),f.id,()=>emit('inspect',f.chair),f.name)),
   ...(props.worldId === 'world-2000' ? Object.keys(organizations).map(org => entry(org,t('Opening membership'),()=>emit('organization',org))) : []),
 ])
-const news = computed(() => props.news.map(e => entry(e.title,e.date,()=>emit('story',e),e.explanation)))
+const news = computed(() => props.news.map(e => entry(t(e.title),e.date,()=>emit('story',e),[e.title,e.explanation,reportText(e.explanation)].join(' '))))
 const places = computed(() => cities.value.map(({properties:p,geometry}) =>
   entry(localPlace(p.name),t('City')+' · '+localPlace(p.territory),()=>emit('place',...geometry.coordinates),
     [p.name,czechPlaces[p.name],p.territory].join(' '))))

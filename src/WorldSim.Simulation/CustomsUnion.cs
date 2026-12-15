@@ -96,6 +96,31 @@ internal sealed class CustomsUnion
                         agreements[i, j] = agreements[j, i] = default;
             }
         }
+        var asean = OrganizationPolicy.Roster(_scenario, opening, "ASEAN");
+        var mercosur = OrganizationPolicy.Roster(_scenario, opening, "MERCOSUR");
+        var efta = OrganizationPolicy.Roster(_scenario, opening, "EFTA");
+        var wto = OrganizationPolicy.Roster(_scenario, opening, "WTO");
+        var partner = opening.Organizations?.EftaPartner;
+        if (asean.Count > 1 || partner != null)
+        {
+            if (ReferenceEquals(agreements, schedule.Agreements)) agreements = (Preference[,])agreements.Clone();
+            var reduction = OrganizationPolicy.AseanReduction(_scenario.Start, date.AddMonths(-1));
+            foreach (var a in asean.Where(_index.ContainsKey))
+                foreach (var b in asean.Where(_index.ContainsKey))
+                    if (a != b) agreements[_index[a], _index[b]] = new("ASEAN", reduction, reduction / 2);
+            if (partner != null && _index.TryGetValue(partner, out var p))
+                foreach (var member in efta.Where(_index.ContainsKey))
+                    agreements[p, _index[member]] = agreements[_index[member], p] = new("EFTA", .5, .15);
+        }
+        foreach (var action in opening.Organizations?.Suspensions ?? [])
+            if (action.Body == "MERCOSUR" && _index.TryGetValue(action.Country, out var suspended))
+            {
+                if (ReferenceEquals(agreements, schedule.Agreements)) agreements = (Preference[,])agreements.Clone();
+                for (var j = 0; j < countries.Length; j++)
+                    if (agreements[suspended, j].Name == "MERCOSUR")
+                        agreements[suspended, j] = agreements[j, suspended] = default;
+            }
+
         if (opening.Constitution is { Federations.Length: > 0 } changes)
         {
             authority = [.. authority];
@@ -148,6 +173,8 @@ internal sealed class CustomsUnion
                 }
                 else adjustment = proposal;
             }
+            if (group.Any(i => wto.Contains(countries[i].Id)))
+                adjustment = Math.Min(.015, adjustment);
             foreach (var i in group)
             {
                 pressures[i] = pressure;
@@ -155,12 +182,25 @@ internal sealed class CustomsUnion
                     baseline?.Primary?.Year, adjustment, []);
             }
         }
+        // Coordinate the external schedule without treating the internal preference as duty free.
+        var externalMembers = mercosur.Where(_index.ContainsKey).Select(id => _index[id]).Where(i => authority[i] == countries[i].Id).ToArray();
+        if (externalMembers.Length > 1)
+        {
+            var industrial = externalMembers.Average(i => reports[i].Manufactures);
+            var primary = externalMembers.Average(i => reports[i].Primary);
+            var adjustment = externalMembers.Average(i => reports[i].PolicyAdjustment);
+            foreach (var i in externalMembers)
+                reports[i] = reports[i] with { Manufactures = industrial, Primary = primary, PolicyAdjustment = adjustment };
+        }
         var disputes = TradeDiplomacy.Review(opening, date, events, _index, authority, pressures, _seed);
         var bySide = disputes.SelectMany(d => new[] { (authority[_index[d.Initiator]], d),
             (authority[_index[d.Respondent]], d) }).ToLookup(p => p.Item1, p => p.d);
         for (int i = 0; i < countries.Length; i++)
             reports[i] = reports[i] with { Disputes = [.. bySide[authority[i]]] };
-        return new(reports, agreements, disputes, _index) { TradeVote = vote };
+        var result = new CustomsMonth(reports, agreements, disputes, _index) { TradeVote = vote };
+        foreach (var remedy in OrganizationPolicy.Remedies(_scenario, opening))
+            result.ApplyRemedy(_index[remedy.Country], _index[remedy.Partner!], remedy.Decision);
+        return result;
     }
 }
 
@@ -185,6 +225,11 @@ internal sealed class CustomsMonth
         }
     }
 
+    private readonly Dictionary<(int Buyer, int Seller), double> _remedies = [];
+
+    internal void ApplyRemedy(int buyer, int seller, string decision) =>
+        _remedies[(buyer, seller)] = decision == "Compensation" ? -.01 : .02;
+
     public (IndustrialDuties Rates, string? Agreement) Quote(int buyer, int seller, IndustrialDuties? assessed = null)
     {
         var report = Reports[buyer];
@@ -199,7 +244,8 @@ internal sealed class CustomsMonth
             var applied = observed != null && deal.Name == "NAFTA"
                 ? Math.Max(0, observed.Value + report.PolicyAdjustment * (1 - deal.IndustrialReduction) * weight)
                 : rate * weight;
-            return Math.Min(1, applied + (penalty.Sector == name ? penalty.Rate : 0));
+            return Math.Clamp(applied + (penalty.Sector == name ? penalty.Rate : 0)
+                + _remedies.GetValueOrDefault((buyer, seller)), 0, 1);
         }
         return (new(Sector("Machinery", .9, assessed?.Machinery), Sector("Electronics", .75, assessed?.Electronics),
             Sector("Metals", 1.35, assessed?.Metals), Sector("Vehicles", 1.45, assessed?.Vehicles)), deal.Name);

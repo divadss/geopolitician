@@ -292,9 +292,6 @@ button.trade-marker {
 .flag { width: 34px; height: 25px; border-radius: 3px; overflow: hidden; flex: none; }
 .inspector-heading .flag { width: 42px; height: 31px; }
 .flag img, .flag svg { width: 100%; height: 100%; display: block; }
-.profile-list { list-style: none; padding: 0; }
-.profile-list li { display: flex; align-items: flex-start; gap: .6rem; padding: .35rem 0; }
-.profile-list summary { cursor: pointer; }
 .text-button { border: 0; background: transparent; padding: 0 2px; min-height: 22px; color: var(--mint); }
 .breadcrumb { color: var(--mint); font-size: 13px; margin-bottom: 6px; }
 .comparison-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
@@ -384,6 +381,8 @@ dd { margin: 0; text-align: right; }
 .security-relation { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
 .security-relation button, .security-panel table + button { margin-top: 10px; }
 .bilateral-relations { margin-block: 1.15rem; }
+.bilateral-relations thead button { display: inline-flex; align-items: center; gap: 4px; margin-top: 0; text-align: inherit; }
+.bilateral-relations th:not([aria-sort]) button { color: inherit; }
 .relationship-search { display: grid; gap: 5px; }
 .relationship-search input { width: 100%; }
 .bilateral-relations td { font-variant-numeric: tabular-nums; }

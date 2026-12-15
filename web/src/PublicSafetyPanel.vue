@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { percentLabel, numberFormat, dateFormat } from './format'
 import { computed, ref, watch, nextTick } from 'vue'
 import type { PublicSafety, Region, SafetyMonth } from './api'
@@ -121,9 +122,9 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
         <dl aria-label="Reporting and public confidence">
           <div><dt>Reporting rate</dt><dd>{{ percentage(latest.reporting) }}</dd></div>
           <div><dt>Recording rate</dt><dd>{{ percentage(latest.recording) }}</dd></div>
-          <div><dt>Sense of safety</dt><dd>{{ number.format(latest.senseOfSafety) }} / 100</dd></div>
-          <div><dt>Trust in police</dt><dd>{{ number.format(latest.policeTrust) }} / 100</dd></div>
-          <div><dt>Trust in courts</dt><dd>{{ number.format(latest.courtTrust) }} / 100</dd></div>
+          <div><dt>Sense of safety</dt><dd>{{ number.format(latest.senseOfSafety) }} / 100<CreditButton v-if="latest === report.months.at(-1)" metric="safety" /></dd></div>
+          <div><dt>Trust in police</dt><dd>{{ number.format(latest.policeTrust) }} / 100<CreditButton v-if="latest === report.months.at(-1)" metric="police" /></dd></div>
+          <div><dt>Trust in courts</dt><dd>{{ number.format(latest.courtTrust) }} / 100<CreditButton v-if="latest === report.months.at(-1)" metric="court" /></dd></div>
           <div v-if="report.summary.recordedPer100k !== null"><dt>Recorded per 100,000 in 12 months <small v-if="report.months.length">{{ month(report.months[0]!.month) }} – {{ month(report.months.at(-1)!.month) }}</small></dt>
             <dd>{{ number.format(report.summary.recordedPer100k) }}</dd></div>
           <div v-else><dt>Recorded per 100,000 in 12 months</dt><dd>{{ report.months.length }} / 12 months</dd></div>

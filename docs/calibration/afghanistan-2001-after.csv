@@ -1,0 +1,300 @@
+seed,branch,date,start,firstContact,lastContact,peace,phase,partnersUSA,partnersAFG,regionalBattles,occupiedAFG,kabulControl,domesticWars,governmentTerm,leader,authority,serviceDeaths,civilDeaths,displaced,agreement,nuclearUse,civilPhase,regions,opposition,kabulGovernment,kabulOpposition,viability,transfer,objective
+2000,war,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,war,2001-10-07,2001-10-07,,,,,,,0,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,war,2001-10-08,2001-10-07,,,,Diplomatic standoff,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False,,,"",,,,,
+2000,war,2001-10-25,2001-10-07,2001-10-25,2001-10-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,94,"",False,,,"",,,,,
+2000,war,2001-10-27,2001-10-07,2001-10-25,2001-10-26,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,1302,"",False,,,"",,,,,
+2000,war,2001-11-01,2001-10-07,2001-10-25,2001-10-26,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,1302,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-05,2001-10-07,2001-10-25,2001-11-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,1463,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-06,2001-10-07,2001-10-25,2001-11-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,1463,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-13,2001-10-07,2001-10-25,2001-11-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,1463,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-17,2001-10-07,2001-10-25,2001-11-17,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,2,3,1624,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-20,2001-10-07,2001-10-25,2001-11-19,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,7,1946,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-22,2001-10-07,2001-10-25,2001-11-22,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2107,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-23,2001-10-07,2001-10-25,2001-11-22,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2107,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-25,2001-10-07,2001-10-25,2001-11-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,14,2268,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-26,2001-10-07,2001-10-25,2001-11-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,14,2268,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-11-30,2001-10-07,2001-10-25,2001-11-30,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,16,3476,"",False,Regional conflict,34,"Northern Alliance",77.26,22.74,55.65,,Political transition
+2000,war,2001-12-01,2001-10-07,2001-10-25,2001-11-30,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,16,3476,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-03,2001-10-07,2001-10-25,2001-12-03,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,22,3757,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-04,2001-10-07,2001-10-25,2001-12-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,22,3757,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-05,2001-10-07,2001-10-25,2001-12-03,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,22,3757,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-07,2001-10-07,2001-10-25,2001-12-07,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,7,28,4038,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-08,2001-10-07,2001-10-25,2001-12-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,28,4038,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-22,2001-10-07,2001-10-25,2001-12-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,28,4038,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2001-12-31,2001-10-07,2001-10-25,2001-12-31,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,8,32,4319,"",False,Civil war,34,"Northern Alliance",33.14,66.86,40.09,,Political transition
+2000,war,2002-01-01,2001-10-07,2001-10-25,2001-12-31,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,8,32,4319,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-01-08,2001-10-07,2001-10-25,2002-01-08,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,9,38,4577,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-01-09,2001-10-07,2001-10-25,2002-01-08,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,9,38,4577,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-01-14,2001-10-07,2001-10-25,2002-01-14,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,44,4835,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-01-15,2001-10-07,2001-10-25,2002-01-14,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,44,4835,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-01-16,2001-10-07,2001-10-25,2002-01-16,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,50,23151,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-01-17,2001-10-07,2001-10-25,2002-01-16,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,50,23151,"",False,Interim administration,34,"Taliban",95.95,4.05,62.82,2002-01-01,Restore civil government
+2000,war,2002-02-01,2001-10-07,2001-10-25,2002-01-16,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,50,23151,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-12,2001-10-07,2001-10-25,2002-02-12,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,12,58,23419,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-13,2001-10-07,2001-10-25,2002-02-12,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,12,58,23419,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-14,2001-10-07,2001-10-25,2002-02-14,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,12,65,23687,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-15,2001-10-07,2001-10-25,2002-02-14,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,12,65,23687,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-17,2001-10-07,2001-10-25,2002-02-17,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,73,23955,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-18,2001-10-07,2001-10-25,2002-02-17,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,73,23955,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-20,2001-10-07,2001-10-25,2002-02-20,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,82,24223,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-21,2001-10-07,2001-10-25,2002-02-20,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,82,24223,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-22,2001-10-07,2001-10-25,2002-02-22,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,87,24491,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-23,2001-10-07,2001-10-25,2002-02-22,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,87,24491,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-26,2001-10-07,2001-10-25,2002-02-26,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,16,93,24759,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-02-27,2001-10-07,2001-10-25,2002-02-26,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,16,93,24759,"",False,Interim administration,34,"Taliban",89.00,11.00,54.50,2002-01-01,Restore civil government
+2000,war,2002-03-01,2001-10-07,2001-10-25,2002-02-26,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,16,93,24759,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-04,2001-10-07,2001-10-25,2002-03-04,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,16,97,25068,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-05,2001-10-07,2001-10-25,2002-03-04,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,16,97,25068,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-07,2001-10-07,2001-10-25,2002-03-07,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,108,25377,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-09,2001-10-07,2001-10-25,2002-03-08,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,115,25686,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-16,2001-10-07,2001-10-25,2002-03-16,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,122,25995,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-17,2001-10-07,2001-10-25,2002-03-16,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,122,25995,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-18,2001-10-07,2001-10-25,2002-03-18,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,130,26304,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-19,2001-10-07,2001-10-25,2002-03-18,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,130,26304,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-21,2001-10-07,2001-10-25,2002-03-21,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,20,141,26613,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-03-22,2001-10-07,2001-10-25,2002-03-21,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,20,141,26613,"",False,Interim administration,34,"Taliban",76.01,23.99,53.50,2002-01-01,Restore civil government
+2000,war,2002-04-01,2001-10-07,2001-10-25,2002-03-21,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,20,141,26613,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-04,2001-10-07,2001-10-25,2002-04-04,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,20,150,26922,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-05,2001-10-07,2001-10-25,2002-04-04,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,20,150,26922,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-06,2001-10-07,2001-10-25,2002-04-06,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,155,27231,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-07,2001-10-07,2001-10-25,2002-04-06,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,155,27231,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-08,2001-10-07,2001-10-25,2002-04-08,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,164,27540,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-09,2001-10-07,2001-10-25,2002-04-08,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,164,27540,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-14,2001-10-07,2001-10-25,2002-04-14,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,173,27849,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-15,2001-10-07,2001-10-25,2002-04-14,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,173,27849,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-23,2001-10-07,2001-10-25,2002-04-23,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,182,28158,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-24,2001-10-07,2001-10-25,2002-04-23,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,182,28158,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-25,2001-10-07,2001-10-25,2002-04-25,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,185,28467,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-26,2001-10-07,2001-10-25,2002-04-25,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,185,28467,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-04-30,2001-10-07,2001-10-25,2002-04-30,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,192,28776,"",False,Insurgency,34,"Taliban",63.19,36.81,51.16,2002-01-01,Restore civil government
+2000,war,2002-05-01,2001-10-07,2001-10-25,2002-04-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,192,28776,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-07,2001-10-07,2001-10-25,2002-05-07,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,201,29085,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-10,2001-10-07,2001-10-25,2002-05-09,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,27,214,30602,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-12,2001-10-07,2001-10-25,2002-05-12,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,223,48019,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-13,2001-10-07,2001-10-25,2002-05-12,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,223,48019,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-16,2001-10-07,2001-10-25,2002-05-16,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,29,230,48328,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-17,2001-10-07,2001-10-25,2002-05-16,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,29,230,48328,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-24,2001-10-07,2001-10-25,2002-05-24,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,29,235,48637,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-26,2001-10-07,2001-10-25,2002-05-25,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,30,243,48946,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-28,2001-10-07,2001-10-25,2002-05-28,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,30,252,49255,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-29,2001-10-07,2001-10-25,2002-05-28,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,30,252,49255,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-30,2001-10-07,2001-10-25,2002-05-30,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,258,49564,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-05-31,2001-10-07,2001-10-25,2002-05-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,258,49564,"",False,Insurgency,34,"Taliban",50.59,49.41,49.25,2002-01-01,Restore civil government
+2000,war,2002-06-01,2001-10-07,2001-10-25,2002-05-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,258,49564,"",False,Civil war,34,"Taliban",38.67,61.33,45.58,2002-01-01,Restore civil government
+2000,war,2002-06-06,2001-10-07,2001-10-25,2002-06-06,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"",False,Civil war,34,"Taliban",38.67,61.33,45.58,2002-01-01,Restore civil government
+2000,war,2002-06-07,2001-10-07,2001-10-25,2002-06-06,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"",False,Civil war,34,"Taliban",38.67,61.33,45.58,2002-01-01,Restore civil government
+2000,war,2002-06-15,2001-10-07,2001-10-25,2002-06-06,2002-06-15,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"Mutual recognition",False,Civil war,34,"Taliban",38.67,61.33,45.58,2002-01-01,Restore civil government
+2000,war,2002-07-01,2001-10-07,2001-10-25,2002-06-06,2002-06-15,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"Mutual recognition",False,Civil war,34,"Taliban",29.04,70.96,45.14,2002-01-01,Restore civil government
+2000,war,2002-08-01,2001-10-07,2001-10-25,2002-06-06,2002-06-15,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"Mutual recognition",False,Civil war,34,"Taliban",25.27,74.73,46.86,2002-01-01,Restore civil government
+2000,war,2002-09-01,2001-10-07,2001-10-25,2002-06-06,2002-06-15,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"Mutual recognition",False,Insurgency,34,"Taliban",29.51,70.49,49.81,2002-01-01,Restore civil government
+2000,war,2002-10-01,2001-10-07,2001-10-25,2002-06-06,2002-06-15,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"Mutual recognition",False,Civil reconstruction,34,"Taliban",33.92,66.08,52.18,2002-01-01,Restore civil government
+2000,war,2002-10-07,2001-10-07,2001-10-25,2002-06-06,2002-06-15,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,32,266,49873,"Mutual recognition",False,Civil reconstruction,34,"Taliban",33.92,66.08,52.18,2002-01-01,Restore civil government
+2000,control,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-11-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-11-13,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-12-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-12-05,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-12-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2001-12-22,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-01-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-02-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-03-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-04-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-05-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-06-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-07-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-08-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-09-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-10-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2000,control,2002-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,war,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,war,2001-10-07,2001-10-07,,,,,,,0,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,war,2001-10-08,2001-10-07,,,,Diplomatic standoff,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False,,,"",,,,,
+2001,war,2001-10-23,2001-10-07,2001-10-23,2001-10-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,94,"",False,,,"",,,,,
+2001,war,2001-10-24,2001-10-07,2001-10-23,2001-10-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,94,"",False,,,"",,,,,
+2001,war,2001-10-25,2001-10-07,2001-10-23,2001-10-25,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,188,"",False,,,"",,,,,
+2001,war,2001-10-26,2001-10-07,2001-10-23,2001-10-25,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,188,"",False,,,"",,,,,
+2001,war,2001-10-29,2001-10-07,2001-10-23,2001-10-29,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,282,"",False,,,"",,,,,
+2001,war,2001-10-30,2001-10-07,2001-10-23,2001-10-29,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,282,"",False,,,"",,,,,
+2001,war,2001-10-31,2001-10-07,2001-10-23,2001-10-31,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,2,1,1490,"",False,,,"",,,,,
+2001,war,2001-11-01,2001-10-07,2001-10-23,2001-10-31,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,2,1,1490,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-10,2001-10-07,2001-10-23,2001-11-10,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,3,3,1696,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-11,2001-10-07,2001-10-23,2001-11-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,3,1696,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-13,2001-10-07,2001-10-23,2001-11-10,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,3,1696,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-18,2001-10-07,2001-10-23,2001-11-18,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,7,1902,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-19,2001-10-07,2001-10-23,2001-11-18,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,7,1902,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-27,2001-10-07,2001-10-23,2001-11-27,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2108,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-11-28,2001-10-07,2001-10-23,2001-11-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2108,"",False,Regional conflict,34,"Northern Alliance",72.53,27.47,51.47,,Political transition
+2001,war,2001-12-01,2001-10-07,2001-10-23,2001-11-27,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2108,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2001-12-05,2001-10-07,2001-10-23,2001-12-05,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,5,14,2336,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2001-12-06,2001-10-07,2001-10-23,2001-12-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,5,14,2336,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2001-12-07,2001-10-07,2001-10-23,2001-12-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,5,14,2336,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2001-12-22,2001-10-07,2001-10-23,2001-12-05,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,5,14,2336,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2001-12-24,2001-10-07,2001-10-23,2001-12-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,7,21,2564,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2001-12-25,2001-10-07,2001-10-23,2001-12-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,21,2564,"",False,Civil war,34,"Northern Alliance",48.31,51.69,41.34,,Political transition
+2001,war,2002-01-01,2001-10-07,2001-10-23,2001-12-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,7,21,2564,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-02,2001-10-07,2001-10-23,2002-01-02,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,7,28,2775,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-03,2001-10-07,2001-10-23,2002-01-02,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,7,28,2775,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-11,2001-10-07,2001-10-23,2002-01-11,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,8,32,2986,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-13,2001-10-07,2001-10-23,2002-01-12,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,33,3197,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-23,2001-10-07,2001-10-23,2002-01-23,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,43,3408,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-24,2001-10-07,2001-10-23,2002-01-23,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,43,3408,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-30,2001-10-07,2001-10-23,2002-01-30,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,47,3619,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-01-31,2001-10-07,2001-10-23,2002-01-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,47,3619,"",False,Interim administration,34,"Taliban",75.38,24.62,59.55,2002-01-01,Restore civil government
+2001,war,2002-02-01,2001-10-07,2001-10-23,2002-01-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,47,3619,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-02-05,2001-10-07,2001-10-23,2002-02-05,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,51,3908,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-02-06,2001-10-07,2001-10-23,2002-02-05,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,51,3908,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-02-22,2001-10-07,2001-10-23,2002-02-22,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,58,4197,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-02-23,2001-10-07,2001-10-23,2002-02-22,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,58,4197,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-02-27,2001-10-07,2001-10-23,2002-02-27,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,66,4486,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-02-28,2001-10-07,2001-10-23,2002-02-27,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,66,4486,"",False,Interim administration,34,"Taliban",66.30,33.70,51.64,2002-01-01,Restore civil government
+2001,war,2002-03-01,2001-10-07,2001-10-23,2002-02-27,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,66,4486,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-03-07,2001-10-07,2001-10-23,2002-03-07,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,72,4771,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-03-08,2001-10-07,2001-10-23,2002-03-07,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,72,4771,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-03-11,2001-10-07,2001-10-23,2002-03-11,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,15,81,5056,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-03-12,2001-10-07,2001-10-23,2002-03-11,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,15,81,5056,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-03-24,2001-10-07,2001-10-23,2002-03-24,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,90,6264,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-03-25,2001-10-07,2001-10-23,2002-03-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,90,6264,"",False,Interim administration,34,"Taliban",54.64,45.36,49.23,2002-01-01,Restore civil government
+2001,war,2002-04-01,2001-10-07,2001-10-23,2002-03-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,90,6264,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-03,2001-10-07,2001-10-23,2002-04-03,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,98,6545,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-04,2001-10-07,2001-10-23,2002-04-03,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,98,6545,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-05,2001-10-07,2001-10-23,2002-04-05,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,104,6826,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-06,2001-10-07,2001-10-23,2002-04-05,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,104,6826,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-08,2001-10-07,2001-10-23,2002-04-08,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,108,7107,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-09,2001-10-07,2001-10-23,2002-04-08,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,108,7107,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-10,2001-10-07,2001-10-23,2002-04-10,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,119,7388,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-13,2001-10-07,2001-10-23,2002-04-12,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,21,133,7950,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-24,2001-10-07,2001-10-23,2002-04-24,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,140,8231,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-04-25,2001-10-07,2001-10-23,2002-04-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,140,8231,"",False,Insurgency,34,"Taliban",45.37,54.63,48.92,2002-01-01,Restore civil government
+2001,war,2002-05-01,2001-10-07,2001-10-23,2002-04-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,140,8231,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-03,2001-10-07,2001-10-23,2002-05-03,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,148,8540,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-04,2001-10-07,2001-10-23,2002-05-03,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,148,8540,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-09,2001-10-07,2001-10-23,2002-05-09,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,24,153,8849,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-11,2001-10-07,2001-10-23,2002-05-10,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,164,9158,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-13,2001-10-07,2001-10-23,2002-05-13,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,171,9467,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-15,2001-10-07,2001-10-23,2002-05-14,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,181,9776,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-17,2001-10-07,2001-10-23,2002-05-17,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,27,189,10085,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-18,2001-10-07,2001-10-23,2002-05-17,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,27,189,10085,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-21,2001-10-07,2001-10-23,2002-05-21,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-22,2001-10-07,2001-10-23,2002-05-21,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-05-25,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Civil war,34,"Taliban",32.29,67.71,47.13,2002-01-01,Restore civil government
+2001,war,2002-06-01,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Civil war,34,"Taliban",23.85,76.15,42.83,2002-01-01,Restore civil government
+2001,war,2002-07-01,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Civil war,34,"Taliban",20.35,79.65,43.13,2002-01-01,Restore civil government
+2001,war,2002-08-01,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Insurgency,34,"Taliban",19.61,80.39,46.57,2002-01-01,Restore civil government
+2001,war,2002-09-01,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Insurgency,34,"Taliban",22.24,77.76,47.72,2002-01-01,Restore civil government
+2001,war,2002-10-01,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Civil reconstruction,34,"Taliban",21.35,78.65,49.80,2002-01-01,Restore civil government
+2001,war,2002-10-07,2001-10-07,2001-10-23,2002-05-21,2002-05-25,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,28,200,10394,"Mutual recognition",False,Civil reconstruction,34,"Taliban",21.35,78.65,49.80,2002-01-01,Restore civil government
+2001,control,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-11-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-11-13,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-12-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-12-05,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-12-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2001-12-22,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-01-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-02-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-03-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-04-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-05-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-06-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-07-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-08-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-09-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-10-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2001,control,2002-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,war,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,war,2001-10-07,2001-10-07,,,,,,,0,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,war,2001-10-08,2001-10-07,,,,Diplomatic standoff,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,0,"",False,,,"",,,,,
+2002,war,2001-10-21,2001-10-07,2001-10-21,2001-10-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,94,"",False,,,"",,,,,
+2002,war,2001-10-22,2001-10-07,2001-10-21,2001-10-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,94,"",False,,,"",,,,,
+2002,war,2001-10-23,2001-10-07,2001-10-21,2001-10-23,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,188,"",False,,,"",,,,,
+2002,war,2001-10-24,2001-10-07,2001-10-21,2001-10-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,188,"",False,,,"",,,,,
+2002,war,2001-11-01,2001-10-07,2001-10-21,2001-10-23,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,0,0,188,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-04,2001-10-07,2001-10-21,2001-11-04,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,349,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-05,2001-10-07,2001-10-21,2001-11-04,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,1,1,349,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-06,2001-10-07,2001-10-21,2001-11-06,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,2,3,510,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-08,2001-10-07,2001-10-21,2001-11-07,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,3,671,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-09,2001-10-07,2001-10-21,2001-11-09,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,3,7,1879,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-10,2001-10-07,2001-10-21,2001-11-09,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,3,7,1879,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-13,2001-10-07,2001-10-21,2001-11-13,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2040,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-14,2001-10-07,2001-10-21,2001-11-13,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,4,10,2040,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-28,2001-10-07,2001-10-21,2001-11-28,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,14,2201,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-11-29,2001-10-07,2001-10-21,2001-11-28,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,14,2201,"",False,Regional conflict,34,"Northern Alliance",79.18,20.82,54.55,,Political transition
+2002,war,2001-12-01,2001-10-07,2001-10-21,2001-12-01,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,6,16,2362,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-02,2001-10-07,2001-10-21,2001-12-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,16,2362,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-05,2001-10-07,2001-10-21,2001-12-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,16,2362,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-07,2001-10-07,2001-10-21,2001-12-01,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,6,16,2362,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-21,2001-10-07,2001-10-21,2001-12-21,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,7,24,2634,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-22,2001-10-07,2001-10-21,2001-12-21,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,7,24,2634,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-24,2001-10-07,2001-10-21,2001-12-24,,Overseas engagement,,,0,0,AFG,0,1,"Mohammed Omar",state,8,29,2906,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2001-12-25,2001-10-07,2001-10-21,2001-12-24,,Interrupted,,,0,0,AFG,0,1,"Mohammed Omar",state,8,29,2906,"",False,Civil war,34,"Northern Alliance",40.89,59.11,40.25,,Political transition
+2002,war,2002-01-01,2001-10-07,2001-10-21,2001-12-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,8,29,2906,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-03,2001-10-07,2001-10-21,2002-01-03,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,8,32,3161,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-04,2001-10-07,2001-10-21,2002-01-03,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,8,32,3161,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-08,2001-10-07,2001-10-21,2002-01-08,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,38,3416,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-09,2001-10-07,2001-10-21,2002-01-08,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,10,38,3416,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-11,2001-10-07,2001-10-21,2002-01-11,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,44,3671,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-12,2001-10-07,2001-10-21,2002-01-11,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,44,3671,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-16,2001-10-07,2001-10-21,2002-01-16,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,11,50,3926,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-18,2001-10-07,2001-10-21,2002-01-17,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,13,57,4181,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-20,2001-10-07,2001-10-21,2002-01-20,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,65,4436,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-21,2001-10-07,2001-10-21,2002-01-20,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,65,4436,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-23,2001-10-07,2001-10-21,2002-01-23,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,73,4691,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-01-24,2001-10-07,2001-10-21,2002-01-23,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,73,4691,"",False,Interim administration,34,"Taliban",93.66,6.34,65.81,2002-01-01,Restore civil government
+2002,war,2002-02-01,2001-10-07,2001-10-21,2002-01-23,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,14,73,4691,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-03,2001-10-07,2001-10-21,2002-02-03,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,15,82,5000,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-04,2001-10-07,2001-10-21,2002-02-03,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,15,82,5000,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-07,2001-10-07,2001-10-21,2002-02-07,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,88,5309,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-08,2001-10-07,2001-10-21,2002-02-07,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,88,5309,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-20,2001-10-07,2001-10-21,2002-02-20,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,96,5618,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-21,2001-10-07,2001-10-21,2002-02-20,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,17,96,5618,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-24,2001-10-07,2001-10-21,2002-02-24,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,98,5927,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-25,2001-10-07,2001-10-21,2002-02-24,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,98,5927,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-26,2001-10-07,2001-10-21,2002-02-26,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,18,110,6236,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-02-28,2001-10-07,2001-10-21,2002-02-27,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,118,6545,"",False,Interim administration,34,"Taliban",85.29,14.71,56.09,2002-01-01,Restore civil government
+2002,war,2002-03-01,2001-10-07,2001-10-21,2002-02-27,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,19,118,6545,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-03-04,2001-10-07,2001-10-21,2002-03-04,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,21,123,6854,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-03-05,2001-10-07,2001-10-21,2002-03-04,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,21,123,6854,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-03-10,2001-10-07,2001-10-21,2002-03-10,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,132,7163,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-03-11,2001-10-07,2001-10-21,2002-03-10,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,132,7163,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-03-30,2001-10-07,2001-10-21,2002-03-30,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,142,7472,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-03-31,2001-10-07,2001-10-21,2002-03-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,142,7472,"",False,Interim administration,34,"Taliban",73.36,26.64,48.59,2002-01-01,Restore civil government
+2002,war,2002-04-01,2001-10-07,2001-10-21,2002-03-30,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,22,142,7472,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-02,2001-10-07,2001-10-21,2002-04-02,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,149,7763,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-03,2001-10-07,2001-10-21,2002-04-02,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,149,7763,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-04,2001-10-07,2001-10-21,2002-04-04,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,157,8054,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-05,2001-10-07,2001-10-21,2002-04-04,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,23,157,8054,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-17,2001-10-07,2001-10-21,2002-04-17,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,163,8345,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-18,2001-10-07,2001-10-21,2002-04-17,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,25,163,8345,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-19,2001-10-07,2001-10-21,2002-04-19,,Overseas engagement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-04-20,2001-10-07,2001-10-21,2002-04-19,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"",False,Insurgency,34,"Taliban",67.52,32.48,48.40,2002-01-01,Restore civil government
+2002,war,2002-05-01,2001-10-07,2001-10-21,2002-04-19,,Interrupted,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"",False,Insurgency,34,"Taliban",56.34,43.66,47.86,2002-01-01,Restore civil government
+2002,war,2002-05-04,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Insurgency,34,"Taliban",56.34,43.66,47.86,2002-01-01,Restore civil government
+2002,war,2002-06-01,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Insurgency,34,"Taliban",55.34,44.66,48.43,2002-01-01,Restore civil government
+2002,war,2002-07-01,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Insurgency,34,"Taliban",53.34,46.66,51.79,2002-01-01,Restore civil government
+2002,war,2002-08-01,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Insurgency,34,"Taliban",52.70,47.30,54.77,2002-01-01,Restore civil government
+2002,war,2002-09-01,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Civil reconstruction,34,"Taliban",59.09,40.91,57.40,2002-01-01,Restore civil government
+2002,war,2002-10-01,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Civil reconstruction,34,"Taliban",60.51,39.49,58.03,2002-01-01,Restore civil government
+2002,war,2002-10-07,2001-10-07,2001-10-21,2002-04-19,2002-05-04,Settlement,,,0,0,AFG,0,2,"Abdul Latif Rahmani",state,26,172,8636,"Mutual recognition",False,Civil reconstruction,34,"Taliban",60.51,39.49,58.03,2002-01-01,Restore civil government
+2002,control,2001-10-06,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-11-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-11-13,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-12-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-12-05,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-12-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2001-12-22,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-01-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-02-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-03-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-04-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-05-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-06-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-07-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-08-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-09-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-10-01,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,
+2002,control,2002-10-07,,,,,,,,,0,AFG,0,1,"Mohammed Omar",state,,,,"",False,,,"",,,,,

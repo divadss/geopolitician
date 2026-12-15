@@ -8,10 +8,10 @@ internal static class EconomicFinance
     private static double Tranche(TreasuryReport? treasury, double output) =>
         treasury is { ProgramMonths: > 0 } ? Math.Max(0, output) * .025 : 0;
 
-    public static FiscalPolicy Review(FiscalPolicy plan, SovereignCredit credit, EconomicReport report, double output, double openingOutput = 0, BondMaturities? maturities = null)
+    public static FiscalPolicy Review(FiscalPolicy plan, SovereignCredit credit, EconomicReport report, double output, double openingOutput = 0, BondMaturities? maturities = null, bool member = true)
     {
         var t = report.Treasury;
-        var line = Tranche(t, output);
+        var line = member ? Tranche(t, output) : 0;
         var rollover = BondMaturities.Reconcile(maturities, t)?.Due ?? (t.ShortBonds / 12 + t.MediumBonds / 60 + t.LongBonds / 180);
         var debt = t.ShortBonds + t.MediumBonds + t.LongBonds;
         // Maturities without market access are extended on existing terms.
@@ -72,13 +72,13 @@ internal static class EconomicFinance
     }
 
     public static TreasuryReport Treasury(CountryState country, TaxReceipts receipts, double output, double openingOutput,
-        double education, double health, double research, double defense, double? annualNominal = null)
+        double education, double health, double research, double defense, double? annualNominal = null, bool member = true)
     {
         var prior = country.EconomyReport?.Treasury;
         var b = country.Budget;
         var debt = country.Debt;
         var ratio = debt / Math.Max(1e-8, annualNominal ?? output * 12);
-        var line = Tranche(prior, openingOutput);
+        var line = member ? Tranche(prior, openingOutput) : 0;
         // Only exposed maturities suffer a funding stop. Forced extensions remain
         // in outstanding debt, without adding a second borrowing or a cash receipt.
         var stress = country.EconomyReport?.Funding?.Stress ?? 0;
@@ -120,7 +120,7 @@ internal static class EconomicFinance
         var fund = position is { FundPrincipal: > 0 } ? Math.Min(debt, position.FundPrincipal * position.ExchangeRate)
             : Math.Min(debt, Math.Max(0, (prior?.FundBalance ?? 0) - (b?.PrincipalRepaid ?? 0)) + draw);
         var eligible = country.Assembly?.Caretaker != true && country.Institutions?.HasState != false;
-        var program = eligible && months == 3 && prior?.ProgramMonths is not > 0 ? 12 : Math.Max(0, (prior?.ProgramMonths ?? 0) - 1);
+        var program = !member ? 0 : eligible && months == 3 && prior?.ProgramMonths is not > 0 ? 12 : Math.Max(0, (prior?.ProgramMonths ?? 0) - 1);
         var shortTerm = (prior?.ShortBonds ?? 0) * retained;
         var medium = (prior?.MediumBonds ?? 0) * retained;
         var longTerm = (prior?.LongBonds ?? 0) * retained;

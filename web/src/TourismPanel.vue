@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CreditButton from './CreditButton.vue'
 import { numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
 import type { Country, PassengerRoute, Region } from './api'
@@ -33,7 +34,7 @@ function amount(value: number) {
     <button v-if="hasTerminals" class="overview-link" @click="emit('terminals')">Passenger terminals →</button>
     <dl v-if="indicators">
       <div><dt>Overnight stays</dt><dd>{{ numbers.format(indicators.bedNights) }}</dd></div>
-      <div v-if="indicators.availableBedNights"><dt>Bed occupancy</dt><dd>{{ percent(indicators.bedNights / indicators.availableBedNights) }}</dd></div>
+      <div v-if="indicators.availableBedNights"><dt>Bed occupancy</dt><dd>{{ percent(indicators.bedNights / indicators.availableBedNights) }}<CreditButton metric="beds" /></dd></div>
       <div><dt>International receipts</dt><dd>${{ numbers.format(indicators.foreignReceiptsUsd * 1_000_000) }}</dd></div>
       <div v-if="indicators.grossValueAdded > 0">
         <dt>Share of value added from visitors</dt><dd>{{ percent(indicators.visitorValueAdded / indicators.grossValueAdded) }}</dd>
@@ -57,14 +58,16 @@ function amount(value: number) {
       <table aria-label="Passenger routes">
         <thead><tr><th scope="col">Route</th><th scope="col">Trips / seats</th></tr></thead>
         <tbody>
-          <tr v-for="route in routes" :key="route.from.id + '/' + route.to.id">
+          <tr v-for="route in routes" :key="route.routeId ?? route.from.id + '/' + route.to.id">
             <th scope="row">
               {{ itinerary(route) }}
               <span class="comparison-note"><br>{{ passengerLegs(route).map(legLabel).join(' → ') }} <template v-if="route.flow.purpose">· {{ route.flow.purpose }}</template> · {{ route.flow.crossBorder ? 'cross-border' : 'domestic' }}</span>
               <span v-if="route.operator" class="comparison-note"><br>Operator in {{ route.operator.name }} ·
                 {{ numbers.format(route.flow.fareRevenueUsd * 1_000_000) }} USD in fares</span>
             </th>
-            <td>{{ numbers.format(route.flow.overnightTrips + route.flow.dayTrips) }} / {{ numbers.format(route.flow.passengerCapacity) }}</td>
+            <td>{{ numbers.format(route.flow.overnightTrips + route.flow.dayTrips) }} / {{ numbers.format(route.flow.passengerCapacity) }}
+              <CreditButton v-if="route.routeId && scope.has(route.from.id)" metric="seats" :target="route.routeId" :subject="itinerary(route)" />
+            </td>
           </tr>
         </tbody>
       </table>

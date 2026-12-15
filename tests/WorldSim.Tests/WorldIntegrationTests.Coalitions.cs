@@ -1,0 +1,319 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    private static WorldState CoalitionWorld(string[] participants, params (string First, string Second, int Score)[] ties)
+    {
+        var world = February.Value;
+        var security = world.Security!;
+        var relations = (security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty).ToBuilder();
+        var disputes = security.Disputes.ToBuilder();
+        foreach (var (a, b, score) in ties)
+        {
+            relations[BilateralDiplomacy.Key(a, b)] = new(score, score);
+            foreach (var (index, d) in security.Disputes.Index())
+                if (d.SideA == a && d.SideB == b || d.SideA == b && d.SideB == a)
+                    disputes[index] = d with { AttitudeA = score, AttitudeB = score };
+        }
+        return world with
+        {
+            Countries = [.. world.Countries.Select(c => participants.Contains(c.Id) ? c with { GovernmentSupport = 100 } : c)],
+            Security = security with
+            {
+                DefensePacts = [],
+                DiplomaticRelations = relations.ToImmutable(),
+                Disputes = disputes.ToImmutable(),
+                Defense = [.. security.Defense.Select(f => participants.Contains(f.CountryId)
+                    ? f with { Governance = null, Service = null } : f)]
+            }
+        };
+    }
+
+    [Fact]
+    public void CoalitionMandatesHaveOneRegionalRuleAndKeepHistoricalExceptions()
+    {
+        var state = February.Value.Security!;
+        var rules = Scenario.Security!;
+        var original = rules.ServiceLosses!.Value.First(r => r.CountryId == "CZE");
+        var other = state.Defense.First(f => !rules.ServiceLosses.Value.Any(r =>
+            r.CountryId == f.CountryId && r.RegionId == original.RegionId)).CountryId;
+        BattleDay Day(string id) => new(id, February.Value.Date, "Active", 0, 0, 1, null, "",
+            Calculation: new(0, 0, 0, 0, 0, 0, 0, 0), RegionId: original.RegionId,
+            Participation: [new("CZE", ConflictSide.A, .1, 50, 50), new(other, ConflictSide.B, .1, 50, 50)]);
+        var additional = new RegionalServicePolicies(Scenario, rules);
+        var policy = Assert.Single(additional.Additional(state with { BattleUpdates = [Day("a"), Day("b")] }));
+        Assert.Equal(other, policy.CountryId);
+        Assert.Equal(original.RegionId, policy.RegionId);
+        Assert.NotNull(policy.Recovery);
+        Assert.Empty(additional.Additional(state with { BattleUpdates = [Day("a") with { Calculation = null }] }));
+    }
+
+    [Fact]
+    public void SeparateArmisticeEndsOppositionAndPreservesTheOriginalCouncilVote()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var since = date.AddDays(-150);
+        var state = world.Security!;
+        var war = new DisputeState("settlement", "Settlement", "FJI", "CZE", "", "", 0, 0, since, null, null, "", [],
+            Initiator: "FJI", Councils: [new("Pact", since, "CZE", true,
+                [new("CAN", "CZE", WarCoalition.Military, "Pact", since, 0)])],
+            Partners: [new("CAN", "CZE", "CZE", since, "Pact", false, Consent: 75),
+                new("AUS", "FJI", "FJI", since, "Agreement", true, JointPeace: true)],
+            Chronicle: new(since, date, "Open conflict", 90, 0, 1, 5, 95, 95, 0, [], []),
+            Campaign: new("settlement", "CZE", ["FJI", "AUS"], ["CAN"], []));
+        HashSet<string> Blocked(DisputeState d) => WarCoalition.Hostilities(state with { Disputes = [d] });
+        Assert.Equal(4, Blocked(war).Count);
+        Assert.DoesNotContain("AUS+FJI", Blocked(war));
+        Assert.False(CoalitionSettlement.Approved(war));
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        governments["CAN"] = governments["CAN"] with { GovernmentSupport = 32 };
+        var forces = state.Defense.ToDictionary(f => f.CountryId, f => f with { Governance = null });
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var next = CoalitionSettlement.Review(war, governments, forces, date, events);
+        Assert.Single(events, e => e.Type == "separate_armistice");
+        Assert.False(next.Opposes("CAN", "AUS"));
+        Assert.DoesNotContain("CAN+FJI", Blocked(next));
+        Assert.Contains("AUS+CZE", Blocked(next));
+        Assert.Empty(Blocked(next with { PeaceOn = date }));
+        var restored = JsonSerializer.Deserialize<DisputeState>(JsonSerializer.Serialize(next))!;
+        var linked = new OverseasCalendar(Scenario).Link([restored], state, date, events).Single();
+        Assert.Empty(linked.Campaign!.Allies);
+        Assert.Single(linked.Members());
+        Assert.Equal(date, WarCoalition.Members(linked.Partners, linked.Councils).Single(m => m.CountryId == "CAN").LeftOn);
+        Assert.True(CoalitionSettlement.Approved(linked with
+        {
+            Partners = [.. linked.Partners!.Value.Select(m => m with { Consent = 80 })]
+        }));
+    }
+
+    [Fact]
+    public void RivalInvitationsAreResolvedBySupportAndDeclinesAreRemembered()
+    {
+        var w = CoalitionWorld(["FJI", "CZE", "AUS", "CAN"],
+            ("AUS", "FJI", 50), ("AUS", "CZE", -65), ("CAN", "CZE", 100), ("CAN", "FJI", -100));
+        var s = w.Security! with { DefensePacts = [new("allies", "Allies", w.Date, false, ["AUS", "CAN"], 100, [])] };
+        var war = new DisputeState("rival", "Rival", "FJI", "CZE", "", "", 0, 0, w.Date, null, null, "", [], Initiator: "FJI");
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var governments = w.Countries.ToDictionary(c => c.Id);
+        var forces = s.Defense.ToDictionary(f => f.CountryId);
+        DisputeState Review(DisputeState d, int days) => new CoalitionDiplomacy(Scenario, s, null, governments,
+            forces, w.Date.AddDays(days), events).Negotiate(d, false);
+        var revised = Review(war, 30);
+        Assert.Equal("CAN", Assert.Single(revised.Members()).CountryId);
+        Assert.Contains(revised.Refusals!.Value, r => r.CountryId == "AUS" && r.Reason == "Conflicting obligations");
+        events.Clear();
+        var later = Review(revised with { Partners = null }, 60);
+        Assert.DoesNotContain(later.Members(), m => m.CountryId == "AUS");
+        Assert.DoesNotContain(events, e => e.PartnerCountryId == "AUS");
+    }
+
+    [Fact]
+    public void InvitationsPrecedeDeclarationAndACabinetCanStillDecline()
+    {
+        var world = CoalitionWorld(["FJI", "CZE", "CAN"], ("FJI", "CAN", 100), ("FJI", "CZE", -100), ("CAN", "CZE", -100));
+        var engine = new WorldEngine(Scenario);
+        world = engine.Advance(WorldEngine.BeginCrisis(world, "FJI", "CZE", null), true);
+        var opening = Assert.Single(world.Events, e => e.Type == "coalition_consultation" && e.CountryId == "FJI");
+        var crisis = Assert.Single(world.Security!.OpinionCrises!.Value, c => c.Country == "FJI");
+        Assert.Contains("CAN", crisis.Invited!.Value);
+        Assert.DoesNotContain(world.Events, e => e.Type == "war_entry");
+        world = world with { Countries = [.. world.Countries.Select(c => c.Id == "CAN" ? c with { GovernmentSupport = 5 } : c)] };
+        for (var i = 0; i < 5 && world.Security!.OpinionCrises != null; i++) world = engine.Advance(world, true);
+        var war = world.Security!.Disputes.Single(d => d.Initiator == "FJI");
+        Assert.True(war.WarSince > opening.Date);
+        Assert.False(war.Involves("CAN"));
+    }
+
+    [Fact]
+    public void CoalitionTalksTurnConcurrentCrisesIntoOneRegionalWar()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = CoalitionWorld(["CZE", "SVK", "CAN"], ("CZE", "CAN", 100), ("CZE", "SVK", -100), ("CAN", "SVK", -100));
+        var since = world.Date.AddDays(-5);
+        world = world with
+        {
+            Security = world.Security! with
+            {
+                OpinionCrises = [new("CAN", "SVK", since, "second"), new("CZE", "SVK", since, "first")]
+            }
+        };
+        var declared = engine.Advance(world, true);
+        var opening = Assert.Single(declared.Events, e => e.Type == "war_opened" && e.PartnerCountryId == "SVK");
+        var war = declared.Security!.Disputes.Single(d => d.ActiveWarId == opening.Id);
+        Assert.Equal("CZE", war.Initiator);
+        Assert.Null(declared.Security.OpinionCrises);
+        var partner = Assert.Single(war.Members(), m => m.CountryId == "CAN");
+        Assert.True(partner.JointDeclaration);
+        Assert.Equal(war.WarSince, partner.On);
+        Assert.True(war.Opposes("SVK", "CAN"));
+        Assert.Single(declared.Events, e => e.Type == "negotiation" && e.PartnerCountryId == "CAN");
+        Assert.Same(declared, engine.Declare(declared, "SVK", "CAN", null));
+        var next = engine.Advance(declared, true);
+        var front = Assert.Single(next.Security!.Disputes.Single(d => d.Id == war.Id).Battles);
+        Assert.Contains(front.Coalition!.Value, m => m.CountryId == "CAN" && m.Side ==
+            (war.SideA == "CZE" ? ConflictSide.A : ConflictSide.B));
+        Assert.DoesNotContain(next.Events, e => e.Type == "war_entry" && e.CountryId == "CAN");
+        var reloaded = JsonSerializer.Deserialize<DisputeState>(JsonSerializer.Serialize(war))!;
+        Assert.Equal(war.Partners!.Value.ToArray(), reloaded.Partners!.Value.ToArray());
+        var renewed = engine.Declare(declared with
+        {
+            Security = declared.Security with
+            {
+                Disputes = declared.Security.Disputes.Replace(war, war with { PeaceOn = declared.Date })
+            }
+        }, "SVK", "CZE", null);
+        var later = renewed.Security!.Disputes.Single(d => d.Id == war.Id);
+        Assert.Contains(partner, later.EarlierWars!.Value[^1].Partners!.Value);
+        Assert.DoesNotContain(later.Members(), m => m.CountryId == "CAN");
+    }
+
+    [Fact]
+    public void CoalitionTalksExpandAnExistingCampaignThroughSuccessivePacts()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = CoalitionWorld(["FJI", "CZE", "CAN", "AUS", "NZL"], ("CZE", "CAN", 100), ("AUS", "CAN", 100),
+            ("AUS", "NZL", 100), ("FJI", "CAN", 0), ("FJI", "AUS", 0), ("FJI", "NZL", 0));
+        DefensePact Pact(string a, string b) => new(a + b, a + b, world.Date, false, [a, b], 100, []);
+        world = engine.Declare(world with
+        {
+            Security = world.Security! with
+            {
+                DefensePacts = [Pact("CZE", "CAN"), Pact("CAN", "AUS"), Pact("AUS", "NZL")]
+            }
+        }, "FJI", "CZE", null);
+        var start = world.Date;
+        DisputeState War() => world.Security!.Disputes.Single(d => d.Initiator == "FJI" && d.WarSince == start);
+        var id = War().ActiveWarId;
+        for (var day = 1; day <= 60; day++)
+        {
+            world = engine.Advance(world, true);
+            var war = War();
+            Assert.Equal(id, war.Campaign!.Id);
+            Assert.Equal(war.Chronicle?.FirstContact < world.Date, war.Campaign.Allies.Contains("CAN"));
+            Assert.Equal(day >= 30, war.Campaign.Allies.Contains("AUS"));
+            Assert.Equal(day >= 60, war.Campaign.Allies.Contains("NZL"));
+            Assert.Single(war.Councils!.Value);
+            if (day == 30)
+            {
+                Assert.Single(world.Events, e => e.Type == "war_entry" && e.CountryId == "AUS");
+                Assert.True(engine.CanRestore(world));
+                engine = new WorldEngine(Scenario);
+            }
+        }
+        Assert.Contains(War().Members(), m => m.CountryId == "NZL" && m.Sponsor == "AUS" && m.On == start.AddDays(60));
+    }
+
+    [Fact]
+    public void CoalitionTalksHaveNoSmallBlocLimitAndRespectRefusals()
+    {
+        var ids = February.Value.Security!.Defense.Where(f => f.ActivePersonnel > 0)
+            .Select(f => f.CountryId).Except(["FJI", "CZE"]).Order(StringComparer.Ordinal).Take(64).ToArray();
+        var defenders = February.Value.Security!.Defense.Where(f => f.ActivePersonnel > 0)
+            .Select(f => f.CountryId).Except(["FJI", "CZE", .. ids]).Order(StringComparer.Ordinal).Take(32).ToArray();
+        var ties = ids.SelectMany(id => new[] { (id, "FJI", 100), (id, "CZE", -100) })
+            .Concat(defenders.SelectMany(id => new[] { (id, "CZE", 100), (id, "FJI", -100) })).ToArray();
+        var world = CoalitionWorld([.. ids, .. defenders, "FJI", "CZE"], ties);
+        world = world with
+        {
+            Countries = [.. world.Countries.Select(c => c.Id == ids[0] ? c with { GovernmentSupport = 10 } : c)],
+            Security = world.Security! with
+            {
+                DefensePacts = [new("bloc", "Defense bloc", world.Date, true, ["CZE", .. defenders], 100, [])]
+            }
+        };
+        var engine = new WorldEngine(Scenario);
+        var declared = engine.Declare(world, "FJI", "CZE", null);
+        var next = engine.Advance(declared, true);
+        var war = next.Security!.Disputes.Single(d => d.WarSince == world.Date && d.Initiator == "FJI");
+        Assert.Empty(war.Campaign!.Allies);
+        for (var i = 0; i < 60 && war.Campaign!.Allies.IsEmpty; i++)
+        {
+            next = engine.Advance(next, true);
+            war = next.Security!.Disputes.Single(d => d.WarSince == world.Date && d.Initiator == "FJI");
+        }
+        Assert.True(war.Chronicle?.FirstContact < next.Date);
+        Assert.True(war.Campaign!.Initiators.Length >= 60);
+        Assert.True(war.Campaign.Allies.Length >= 25);
+        Assert.DoesNotContain(ids[0], war.Campaign.Initiators);
+        Assert.Empty(war.Campaign.Initiators.Intersect(war.Campaign.Allies));
+        Assert.Equal(war.Campaign.Initiators.Length, war.Campaign.Initiators.Distinct().Count());
+        Assert.Single(declared.Events, e => e.Type == "war_opened" && e.CountryId == "FJI");
+        var episode = war.ActiveWarId;
+        var activeRegions = new HashSet<string>();
+        var policies = new RegionalServicePolicies(Scenario, Scenario.Security!);
+        var catalog = Scenario.Security!.ServiceLosses!.Value.Select(r => (r.CountryId, r.RegionId)).ToHashSet();
+        for (var day = 0; day < 130; day++)
+        {
+            next = engine.Advance(next, true);
+            var state = next.Security!;
+            war = state.Disputes.Single(d => d.ActiveWarId == episode);
+            var local = war.Battles.Where(b => b.LocalParties != null).ToDictionary(b => b.Id);
+            var extra = policies.Additional(state).Select(r => (r.CountryId, r.RegionId)).ToHashSet();
+            foreach (var b in state.BattleUpdates.Where(b => local.ContainsKey(b.BattleId) && b.Calculation != null))
+            {
+                activeRegions.Add(b.RegionId!);
+                var pair = local[b.BattleId].LocalParties!;
+                Assert.True(war.Opposes(pair.SideA, pair.SideB));
+                foreach (var p in b.Participation!.Value)
+                {
+                    Assert.Equal(p.Side == ConflictSide.A ? pair.SideA : pair.SideB, p.CountryId);
+                    Assert.True(catalog.Contains((p.CountryId, b.RegionId!)) || extra.Contains((p.CountryId, b.RegionId!)));
+                }
+            }
+            if (next.Date.Day != 1) continue;
+            var blocked = WarCoalition.Hostilities(state);
+            foreach (var buyer in next.Countries)
+            {
+                Assert.DoesNotContain(buyer.EconomyReport!.Suppliers, f => f.DeliveredUsd > 1e-6 &&
+                    blocked.Contains(BilateralDiplomacy.Key(buyer.Id, f.Supplier)));
+                Assert.DoesNotContain(next.Power!.Countries[buyer.Id].Purchases, f => f.InvoiceUsd > 1e-6 &&
+                    blocked.Contains(BilateralDiplomacy.Key(buyer.Id, f.Supplier)));
+            }
+        }
+        Assert.True(activeRegions.Count >= 2);
+        Assert.True(engine.CanRestore(next));
+    }
+
+    [Fact]
+    public void CoalitionTalksRespectConflictingTreatiesAndACabinetCanReconsiderWithoutReplayingTheCouncil()
+    {
+        var world = CoalitionWorld(["CZE", "FJI", "CAN", "AUS"], ("CAN", "CZE", 100), ("AUS", "CZE", 100),
+            ("FJI", "CAN", 0), ("AUS", "FJI", 0));
+        var state = world.Security! with
+        {
+            DefensePacts = [new("first", "First", world.Date, true, ["CZE", "CAN", "AUS"], 100, []),
+                new("second", "Second", world.Date, true, ["FJI", "AUS"], 100, [])]
+        };
+        var engine = new WorldEngine(Scenario);
+        var declared = engine.Declare(world with { Security = state }, "FJI", "CZE", null);
+        var unwilling = declared with
+        {
+            Countries = [.. declared.Countries.Select(c => c.Id is "CAN" or "AUS" ? c with { GovernmentSupport = 10 } : c)]
+        };
+        var next = engine.Advance(unwilling, true);
+        var war = next.Security!.Disputes.Single(d => d.Initiator == "FJI" && d.WarSince == world.Date);
+        Assert.Empty(war.Members());
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var talks = new CoalitionDiplomacy(Scenario, next.Security, null, world.Countries.ToDictionary(c => c.Id),
+            state.Defense.ToDictionary(f => f.CountryId), world.Date.AddDays(30), events);
+        Assert.Empty(talks.Negotiate(war, opening: false).Members());
+        war = war with
+        {
+            Chronicle = war.Chronicle! with { FirstContact = next.Date },
+            Councils = [new("First", next.Date, "CZE", true, [])]
+        };
+        var revised = talks.Negotiate(war, opening: false);
+        Assert.Equal("CAN", Assert.Single(revised.Members()).CountryId);
+        Assert.Equal(war.Councils, revised.Councils);
+        Assert.DoesNotContain(events, e => e.Type == "collective_defense");
+        Assert.False(CoalitionDiplomacy.Due(revised with { PeaceOn = next.Date }, world.Date.AddDays(30)));
+        Assert.False(CoalitionDiplomacy.Due(revised with { DomesticOpposition = new("local", "Local", 50, 50, "test") },
+            world.Date.AddDays(30)));
+    }
+}

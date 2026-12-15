@@ -233,8 +233,8 @@ internal sealed class StationCalendar(Scenario scenario)
             var change = power != p.Government;
             var support = Math.Clamp(p.Support * .95 + .05 * host.GovernmentSupport - (change ? 5 : 0), 0, 100);
             var reason = controlling.GetValueOrDefault(p.Region, _owners[p.Region]) != p.Host || host.Institutions?.HasState == false ||
-                countries[p.Guest].Institutions?.HasState == false || state.Disputes.Any(d => d.WarSince != null && d.PeaceOn == null &&
-                ((d.SideA == p.Host && d.SideB == p.Guest) || (d.SideB == p.Host && d.SideA == p.Guest))) ? "Authority withdrawn" :
+                countries[p.Guest].Institutions?.HasState == false || state.Disputes.Any(d => d.Opposes(p.Host, p.Guest))
+                ? "Authority withdrawn" :
                 support < 30 || change && support < 43 ? "Consent withdrawn" : date >= p.Until && support < 50 ? "Expired" : null;
             var idx = units.IndexOf(units.First(x => x.CountryId == p.Guest));
             var force = units[idx];
@@ -287,7 +287,7 @@ internal sealed class StationCalendar(Scenario scenario)
             var funding = Math.Clamp((f.LastMonthlySpending ?? 0) / Math.Max(.0001, f.ApprovedMonthlyBudget ?? 0), 0, 1);
             // Annual consolidation or relocation. Normal travel still takes time.
             if (!opening && date.Month == 1 && date.Year > scenario.Start.Year + 1 &&
-                !state.Disputes.Any(x => x.WarSince != null && x.PeaceOn == null && (x.SideA == f.CountryId || x.SideB == f.CountryId)))
+                !state.Disputes.Any(x => x.Involves(f.CountryId)))
             {
                 var country = f.CountryId;
                 var home = groups.Where(g => g.Branch == MilitaryBranch.Land && g.Movement == null && g.Mission == null &&

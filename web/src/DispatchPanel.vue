@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { reportText } from './observer/reports'
 import { computed, ref } from 'vue'
 import { t } from './observer/locale'
-import { importance, concerns, priority } from './observer/preferences'
+import { prefs, importance, concerns, priority } from './observer/preferences'
 import MigrationReports from './observer/MigrationReports.vue'
 import type { WorldEvent } from './api'
 
@@ -41,7 +42,9 @@ function dispatchType(entry: WorldEvent) {
   return entry.type === 'estimated_migration' || entry.type === 'historical_migration' ? 'cross_border_migration' : entry.type
 }
 
+const eventTitles = computed(() => new Map(reports.value.map(e => [e.type, e.title])))
 function typeName(key: string) {
+  if (prefs.language === 'cs' && key.startsWith('random_')) return eventTitles.value.get(key) ?? key
   if (key === 'cross_border_migration') return 'Cross-border migration'
   return key.replace(/[_-]+/g, ' ').replace(/^./, letter => letter.toUpperCase())
 }
@@ -54,7 +57,7 @@ function dispatchLocation(entry: WorldEvent) {
 
 function options(ids: (string | null)[], selection: string, label: (id: string) => string) {
   return [...new Set([...ids, selection])].filter((id): id is string => !!id)
-    .map(id => ({ id, label: label(id) })).sort((a, b) => a.label.localeCompare(b.label, 'en'))
+    .map(id => ({ id, label: label(id) })).sort((a, b) => a.label.localeCompare(b.label, prefs.language))
 }
 
 // The dispatch search indexes the original region-level entries.
@@ -66,16 +69,17 @@ const countryEvents = computed(() => reports.value.filter(entry =>
 const countries = computed(() => options(reports.value.flatMap(entry =>
   [entry.countryId, entry.partnerCountryId ?? null]), country.value, props.locationName))
 const regions = computed(() => options(countryEvents.value.map(entry => entry.regionId), region.value, props.locationName))
-const types = computed(() => options(reports.value.map(dispatchType), type.value, typeName))
+const types = computed(() => options(reports.value.map(dispatchType), type.value, key => t(typeName(key))))
 const terms = computed(() => fold(search.value).split(/\s+/).filter(Boolean))
 const rows = computed(() => countryEvents.value.filter(entry => {
   if (region.value && entry.regionId !== region.value || type.value && dispatchType(entry) !== type.value) return false
   if (priority(entry)<minimum.value || props.watchedOnly && !concerns(entry,props.watched)) return false
   if (!terms.value.length) return true
-  const text = fold([t(entry.title), t(entry.explanation), entry.title, entry.explanation, entry.date, typeName(dispatchType(entry)), entry.countryId,
+  const text = fold([t(entry.title), reportText(entry.explanation), entry.title, entry.explanation, entry.date, t(typeName(dispatchType(entry))), entry.type.replaceAll('_', ' '), entry.countryId,
     entry.partnerCountryId, props.locationName(entry.countryId), entry.regionId, dispatchLocation(entry)].join(' '))
   return terms.value.every(term => text.includes(term))
 }))
+const ungrouped = computed(() => filtering.value ? rows.value : props.events.filter(e => !e.reports?.length))
 const worldEvent = computed(() => rows.value.find(entry => entry.id === expandedWorldEvent.value && !entry.countryId))
 </script>
 
@@ -119,17 +123,17 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
     <template v-if="!filtering">
       <MigrationReports v-for="e in grouped" :key="e.id" :reports="e.reports!" :location-name="locationName" @story="openDispatch" @trace="emit('trace',$event)" />
     </template>
-    <div v-if="rows.length" class="dispatch-list">
+    <div v-if="ungrouped.length" class="dispatch-list">
       <button
-        v-for="entry in rows" :key="entry.id" type="button"
+        v-for="entry in ungrouped" :key="entry.id" type="button"
         :aria-expanded="entry.countryId ? undefined : worldEvent?.id === entry.id" @click="openDispatch(entry)"
       >
         <time :datetime="entry.date">{{ formatDate(entry.date) }}</time><strong>{{ entry.title }}</strong>
         <span>{{ dispatchLocation(entry) }} · {{ importance[priority(entry)] }}</span>
       </button>
     </div>
-    <p v-else>{{ events.length ? 'No dispatches match these filters.' : 'No dispatches for this date.' }}</p>
-    <p v-if="worldEvent" class="dispatch-detail">{{ worldEvent.explanation }}
+    <p v-else-if="!rows.length">{{ events.length ? 'No dispatches match these filters.' : 'No dispatches for this date.' }}</p>
+    <p v-if="worldEvent" class="dispatch-detail">{{ reportText(worldEvent.explanation) }}
       <button v-if="journal && worldEvent.causeId" class="text-button" @click="emit('trace',worldEvent.id)">Trace causes</button>
     </p>
   </section>

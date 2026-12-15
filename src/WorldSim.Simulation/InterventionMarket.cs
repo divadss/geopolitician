@@ -76,7 +76,19 @@ public sealed partial class InterventionMarket
         new("road","Doprava","Kvalita dálnic","points",1000,true),
         new("rail","Doprava","Kvalita železnic","points",1000,true),
         new("roadAccess","Doprava","Dálniční pokrytí","points",1000,true),
-        new("railAccess","Doprava","Železniční pokrytí","points",1000,true)
+        new("railAccess","Doprava","Železniční pokrytí","points",1000,true),
+        new("admissions","Obyvatelstvo","Limit přijetí migrantů · násobek","factor",200),
+        new("attractiveness","Obyvatelstvo","Atraktivita pro stěhování","pp",500,true),
+        new("construction","Bydlení","Bytová výstavba · násobek","factor",200,true),
+        new("schoolPlaces","Společnost","Školní místa · násobek","factor",200,true),
+        new("medicalStaff","Společnost","Zdravotnické úvazky · násobek","factor",200,true),
+        new("beds","Doprava","Lůžkonoci · násobek","factor",100,true),
+        new("seats","Doprava","Místa na spoji za měsíc","factor",100,true),
+        new("portFood","Doprava","Překládka jídla v přístavu · násobek","factor",100,true),
+        new("grid","Zdroje","Přenosová kapacita sítě","factor",200,true),
+        new("loanPremium","Ekonomika","Přirážka k úroku nových úvěrů","pp",2000),
+        new("retraining","Ekonomika","Rekvalifikace · násobek","factor",100),
+        new("activists","Politika","Podíl aktivních členů strany","pp",500)
     ];
 
     public static FrozenDictionary<string, InterventionMetric> Catalog { get; } =
@@ -102,6 +114,7 @@ public sealed partial class InterventionMarket
     private PowerSystem? _power;
     private ImmutableArray<CurrencyState> _currencies;
     private bool _war;
+    private string? _targetName;
 
     private static (RegionDefinition Region, string CurrencyId, string Owner)[] Territories(Scenario scenario, WorldState world)
     {
@@ -139,7 +152,8 @@ public sealed partial class InterventionMarket
         if (order.Credits <= 0 || order.Direction is not (-1 or 1) || string.IsNullOrEmpty(order.Metric) ||
             !Catalog.TryGetValue(order.Metric, out var metric) || order.Region != null && !metric.Regional ||
             (order.Partner != null) != (order.Metric is "opinion" or "trust") ||
-            (order.Party != null) != (order.Metric == "party")) throw Invalid();
+            (order.Party != null) != (order.Metric is "party" or "activists") ||
+            (order.Target != null) != (order.Metric is "seats" or "portFood")) throw Invalid();
         _scenario = scenario;
         _order = order;
         _world = world;
@@ -152,6 +166,8 @@ public sealed partial class InterventionMarket
             metric.Id is "reserves" or "rent" or "housePrice" or "homes" or "vacancies" or "skilled"
                 or "urban" or "resources" or "waterStress" or "pollution" or "delivery" or "innovation"
                 or "consumer" or "mobility" or "businessConfidence" or "livingStandard" or "administration" or "trust"
+                or "attractiveness" or "construction" or "retraining" or "grid" or "generation"
+                or "oilProduction" or "gasProduction" or "coalProduction" or "efficiency"
             && _country.EconomyReport == null)
             throw new InvalidOperationException("Tento ukazatel bude dostupný po první měsíční uzávěrce.");
         _index = world.Countries.IndexOf(_country);
@@ -218,6 +234,24 @@ public sealed partial class InterventionMarket
                 break;
             case "opinion": case "trust": Diplomacy(); break;
             case "party": Party(); break;
+            case "activists": Activists(); break;
+            case "seats":
+            case "portFood":
+                TransportCapacity();
+                break;
+            case "admissions":
+            case "loanPremium":
+            case "retraining":
+                NationalCapacity();
+                break;
+            case "construction":
+            case "schoolPlaces":
+            case "medicalStaff":
+            case "beds":
+            case "attractiveness":
+                RegionalCapacity();
+                break;
+            case "grid":
             case "generation":
             case "oilProduction":
             case "gasProduction":
@@ -240,7 +274,7 @@ public sealed partial class InterventionMarket
             return FormattableString.Invariant($"{label} {change.Before * scale:G10} → {change.After * scale:G10} {unit}");
         }
         var detail = string.Join(" · ", _changes.OrderByDescending(c => c.Metric == _metric.Id).Take(6).Select(Describe));
-        var target = _order.Partner ?? _order.Party;
+        var target = _targetName ?? _order.Partner ?? _order.Party;
         var root = new WorldEvent(id, "player_intervention", _world.Date, _country.Id, _order.Region,
             "Zásah hráče · " + _metric.Label + (target == null ? "" : " · " + target),
             detail, null, PartnerCountryId: _order.Partner);
@@ -259,6 +293,6 @@ public sealed partial class InterventionMarket
         // Keep the names as they were when the player paid, even after a transfer or a party merger.
         var region = _order.Region == null ? null : _definitions[_targets[0]].Name;
         var party = _order.Party == null ? null : _world.Countries[_index].Politics?.Parties.First(p => p.Id == _order.Party).Name;
-        return new(next, new(id, next.Date, next.Revision, _scenario.Id, _order, _war, [.. _changes], region, party));
+        return new(next, new(id, next.Date, next.Revision, _scenario.Id, _order, _war, [.. _changes], region, party, _targetName));
     }
 }

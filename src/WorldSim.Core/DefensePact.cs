@@ -24,4 +24,63 @@ public sealed record DefensePact(string Id, string Name, DateOnly Since, bool Ex
 }
 public sealed record PactChange(DateOnly On, string CountryId, bool Joined);
 public sealed record DefenseCouncil(string Treaty, DateOnly On, string Defender, bool Activated,
-    ImmutableArray<ForeignResponse> Decisions);
+    ImmutableArray<ForeignResponse> Decisions, bool Consulting = false);
+
+// Ally is the principal on this side. Sponsor can itself be a later signatory.
+public sealed record WarPartner(string CountryId, string Ally, string Sponsor, DateOnly On, string Basis, bool JointDeclaration,
+    DateOnly? LeftOn = null, string? ExitReason = null, double Consent = 25, bool JointPeace = false);
+
+public sealed record CoalitionRefusal(string CountryId, string Ally, double Score, DateOnly On, string Reason);
+public sealed record RegionalParties(string SideA, string SideB);
+
+public static class WarCoalition
+{
+    public const string Military = "Joined defensive coalition";
+
+    // Older saves contain council votes only. Later decisions supersede that initial membership.
+    public static IEnumerable<WarPartner> Members(ImmutableArray<WarPartner>? partners, ImmutableArray<DefenseCouncil>? councils)
+    {
+        foreach (var partner in partners ?? []) yield return partner;
+        foreach (var council in councils ?? [])
+            if (council.Activated)
+                foreach (var vote in council.Decisions)
+                    if (vote.Decision == Military && partners?.Any(p => p.CountryId == vote.CountryId) != true)
+                        yield return new(vote.CountryId, council.Defender, council.Defender, council.On, council.Treaty, false);
+    }
+
+    public static IEnumerable<WarPartner> Members(this DisputeState war) =>
+        Members(war.Partners, war.Councils).Where(p => p.LeftOn == null);
+
+    public static HashSet<string> Hostilities(SecurityState? security)
+    {
+        var pairs = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var war in security?.Disputes ?? [])
+        {
+            if (war.WarSince == null || war.PeaceOn != null || war.DomesticOpposition != null || war.SideA == war.SideB) continue;
+            var members = war.Members().ToLookup(p => p.Ally, p => p.CountryId);
+            foreach (var a in members[war.SideA].Prepend(war.SideA))
+                foreach (var b in members[war.SideB].Prepend(war.SideB))
+                    pairs.Add(BilateralDiplomacy.Key(a, b));
+        }
+        return pairs;
+    }
+
+    private static string? SideOf(this DisputeState war, string id)
+    {
+        if (id == war.SideA || id == war.SideB) return id;
+        foreach (var partner in war.Partners ?? [])
+            if (partner.CountryId == id) return partner.LeftOn == null ? partner.Ally : null;
+        foreach (var council in war.Councils ?? [])
+            if (council.Activated)
+                foreach (var vote in council.Decisions)
+                    if (vote.CountryId == id && vote.Decision == Military) return council.Defender;
+        return null;
+    }
+
+    public static bool Involves(this DisputeState war, string country) =>
+        war.WarSince != null && war.PeaceOn == null && war.SideOf(country) != null;
+
+    public static bool Opposes(this DisputeState war, string first, string second) =>
+        war.WarSince != null && war.PeaceOn == null && war.DomesticOpposition == null &&
+        war.SideOf(first) is { } a && war.SideOf(second) is { } b && a != b;
+}

@@ -30,42 +30,59 @@ internal sealed class OverseasCalendar(Scenario scenario)
     public ImmutableArray<DisputeState> Link(ImmutableArray<DisputeState> disputes, SecurityState security,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
-        if (!disputes.Any(d => Eligible(d) && d.Campaign == null)) return disputes;
+        if (!disputes.Any(NeedsRoster)) return disputes;
         var result = disputes.ToBuilder();
+        // Rebuild shared membership after an exit, keeping any independent mandate in the same campaign.
+        foreach (var group in disputes.Index().Where(x => Eligible(x.Item) && x.Item.Campaign != null)
+            .GroupBy(x => x.Item.Campaign!.Id))
+        {
+            if (!group.Any(x => x.Item.Partners?.Any(m => m.LeftOn == date) == true)) continue;
+            var initiators = group.SelectMany(x => x.Item.Members().Where(m => m.Ally == x.Item.Initiator)
+                .Select(m => m.CountryId).Prepend(x.Item.Initiator!)).Distinct().Order(StringComparer.Ordinal).ToImmutableArray();
+            var defenders = group.SelectMany(x => x.Item.Members().Where(m => m.Ally != x.Item.Initiator)
+                .Select(m => m.CountryId)).Except(initiators).Order(StringComparer.Ordinal).ToImmutableArray();
+            foreach (var (i, w) in group)
+                result[i] = w with { Campaign = w.Campaign! with { Initiators = initiators, Allies = defenders } };
+        }
         var relations = BilateralDiplomacy.IndexDisputes(disputes, new HashSet<string>());
         bool Compatible(string a, string b)
         {
             var d = relations.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
-            if (d is { WarSince: not null, PeaceOn: null }) return false;
+            if (disputes.Any(w => w.Opposes(a, b))) return false;
             var opening = scenario.Security!.OpeningRelationships?.GetValueOrDefault(a, []).FirstOrDefault(r => r.PartnerId == b);
             var opinion = BilateralDiplomacy.Score(a, b, opening, d, security.DiplomaticRelations);
             return opinion.FromFirst >= 0 && opinion.FromSecond >= 0;
         }
-        foreach (var (index, d) in disputes.Index().Where(x => Eligible(x.Item) && x.Item.Campaign == null)
+        foreach (var (index, d) in disputes.Index().Where(x => NeedsRoster(x.Item))
             .OrderBy(x => x.Item.WarSince).ThenBy(x => x.Item.Id, StringComparer.Ordinal))
         {
             var attacker = d.Initiator!;
             var defender = attacker == d.SideA ? d.SideB : d.SideA;
-            var existing = result.FirstOrDefault(other => Eligible(other) && other.Campaign is { } c &&
-                c.Defender == defender && !c.Allies.Contains(attacker) && c.Initiators.All(a => Compatible(a, attacker)))?.Campaign;
+            var members = d.Members().ToArray();
+            var attacking = members.Where(m => m.Ally == attacker).Select(m => m.CountryId).Prepend(attacker).ToArray();
+            var existing = result[index].Campaign ?? result.FirstOrDefault(other => Eligible(other) && other.Campaign is { } c &&
+                c.Defender == defender && attacking.All(id => !c.Allies.Contains(id) && c.Initiators.All(a => Compatible(a, id))) &&
+                !members.Any(m => m.Ally == defender && c.Initiators.Contains(m.CountryId)))?.Campaign;
             var id = existing?.Id ?? d.ActiveWarId ?? d.Id;
-            var joined = (existing?.Initiators ?? []).Add(attacker);
-            var allies = (existing?.Allies ?? []).Concat((d.Councils ?? []).SelectMany(c => c.Decisions)
-                .Where(r => r.Decision == CollectiveDefense.Military).Select(r => r.CountryId))
+            var joined = (existing?.Initiators ?? []).Union(attacking).ToImmutableArray();
+            var allies = (existing?.Allies ?? []).Concat(members.Where(m => m.Ally == defender).Select(m => m.CountryId))
                 .Except(joined).Distinct().Order(StringComparer.Ordinal).ToImmutableArray();
             if (existing != null)
             {
                 for (var i = 0; i < result.Count; i++)
                     if (result[i] is { PeaceOn: null, Campaign: { } campaign } && campaign.Id == id)
                         result[i] = result[i] with { Campaign = campaign with { Initiators = joined, Allies = allies } };
-                events.Add(new($"{date:yyyyMMdd}/joined/{id}/{attacker}", "campaign_joined", date, attacker, null,
-                    "Joined an existing conflict", string.Join(" + ", joined), null, PartnerCountryId: defender));
+                if (d.Campaign == null)
+                    events.Add(new($"{date:yyyyMMdd}/joined/{id}/{attacker}", "campaign_joined", date, attacker, null,
+                        "Joined an existing conflict", string.Join(" + ", joined), null, PartnerCountryId: defender));
             }
-            result[index] = d with { Campaign = new(id, defender, joined, allies, []) };
+            if (d.Campaign == null) result[index] = d with { Campaign = new(id, defender, joined, allies, []) };
         }
         return result.ToImmutable();
 
-        static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null && d.Battles.IsEmpty &&
+        bool NeedsRoster(DisputeState d) => Eligible(d) && (d.Campaign == null ||
+            d.Partners?.Any(m => m.On == date || m.LeftOn == date) == true || d.Councils?.Any(c => c.On == date && c.Activated) == true);
+        static bool Eligible(DisputeState d) => d.WarSince != null && d.PeaceOn == null && (d.Battles.IsEmpty || d.Campaign != null) &&
             d.DomesticOpposition == null && d.SideA != d.SideB && (d.Initiator == d.SideA || d.Initiator == d.SideB);
     }
 
@@ -189,16 +206,27 @@ internal sealed class OverseasCalendar(Scenario scenario)
                 if (present.Length > 0) available[id] = present.Any(g => g.Mission!.Lift!.Mode == "port");
             }
             var defending = c.Allies.Append(c.Defender).Where(available.ContainsKey).Where(id => !occupied.Contains(id)).ToArray();
-            var candidates = group.Where(x => x.Item.PeaceOn == null && available.ContainsKey(x.Item.Initiator!) &&
-                !occupied.Contains(x.Item.Initiator!)).ToArray();
+            var candidates = group.Where(x => x.Item.PeaceOn == null).Select(x => (x.Index,
+                Present: x.Item.Members().Where(p => p.Ally == x.Item.Initiator).Select(p => p.CountryId)
+                    .Prepend(x.Item.Initiator!).Where(id => available.ContainsKey(id) && !occupied.Contains(id)).ToArray()))
+                .Where(x => x.Present.Length > 0).ToArray();
+            // Presence does not imply simultaneous participation by every government.
+            if (available.Count > 4)
+            {
+                bool Participates(string id) => RandomEventCalendar.Sample(scenario.EventSeed, date,
+                    "campaign-participation", c.Id + "/" + id) < .55;
+                defending = defending.Where(id => id == c.Defender || Participates(id)).ToArray();
+                candidates = candidates.Select(x => (x.Index, Present: x.Present.Where(id =>
+                    id == disputes[x.Index].Initiator || Participates(id)).ToArray())).Where(x => x.Present.Length > 0).ToArray();
+            }
             var roll = RandomEventCalendar.Sample(scenario.EventSeed, date, "overseas-contact", c.Id);
             var selected = candidates.Length > 0 && defending.Length > 0 && roll < .16
-                ? candidates[(int)(roll / .16 * candidates.Length)].Index : -1;
+                ? candidates[(int)(roll / .16 * candidates.Length)] : (Index: -1, Present: Array.Empty<string>());
             foreach (var (index, d) in group)
             {
                 var old = d.Campaign!;
-                ImmutableArray<string> engaged = index == selected ? [d.Initiator!, .. defending] : [];
-                var sea = index == selected && available[d.Initiator!] && defending.Any(id => available[id]);
+                ImmutableArray<string> engaged = index == selected.Index ? [.. selected.Present, .. defending] : [];
+                var sea = index == selected.Index && selected.Present.Any(id => available[id]) && defending.Any(id => available[id]);
                 if (sea && old.MaritimeDays == 0)
                     events.Add(new($"{date:yyyyMMdd}/offshore/{d.ActiveWarId ?? d.Id}", "offshore_contact", date,
                         d.Initiator!, null, "First offshore conflict encounter", "Both sides have completed sea transport.",

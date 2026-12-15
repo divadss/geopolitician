@@ -5,6 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition)
 {
+    private readonly RegionalServicePolicies _regional = new(scenario, definition);
     private readonly Dictionary<string, int> _home = scenario.Countries.SelectMany((country, index) =>
         country.Regions.Select(region => (region.Id, index))).ToDictionary(item => item.Id, item => item.index);
     private readonly Dictionary<string, long> _population = scenario.Countries.SelectMany(country => country.Regions)
@@ -21,16 +22,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             .SelectMany(d => d.Campaign!.Engaged.Select(id => (Country: id, Campaign: d.Campaign.Id)))
             .ToDictionary(x => x.Country, x => x.Campaign);
         if (state.BattleUpdates.IsDefaultOrEmpty && overseas.Count == 0) return state;
-        var additional = overseas.Keys.Select(country =>
-        {
-            var c = scenario.Countries.Single(item => item.Id == country);
-            var residence = c.Regions.MaxBy(r => r.Population)!.Id;
-            var quote = scenario.Currencies.Single(currency => currency.Id == c.CurrencyId).UnitsPerDollar;
-            var recovery = rules.FirstOrDefault(r => r.CountryId == country && r.Branch == MilitaryBranch.Land &&
-                r.Recovery?.EstimatedFatalShare != null)?.Recovery ??
-                new ServiceRecoveryPolicy(residence, 0, 60, .72, Math.Clamp(.00012 * quote, .00001, 1), 18, .2);
-            return new ServiceLossPolicy(country, "", MilitaryBranch.Land, 1, recovery);
-        });
+        var additional = _regional.Additional(state).Concat(overseas.Keys.Select(country => _regional.Fallback(country, "")));
         var defense = state.Defense.ToBuilder();
         var losses = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
         var cohorts = state.ServiceRecovery;

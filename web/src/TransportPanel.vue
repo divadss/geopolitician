@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { localRegion } from './observer/place-names'
+import CreditButton from './CreditButton.vue'
 import { computed, ref } from 'vue'
 import type { Country, Region, RegionalTransport } from './api'
 import { formatMoney } from './money'
@@ -6,8 +8,9 @@ import { prefs } from './observer/preferences'
 
 const props = defineProps<{ country: Country; region?: Region }>()
 const focus = ref('')
+const transportMetrics = { motorwayAccess: 'roadAccess', motorwayQuality: 'road', railAccess: 'railAccess', railQuality: 'rail' } as const
 const regions = computed(() => (props.region ? [props.region] : props.country.regions)
-  .flatMap(r => r.transport ? [{ id:r.id, name:r.name, weight:r.presentPopulation, data:r.transport }] : []))
+  .flatMap(r => r.transport ? [{ id:r.id, name:localRegion(r), weight:r.presentPopulation, data:r.transport }] : []))
 const rows = computed(() => regions.value.filter(r => !focus.value || r.id === focus.value))
 const scores = {
   motorwayAccess: 'Motorway coverage', motorwayQuality: 'Motorway quality',
@@ -42,10 +45,10 @@ const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open 
     <p v-if="!rows.length" class="scope-note">No transport data for this territory.</p>
     <p v-else class="hint">Scores out of 100. National averages are weighted by population.</p>
     <div v-for="(label,key) in scores" :key="key" class="score">
-      <span>{{ label }}</span><strong>{{ number(average(key)) }}</strong>
+      <span>{{ label }}</span><strong>{{ number(average(key)) }}<CreditButton v-if="!focus" :metric="transportMetrics[key]" /></strong>
       <div class="track"><i :style="{width:average(key)+'%'}" /></div>
     </div>
-    <div class="metric"><span>Cars per 1,000 residents</span><strong>{{ number(average('carsPerThousand')) }}</strong></div>
+    <div class="metric"><span>Cars per 1,000 residents</span><strong>{{ number(average('carsPerThousand')) }}<CreditButton v-if="!focus" metric="cars" /></strong></div>
     <template v-if="month">
       <h4>Monthly traffic · {{ month.slice(0,7) }}</h4>
       <div class="metric"><span>Fuel consumed</span><strong>{{ compact(volume('fuelLitres')) }} L</strong></div>

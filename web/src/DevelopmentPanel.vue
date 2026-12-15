@@ -120,8 +120,8 @@ const recovery = computed(()=>props.report.reconstruction)
       <p>Grants received <b>{{ money(flows.aidUsd) }}</b></p>
       <p>Development debt <b>{{ money(flows.loanBalanceUsd) }}</b></p>
       <p>Debt service <b>{{ money(flows.serviceUsd) }}</b></p>
-      <article v-for="p in flows.programs" :key="p.recipient">
-        <strong>{{ names.get(p.recipient) }} · {{ p.purpose }}</strong>
+      <article v-for="p in flows.programs" :key="(p.organization ?? p.purpose) + p.recipient">
+        <strong>{{ names.get(p.recipient) }} · {{ p.purpose }} <small v-if="p.organization">({{ p.organization }})</small></strong>
         <p>Program started <b>{{ p.started }}</b></p>
         <p>Grants / new loans <b>{{ money(p.grantUsd) }} / {{ money(p.disbursedUsd) }}</b></p>
         <p>Outstanding principal <b>{{ money(p.outstandingUsd) }}</b></p>

@@ -6,7 +6,9 @@ public sealed record PartyOrganization(string Ideology, string Character, string
     double Dues, double PublicGrant, double Donations, double Spending, double Cash, double Debt,
     double Reputation, double Core, double Opposition, int WeakMonths,
     IReadOnlyList<PartyWing> Wings, Congress? Congress, string? ListPartner = null,
-    string? Parent = null, int Defectors = 0, string? Bloc = null);
+    string? Parent = null, int Defectors = 0, string? Bloc = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    double ActivistAdjustment = 0);
 public sealed record PartyWing(string Name, double Share, string Candidate, int Rank, string Patron, double Loyalty);
 public sealed record Congress(DateOnly Held, string Winner, double Votes, string Chair);
 public sealed record PartyTie(string A, string B, double Trust, double Rivalry = 0);

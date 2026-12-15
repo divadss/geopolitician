@@ -1,0 +1,53 @@
+import { t } from './locale'
+import { localCountry, localPlace } from './place-names'
+import { prefs } from './preferences'
+
+// Published reports include values formatted by the simulation in invariant culture.
+// Only translate complete, known sentences. Keep unknown reports and source notes intact.
+const decimal = (n: string) => n.replaceAll(',', '\u00a0').replace('.', ',')
+const date = new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long', timeZone: 'UTC' })
+
+export function reportText(text: string) {
+  if (prefs.language !== 'cs') return text
+  const label = t(text)
+  if (label !== text) return label
+
+  const partner = ' Do stejného děje vstupuje také '
+  const split = text.lastIndexOf(partner)
+  if (split >= 0 && text.endsWith('.')) {
+    const start = split + partner.length
+    const name = text.slice(start, -1)
+    return text.slice(0, start) + localPlace(localCountry(name)) + '.'
+  }
+
+  let match = /^([\d,]+) residents moved from (\S+) to (\S+)\.$/.exec(text)
+  if (match) return 'Stěhování obyvatel · ' + match[2] + ' → ' + match[3] + ' · počet osob ' + decimal(match[1]!)
+  match = /^([\d,]+) additional residents arrived along pooled migration routes\.$/.exec(text)
+  if (match) return 'Počet nově příchozích obyvatel na souhrnných migračních trasách činí ' + decimal(match[1]!) + '.'
+  match = /^(\d+) seats renewed · (.+)$/.exec(text)
+  if (match) return 'Počet obnovených mandátů · ' + match[1] + ' · ' + t(match[2]!)
+  match = /^(.+) · (\d+\/\d+) (seats|council support)$/.exec(text)
+  if (match) return t(match[1]!) + ' · ' + (match[3] === 'seats' ? 'mandáty' : 'podpora rady') + ' ' + match[2]
+  match = /^Results recorded for (\d+) regions\.$/.exec(text)
+  if (match) return 'Počet regionů se zaznamenanými výsledky · ' + match[1]
+  match = /^Contracted deliveries were reduced by ([\d.]+)\s*% through (\d{2} [A-Z][a-z]{2} \d{4})\.$/.exec(text)
+  if (match) {
+    const end = Date.parse(match[2] + ' UTC')
+    if (Number.isFinite(end)) return 'Smluvní dodávky byly sníženy o ' + decimal(match[1]!) + ' % do ' + date.format(end) + ' včetně.'
+  }
+  match = /^Available energy covered ([\d.]+)\s*% of industrial demand\. Employment changed by ([-+\d.]+) percentage points\.$/.exec(text)
+  if (match) return 'Dostupná energie pokryla ' + decimal(match[1]!) + ' % poptávky průmyslu. Změna zaměstnanosti činila ' + decimal(match[2]!) + ' p. b.'
+  match = /^The monthly budget includes ([\d.]+) million (\w+) in regional transfers tied to the energy shortage\. Government support is ([\d.]+)%\.$/.exec(text)
+  if (match) return 'Měsíční rozpočet zahrnuje ' + decimal(match[1]!) + ' mil. ' + match[2] + ' na transfery regionům kvůli nedostatku energie. Podpora vlády je ' + decimal(match[3]!) + ' %.'
+  match = /^Imports and reserves covered ([\d.]+)\s*% of industrial input needs\.$/.exec(text)
+  if (match) return 'Dovoz a zásoby pokryly ' + decimal(match[1]!) + ' % potřeby průmyslových vstupů.'
+  match = /^Purchases covered ([\d.]+)\s*% of food demand after imports\.$/.exec(text)
+  if (match) return 'Po započtení dovozu pokryly nákupy ' + decimal(match[1]!) + ' % poptávky po jídle.'
+  match = /^The harvest was ([\d.]+)\s*% below normal\. Domestic food demand had priority over exports\.$/.exec(text)
+  if (match) return 'Sklizeň byla o ' + decimal(match[1]!) + ' % nižší než obvykle. Domácí poptávka po jídle dostala přednost před vývozem.'
+  match = /^The model applies a ([\d.]+)\s*% harvest reduction\.$/.exec(text)
+  if (match) return 'Model počítá s poklesem sklizně o ' + decimal(match[1]!) + ' %.'
+  match = /^Consultations offered after reviewing the political cost of escalation \(([\d,]+) \/ ([\d,]+)\)$/.exec(text)
+  if (match) return 'Po vyhodnocení politických nákladů eskalace byla nabídnuta jednání (' + decimal(match[1]!) + ' / ' + decimal(match[2]!) + ')'
+  return text
+}
