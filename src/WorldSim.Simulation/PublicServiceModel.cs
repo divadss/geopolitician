@@ -57,6 +57,7 @@ internal sealed class PublicServiceModel
             ? _definition.HealthcareRestriction : null;
         var capacity = new ServiceCapacity?[_regions.Length];
         var schools = new SchoolIntake?[_regions.Length];
+        var enrolment = new Dictionary<int, double>();
         var local = new long[_regions.Length];
         var available = new double[_regions.Length];
         var demand = new double[_regions.Length];
@@ -73,6 +74,9 @@ internal sealed class PublicServiceModel
             var player = world.Security?.PlayerEffects?.GetValueOrDefault(previous.Id);
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
             // The census already includes newcomers. Only additional language and intake work is added.
+            var agePressure = _modeled && MatureEconomy.Applies(_countryIds[index]) &&
+                governments.GetValueOrDefault(_countryIds[index])?.Development is { } demographic
+                ? MatureEconomy.SeniorPressure(demographic) : 0;
             var onboarding = governments.GetValueOrDefault(_countryIds[index])?.Society?.Civic?.IntegrationLoad ?? 0;
             var nominal = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
             var appropriation = nominal * (fiscalFunding?[index] ?? _referenceFunding[index]);
@@ -105,6 +109,8 @@ internal sealed class PublicServiceModel
                 var places = AdjustCapacity(Prepare(education, appropriation * school, lostFte, schoolPopulation * (1 + .4 * onboarding), settings.RegionId,
                     PublicCapacityKind.Education, investment, operation * school, player?.SchoolPlaces ?? 1), effect.Factor * (1 + (previous.District?.Assistance ?? 0))
                     * (1 - InfrastructureLedger.Services(previous)));
+                if (agePressure > 0 && schoolPopulation < 1)
+                    places = AdjustCapacity(places, 1 - Math.Min(.5 * agePressure, .4 * (1 - schoolPopulation)));
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 var cause = effect.Cause;
                 if (lostFte > 0)
@@ -119,9 +125,19 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var care = AdjustCapacity(Prepare(healthcare, appropriation * clinic, 0, present * (1 + .18 * onboarding), settings.RegionId,
-                    PublicCapacityKind.Healthcare, investment, operation * clinic, staffingFactor: player?.MedicalStaff ?? 1), randomEvents?.Get("care", index).Factor ?? 1);
+                var insurance = _modeled ? HealthPlan(_countryIds[index], month, operation,
+                    _regions[index].OpeningUrban ?? .5) : null;
+                if (insurance != null) enrolment[index] = insurance.Value.Share;
+                // Reassign part of the uncommitted service appropriation to
+                // contracted care. Capacity, staff and funding remain binding.
+                var room = Math.Max(0, 1 - school * schoolShare - clinic * careShare);
+                var extension = Math.Min(room / Math.Max(.001, careShare), insurance?.Capacity ?? 0);
+                var care = AdjustCapacity(Prepare(healthcare, appropriation * (clinic + extension), 0, present * (1 + .18 * onboarding + 1.15 * agePressure), settings.RegionId,
+                    PublicCapacityKind.Healthcare, investment, operation * (clinic + extension),
+                    staffingFactor: (player?.MedicalStaff ?? 1) * (1 + extension)), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
+                if (governments.GetValueOrDefault(_countryIds[index])?.EconomyReport?.Petroleum is { } petroleum)
+                    care = AdjustCapacity(care, .4 + .6 * petroleum.Medicine);
                 care = care with
                 {
                     PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - Math.Max(pressure.TreatmentLoss, InfrastructureLedger.Services(previous)))),
@@ -200,7 +216,14 @@ internal sealed class PublicServiceModel
                         FormattableString.Invariant($"Residents received {normalAway[index] - treatedAway[index]:N0} fewer treatments outside their region. Local staffing and funded capacity stayed the same."),
                         routeCause));
                 }
-                care = new(month, health, local[index], treatedAway[index], incoming[index], cause);
+                care = new(month, health, local[index], treatedAway[index], incoming[index], cause)
+                {
+                    InsuredShare = enrolment.TryGetValue(index, out var share) ? share : null,
+                    CareQuality = EconomicHistory.OpenMarket(_countryIds[index]) ?
+                        Math.Clamp(.36 + .28 * _regions[index].OpeningTechnology +
+                            .19 * Math.Min(1, health.StaffedUnits / Math.Max(1d, health.Demand)) +
+                            .17 * Math.Min(1, health.FundedUnits / Math.Max(1d, health.Demand)), 0, 1) : null
+                };
             }
             reports[index] = new(schools[index], care);
         }
@@ -211,6 +234,19 @@ internal sealed class PublicServiceModel
         CapacityAllocator.Allocate(routes, available, demand, new double[demand.Length], new double[available.Length]);
 
     private static long WholeUnits(double value) => (long)Math.Floor(Math.BitIncrement(value));
+
+    internal static (double Share, double Capacity)? HealthPlan(string country, DateOnly month, double operation, double urban)
+    {
+        // Thailand's 2001 pilot, followed by national enrolment. Existing
+        // schemes favour cities. Rollout closes more of the gap in rural areas.
+        if (EconomicHistory.OpenMarket(country) || country is "JPN" or "KOR")
+            return (country is "IRL" or "NLD" ? .96 : .995, .06 * Math.Clamp(operation, 0, 1));
+        if (country != "THA") return null;
+        var start = Math.Clamp(.67 + .24 * (urban - .315), .55, .91);
+        var months = (month.Year - 2001) * 12 + month.Month - 3;
+        var expansion = (.97 - start) * Math.Clamp(months / 18d, 0, 1) * Math.Clamp(operation, 0, 1);
+        return (start + expansion, .54 * expansion);
+    }
 
     private static ServiceCapacity AdjustCapacity(ServiceCapacity capacity, double factor) =>
         factor == 1 ? capacity : capacity with

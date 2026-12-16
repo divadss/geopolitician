@@ -12,6 +12,18 @@ internal static class PoliticalBallots
         chamber.Seats.Where(x => !Vacant(x.Key)).Sum(x => x.Value);
 
     internal static PoliticalSystem Law(PoliticalSystem system, string id, DateOnly poll) =>
+        id == "JPN" ? system with
+        {
+            UpperSeats = (poll.Year * 12 + poll.Month) switch
+            {
+                < 24019 => 252,
+                < 24055 => 247,
+                < 24235 => 242,
+                < 24271 => 245,
+                _ => 248
+            }
+        } :
+        id == "THA" ? system with { Method = "Parallel", Threshold = 5 } :
         id == "ITA" ? system with
         {
             Method = poll.Year is >= 2006 and < 2018 ? "D’Hondt" : "Parallel",
@@ -29,6 +41,7 @@ internal static class PoliticalBallots
         var rule = country.Assembly?.Constituencies;
         var method = country.Id switch
         {
+            "BTN" => "Plurality",
             "FSM" => "Nonpartisan federal constituencies",
             "TON" => "Separate popular and noble elections",
             "MCO" => "Parallel",
@@ -45,6 +58,7 @@ internal static class PoliticalBallots
         };
         var threshold = country.Id switch
         {
+            "DNK" => 2,
             "ISR" => 1.5,
             "ITA" => 4,
             "TUR" => 10,
@@ -107,6 +121,12 @@ internal static class PoliticalBallots
         var system = Law(life.System, definition.Id, poll);
         if (system.Method is "Internal appointment" or "Non-competitive selection")
             return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
+        if (definition.Id == "BRA" && !partial && BrazilianCongress.Complete(life))
+            return BrazilianCongress.Count(life, poll);
+        if (definition.Id == "JPN" && life.Regions.Any(r => r.Id.StartsWith("JP-", StringComparison.Ordinal)))
+            return JapaneseDiet.Count(life, poll);
+        if (definition.Id == "DNK" && life.Regions.Any(r => r.Id.StartsWith("DK-", StringComparison.Ordinal)))
+            return Folketing.Count(life, poll);
         var parties = life.Parties.Where(p => p.Admitted).ToArray();
         if (definition.Id == "USA" && life.Congress is { } congress)
             return FederalElections.House(life, congress, poll);
@@ -117,7 +137,13 @@ internal static class PoliticalBallots
         if (definition.Id == "IRN" && definition.Assembly!.Parties.ContainsKey("religious-minorities"))
             result["religious-minorities"] = 5;
         var size = definition.Assembly!.Results.GetValueOrDefault(poll.Year)?.Size ?? chamber.Seats.Values.Sum();
+        if (definition.Id == "THA" && poll >= new DateOnly(2001, 1, 6)) size = 500;
         if (definition.Id == "ITA" && poll.Year >= 2022) size = 400;
+        if (definition.Id == "BTN" && life.Power.CharterAdopted != null)
+        {
+            result.Clear();
+            size = 47;
+        }
         if (result.Values.Sum() > size)
             result = RegionalVoting.Apportion(result.ToDictionary(p => p.Key, p => (double)p.Value), size)
                 .ToDictionary(p => p.Key, p => (int)p.Value);
@@ -141,18 +167,21 @@ internal static class PoliticalBallots
             foreach (var (id, count) in votes) national[id] = national.GetValueOrDefault(id) + count;
             var countHere = (int)allocations.GetValueOrDefault(region.Id);
             var candidates = definition.Id == "ITA" ? ElectoralAlliances.Candidates(parties, weights, region.Id, poll) : weights;
-            var winners = Districts(system.Method, parties, candidates, countHere, region.Id, poll);
+            var winners = Districts(system.Method, parties, candidates, countHere, region.Id, poll, definition.Id == "IND");
             foreach (var (id, count) in winners) local[id] = local.GetValueOrDefault(id) + count;
             ballots.Add(new(region.Id, region.Eligible, turnout, votes, countHere > 0 ? winners : null));
         }
         if (national.Count == 0) national = parties.ToDictionary(p => p.Id, p => p.Official);
-        var alliances = parties.Where(p => definition.Id != "ITA" && p.Organization?.ListPartner is { } q &&
+        var alliances = parties.Where(p => definition.Id is not ("ITA" or "THA") && p.Organization?.ListPartner is { } q &&
                 string.CompareOrdinal(p.Id, q) < 0 && parties.Any(t => t.Id == q && t.Organization?.ListPartner == p.Id))
             .ToDictionary(p => p.Id, p => p.Organization!.ListPartner!);
         var combined = new Dictionary<string, double>(national);
         foreach (var (a, b) in alliances)
             if (combined.Remove(b, out var partner)) combined[a] = combined.GetValueOrDefault(a) + partner;
-        var list = definition.Id == "ITA" ?
+        // In the Thai parallel system the national list is independent of
+        // district mandates. Apply the 5% threshold before largest remainders.
+        var list = definition.Id == "THA" ? ThaiLists(national, vacant - local.Values.Sum()) :
+            definition.Id == "ITA" ?
             ElectoralAlliances.ItalianLists(national, parties, local, vacant - local.Values.Sum(), poll) :
             Divide(combined, vacant - local.Values.Sum(), system.Threshold,
             system.Method is "Sainte-Laguë" or "Mixed compensatory", system.Method == "Mixed compensatory" ? local : null);
@@ -182,8 +211,16 @@ internal static class PoliticalBallots
         return weights;
     }
 
-    private static Dictionary<string, int> Districts(string method, PoliticalParty[] parties,
-        Dictionary<string, double> weights, int seats, string region, DateOnly date)
+    internal static Dictionary<string, int> ThaiLists(Dictionary<string, double> votes, int seats)
+    {
+        var cutoff = votes.Values.Sum() * .05;
+        var eligible = votes.Where(p => p.Value >= cutoff).ToDictionary();
+        return RegionalVoting.Apportion(eligible.Count == 0 ? votes : eligible, seats)
+            .ToDictionary(p => p.Key, p => (int)p.Value);
+    }
+
+    internal static Dictionary<string, int> Districts(string method, PoliticalParty[] parties,
+        Dictionary<string, double> weights, int seats, string region, DateOnly date, bool jointNominations)
     {
         Dictionary<string, int> result = new();
         if (method == "Transferable vote" && seats > 0)
@@ -217,11 +254,13 @@ internal static class PoliticalBallots
             // A stable local base plus an election-specific swing. Exponential
             // races avoid ruling out every list below a fixed fraction of the leader.
             var scores = new Dictionary<string, double>();
-            foreach (var (id, value) in weights)
+            // Each parliamentary district chooses a joint candidate independently.
+            var nominated = jointNominations ? ElectoralAlliances.Candidates(parties, weights, region, date, district) : weights;
+            foreach (var (id, value) in nominated)
             {
                 var local = RandomEventCalendar.Sample(district, new(2000, 1, 1), region, id);
                 var variation = RandomEventCalendar.Sample(district, date, region, id);
-                var strength = method == "Plurality" ? (weights.Count <= 3 ? 1.65 : 1.28) : 1.05;
+                var strength = method == "Plurality" ? (nominated.Count <= 3 ? 1.65 : 1.28) : 1.05;
                 var baseVote = Math.Pow(value, strength) * (.8 + .4 * variation);
                 scores[id] = baseVote / Math.Max(.000001, -Math.Log(Math.Max(.000001, local)));
             }
@@ -247,14 +286,14 @@ internal static class PoliticalBallots
         weights[target.Id] += votes;
     }
 
-    internal static (string[] Cabinet, ConfidenceAgreement? Confidence, int Delay) Negotiate(
-        PoliticalLife life, AssemblyState chamber, string[] ranked, int majority)
+    internal static (string[] Cabinet, ConfidenceAgreement? Confidence, int Delay, bool Tolerated) Negotiate(
+        PoliticalLife life, AssemblyState chamber, string[] ranked, int majority, string? country = null)
     {
         var parties = life.Parties.ToDictionary(p => p.Id);
         var eligible = ranked.Where(id => parties.TryGetValue(id, out var p) && p.Admitted &&
             chamber.Seats.GetValueOrDefault(id) > 0).ToArray();
-        if (eligible.Length == 0) return ([ranked[0]], null, 42);
-        if (chamber.Seats[eligible[0]] >= majority) return ([eligible[0]], null, 1);
+        if (eligible.Length == 0) return ([ranked[0]], null, 42, false);
+        if (chamber.Seats[eligible[0]] >= majority) return ([eligible[0]], null, 1, false);
 
         double Distance(string a, string b)
         {
@@ -264,15 +303,44 @@ internal static class PoliticalBallots
             var trust = life.PartiesDetail?.Trust(a, b) ?? life.Trust;
             var rivalry = life.PartiesDetail?.Relations.FirstOrDefault(t =>
                 t.A == a && t.B == b || t.B == a && t.A == b)?.Rivalry ?? 0;
+            if (country == "JPN" && (a, b) is ("JP13", "JP33") or ("JP33", "JP13") && trust >= 25)
+                return Math.Max(0, first.Distance(other) - 12);
             return first.Distance(other) + (50 - trust) / 4 + rivalry * .24 -
                 (ElectoralAlliances.Allied(parties[a], parties[b]) ? 7 : 0) -
                 (chamber.Cabinet?.Contains(a) == true && chamber.Cabinet.Contains(b) ? 3 : 0);
         }
 
+        if (Folketing.Negative(country))
+        {
+            // A party may tolerate a cabinet without voting for its budget.
+            foreach (var lead in eligible)
+            {
+                var allies = eligible.Where(id => id != lead && Distance(lead, id) <= 23)
+                    .OrderBy(id => Distance(lead, id)).ToArray();
+                var support = chamber.Seats[lead];
+                var pact = new List<string>();
+                foreach (var id in allies)
+                {
+                    if (support >= majority) break;
+                    pact.Add(id);
+                    support += chamber.Seats[id];
+                }
+                var against = eligible.Where(id => id != lead && Distance(lead, id) > 31).Sum(id => chamber.Seats[id]);
+                if (against >= majority || support < majority * .82) continue;
+                var cabinet = new List<string> { lead };
+                if (pact.Count > 1 && Distance(lead, pact[0]) < 12)
+                {
+                    cabinet.Add(pact[0]);
+                    pact.RemoveAt(0);
+                }
+                return ([.. cabinet], pact.Count == 0 ? null : new([.. pact], "Confidence and supply"), 12 + 3 * pact.Count, true);
+            }
+        }
+
         // Try each formateur and first partner. Score the whole coalition, including
         // mutual vetoes and bargaining costs. Avoid enumerating 2^N possibilities.
         double best = double.MaxValue;
-        (string[], ConfidenceAgreement?, int) outcome = ([eligible[0]], null, 42);
+        (string[], ConfidenceAgreement?, int, bool) outcome = ([eligible[0]], null, 42, false);
         foreach (var leader in eligible)
         {
             var options = eligible.Where(id => id != leader && chamber.Seats[id] <= chamber.Seats[leader])
@@ -297,7 +365,7 @@ internal static class PoliticalBallots
                         var outside = gap > 16;
                         if (!outside) members.Add(next);
                         outcome = ([.. members], outside ? new([next], "Negotiated parliamentary support") : null,
-                            Math.Clamp(6 + (int)(cost * 1.15) + members.Count * 4, 8, 85));
+                            Math.Clamp(6 + (int)(cost * 1.15) + members.Count * 4, 8, 85), false);
                     }
                     break;
                 }

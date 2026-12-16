@@ -12,6 +12,7 @@ const props = defineProps<{ profile: InstitutionProfile; country: Country; regio
 defineEmits<{ cause: [id: string] }>()
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const percentages = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
+const twoVotes = computed(() => props.region?.ballot?.groups.some(g => g.listVotes != null))
 const preferences = computed(() => props.region?.preferences ?? props.profile.preferences)
 const authority = { state: 'State institutions', community: 'Self-governing communities', contract: 'Contractual providers' }
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
@@ -57,10 +58,20 @@ const preferenceGroups = computed(() => {
         <div><dt>Ballots cast</dt><dd>{{ numbers.format(region.ballot.turnout) }}</dd></div>
       </dl>
       <table aria-label="Regional vote totals">
-        <thead><tr><th scope="col">Affiliation</th><th scope="col">Votes</th><th scope="col">Seats</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">Affiliation</th>
+            <th scope="col">{{ twoVotes ? t('Candidate votes') : t('Votes') }}</th>
+            <th v-if="twoVotes" scope="col">List votes</th>
+            <th scope="col">{{ twoVotes ? t('District seats') : t('Seats') }}</th>
+          </tr>
+        </thead>
         <tbody>
           <tr v-for="group in region.ballot.groups" :key="group.affiliation">
-            <th scope="row">{{ group.affiliation }}</th><td>{{ numbers.format(group.votes) }}</td><td>{{ group.seats ?? '—' }}</td>
+            <th scope="row">{{ group.affiliation }}</th>
+            <td>{{ numbers.format(group.votes) }}</td>
+            <td v-if="twoVotes">{{ group.listVotes == null ? '—' : numbers.format(group.listVotes) }}</td>
+            <td>{{ group.seats ?? '—' }}</td>
           </tr>
         </tbody>
       </table>

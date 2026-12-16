@@ -634,6 +634,7 @@
     {"id":"port-wpi-38170","kind":"port","name":"Las Palmas","location":"Spain","latitude":28.15,"longitude":-15.41667,"sourceGroup":"port","sourceRecord":"38170","cargoThroughput":{"year":1999,"cargoTonnes":13216000,"evidence":{"source":"eurostatCargo1999","record":"ES_2ESLPA"}}},
     {"id":"port-wpi-61385","kind":"port","name":"Kawasaki Ko","location":"Japan","latitude":35.5,"longitude":139.76667,"sourceGroup":"port","sourceRecord":"61385"},
     {"id":"port-wpi-10270","kind":"port","name":"Bahia De Sagua De Tanamo","location":"Cuba","latitude":20.68333,"longitude":-75.33333,"sourceGroup":"port","sourceRecord":"10270"},
+    {"id":"port-kolkata","kind":"port","name":"Kolkata","location":"Kolkata, India","longitude":88.302,"latitude":22.54,"sources":[{"name":"Syama Prasad Mookerjee Port, Kolkata","url":"https://smportkolkata.shipping.gov.in/"}]},
     {"id":"port-wpi-49450","kind":"port","name":"Chennai (Madras)","location":"India","latitude":13.1,"longitude":80.3,"sourceGroup":"port","sourceRecord":"49450"},
     {"id":"port-wpi-60610","kind":"port","name":"Vladivostok","location":"Russia","latitude":43.11667,"longitude":131.9,"sourceGroup":"port","sourceRecord":"60610"},
     {"id":"port-wpi-16080","kind":"port","name":"Port of Los Angeles","location":"United States","latitude":33.75,"longitude":-118.25,"sourceGroup":"port","sourceRecord":"16080","containerThroughput":{"year":1999,"containerTeu":3828850,"evidence":{"source":"unctad1999","record":"port-wpi-16080"}}},

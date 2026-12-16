@@ -22,7 +22,17 @@ public sealed record AmericanState(int Seats, IReadOnlyDictionary<int, string> S
 
 public sealed record SenateSeat(string State, int Class, string Party, int PollYear);
 public sealed record FederalCongress(int CensusYear, IReadOnlyDictionary<string, int> Districts,
-    IReadOnlyList<SenateSeat> Senators);
+    IReadOnlyList<SenateSeat> Senators)
+{
+    public string Appropriations { get; init; } = "Funded";
+    public int BudgetRounds { get; init; }
+    public int? HouseBudgetVotes { get; init; }
+    public int? SenateBudgetVotes { get; init; }
+    public IReadOnlyList<PrimaryCandidate>? Primaries { get; init; }
+}
+
+public sealed record PrimaryCandidate(int Year, string Party, string Name, string Office, string? Home,
+    int Delegates, int States, int Campaigns);
 public sealed record StateElectors(string State, IReadOnlyDictionary<string, int> Electors,
     IReadOnlyDictionary<string, long> Votes);
 public sealed record PresidentialResult(DateOnly Poll, IReadOnlyList<StateElectors> States,

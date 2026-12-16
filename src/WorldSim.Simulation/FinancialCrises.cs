@@ -143,10 +143,16 @@ internal static class FinancialCrises
         var multiplier = (old?.PriceMultiplier ?? 1) * (1 + (old?.PriceImpulse ?? 0));
         // A guarded nominal level keeps very long games finite without reversing prior price rises.
         var impulse = ownCurrency && (collapse || zimbabwe) ? Math.Clamp(10_000 / multiplier - 1, 0, .66) : 0;
+        if (ownCurrency && country.EconomyReport?.Petroleum is { } oil)
+        {
+            premium = Math.Max(premium, oil.ExchangeControls * (.19 + scarcity + oil.Stress + oil.Leakage));
+            var passThrough = oil.MoneyPressure * (.045 + .81 * Math.Pow(oil.Stress, 4)) * (1 - .35 * oil.Dollarization);
+            impulse = Math.Max(impulse, Math.Clamp(Math.Min(passThrough, 10_000 / multiplier - 1), 0, .66));
+        }
         var relief = country.Budget?.DebtRelief ?? 0;
         var cooldown = relief > 0 ? 120 : Math.Max(0, (old?.ReliefCooldown ?? 0) - 1);
         var hyper = monthlyInflation >= .50;
-        if (bank == 0 && pressure == 0 && premium == 0 && multiplier == 1 && cooldown == 0 &&
+        if (bank == 0 && pressure == 0 && premium == 0 && impulse == 0 && multiplier == 1 && cooldown == 0 &&
             treasury.Restructured == 0 && !hyper) return null;
         return new(bank, pressure, premium, quote * (1 + premium), monthlyInflation, hyper,
             relief, treasury.Restructured, cooldown, multiplier, impulse);

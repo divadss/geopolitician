@@ -11,7 +11,9 @@ internal sealed record PoliticalProgramView(string Affiliation, double EconomicF
 
 internal sealed record RegionalBallotView(long Eligible, long Turnout, string Allocation, IReadOnlyList<RegionalVoteView> Groups);
 
-internal sealed record RegionalVoteView(string Affiliation, long Votes, int? Seats);
+internal sealed record RegionalVoteView(string Affiliation, long Votes, int? Seats,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    long? ListVotes = null);
 
 internal static class InstitutionViews
 {
@@ -72,15 +74,16 @@ internal static class InstitutionViews
     public static RegionalBallotView? Ballot(CountryDefinition country, RegionalBallot? ballot)
     {
         if (ballot is null || country.Assembly is not { } chamber) return null;
-        var allocation = chamber.Constituencies?.Allocation switch
-        {
-            "plurality" => "Regional plurality approximation",
-            "regionalProportional" => "Regional proportional approximation",
-            _ => "National allocation from regional votes",
-        };
+        var allocation = ballot.ListVotes != null ? "District seats are shown here. List seats are allocated by block." :
+            chamber.Constituencies?.Allocation switch
+            {
+                "plurality" => "Regional plurality approximation",
+                "regionalProportional" => "Regional proportional approximation",
+                _ => "National allocation from regional votes",
+            };
         var groups = ballot.Votes.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => new RegionalVoteView(PoliticalViews.PartyLabel(chamber.Parties[pair.Key].Name), pair.Value,
-                ballot.Seats is null ? null : ballot.Seats.GetValueOrDefault(pair.Key))).ToArray();
+                ballot.Seats?.GetValueOrDefault(pair.Key), ballot.ListVotes?.GetValueOrDefault(pair.Key))).ToArray();
         return new(ballot.Eligible, ballot.Turnout, allocation, groups);
     }
 }

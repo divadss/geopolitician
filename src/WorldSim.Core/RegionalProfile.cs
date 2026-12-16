@@ -3,11 +3,14 @@ using System.Text.Json;
 namespace WorldSim.Core;
 
 public sealed record RegionalProfile(string Area, double? Income, double? Unemployment, double? Activity,
-    double? Industry, int? Beds, int? Visits, long? NationalVisits, double? Stay, string? Island, bool Resort, bool Allocated, double? Urban = null)
+    double? Industry, int? Beds, int? Visits, long? NationalVisits, double? Stay, string? Island, bool Resort, bool Allocated, double? Urban = null, double? Irrigated = null, string? Sector = null, double? Output = null,
+    double Research = 1, double AnnualPopulationTrend = 0, double? Farm = null)
 {
     private static readonly Dictionary<string, RegionalProfile> Catalog = Load();
     public static RegionalProfile? For(string region) => Catalog.GetValueOrDefault(region) ?? AmericanState.For(region)?.Profile;
-    public static bool LargeMarket(string country) =>
+    public static bool RegionalMarket(string country) => country is
+        "THA" or "MYS" or "LAO" or "KHM" or "MMR" or "VNM" or "IDN" or "PHL" or "TUR" or "LKA" or "SGP";
+    public static bool LargeMarket(string country) => RegionalMarket(country) ||
         ExporterProfile.For(country)?.Gulf == true || country is "USA" or "CAN" or "BRA" or "AUS" or "MEX" or "IND" or "CHN" or "RUS";
 
     // A regional production estimate alone does not imply a dense
@@ -16,7 +19,7 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
         country is "IRN" or "DZA" or "AZE" or "EGY" or "IRQ" or "UZB" or "PAK" or "SYR" or "TUR";
 
     // Broad regional clusters where comparable state accounts are missing. These are estimates.
-    public static string? Specialization(string id) => AmericanState.For(id)?.Sector ?? ExporterProfile.LocalSector(id) ?? id switch
+    public static string? Specialization(string id) => Catalog.GetValueOrDefault(id)?.Sector ?? AmericanState.For(id)?.Sector ?? ExporterProfile.LocalSector(id) ?? id switch
     {
         "IRN-3216" or "DZ-16" or "EG-C" or "TR-34" or "IQ-BG" or "UZ-TK" or "SY-DI" or "PK-IS" => "Finance",
         "IR-10" or "IR-06" or "DZ-30" or "AZ-BA" or "IQ-BA" or "UZ-QA" => "Energy",
@@ -63,6 +66,27 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
     private static Dictionary<string, RegionalProfile> Load()
     {
         using var stream = typeof(RegionalProfile).Assembly.GetManifestResourceStream("regions-2000.json")!;
-        return JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(stream, JsonSerializerOptions.Web)!;
+        var catalog = JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(stream, JsonSerializerOptions.Web)!;
+        using var regional = typeof(RegionalProfile).Assembly.GetManifestResourceStream("regional-markets-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(regional, JsonSerializerOptions.Web)!)
+            catalog.Add(id, profile);
+        using var north = typeof(RegionalProfile).Assembly.GetManifestResourceStream("north-sea-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(north, JsonSerializerOptions.Web)!)
+        {
+            if (profile.Output is not > 0) throw new InvalidDataException($"Missing regional account for {id}.");
+            catalog[id] = catalog.TryGetValue(id, out var current)
+                ? current with { Output = profile.Output, Sector = profile.Sector, Industry = current.Industry ?? profile.Industry }
+                : profile;
+        }
+        using var japan = typeof(RegionalProfile).Assembly.GetManifestResourceStream("japan-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(japan, JsonSerializerOptions.Web)!)
+            catalog.Add(id, profile);
+        using var venezuela = typeof(RegionalProfile).Assembly.GetManifestResourceStream("venezuela-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(venezuela, JsonSerializerOptions.Web)!)
+            catalog.Add(id, profile);
+        using var brazil = typeof(RegionalProfile).Assembly.GetManifestResourceStream("brazil-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(brazil, JsonSerializerOptions.Web)!)
+            catalog.Add(id, profile);
+        return catalog;
     }
 }

@@ -23,7 +23,7 @@ internal sealed partial class PoliticalMonth
             _ => (country.ElectionLaw?.TermYears is > 0 and < 10 ? country.ElectionLaw.TermYears : 4, 1, 10)
         };
         var old = prior?.Senate;
-        if (old != null && (date.Month != month || (date.Year - 2000) % years != 0)) return old;
+        if (old != null && (date.Month != month || (date.Year - (country.Id == "JPN" ? 2001 : 2000)) % years != 0)) return old;
         var total = system.UpperSeats;
         var renew = old == null ? total : Math.Max(1, total / portion);
         var weights = parties.Where(p => p.Admitted).ToDictionary(p => p.Id, p => p.Official);
@@ -139,7 +139,7 @@ internal sealed partial class PoliticalMonth
         }
         // In flexible parliamentary terms a minority cabinet may seek a
         // stronger mandate while ahead. Fixed terms still require a failed vote.
-        if (country.ElectionLaw.TermIsMaximum && date.Month == 6 && pact.Months >= 18 &&
+        if ((country.ElectionLaw.TermIsMaximum || country.Id == "JPN") && (date.Month == 6 || country.Id == "JPN" && date.Month == 9) && pact.Months >= 18 &&
             state.NextElection > date.AddMonths(6) && a.Election.AddMonths(18) < date && a.Confidence == null)
         {
             var held = members.Sum(id => a.Seats.GetValueOrDefault(id));
@@ -149,7 +149,7 @@ internal sealed partial class PoliticalMonth
             var contested = a.Seats.Where(x => country.Assembly?.Parties.GetValueOrDefault(x.Key)?.Unaffiliated != true)
                 .Sum(x => x.Value);
             var advantage = polling - 100d * held / Math.Max(1, contested);
-            if (contested >= majority && (held < majority || pact.Disputes > 0) && advantage > 3 &&
+            if (contested >= majority && (held < majority || pact.Disputes > 0 || country.Id == "JPN") && advantage > 3 &&
                 Draw("seek mandate") < Math.Min(.5, advantage * .035))
             {
                 callEarly = true;
@@ -180,12 +180,16 @@ internal sealed partial class PoliticalMonth
         var partners = members.Where(id => !exit || id != unrest).ToArray();
         var allies = partners.Concat(a.Confidence?.Parties ?? []).ToHashSet();
         var votes = 0;
+        var abstentions = 0;
         foreach (var p in parties)
         {
             var seats = a.Seats.GetValueOrDefault(p.Id);
             var loyal = allies.Contains(p.Id);
             var dissent = Math.Max(0, friction + 35 * Draw("whip" + p.Id) - p.Cohesion * .6);
             var defect = dissent / 160;
+            if (!loyal && !budget && Folketing.Negative(country.Id) && p.Id != unrest &&
+                (Previous?.Trust(sponsor, p.Id) ?? 50) >= 44 && friction < 55)
+                abstentions += seats;
             if (loyal) votes += (int)Math.Round(seats * Math.Clamp(1 - defect, .4, 1));
             else if (p.Id != unrest && budget && (Previous?.Trust(sponsor, p.Id) ?? 50) > 58 && Draw("budget deal" + p.Id) < .55)
                 votes += (int)Math.Round(seats * .25);
@@ -196,7 +200,9 @@ internal sealed partial class PoliticalMonth
             .Sum(x => x.Value);
         votes += (int)Math.Round(independents * Math.Clamp(.28 + .005 * state.GovernmentSupport +
             .002 * (prior?.Trust ?? 50) - .2 * stress + .18 * (Draw("independents") - .5), 0, 1));
-        var approved = votes >= majority;
+        var approved = !budget && Folketing.Negative(country.Id)
+            ? PoliticalBallots.Occupied(a) - votes - abstentions < majority
+            : votes >= majority;
         var confidence = exit || !budget || !approved && pact.Budget == "Provisional";
         pact = pact with
         {
@@ -218,8 +224,9 @@ internal sealed partial class PoliticalMonth
             .OrderByDescending(p => a.Seats[p.Id]).ThenBy(p => p.Id, StringComparer.Ordinal).ToArray();
         if (eligible.Length > 0 && prior != null)
         {
-            var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority);
-            if (offer.Cabinet.Concat(offer.Confidence?.Parties ?? []).Sum(id => a.Seats[id]) >= majority)
+            var offer = PoliticalBallots.Negotiate(prior with { Parties = parties }, a, [.. eligible.Select(p => p.Id)], majority, country.Id);
+            if (offer.Cabinet.Concat(offer.Confidence?.Parties ?? []).Sum(id => a.Seats[id]) >= majority ||
+                offer.Tolerated)
             {
                 var leader = eligible.First(p => p.Id == offer.Cabinet[0]);
                 var dateOfOffice = date.AddDays(offer.Delay);

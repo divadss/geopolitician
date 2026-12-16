@@ -5,15 +5,44 @@ namespace WorldSim.Core;
 public sealed record TradeBaseline(double Imports, double Exports, double Investment, double Outward, double? Reserves);
 public sealed record ProvincialAccounts(double Output, double Urban, long Employed, double Wage, long Nonlocal);
 
+public sealed record DevelopmentBaseline(string Partner, double ImportShare, string Sponsor, double[] Aid,
+    double ProjectShare, double PowerSales, double IndustrialLoad, bool Monsoon, double Connections, double Life, double AnnualChange);
+
+// Model coefficients for structural change. Annual urbanization applies to rural residents.
+public sealed record EmergingEconomy(double Life, double AnnualChange, double Urbanization,
+    double GrowthOverlap, double Outsourcing, double Imports, double Exports, double Capital,
+    double FarmExit, double Devolution, double FoodReserve, double Irrigated,
+    double Connections = 0, double ElectricityGrowth = 0, double ArrivalsFactor = 1);
+
+public sealed record AdvancedEconomy(double Life, double AnnualChange, double LaterChange, double ReserveDemand,
+    double Intervention, double Devolution, double Overlap);
+
 public static class EconomicHistory
 {
+    private static readonly Dictionary<string, AdvancedEconomy> AdvancedMarkets = Read<AdvancedEconomy>("advanced");
+    public static AdvancedEconomy? Advanced(string country) => AdvancedMarkets.GetValueOrDefault(country);
+
+    private static readonly Dictionary<string, EmergingEconomy> Economies = Read<EmergingEconomy>("emerging");
+    public static EmergingEconomy? Emerging(string country) => Economies.GetValueOrDefault(country);
+
+    private static readonly Dictionary<string, DevelopmentBaseline> Programs = Read<DevelopmentBaseline>("development");
+    public static DevelopmentBaseline? Development(string country) => Programs.GetValueOrDefault(country);
+
     private static readonly Dictionary<string, TradeBaseline> Trade = Read<TradeBaseline>("commerce");
     private static readonly Dictionary<string, ProvincialAccounts> Provinces = Read<ProvincialAccounts>("china-provinces");
 
     public static TradeBaseline? Commerce(string country) => Trade.GetValueOrDefault(country);
     public static ProvincialAccounts? Province(string region) => Provinces.GetValueOrDefault(region);
+    public static bool Northern(string id) => id is "DNK" or "SWE" or "NOR" or "FIN" or "ISL";
+    public static bool OpenMarket(string id) => Northern(id) || id is "NLD" or "BEL" or "AUT" or "IRL" or "PRT";
+
     public static bool ManagedFloat(string currency, DateOnly month) =>
-        currency == "CNY" && month >= new DateOnly(2005, 7, 1);
+        currency switch
+        {
+            "CNY" or "MYR" => month >= new DateOnly(2005, 7, 1),
+            "THB" or "VND" or "SGD" => true,
+            _ => false
+        };
 
     // Both currency boards quote USD through the Hong Kong dollar.
     public static LocalCurrency? Local(string region) => region switch

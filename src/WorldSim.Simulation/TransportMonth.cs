@@ -63,7 +63,7 @@ internal sealed class TransportMonth
             var haul = Math.Clamp(65 + .16 * Math.Sqrt(c.Regions.Sum(r => r.AreaKm2)), 80, 550);
             double Income(RegionDefinition r) => r.MonthlyOutputMillions * 12e6 / rate / Math.Max(1, r.Population);
             var networks = c.Regions.Select(r => TransportBaseline.Estimate(c.Id, r, Income(r),
-                observations?.GetValueOrDefault(r.Id))).ToArray();
+                observations?.GetValueOrDefault(r.Id), scenario.History?.Terrain.GetValueOrDefault(r.Id))).ToArray();
             if (observations != null) TransportBaseline.ApplyCarStocks(c.Regions, networks, observations);
             var profiles = c.Regions.Select((r, i) =>
             {
@@ -141,7 +141,13 @@ internal sealed class TransportMonth
             var (water, reason) = prior.River is { } river
                 ? Navigation(month.Month, r.Latitude, weather[owner].Temperature, weather[owner].Runoff,
                     RandomEventCalendar.Sample(scenario.EventSeed, month, "water-level", river)) : (0d, null);
-            _riverShare[i] = water * (inland ? .28 : .16);
+            if (prior.River is "Amazon" or "Paraná" or "Paraguay" or "São Francisco")
+            {
+                var drought = world.Regions[i].Community?.DroughtStress ?? 0;
+                water *= Math.Clamp(1 - .68 * drought, .2, 1);
+                if (drought > .55) reason = "Low water";
+            }
+            _riverShare[i] = water * (prior.River == "Amazon" ? .46 : inland ? .28 : .16);
             var saving = _riverShare[i] * .55;
             var weight = r.MonthlyOutputMillions * (.1 + r.IndustrialShare) / _rates[i];
             FreightFactors[owner] += weight * (1.10 - .15 * Road(prior) - .07 * Rail(prior)) * (1 - saving);

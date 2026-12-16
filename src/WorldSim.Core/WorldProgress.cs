@@ -5,12 +5,16 @@ namespace WorldSim.Core;
 
 // Financial amounts are monthly USD millions unless explicitly a stock.
 // Shares are fractions, identity and reputation use the 0–100 scale.
+public sealed record DisasterCover(double Protection, double Reserve, double Premium, double Paid);
+
 public sealed record DistrictProfile(double HouseholdSize, double LifeExpectancy, double Fertility,
     double Mortality, double HealthBurden, double Damage, double Rebuilt, double Identity, double Divergence,
     double Productivity, double Skills, double Assistance)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DistrictMarket? Market { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DisasterCover? Insurance { get; init; }
 }
 
 public sealed record DistrictMarket(double InvestmentUsd, double CapitalUsd, long? Nonlocal);
@@ -41,7 +45,11 @@ public sealed record DevelopmentProgram(string Recipient, DateOnly Started, stri
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Organization = null);
 public sealed record ForeignFlows(ImmutableArray<InvestmentLink> Investors, ImmutableArray<DevelopmentProgram> Programs,
     double CapitalUsd, double Contagion, string? FinancialCentre, double ShiftedUsd, double HostedUsd,
-    double LoanBalanceUsd, double AidUsd, double ServiceUsd, double InvestmentAppeal, double NetBorrowingUsd);
+    double LoanBalanceUsd, double AidUsd, double ServiceUsd, double InvestmentAppeal, double NetBorrowingUsd)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ProjectFundingUsd { get; init; }
+}
 
 public sealed record CountryProgress(DateOnly Published, ImmutableArray<MigrationCommunity> Diaspora,
     ImmutableArray<MineralAccount> Minerals, ImmutableArray<SupplyChain> Chains, ForeignFlows Finance,

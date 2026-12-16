@@ -4,6 +4,25 @@ namespace WorldSim.Simulation;
 
 internal static class SeasonalClimate
 {
+    // One seeded wet-season anomaly per basin. Apply it separately to local
+    // rainfall and river flow, without feeding seasonality into next year's draw.
+    internal static double Monsoon(int seed, DateOnly month, string country)
+    {
+        var basin = country switch
+        {
+            "IND" or "NPL" or "BTN" or "BGD" or "PAK" => "South Asia",
+            "VNM" or "LAO" or "PHL" or "THA" or "KHM" or "MMR" => "Southeast Asia",
+            "IDN" or "MYS" or "SGP" => "Maritime",
+            "LKA" => "South Asia",
+            _ => null
+        };
+        if (basin == null) return 0;
+        var season = basin == "Maritime" ? month.AddMonths(-6) : month;
+        var anomaly = RandomEventCalendar.Sample(seed, new DateOnly(season.Year, 1, 1), "monsoon", basin) - .5;
+        var intensity = season.Month switch { 6 or 7 or 8 or 9 => 1, 5 or 10 => .4, _ => 0 };
+        return intensity * (.25 + .48 * anomaly) - .10;
+    }
+
     // Five months of elevated risk. The same calendar applies in both directions
     // and wraps across New Year. These are seasonal averages, not storm forecasts.
     internal static double SeaRisk(IslandSupply? island, int month)

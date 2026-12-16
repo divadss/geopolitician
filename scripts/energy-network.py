@@ -92,6 +92,7 @@ atlas['islands']='US-HI US-AK ASM GUM MNP PRI UMI VIR FR-GF FR-GP FR-MQ FR-RE FR
 atlas['islands'].extend(["NO-21", "BVT+00?"])
 canadian_territories = ("CA-YT", "CA-NT", "CA-NU")
 atlas['islands'].extend(canadian_territories)
+atlas['islands'].append('JP-47')
 
 
 def canada_power(source):
@@ -166,6 +167,36 @@ def canada_power(source):
     return dict(mix=mix, demand=demand, monthlyDemand=monthly)
 
 
+def japanese_power(regions):
+    # Estimated prefectural distribution. See docs/calibration/japonsko-2000.md.
+    # Okinawa is settled independently of the 50/60 Hz mainland networks.
+    path = root / 'data/catalogs/regional-output-2000.json'
+    output = json.loads(path.read_text(encoding="utf-8"))["countries"]["JPN"]["regionalGdp"]
+    total_gdp = sum(output.values())
+    people = sum(r["population"] for r in regions)
+    demand, mix = {}, {}
+    thermal = [{1, 7, 8, 12, 22, 23, 28, 33, 35, 42}, {12, 14, 23, 27, 28, 40},
+               {12, 14, 23, 27, 28, 33, 35}]
+    nuclear = {1: 1, 2: 1, 4: 2, 7: 9, 8: 1, 15: 8, 17: 1, 18: 11,
+               22: 4, 32: 1, 38: 2, 41: 4, 46: 2}
+    renewable = [{15, 16, 20, 21, 22}, {1, 2, 5, 46}, {23, 40, 43}, {1, 13, 27}]
+    for region in sorted(regions, key=lambda x: x["id"]):
+        key = region["id"]
+        if key == "JP-47":
+            continue
+        n = int(key[-2:])
+        weight = demand[key] = .56 * output[key] / total_gdp + .44 * region["population"] / people
+        mix[key] = [weight * (1.4 if n in sites else .55) for sites in thermal + [set()] + renewable]
+        mix[key][3] = nuclear.get(n, 0)
+    for i, column in enumerate(zip(*mix.values())):
+        total = sum(column)
+        for row in mix.values():
+            row[i] = round(row[i] / total, 11)
+    total = sum(demand.values())
+    return dict(mix=mix, demand={k: round(v / total, 11) for k, v in demand.items()},
+                sites=["JP-42", "JP-12", "JP-14", "JP-18", "JP-16", "JP-01", "JP-40", "JP-27"])
+
+
 def regional_power():
     # Keep one physical account per country and distribute each month's settled output.
     source = research.parent / "m5-energy-regional"
@@ -233,6 +264,8 @@ def regional_power():
 atlas["regional"] = regional_power()
 world = json.loads((root / 'data/scenarios/00-world.json').read_text(encoding="utf-8"))
 for country in world["countries"]:
+    if country["id"] == "JPN":
+        atlas["regional"]["JPN"] = japanese_power(country["regions"])
     if country["id"] in atlas["regional"]:
         assert atlas["regional"][country["id"]]["mix"].keys() <= {r["id"] for r in country["regions"]}
 assert set(atlas['islands']) <= {r['id'] for c in world['countries'] for r in c['regions']}

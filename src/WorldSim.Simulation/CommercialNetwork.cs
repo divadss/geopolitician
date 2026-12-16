@@ -18,6 +18,7 @@ internal sealed class CommercialNetwork
     private readonly Pair[] _historical;
     private readonly int[] _buyers;
     private readonly double[] _rates;
+    private readonly double[] _terrain;
     private readonly int[] _currencies;
 
     public CommercialNetwork(Scenario scenario, RegionDefinition[] regions, int[] owners, int[] currencies,
@@ -25,6 +26,7 @@ internal sealed class CommercialNetwork
     {
         _customs = customs ?? (scenario.Id == "world-2000" ? new CustomsUnion(scenario) : null);
         _owners = owners;
+        _terrain = [.. regions.Select(r => scenario.History?.Terrain.GetValueOrDefault(r.Id)?.SurfaceCapacity ?? 1)];
         _access = [.. scenario.Countries.Select(c => c.Access)];
         _currencies = currencies;
         _rates = [.. scenario.Currencies.Select(c => c.UnitsPerDollar)];
@@ -187,6 +189,11 @@ internal sealed class CommercialNetwork
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
                 var inlandCost = transport == null ? 1 : (transport[_owners[pair.From]] + transport[b]) / 2;
                 var charge = pair.Basket?.Freight(world.Date.Month) ?? (.01 + .048 * pair.Distance / infrastructure);
+                var partnerPlan = EconomicHistory.Development(buyer.Id);
+                var preferred = partnerPlan?.Partner == seller.Id;
+                if (preferred) quota *= CivilRelations.Access(buyer, seller.Id);
+                var burden = 1 - Math.Min(_terrain[originId], _terrain[destinationId]);
+                inlandCost *= 1 + .85 * burden / infrastructure;
                 var freight = charge * inlandCost + .04 * (1 - quality);
                 // Recent seaborne fees and delays influence supplier choice without
                 // compounding the same freight bill in each subsequent quote.
@@ -198,9 +205,10 @@ internal sealed class CommercialNetwork
                 var size = Math.Log(1 + Math.Max(0, Math.Min(target, spare)));
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
                     (Math.Clamp(price, .6, 2) * (1 + 6 * expectedFreight + 4 * tariff));
+                if (preferred) score *= 1 + 6 * partnerPlan!.ImportShare;
                 var patron = partner && affinity > 0 && quota > 0;
                 score *= quota * (patron ? 1 + 3 * isolation : 1);
-                var share = patron ? .25 + .45 * isolation : .25;
+                var share = preferred ? Math.Max(.25, partnerPlan!.ImportShare) : patron ? .25 + .45 * isolation : .25;
                 var amount = pair.Base > 0 ? Indexed(pair) : Math.Min(spare, target * share);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.

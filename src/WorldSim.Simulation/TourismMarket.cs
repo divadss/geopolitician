@@ -122,11 +122,21 @@ internal sealed class TourismMarket
             var route = _routes[index];
             var link = route.Link;
             var price = ServicePrice(world.Regions[route.To]);
-            var localPriceToUsd = price * _regions[route.To].ReferenceExchangeRate / Exchange(world, route.To);
+            var priceIndex = price * _regions[route.To].ReferenceExchangeRate / Exchange(world, route.To);
+            var localPriceToUsd = priceIndex;
+            // Domestic visitors use a mix of host stays and local lodging.
+            // International expenditure per trip includes a different basket.
+            if (_modeled && !route.CrossBorder && RegionalProfile.RegionalMarket(_regions[route.From].CountryId))
+            {
+                var origin = _regions[route.From];
+                var monthly = ReferenceIncome(origin) * PerMillion /
+                    (origin.ReferenceExchangeRate * Math.Max(1L, _scenarioPopulation[route.From]));
+                localPriceToUsd *= Math.Clamp(.095 * monthly / Math.Max(1, route.Destination.OvernightSpendUsd), .08, .68);
+            }
             var nightPriceUsd = route.Destination.OvernightSpendUsd * localPriceToUsd;
             var dayPriceUsd = route.Destination.DaySpendUsd * localPriceToUsd;
             var incomeRatio = PreviousIncome(world.Regions[route.From], _regions[route.From]) / ReferenceIncome(_regions[route.From]);
-            var originPriceRatio = localPriceToUsd * Exchange(world, route.From) / _regions[route.From].ReferenceExchangeRate;
+            var originPriceRatio = priceIndex * Exchange(world, route.From) / _regions[route.From].ReferenceExchangeRate;
             var demandFactor = Math.Clamp(incomeRatio / originPriceRatio, 0, 3) * route.Destination.SeasonWeights[month.Month - 1];
 
             demandFactor *= randomEvents?.Get("tourism", route.To).Factor ?? 1;
@@ -150,7 +160,8 @@ internal sealed class TourismMarket
                 var pool = alternatives[(from, link.Purpose ?? "Other")];
                 demandFactor *= permissions[index] * (1 + Math.Min(.28, .55 * pool.Lost / Math.Max(1, pool.Open)));
             }
-            var openBorder = from != to && world.Europe?.OpenBorder(from, to) == true;
+            var openBorder = from != to && !HomeRule.Applies(from, link.FromRegionId) &&
+                !HomeRule.Applies(to, link.ToRegionId) && world.Europe?.OpenBorder(from, to) == true;
             if (openBorder) demandFactor *= 1.04;
             if (from != to && (controls.ContainsKey(from) || controls.ContainsKey(to)))
             {

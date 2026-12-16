@@ -19,6 +19,14 @@ public sealed partial class WorldEngine
                 countries[index] = country with { Politics = null, Access = country.Institutions?.HasState == false ? null : country.Access };
                 return;
             }
+            if (country.Id == "JPN" && world.Date == new DateOnly(2000, 4, 1) &&
+                country.Assembly is { } chamber && chamber.Seats.GetValueOrDefault("JP27") >= 18)
+            {
+                var seats = chamber.Seats.ToDictionary();
+                seats["JP27"] -= 18;
+                seats["JP28"] = 18;
+                country = country with { Assembly = chamber with { Seats = seats, Cabinet = ["JP13", "JP28", "JP33"] } };
+            }
             var events = reports[index] = ImmutableArray.CreateBuilder<WorldEvent>();
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events)
             { UseSimd = _useSimd };
@@ -124,10 +132,38 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             36 * (economy.AnnualWageGrowth ?? 0) - 65 * Math.Max(0, inflation - .035), -22, 12) - pressure * 10 - 24 * (state.Society?.Civic?.Risk ?? 0));
         var memory = Adjust(prior?.Memory ?? state.GovernmentSupport, performance - 12 * (state.Progress?.CrisisMemory ?? 0), .09);
         var power = Balance(memory, out var succession);
+        if (economy.Petroleum is { } oil)
+        {
+            var capture = Math.Max(0, oil.Control - .38);
+            power = power with
+            {
+                Competition = Score(power.Competition - 2 * capture),
+                MediaControl = Score(power.MediaControl + 2.5 * capture),
+                Patronage = Score(power.Patronage + capture),
+                Stability = Score(power.Stability - 4 * oil.Stress - 1.2 * oil.Polarization - (oil.StrikeMonths > 0 ? 8 : 0))
+            };
+        }
         var parties = Organize(power, memory, issue);
         var snapshot = country.Id == "USA" ? regions.ToArray() : null;
         var electorate = Survey(snapshot ?? regions, parties, power, memory);
         var polls = Polls(parties, electorate.Regions, power);
+        if (country.Id == "JPN" && state.Assembly is { Cabinet.Count: > 0, Pending: null } diet &&
+            polls.FirstOrDefault(p => p.Id == diet.Cabinet[0]) is { } governing &&
+            prior?.Parties.FirstOrDefault(p => p.Id == governing.Id) is { } former &&
+            governing.Leader.Name != former.Leader.Name && diet.Cabinet.Sum(id => diet.Seats.GetValueOrDefault(id)) > diet.Seats.Values.Sum() / 2)
+        {
+            power = power with { Leader = governing.Leader, Pillar = governing.Name };
+            succession = true;
+            Record("Cabinet", governing.Leader.Name + " · " + governing.Name, true);
+        }
+        presidential = Negotiate(polls, power);
+        if (presidential != null)
+        {
+            var drag = presidential.Crisis ? 3 : presidential.MinorityMonths > 0 ? .55 : -.22;
+            power = power with { Stability = Score(power.Stability - drag) };
+            if (presidential.Crisis && prior?.PresidentialPact?.Crisis != true)
+                Record("Cabinet", "Presidential coalition crisis", true);
+        }
         var cabinet = Ministers(polls, power);
         if (date.Month == 10 && power.Competition >= 38 && polls.Any(p => p.Admitted) && date.Year % 2 == 0)
             Record(date.Year % 4 == 0 ? "Regional election" : "Municipal election",
@@ -136,9 +172,15 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             + .25 * (100 - power.Corruption), .12);
         var congress = snapshot == null ? null : FederalElections.Close(prior, date, polls, electorate.Regions,
             snapshot.ToDictionary(r => r.Item1.Id, r => r.Item3));
+        if (congress != null)
+        {
+            congress = FederalPolitics.Close(congress, prior?.Congress, country, state, polls, electorate.Regions, date, seed);
+            if (congress.Appropriations != (prior?.Congress?.Appropriations ?? "Funded"))
+                Record("Federal budget", congress.Appropriations, true);
+        }
         var senate = congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
         Programme(polls, issue);
-        var laws = Legislate(polls, cabinet, senate, power, issue, trust);
+        var laws = Legislate(polls, cabinet, senate, power, issue, trust, congress, electorate.Regions);
         var assembly = Floor(ref polls);
         // Where there is no competitive election calendar a closed legislature
         // confirms its slate. No fictitious votes or opposition seats are added.
@@ -165,25 +207,51 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
+        if (presidential != null) agreement = presidential.MinorityMonths == 0 ? "Majority coalition" : "Minority cabinet";
         if (prior is not null && (prior.Term != state.GovernmentTerm || prior.Agreement != agreement))
             Record("Cabinet", agreement + " · " + cabinet[0].Party);
         if (prior is not null && assembly?.Election > prior.AsOf)
             Record("Legislative election", state.LegislativeWinner?.Party ?? "Individual candidates");
-        power = power with { Competition = laws.Institutions.Practice.Axes.Competition };
+        var institutions = EconomicReform(laws.Institutions, power, polls);
+        var adopted = false;
+        if (country.Id == "BTN" && power.Pillar == "Royal court" && assembly != null)
+        {
+            var previous = power.CharterMonths;
+            (power, institutions) = RoyalReform.Advance(power, institutions, date);
+            adopted = prior?.Power.CharterAdopted == null && power.CharterAdopted != null;
+            if (power.CharterMonths != previous && RoyalReform.Milestone(power.CharterMonths) is { } step)
+                Record("Constitutional reform", step, true);
+        }
+        power = power with { Competition = institutions.Practice.Axes.Competition };
         var life = new PoliticalLife(date, system, power, polls, electorate.Regions, electorate.Groups, cabinet,
             laws.Bills, [.. (prior?.History ?? []).Concat(records).TakeLast(24)], senate, memory, trust,
-            laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills), congress);
+            laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills), congress)
+        { PresidentialPact = presidential };
         var result = state with
         {
             Politics = life,
-            Institutions = EconomicReform(laws.Institutions, power, polls),
+            Institutions = institutions,
             Assembly = assembly,
             IncomeTaxRate = taxChange == 0 ? state.IncomeTaxRate : Math.Clamp(state.IncomeTaxRate + taxChange, 0, .60),
             ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
             NextElection = callEarly ? date.AddDays(60) : state.NextElection
         };
         if (succession)
-            result = result with { NationalOffice = new(power.Leader.Name, date, power.Pillar) };
+        {
+            var successor = new ParliamentaryOfficeholder(power.Leader.Name, date, power.Pillar);
+            result = country.Id == "BTN" && result.ParliamentaryOffices is { } offices
+                ? result with { ParliamentaryOffices = offices with { HeadOfState = successor } }
+                : result with { NationalOffice = successor };
+        }
+        if (adopted)
+            result = result with
+            {
+                NationalOffice = null,
+                ParliamentaryOffices = new(new(null, date), result.NationalOffice ??
+                    new(power.Leader.Name, country.Leadership!.Opening.InOfficeSince, power.Pillar)),
+                ElectionCycle = new(date, 5),
+                NextElection = date.AddMonths(3)
+            };
         return result;
     }
 }

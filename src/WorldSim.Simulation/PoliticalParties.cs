@@ -8,6 +8,7 @@ internal sealed partial class PoliticalMonth
 {
     private string? Incumbent => IncumbentId(state);
     private static string? IncumbentId(CountryState government) =>
+        government.Id == "VEN" && government.ExecutiveCycle?.Officeholder.Name == "Hugo Chávez" ? "VE8" :
         government.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet[0] :
             government.ExecutiveCycle?.Officeholder.PartyId ?? government.LegislativeWinner?.PartyId;
 
@@ -55,12 +56,56 @@ internal sealed partial class PoliticalMonth
             foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                 if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
                     list.Add(CreateParty(id, p, seats * 100d / total));
+            if (country.Id == "BRA" && chamber.Election.Year < 2002)
+            {
+                string[] entrants = ["BR14", "BR15", "BR24", "BR31"];
+                foreach (var id in entrants)
+                    if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var party))
+                        list.Add(CreateParty(id, party, 1));
+                var scale = 100 / Math.Max(1, list.Sum(p => p.Base));
+                if (prior == null)
+                    for (int j = 0; j < list.Count; j++)
+                        list[j] = list[j] with { Base = list[j].Base * scale, Support = list[j].Support * scale };
+            }
+            // The 1998 coalition holds its seats until the new Assembly is elected.
+            // Its constituents stand separately. These are starting weights, not results.
+            if (country.Id == "VEN" && chamber.Election.Year < 2000 && catalog.Parties.ContainsKey("VE8"))
+            {
+                (string Id, double Share)[] slate = [("VE8", 39), ("VE1", 17), ("VE2", 8), ("VE3", 4),
+                    ("VE4", 3), ("VE5", 8), ("VE7", 8), ("VE9", 4), ("VE14", 4), ("VE15", 2),
+                    ("VE37", 1), ("VE38", 1), ("VE39", 1)];
+                list.RemoveAll(p => chamber.Seats.ContainsKey(p.Id) && (prior == null || !slate.Any(s => s.Id == p.Id)));
+                foreach (var (id, support) in slate)
+                    if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var party))
+                    {
+                        var member = CreateParty(id, party, support);
+                        list.Add(id == Incumbent ? member with { Leader = power.Leader } : member);
+                    }
+            }
+            // Founded in 1998, after the opening election. Its estimated
+            // support competes for votes without changing the 1996 mandates.
+            if (country.Id == "THA" && prior == null && chamber.Election.Year < 2001 &&
+                catalog.Parties.TryGetValue("thai-rak-thai", out var entrant) && list.All(p => p.Id != "thai-rak-thai"))
+            {
+                for (int j = 0; j < list.Count; j++)
+                {
+                    var share = list[j].Base * .69;
+                    list[j] = list[j] with { Base = share, Support = share, Poll = share, Official = share };
+                }
+                list.Add(CreateParty("thai-rak-thai", entrant, 31));
+            }
             if (country.Id == "MCO" && date.Year >= 2003 && catalog.Parties.TryGetValue("union-for-monaco", out var union)
                 && list.All(p => p.Id != "union-for-monaco"))
             {
                 list.RemoveAll(p => p.Id == "civic-forum");
                 list.Add(CreateParty("union-for-monaco", union, 25));
             }
+        }
+        if (country.Id == "BTN" && power.CharterMonths >= 66 && list.All(p => p.Id != "dpt" && p.Id != "pdp"))
+        {
+            list.RemoveAll(p => p.Id is "civic-forum" or "civic-bloc");
+            list.Add(CreateParty("dpt", new("Druk Phuensum Tshogpa"), 50));
+            list.Add(CreateParty("pdp", new("People’s Democratic Party"), 50));
         }
         if (list.Count == 0)
             list.Add(CreateParty("civic-bloc", new(power.Pillar), 75));
@@ -93,7 +138,8 @@ internal sealed partial class PoliticalMonth
         for (int i = 0; i < list.Count; i++)
         {
             var p = list[i];
-            var government = p == lead || chamber?.Cabinet?.Contains(p.Id) == true;
+            var government = p == lead || chamber?.Cabinet?.Contains(p.Id) == true ||
+                prior?.PresidentialPact?.Partners.Contains(p.Id) == true;
             var wing = Adjust(p.ReformWing, power.ReformPressure + (government ? 50 - memory : 0), .06);
             var unity = Adjust(p.Cohesion, 92 - .55 * Math.Abs(wing - p.Program.Progress) -
                 (government ? Math.Max(0, 52 - memory) : 0) - .24 * p.Leader.Ambition, .09);
@@ -115,6 +161,9 @@ internal sealed partial class PoliticalMonth
             if (p.Id is "civic-forum" or "civic-bloc" && chamber?.Seats.ContainsKey(p.Id) != true)
                 admitted = p.Id == "civic-forum" && power.Competition >= 55 && chamber != null &&
                     chamber.Seats.Keys.Any(id => country.Assembly?.Parties.GetValueOrDefault(id)?.Unaffiliated == false);
+            if (!government && p != lead && economy.Petroleum is { Polarization: > .7, StrikeMonths: > 0 }
+                && p.Program.Market > 55 && list.Count(x => x.Admitted && x.Id != p.Id) >= 2)
+                admitted = false;
             list[i] = p with
             {
                 Program = program,
@@ -132,7 +181,7 @@ internal sealed partial class PoliticalMonth
             Movements(list, chamber, power, issue, memory);
         for (int i = 0; i < list.Count; i++)
             list[i] = OrganizeMembers(list[i], power, list[i].Id == lead.Id || chamber?.Cabinet?.Contains(list[i].Id) == true, memory);
-        if (country.Id == "ITA") ElectoralAlliances.Endorse(list, Previous, date);
+        if (country.Id is "ITA" or "IND") ElectoralAlliances.Endorse(list, Previous, date);
         else if (campaign && system.Threshold > 0) JointLists(list);
         return list;
     }

@@ -146,6 +146,9 @@ public sealed partial class WorldEngine
                     var satisfaction = ids.Sum(i => People(i) * world.Regions[i].Satisfaction) / Math.Max(1, pop);
                     var output = ids.Sum(i => world.Regions[i].NominalOutput) / world.Currencies[_countryCurrencies[_countryIndex[c.Id]]].UnitsPerDollar;
                     var relative = output / Math.Max(.001, national.NominalOutputUsd) * national.Population / Math.Max(1, pop);
+                    if (ids.Length == 1 && world.Regions[ids[0]].Community?.Autonomy is { } home)
+                        support += 22 * (home.Support - .35) + 10 * (home.OwnRevenue / Math.Max(.001, home.Spending) - .65)
+                            - 4 * Math.Max(0, 1 - home.FoodMonths);
                     var votes = life.Regions.Where(r => plan.Regions.Contains(r.Id)).ToArray();
                     if (votes.Length > 0) turnout = votes.Sum(r => r.Turnout * r.Eligible) / Math.Max(1, votes.Sum(r => r.Eligible));
                     if (votes.Length > 0)

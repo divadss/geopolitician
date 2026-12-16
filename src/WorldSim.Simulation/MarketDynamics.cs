@@ -18,6 +18,27 @@ internal static class MarketDynamics
         return current + .08 * (desired - current);
     }
 
+    internal static (double Rate, double? Lending) MonetaryPolicy(CurrencyState currency, double target,
+        double inflation, double independence, double activity, double unemploymentGap)
+    {
+        var current = currency.PolicyRate;
+        var response = currency.Id switch
+        {
+            "USD" => (.009, .24, 1.65, .20),
+            "EUR" => (.013, .105, .28, .14),
+            "JPY" => (.002, .09, .55, .10),
+            "GBP" => (.021, .16, .55, .25),
+            "CAD" or "AUD" or "CHF" or "KRW" => (.016, .13, .50, .22),
+            _ => (0d, 0d, 0d, 0d)
+        };
+        var (neutral, speed, jobs, lag) = response;
+        if (speed == 0) return (PolicyRate(current, target, inflation, independence, activity), null);
+        var desired = Math.Clamp(target + neutral + (1.1 + .4 * independence) * (inflation - target)
+            + .35 * Math.Clamp(activity, -.05, .05) - jobs * unemploymentGap, 0, .18);
+        var prior = currency.TransmittedRate ?? current;
+        return (current + speed * (desired - current), prior + lag * (current - prior));
+    }
+
     internal const double ExchangePressureResponse = .085;
 
     // A positive domestic minus reference spread lowers local units per reference unit.
@@ -127,7 +148,8 @@ internal static class MarketDynamics
     public static double Informality(CountryState country) =>
         Math.Clamp(.38 - .003 * (country.Institutions?.Practice.Axes.Economic.Contracts ?? 60)
             + .12 * (1 - (country.Development?.Observation.Employment ?? .9))
-            + .35 * (country.Access?.InformalShare ?? 0), .04, .5);
+            + .35 * (country.Access?.InformalShare ?? 0)
+            - (country.Society?.Civic?.Formalization ?? 0), .04, .5);
 
     public static TaxReceipts Collect(double earnings, double capital, double energy, double customs, CountryState government) =>
         Collect(earnings, capital, energy, customs, government, out _);

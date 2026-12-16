@@ -14,6 +14,8 @@ internal sealed partial class PoliticalMonth
         "PRK" => ("Dynastic personalism", "Ruling family"),
         "SAU" or "QAT" or "OMN" or "BRN" or "SWZ" => ("Absolute monarchy", "Royal court"),
         "ARE" => ("Federal monarchy", "Supreme Council of Rulers"),
+        "BTN" => ("Hereditary monarchy", "Royal court"),
+        "LSO" or "NPL" => ("Constitutional monarchy", "Council of Ministers"),
         "BHR" => ("Hereditary monarchy", "Royal court"),
         "KWT" => ("Constitutional monarchy", "Ruling family"),
         "IRN" => ("Clerical republic", "Clerical council"),
@@ -55,9 +57,12 @@ internal sealed partial class PoliticalMonth
         var interim = state.NationalOffice?.Affiliation == CivilTransition.Interim ||
             state.ParliamentaryOffices?.HeadOfGovernment.Affiliation == CivilTransition.Interim ||
             state.ExecutiveCycle?.Officeholder.Acting == true && old?.Pillar == CivilTransition.Interim;
+        var royal = country.Id == "BTN" && state.NationalOffice?.Affiliation != CivilTransition.Civilian && !interim;
+        if (royal) regime = old?.CharterAdopted == null ? opening : "Constitutional monarchy";
         if (interim) regime = "Transitional government";
         if (old is not null && regime != old.Regime) Record("Regime transition", $"{old.Regime} → {regime}", true);
         if (regime != opening) pillar = competition >= 60 ? "Elected government" : "Executive circle";
+        if (royal) pillar = "Royal court";
         if (interim) pillar = CivilTransition.Interim;
         var stress = society.Pressure?.Severity ?? 0;
         var capture = economy.Industries.Average(b => b.Concentration) * 100;
@@ -131,6 +136,13 @@ internal sealed partial class PoliticalMonth
             if (country.Id is "QAT" or "OMN" or "SAU" or "BHR")
                 (names[5], weights[5]) = ("Consultative council", 10 + .14 * axes.ExecutiveChecks);
         }
+        if (royal)
+        {
+            (names[1], weights[1]) = ("Council of Ministers", 22 + .2 * axes.ExecutiveChecks);
+            (names[2], weights[2]) = ("Local representatives", 25 + .4 * axes.Decentralization);
+            (names[4], weights[4]) = ("Monastic community", 16 - .1 * competition);
+            if (old?.CharterAdopted != null) weights[0] *= .35;
+        }
         var lobby = names[Enumerable.Range(1, names.Length - 1).MaxBy(i => weights[i] *
             (.65 + (old?.Blocs.FirstOrDefault(b => b.Name == names[i])?.Cohesion ?? 65) / 180))];
         var sum = weights.Sum();
@@ -169,8 +181,10 @@ internal sealed partial class PoliticalMonth
         if (crisis == 0 && old?.CrisisMonths > 0) Record("Crisis resolved", "Institutional support recovered.");
         var holder = state.NationalOffice?.Name ?? (country.Leadership?.SeparateOffice == true ? country.Leadership.Opening.Holder :
             state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
+        if (royal) holder = state.ParliamentaryOffices?.HeadOfState.Name ?? state.NationalOffice?.Name ?? country.Leadership?.Opening.Holder;
         var leader = old is null || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
+        if (royal) leader = RoyalReform.Age(leader, date);
         var rival = blocs.Skip(1).MaxBy(b => b.Influence * b.Ambition * b.Cohesion * (100 - b.Loyalty))!;
         var internalOffice = country.Leadership?.SeparateOffice == true ||
             state.ExecutiveCycle is null && state.ParliamentaryOffices is null && country.ElectionLaw?.FormsGovernment != true;
@@ -187,9 +201,11 @@ internal sealed partial class PoliticalMonth
             succession = CongressRenewal(leader, support, approval);
         if (country.Id is "MCO" or "VAT")
             succession = internalOffice && leader.Health < 23;
+        if (royal) succession = leader.Health < 23 || leader.Age >= 65 ||
+            leader.Name == RoyalReform.King && leader.Age >= 51 && old?.CharterMonths >= 54 && stability >= 40;
         var contest = old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
-        if (internalOffice && competition < 55 && (succession || contest is { Winner: null }))
+        if (!royal && internalOffice && competition < 55 && (succession || contest is { Winner: null }))
         {
             if (contest is not { Winner: null })
             {
@@ -216,7 +232,9 @@ internal sealed partial class PoliticalMonth
             var heir = family == null ? null : country.Leadership?.FictionalNames
                 .Where(n => n.StartsWith(family + " ", StringComparison.Ordinal) && n != leader.Name)
                 .MaxBy(n => Draw("succession " + n));
+            if (royal && leader.Name == RoyalReform.King) heir = RoyalReform.Heir;
             var incoming = Person(winner, heir ?? (regime == "Single-party state" ? nominee?.Candidate : null), leader.Name);
+            if (royal) incoming = RoyalReform.Age(incoming, date);
             stability = Score(stability - cult * (heir == null ? 16 : 7));
             Record("Succession", $"{winner} confirmed {incoming.Name} after {leader.Name}.", true);
             leader = incoming;
@@ -230,6 +248,10 @@ internal sealed partial class PoliticalMonth
             .1 * (100 - control) + 25 * stress +
             (competition < 55 ? .32 * ((wings.Count > 0 ? wings[0].Share : 33) - 33) : 0));
         return new(regime, pillar, legitimacy, support, stability, control, patronage, corruption, approval,
-            declared, competition, blocs, lobby, leader, crisis, reform, contest);
+            declared, competition, blocs, lobby, leader, crisis, reform, contest)
+        {
+            CharterMonths = old?.CharterMonths ?? 0,
+            CharterAdopted = old?.CharterAdopted
+        };
     }
 }

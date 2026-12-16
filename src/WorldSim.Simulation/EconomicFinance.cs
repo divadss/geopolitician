@@ -17,12 +17,19 @@ internal static class EconomicFinance
         // Maturities without market access are extended on existing terms.
         // The conditional line does not restore access to private refinancing.
         var stress = report.Funding?.Stress ?? 0;
-        var limit = credit.Limit * (1 - .85 * stress);
+        // Foreign bids affect the auction once, before the government actually borrows.
+        var demand = t.ForeignBidShare > 0 ? t.ForeignBidShare - .20 : 0;
+        if (report.BalanceSheet is { } holders && debt > 0)
+            demand += Math.Clamp((holders.Banks + holders.PensionFunds + holders.Insurers) / debt * .36
+                + 6 * holders.Purchases / debt - .4 * stress, -.15, .38);
+        var limit = credit.Limit * (1 - .85 * stress) * (1 + .35 * demand);
         var access = Math.Clamp(limit / Math.Max(.001, output * SovereignCredit.NormalAccess), 0, 1);
         var repriced = debt > 0 ? access * Math.Min(1, rollover / debt) : 0;
         var risk = t.Rating switch { "D" => .07, "CCC" => .045, "B" => .018, "BB" => .008, _ => 0 };
         var currency = Math.Min(.03, Math.Max(0, report.External.ExchangePressure) * t.ForeignCurrency / Math.Max(.001, debt));
-        var rate = Math.Min(.75, credit.NewRate + risk + currency + .05 * stress);
+        var rate = Math.Clamp(credit.NewRate + risk + currency + (report.ExportCycle?.Spread ?? 0) + .05 * stress - .022 * demand, 0, .75);
+        if (report.BalanceSheet is { Easing: true } && stress < .15)
+            rate = Math.Max(.001, rate * .52);
         var coupon = credit.OutstandingCoupon * (1 - repriced) + rate * repriced;
         if (t.Restructured > 0) coupon *= .86;
         var scale = openingOutput > 0 ? output / openingOutput : 1;
@@ -56,6 +63,11 @@ internal static class EconomicFinance
         var old = opening.ForeignPrincipal;
         var openness = opening.Institutions?.Practice.Axes.InternationalOpenness ?? 55;
         var share = before.Id == "USD" ? 0 : (.08 + .003 * openness) * (.8 - .005 * openness);
+        // Foreign investors also buy local-currency bonds. Deep domestic
+        // markets issue only a small fraction of new debt in dollars.
+        if (before.Id != "USD" && EconomicHistory.Advanced(opening.Id) is { } issuer)
+            share *= .45 * (1 - issuer.ReserveDemand);
+        if (opening.Id == "JPN") share = .002;
         var rate = before.UnitsPerDollar;
         var openingForeign = old?.Principal * rate ?? (before.Id == "USD" ? 0 : prior?.ForeignCurrency ?? opening.Debt * share);
         var fund = old?.FundPrincipal * rate ?? (before.Id == "USD" ? 0 : prior?.FundBalance ?? 0);
@@ -104,6 +116,25 @@ internal static class EconomicFinance
             paid < b.Interest * .95;
         var months = distressed || forced > .03 * output ? (prior?.DistressMonths ?? 0) + 1 : 0;
         var score = ratio + 3 * (b?.NewBorrowingRate ?? 0) + Math.Min(.8, months * .12);
+        var advanced = EconomicHistory.Advanced(country.Id);
+        double bids = 0;
+        if (advanced != null)
+        {
+            var confidence = country.EconomyReport?.External.Credibility ?? .88;
+            var mismatch = Math.Clamp((prior?.ForeignCurrency ?? 0) / Math.Max(.001, previousDebt), 0, 1);
+            var service = Math.Clamp((b?.Interest ?? 0) / Math.Max(.001, b?.Revenue ?? 0), 0, 1);
+            var quality = Math.Clamp(confidence * (1 - stress) * (1 - mismatch), 0, 1);
+            score = ratio * (1 - .60 * quality) + .68 * service + .35 * mismatch + .42 * stress +
+                .15 * months + .65 * (b?.NewBorrowingRate ?? 0) - .14 * advanced.ReserveDemand * quality;
+            var spread = (b?.NewBorrowingRate ?? 0) - (country.EconomyReport?.Inflation ?? .02);
+            bids = Math.Clamp((.12 + .25 * advanced.ReserveDemand + .16 * quality + Math.Clamp(spread, -.05, .06))
+                * quality * Math.Clamp(1.3 - .6 * score, .05, 1), .01, .7);
+        }
+        if (country.Id == "JPN")
+        {
+            var savings = (country.Banking?.Balance.Deposits ?? 0) / Math.Max(1, output * 12);
+            bids = Math.Clamp(.052 + .04 * (1 - Math.Min(1.6, savings)) + .04 * stress + .02 * bids, .015, .18);
+        }
         var rating = months >= 3 ? "D" : score switch
         {
             < .35 => "AAA",
@@ -133,6 +164,14 @@ internal static class EconomicFinance
         medium = Math.Clamp(medium, 0, debt - shortTerm);
         var openness = country.Institutions?.Practice.Axes.InternationalOpenness ?? 55;
         var held = fund + (debt - fund) * (.08 + .003 * openness);
+        if (country.Id == "JPN" && previousDebt == 0) held = fund + .035 * (debt - fund);
+        // Change ownership only as debt rolls or new bonds are issued. This
+        // does not change denomination or add a second balance-of-payments flow.
+        if (advanced != null && previousDebt > 0)
+        {
+            var continuing = Math.Max(0, debt - fund - issued);
+            held = fund + continuing * Math.Clamp(foreignShare, 0, 1) + Math.Min(debt - fund, issued) * bids;
+        }
         var foreign = position == null ? fund + (held - fund) * (.8 - .005 * openness)
             : Math.Min(debt, position.Principal * position.ExchangeRate);
         held = Math.Max(held, foreign);
@@ -143,7 +182,8 @@ internal static class EconomicFinance
         return new(receipts, country.SalesTaxCollected * .15, (country.Institutions?.Practice.Axes.Redistribution ?? 50) >= 50,
             MarketDynamics.Informality(country), schools, hospitals, civilian - schools - hospitals - subsidies,
             subsidies, research, held, foreign, shortTerm, medium, Math.Max(0, debt - shortTerm - medium), refinancing,
-            rating, months, fund, draw, program, ratio, extended, forced, annualNominal, ExternalPrincipal: position);
+            rating, months, fund, draw, program, ratio, extended, forced, annualNominal, ExternalPrincipal: position)
+        { ForeignBidShare = bids };
     }
 
     public static FinancialSystem Finance(CountryState country, HousingMarket housing, double foreignAssets,
@@ -175,7 +215,7 @@ internal static class EconomicFinance
 
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
-        double pegPolicySpread = 0)
+        double pegPolicySpread = 0, bool band = false, bool euroMember = false)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -190,16 +230,77 @@ internal static class EconomicFinance
         var desired = -.78 * balance * openness - output * risk * openness;
         // For pegs the same rate pressure enters portfolio demand and reserve
         // intervention instead of moving the quote. Positive demand attracts funds.
-        if (peg)
+        if (peg || band)
             desired -= output * MarketDynamics.InterestRateEffect(pegPolicySpread, openness) / MarketDynamics.ExchangePressureResponse;
         var stock = previous?.ReservesUsd ?? country.InheritedReservesUsd ?? Math.Max(imports * 4, output * (.3 + .6 * openness));
+        // Capital flows respond to market access and risk. Accumulation is limited
+        // by actual inflows and import cover, never a free addition to reserves.
+        var emerging = EconomicHistory.Emerging(country.Id);
+        var managed = emerging is { Capital: > 0 };
+        if (managed)
+            desired += output * emerging!.Capital * openness * credibility * Math.Max(0, 1 - 14 * risk);
+        var advanced = EconomicHistory.Advanced(country.Id);
+        if (advanced != null && !peg)
+        {
+            // Reserve issuers can finance deficits with domestic-currency liabilities.
+            var confidence = credibility * openness * Math.Max(0, 1 - 14 * risk);
+            desired += Math.Max(0, -balance) * advanced.ReserveDemand * confidence;
+            desired += output * .012 * advanced.ReserveDemand * confidence;
+            // Managed floats attract short-term capital while building a
+            // precautionary buffer. The incentive fades with import cover.
+            var accumulation = Math.Max(0, advanced.Intervention - .5);
+            var buffer = Math.Max(0, 1 - stock / Math.Max(1, 24 * imports));
+            desired += output * .34 * accumulation * confidence * buffer;
+        }
+        if (country.EconomyReport?.Petroleum is { } oil)
+            desired -= output * (.031 * oil.InvestorRisk + .018 * oil.Dollarization + .025 * oil.Stress) *
+                (1 - .6 * oil.ExchangeControls + oil.Leakage);
+        if (country.EconomyReport?.ExportCycle is { } cycle)
+            desired -= output * cycle.FlightShare;
         var flow = balance + desired;
-        var interventionShare = Math.Max(peg ? .95 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
-        var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, (peg ? 12 : 2) * output - stock), stock);
+        var interventionShare = Math.Max(peg ? .95 : managed && flow > 0 ? .85 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
+        var ceiling = peg ? 12 * output : managed ? Math.Clamp(12 * imports, 2 * output, 4 * output) : 2 * output;
+        var available = stock;
+        if (RegionalProfile.RegionalMarket(country.Id))
+        {
+            // An export economy can hold more than two months of output in
+            // reserves. Sales remain bounded by the stock, purchases by inflows.
+            ceiling = Math.Max(ceiling, (peg ? 8 : 9) * imports);
+            if (!peg)
+            {
+                interventionShare = country.Id switch
+                {
+                    "THA" => .37,
+                    "SGP" or "VNM" or "MYS" => .62,
+                    "PHL" or "IDN" => .44,
+                    _ => interventionShare
+                };
+            }
+        }
+        if (advanced != null && !peg)
+        {
+            interventionShare = advanced.Intervention;
+            var opening = EconomicHistory.Commerce(country.Id)?.Reserves ?? 0;
+            // Under a float, routine operations use a fraction of the existing
+            // buffer. A funding shock can still force larger sales.
+            available = Math.Min(stock, Math.Max(0, stock - opening * Math.Max(0, .8 - 10 * risk)) * .15);
+            ceiling = Math.Max(ceiling, 12 * imports);
+        }
+        if (band)
+        {
+            var strain = Math.Abs(previous?.ExchangePressure ?? 0);
+            interventionShare = Math.Clamp(.25 + 1.6 * strain + 4 * Math.Abs(pegPolicySpread), .25, .99);
+            available = stock;
+            ceiling = Math.Max(ceiling, 12 * imports);
+        }
+        // National central banks in a currency union cannot defend a
+        // national exchange rate. The financial account absorbs the residual.
+        if (euroMember) interventionShare = 0;
+        var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;
         var pressure = Math.Clamp((portfolio - desired) / Math.Max(1e-8, output), -.25, .25);
-        var floating = previous?.FloatingAfterCrisis == true || peg && reserves < .01 * output && pressure > .05 && risk > .02;
+        var floating = previous?.FloatingAfterCrisis == true || (peg || band) && reserves < .01 * output && pressure > .05 && risk > .02;
         var regime = inflation switch
         {
             null => "Building history",

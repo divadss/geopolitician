@@ -12,7 +12,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
 
     public BankingMonth Prepare(BankingState state, DateOnly month, double policyRate, double privateSurplus,
         double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null,
-        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null, double riskPremium = 0)
+        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null, double riskPremium = 0, BalanceSheet? cycle = null)
     {
         var old = state.Balance;
         var transfer = (definition.LoanTransfers ?? []).FirstOrDefault(item => item.Month == month);
@@ -34,6 +34,14 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
             var needed = (requested - old.LiquidAssets) / (1 - discount);
             sale = new(month, Math.Min(.25, needed / old.OtherAssets), discount);
         }
+        // Rebalance liquid reserves gradually before the next lending round.
+        // The proceeds and discount pass through the same balance sheet as emergency sales.
+        if (calibrated && sale == null && old.OtherAssets > 0 && definition.MinimumLiquidityRatio > 0 &&
+            EconomicHistory.Development(definition.CountryId) != null)
+        {
+            var gap = 1.08 * definition.MinimumLiquidityRatio * old.Deposits - old.LiquidAssets;
+            if (gap > 0) sale = new(month, Math.Min(.012, gap / old.OtherAssets), .01);
+        }
         var assetsSold = Math.Min(old.OtherAssets * (sale?.ShareOfOtherAssets ?? 0),
             BankInterventions.SaleCapacity(old, definition.LiquidityFacility));
         var saleLoss = assetsSold * (sale?.Discount ?? 0);
@@ -52,8 +60,10 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var newlyNonperforming = Math.Min(performing - principalPaid,
             (performing - principalPaid) * (definition.MonthlyDefaultShare + 0.03 * proportionOfOutputLost +
                 (shock?.ExtraDefaultShare ?? 0) + (exposure?.DefaultPremium ?? 0)) + (principalDue - principalPaid) * (calibrated ? 0.18 : 1));
-        var writtenOff = old.NonperformingLoans * definition.MonthlyWriteOffShare;
-        var cured = calibrated ? (old.NonperformingLoans - writtenOff) * 0.02 * (1 - proportionOfOutputLost) : 0;
+        var repair = definition.CountryId == "JPN" && cycle != null ?
+            Math.Clamp((month.Year - 2001 + month.Month / 12d) / 3, 0, 1) * cycle.Deleveraging : 0;
+        var writtenOff = old.NonperformingLoans * Math.Min(1, definition.MonthlyWriteOffShare + .013 * repair);
+        var cured = calibrated ? (old.NonperformingLoans - writtenOff) * (.02 + .015 * repair) * (1 - proportionOfOutputLost) : 0;
         var securitiesInterest = calibrated ? Math.Min(Math.Max(0, sovereignInterest) * 0.45,
             old.OtherAssets * 0.5 * MonthlyRate(Math.Max(0, policyRate))) : 0;
         var settled = old with
@@ -88,7 +98,9 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
             0.10 * (settled.NonperformingShare - definition.Opening.NonperformingShare) +
             0.5 * Math.Max(0, definition.MinimumCapitalRatio - settled.CapitalRatio) +
             0.08 * Math.Max(0, definition.MinimumLiquidityRatio - (settled.LiquidityRatio ?? 0)), 0, 1);
-        newRate = Math.Clamp(newRate / creditFactor, 0, 1);
+        var relief = cycle is { Easing: true } ? Math.Min(.002, Math.Max(0, cycle.Purchases) /
+            Math.Max(1, old.Loans) * .35) : 0;
+        newRate = Math.Clamp(newRate / creditFactor - relief, 0, 1);
         var flows = new BankingFlows(month, credit, 0, principalPaid, interestPaid, depositInterest,
             newlyNonperforming, writtenOff, paidWithdrawals, Math.Max(0, requested - paidWithdrawals), saleProceeds, saleLoss,
             intervention.Flows, cured, securitiesInterest, transferred, privateEquity);

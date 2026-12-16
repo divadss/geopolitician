@@ -20,7 +20,7 @@ internal sealed class InlandTrade
             borders.Add((to, from));
         }
         var sites = (scenario.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "port" && t.MonthlyCapacity.Food > 0)
-            .GroupBy(t => byId[t.RegionId]).ToDictionary(g => g.Key, g => g.MaxBy(t => t.MonthlyCapacity.Food)!);
+            .GroupBy(t => byId[t.RegionId]).ToDictionary(g => g.Key, g => g.FirstOrDefault(t => t.Id == "port-kolkata") ?? g.MaxBy(t => t.MonthlyCapacity.Food)!);
         foreach (var c in scenario.Countries)
         {
             string? corridor = c.Id switch
@@ -72,9 +72,9 @@ internal sealed class InlandTrade
         foreach (var site in options)
         {
             var terminal = world.CivilTransport?.Terminals.FirstOrDefault(t => t.TerminalId == site.Id);
-            var border = state.Society?.Civic?.Relations.FirstOrDefault(r => r.Partner == site.Country)?.Border ?? 0;
+            var border = CorridorAccess(world, state, site.Country);
             var capacity = Math.Clamp((terminal?.Available.Food ?? site.Capacity) / site.Capacity, 0, 1);
-            var usable = capacity * (1 - .5 * Math.Clamp(border, 0, 1)) * (site.Id == options[0].Id ? 1 : .65);
+            var usable = capacity * border * (site.Id == options[0].Id ? 1 : .65);
             if (usable <= best) continue;
             best = usable;
             port = site.Name;
@@ -82,9 +82,36 @@ internal sealed class InlandTrade
         return (port, best);
     }
 
-    internal static double Factor(CountryState origin, CountryState destination) =>
-        1 - .78 * (1 - Math.Min(origin.Development?.Rural?.TransitAvailability ?? 1,
-            destination.Development?.Rural?.TransitAvailability ?? 1));
+    internal static double CorridorAccess(WorldState world, CountryState origin, string port)
+    {
+        var via = (origin.Id, port) switch
+        {
+            ("BTN" or "NPL", "BGD") => "IND",
+            ("LSO", "MOZ") => "ZAF",
+            ("RWA", "KEN") or ("SSD", "TZA") => "UGA",
+            ("BDI", "KEN") => "TZA",
+            ("KGZ" or "UZB", "RUS") => "KAZ",
+            ("TJK", "IRN") => "AFG",
+            ("UZB", "IRN") => "TKM",
+            ("BFA", "SEN") => "MLI",
+            ("MLI", "GHA") => "BFA",
+            ("BWA", "MOZ") => "ZAF",
+            ("ZWE", "TZA") => "ZMB",
+            ("MWI", "ZAF") => "MOZ",
+            _ => null
+        };
+        if (via == null) return CivilRelations.Access(origin, port);
+        var transit = world.Countries.FirstOrDefault(c => c.Id == via);
+        return transit == null ? 0 : Math.Min(CivilRelations.Access(origin, via), CivilRelations.Access(transit, port));
+    }
+
+    internal static double Factor(CountryState origin, CountryState destination)
+    {
+        var access = Math.Min(origin.Development?.Rural?.TransitAvailability ?? 1,
+            destination.Development?.Rural?.TransitAvailability ?? 1);
+        // Rerouting can cushion congestion only while a corridor remains open.
+        return access > 0 ? 1 - .78 * (1 - access) : 0;
+    }
 
     internal bool Overseas(string from, string to) =>
         from != to && (ports.ContainsKey(from) || ports.ContainsKey(to)) && !borders.Contains((from, to));

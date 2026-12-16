@@ -194,6 +194,59 @@ public sealed partial class WorldEngine
             }
         }
 
+        // Opening five-year commitments. The sponsor represents the financing consortium.
+        // Settle both sides before allocating the next month's construction envelope.
+        const string partnership = "Development partnership";
+        var elapsed = (world.Date.Year - _scenario.Start.Year) * 12 + world.Date.Month - _scenario.Start.Month;
+        var debtDraw = new double[n];
+        foreach (var program in programs.SelectMany(list => list))
+            if (_countryIndex.TryGetValue(program.Recipient, out var borrower))
+                debtDraw[borrower] += program.DisbursedUsd - program.PrincipalUsd;
+        var projects = new double[n];
+        foreach (var (j, target) in countries.Index())
+        {
+            if (_scenario.Id != "world-2000" || EconomicHistory.Development(target.Id) is not { } plan ||
+                !_countryIndex.TryGetValue(plan.Sponsor, out var i)) continue;
+            var donor = countries[i];
+            var prior = donor.Progress?.Finance.Programs.FirstOrDefault(p =>
+                p.Organization == partnership && p.Purpose == "Infrastructure" && p.Recipient == target.Id);
+            var balance = prior?.OutstandingUsd ?? 0;
+            if (elapsed >= 120 && balance <= 0) continue;
+            var active = Eligible(i) && Eligible(j) && !blocked.Contains(BilateralDiplomacy.Key(donor.Id, target.Id));
+            var stressed = !active || target.Budget?.PaymentArrears > 0 || target.EconomyReport?.Treasury.Rating == "D";
+            // Wind commitments down over a second planning cycle. Servicing survives expiry.
+            var phase = Math.Clamp((120 - elapsed) / 60d, 0, 1);
+            var capacity = !active || phase == 0 || donor.Budget?.PaymentArrears > 0 ? 0 :
+                Math.Max(0, .002 * Output(i) * (1 - (donor.EconomyReport?.Funding?.Stress ?? 0))
+                    - programs[i].Sum(p => p.GrantUsd + p.DisbursedUsd));
+            // Net ODA includes concessional credit. Deduct other settled support before
+            // splitting the residual between grants and loans. Project credit is separate.
+            var envelope = plan.Aid[Math.Clamp((elapsed - 1) / 12, 0, plan.Aid.Length - 1)] / 12;
+            var assistance = Math.Max(0, Math.Min(.18 * Output(j), phase * envelope) - aid[j] - Math.Max(0, debtDraw[j]));
+            var grant = Math.Min(capacity, .8 * assistance);
+            var project = phase * Output(j) * plan.ProjectShare;
+            var draw = stressed ? 0 : Math.Min(capacity - grant, .2 * assistance + project);
+            var repay = elapsed <= 90 || stressed ? 0 : balance / Math.Max(1, 241 - elapsed);
+            var interest = stressed ? 0 : balance * .015 / 12;
+            var outstanding = balance + draw - repay;
+            var health = .15 * grant;
+            if (health > 0) programs[i].Add(new(target.Id, _scenario.Start, "Healthcare", 0, 0, 0, 0,
+                health, elapsed, 0, partnership));
+            programs[i].Add(new(target.Id, _scenario.Start, "Infrastructure", outstanding, draw, repay, interest,
+                grant - health, elapsed, stressed && balance > 0 ? (prior?.Arrears ?? 0) + 1 : 0, partnership));
+            books[i].Transfers -= grant;
+            books[j].Transfers += grant;
+            books[i].Income += interest;
+            books[j].Income -= interest;
+            borrowing[i] -= draw - repay;
+            borrowing[j] += draw - repay;
+            debt[j] += outstanding;
+            service[j] += repay + interest;
+            aid[j] += grant;
+            projects[j] = grant - health + draw;
+            if (grant + outstanding > 0) books[j].Link(donor.Id, 0, 0, 0);
+        }
+
         return [.. countries.Select((c,i) =>
         {
             var book = books[i];
@@ -204,15 +257,15 @@ public sealed partial class WorldEngine
             var investors = book.Investors.Values.Select(x =>
             {
                 var stock = .996 * (history.GetValueOrDefault(x.Partner)?.CapitalUsd ?? 0) + x.NewInvestmentUsd;
-                var loan = programs[_countryIndex[x.Partner]].FirstOrDefault(p => p.Recipient == c.Id);
-                var share = (stock + (loan?.OutstandingUsd ?? 0) + 12 * (loan?.GrantUsd ?? 0)) / Math.Max(.001,Output(i)*12);
+                var support = programs[_countryIndex[x.Partner]].Where(p => p.Recipient == c.Id);
+                var share = (stock + support.Sum(p => p.OutstandingUsd + 12 * p.GrantUsd)) / Math.Max(.001,Output(i)*12);
                 var influence = Math.Clamp(400 * share + 20 * x.NewInvestmentUsd / Math.Max(.001,book.Inward),0,100);
                 return x with { CapitalUsd = stock, Influence = influence };
             }).OrderByDescending(x => x.Influence).ThenBy(x => x.Partner,StringComparer.Ordinal).ToImmutableArray();
             var stress = investors.Sum(x => x.Stress * x.ExposureUsd) + book.AtRisk;
             var contagion = Math.Clamp(stress / Math.Max(.01,Output(i)*.08),0,1);
             return new ForeignFlows(investors,[..programs[i]],investors.Sum(x => x.CapitalUsd),contagion,
-                centres[i],shifted[i],hosted[i],debt[i],aid[i],service[i],Appeal(c),borrowing[i]);
+                centres[i],shifted[i],hosted[i],debt[i],aid[i],service[i],Appeal(c),borrowing[i]) { ProjectFundingUsd = projects[i] };
         })];
     }
 }

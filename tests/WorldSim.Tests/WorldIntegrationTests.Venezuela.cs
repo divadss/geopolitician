@@ -1,0 +1,119 @@
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void VenezuelaKeepsTheOpeningAssemblyAndContestsBothElectionsInJuly()
+    {
+        var c = February.Value.Countries.Single(x => x.Id == "VEN");
+        Assert.Equal(50, c.Assembly!.Seats["VE602"]);
+        Assert.DoesNotContain(c.Politics!.Parties, p => p.Id == "VE602");
+        var party = Assert.Single(c.Politics.Parties, p => p.Id == "VE8");
+        Assert.True(party.Admitted);
+        Assert.Equal("Hugo Chávez", party.Leader.Name);
+        Assert.Equal(new DateOnly(2000, 7, 30), c.ExecutiveCycle!.NextElection);
+        Assert.Equal(6, Scenario.Countries.Single(x => x.Id == "VEN").ExecutiveElectionLaw!.TermYears);
+        Assert.Equal("VE8", c.ExecutiveCycle.Officeholder.PartyId);
+    }
+
+    [Fact]
+    public void VenezuelanRegionalProfilesPreserveNationalEmploymentAndLeaveSmallIslandsAlone()
+    {
+        var country = Scenario.Countries.Single(x => x.Id == "VEN");
+        var regions = country.Regions;
+        Assert.Equal(24, regions.Count(r => RegionalProfile.For(r.Id) != null));
+        Assert.Null(RegionalProfile.For("VEN+99?"));
+        Assert.Null(RegionalProfile.For("VE-W"));
+        Assert.Equal("Energy", RegionalProfile.Specialization("VE-V"));
+        Assert.Equal("Finance", RegionalProfile.Specialization("VE-A"));
+        var profiled = regions.Where(r => RegionalProfile.For(r.Id) != null).ToArray();
+        double Workers(RegionDefinition r) => r.Population * r.Opening!.LaborForceShare * r.Opening.Employment;
+        Assert.Equal(.2298898393, profiled.Sum(r => Workers(r) * r.Labor!.IndustrialJobShare) / profiled.Sum(Workers), 8);
+        Assert.True(profiled.Max(r => r.IndustrialShare) - profiled.Min(r => r.IndustrialShare) > .25);
+        var workforce = regions.Sum(r => r.Population) * country.Opening!.LaborForceShare;
+        Assert.Equal(workforce, regions.Sum(r => r.Population * r.Opening!.LaborForceShare), 3);
+        Assert.Equal(workforce * country.Opening.Employment,
+            regions.Sum(r => r.Population * r.Opening!.LaborForceShare * r.Opening.Employment), 3);
+        var report = February.Value.Countries.Single(x => x.Id == "VEN").EconomyReport!;
+        Assert.True(report.External.Other?.Inputs > 0);
+        Assert.True(report.External.Other?.Sales > 0);
+    }
+
+    [Fact]
+    public void VenezuelanCrudeIsCountedOnceAndTheAccountSurvivesReload()
+    {
+        var world = February.Value;
+        var grid = world.Power!.Countries["VEN"];
+        Assert.InRange(grid.ReservoirTwh, 0, Scenario.EnergyOrigins["VEN"].Generation[4] / 4);
+        var account = world.Countries.Single(x => x.Id == "VEN").EconomyReport!.Petroleum!;
+        Assert.Equal(grid.Fuels[0].Production, account.Light + account.Heavy + account.ExtraHeavy, 9);
+        Assert.Equal(account.RevenueUsd, account.CostsUsd + account.PublicClaimUsd +
+            account.InvestmentUsd + account.RetainedUsd, 8);
+        Assert.Equal(account, JsonSerializer.Deserialize<PetroleumAccount>(JsonSerializer.Serialize(account)));
+        foreach (var fuel in grid.Fuels)
+            Assert.Equal(fuel.Opening + fuel.Production + fuel.Imports,
+                fuel.Used + fuel.Closing + fuel.Exports, 8);
+    }
+
+    [Fact]
+    public void VenezuelaPeerEcuadorKeepsSucreAccountingButUsesTheDollarPolicyRate()
+    {
+        var world = February.Value;
+        var sucre = world.Currencies.Single(c => c.Id == "ECS");
+        var dollar = world.Currencies.Single(c => c.Id == "USD");
+        Assert.Equal(25_000 * dollar.UnitsPerDollar, sucre.UnitsPerDollar);
+        Assert.Equal(dollar.PolicyRate, sucre.PolicyRate);
+        var account = world.Countries.Single(c => c.Id == "ECU").EconomyReport!.Petroleum!;
+        Assert.Equal(0, account.MoneyFinanceUsd);
+        Assert.Equal(0, account.ExchangeControls);
+    }
+
+    [Fact]
+    public void VenezuelanStrikeRequiresMobilizationAndCannotImmediatelyRepeat()
+    {
+        var world = February.Value;
+        var c = world.Countries.Single(x => x.Id == "VEN");
+        var report = c.EconomyReport!;
+        var oil = report.Petroleum!;
+        var power = world.Power!;
+        PetroleumAccount Next(PetroleumAccount last) => PetroleumEconomy.Close(PetroleumEconomy.Profile(c.Id)!,
+            c with { EconomyReport = report with { Petroleum = last } }, report, power, power.Countries[c.Id],
+            Scenario.EnergyOrigins[c.Id], 680, c.Development!.Observation.NominalOutputUsd, true, 0);
+        Assert.Equal(0, Next(oil with { Polarization = 0 }).StrikeMonths);
+        var strike = Next(oil with { Polarization = .95 });
+        Assert.InRange(strike.StrikeMonths, 2, 4);
+        var settled = strike;
+        for (var i = 0; i < strike.StrikeMonths; i++) settled = Next(settled);
+        Assert.Equal(0, settled.StrikeMonths);
+        Assert.True(settled.Expertise < strike.Expertise);
+        Assert.Equal(0, Next(settled).StrikeMonths);
+    }
+
+    [Fact]
+    public void VenezuelaSupplyShockAffectsMigrationAndDollarizedStatesCannotMonetizeDebt()
+    {
+        var world = February.Value;
+        var c = world.Countries.Single(x => x.Id == "VEN");
+        var report = c.EconomyReport!;
+        var power = world.Power!;
+        var grid = power.Countries[c.Id];
+        var fuels = grid.Fuels.ToArray();
+        fuels[0] = fuels[0] with { Production = .4 * fuels[0].Production };
+        PetroleumAccount Close(PowerAccount g, bool sovereign) => PetroleumEconomy.Close(
+            PetroleumEconomy.Profile(c.Id)!, c, report, power, g, Scenario.EnergyOrigins[c.Id],
+            680, c.Development!.Observation.NominalOutputUsd, sovereign, .99);
+        var normal = Close(grid, true);
+        var loss = Close(grid with { Fuels = fuels }, true);
+        Assert.True(loss.DeparturePressure > normal.DeparturePressure);
+        Assert.True(loss.PublicClaimUsd < normal.PublicClaimUsd);
+        Assert.True(loss.Medicine < normal.Medicine);
+        var shared = Close(grid with { Fuels = fuels }, false);
+        Assert.Equal(0, shared.MoneyFinanceUsd);
+        Assert.Equal(0, shared.MoneyPressure);
+        Assert.Equal(0, shared.ExchangeControls);
+    }
+}

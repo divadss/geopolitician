@@ -15,7 +15,11 @@ public sealed record AgeStructure(long Children, long WorkingAge, long Seniors,
     double InitialWorkingShare, double InitialSeniorShare, double InitialChildShare,
     double ChildRemainder, double SeniorRemainder,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    ImmutableArray<double>? Bands = null);
+    ImmutableArray<double>? Bands = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<double>? YearCohorts { get; init; }
+}
 
 public sealed record TechnologyMilestone(string Name, DateOnly Adopted);
 public sealed record CabinetPolicy(string Priority, string Reason, DateOnly Since, int Term,

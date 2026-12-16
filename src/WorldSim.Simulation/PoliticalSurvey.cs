@@ -94,6 +94,10 @@ internal sealed partial class PoliticalMonth
                 turnout = Math.Clamp(.68 * anchor + .32 * turnout + (power.Legitimacy - 55) * .08, 20, 98);
             }
             var branches = new double[parties.Count];
+            var regional = country.Id == "IND" ? parties.Select(p => ElectoralAlliances.RegionalAppeal(p.Id, region.Id)).ToArray() : null;
+            var grant = region.Community is { LocalBudget: > 0 } community ?
+                Math.Clamp(community.FederalTransfer / community.LocalBudget, -.5, .5) : 0;
+            var cooperation = last?.Council == incumbent.Name ? 1 : .55;
             for (var i = 0; i < parties.Count; i++)
             {
                 var p = parties[i];
@@ -142,7 +146,7 @@ internal sealed partial class PoliticalMonth
                 {
                     var p = parties[i];
                     var a = p.Organization!;
-                    var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue) + .15 * (a.Reputation - 50);
+                    var performance = (governing[i] ? 1 : -.5) * (rating - normal - fatigue + 14 * grant * cooperation) + .15 * (a.Reputation - 50);
                     var pressure = .23 * (branches[i] - 25) - .19 * a.Opposition +
                         (a.Character == "Protest" ? Math.Max(0, 52 - rating) * .58 : 0) +
                         (a.Home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : a.Home != null ? -24 : 0);
@@ -156,7 +160,7 @@ internal sealed partial class PoliticalMonth
                     var distance = 1.15 * preference.Distance(p.Program) + .5 * priority
                         + .16 * Math.Abs(preference.Secularism - p.Program.Secularism);
                     var concern = state.Society?.Civic?.ReputationLoss ?? 0;
-                    double Appeal(double value) => baseShare[i] * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
+                    double Appeal(double value) => (regional?[i] ?? 1) * baseShare[i] * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
                     swing[i] = Appeal(performance);
                     var appeal = performance + pressure + personal[i] + momentum[i] +
                         concern * (.22 * (p.Program.Defence - 50) + .1 * (p.Credibility - 50));
@@ -232,7 +236,14 @@ internal sealed partial class PoliticalMonth
                     race * (Draw("council" + region.Id + parties[i].Id) - .5))].Name;
                 if (date.Year % 4 == 2) mayor = parties[ranked.MaxBy(i => support[i] * (.6 + parties[i].Leader.Appeal / 100))].Name;
             }
-            constituencies.Add(new(region.Id, definition.Name, eligible, turnout, authority, [.. support], council, mayor, uncommitted, branches));
+            var localGovernment = region.Community?.Autonomy;
+            if (localGovernment != null)
+            {
+                council = localGovernment.Government;
+                mayor = null;
+            }
+            constituencies.Add(new Constituency(region.Id, definition.Name, eligible, turnout, authority, [.. support], council, mayor, uncommitted, branches)
+            { LocalSupport = localGovernment?.Support });
             cast += turnout * eligible;
             electorate += eligible;
         }

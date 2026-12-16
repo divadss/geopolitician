@@ -20,10 +20,12 @@ internal sealed partial class PoliticalMonth
 
     private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
-        if (update == null && prior is not null && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
+        if (update == null && prior is not null &&
+            (presidential == null || prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement == "Caretaker") && power.CrisisMonths != 3)
             return prior.Ministers;
-        var members = parties.Where(p => (update ?? state.Assembly)?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
+        var members = parties.Where(p => presidential?.Partners.Contains(p.Id) == true ||
+            (update ?? state.Assembly)?.Cabinet?.Contains(p.Id) == true).OrderByDescending(
             p => state.Assembly!.Seats.GetValueOrDefault(p.Id)).ToArray();
         if (members.Length == 0) members = [parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!];
         string[] offices = ["Finance", "Social affairs", "Administration", "Education", "Foreign affairs"];
@@ -50,7 +52,8 @@ internal sealed partial class PoliticalMonth
 
     private (ImmutableArray<Bill> Bills, double Services, double Transfers, double Payroll, InstitutionState Institutions)
         Legislate(ImmutableArray<PoliticalParty> parties, ImmutableArray<Minister> cabinet,
-        IReadOnlyDictionary<string, int>? senate, PowerBalance power, string issue, double trust)
+        IReadOnlyDictionary<string, int>? senate, PowerBalance power, string issue, double trust,
+        FederalCongress? congress, ImmutableArray<Constituency> regions)
     {
         var bills = (prior?.Bills ?? []).ToList();
         var assembly = state.Assembly;
@@ -67,7 +70,8 @@ internal sealed partial class PoliticalMonth
             var allies = reform ? "servants-of-irans-construction" : "society-of-combatant-clergy";
             lead = parties.FirstOrDefault(p => p.Id == president) ?? parties.FirstOrDefault(p => p.Id == allies) ?? lead;
         }
-        var partner = parties.Where(p => assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
+        var partner = parties.Where(p => presidential?.Partners.Contains(p.Id) == true ||
+            assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
         // a legislature. Already enacted measures can continue to take effect.
@@ -92,6 +96,7 @@ internal sealed partial class PoliticalMonth
                     if (bill.Direction < 0) interest = 100 - interest;
                     var ally = p == lead || partner.Contains(p);
                     var discipline = ally ? p.Cohesion * .38 : assembly?.Confidence?.Parties.Contains(p.Id) == true ? 14 : -9;
+                    if (presidential != null && ally && p != lead) discipline *= 1 - .006 * presidential.Pressure;
                     var score = interest + discipline + (trust - 50) * .23 + (Draw("vote" + p.Id) - .5) * 24;
                     if (bill.Sponsor == p.Id) score += 36;
                     if (bill.Amendment == p.Id) score += 17;
@@ -109,11 +114,24 @@ internal sealed partial class PoliticalMonth
                 }
                 if (council) yes = (int)Math.Round(power.Loyalty);
                 int? upper = senate == null || council ? null : upperYes;
+                if (congress != null && !council)
+                    upper = FederalPolitics.SenateVotes(congress, regions, parties, bill,
+                        p => bill.Direction < 0 ? 100 - Position(p.Program, bill.Title) : Position(p.Program, bill.Title), seed);
                 double? referendum = bill.Title == "Electoral safeguards" && (axes.DirectParticipation > 45 || country.Id == "CHE") ?
                     Score(.6 * power.ReformPressure + .4 * power.Approval + 10 * (Draw("referendum") - .5)) : null;
                 var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
                 var vote = ChamberVote(bill, power, assembly, division, yes, total, passed);
+                if (vote.Passed && congress != null && upper is { } upperVotes &&
+                    parties.FirstOrDefault(p => p.Id == state.ExecutiveCycle?.Officeholder.PartyId) is { } presidentParty)
+                {
+                    var alignment = Position(presidentParty.Program, bill.Title);
+                    var opposed = bill.Sponsor != presidentParty.Id && (bill.Direction < 0 ? 100 - alignment : alignment) < 40;
+                    var assent = FederalPolitics.Assent(yes, total, upperVotes, congress.Senators.Count, opposed);
+                    vote.Passed = assent != "Vetoed";
+                    vote.Assent = !opposed;
+                    bill = bill with { Review = assent };
+                }
                 if (vote.Passed && country.Id == "IRN" && power.Regime == "Clerical republic")
                 {
                     var review = ConstitutionalReview(bill, power, yes, total, Draw("review/" + bill.Title),

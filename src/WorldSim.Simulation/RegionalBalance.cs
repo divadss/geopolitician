@@ -24,6 +24,23 @@ internal static class RegionalBalance
         return employer.Share * (.28 * orders + .10 * Math.Min(0, margin));
     }
 
+    // Slow adjustment to lost industrial orders and creation of jobs in new clusters.
+    // Labour still has to move through the migration market to change residence.
+    internal static double JobTransition(RegionDefinition region, RegionState state, EconomicReport report, double previous)
+    {
+        var exposure = AmericanState.For(region.Id);
+        var sector = RegionalProfile.Specialization(region.Id);
+        var branch = report.Industries.FirstOrDefault(b => b.Name == sector);
+        var orders = branch is { ValueAdded: > 0 } ? Math.Clamp(branch.Demand / branch.ValueAdded - 1, -.4, .4) : 0;
+        var legacy = region.Id is "US-MI" or "US-OH" or "US-PA" or "US-IN" or "US-WV" or "US-IL" or "CA-ON" or "DE-NW";
+        var exposureShare = Math.Clamp(exposure?.Industry ?? region.IndustrialShare, 0, .8);
+        var slack = Math.Max(0, .96 - (report.External.Other?.InputCoverage ?? 1));
+        var training = state.EducationCoverage * (state.Community?.Delivery ?? .6);
+        var target = .035 * orders + (legacy ? -.012 : 0) - exposureShare * .12 * slack
+            + (sector is "IT and communications" or "Finance" ? .014 * training : 0);
+        return Math.Clamp(.94 * previous + .06 * target, -.035, .02);
+    }
+
     internal static double RecoveryHiring(string country, double openingEmployment, double years, double shortage)
     {
         // Fraction of spare labour reabsorbed over the first four years.

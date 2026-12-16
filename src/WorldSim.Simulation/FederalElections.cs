@@ -120,6 +120,8 @@ internal static class FederalElections
             var weights = PoliticalBallots.Weights(life, r);
             var choice = slate.ToDictionary(c => c.PartyId, c =>
                 weights.GetValueOrDefault(c.PartyId, c.Weight / 1000d) *
+                (life.Congress.Primaries?.Any(p => p.Year == date.Year && p.Party == c.PartyId &&
+                    p.Name == c.Name && p.Home == r.Id) == true ? 1.08 : 1) *
                 (1 + .07 * (RandomEventCalendar.Sample(0, date, "president", r.Id + c.PartyId) - .5)));
             var turnout = (long)Math.Round(r.Eligible * Math.Clamp(r.Turnout + 2, 0, 100) / 100);
             states.Add(Allocate(r.Id, map.GetValueOrDefault(r.Id), RegionalVoting.Apportion(choice, turnout), date));

@@ -67,6 +67,9 @@ public sealed partial class WorldEngine
                 continue;
             }
             var o = d.Observation;
+            var baseline = EconomicHistory.Development(c.Id);
+            var emerging = EconomicHistory.Emerging(c.Id);
+            var advanced = EconomicHistory.Advanced(c.Id);
             var ids = moved?[i] ?? _countryRegions[i].RegionIndexes;
             var integration = c.Society?.Civic?.IntegrationLoad ?? 0;
             // Approximate local composition with relative income. Normalize below to preserve national births.
@@ -78,7 +81,7 @@ public sealed partial class WorldEngine
             var help = programs[c.Id];
             // These are transfers already settled in the external accounts. Use the
             // humanitarian share first, then the earmarked part of development aid.
-            var worksFunding = help.Where(p => p.Purpose == "Infrastructure").Sum(p => p.DisbursedUsd + p.GrantUsd);
+            var worksFunding = help.Where(p => p.Purpose == "Infrastructure" && p.Organization != "Development partnership").Sum(p => p.DisbursedUsd + p.GrantUsd);
             var relief = help.Where(p => p.Purpose is "Humanitarian aid" or "Reconstruction").Sum(p => p.GrantUsd);
             var grants = help.Where(p => p.Organization == null).Sum(p => p.GrantUsd);
             var humanitarian = Math.Max(0, personnel.GetValueOrDefault(c.Id)?.AidUsd ?? 0);
@@ -86,10 +89,10 @@ public sealed partial class WorldEngine
                 j => world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
             var emergencySpent = Math.Min(relief, Math.Max(0, reimbursed - .25 * humanitarian));
             var earmarked = Math.Max(0, reimbursed - .25 * humanitarian - emergencySpent);
-            var health = help.Where(p => p.Purpose == "Healthcare").Sum(p => p.GrantUsd)
+            var health = help.Where(p => p.Purpose == "Healthcare" && p.Organization == null).Sum(p => p.GrantUsd)
                 * (grants > 0 ? 1 - earmarked / grants : 0);
             var school = Math.Max(0, grants - earmarked - health) + help.Where(p => p.Purpose == "Education").Sum(p => p.DisbursedUsd);
-            health += help.Where(p => p.Purpose == "Healthcare").Sum(p => p.DisbursedUsd) + (relief - emergencySpent);
+            health += help.Where(p => p.Purpose == "Healthcare").Sum(p => p.DisbursedUsd + (p.Organization == null ? 0 : p.GrantUsd)) + (relief - emergencySpent);
             var income = Math.Max(.001, o.NominalOutputUsd);
             var eu = world.Europe?.Settlement?.Accounts.GetValueOrDefault(c.Id);
             // Cohesion and pre-accession projects favour less productive districts. Match them
@@ -108,6 +111,7 @@ public sealed partial class WorldEngine
                     Math.Clamp(region.EnergyCoverage, .2, 1);
             }
             var appeal = ids.Sum(Appeal);
+            var disasterPenalty = 0d;
             var priorCapital = ids.Sum(j => opening.Regions[j].District?.Market?.CapitalUsd ?? 0);
             var retained = Math.Max(0, links[i].CapitalUsd - e.External.InvestmentInUsd);
             double Weighted(Func<DistrictProfile, double> read) =>
@@ -140,6 +144,18 @@ public sealed partial class WorldEngine
                 var loss = Damage(shock?.Type) * (1.2 - .4 * (r.Community?.Delivery ?? .5));
                 var priorDamage = before?.Damage ?? 0;
                 var delivery = r.Community?.Delivery ?? .5;
+                DisasterCover? insurance = null;
+                if (c.Id == "JPN" && _scenario.Id == "world-2000")
+                {
+                    var hazard = loss == 0 ? PacificHazards.Draw(_scenario.EventSeed, world.Date.AddMonths(-1), r.Id) : default;
+                    loss = (loss + hazard.Loss) * (1 - .5 * (before?.Insurance?.Protection ?? .58));
+                    insurance = PacificHazards.Settle(before?.Insurance, r.Accounts?.HouseholdSavings ?? 0,
+                        r.NominalOutput, loss, d.InvestmentShare, delivery);
+                    disasterPenalty += 95 * loss * (1 - delivery) * population[j] / people;
+                    if (hazard.Event != null)
+                        events.Add(new($"{world.Date:yyyyMMdd}/hazard/{r.Id}", "regional_hazard", world.Date,
+                            c.Id, r.Id, hazard.Event, "Local services are assessing damage and arranging relief.", null));
+                }
                 var districtAid = needs > 0 ? ((eu?.Regional ?? 0) + (eu?.PreAccession ?? 0) + worksFunding) * Need(j) / needs : 0;
                 var localOutput = Math.Max(.001, r.NominalOutput / world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
                 var share = appeal > 0 ? Appeal(j) / appeal : 1d / ids.Length;
@@ -149,10 +165,14 @@ public sealed partial class WorldEngine
                 var nonlocal = DevelopmentPlanning.Nonlocal(c, opening.Regions[j], population[j], arrivals[j], departures[j], urban);
                 var excluded = (nonlocal ?? 0) * (c.Access?.Residence ?? 0) / Math.Max(1, population[j]);
                 var works = Math.Min(.04, districtAid / localOutput) * delivery;
-                var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare + .0007 * d.Health +
+                var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare
+                    + Math.Min(.012, .15 * (before?.Insurance?.Paid ?? 0) / Math.Max(.001, r.NominalOutput)) + .0007 * d.Health +
                     .025 * finance + (eu?.Disaster ?? 0) / income * delivery) * Math.Clamp(r.EnergyCoverage, .2, 1));
                 var damage = Math.Min(.5, priorDamage - rebuilt + loss);
-                var capacity = Math.Clamp(r.HealthCoverage * (1 - .5 * excluded) + 2 * health / income, 0, 1);
+                var isolation = baseline == null ? 0 : 1 - (_scenario.History?.Terrain.GetValueOrDefault(r.Id)?.SurfaceCapacity ?? 1);
+                var capacity = Math.Clamp(r.HealthCoverage * (1 - .5 * excluded - .35 * isolation * (1 - urban)
+                    - .25 * (r.Community?.InformalHousing ?? 0))
+                    + 2 * health / income, 0, 1);
                 var onset = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "health-pressure", r.Id) <
                     .0004 + .0008 * (1 - capacity);
                 var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (.8 - .32 * capacity)
@@ -168,11 +188,50 @@ public sealed partial class WorldEngine
                 }
                 var life = Math.Clamp(43 + 20 * capacity + 9 * local / (local + 4000) + 6 * clean +
                     4 * r.EducationCoverage - 7 * o.Shortfall - 8 * burden - 4 * damage, 38, 90);
+                if (e.Petroleum != null && PetroleumEconomy.Profile(c.Id) is { } field)
+                {
+                    var years = Math.Max(0, (world.Date.AddMonths(-1).DayNumber - _scenario.Start.DayNumber) / 365.25 - .46);
+                    var openingCare = _scenario.Countries[i].Opening?.HealthCoverage ?? d.Health;
+                    var gains = field.LifeGain * (Math.Min(5, years) + 10 * (1 - Math.Exp(-Math.Max(0, years - 5) / 10)));
+                    life = Math.Clamp(field.Life + gains + 3 * (capacity - openingCare) + 1.3 * gap -
+                        7 * o.Shortfall - 8 * burden - 4 * damage - 2 * (1 - e.Petroleum.Medicine), 30, 90);
+                }
+                else if (baseline != null || emerging != null)
+                {
+                    var years = Math.Clamp((world.Date.AddMonths(-1).DayNumber - _scenario.Start.DayNumber) / 365.25 - .46, 0, 4);
+                    var access = Math.Clamp(.55 + .55 * capacity + .23 * clean, .45, 1.08);
+                    var lifeChange = (baseline?.AnnualChange ?? emerging!.AnnualChange) * years;
+                    life = Math.Clamp((baseline?.Life ?? emerging!.Life) + Math.Min(lifeChange, lifeChange * access) + 5 * (capacity - d.Health)
+                        + 1.3 * gap - 7 * o.Shortfall - 8 * burden - 4 * damage, 30, 90);
+                }
+                if (advanced != null)
+                {
+                    var years = Math.Max(0, (world.Date.AddMonths(-1).DayNumber - _scenario.Start.DayNumber) / 365.25 - .46);
+                    // A second historical slope covers 2004–2010. Let subsequent
+                    // gains taper with age instead of freezing the final value.
+                    var later = Math.Max(0, years - 4);
+                    var gains = advanced.AnnualChange * Math.Min(4, years) + advanced.LaterChange *
+                        (Math.Min(6, later) + 10 * (1 - Math.Exp(-Math.Max(0, later - 6) / 10)));
+                    // Access includes privately provided care. Keep regional health shocks and
+                    // differences from the opening service level even after the initial window.
+                    var openingCare = _scenario.Countries[i].Opening?.HealthCoverage ?? d.Health;
+                    var access = Math.Clamp(.58 * capacity + .23 * delivery + .19 * clean, 0, 1);
+                    var quality = r.PublicServices?.Healthcare?.CareQuality ?? .90;
+                    life = Math.Clamp(advanced.Life + gains * Math.Min(1, access / .72) + 3 * (quality - .90)
+                        + 4 * (capacity - openingCare) + 1.6 * gap + .8 * (delivery - .65)
+                        - 7 * o.Shortfall - 8 * burden - 4 * damage, 30, 90);
+                }
                 var mix = strata is { Length: 3 } groups
                     ? Math.Clamp(Math.Log(ratio), -1, 1) * (groups[2].RelativeFertility - groups[0].RelativeFertility) * .5 : 0;
                 var fertility = Math.Clamp(1 + mix + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
                 fertility *= DevelopmentPlanning.BirthWeight(r.Id, council?.ChildLimit, urban);
+                if (r.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(r.Id) is { Farm: not null } prefecture)
+                {
+                    var workload = Math.Clamp(((def.Labor?.MonthlyHoursPerJob ?? 155) - 155) / 155, -.15, .15);
+                    fertility *= 1 - .25 * workload - .32 * Math.Max(0, rent - .22) +
+                        Math.Clamp(prefecture.AnnualPopulationTrend * 3, -.04, .04);
+                }
                 var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
                 var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003 +
                     .08 * (eu?.Research ?? 0) / income * delivery, -.12, .12);
@@ -194,6 +253,7 @@ public sealed partial class WorldEngine
                     District = new(size, life, fertility, 1, burden, damage, rebuilt,
                     identity, gap, output, knowhow, assistance)
                     {
+                        Insurance = insurance,
                         Market = new(investment, capital, nonlocal)
                     }
                 };
@@ -210,7 +270,7 @@ public sealed partial class WorldEngine
                     {
                         Fertility = local.Fertility / Math.Max(.5, mean),
                         Mortality = Math.Clamp(1 + (expectancy - local.LifeExpectancy) * .016 + .25 * local.HealthBurden +
-                        .1 * local.Damage, .65, 1.6)
+                        .1 * local.Damage - Math.Clamp(12 * (RegionalProfile.For(regions[j].Id)?.AnnualPopulationTrend ?? 0), -.14, .14), .65, 1.6)
                     }
                 };
             }
@@ -231,6 +291,7 @@ public sealed partial class WorldEngine
             var streak = e.AnnualGrowth > 0 ? (prior?.GrowthMonths ?? 0) + 1 : 0;
             countries[i] = c with
             {
+                GovernmentSupport = Math.Max(0, c.GovernmentSupport - disasterPenalty),
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)

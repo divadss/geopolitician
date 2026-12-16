@@ -6,9 +6,34 @@ internal static class ElectoralAlliances
 {
     internal static string? Origin(string id) => id switch
     {
+        "IN10" or "IN4" or "IN36" or "IN43" => "Left Front",
         "IT-DS" or "IT-PPI" or "IT-VERDI" or "IT670" => "Olive Tree",
         "IT-FI" or "IT-AN" or "IT-CCD" or "IT660" => "House of Freedoms",
         _ => null
+    };
+
+    // Relative regional appeal, anchored to the national base rather than the
+    // last local poll. The NDA already appears as one opening electoral list.
+    internal static double RegionalAppeal(string party, string region) => party switch
+    {
+        "IN10" => region is "IN-WB" or "IN-KL" or "IN-TR" ? 4.9 : .28,
+        "IN4" => region is "IN-KL" or "IN-TN" or "IN-WB" or "IN-AP" ? 2.8 : .58,
+        "IN36" or "IN43" or "IN32" => region == "IN-WB" ? 8 : .13,
+        "IN24" => region == "IN-UP" ? 4 : region is "IN-PB" or "IN-MP" ? 1.6 : .42,
+        "IN27" => region == "IN-UP" ? 5 : .12,
+        "IN13" => region is "IN-TN" or "IN-PY" ? 15 : .04,
+        "IN31" or "IN105" => region is "IN-BR" or "IN-JH" ? 10 : .08,
+        "IN35" or "IN56" or "IN104" => region == "IN-MH" ? 9 : .12,
+        "IN25" or "IN17" => region == "IN-PB" ? 35 : .05,
+        "IN44" => region == "IN-KA" ? 14 : .18,
+        "IN45" or "IN53" => region is "IN-JK" or "IN-LA" ? 48 : .035,
+        "IN48" or "IN72" or "IN83" => region == "IN-KL" ? 22 : .07,
+        "IN93" => region == "IN-SK" ? 150 : .01,
+        "IN21" or "IN52" => region == "IN-AS" ? 30 : .12,
+        "IN20" or "IN49" => region is "IN-AP" or "IN-TG" ? 11 : .05,
+        "IN40" => region == "IN-TG" ? 24 : .06,
+        "IN33" => region == "IN-OR" ? 20 : .06,
+        _ => 1
     };
 
     internal static bool Allied(PoliticalParty a, PoliticalParty b) =>
@@ -21,7 +46,12 @@ internal static class ElectoralAlliances
         foreach (var p in parties.Where(x => x.Admitted).OrderByDescending(x => x.Support))
         {
             var origin = Origin(p.Id);
-            var name = origin ?? (p.Id == "IT47" && date.Year >= 2001 ? "House of Freedoms" : null);
+            var name = origin ?? (p.Id switch
+            {
+                "IT47" when date.Year >= 2001 => "House of Freedoms",
+                "IN14" or "IN35" or "IN31" or "IN48" or "IN83" when date.Year >= 2004 => "Congress alliance",
+                _ => null
+            });
             if (name == null) continue;
             if (!blocs.TryGetValue(name, out var group)) blocs[name] = group = [];
             if (group.Any(q => (memory?.Trust(q.Id, p.Id) ?? 50) < 25 || p.Program.Distance(q.Program) > 29)) continue;
@@ -38,6 +68,7 @@ internal static class ElectoralAlliances
 
     internal static int DistrictCount(PoliticalSystem system, string id, DateOnly date, int seats)
     {
+        if (id == "THA") return Math.Min(seats, 400);
         if (id == "ITA")
         {
             if (date.Year <= 2005) return (int)Math.Round(seats * 475d / 630);
@@ -53,13 +84,13 @@ internal static class ElectoralAlliances
     }
 
     internal static Dictionary<string, double> Candidates(PoliticalParty[] parties,
-        Dictionary<string, double> weights, string region, DateOnly date)
+        Dictionary<string, double> weights, string region, DateOnly date, int district = 0)
     {
         var nominations = new Dictionary<string, double>(weights);
         foreach (var bloc in parties.Where(p => p.Organization?.Bloc != null).GroupBy(p => p.Organization!.Bloc))
         {
             var votes = bloc.Sum(p => weights.GetValueOrDefault(p.Id));
-            var draw = RandomEventCalendar.Sample(0, date, "nomination", region + bloc.Key) * votes;
+            var draw = RandomEventCalendar.Sample(district, date, "nomination", region + bloc.Key) * votes;
             var nominee = bloc.First().Id;
             foreach (var p in bloc)
             {

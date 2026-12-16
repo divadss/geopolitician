@@ -166,6 +166,16 @@ internal static class EnterpriseEconomy
                     actual[Group(i)] += past[i].Workers / total *
                         (1 + .012 * Math.Clamp(past[i].Demand / Math.Max(.001, past[i].ValueAdded) - 1, -.4, .4));
                 for (int i = 0; i < targets.Length; i++) targets[i] = .98 * actual[i] + .02 * targets[i];
+                if (EconomicHistory.Emerging(country.Id) is { } development)
+                {
+                    // New jobs pull labour out of agriculture. Keep the sum of all three shares fixed.
+                    var hiring = Math.Clamp(2 * investmentShare + learning - (previous?.Funding?.Stress ?? 0), 0, 1.25);
+                    var moved = Math.Min(.012 * targets[0], development.FarmExit * hiring);
+                    var factoryShare = Math.Clamp(.55 + investmentShare - .55 * learning, .2, .8);
+                    targets[0] -= moved;
+                    targets[1] += factoryShare * moved;
+                    targets[2] += (1 - factoryShare) * moved;
+                }
             }
             for (int i = 0; i < labor.Length; i++)
                 labor[i] = basis[Group(i)] > 0 ? labor[i] / basis[Group(i)] * targets[Group(i)] : 0;
@@ -220,8 +230,12 @@ internal static class EnterpriseEconomy
         var need = Math.Clamp(.22 + .13 * tech + .02 * d.Milestones.Length, .2, .8);
         var skilled = old?.SkilledShare ?? .14 + .42 * d.Education;
         var migration = country.Progress?.SkillBalance ?? d.Observation.NetMigration * .78 * Math.Clamp(skilled + .1, 0, 1);
+        var flex = EconomicHistory.Northern(country.Id) ?
+            Math.Clamp(d.Education * (1 - (country.EconomyReport?.Funding?.Stress ?? 0)), 0, 1) : 0;
         var retrained = Math.Min(unemployed * .04, Math.Max(0, need - skilled) * workforce * .025) * d.Education
             * (country.PlayerEffect?.Retraining ?? 1);
+        retrained = Math.Min(unemployed, retrained + flex * Math.Min(unemployed * .025,
+            .18 * (old?.Vacancies ?? 0)) * (country.PlayerEffect?.Retraining ?? 1));
         skilled = Math.Clamp(skilled + (retrained + migration - skilled * d.Observation.NetMigration * .78) /
             Math.Max(1, workforce) + (.16 + .5 * d.Education - skilled) * .004, .05, .95);
         var missing = workforce * Math.Max(0, need - skilled);
@@ -231,16 +245,31 @@ internal static class EnterpriseEconomy
         if (Math.Abs(hiring) < 1e-10) hiring = 0;
         var vacancies = Math.Clamp(localShortages + .1 * missing + workforce * hiring, 0, workforce);
         var commuters = regions > 1 ? Math.Min(localShortages, localSurplus) * .55 : 0;
+        if (EconomicHistory.OpenMarket(country.Id) && regions > 1)
+        {
+            var reach = Math.Clamp(.59 + .25 * d.Education - .3 * (country.EconomyReport?.Funding?.Stress ?? 0), .3, .9);
+            commuters = Math.Min(localShortages, localSurplus) * reach;
+            hiring += Math.Min(unemployed, Math.Min(vacancies, .4 * commuters + .6 * retrained)) / Math.Max(1, workforce);
+        }
         var automation = Math.Max(0, tech - 1) * workforce * .0003;
-        var longTerm = Math.Min(unemployed, (old?.LongTerm ?? .25 * unemployed) * .93 + unemployed * .023);
+        var longTerm = Math.Min(unemployed, (old?.LongTerm ?? .25 * unemployed) * (.93 - .07 * flex) + unemployed * .023);
         var published = d.Observation.Published;
         var ages = RetirementRules.Ages(country.Id, published.Year - (published.Month == 1 ? 1 : 0));
+        var extension = 0d;
+        if (country.Id is "JPN" or "KOR" && old != null)
+        {
+            var statutory = (ages.Men + ages.Women) / 2;
+            var consent = Math.Clamp((country.GovernmentSupport - 35) / 30, 0, 1);
+            var proposed = Math.Min(2, 15 * MatureEconomy.SeniorPressure(d)) * consent;
+            extension = Math.Max(0, Math.Max(old.RetirementAge - statutory,
+                Math.Min(proposed, old.RetirementAge - statutory + 1d / 72)));
+        }
         return new(workforce, unemployed, vacancies, skilled, missing, retrained, longTerm,
             Math.Min(1, 1.75 * unemployed / Math.Max(1, workforce)), commuters, migration, automation,
-            (ages.Men + ages.Women) / 2, hiring)
+            (ages.Men + ages.Women) / 2 + extension, hiring)
         {
-            RetirementMen = ages.Men == ages.Women ? null : ages.Men,
-            RetirementWomen = ages.Men == ages.Women ? null : ages.Women
+            RetirementMen = ages.Men == ages.Women ? null : ages.Men + extension,
+            RetirementWomen = ages.Men == ages.Women ? null : ages.Women + extension
         };
     }
 

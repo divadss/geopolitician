@@ -6,12 +6,12 @@ internal static class ResourceFinance
 {
     // Physical fuel output is valued in million USD/TWh. Refined oil and power
     // are downstream products, so they never attract a second extraction levy.
-    internal static double Assessment(PowerSystem power, PowerAccount account, string? country = null)
+    internal static double Assessment(PowerSystem power, PowerAccount account, string? country = null, PetroleumAccount? accountOil = null)
     {
         double Value(int i) => account.Fuels[i].Production * PowerMarket.FuelValue(i, power.Prices[i]);
         if (country != null && ExporterProfile.For(country) is { } exporter)
-            return exporter.PublicTake * (Value(0) + Value(1)) + .03 * Value(2);
-        return .09 * Value(0) + .065 * Value(1) + .03 * Value(2);
+            return PetroleumEconomy.Take(country, accountOil) * Value(0) + exporter.PublicTake * Value(1) + .03 * Value(2);
+        return (country == null ? .09 : PetroleumEconomy.Take(country, accountOil)) * Value(0) + .065 * Value(1) + .03 * Value(2);
     }
 
     internal static double Weight(RegionDefinition region) =>

@@ -1,0 +1,22 @@
+{
+  "AUS": {"Life": 79.234, "AnnualChange": 0.314, "LaterChange": 0.201, "ReserveDemand": 0.18, "Intervention": 0.13, "Devolution": 0.25, "Overlap": 0.006},
+  "AUT": {"Life": 78.127, "AnnualChange": 0.2634, "LaterChange": 0.2333, "ReserveDemand": 0.68, "Intervention": 0.02, "Devolution": 0.2, "Overlap": 0.011},
+  "BEL": {"Life": 77.722, "AnnualChange": 0.289, "LaterChange": 0.2175, "ReserveDemand": 0.68, "Intervention": 0.02, "Devolution": 0.2, "Overlap": 0.009},
+  "CAN": {"Life": 79.167, "AnnualChange": 0.206, "LaterChange": 0.222, "ReserveDemand": 0.2, "Intervention": 0.14, "Devolution": 0.27, "Overlap": 0.012},
+  "CHE": {"Life": 79.68, "AnnualChange": 0.352, "LaterChange": 0.193, "ReserveDemand": 0.35, "Intervention": 0.19, "Devolution": 0.24, "Overlap": 0.021},
+  "DEU": {"Life": 77.927, "AnnualChange": 0.188, "LaterChange": 0.218, "ReserveDemand": 0.68, "Intervention": 0.015, "Devolution": 0.22, "Overlap": 0.009},
+  "DNK": {"Life": 76.593, "AnnualChange": 0.225, "LaterChange": 0.2679, "ReserveDemand": 0.19, "Intervention": 0.75, "Devolution": 0.3, "Overlap": 0.016},
+  "FIN": {"Life": 77.466, "AnnualChange": 0.3122, "LaterChange": 0.1927, "ReserveDemand": 0.68, "Intervention": 0.02, "Devolution": 0.3, "Overlap": 0.015},
+  "FRA": {"Life": 79.056, "AnnualChange": 0.277, "LaterChange": 0.25, "ReserveDemand": 0.68, "Intervention": 0.015, "Devolution": 0.06, "Overlap": 0.004},
+  "GBR": {"Life": 77.741, "AnnualChange": 0.251, "LaterChange": 0.276, "ReserveDemand": 0.62, "Intervention": 0.025, "Devolution": 0.08, "Overlap": 0.005},
+  "IRL": {"Life": 76.537, "AnnualChange": 0.5006, "LaterChange": 0.3675, "ReserveDemand": 0.68, "Intervention": 0.02, "Devolution": 0.2, "Overlap": 0.02},
+  "ISL": {"Life": 79.654, "AnnualChange": 0.336, "LaterChange": 0.15, "ReserveDemand": 0.19, "Intervention": 0.24, "Devolution": 0.3, "Overlap": 0.006},
+  "ITA": {"Life": 79.778, "AnnualChange": 0.251, "LaterChange": 0.209, "ReserveDemand": 0.68, "Intervention": 0.015, "Devolution": 0.1, "Overlap": 0.002},
+  "JPN": {"Life": 81.076, "AnnualChange": 0.239, "LaterChange": 0.135, "ReserveDemand": 0.55, "Intervention": 0.78, "Devolution": 0.1, "Overlap": 0.018},
+  "KOR": {"Life": 75.91, "AnnualChange": 0.439, "LaterChange": 0.409, "ReserveDemand": 0.1, "Intervention": 0.58, "Devolution": 0.06, "Overlap": 0.016},
+  "NLD": {"Life": 77.988, "AnnualChange": 0.2768, "LaterChange": 0.2679, "ReserveDemand": 0.68, "Intervention": 0.02, "Devolution": 0.2, "Overlap": 0.019},
+  "NOR": {"Life": 78.634, "AnnualChange": 0.3018, "LaterChange": 0.1927, "ReserveDemand": 0.19, "Intervention": 0.32, "Devolution": 0.3, "Overlap": 0.004},
+  "PRT": {"Life": 76.315, "AnnualChange": 0.339, "LaterChange": 0.226, "ReserveDemand": 0.68, "Intervention": 0.02, "Devolution": 0.2, "Overlap": 0.019},
+  "SWE": {"Life": 79.644, "AnnualChange": 0.2134, "LaterChange": 0.1589, "ReserveDemand": 0.19, "Intervention": 0.15, "Devolution": 0.3, "Overlap": 0.016},
+  "USA": {"Life": 76.637, "AnnualChange": 0.213, "LaterChange": 0.176, "ReserveDemand": 1.0, "Intervention": 0.012, "Devolution": 0.22, "Overlap": 0.005}
+}

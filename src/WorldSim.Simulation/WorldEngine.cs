@@ -78,6 +78,10 @@ public sealed partial class WorldEngine
         _cashIssuers = [.. scenario.Currencies.Select(unit => IslandEconomy.Issuer(unit.Id) is { } issuer
             ? currencies.GetValueOrDefault(issuer, -1) : -1)];
         _dollar = currencies.GetValueOrDefault("USD", -1);
+        // Ecuador announced dollarization in January 2000. From the first close
+        // retain the sucre accounting slot for contracts, at 25,000 sucres per USD.
+        if (scenario.Id == "world-2000" && currencies.TryGetValue("ECS", out var sucre))
+            _cashIssuers[sucre] = _dollar;
         _euro = currencies.GetValueOrDefault("EUR", -1);
         _datedCurrencyConversions = scenario.History?.MonetaryCalendar is { } calendar
             ? [.. scenario.Countries.SelectMany(country => calendar.Countries.GetValueOrDefault(country.Id) ?? [],
@@ -624,10 +628,11 @@ public sealed partial class WorldEngine
             var powerBook = power?.Countries.GetValueOrDefault(definition.Id);
             var energyTrade = powerBook?.Trade;
             var levy = _scenario.Id == "world-2000" && powerBook != null
-                ? ResourceFinance.Assessment(power!, powerBook, definition.Id) : (double?)null;
+                ? ResourceFinance.Assessment(power!, powerBook, definition.Id, previous.EconomyReport?.Petroleum) : (double?)null;
             var levyWeight = levy > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
             double resourceReceipts = 0;
-            var energyWeight = energyTrade == null ? 0 : regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
+            var energyWeight = regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
+            var projectFunds = previous.Progress?.Finance.ProjectFundingUsd ?? 0;
             var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency,
                 policy.Credit?.Limit, (randomEvents?.Get("credit", index).Factor ?? 1) * (1 - marketShock) *
                 (1 - .32 * (previous.EconomyReport?.Funding?.Stress ?? 0)));
@@ -661,6 +666,12 @@ public sealed partial class WorldEngine
                 {
                     var delayed = (long)Math.Round(pensionBasis * pension.BeneficiariesPerResident * (prior.Labour.RetirementAge - RetirementRules.Mean(previous.Id, _scenario.Start.Year)) / 20);
                     workingAgeChange += delayed;
+                    if (MatureEconomy.Applies(previous.Id) && previous.Development is { } demographic)
+                    {
+                        // Part-time work after retirement is compatible with a pension.
+                        var demand = Math.Clamp(10 * prior.Labour.Vacancies / Math.Max(1, prior.Labour.Workforce), 0, .35);
+                        workingAgeChange += (long)Math.Round(pensionBasis * MatureEconomy.SeniorPressure(demographic) * demand);
+                    }
                     pensionBasis -= delayed;
                 }
                 var pensions = pensionPerResident * pensionBasis / fiscalRate;
@@ -677,6 +688,7 @@ public sealed partial class WorldEngine
                     Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     power?.Countries.GetValueOrDefault(definition.Id), state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
+                    projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,
                     extractionLevy: levyWeight > 0 ? levy * ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : levy);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
@@ -880,6 +892,8 @@ public sealed partial class WorldEngine
             var grants = euGrants + (payment.Operating + payment.Projects) * currency.UnitsPerDollar;
             var dues = euDues + payment.Contribution * currency.UnitsPerDollar;
             var saving = levy.HasValue ? ResourceFinance.Saving(previous.Id, month, resourceReceipts, cleanRevenue) : 0;
+            if (previous.EconomyReport?.Petroleum is { } upstream)
+                saving *= 1 - .55 * upstream.Control - .4 * upstream.Stress;
             var budget = policy.Credit is { } creditTerms
                 ? Economy.SettleBudget(cleanRevenue + grants, publicConsumption, transfers + dues, interest, previous.Debt,
                     availableCash, publicInvestment, creditTerms, earmarkedCredit, saving)
@@ -1092,7 +1106,8 @@ public sealed partial class WorldEngine
                 plan = plan with
                 {
                     CivilFunding = plan.CivilFunding * (1 + politics.Services) *
-                        (politics.PartiesDetail?.Pact.Budget == "Provisional" ? .97 : 1),
+                        (politics.Congress != null ? FederalPolitics.Funding(politics.Congress) :
+                            politics.PartiesDetail?.Pact.Budget == "Provisional" ? .97 : 1),
                     FlexibleTransfers = plan.FlexibleTransfers * (1 + politics.Transfers),
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
                 };
@@ -1100,20 +1115,30 @@ public sealed partial class WorldEngine
                 plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index], state.Countries[index].Maturities, imf.Contains(country.Id));
             if (reviews?.GetValueOrDefault(country.Id) is { ServiceCut: > 0 } review)
                 plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
+            if (_scenario.Id == "world-2000" && PetroleumEconomy.Profile(country.Id) != null && regions.Length > 0)
+            {
+                // Civil wages and supplies already receive 60% price indexation. Fund the remaining
+                // adjustment explicitly, subject to the same fiscal cuts as other public services.
+                var prices = regions.Sum(i => _regions[i].MonthlyOutputMillions * state.Regions[i].PriceIndex) /
+                    Math.Max(.001, regions.Sum(i => _regions[i].MonthlyOutputMillions));
+                var adjustment = Math.Clamp(Math.Pow(prices, .39), .85, 2.4);
+                plan = plan with { CivilFunding = plan.CivilFunding * adjustment };
+            }
             plans[index] = plan;
             var funding = country.Fiscal is null ? 1 : plan.CivilFunding;
             if (_scenario.GlobalCalibration && state.Countries[index].Institutions is { HasState: false } institutions)
                 funding = institutions.Practice.ProviderChoice / 100;
             foreach (var region in regions) regionalFunding[region] = funding;
             if (_scenario.Id == "world-2000" && country.Fiscal != null && funding > 0 &&
-                (RegionalProfile.LargeMarket(country.Id) || regions.Any(i => RegionalProfile.For(_regions[i].Id) != null)))
+                (EconomicHistory.Advanced(country.Id) != null || RegionalProfile.LargeMarket(country.Id) || regions.Any(i => RegionalProfile.For(_regions[i].Id) != null)))
             {
                 RegionalBalance.Equalize(regions, regionalFunding,
                     i => Economy.PublicServiceBudget(_regions[i].MonthlyOutputMillions, state.Regions[i].PriceIndex) *
                         currency / state.Currencies[_regionCurrencies[i]].UnitsPerDollar,
                     i => Math.Max(1, _regions[i].Population + residents.GetValueOrDefault(_regions[i].Id)) *
-                        (1 + .22 * RegionalBalance.Isolation(_regions[i]) + .25 * (1 - state.Regions[i].Employment)),
-                    country.Id == "RUS" ? .26 : .16);
+                        (1 + .22 * RegionalBalance.Isolation(_regions[i]) + .25 * (1 - state.Regions[i].Employment)) *
+                        (HomeRule.Applies(country.Id, _regions[i].Id) ? _regions[i].Id == "GRL" ? 2.4 : 1.5 : 1),
+                    EconomicHistory.Advanced(country.Id)?.Devolution ?? (country.Id == "RUS" ? .26 : .16));
             }
         }
         return plans;
@@ -1158,9 +1183,9 @@ public sealed partial class WorldEngine
         var previouslyPaid = government.Budget?.InterestPaid ?? (government.Budget is { PaymentArrears: 0 } paid ? paid.Interest : 0);
         var savings = _scenario.Countries[countryIndex].OpeningDemand?.GrossSavingShare ?? 0;
         var capitalBudget = _scenario.GlobalCalibration ? Math.Max(0, nominalOutput) * savings * 0.18 : 0;
-        return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,
+        return (model.Prepare(previous, month, currency.TransmittedRate ?? currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,
             creditFactor, businessOutput, previouslyPaid, capitalBudget, government.EconomyReport?.Finance,
-            (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0)), surpluses, totalSurplus);
+            (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0), government.EconomyReport?.BalanceSheet), surpluses, totalSurplus);
     }
 
     private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,
@@ -1301,6 +1326,22 @@ public sealed partial class WorldEngine
         var mandates = state.Countries.Select((country, i) => (currency: _countryCurrencies[i], country.EconomyReport))
             .GroupBy(row => row.currency).Where(group => group.Count() == 1 && group.First().EconomyReport is not null)
             .ToDictionary(group => group.Key, group => group.First().EconomyReport!);
+        // A common central bank responds to area-wide activity and employment.
+        var indicators = new (double Growth, double JobGap, double Weight)[currencies.Count];
+        for (var j = 0; j < state.Countries.Length; j++)
+        {
+            var member = state.Countries[j];
+            if (member.Development is not { } economy || member.EconomyReport is not { } report) continue;
+            var id = _countryCurrencies[j];
+            var weight = economy.Observation.NominalOutputUsd;
+            var initial = _scenario.Countries[j].Opening?.Employment ?? economy.Observation.Employment;
+            indicators[id].Growth += (report.QuarterGrowth ?? 0) * weight;
+            var jobs = economy.Observation.Employment;
+            var recent = report.History.Length >= 7 && report.History[^7].Employment > 0
+                ? report.History[^7].Employment - jobs : 0;
+            indicators[id].JobGap += (initial - jobs + 3 * recent) * weight;
+            indicators[id].Weight += weight;
+        }
         // Prices belong to the month just closed. A new member contributes its
         // consumption basket from the first month under the common policy.
         foreach (var conversion in conversions)
@@ -1334,7 +1375,15 @@ public sealed partial class WorldEngine
             var rateEffect = _dollar < 0 || index == _dollar || FixedRate(index, external, state.Date) ? 0 :
                 MarketDynamics.InterestRateEffect(currency.PolicyRate - state.Currencies[_dollar].PolicyRate,
                     aggregate.WeightedOpenness / aggregate.Weight);
+            if (currency.Id == "JPY" && mandate?.BalanceSheet is { } sheet)
+                rateEffect += .007 * sheet.Deleveraging + (sheet.Easing ? .002 : 0)
+                    - .005 * Math.Clamp(1 - sheet.Deleveraging / .7, 0, 1);
             var priceChange = monthlyInflation - .02 / 12 + rateEffect;
+            if (mandate?.ExportCycle is { } cycle && !FixedRate(index, external, state.Date))
+                priceChange += cycle.CurrencyPressure;
+            if (mandate?.Petroleum is { } petroleum && !FixedRate(index, external, state.Date))
+                priceChange += .012 * petroleum.InvestorRisk + .009 * petroleum.Stress +
+                    .012 * petroleum.Dollarization - .009 * petroleum.ExchangeControls;
             var change = external is null ? Math.Clamp(priceChange, -.02, .02) :
                 Math.Clamp(priceChange + MarketDynamics.ExchangePressureResponse * external.ExchangePressure + correction,
                     -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
@@ -1343,12 +1392,27 @@ public sealed partial class WorldEngine
             if (_scenario.Id == "world-2000" && currency.Id == "IRR")
                 change += TradeAccess.Convergence(state.Date);
             if (EconomicHistory.ManagedFloat(currency.Id, state.Date) && external?.FloatingAfterCrisis != true)
-                change = Math.Clamp(change, -.005, .005);
+                change = currency.Id switch
+                {
+                    "THB" => Math.Clamp(change * .24, -.006, .012),
+                    "VND" => Math.Clamp(change * .26, -.003, .008),
+                    "SGD" => Math.Clamp(change * .5, -.005, .005),
+                    _ => Math.Clamp(change, -.005, .005)
+                };
+            var (growth, jobGap, weight) = indicators[index];
+            var decision = MarketDynamics.MonetaryPolicy(currency, target, inflationSignal, external?.Independence ?? .6,
+                weight > 0 ? growth / weight : mandate?.QuarterGrowth ?? 0, weight > 0 ? jobGap / weight : 0);
+            if (currency.Id == "JPY" && mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
+                balance.Deleveraging > .15 && inflationSignal < .03)
+            {
+                var floor = Math.Clamp(.0005 + .4 * balance.ExpectedInflation, 0, .0025);
+                decision.Rate = Math.Min(decision.Rate, .78 * currency.PolicyRate + .22 * floor);
+            }
             currencies[index] = currency with
             {
+                TransmittedRate = _scenario.GlobalCalibration ? decision.Lending : null,
                 PolicyRate = Math.Clamp(_scenario.GlobalCalibration
-                    ? MarketDynamics.PolicyRate(currency.PolicyRate, target, inflationSignal,
-                        external?.Independence ?? .6, mandate?.QuarterGrowth ?? 0)
+                    ? decision.Rate
                     : currency.PolicyRate + (inflationSignal - target) * reaction + outputSignal, 0,
                     Math.Max(0.18, _scenario.Currencies[index].ReferenceRate)),
                 UnitsPerDollar = _scenario.History is not null && currency.Id == "USD"
@@ -1362,6 +1426,11 @@ public sealed partial class WorldEngine
             var anchor = currencies[_currencyAnchors[index]];
             currencies[index] = currencies[index] with { UnitsPerDollar = anchor.UnitsPerDollar * peg.Ratio };
         }
+        if (_scenario.Id == "world-2000" && _euro >= 0)
+            foreach (var (index, report) in mandates)
+                if (currencies[index].Id == "DKK")
+                    currencies[index] = NorthSeaEconomy.Band(state.Currencies[index], currencies[index],
+                        currencies[_euro], state.Currencies[_euro].UnitsPerDollar, report.External);
         foreach (var conversion in conversions)
         {
             if (date < conversion.On) continue;
@@ -1376,7 +1445,8 @@ public sealed partial class WorldEngine
         {
             if (_cashIssuers[i] < 0) continue;
             var cash = currencies[_cashIssuers[i]];
-            currencies[i] = currencies[i] with { UnitsPerDollar = cash.UnitsPerDollar, PolicyRate = cash.PolicyRate };
+            var scale = currencies[i].Id == "ECS" ? 25_000 : 1;
+            currencies[i] = currencies[i] with { UnitsPerDollar = scale * cash.UnitsPerDollar, PolicyRate = cash.PolicyRate };
         }
         return currencies.MoveToImmutable();
     }

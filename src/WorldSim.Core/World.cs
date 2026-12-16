@@ -136,7 +136,11 @@ public sealed record CountryState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NationalEffect? PlayerEffect = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
-    MonetaryFacilityAccounts? LiquidityFacility = null);
+    MonetaryFacilityAccounts? LiquidityFacility = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? TransmittedRate { get; init; }
+}
 
 public sealed record WorldEvent(
     string Id, string Type, DateOnly Date, string CountryId, string? RegionId,

@@ -57,9 +57,20 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <meter min="0" max="100" :value="value" :aria-label="t(title)" />
       </div>
     </div>
+    <p v-if="power.charterMonths">
+      {{ t('Constitutional reform') }} ·
+      {{ t(power.charterAdopted ? 'Constitution adopted' : power.charterMonths >= 66 ? 'Party registration' :
+        power.charterMonths >= 42 ? 'Public consultations' : 'Drafting the constitution') }}
+    </p>
     <p v-if="power.crisisMonths" class="warning">Leadership crisis · {{ durationLabel(power.crisisMonths, 'month') }}</p>
     <dl>
       <div><dt>Governing basis</dt><dd>{{ life.agreement }}</dd></div>
+      <template v-if="life.presidentialPact">
+        <div><dt>Coalition seats / majority needed</dt><dd>{{ life.presidentialPact.seats }} / {{ life.presidentialPact.majority }}</dd></div>
+        <div><dt>Presidential coalition</dt><dd>{{ life.presidentialPact.partners.map(id => life.parties.find(p => p.id === id)?.name ?? id).join(' · ') }}</dd></div>
+        <div v-if="life.presidentialPact.minorityMonths"><dt>Without a majority</dt><dd>{{ durationLabel(life.presidentialPact.minorityMonths, 'month') }}</dd></div>
+        <div v-if="life.presidentialPact.crisis" class="warning"><dt>Presidential coalition crisis</dt><dd>{{ n(life.presidentialPact.pressure) }} / 100</dd></div>
+      </template>
       <div><dt>Leading issue</dt><dd>{{ life.issue }}</dd></div>
       <div><dt>Private approval</dt><dd>{{ pct(power.approval) }}</dd></div>
       <div><dt>Declared approval</dt><dd>{{ pct(power.declared) }}</dd></div>
@@ -143,7 +154,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <details class="assembly">
       <summary>Cabinet and legislation</summary>
       <template v-if="model">
-        <p>Budget · {{ model.pact.budget }} · {{ model.pact.disputes }} disputes</p>
+        <p v-if="!life.congress">Budget · {{ model.pact.budget }} · {{ model.pact.disputes }} disputes</p>
         <p v-if="model.pact.confidenceVotes != null">Votes of confidence · {{ model.pact.confidenceVotes }}</p>
         <details>
           <summary>Government commitments</summary>
@@ -190,8 +201,8 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <small v-if="bill.decided">For {{ bill.yes }}/{{ bill.total }}
           <template v-if="bill.upperYes != null"> · Upper {{ bill.upperYes }}/{{ life.system.upperSeats }}</template>
           <template v-if="bill.delegationsYes != null"> · <span>State delegations</span> {{ bill.delegationsYes }}/4</template>
-          <template v-if="bill.review"> · <span>{{ bill.review === 'Cleared' ? 'Council approval' : bill.review === 'Mediated' ? 'Approved after mediation' : 'Returned by council' }}</span></template>
-          <template v-if="bill.assent != null"> · <span>{{ bill.assent ? 'Royal assent' : 'Assent withheld' }}</span></template>
+          <template v-if="bill.review"> · <span>{{ life.congress ? bill.review : bill.review === 'Cleared' ? 'Council approval' : bill.review === 'Mediated' ? 'Approved after mediation' : 'Returned by council' }}</span></template>
+          <template v-if="bill.assent != null && !life.congress"> · <span>{{ bill.assent ? 'Royal assent' : 'Assent withheld' }}</span></template>
           <template v-if="bill.referendum != null"> · Referendum {{ pct(bill.referendum) }}</template>
           <template v-if="bill.status !== 'Rejected'"> · Implemented {{ pct(100 * bill.implementation) }}</template>
         </small>

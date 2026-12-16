@@ -24,6 +24,15 @@ internal sealed class PowerConstruction
             var payment = investmentUsd == null ? order : book.Demand <= 0 ? 0 :
                 book.Regions.Sum(g => Math.Min(order * g.Demand / book.Demand,
                     InvestmentLimit * Math.Max(0, investmentUsd(g))));
+            // Joint funding lets an undersupplied district finish a project
+            // with unused national investment. Respect the same aggregate cap.
+            if (order > payment && investmentUsd != null && book.Demand > 0 &&
+                EconomicHistory.Emerging(country) is { Devolution: > 0 } policy)
+            {
+                var spare = book.Regions.Sum(g => Math.Max(0, InvestmentLimit * investmentUsd(g)
+                    - order * g.Demand / book.Demand));
+                payment += Math.Min(order - payment, policy.Devolution * spare);
+            }
             shares[country] = order <= 0 ? 0 : Math.Clamp(payment / order, 0, 1);
             paid[country] = order * shares[country];
         }

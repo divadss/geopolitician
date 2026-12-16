@@ -8,6 +8,10 @@ internal static class TransportBaseline
 {
     private static readonly Dictionary<string, string> Rivers = new Dictionary<string, string>
     {
+        ["Amazon"] = "BR-AM BR-PA BR-AP BR-AC BR-RO BR-RR PE-LOR",
+        ["Paraná"] = "BR-PR BR-MS BR-SP PY-10 AR-S AR-E AR-W AR-N",
+        ["Paraguay"] = "BR-MT PY-1 PY-15",
+        ["São Francisco"] = "BR-BA BR-MG BR-PE",
         ["Danube"] = "DE-BY AT-4 AT-3 AT-9 SK-BL SK-TA SK-NI HU-GS HU-KE HU-PE HU-BU HU-FE HU-DU HU-BK HU-TO HU-BA HR-14 HR-16 RS-05 RS-06 RS-07 RS-04 RS-00 RS-10 RS-11 RS-14 RO-CS RO-MH RO-DJ RO-OT RO-TR RO-GR RO-CL RO-IL RO-CT RO-BR RO-GL RO-TL BG-05 BG-12 BG-06 BG-15 BG-04 BG-18 BG-19 UA-51",
         ["Rhine"] = "CH-BS CH-BL FR-68 FR-67 DE-BW DE-RP DE-HE DE-NW NL-GE NL-ZH",
         ["Elbe"] = "CZ-53 CZ-20 CZ-42 DE-SN DE-ST DE-BB DE-MV DE-NI DE-SH DE-HH",
@@ -16,12 +20,12 @@ internal static class TransportBaseline
     }.SelectMany(pair => pair.Value.Split(' ').Select(id => (id, pair.Key))).ToDictionary();
 
     internal static RegionalTransport Estimate(string country, RegionDefinition r, double income,
-        LandTransportReference? observation = null)
+        LandTransportReference? observation = null, TerrainProfile? terrain = null)
     {
         var urban = r.OpeningUrban ?? .5;
         var density = Math.Min(1, Math.Sqrt(r.Population / Math.Max(1, r.AreaKm2) / 220));
         var wealth = income / (income + 5500);
-        var access = .25 + .4 * density + .35 * urban;
+        var access = (.25 + .4 * density + .35 * urban) * (terrain?.SurfaceCapacity ?? 1);
         var railBase = country switch
         {
             "ISL" or "MLT" or "CYP" or "AFG" or "BTN" or "MDV" or "BHS" or "BHR" or "QAT" or "KWT" or "OMN"
@@ -37,7 +41,7 @@ internal static class TransportBaseline
             "USA" or "DEU" or "NLD" or "BEL" => 100,
             "SVK" => 42,
             "POL" or "CHN" => 15,
-            "ISL" or "AFG" => 0,
+            "ISL" or "AFG" or "BTN" => 0,
             _ => Math.Max(0, 105 * wealth - 8)
         };
         // The opening Czech network is concentrated on D1, D2, D5, D8 and D11.

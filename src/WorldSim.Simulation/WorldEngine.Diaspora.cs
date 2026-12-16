@@ -53,6 +53,8 @@ public sealed partial class WorldEngine
                 var opportunity = Math.Clamp((homeCountry.Development?.Observation.Employment ?? .85) -
                     (homeCountry.Society?.Civic?.Risk ?? 0), 0, 1);
                 var returnRate = (.001 + .0013 * opportunity) * (MigrationMarket.ReturnPriority(b) ? 2 : 1);
+                if (homeCountry.EconomyReport?.Petroleum is { Scarring: > .05 } oil)
+                    returnRate *= oil.Stress < .10 ? 1.6 : 1 - .8 * oil.DeparturePressure;
                 var voluntary = Math.Min(ordinary, (existing?.PendingReturns ?? 0) + (long)Math.Round((existing?.Residents ?? 0) * returnRate));
                 var back = Math.Min(existing?.Residents ?? 0, repatriated + voluntary);
                 var experienced = Math.Min(back, (long)Math.Round(back * (existing?.Qualified ?? 0) /
@@ -68,7 +70,8 @@ public sealed partial class WorldEngine
             var migrants = total - back;
             var pull = Math.Clamp(Math.Log(Math.Max(.01, b.EconomyReport?.RealPerCapita ?? 1) /
                 Math.Max(.01, a.EconomyReport?.RealPerCapita ?? 1)), -2, 2);
-            var selection = 1 + .11 * pull + .28 * ((a.Society?.Civic?.Risk ?? 0) - (b.Society?.Civic?.Risk ?? 0))
+            var selection = 1 + .28 * (a.EconomyReport?.Petroleum?.DeparturePressure ?? 0)
+                + .11 * pull + .28 * ((a.Society?.Civic?.Risk ?? 0) - (b.Society?.Civic?.Risk ?? 0))
                 + .25 * ((b.Development?.Observation.Employment ?? .85) - .85);
             var share = Math.Clamp(selection * (a.EconomyReport?.Labour.SkilledShare ?? .35) *
                 (1 + .35 * Math.Max(0, (b.Development?.Education ?? 0) - (a.Development?.Education ?? 0))), 0, .9);

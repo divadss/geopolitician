@@ -723,6 +723,7 @@ internal static class WorldViews
                     Transport: selected ? value.Transport : null, District: selected && value.District is { } district ? new
                     {
                         district.Market,
+                        district.Insurance,
                         district.HouseholdSize,
                         district.LifeExpectancy,
                         district.HealthBurden,
@@ -748,6 +749,12 @@ internal static class WorldViews
                         local.Resources,
                         local.Pollution,
                         local.LocalBudget,
+                        local.Autonomy,
+                        local.FederalTransfer,
+                        local.LocalReceipts,
+                        local.StateBudget,
+                        local.EmploymentShift,
+                        local.InformalHousing,
                         local.Priority,
                         local.Delivery
                     } : null));

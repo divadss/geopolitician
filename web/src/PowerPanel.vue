@@ -71,6 +71,11 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           <p>Imports · {{ num(p.imports) }} TWh · Exports · {{ num(p.exports) }} TWh</p>
           <p>Losses · {{ num(p.lost) }} TWh · Curtailment · {{ num(p.spill) }} TWh</p>
           <p>Temperature anomaly · {{ num(p.temperatureAnomaly) }} °C · Runoff · {{ pct(p.runoff) }}</p>
+          <article v-for="basin in p.basins" :key="basin.name">
+            <strong>{{ basin.name }} · {{ t('Stored water') }} {{ num(basin.stored) }} TWh</strong>
+            <p>{{ t('Inflow / release') }} · {{ num(basin.inflow) }} / {{ num(basin.release) }} TWh</p>
+            <p>{{ t('Drought stress') }} · {{ pct(basin.drought) }}</p>
+          </article>
           <article v-for="(s,i) in p.storage" :key="i">
             <strong>{{ i ? t('Batteries') : t('Pumped storage') }}</strong>
             <p>{{ num(s.closing) }} / {{ num(s.capacity) }} TWh · {{ pct(s.efficiency) }}</p>

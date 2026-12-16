@@ -207,6 +207,8 @@ export interface RegionalPublicServices {
     treatedLocally: number
     treatedElsewhere: number
     incomingTreatments: number
+    careQuality?: number
+    insuredShare?: number
     residentTreatments: number
     careProvided: number
     unusedCapacity: number
@@ -406,6 +408,16 @@ export interface BudgetAccounts {
 }
 
 export interface EconomicReport {
+  exportCycle?: {
+    risk: number; spread: number; competitiveness: number; orders: number; commodityCycle: number
+    investmentFactor: number; flightShare: number; currencyPressure: number
+  }
+  petroleum?: {
+    light: number; heavy: number; extraHeavy: number; diluentCoverage: number; refineryYield: number
+    revenueUsd: number; costsUsd: number; publicClaimUsd: number; investmentUsd: number; retainedUsd: number
+    maintenance: number; expertise: number; ownership: number; strikeMonths: number; fuelGap: number
+    medicine: number; dollarization: number; moneyFinanceUsd: number; removedZeros: number; informal: number
+  }
   crisis?: {
     bankingStress: number; currencyStress: number; parallelPremium: number; parallelRate: number
     monthlyInflation: number; hyperinflation: boolean; debtRelief: number; rescheduled: number
@@ -430,6 +442,10 @@ export interface EconomicReport {
   labour: LabourMarket
   housing: HousingMarket
   treasury: TreasuryReport
+  balanceSheet?: {
+    banks: number; pensionFunds: number; insurers: number; centralBank: number; otherDomestic: number
+    purchases: number; assets: number; netDebtRatio: number; distressedFirms: number
+  }
   finance: FinancialSystem
   external: ExternalAccounts
   suppliers: SupplyContract[]
@@ -589,6 +605,7 @@ export interface TreasuryReport {
   subsidies: number
   research: number
   foreignHeld: number
+  foreignBidShare?: number
   foreignCurrency: number
   shortBonds: number
   mediumBonds: number
@@ -720,14 +737,21 @@ export interface Region extends Territory {
   transport?: RegionalTransport
   localCurrency?: { code: string; unitsPerDollar: number; output: number; householdIncome: number; spending: number }
   district?: { market?: { investmentUsd: number; capitalUsd: number; nonlocal: number | null }
+    insurance?: { protection: number; reserve: number; premium: number; paid: number } | null
     householdSize: number; lifeExpectancy: number; healthBurden: number; damage: number; rebuilt: number
     identity: number; divergence: number; skills: number; assistance: number }
   community?: {
+    autonomy?: { government: string; elected: string; support: number; taxRate: number; ownRevenue: number
+      blockGrant: number; spending: number; costIndex: number; foodMonths: number; euMember: boolean }
     dryMonths?: number; droughtStress?: number
-    resilience?: { risk: number; tension: number; months: number; groundwater: number; irrigation: number
+    resilience?: { risk: number; tension: number; months: number; groundwater: number; irrigation: number; irrigationShortage?: number
       recycling: number; desalination: number; construction: number; electricityShare: number; waterInvestment: number; congestion?: number; visitorWater?: number }
     urban: number; specialization: string; cluster: number; warming: number; rainfall: number; water: number
-    stress: number; resources: number; pollution: number; localBudget: number; priority: string; delivery: number
+    stateBudget?: {
+      ownReceipts: number; sharedRevenue: number; borrowing: number; interest: number; repayment: number
+      debt: number; spending: number; informalWork: number; familyAid: number; coverage: number
+    }
+    stress: number; resources: number; pollution: number; localBudget: number; federalTransfer?: number; localReceipts?: number; employmentShift?: number; informalHousing?: number; priority: string; delivery: number
   }
   housing?: HousingMarket
   presentPopulation: number
@@ -745,7 +769,7 @@ export interface Region extends Territory {
   accounts: MonthlyAccounts | null
   publicServices: RegionalPublicServices | null
   preferences: PoliticalPreferences | null
-  ballot: { eligible: number; turnout: number; allocation: string; groups: { affiliation: string; votes: number; seats: number | null }[] } | null
+  ballot: { eligible: number; turnout: number; allocation: string; groups: { affiliation: string; votes: number; listVotes?: number; seats: number | null }[] } | null
   stapleCoverage: number | null
   inFoodMarket?: boolean
   localFood?: FoodAccounts
@@ -840,6 +864,10 @@ export interface PartySystem {
 
 export interface PoliticalReport {
   congress?: {
+    appropriations?: string
+    houseBudgetVotes?: number | null
+    senateBudgetVotes?: number | null
+    primaries?: { year: number; party: string; name: string; office: string; home?: string | null; delegates: number; states: number; campaigns: number }[] | null
     censusYear: number
     districts: Record<string, number>
     senators: { state: string; class: number; party: string; pollYear: number }[]
@@ -854,6 +882,9 @@ export interface PoliticalReport {
   partiesDetail?: PartySystem | null
   asOf: string
   system: { method: string; threshold: number; upperSeats: number; preferential: boolean }
+  presidentialPact?: {
+    president: string; partners: string[]; seats: number; majority: number; minorityMonths: number; pressure: number; crisis: boolean
+  }
   agreement: string
   issue: string
   trust: number
@@ -868,6 +899,7 @@ export interface PoliticalReport {
     regime: string; pillar: string; legitimacy: number; loyalty: number; stability: number; mediaControl: number
     patronage: number; corruption: number; approval: number; declared: number; competition: number
     lobby: string; leader: Politician; crisisMonths: number; reformPressure: number
+    charterMonths?: number; charterAdopted?: string | null
     blocs: { name: string; influence: number; loyalty: number; cohesion: number; ambition: number; ally: string }[]
   }
   parties: {
@@ -915,7 +947,7 @@ export interface CountryProgress {
   chains: { sector: string; materialCoverage: number; supplierCoverage: number; capacity: number }[]
   finance: {
     capitalUsd: number; contagion: number; financialCentre?: string; shiftedUsd: number; hostedUsd: number
-    loanBalanceUsd: number; aidUsd: number; serviceUsd: number; investmentAppeal: number; netBorrowingUsd: number
+    loanBalanceUsd: number; aidUsd: number; projectFundingUsd?: number; serviceUsd: number; investmentAppeal: number; netBorrowingUsd: number
     investors: { partner: string; capitalUsd: number; newInvestmentUsd: number; exposureUsd: number; stress: number; influence: number }[]
     programs: { organization?: string; recipient: string; started: string; purpose: string; outstandingUsd: number; disbursedUsd: number
       principalUsd: number; interestUsd: number; grantUsd: number; months: number; arrears: number }[]
@@ -1256,6 +1288,7 @@ export interface PowerAccount {
   generation:number;demand:number;used:number;imports:number;exports:number;lost:number;spill:number;unserved:number
   price:number;efficiency:number;poverty:number;reliefShare:number;investmentUsd:number;jobs:number;independence:number
   concentration:number;lngCapacity:number;lngSent:number;atSea:number;transitRevenue:number;quota:number;compliance:number
+  basins?: { name:string; inflow:number; release:number; stored:number; drought:number }[]
   temperatureAnomaly:number;runoff:number;accident?:string
 }
 export interface EnergyRoute {

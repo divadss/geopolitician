@@ -45,7 +45,11 @@ public sealed record RuralProfile(double? Farm, double? Industry, double? Servic
         "TZA" or "MWI" or "ZMB" or "ZWE" or "MOZ" or "MDG" or "AGO" => (1, 0),
         "ETH" or "SSD" or "SDN" or "MLI" or "NER" or "BFA" or "SEN" or "TCD" => (8, 0),
         "NGA" or "GHA" or "CIV" or "BEN" or "TGO" when region.Latitude < 8 => (6, 10),
-        "IND" or "BGD" or "NPL" or "PAK" or "MMR" or "LAO" or "THA" => (7, 0),
+        "THA" when region.Latitude < 11 => (5, 11),
+        "THA" or "KHM" or "VNM" or "LAO" => (9, 0),
+        "MYS" or "IDN" => (1, 11),
+        "LKA" => (5, 10),
+        "IND" or "BGD" or "NPL" or "PAK" or "MMR" or "PHL" => (7, 0),
         _ => (0, 0)
     };
 

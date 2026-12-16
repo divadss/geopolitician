@@ -7,6 +7,8 @@ import { formatMoney } from './money'
 
 const props = defineProps<{ country:Country; report:CountryProgress; countries:Country[]; region?:Region }>()
 const names = computed(()=>new Map(props.countries.map(c=>[c.id,displayCountry(c)])))
+const insurance = computed(() => props.region?.district?.insurance)
+const domestic = (value: number) => formatMoney(value, props.country.currency, props.country.unitsPerDollar)
 const area = computed(()=>props.region?.district ?? props.report)
 const money = (x:number)=>formatMoney(x,'USD',1)
 const num = (x:number,digits=1)=>x.toLocaleString(prefs.language,{maximumFractionDigits:digits})
@@ -31,6 +33,12 @@ const recovery = computed(()=>props.report.reconstruction)
       <div>Life expectancy (years)<strong>{{ num(area.lifeExpectancy) }}</strong></div>
       <div>Health pressure<strong>{{ pct(area.healthBurden) }}</strong></div>
       <div>Damage awaiting repair<strong>{{ pct(area.damage) }}</strong></div>
+      <template v-if="insurance">
+        <div>Disaster preparedness<strong>{{ pct(insurance.protection) }}</strong></div>
+        <div>Insurance reserve<strong>{{ domestic(insurance.reserve) }}</strong></div>
+        <div>Premiums this month<strong>{{ domestic(insurance.premium) }}</strong></div>
+        <div>Claims paid this month<strong>{{ domestic(insurance.paid) }}</strong></div>
+      </template>
     </div>
     <template v-if="region?.district">
       <p>Regional identity <b>{{ num(region.district.identity) }} / 100</b></p>
@@ -118,9 +126,10 @@ const recovery = computed(()=>props.report.reconstruction)
     <details>
       <summary>Development assistance</summary>
       <p>Grants received <b>{{ money(flows.aidUsd) }}</b></p>
+      <p v-if="flows.projectFundingUsd">Infrastructure grants and loans <b>{{ money(flows.projectFundingUsd) }}</b></p>
       <p>Development debt <b>{{ money(flows.loanBalanceUsd) }}</b></p>
       <p>Debt service <b>{{ money(flows.serviceUsd) }}</b></p>
-      <article v-for="p in flows.programs" :key="(p.organization ?? p.purpose) + p.recipient">
+      <article v-for="p in flows.programs" :key="[p.organization, p.purpose, p.recipient].join(':')">
         <strong>{{ names.get(p.recipient) }} · {{ p.purpose }} <small v-if="p.organization">({{ p.organization }})</small></strong>
         <p>Program started <b>{{ p.started }}</b></p>
         <p>Grants / new loans <b>{{ money(p.grantUsd) }} / {{ money(p.disbursedUsd) }}</b></p>

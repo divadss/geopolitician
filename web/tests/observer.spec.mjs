@@ -2558,11 +2558,15 @@ test('counts American federal seats and excludes DC from Congress', async ({ pag
   await block.getByText('Federal elections').press('Enter')
   const state = block.getByLabel('State or district')
   await expect(state.locator('option')).toHaveCount(52)
-  await expect(block.locator('dd')).toHaveText(['435', '100', '1990'])
+  const budget = block.locator('dl').filter({ hasText: 'Federal budget' })
+  await expect(budget.locator('dd').first()).toHaveText('Funded')
+  await expect(block.getByText('Presidential primaries')).toHaveCount(0)
+  const seats = block.locator('dl').filter({ hasText: 'House seats' }).locator('dd')
+  await expect(seats).toHaveText(['435', '100', '1990'])
   await state.selectOption('US-CA')
-  await expect(block.locator('dd')).toHaveText(['52', '2', '1990'])
+  await expect(seats).toHaveText(['52', '2', '1990'])
   await state.selectOption('US-DC')
-  await expect(block.locator('dd')).toHaveText(['0', '0', '1990'])
+  await expect(seats).toHaveText(['0', '0', '1990'])
 })
 
 test('keeps Italian parties separate in electoral alliances', async ({ page, request }) => {

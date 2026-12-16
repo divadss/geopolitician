@@ -38,7 +38,8 @@ internal sealed partial class WorldCalibration
         trend *= 1 - .58 * maturity;
         var investment = national?.InvestmentShare ?? .24;
         var saving = national?.GrossSavingShare ?? .20;
-        var funded = Math.Min(investment, saving + .04);
+        var external = EconomicHistory.Development(country.Id)?.ProjectShare ?? 0;
+        var funded = Math.Min(investment, saving + .04 + external);
         var convergence = Math.Clamp((funded - .245) / .08, 0, 1) * (1 - maturity);
         var initialRate = national?.Historical?.FirstOrDefault(y => y.Year == _opening.Opening.Year);
         var naturalIncrease = (initialRate?.BirthRate ?? 0) - (initialRate?.DeathRate ?? 0);
@@ -141,12 +142,23 @@ internal sealed partial class WorldCalibration
             cycle = Math.Clamp(.25 * cycle + 1.65 * Math.Min(0, small.DomesticGrowth), -.08, .08);
             trend = Math.Max(0, small.DomesticGrowth);
         }
+        // Historic demand includes investment and productivity growth which the
+        // engine also generates endogenously. Remove only the overlapping component.
+        if (EconomicHistory.Emerging(country.Id) is { } economy)
+        {
+            // A temporary export slowdown can offset part of a strong opening cycle.
+            var excess = Math.Max(0, economy.GrowthOverlap - trend);
+            trend = Math.Max(0, trend - economy.GrowthOverlap);
+            cycle = Math.Max(-.06, cycle - 1.65 * excess);
+        }
+        if (EconomicHistory.Advanced(country.Id) is { } advanced)
+            trend = Math.Max(0, trend - advanced.Overlap);
         return _workServices.CalibrateLabor(country with
         {
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
             Historical = national?.Historical ?? country.Historical,
             OpeningDemand = new(Math.Clamp(national?.ConsumptionShare ?? 0.60, 0.38, 0.72),
-                Math.Clamp(national?.InvestmentShare ?? 0.24, 0.09, 0.40),
+                Math.Clamp(investment, .09, 1 - Math.Clamp(national?.ConsumptionShare ?? .60, .38, .72)),
                 trend, saving, cycle, oilExpansion, openingOil, openingGas),
             Regions = [.. country.Regions.Select(region =>
             {
@@ -157,6 +169,7 @@ internal sealed partial class WorldCalibration
                     ? new RegionalLaborBaseline(region.IndustrialShare, hours, 1, hours) : null);
                 return region with
                 {
+                    Name = region.Id == "DK-84" ? "Capital Region of Denmark" : region.Name,
                     OpeningUrban = Urban(region, offset),
                     Opening = local is null ? region.Opening : statistics with
                     {
@@ -229,7 +242,15 @@ internal sealed partial class WorldCalibration
                     ? annualDemand / 12 / nation.Population : 1 / 40_000d;
                 var rural = RuralProfile.For(nation.Id);
                 // Distribute the annual harvest without changing the national food balance.
-                double Land(RegionDefinition r) => nation.Id == "RUS" ? RussianHarvest(r) :
+                double Land(RegionDefinition r) => nation.Id is "JPN" or "BRA" ? RegionalProfile.For(r.Id)?.Farm ?? 1 : EconomicHistory.Northern(nation.Id) ? r.Id switch
+                {
+                    "GRL" or "NO-21" => .035,
+                    "FRO" or "ALD" => .42,
+                    "DK-84" or "SE-AB" or "FI-18" or "NO-03" or "IS-0" => .09,
+                    "DK-81" or "DK-83" or "DK-85" or "SE-M" => 1.65,
+                    _ => Math.Clamp((1.85 - 1.1 * (r.OpeningUrban ?? .7)) *
+                        Math.Clamp((70 - r.Latitude) / 10, .22, 1), .16, 1.6)
+                } : nation.Id == "RUS" ? RussianHarvest(r) :
                     ExporterProfile.For(nation.Id)?.Gulf == true ? ExporterProfile.LocalSector(r.Id) switch
                     {
                         "Finance" => .12,
@@ -247,6 +268,104 @@ internal sealed partial class WorldCalibration
                     var second = rain.Second == 0 ? 0 : (rain.Second + 1) % 12 + 1;
                     var fraction = second == 0 ? 0 : .46;
                     var yield = demand * monthsProduced * Land(region) / average;
+                    if (nation.Id == "BRA")
+                    {
+                        // Relative production weights keep the national food account unchanged.
+                        var (main, later, laterShare) = region.Id switch
+                        {
+                            "BR-MT" or "BR-MS" or "BR-GO" or "BR-PR" => (3, 7, .28),
+                            "BR-RS" or "BR-SC" => (4, 11, .19),
+                            "BR-BA" or "BR-PE" or "BR-AL" or "BR-SE" or "BR-CE" or "BR-PB" or "BR-RN" => (6, 11, .32),
+                            "BR-AM" or "BR-AC" or "BR-PA" or "BR-AP" or "BR-RR" => (5, 10, .36),
+                            _ => (4, 9, .24)
+                        };
+                        var crop = new StapleRegion(region.Id, demand, yield, main, 0,
+                            SecondHarvest: later, SecondShare: laterShare, YieldPotential: Math.Clamp(region.OpeningTechnology, .1, 2))
+                        { ContinuousShare = .38 };
+                        var monthly = yield / 12;
+                        var deficit = 0d;
+                        var bridge = 0d;
+                        for (var m = 1; m <= 12; m++)
+                        {
+                            deficit += monthly - yield * crop.Fraction(m);
+                            bridge = Math.Max(bridge, deficit);
+                        }
+                        yield return crop with { OpeningStock = bridge + 3 * demand };
+                        continue;
+                    }
+                    if (nation.Id == "JPN")
+                    {
+                        var autumn = region.Latitude >= 39 ? 10 : region.Latitude < 30 ? 7 : 9;
+                        var crop = new StapleRegion(region.Id, demand, yield, autumn, 0,
+                            SecondHarvest: autumn == 7 ? 11 : 6, SecondShare: .21)
+                        { ContinuousShare = .38 };
+                        var gap = 0d;
+                        var bridge = 0d;
+                        for (var m = 1; m <= 12; m++)
+                        {
+                            gap += Math.Min(demand, yield / 12) - yield * crop.Fraction(m);
+                            bridge = Math.Max(bridge, gap);
+                        }
+                        yield return crop with { OpeningStock = bridge + demand * (region.Id == "JP-47" ? 5 : 3.5) };
+                        continue;
+                    }
+                    if (EconomicHistory.Northern(nation.Id))
+                    {
+                        var remote = region.Id is "GRL" or "FRO" or "NO-21" or "ALD";
+                        var continuous = remote ? .9 : nation.Id is "DNK" or "ISL" ? .62 : .46;
+                        var harvest = region.Latitude >= 58 ? 9 : 8;
+                        var bridge = Math.Max(0, Math.Min(demand, yield / 12) - yield * continuous / 12) * (harvest - 1);
+                        yield return new StapleRegion(region.Id, demand, yield, harvest,
+                            bridge + demand * (remote ? 4 : 1.6))
+                        { ContinuousShare = continuous };
+                        continue;
+                    }
+                    if (EconomicHistory.Emerging(nation.Id) is { FoodReserve: > 0 } farming && supply?.Grant == null)
+                    {
+                        var irrigated = RegionalProfile.For(region.Id)?.Irrigated ?? farming.Irrigated;
+                        var tropical = Math.Abs(region.Latitude) < 14;
+                        var rice = nation.Id is "BGD" or "PHL" or "VNM" or "IDN";
+                        var winter = region.Latitude < 0 ? 9 : region.Latitude > 28 ? 5 : 4;
+                        var main = region.Latitude < 0 ? 3 : region.Id is "IN-TN" or "IN-KL" or "IN-AP" ? 11 : 10;
+                        var crop = new StapleRegion(region.Id, demand, yield, main, 0,
+                            SecondHarvest: winter, SecondShare: (rice ? .33 : .21) + .34 * irrigated)
+                        { ContinuousShare = tropical || rice ? .45 : .26 };
+                        if (RegionalProfile.RegionalMarket(nation.Id))
+                        {
+                            var calendar = nation.Id switch
+                            {
+                                "IDN" => (3, 8),
+                                "MYS" => (2, 7),
+                                "LKA" => (3, 9),
+                                "VNM" when region.Latitude < 12 => (3, 8),
+                                "THA" when region.Latitude < 11 => (2, 8),
+                                "THA" when region.Latitude >= 17 => (10, 4),
+                                "MMR" or "KHM" => (12, 5),
+                                _ => (11, 4)
+                            };
+                            // Intensive irrigated districts can harvest a third
+                            // time. Redistribute the existing annual volume.
+                            var third = irrigated >= .60 && nation.Id is "THA" or "VNM";
+                            // Non-seasonal production stays in the same staple balance.
+                            crop = crop with
+                            {
+                                HarvestMonth = calendar.Item1,
+                                SecondHarvest = calendar.Item2,
+                                SecondShare = third ? .31 : .11 + .47 * irrigated,
+                                ThirdHarvest = third ? (calendar.Item1 == 3 ? 11 : 8) : 0,
+                                ThirdShare = third ? .19 : 0,
+                                ContinuousShare = tropical ? .44 : .30
+                            };
+                        }
+                        double deficit = 0, bridge = 0;
+                        for (var m = 1; m <= 12; m++)
+                        {
+                            deficit += Math.Min(demand, yield / 12) - yield * crop.Fraction(m);
+                            bridge = Math.Max(bridge, deficit);
+                        }
+                        yield return crop with { OpeningStock = bridge + demand * farming.FoodReserve };
+                        continue;
+                    }
                     if (DrylandProfile.For(nation.Id) is { } basin && supply?.Grant == null && rain.First == 0 && nation.Id != "SAU")
                     {
                         // Early grain in the south, later grain on the plateau,

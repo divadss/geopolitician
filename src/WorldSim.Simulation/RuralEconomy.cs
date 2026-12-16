@@ -49,6 +49,18 @@ internal static class RuralEconomy
             return Math.Clamp(last.Value + (1 - last.Value) * pace / 12, 0, 1);
         }
         var electricity = Extend(old?.Electricity, profile?.Electricity, month.EnergyCoverage);
+        if (old?.Electricity is { } connected && EconomicHistory.Development(month.CountryId) is { Connections: > 0 } plan)
+        {
+            var delivery = Math.Clamp(investment / (.18 + plan.ProjectShare), 0, 1) * month.EnergyCoverage;
+            var expansion = plan.Connections * .83 * delivery * Math.Min(1, (1 - connected) / .2) / 12;
+            electricity = Math.Min(1, Math.Max(electricity ?? connected, connected + expansion));
+        }
+        if (old?.Electricity is { } wired && EconomicHistory.Emerging(month.CountryId) is { Connections: > 0 } market)
+        {
+            var delivery = Math.Clamp(investment / .21, 0, 1) * month.EnergyCoverage;
+            var expansion = market.Connections * delivery * Math.Clamp((1 - wired) / .16, 0, 1) / 12;
+            electricity = Math.Min(1, Math.Max(electricity ?? wired, wired + expansion));
+        }
         var water = Extend(old?.DrinkingWater, profile?.Water, .5 * (education + health));
         double? risk = null;
         long children = 0;

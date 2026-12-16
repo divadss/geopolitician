@@ -20,7 +20,18 @@ public sealed partial class WorldEngine
     {
         var d = country.Development;
         if (d == null) return 1;
-        var value = d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
+        // Export orders can bring idle capacity back into use. This level effect
+        // reverses as prices fall and is capped by available labour and inputs.
+        var utilisation = 0d;
+        if (country.EconomyReport is { ExportCycle: { } cycle } report)
+        {
+            var room = Math.Clamp(1 - d.Observation.Employment, 0, .12);
+            var orders = 1.5 * cycle.Orders + ExportMarkets.Elasticity(country.Id) * cycle.Exposure *
+                (cycle.CommodityCycle + .5 * (cycle.Competitiveness - 1));
+            var sales = report.External.ExportsUsd / Math.Max(1, d.Observation.NominalOutputUsd);
+            utilisation = Math.Clamp(orders * Math.Min(.19, sales), -.025, room * .45) * d.InputCoverage;
+        }
+        var value = (1 + utilisation) * d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
         if (country.Access is not { } access) return value;
         var local = _scenario.Countries[_countryIndex[country.Id]].Access?.Zone == region
             ? 1 + .08 * access.Isolation * Math.Min(1, access.FinancialAccess * 10) : 1;
@@ -260,7 +271,8 @@ public sealed partial class WorldEngine
                 var firms = labourMarket.Industries.Sum(b => b.Small + b.Medium + b.Large);
                 var renewal = labourMarket.Industries.Sum(b => b.Opened) / Math.Max(1d, firms);
                 var gapToSavings = Math.Max(0, (definition.OpeningDemand?.InvestmentShare ?? share)
-                    - (definition.OpeningDemand?.GrossSavingShare ?? share) - .05);
+                    - (definition.OpeningDemand?.GrossSavingShare ?? share) - .05
+                    - (country.Progress?.Finance.ProjectFundingUsd ?? 0) / Math.Max(.001, observation.NominalOutputUsd));
                 var stalled = Math.Clamp((.248 - share) * .22 + (.008 - renewal) * .4, 0, .016);
                 // A fast-growing economy with ample room to modernise is less exposed to stagnation.
                 var maturity = Math.Clamp((.022 - (definition.OpeningDemand?.PotentialGrowth ?? .02)) / .012, 0, 1);
@@ -291,7 +303,12 @@ public sealed partial class WorldEngine
                 var history = ComparableHistory(result, country, date);
                 var recoveryRate = DevelopmentModel.CapacityRecovery(history, output, weights,
                     observation.Employment, energy, coverage, share);
-                var catchUp = DevelopmentModel.InvestmentCatchUp(openingDemand,
+                // Reducing the opening demand component must not recreate it as
+                // extra convergence headroom. New investment still earns a return.
+                var pace = EconomicHistory.Emerging(country.Id) is { GrowthOverlap: > 0 } economy
+                    ? openingDemand with { PotentialGrowth = openingDemand.PotentialGrowth + economy.GrowthOverlap }
+                    : openingDemand;
+                var catchUp = DevelopmentModel.InvestmentCatchUp(pace,
                     weights > 0 ? technology / weights : 1, share, 12d * (births - deaths) / basis);
                 trend *= Math.Pow(1 + .06 * gain + recoveryRate + catchUp * learning * energy * coverage, 1d / 12);
             }
@@ -316,7 +333,16 @@ public sealed partial class WorldEngine
                 var labourConstraint = Math.Clamp(12d * migration / basis, -.012, 0)
                     + Math.Clamp(naturalGrowth - .004, -.008, 0);
                 var expansion = Math.Max(0, naturalGrowth - .012) * capitalDeepening * observation.Employment;
-                dividend += labourConstraint + expansion;
+                if (EconomicHistory.Advanced(country.Id) != null)
+                {
+                    // Mature markets already earn capital and skills returns in
+                    // sector output. Credit only the residual technology gap and
+                    // investment above the country's own replacement benchmark.
+                    var room = Math.Clamp((.90 - (weights > 0 ? technology / weights : 1)) / .35, 0, 1);
+                    var net = share - (definition.OpeningDemand?.InvestmentShare ?? .20);
+                    dividend = .006 * room * learning + .06 * Math.Clamp(net, -.08, .08);
+                }
+                dividend += labourConstraint + (EconomicHistory.Emerging(country.Id) == null ? expansion : 0);
                 // Keep the labour contribution separate from the falling return on capital.
                 var labourGrowth = Math.Clamp(expansion * 1.5, 0, .024) * coverage;
                 var growth = (dividend + carry) / Math.Sqrt(Math.Max(1, trend)) + Math.Min(0, investmentGap) * .12
@@ -339,8 +365,11 @@ public sealed partial class WorldEngine
             var exposure = PopulationDynamics.BirthExposure(country.Id, ages, basis, vitalProfile);
             var fertility = Math.Clamp((1 - migrantEffect) * transition * exposure *
                 (1 - 0.15 * observation.Shortfall - .18 * malnutrition - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
-            var mortality = Math.Clamp(1 + .85 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
+            var ageingRisk = MatureEconomy.Applies(country.Id) ? 3.25 : .85;
+            var mortality = Math.Clamp(1 + ageingRisk * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
                 - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall + .37 * malnutrition, 0.75, 1.5);
+            if (country.EconomyReport?.Petroleum is { } oil)
+                mortality = Math.Min(1.7, mortality + .17 * (1 - oil.Medicine) + .08 * oil.GridStress);
             countries[index] = country with
             {
                 GovernmentSupport = observation.Support,

@@ -20,6 +20,7 @@ public sealed partial class WorldEngine
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
         public double Digital, Royalties;
         public OtherTrade? Other;
+        public double PartnerCycle;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
     }
 
@@ -37,6 +38,9 @@ public sealed partial class WorldEngine
         {
             if (seller == buyer) return;
             accounts[seller].Exports += value;
+            var partner = opening.Countries[buyer].EconomyReport;
+            accounts[seller].PartnerCycle += value * Math.Clamp((partner?.AnnualGrowth ?? .02) - .02 -
+                .08 * (partner?.Funding?.Stress ?? 0), -.12, .08);
             accounts[buyer].Imports += value;
             accounts[seller].Exposure += value * (opening.Countries[buyer].EconomyReport?.Funding?.Stress ?? 0);
             accounts[buyer].Exposure += value * (opening.Countries[seller].EconomyReport?.Funding?.Stress ?? 0);
@@ -318,7 +322,22 @@ public sealed partial class WorldEngine
                 var localCost = (RegionalProfile.For(region.Id) != null || RegionalProfile.LargeMarket(country.Id)) && definition.Opening != null &&
                     _scenario.Countries[index].Opening is { } nationalOpening
                     ? Math.Pow(definition.Opening.PurchasingPower / nationalOpening.PurchasingPower, .55) : 1;
-                var housing = MarketDynamics.Housing(previousHousing, (long)Math.Round(residents * (1 + .12 * (country.Society?.Civic?.IntegrationLoad ?? 0))), dwellings?.GetValueOrDefault(region.Id) ?? residents,
+                if (EconomicHistory.OpenMarket(country.Id))
+                    localCost *= Math.Exp(Math.Clamp(1.2 * (region.Employment - .94) +
+                        .35 * (before.Community?.EmploymentShift ?? 0), -.12, .12));
+                if (country.Id == "JPN")
+                {
+                    var vacant = before.Housing?.Vacancy ?? .06;
+                    localCost *= Math.Clamp(1.04 - .85 * vacant - .12 * (old?.BalanceSheet?.Deleveraging ?? .7), .68, 1.08);
+                }
+                localCost *= before.Community?.Autonomy?.CostIndex ?? 1;
+                var housingCapacity = dwellings?.GetValueOrDefault(region.Id) ?? residents;
+                if (country.Id == "JPN" && previousHousing == null)
+                {
+                    var vacancy = Math.Clamp(.115 - 4 * (RegionalProfile.For(region.Id)?.AnnualPopulationTrend ?? 0), .075, .16);
+                    housingCapacity = Math.Max(housingCapacity, (long)Math.Round(residents / (1 - vacancy)));
+                }
+                var housing = MarketDynamics.Housing(previousHousing, (long)Math.Round(residents * (1 + .12 * (country.Society?.Civic?.IntegrationLoad ?? 0))), housingCapacity,
                     a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare, size, before.District?.Damage ?? 0, pressure, regionalData?.Price / 119600d ?? localCost,
                     _scenario.GlobalCalibration ? RegionalBalance.VisitorLoad(a.Tourism, residents) : 0,
                     regionalData?.Rent / 602d, regionalData?.PerCapita / 30000d ?? 1,
@@ -351,7 +370,8 @@ public sealed partial class WorldEngine
                 investment += a.Expenditure.FixedInvestment * factor;
                 defense += p.Defense * factor;
                 realIndustry += p.Industry.RealOutput / reference;
-                realServices += p.Services.RealOutput / reference;
+                realServices += (p.Services.RealOutput - p.RealElectricity) / reference;
+                realEnergy += p.RealElectricity / reference;
                 harvest += (a.Food?.Harvest ?? 0) * (_scenario.FoodMarket?.ReferencePriceUsd ?? 0);
                 realEnergy += (definition.EnergyProduction - a.EnergyIndustrialUse) * RegionalEconomy.EnergyPriceUsd;
                 imports += a.IndustrialImports / (before.Accounts?.NextPrices.Industry ?? before.PriceIndex) / reference;
@@ -411,7 +431,8 @@ public sealed partial class WorldEngine
                 payroll, essential, treasury.Progressive, livelihoods);
             var real = observation.RealOutputUsd;
             var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
-                nominal, realIndustry, realServices, harvest, realEnergy, -imports);
+                nominal, realIndustry, realServices, harvest, realEnergy, -imports)
+            { Employment = observation.Employment };
             var history = comparable.Add(point);
             if (history.Length > 13) history = history.RemoveAt(0);
             var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
@@ -421,9 +442,12 @@ public sealed partial class WorldEngine
             var pegged = FixedRate(currency, old?.External, month);
             var pegSpread = pegged && _cashIssuers[currency] < 0
                 ? opening.Currencies[currency].PolicyRate - opening.Currencies[anchor].PolicyRate : 0;
+            var band = _scenario.Id == "world-2000" && quote > 0 && _euro >= 0 &&
+                opening.Currencies[currency].Id == "DKK" && old?.External.FloatingAfterCrisis != true;
+            if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread);
+                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro);
             external = external with
             {
                 Other = flow.Other,
@@ -494,6 +518,9 @@ public sealed partial class WorldEngine
                 demand *= 1 + .12 * sensitivity * civic.TechCycle - .032 * civic.Risk;
                 capacity *= 1 - .025 * civic.Dependency * funding.PartnerStress - .04 * civic.Risk;
             }
+            // The buyer's last settled cycle is weighted by actual bilateral sales.
+            if (EconomicHistory.OpenMarket(country.Id))
+                demand *= 1 + .65 * Math.Clamp(flow.PartnerCycle * quote / Math.Max(.001, nominal), -.12, .08);
             var person = Math.Max(1, observation.Population);
             var ppp = Math.Pow(560 / Math.Max(1, _scenario.Countries[index].Opening?.PurchasingPower ?? 560), .28);
             var report = new EconomicReport(month, history, cycle, annual, quarter, inflation, wageGrowth,
@@ -504,6 +531,47 @@ public sealed partial class WorldEngine
                     IndustrialDutyUsd = contracts[index].Sum(c => c.DeliveredUsd * c.Tariff),
                     RedirectedUsd = contracts[index].Sum(c => c.RedirectedUsd)
                 });
+            if (MatureEconomy.Applies(country.Id))
+            {
+                var sheet = MatureEconomy.Close(country, report, opening.Currencies[currency].PolicyRate, quote,
+                    _scenario.Currencies[currency].UnitsPerDollar);
+                var exportExposure = Math.Clamp(external.ExportsUsd * quote / Math.Max(1, nominal), 0, .65);
+                var supplierDamage = country.Id == "JPN" ? ids.Sum(i =>
+                    (opening.Regions[i].District?.Damage ?? 0) * opening.Regions[i].NominalOutput) / Math.Max(1, nominal) : 0;
+                var cycleChange = Math.Clamp(flow.PartnerCycle * quote / Math.Max(1, nominal), -.07, .06);
+                report = report with
+                {
+                    BalanceSheet = sheet,
+                    DemandFactor = demand * (1 - (country.Id == "JPN" ? .034 : .013) * sheet.Stagnation - .08 * exportExposure * sheet.Appreciation + .28 * cycleChange),
+                    CapacityFactor = capacity * (1 - .014 * sheet.DistressedFirms - .08 * sheet.OffshoreShare - .35 * supplierDamage)
+                };
+            }
+            if (_scenario.Id == "world-2000" && ExportMarkets.Exposure(country.Id) > 0)
+                report = report with
+                {
+                    ExportCycle = ExportMarkets.Close(country, report, opening, exchange, quote,
+                        _scenario.Currencies[currency].UnitsPerDollar, nominal / quote, _scenario.Start)
+                };
+            if (_scenario.Id == "world-2000" && PetroleumEconomy.Profile(country.Id) is { } field &&
+                world.Power?.Countries.GetValueOrDefault(country.Id) is { } grid &&
+                _scenario.EnergyOrigins.TryGetValue(country.Id, out var origin))
+            {
+                var oil = PetroleumEconomy.Close(field, country, report with { Crisis = crisis }, world.Power, grid,
+                    origin, quote, observation.NominalOutputUsd, !commonCurrency && world.Currencies[currency].Id != "USD",
+                    RandomEventCalendar.Sample(_scenario.EventSeed, month, "oil-strike", country.Id));
+                // Settlement ends the stoppage before experienced staff and supplier networks
+                // have returned. The temporary loss fades during the recovery period.
+                var recoveryCost = oil.StrikeMonths == 0 ? Math.Min(.15, 1.65 * (1 - oil.Expertise)) *
+                    Math.Pow(Math.Min(1, oil.TruceMonths / 30d), 1.5) : 0;
+                var disruption = oil.StrikeMonths > 0 ? .085 : 0;
+                report = report with
+                {
+                    Petroleum = oil,
+                    DemandFactor = report.DemandFactor * (1 - .09 * oil.Stress - .12 * oil.Informal - disruption),
+                    CapacityFactor = report.CapacityFactor * (1 - .60 * oil.Scarring - recoveryCost - .075 * oil.Stress -
+                        .08 * oil.GridStress - .09 * oil.DutchDisease - disruption)
+                };
+            }
             if (flow.Digital + flow.Royalties > 0)
                 report = report with { DigitalExportsUsd = flow.Digital, RoyaltiesUsd = flow.Royalties };
             if (crisis is not null) report = report with { Crisis = crisis };
@@ -513,13 +581,18 @@ public sealed partial class WorldEngine
                 - (country.Budget?.DebtRelief ?? 0) + (country.ForeignPrincipal?.Revaluation ?? 0)) / openingDebt;
             countries[index] = country with
             {
-                GovernmentSupport = treasury.ProgramMonths == 12 ? Math.Max(0, country.GovernmentSupport - 1) : country.GovernmentSupport,
+                GovernmentSupport = Math.Max(0, country.GovernmentSupport - (treasury.ProgramMonths == 12 ? 1 : 0)
+                    - (country.Id is "JPN" or "KOR" && old != null ? 1.5 * Math.Max(0, labour.RetirementAge - old.Labour.RetirementAge) : 0)),
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
                     ? BondMaturities.Close(BondMaturities.Reconcile(country.Maturities, old?.Treasury), treasury, retainedDebt) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with
-                { FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28, 0, .25)) }
+                {
+                    FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28, 0, .25))
+                    * (report.BalanceSheet is { } household ? 1 - MatureEconomy.FamilyCost(report)
+                        - household.DeferredBirths + .85 * (old?.BalanceSheet?.DeferredBirths ?? 0) : 1)
+                }
             };
             if (old is not null)
             {

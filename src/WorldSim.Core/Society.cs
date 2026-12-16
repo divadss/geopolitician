@@ -5,13 +5,33 @@ namespace WorldSim.Core;
 // Proportions are fractions except public opinion, confidence, capacity and trust (0–100).
 public sealed record SocialStratum(string Name, double Share, double EssentialShare, double BufferMonths,
     double Approval, double Opportunity, double RelativeFertility = 1);
+public sealed record HomeAdministration(string Government, DateOnly Elected, double Support, double TaxRate,
+    double OwnRevenue, double BlockGrant, double Spending, double CostIndex, double FoodMonths, bool EuMember);
+public sealed record StateBudget(double OwnReceipts, double SharedRevenue, double NetTransfer, double OpeningDebt,
+    double Borrowing, double Interest, double Repayment, double Debt, double Spending, double InformalWork,
+    double FamilyAid, double Coverage);
+
 public sealed record Community(double Urban, string Specialization, double Cluster, double Warming, double Rainfall,
     double Water, double Stress, double Resources, double Pollution, double LocalBudget,
     string Priority, double Delivery, double Attractiveness, double HarvestFactor, double Productivity, int DryMonths = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     double DroughtStress = 0, LocalResilience? Resilience = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    double? ReefHealth = null);
+    double? ReefHealth = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double FederalTransfer { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public HomeAdministration? Autonomy { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double LocalReceipts { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double EmploymentShift { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double InformalHousing { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public StateBudget? StateBudget { get; init; }
+}
 
 public sealed record LocalResilience(double Tension, double Unrest, int Months, double Risk,
     double Groundwater, double Recycling, double Irrigation, double Desalination, double Construction,
@@ -24,7 +44,13 @@ public sealed record CivilRelation(string Partner, bool Recognized, double Conta
     double Dispute, double Border, bool Accord, int Breaches, double Mediation, int QuietMonths);
 public sealed record CivicEconomy(double Risk, double ReputationLoss, double IntegrationLoad, double TechCycle,
     double VentureCapital, double DigitalExportsUsd, double RoyaltiesUsd, double RiskPremium,
-    double Dependency, double Autonomy, ImmutableArray<CivilRelation> Relations);
+    double Dependency, double Autonomy, ImmutableArray<CivilRelation> Relations)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Formalization { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double ServiceCapacity { get; init; }
+}
 public sealed record DiplomaticMemory(string Partner, double Trust, int Honoured, int Breaches, DateOnly LastContact);
 public sealed record Negotiation(string Forum, string Topic, string Partner, string Stage, int Round, double Offer,
     DateOnly Opened, DateOnly Updated, string Reason, string EventId);

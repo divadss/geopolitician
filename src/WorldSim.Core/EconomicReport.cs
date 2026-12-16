@@ -15,6 +15,12 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FinancialCrisis? Crisis { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PetroleumAccount? Petroleum { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExportCycle? ExportCycle { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BalanceSheet? BalanceSheet { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double DigitalExportsUsd { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -32,6 +38,11 @@ public sealed record LivelihoodReport(double InformalWorkers, double Underemploy
 
 // Stress and inflation are fractions. ParallelRate uses local units per USD.
 // PriceMultiplier is cumulative through this close, PriceImpulse applies at the next close only.
+public sealed record BalanceSheet(double ExpectedInflation, double Stagnation, double Deleveraging,
+    double DistressedFirms, double Appreciation, double OffshoreShare, double DeferredBirths,
+    double Banks, double PensionFunds, double Insurers, double CentralBank, double OtherDomestic,
+    double Purchases, double Assets, double NetDebtRatio, double Cash, bool Easing);
+
 public sealed record FinancialCrisis(double BankingStress, double CurrencyStress, double ParallelPremium,
     double ParallelRate, double MonthlyInflation, bool Hyperinflation, double DebtRelief, double Rescheduled,
     int ReliefCooldown, double PriceMultiplier, double PriceImpulse);
@@ -39,7 +50,11 @@ public sealed record FinancialCrisis(double BankingStress, double CurrencyStress
 public sealed record FundingConditions(double Vulnerability, double Stress, double PartnerStress, double TransferShare);
 
 public sealed record EconomicPoint(DateOnly Month, double Real, double Prices, double RealWage, double Nominal,
-    double IndustrialOutput, double ServicesOutput, double Harvest, double Energy, double ImportedInputs);
+    double IndustrialOutput, double ServicesOutput, double Harvest, double Energy, double ImportedInputs)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Employment { get; init; }
+}
 public sealed record GrowthContribution(string Name, double Points);
 public sealed record IndustryBranch(string Name, double ValueAdded, double Payroll, double Workers, double Capital,
     double Stock, double Demand, double Productivity, double Profit, double PublicShare, double Concentration,
@@ -88,7 +103,11 @@ public sealed record TreasuryReport(TaxReceipts Receipts, double Excise, bool Pr
     double ForeignHeld, double ForeignCurrency, double ShortBonds, double MediumBonds, double LongBonds,
     double Refinanced, string Rating, int DistressMonths, double FundBalance, double FundDraw, int ProgramMonths,
     double DebtRatio, double Restructured, double ForcedExtension = 0,
-    double? AnnualNominal = null, int ObservedMonths = 0, ForeignPrincipal? ExternalPrincipal = null);
+    double? AnnualNominal = null, int ObservedMonths = 0, ForeignPrincipal? ExternalPrincipal = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ForeignBidShare { get; init; }
+}
 
 // Principal and FundPrincipal are in millions of the original currency.
 // Revaluation is a non-cash adjustment in the issuer's local currency.
@@ -129,3 +148,8 @@ public sealed record SupplyContract(string Supplier, double OrderedUsd, double D
     string? Agreement = null, double RedirectedUsd = 0, double ExportDiscountUsd = 0);
 public sealed record ResourceIndex(string Name, double Price, double Supply, double Demand, double Stock);
 public sealed record CommodityExchange(ImmutableArray<ResourceIndex> Markets, double EnergyCost, double MaterialCost);
+
+// Annualized risk spread, lagged real exchange index and market signals at settlement.
+// Capital flight is part of portfolio demand, not a second balance-of-payments debit.
+public sealed record ExportCycle(double Exposure, double Risk, double Spread, double Competitiveness,
+    double Orders, double CommodityCycle, double InvestmentFactor, double FlightShare, double CurrencyPressure);

@@ -31,6 +31,10 @@ public sealed record SchoolIntake(DateOnly IntakeMonth, ServiceCapacity Capacity
 public sealed record HealthcareMonth(DateOnly Month, ServiceCapacity Capacity, long TreatedLocally,
     long TreatedElsewhere, long IncomingTreatments, string? CauseId)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? InsuredShare { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CareQuality { get; init; }
     public long ResidentTreatments => TreatedLocally + TreatedElsewhere;
     public long CareProvided => TreatedLocally + IncomingTreatments;
     public long UnmetDemand => Capacity.Demand - ResidentTreatments;

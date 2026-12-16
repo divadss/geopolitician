@@ -4392,5 +4392,293 @@
     "area": "RU-YAR",
     "urban": 0.8044,
     "activity": 0.474313
+  },
+  "IN-AN": {
+    "activity": 0.386,
+    "area": "IN-AN",
+    "income": 24005,
+    "industry": 0.16,
+    "irrigated": 0.08,
+    "urban": 0.326
+  },
+  "IN-AP": {
+    "activity": 0.458,
+    "area": "IN-AP",
+    "income": 15427,
+    "industry": 0.23,
+    "irrigated": 0.43,
+    "urban": 0.273
+  },
+  "IN-AR": {
+    "activity": 0.439,
+    "area": "IN-AR",
+    "income": 13990,
+    "industry": 0.14,
+    "irrigated": 0.16,
+    "urban": 0.208
+  },
+  "IN-AS": {
+    "activity": 0.359,
+    "area": "IN-AS",
+    "income": 12282,
+    "industry": 0.19,
+    "irrigated": 0.1,
+    "urban": 0.129
+  },
+  "IN-BR": {
+    "activity": 0.339,
+    "area": "IN-BR",
+    "income": 5786,
+    "industry": 0.12,
+    "irrigated": 0.6,
+    "urban": 0.105
+  },
+  "IN-CH": {
+    "activity": 0.376,
+    "area": "IN-CH",
+    "income": 44502,
+    "industry": 0.2,
+    "irrigated": 0.85,
+    "urban": 0.898
+  },
+  "IN-CT": {
+    "activity": 0.467,
+    "area": "IN-CT",
+    "income": 11629,
+    "industry": 0.3,
+    "irrigated": 0.23,
+    "urban": 0.201
+  },
+  "IN-DH": {
+    "activity": 0.444,
+    "area": "IN-DH",
+    "income": 27000,
+    "industry": 0.55,
+    "irrigated": 0.18,
+    "urban": 0.4
+  },
+  "IN-DL": {
+    "activity": 0.323,
+    "area": "IN-DL",
+    "income": 38913,
+    "industry": 0.2,
+    "irrigated": 0.9,
+    "urban": 0.933
+  },
+  "IN-GA": {
+    "activity": 0.391,
+    "area": "IN-GA",
+    "income": 42296,
+    "industry": 0.34,
+    "irrigated": 0.23,
+    "urban": 0.498
+  },
+  "IN-GJ": {
+    "activity": 0.419,
+    "area": "IN-GJ",
+    "income": 18864,
+    "industry": 0.37,
+    "irrigated": 0.32,
+    "urban": 0.374
+  },
+  "IN-HP": {
+    "activity": 0.493,
+    "area": "IN-HP",
+    "income": 20806,
+    "industry": 0.28,
+    "irrigated": 0.19,
+    "urban": 0.098
+  },
+  "IN-HR": {
+    "activity": 0.395,
+    "area": "IN-HR",
+    "income": 23222,
+    "industry": 0.3,
+    "irrigated": 0.82,
+    "urban": 0.289
+  },
+  "IN-JH": {
+    "activity": 0.345,
+    "area": "IN-JH",
+    "income": 11549,
+    "industry": 0.37,
+    "irrigated": 0.1,
+    "urban": 0.222
+  },
+  "IN-JK": {
+    "activity": 0.371,
+    "area": "IN-JK",
+    "income": 13816,
+    "industry": 0.19,
+    "irrigated": 0.45,
+    "urban": 0.248
+  },
+  "IN-KA": {
+    "activity": 0.445,
+    "area": "IN-KA",
+    "income": 17502,
+    "industry": 0.25,
+    "irrigated": 0.27,
+    "urban": 0.34
+  },
+  "IN-KL": {
+    "activity": 0.323,
+    "area": "IN-KL",
+    "income": 19461,
+    "industry": 0.2,
+    "irrigated": 0.16,
+    "urban": 0.26
+  },
+  "IN-LA": {
+    "activity": 0.41,
+    "area": "IN-LA",
+    "income": 13816,
+    "industry": 0.14,
+    "irrigated": 0.9,
+    "urban": 0.18
+  },
+  "IN-LD": {
+    "activity": 0.254,
+    "area": "IN-LD",
+    "income": 19500,
+    "industry": 0.1,
+    "irrigated": 0.05,
+    "urban": 0.445
+  },
+  "IN-MH": {
+    "activity": 0.425,
+    "area": "IN-MH",
+    "income": 23011,
+    "industry": 0.32,
+    "irrigated": 0.17,
+    "urban": 0.424
+  },
+  "IN-ML": {
+    "activity": 0.416,
+    "area": "IN-ML",
+    "income": 14355,
+    "industry": 0.18,
+    "irrigated": 0.18,
+    "urban": 0.196
+  },
+  "IN-MN": {
+    "activity": 0.43,
+    "area": "IN-MN",
+    "income": 13260,
+    "industry": 0.14,
+    "irrigated": 0.24,
+    "urban": 0.256
+  },
+  "IN-MP": {
+    "activity": 0.427,
+    "area": "IN-MP",
+    "income": 12384,
+    "industry": 0.22,
+    "irrigated": 0.3,
+    "urban": 0.267
+  },
+  "IN-MZ": {
+    "activity": 0.524,
+    "area": "IN-MZ",
+    "income": 16443,
+    "industry": 0.12,
+    "irrigated": 0.08,
+    "urban": 0.496
+  },
+  "IN-NL": {
+    "activity": 0.422,
+    "area": "IN-NL",
+    "income": 14107,
+    "industry": 0.13,
+    "irrigated": 0.14,
+    "urban": 0.172
+  },
+  "IN-OR": {
+    "activity": 0.388,
+    "area": "IN-OR",
+    "income": 10622,
+    "industry": 0.26,
+    "irrigated": 0.26,
+    "urban": 0.15
+  },
+  "IN-PB": {
+    "activity": 0.373,
+    "area": "IN-PB",
+    "income": 25631,
+    "industry": 0.24,
+    "irrigated": 0.95,
+    "urban": 0.339
+  },
+  "IN-PY": {
+    "activity": 0.352,
+    "area": "IN-PY",
+    "income": 30486,
+    "industry": 0.39,
+    "irrigated": 0.8,
+    "urban": 0.666
+  },
+  "IN-RJ": {
+    "activity": 0.42,
+    "area": "IN-RJ",
+    "income": 13619,
+    "industry": 0.25,
+    "irrigated": 0.33,
+    "urban": 0.234
+  },
+  "IN-SK": {
+    "activity": 0.481,
+    "area": "IN-SK",
+    "income": 14890,
+    "industry": 0.22,
+    "irrigated": 0.14,
+    "urban": 0.111
+  },
+  "IN-TG": {
+    "activity": 0.441,
+    "area": "IN-TG",
+    "income": 15427,
+    "industry": 0.24,
+    "irrigated": 0.37,
+    "urban": 0.317
+  },
+  "IN-TN": {
+    "activity": 0.447,
+    "area": "IN-TN",
+    "income": 19432,
+    "industry": 0.32,
+    "irrigated": 0.52,
+    "urban": 0.441
+  },
+  "IN-TR": {
+    "activity": 0.36,
+    "area": "IN-TR",
+    "income": 14119,
+    "industry": 0.15,
+    "irrigated": 0.21,
+    "urban": 0.171
+  },
+  "IN-UP": {
+    "activity": 0.322,
+    "area": "IN-UP",
+    "income": 9749,
+    "industry": 0.22,
+    "irrigated": 0.71,
+    "urban": 0.208
+  },
+  "IN-UT": {
+    "activity": 0.366,
+    "area": "IN-UT",
+    "income": 13516,
+    "industry": 0.25,
+    "irrigated": 0.45,
+    "urban": 0.257
+  },
+  "IN-WB": {
+    "activity": 0.368,
+    "area": "IN-WB",
+    "income": 15888,
+    "industry": 0.23,
+    "irrigated": 0.54,
+    "urban": 0.28
   }
 }

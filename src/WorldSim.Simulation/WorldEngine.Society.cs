@@ -15,6 +15,8 @@ public sealed partial class WorldEngine
         var events = world.Events.ToBuilder();
         var causes = world.Events.ToLookup(e => e.CountryId);
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        var arrivals = (world.Migration?.Flows ?? []).Where(f => f.FromCountryId == f.ToCountryId)
+            .GroupBy(f => f.ToRegionId).ToDictionary(g => g.Key, g => g.Sum(f => (double)f.Moved));
         var forums = ReviewForums(world with { Forums = opening.Forums }, events);
         var security = world.Security;
         var coastal = (_scenario.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
@@ -43,6 +45,21 @@ public sealed partial class WorldEngine
             double risk = 0, peak = 0, reefs = 0, reefWeight = 0;
             var grids = world.Power?.Countries.GetValueOrDefault(c.Id)?.Regions.ToDictionary(g => g.Region);
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
+            var share = EconomicHistory.Emerging(c.Id)?.Devolution ?? 0;
+            var delegated = Unit(axes.Decentralization / 100) * .48;
+            // The pool is in national currency. Convert grants back to local
+            // units before spending, including after a jurisdiction change.
+            double Exchange(int j) => opening.Currencies[_countryCurrencies[i]].UnitsPerDollar /
+                opening.Currencies[_regionCurrencies[j]].UnitsPerDollar;
+            double Contribution(int j) => Math.Max(0, world.Regions[j].Accounts!.Production.PublicServices) * delegated * share;
+            double Need(int j)
+            {
+                var r = world.Regions[j];
+                return Math.Max(0, _regions[j].Population + presence.GetValueOrDefault(r.Id)) *
+                    (1 + .6 * (1 - r.HealthCoverage) + .5 * (1 - r.Employment));
+            }
+            var pool = share > 0 ? ids.Sum(j => Contribution(j) * Exchange(j)) : 0;
+            var needs = pool > 0 ? ids.Sum(Need) : 0;
             foreach (var j in ids)
             {
                 var region = world.Regions[j];
@@ -53,7 +70,8 @@ public sealed partial class WorldEngine
                 var gridCoverage = grid is { Demand: > 0 } ? Unit(1 - grid.Unserved / grid.Demand) : 1;
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
                     administration, axes.Decentralization, council, e, c, conflict, coastal.Contains(region.Id),
-                    _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id), gridCoverage);
+                    _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id), gridCoverage,
+                    needs > 0 ? pool * Need(j) / needs / Exchange(j) - Contribution(j) : 0, arrivals.GetValueOrDefault(region.Id));
                 var localRisk = community.Resilience!;
                 risk += localRisk.Risk * weight;
                 peak = Math.Max(peak, localRisk.Risk);
@@ -77,8 +95,7 @@ public sealed partial class WorldEngine
                 pollution += community.Pollution * weight;
                 stock += community.Resources * weight;
                 access += community.Delivery * weight;
-                local += community.LocalBudget * opening.Currencies[_countryCurrencies[i]].UnitsPerDollar /
-                    opening.Currencies[_regionCurrencies[j]].UnitsPerDollar;
+                local += community.LocalBudget * Exchange(j);
             }
             var demand = relations.Sum(t => t.Commerce *
                 (world.Countries[_countryIndex[t.Partner]].EconomyReport?.AnnualGrowth ?? .025)) /
@@ -180,8 +197,11 @@ public sealed partial class WorldEngine
         return result.MoveToImmutable();
     }
 
+    internal static double FamilyNeed(Community? old, double resources) =>
+        resources * .012 * Math.Clamp((old?.StateBudget?.InformalWork ?? 0) + 2 * (old?.InformalHousing ?? 0), 0, 1);
+
     private Community CloseCommunity(RegionDefinition def, RegionState r, Community? old, DateOnly date, long residents,
-        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks, double gridCoverage)
+        double administration, double delegation, Constituency? council, EconomicReport report, CountryState country, double conflict, bool coastal, WaterServices? networks, double gridCoverage, double transfer, double arrivals)
     {
         var a = r.Accounts!;
         var physical = _scenario.History?.PhysicalAtlas?.Regions.GetValueOrDefault(def.Id);
@@ -190,11 +210,14 @@ public sealed partial class WorldEngine
         var density = Math.Log10(1 + residents / Math.Max(1, def.AreaKm2));
         var attractionRate = Math.Clamp(.96 + .8 * (r.Employment - .86) + .4 * (r.EducationCoverage - .6)
             - .6 * Math.Max(0, report.Housing.RentBurden - .28), .2, 1.45);
+        var economy = EconomicHistory.Emerging(country.Id);
+        var inflow = economy == null ? 0 : Math.Clamp(arrivals / Math.Max(1, residents), 0, .03);
+        var pace = (economy?.Urbanization / 12 ?? .00089) * attractionRate + .35 * inflow;
         var urban = old is null ? def.OpeningUrban ?? Unit(.07 + .22 * density)
-            : Unit(old.Urban + .00089 * (1 - old.Urban) * attractionRate);
+            : Unit(old.Urban + pace * (1 - old.Urban));
         var industry = Unit(a.Production.Industry.ValueAdded / Math.Max(.001, a.Production.Gdp));
         var extraction = Unit(a.Production.Energy / Math.Max(.001, a.Production.Gdp));
-        var focus = ExporterProfile.LocalSector(r.Id) ?? (extraction > .2 ? "Energy" : industry > .32 ? "Manufacturing" :
+        var focus = RegionalProfile.For(r.Id)?.Sector ?? ExporterProfile.LocalSector(r.Id) ?? (extraction > .2 ? "Energy" : industry > .32 ? "Manufacturing" :
             r.TourismOutput > .11 * r.NominalOutput ? "Tourism" : urban > .64 && r.EducationCoverage > .7 ?
                 "Knowledge services" : density < 1.15 ? "Agriculture" : "Services");
         var strength = focus switch
@@ -213,14 +236,18 @@ public sealed partial class WorldEngine
         var deficit = SeasonalClimate.RainDeficit(_scenario.EventSeed, _scenario.Start.Year, month, def,
             physical?.Climate?.Shares.GetValueOrDefault("Arid") ?? aridity);
         var rains = RuralProfile.Rains(country.Id, def);
-        var rainfall = Math.Clamp(1 + RuralProfile.Season(rains, month.Month) + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
+        var rainfall = Math.Clamp(1 + RuralProfile.Season(rains, month.Month) + SeasonalClimate.Monsoon(_scenario.EventSeed, month, country.Id) + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
             - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
         var island = IslandEconomy.For(country.Id);
         if (island != null)
             supply = Unit(supply - island.Atoll * (.10 + .20 * Math.Max(0, 1 - rainfall)));
         var visitors = RegionalBalance.VisitorLoad(a.Tourism, residents);
-        var congestion = RegionalBalance.Congestion(r, residents);
+        var rent = report.Housing.RentBurden;
+        var informal = economy == null ? 0 : Math.Clamp((old?.InformalHousing ?? .36 * urban * (1 - r.HealthCoverage))
+            + (.5 * inflow + .45 * pace * (1 - urban)) * Unit(.65 + rent - r.Employment * .45)
+            - (old?.Priority == "Housing" ? .002 : .0002) * (old?.Delivery ?? 0), 0, urban);
+        var congestion = Unit(RegionalBalance.Congestion(r, residents) + .65 * informal);
         var visitorWater = visitors * (.42 + .18 * Math.Max(0, seasonal) + .25 * deficit);
         var use = .32 + .15 * industry + .12 * urban + .07 * seasonal + .04 * warming + visitorWater;
         var services = (r.HealthCoverage + r.EducationCoverage) / 2;
@@ -229,9 +256,59 @@ public sealed partial class WorldEngine
         var drinking = country.Development?.Rural?.DrinkingWater;
         var connected = (services * 2 + (networks?.PublicSupply?.Share ?? drinking ?? services) +
             (networks?.Collection?.Share ?? services)) / 4;
-        var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
-            .2 * connected), .09);
+        var advanced = EconomicHistory.Advanced(country.Id);
+        // Equalization is already settled in public services. Show the locally
+        // delegated part of the transfer without adding it to expenditure twice.
         var delegated = Unit(delegation / 100) * .48;
+        var budget = Math.Max(0, a.Production.PublicServices) * delegated + transfer;
+        var receipts = advanced == null ? 0 : Math.Min(budget, Math.Max(0, a.IncomeTax) * advanced.Devolution);
+        if (advanced != null) transfer = a.ServiceEqualization * delegated;
+        HomeAdministration? autonomy = null;
+        if (HomeRule.Applies(country.Id, r.Id))
+        {
+            var grant = Math.Clamp(transfer, 0, budget);
+            receipts = Math.Min(Math.Max(0, a.IncomeTax), budget - grant);
+            budget = receipts + grant;
+            autonomy = HomeRule.Close(r, country, date, old?.Autonomy, receipts, grant, budget);
+        }
+        StateBudget? ledger = null;
+        if (country.Id == "BRA")
+        {
+            // State liabilities to the federation cancel on consolidation. Debt service
+            // and advances redistribute an existing appropriation inside government.
+            var previous = old?.StateBudget;
+            var jobs = Unit(.17 + .22 * (1 - industry) + .28 * (1 - r.Employment) +
+                .14 * (1 - r.EducationCoverage) + .35 * informal - .11 * (old?.Delivery ?? .5));
+            var informalWork = Ease(previous?.InformalWork, jobs, .055);
+            var own = Math.Min(Math.Max(0, budget - transfer), Math.Max(0, .35 * a.IncomeTax + .45 * a.Production.ProductTaxes));
+            var shared = budget - transfer - own;
+            var openingDebt = previous?.Debt ?? Math.Max(0, a.Production.Gdp) * 12 * (.07 + .10 * urban);
+            var interest = Math.Min(.24 * budget, openingDebt * (.005 + .25 * (report.ExportCycle?.Spread ?? 0) / 12));
+            var repayment = Math.Min(openingDebt, Math.Min(.12 * budget, openingDebt / 300));
+            var borrowing = Math.Min(Math.Max(0, 48 * budget - openingDebt),
+                budget * Unit((1 - r.Employment) + informal + (old?.Stress ?? 0)) * .16);
+            budget += borrowing - interest - repayment;
+            var debt = openingDebt + borrowing - repayment;
+            receipts = own;
+            var coverage = Unit(.15 + .5 * services + .25 * (old?.Delivery ?? .5) - .2 * informal);
+            var aid = Math.Min(a.Transfers, previous?.Coverage * FamilyNeed(old, def.MonthlyOutputMillions) ?? 0);
+            informal = Math.Max(0, informal - .13 * aid / Math.Max(.001, def.MonthlyOutputMillions));
+            ledger = new(own, shared, transfer, openingDebt, borrowing, interest, repayment, debt, budget,
+                informalWork, aid, coverage);
+        }
+        var shift = advanced == null ? 0 : RegionalBalance.JobTransition(def, r, report, old?.EmploymentShift ?? 0);
+        var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
+            .2 * connected - .22 * informal + .12 * transfer / Math.Max(.001, a.Production.PublicServices)), .09);
+        if (ledger != null)
+            delivery = Unit(delivery + .04 * ledger.Coverage - .06 * ledger.InformalWork -
+                .12 * ledger.Interest / Math.Max(.001, budget));
+        if (country.Id == "JPN" && RegionalProfile.For(r.Id) is { Farm: not null } profile)
+        {
+            var decline = Math.Clamp(1 - residents / (double)Math.Max(1, def.Population), 0, .45);
+            var excess = Math.Max(0, (r.Housing?.Vacancy ?? 0) - .12);
+            delivery = Unit(delivery - .012 * decline - .008 * excess);
+            shift = Math.Clamp(shift + .05 * profile.AnnualPopulationTrend - .001 * decline, -.12, .12);
+        }
         var operating = old == null ? 0 : delivery * Unit(old.LocalBudget / Math.Max(.001, a.Production.PublicServices));
         var waterEffort = old?.Priority == "Water" ? operating : 0;
         var drought = SeasonalClimate.NextDroughtStress(old?.DroughtStress ?? 0, rainfall, waterEffort);
@@ -242,10 +319,10 @@ public sealed partial class WorldEngine
         // Total treatment includes independent systems. Urban treatment alone
         // is a lower bound where no all-systems figure is available.
         var treated = networks?.Treated?.Share ?? networks?.UrbanTreatment?.Share ?? 0;
-        var advanced = Math.Min(treated, networks?.Tertiary?.Share ?? 0);
-        var urbanLoad = .22 * urban * (1 - .5 * treated - .25 * advanced);
+        var treatment = Math.Min(treated, networks?.Tertiary?.Share ?? 0);
+        var urbanLoad = .22 * urban * (1 - .5 * treated - .25 * treatment);
         var resilience = CivicExposure.Region(country, r, old?.Resilience, date, _scenario.EventSeed, conflict, coastal,
-            rainfall, delivery, Math.Max(0, a.Production.PublicServices) * delegated, treated, old?.Stress ?? stress, gridCoverage) with
+            rainfall, delivery, budget, treated, old?.Stress ?? stress, gridCoverage) with
         { Congestion = congestion, VisitorWater = visitorWater };
         var pressure = Math.Clamp(((Exposure.For(country.Id).Stress ?? 0) - .2) / 1.2, 0, 1);
         stress = Unit(stress + .45 * pressure + .45 * (1 - resilience.Groundwater) -
@@ -253,11 +330,12 @@ public sealed partial class WorldEngine
         var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + urbanLoad - .17 * delivery), .03);
         var priority = stress > .32 || drought > .45 ? "Water" : r.HealthCoverage < .75 ? "Health" :
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
-        // Delegated part of already settled public services, in local currency millions.
-        var budget = Math.Max(0, a.Production.PublicServices) * delegated;
         var attraction = Unit(.34 * urban + .35 * r.Employment + .18 * cluster + .13 * delivery - .12 * pollution -
             .13 * stress + (old?.Priority == "Housing" ? operating * .13 : 0));
-        var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming - .15 * residual, .67, 1.03);
+        var irrigation = RegionalProfile.For(r.Id)?.Irrigated ?? economy?.Irrigated ?? 0;
+        var protection = irrigation * (1 - resilience.IrrigationShortage) * Math.Sqrt(resilience.Groundwater);
+        var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming
+            - .15 * residual * (1 - protection), .67, 1.03);
         // A productivity gap can close when local services and education support adoption.
         var catchUp = RegionalProfile.For(r.Id) == null ? 0 :
             Math.Clamp(1 - def.OpeningTechnology, 0, .6) * (delivery + r.EducationCoverage - 1.1) * .04;
@@ -280,7 +358,8 @@ public sealed partial class WorldEngine
         }
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
             delivery, attraction * (1 - .38 * resilience.Risk), harvestFactor * (1 - .09 * stress),
-            productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience, reef);
+            productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience, reef)
+        { StateBudget = ledger, Autonomy = autonomy, FederalTransfer = transfer, InformalHousing = informal, LocalReceipts = receipts, EmploymentShift = shift };
     }
 
     internal static int NextDryMonths(int previous, double rainfall) => rainfall < .9 ? Math.Min(12, previous + 1) : 0;

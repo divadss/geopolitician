@@ -54,6 +54,7 @@ internal sealed partial class WorldCalibration
         var representative = country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"
             or "Parliamentary democracy" or "Federal democracy";
         var law = country.ExecutiveElectionLaw ?? (representative ? EstimatedPresidency(country) : null);
+        if (country.Id == "BRA" && law != null) law = law with { RunoffDelayDays = 21 };
         return country with { ModeledPolitics = representative, ExecutiveElectionLaw = law };
     }
 
@@ -71,6 +72,11 @@ internal sealed partial class WorldCalibration
         if (opening.InOfficeSince <= DateOnly.MinValue.AddDays(50) || opening.InOfficeSince > _world.Start ||
             !Uri.TryCreate(opening.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps)
             return null;
+        // The short transitional term precedes the first six-year term under the 1999 constitution.
+        if (country.Id == "VEN")
+            return new(opening.Title, 6, 2, new(1998, 12, 6), new(2000, 7, 30), new(2000, 8, 19),
+                DayOfWeek.Sunday, 5, new(opening.Holder, opening.InOfficeSince, 0, "VE8", "Fifth Republic Movement"),
+                estimate, estimate, estimate, opening.Source, ProjectByAnniversary: true, Estimated: true);
         // The incumbent may have taken office long before the most recent vote.
         // Store the mandate and the poll separately from original accession.
         (DateOnly Previous, DateOnly Mandate, DateOnly Poll, DateOnly Swearing, int Terms)? dates = country.Id switch

@@ -4,6 +4,16 @@ Rešeršní dávky a seznam chybějících dat mají vlastní [předávací slo�
 
 [World 2000 – mechanism changes, historical checks and country-level results](calibration/rozsireni-2000.md)
 
+[Japonsko, prefektury a srovnání dvanácti zemí](calibration/japonsko-2000.md)
+
+[Dánsko, severské ekonomiky a srovnání dvanácti zemí](calibration/dansko-2000.md)
+
+[Thajsko a podobné ekonomiky, regiony, cestovní ruch, sklizně, měny, volby, elektřina a zdraví](calibration/thajsko-2000.md)
+
+[USA a vyspělé ekonomiky, finance, zdravotnictví a federální politika](calibration/usa-finance-2000.md)
+
+[Indie a dalších 11 ekonomik v letech 2000–2004](calibration/indie-2000.md)
+
 | Dataset | Coverage | Status |
 | --- | --- | --- |
 | Earth governments | 198 live governments and five geographic areas derived from 258 Natural Earth units | Modern reference geography with year-2000 administrative assignments |
@@ -236,7 +246,7 @@ node scripts/prepare-map-reference.mjs .local/map-reference .local/map-reference
 
 ## Historical transport infrastructure
 
-The [transport catalog](../data/catalogs/transport-2000.json) anchors the Earth atlas to 2000. It has 501 airports, 500 ports, 500 rail sites and 96 canals. The [supplemental port register](../data/catalogs/island-ports-2000.json) covers additional island and coastal regions. See the [transport calibration](calibration/pristavy-a-spoje-2000.md) for site selection, small landings and transit. Each point has a stable ID, category, display name, representative WGS 84 coordinates and repository provenance. Individually sourced anchors include Hamburg at Burchardkai, Singapore at Tanjong Pagar, the Chek Lap Kok airport in Hong Kong and Prague-Ruzyně Airport.
+The [transport catalog](../data/catalogs/transport-2000.json) anchors the Earth atlas to 2000. It has 501 airports, 501 ports, 500 rail sites and 96 canals. The [supplemental port register](../data/catalogs/island-ports-2000.json) covers additional island and coastal regions. See the [transport calibration](calibration/pristavy-a-spoje-2000.md) for site selection, small landings and transit. Each point has a stable ID, category, display name, representative WGS 84 coordinates and repository provenance. Individually sourced anchors include Hamburg at Burchardkai, Singapore at Tanjong Pagar, the Chek Lap Kok airport in Hong Kong and Prague-Ruzyně Airport.
 
 The [opening airport traffic catalog](../data/catalogs/airport-traffic-1999.json) joins the ICAO top 25 total-passenger and top 25 international-passenger tables into 39 separate airports. Passenger counts are embarkations plus disembarkations. Movements come from the total-passenger table. The reported counts retain the original table's rounded precision and preliminary status. Twelve major airports missing from the city-level air network are reserved as separate historical markers. Gimpo and Don Mueang receive their period traffic. The opening location and period names remain attached to the historical facility. [ICAO ANSConf-WP/58, Tables 3-1 and 3-2](https://www.icao.int/Meetings/ansconf2000/Documents/wp58e.pdf#page=65)
 

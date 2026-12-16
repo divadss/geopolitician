@@ -9,6 +9,8 @@ const props = defineProps<{
   regionId?: string | null
 }>()
 const count = numberFormat({ maximumFractionDigits: 0 })
+const candidates = computed(() => [...props.congress.primaries ?? []].sort((a, b) =>
+  a.party.localeCompare(b.party) || b.delegates - a.delegates || b.states - a.states))
 const election = computed(() => props.life.presidentialElection)
 const states = computed(() => props.life.regions
   .filter(r => r.id in props.congress.districts || r.id === 'US-DC')
@@ -39,6 +41,21 @@ const popularWinner = computed(() => [...results.value].sort((a, b) => b.votes -
 <template>
   <details class="assembly federal">
     <summary>Federal elections</summary>
+    <dl v-if="congress.appropriations">
+      <div><dt>Federal budget</dt><dd>{{ congress.appropriations }}</dd></div>
+      <div v-if="congress.houseBudgetVotes != null"><dt>House votes for budget</dt><dd>{{ congress.houseBudgetVotes }}</dd></div>
+      <div v-if="congress.senateBudgetVotes != null"><dt>Senate votes for budget</dt><dd>{{ congress.senateBudgetVotes }}</dd></div>
+    </dl>
+    <details v-if="candidates.length">
+      <summary><span>Presidential primaries</span> · {{ candidates[0]?.year }}</summary>
+      <p v-for="candidate in candidates" :key="candidate.party + candidate.name">
+        <b>{{ candidate.name }}</b> · {{ party(candidate.party) }}<br>
+        <span>{{ candidate.office }}</span>
+        <template v-if="candidate.home"> · {{ states.find(s => s.id === candidate.home)?.name }}</template>
+        · <span>Campaigns</span> {{ candidate.campaigns }}<br>
+        <span>Delegates</span> {{ candidate.delegates }} · <span>Contests won</span> {{ candidate.states }}
+      </p>
+    </details>
     <select v-model="state" aria-label="State or district">
       <option value="">United States</option>
       <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>

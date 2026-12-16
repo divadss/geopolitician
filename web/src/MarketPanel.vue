@@ -25,9 +25,12 @@ const fmt = (v: number) => compact.format(v)
 const pct = (v: number | null) => v == null ? '—' : percent.format(v)
 const count = (v: number) => whole.format(v)
 const usd = (v: number) => formatMoney(v, 'USD', 1)
-const money = (v: number, rate = props.unitsPerDollar) => formatMoney(v, props.currency, rate)
+const oil = computed(() => props.report.petroleum)
+const divisor = computed(() => 10 ** (oil.value?.removedZeros ?? 0))
+const money = (v: number, rate = props.unitsPerDollar) => formatMoney(v / divisor.value, props.currency, rate / divisor.value)
 const month = (v: string) => v.slice(0, 7)
 const home = computed(() => props.regional ? props.housing : props.report.housing)
+const holders = computed(() => props.report.balanceSheet)
 const tax = computed(() => props.report.treasury)
 const finance = computed(() => props.report.finance)
 const foreign = computed(() => props.report.external)
@@ -57,6 +60,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
 <template>
   <section v-if="!regional" class="markets" aria-label="Economic dashboard">
     <header><span>{{ month(report.month) }} · Settled</span><strong>{{ report.cycle }}</strong></header>
+    <p v-if="divisor > 1"><span>Currency conversion in this report</span> · 1 {{ currency }} = {{ count(divisor) }} <span>original units</span></p>
     <div class="readings">
       <div>Real GDP · year<strong>{{ pct(report.annualGrowth) }}</strong></div>
       <div>GDP · 3 months<strong>{{ pct(report.quarterGrowth) }}</strong></div>
@@ -95,7 +99,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <dl>
         <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
         <div><dt>Purchasing power</dt><dd>{{ fmt(report.purchasingPowerPerCapita) }} int. dollars</dd></div>
-        <div><dt>Median monthly pay</dt><dd>{{ fmt(living.medianWage) }} {{ currency }}</dd></div>
+        <div><dt>Median monthly pay</dt><dd>{{ fmt(living.medianWage / divisor) }} {{ currency }}</dd></div>
         <div><dt>Real pay · annual change</dt><dd>{{ pct(report.annualWageGrowth) }}</dd></div>
         <div><dt>Gini coefficient · five groups</dt><dd>{{ fmt(living.gini) }}</dd></div>
         <div><dt>Below 60% of median income</dt><dd>{{ pct(living.poverty) }}</dd></div>
@@ -125,7 +129,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Value added</dt><dd>{{ money(branch.valueAdded) }}</dd></div>
         <div><dt>Demand</dt><dd>{{ money(branch.demand) }}</dd></div>
         <div><dt>Jobs</dt><dd>{{ count(branch.workers) }}</dd></div>
-        <div><dt>Value added per worker</dt><dd>{{ fmt(branch.productivity * 1e6) }} {{ currency }}</dd></div>
+        <div><dt>Value added per worker</dt><dd>{{ fmt(branch.productivity * 1e6 / divisor) }} {{ currency }}</dd></div>
         <div><dt>Payroll</dt><dd>{{ money(branch.payroll) }}</dd></div>
         <div><dt>Operating profit</dt><dd>{{ money(branch.profit) }}</dd></div>
         <div><dt>Capital · opening prices</dt><dd>{{ money(branch.capital, referenceUnitsPerDollar) }}</dd></div>
@@ -262,6 +266,27 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <p>{{ d.reason }}</p>
       </article>
     </details>
+    <details v-if="oil">
+      <summary>Oil production and public finances</summary>
+      <p v-if="oil.strikeMonths > 0">Oil workers are on strike.</p>
+      <dl>
+        <div><dt>Crude · light / heavy / extra heavy</dt><dd>{{ fmt(oil.light) }} / {{ fmt(oil.heavy) }} / {{ fmt(oil.extraHeavy) }} TWh</dd></div>
+        <div><dt>Gross production value</dt><dd>{{ usd(oil.revenueUsd) }}</dd></div>
+        <div><dt>Extraction costs</dt><dd>{{ usd(oil.costsUsd) }}</dd></div>
+        <div><dt>Public claim</dt><dd>{{ usd(oil.publicClaimUsd) }}</dd></div>
+        <div><dt>Reinvestment in production</dt><dd>{{ usd(oil.investmentUsd) }}</dd></div>
+        <div><dt>Retained result</dt><dd>{{ usd(oil.retainedUsd) }}</dd></div>
+        <div><dt>State ownership</dt><dd>{{ pct(oil.ownership) }}</dd></div>
+        <div><dt>Maintenance / expertise</dt><dd>{{ pct(oil.maintenance) }} / {{ pct(oil.expertise) }}</dd></div>
+        <div><dt>Diluent availability</dt><dd>{{ pct(oil.diluentCoverage) }}</dd></div>
+        <div><dt>Usable refining capacity</dt><dd>{{ pct(oil.refineryYield) }}</dd></div>
+        <div><dt>Unmet fuel demand</dt><dd>{{ pct(oil.fuelGap) }}</dd></div>
+        <div><dt>Medicine availability</dt><dd>{{ pct(oil.medicine) }}</dd></div>
+        <div><dt>Informal market pressure</dt><dd>{{ pct(oil.informal) }}</dd></div>
+        <div><dt>Monetary deficit financing</dt><dd>{{ usd(oil.moneyFinanceUsd) }}</dd></div>
+        <div><dt>Dollar share of savings</dt><dd>{{ pct(oil.dollarization) }}</dd></div>
+      </dl>
+    </details>
     <details v-if="exchange">
       <summary>Commodity prices</summary>
       <p>Price index · opening = 100. Supply, demand and stocks in months of normal supply. Food in food units.</p>
@@ -275,12 +300,13 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details>
       <summary>Currency and financial stability</summary>
+      <dl v-if="oil"><div><dt>Official exchange rate</dt><dd>{{ fmt(unitsPerDollar / divisor) }} {{ currency }}/USD</dd></div></dl>
       <dl v-if="crisis">
         <div><dt>Banking stress</dt><dd>{{ pct(crisis.bankingStress) }}</dd></div>
         <div><dt>Currency stress</dt><dd>{{ pct(crisis.currencyStress) }}</dd></div>
         <div><dt>Monthly inflation</dt><dd>{{ pct(crisis.monthlyInflation) }}</dd></div>
         <div v-if="crisis.hyperinflation"><dt>Hyperinflation</dt><dd>✓</dd></div>
-        <div v-if="crisis.parallelPremium > .001"><dt>Parallel exchange rate</dt><dd>{{ fmt(crisis.parallelRate) }} {{ currency }}/USD (+{{ pct(crisis.parallelPremium) }})</dd></div>
+        <div v-if="crisis.parallelPremium > .001"><dt>Parallel exchange rate</dt><dd>{{ fmt(crisis.parallelRate / divisor) }} {{ currency }}/USD (+{{ pct(crisis.parallelPremium) }})</dd></div>
         <div v-if="crisis.debtRelief > 0"><dt>Debt written off</dt><dd>{{ money(crisis.debtRelief) }}</dd></div>
         <div v-if="crisis.rescheduled > 0"><dt>Debt rescheduled</dt><dd>{{ money(crisis.rescheduled) }}</dd></div>
       </dl>
@@ -319,7 +345,25 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Administration / subsidies</dt><dd>{{ money(tax.administration) }} / {{ money(tax.subsidies) }}</dd></div>
         <div><dt>Funded research · opening prices</dt><dd>{{ money(tax.research, referenceUnitsPerDollar) }}</dd></div>
         <div><dt>Short / medium / long debt</dt><dd>{{ money(tax.shortBonds) }} / {{ money(tax.mediumBonds) }} / {{ money(tax.longBonds) }}</dd></div>
+        <div v-if="tax.foreignBidShare"><dt>Foreign demand for new bonds</dt><dd>{{ pct(tax.foreignBidShare) }}</dd></div>
         <div><dt>Foreign-held debt</dt><dd>{{ money(tax.foreignHeld) }}</dd></div>
+        <template v-if="report.exportCycle">
+          <div><dt>External risk premium</dt><dd>{{ pct(report.exportCycle.spread) }}</dd></div>
+          <div><dt>Export competitiveness index</dt><dd>{{ pct(report.exportCycle.competitiveness) }}</dd></div>
+          <div><dt>Foreign demand change</dt><dd>{{ pct(report.exportCycle.orders) }}</dd></div>
+          <div><dt>Commodity cycle</dt><dd>{{ pct(report.exportCycle.commodityCycle) }}</dd></div>
+          <div><dt>Investment demand index</dt><dd>{{ pct(report.exportCycle.investmentFactor) }}</dd></div>
+        </template>
+        <template v-if="holders">
+          <div><dt>Domestic banks</dt><dd>{{ money(holders.banks) }}</dd></div>
+          <div><dt>Domestic pension funds</dt><dd>{{ money(holders.pensionFunds) }}</dd></div>
+          <div><dt>Domestic insurers</dt><dd>{{ money(holders.insurers) }}</dd></div>
+          <div><dt>Central bank holdings</dt><dd>{{ money(holders.centralBank) }}</dd></div>
+          <div><dt>Other domestic holders</dt><dd>{{ money(holders.otherDomestic) }}</dd></div>
+          <div><dt>Net bond purchases this month</dt><dd>{{ money(holders.purchases) }}</dd></div>
+          <div><dt>Public financial assets</dt><dd>{{ money(holders.assets) }}</dd></div>
+          <div><dt>Net debt / GDP</dt><dd>{{ pct(holders.netDebtRatio) }}</dd></div>
+        </template>
         <div v-if="tax.annualNominal != null">
           <dt>Annual GDP for debt ratio</dt><dd>{{ money(tax.annualNominal) }}</dd>
         </div>

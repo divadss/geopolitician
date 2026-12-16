@@ -619,6 +619,10 @@ public static class ScenarioLoader
                 || profile.SecondHarvest is < 0 or > 12 || profile.SecondHarvest == profile.HarvestMonth
                 || !double.IsFinite(profile.SecondShare) || profile.SecondShare is < 0 or >= 1
                 || (profile.SecondHarvest == 0) != (profile.SecondShare == 0)
+                || profile.ThirdHarvest is < 0 or > 12 || profile.ThirdHarvest == profile.HarvestMonth
+                || profile.ThirdHarvest != 0 && (profile.SecondHarvest == 0 || profile.ThirdHarvest == profile.SecondHarvest)
+                || !double.IsFinite(profile.ThirdShare) || profile.ThirdShare < 0 || profile.SecondShare + profile.ThirdShare >= 1
+                || (profile.ThirdHarvest == 0) != (profile.ThirdShare == 0)
                 || !double.IsFinite(profile.YieldPotential) || profile.YieldPotential <= 0
                 || profile.Island is { } island && (string.IsNullOrWhiteSpace(island.Land)
                     || island.PeakMonth is < 1 or > 12 || !double.IsFinite(island.Exposure) || island.Exposure is <= 0 or > 1)

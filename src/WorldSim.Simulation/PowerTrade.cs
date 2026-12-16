@@ -106,6 +106,18 @@ internal sealed partial class PowerMarket
                 ? .16 : 0;
             var duty = (rate + fee - .025 * route.Via.Length) * (customs?.Primary(b.Index, s.Index, true) ?? 0);
             var score = rate + fee + duty - (preferred ? .15 : 0) - exportBias - (established ? .11 : 0) - Math.Clamp(affinity, -80, 80) * .00025;
+            if (k == 4)
+            {
+                score /= 1 - .018 * route.Via.Length;
+                if (EconomicHistory.Northern(b.Id) && EconomicHistory.Northern(s.Id))
+                {
+                    // Price priority in the Nordic spot market. Existing
+                    // contracts without a minimum do not reserve grid capacity.
+                    var water = s.Id is "NOR" or "SWE" ? .19 * (s.Runoff - 1) : 0;
+                    if (deal == null || deal.Minimum == 0) rate = Math.Max(.1, rate - water);
+                    score = (rate + fee + duty) / (1 - .018 * route.Via.Length);
+                }
+            }
             return new(s, route, rate, fee, access, score);
         }
 
@@ -166,7 +178,9 @@ internal sealed partial class PowerMarket
             if (contract == null && (route.Legs.Length > 0 || route.Mode == "LNG" || partners.Contains(b.Id + "-" + s.Id)) &&
                 !b.Contracts.Any(c => c.Carrier == k && c.Supplier == s.Id))
             {
-                contract = new(k, s.Id, route.Mode, 24, k == 4 ? 0 : .65 * q, offer.Price);
+                var longTerm = b.Id is "JPN" or "KOR" && route.Mode == "LNG";
+                contract = new(k, s.Id, route.Mode, longTerm ? 120 : 24,
+                    k == 4 ? 0 : longTerm ? .72 * Math.Min(q, b.Need[k] * .35) : .65 * q, offer.Price);
                 b.Contracts.Add(contract);
             }
             b.Purchases.Add(new(s.Id, k, route.Mode, q, cap, offer.Price, offer.Fee, route.Via.FirstOrDefault(),
@@ -185,6 +199,21 @@ internal sealed partial class PowerMarket
         // counterflows first, then schedule the residual within available production.
         if (k == 4)
         {
+            if (books.TryGetValue("BRA", out var brazil) && books.ContainsKey("PRY") &&
+                _paths[(4, "BRA")].Any(p => p.Supplier == "PRY" && p.Legs.Length == 1) &&
+                !brazil.Contracts.Any(c => c.Carrier == 4 && c.Supplier == "PRY" && c.Minimum > 0) &&
+                month < _scenario.Start.AddYears(20))
+            {
+                brazil.Contracts.RemoveAll(c => c.Carrier == 4 && c.Supplier == "PRY");
+                brazil.Contracts.Add(new(4, "PRY", "grid", 12 * (20 + _scenario.Start.Year - month.Year)
+                    + _scenario.Start.Month - month.Month, ItaipuMonthly, .70));
+            }
+            if (month == _scenario.Start)
+                foreach (var seller in books.Values)
+                    if (EconomicHistory.Development(seller.Id) is { PowerSales: > 0 } plan &&
+                        books.TryGetValue(plan.Partner, out var buyer) &&
+                        _paths[(4, buyer.Id)].Any(p => p.Supplier == seller.Id && p.Legs.Length == 1))
+                        buyer.Contracts.Add(new(4, seller.Id, "grid", 240, plan.PowerSales / 12, .70));
             var retention = Math.Max(0, 1 - .1 * (month.Year - _scenario.Start.Year));
             var patterns = Atlas.Exchanges.Where(e => e.Month == month.Month && retention > 0)
                 .ToDictionary(e => (e.A, e.B), e => e with { Volume = e.Volume * retention });
@@ -279,12 +308,21 @@ internal sealed partial class PowerMarket
         // transported and stored. No charge is booked for unavailable goods.
         foreach (var b in orders)
         {
-            foreach (var deal in b.Contracts)
+            IEnumerable<EnergyContract> contracts = b.Contracts;
+            if (k == 4) contracts = contracts.OrderByDescending(c => c.Minimum);
+            foreach (var deal in contracts)
             {
+                if (k == 4 && deal.Minimum == 0 && EconomicHistory.Northern(b.Id)) continue;
                 if (deal.Carrier != k || matched.Contains((deal.Supplier, b.Id))) continue;
                 if (!sellers.TryGetValue(deal.Supplier, out var s) || Available(s) <= 1e-9) continue;
-                var request = k == 4 ? Need(b) : Math.Max(Math.Min(Need(b), deal.Minimum / .65),
-                    Math.Min(deal.Minimum, Need(b) + b.Need[k] * .35));
+                var request = Need(b);
+                if (k != 4)
+                    request = Math.Max(Math.Min(request, deal.Minimum / .65), Math.Min(deal.Minimum, request + b.Need[k] * .35));
+                else if (deal.Minimum > 0)
+                {
+                    var factor = EconomicHistory.Development(s.Id)?.Monsoon == true ? Flow(month.Month) : 1;
+                    request = Math.Min(request, deal.Minimum * factor);
+                }
                 if (request <= 1e-9) continue;
                 var route = Routes(b, s).FirstOrDefault(r => r.Mode == deal.Mode &&
                     r.Legs.All(i => network[i] is { Remaining: > 1e-9 }));

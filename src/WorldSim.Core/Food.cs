@@ -9,17 +9,25 @@ public sealed record StapleRegion(string RegionId, double MonthlyDemand, double 
     // A continuous component supplies the same aggregate staple throughout the year.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double ContinuousShare { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ThirdHarvest { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double ThirdShare { get; init; }
     public double Fraction(int month) => ContinuousShare / 12 + (1 - ContinuousShare) *
-        (month == HarvestMonth ? 1 - SecondShare : month == SecondHarvest ? SecondShare : 0);
+        (month == HarvestMonth ? 1 - SecondShare - ThirdShare :
+            month == SecondHarvest ? SecondShare : month == ThirdHarvest ? ThirdShare : 0);
     public int MonthsUntilNext(int month)
     {
         var main = (HarvestMonth - month + 11) % 12;
-        return SecondHarvest == 0 ? main : Math.Min(main, (SecondHarvest - month + 11) % 12);
+        if (SecondHarvest == 0) return main;
+        var next = Math.Min(main, (SecondHarvest - month + 11) % 12);
+        return ThirdHarvest == 0 ? next : Math.Min(next, (ThirdHarvest - month + 11) % 12);
     }
     public IEnumerable<int> Harvests()
     {
         yield return HarvestMonth;
         if (SecondHarvest != 0) yield return SecondHarvest;
+        if (ThirdHarvest != 0) yield return ThirdHarvest;
     }
 }
 public sealed record FoodCrossing(string? FromPort, string? ToPort, double AccessKm = 0, double TransferKm = 0);

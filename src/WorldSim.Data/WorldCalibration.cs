@@ -206,10 +206,10 @@ internal sealed partial class WorldCalibration
             // An entire urban belt cannot be supplied by the three farms
             // with the largest per-capita output. Rank real surpluses by volume.
             var suppliers = nation.Country.Regions.Where(region => region.Id != hub && !reserved.Contains(region.Id))
-                .OrderByDescending(region => nation.Id == "RUS"
+                .OrderByDescending(region => nation.Id is "RUS" or "BRA"
                     ? harvestByRegion[region.Id] - 12 * demandByRegion[region.Id]
                     : harvestByRegion[region.Id] / demandByRegion[region.Id])
-                .Take(nation.Id == "RUS" ? 16 : 3).ToArray();
+                .Take(nation.Id is "RUS" or "JPN" or "BRA" ? 16 : 3).ToArray();
             return suppliers.SelectMany(source => nation.Country.Regions.Where(target => target.Id != source.Id &&
                     (!reserved.Contains(target.Id) || harvestByRegion[target.Id] < 6 * demandByRegion[target.Id]))
                 .Select(target => new FoodLink(source.Id, target.Id, 0.52 * demandByRegion[target.Id])));
@@ -252,7 +252,10 @@ internal sealed partial class WorldCalibration
             .Select(row => new ObservedHarvest(row.Key, new(_world.Start.Year, row.Value.Food!.HarvestMonth, 1)))
             .Concat(_nations.Where(nation => _opening.FoodSupply.GetValueOrDefault(nation.Id)?.SelfSufficiency is not null &&
                 _opening.Countries.GetValueOrDefault(nation.Id)?.Food is null)
-                .SelectMany(nation => nation.Country.Regions.SelectMany(region => calendars[region.Id].Harvests()).Distinct()
+                // The opening self-sufficiency ratio covers the full year.
+                // A random shock to a continuous component would count losses twice.
+                .SelectMany(nation => nation.Country.Regions.SelectMany(region =>
+                    calendars[region.Id].ContinuousShare > 0 ? Enumerable.Range(1, 12) : calendars[region.Id].Harvests()).Distinct()
                     .Select(month => new ObservedHarvest(nation.Id, new(_world.Start.Year, month, 1)))));
         return original with
         {
@@ -317,7 +320,10 @@ internal sealed partial class WorldCalibration
                     var popularity = AmericanState.For(to.Id) is { } us
                         ? Math.Clamp(us.Lodging * 4000 / Math.Max(1L, to.Population), .55, 2.8)
                         : RegionalProfile.Specialization(to.Id) == "Tourism" ? 1.8 : 1;
-                    var trips = size * .15 * popularity / (1 + distance / 1300);
+                    // Several links share one domestic travel budget. Leisure
+                    // travel cannot grow in proportion to the number of hubs.
+                    var frequency = RegionalProfile.RegionalMarket(country) ? .054 : .15;
+                    var trips = size * frequency * popularity / (1 + distance / 1300);
                     var day = distance < 240 ? .48 : distance < 600 && !air ? .12 : .012;
                     return new PassengerLink(route.From, route.To, mode, Count(trips * .19), trips * (1 - day), trips * day,
                         nights, (air ? 26 + .04 * distance : 2 + .036 * distance) * (.4 + .6 * _owners[route.To].Prosperity),
@@ -363,9 +369,14 @@ internal sealed partial class WorldCalibration
             .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var port = original.Terminals.Where(item => item.Mode == "port")
             .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        if (_regionById.ContainsKey("IN-WB"))
+            port.TryAdd("IN-WB", new("port-kolkata", "Kolkata", "port", "IN-WB", 88.302, 22.54, new(0, 0, 0)));
         foreach (var (region, site) in port)
         {
             var capacity = Math.Max(.02, _regionById[region].Population / 40_000d * _workServices.PortCapacityFactor(region));
+            // Remote North Atlantic ports must handle normal consumption
+            // and replenishment, including seasonal interruptions.
+            if (region is "GRL" or "FRO") capacity = Math.Max(capacity, _regionById[region].Population / 40000d * 1.85);
             if (site.SmallLanding) capacity = Math.Min(.25, capacity);
             port[region] = site with
             {
@@ -459,7 +470,12 @@ internal sealed partial class WorldCalibration
                       from host in _nations
                       where IslandEconomy.LabourAccess(origin.Id, host.Id)
                       select (origin.Hub.Id, host.Hub.Id);
-        var links = routes.Concat(TwoWay(compact)).Concat(TwoWay(local)).Concat(TwoWay(workplaces)).Concat(DomesticConnections()).Distinct().Select(route =>
+        var andes = from host in _nations
+                    where host.Id is "COL" or "PER" or "ECU" or "CHL" or "BRA" or "ARG" or "ESP" or "USA"
+                    let departure = host.Id switch { "COL" => "VE-S", "BRA" => "VE-F", "ECU" or "PER" => "VE-V", _ => "VE-A" }
+                    where _owners.GetValueOrDefault(departure)?.Id == "VEN"
+                    select (departure, host.Hub.Id);
+        var links = routes.Concat(TwoWay(compact)).Concat(TwoWay(andes)).Concat(TwoWay(local)).Concat(TwoWay(workplaces)).Concat(DomesticConnections()).Distinct().Select(route =>
         {
             var scale = Math.Min(_regionById[route.From].Population, _regionById[route.To].Population);
             var capacity = Count(scale * 0.00032);

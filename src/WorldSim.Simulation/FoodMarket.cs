@@ -38,10 +38,13 @@ internal sealed class FoodMarket
             foreach (var country in scenario.Countries)
             {
                 var months = IslandEconomy.For(country.Id)?.FoodMonths ?? DrylandProfile.For(country.Id)?.Buffer
-                    ?? ExporterProfile.For(country.Id)?.FoodReserve ?? 0;
-                if (months > 0)
-                    foreach (var region in country.Regions)
-                        _reserveMonths[regionIndex[region.Id]] = months;
+                    ?? ExporterProfile.For(country.Id)?.FoodReserve ?? EconomicHistory.Emerging(country.Id)?.FoodReserve ?? 0;
+                foreach (var region in country.Regions)
+                {
+                    var target = country.Id == "JPN" ? region.Id == "JP-47" ? 5 : 3.5 :
+                        HomeRule.Applies(country.Id, region.Id) ? 4 : months;
+                    if (target > 0) _reserveMonths[regionIndex[region.Id]] = target;
+                }
             }
         _definition = definition;
         _openingYear = start.Year;
@@ -128,6 +131,31 @@ internal sealed class FoodMarket
                     routes[i] = route with { Capacity = 0 };
             }
         }
+        if (owners != null && world.Countries.Any(c => c.EconomyReport?.Petroleum?.FuelGap > .01))
+        {
+            if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
+            foreach (var (i, route) in routes.Index())
+            {
+                double Gap(int region) => world.Countries[owners[region]].EconomyReport?.Petroleum?.FuelGap ?? 0;
+                routes[i] = route with { Capacity = route.Capacity * (1 - .6 * Math.Max(Gap(route.From), Gap(route.To))) };
+            }
+        }
+        // Farm-to-market capacity responds to the last completed transport month,
+        // before any port or shipping allocation. Never mutate the opening routes.
+        if (owners != null && world.Countries.Any(c => c.Id == "BRA"))
+        {
+            foreach (var (i, route) in routes.Index())
+            {
+                if (world.Countries[owners[route.From]].Id != "BRA" ||
+                    world.Regions[route.From].Transport is not { } road) continue;
+                if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
+                var water = road.Activity?.Navigability ?? 0;
+                var access = .64 + .003 * road.MotorwayAccess + .002 * road.RailAccess + .19 * water;
+                var external = owners[route.From] != owners[route.To];
+                var congestion = external ? world.Regions[route.From].Community?.Resilience?.Congestion ?? 0 : 0;
+                routes[i] = route with { Capacity = route.Capacity * Math.Min(1, access) * (1 - .28 * congestion) };
+            }
+        }
         if (_inland != null)
         {
             if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
@@ -181,6 +209,12 @@ internal sealed class FoodMarket
             if (month.Year == _openingYear) return crops;
             var region = world.Regions[index];
             var yield = (region.Community?.HarvestFactor ?? 1) * crops;
+            if (region.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(region.Id) is { Farm: > 0 } profile)
+            {
+                var mechanization = Math.Max(0, region.Technology / Math.Max(.01, region.TechnologyReference ?? 1) - 1);
+                var attrition = (.008 + Math.Max(0, -profile.AnnualPopulationTrend)) * (month.Year - _openingYear);
+                yield *= 1 - Math.Clamp(attrition - .24 * mechanization, 0, .28);
+            }
             if (_openingPopulation == null || month.Year <= _openingYear + 5 || region.Accounts?.Food is not { Demand: > 0 } food)
                 return yield;
             // Under pressure from a growing resident population, funded technology adoption

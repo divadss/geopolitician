@@ -1,0 +1,218 @@
+{
+  "VE-A": {
+    "area": "VE-A",
+    "sector": "Finance",
+    "income": 1.49,
+    "industry": 0.12,
+    "activity": 0.49,
+    "unemployment": 0.11,
+    "research": 1.049
+  },
+  "VE-B": {
+    "area": "VE-B",
+    "sector": "Energy",
+    "income": 1.22,
+    "industry": 0.47,
+    "activity": 0.43,
+    "unemployment": 0.13,
+    "research": 1.022
+  },
+  "VE-C": {
+    "area": "VE-C",
+    "sector": "Agriculture",
+    "income": 0.65,
+    "industry": 0.16,
+    "activity": 0.39,
+    "unemployment": 0.15,
+    "research": 0.965
+  },
+  "VE-D": {
+    "area": "VE-D",
+    "sector": "Vehicles",
+    "income": 1.09,
+    "industry": 0.37,
+    "activity": 0.44,
+    "unemployment": 0.14,
+    "research": 1.009
+  },
+  "VE-E": {
+    "area": "VE-E",
+    "sector": "Agriculture",
+    "income": 0.79,
+    "industry": 0.24,
+    "activity": 0.4,
+    "unemployment": 0.14,
+    "research": 0.979
+  },
+  "VE-F": {
+    "area": "VE-F",
+    "sector": "Mining",
+    "income": 1.17,
+    "industry": 0.51,
+    "activity": 0.42,
+    "unemployment": 0.15,
+    "research": 1.017
+  },
+  "VE-G": {
+    "area": "VE-G",
+    "sector": "Vehicles",
+    "income": 1.24,
+    "industry": 0.42,
+    "activity": 0.45,
+    "unemployment": 0.13,
+    "research": 1.024
+  },
+  "VE-H": {
+    "area": "VE-H",
+    "sector": "Agriculture",
+    "income": 0.76,
+    "industry": 0.25,
+    "activity": 0.41,
+    "unemployment": 0.16,
+    "research": 0.976
+  },
+  "VE-I": {
+    "area": "VE-I",
+    "sector": "Energy",
+    "income": 1.04,
+    "industry": 0.43,
+    "activity": 0.41,
+    "unemployment": 0.14,
+    "research": 1.004
+  },
+  "VE-J": {
+    "area": "VE-J",
+    "sector": "Agriculture",
+    "income": 0.78,
+    "industry": 0.24,
+    "activity": 0.4,
+    "unemployment": 0.15,
+    "research": 0.978
+  },
+  "VE-K": {
+    "area": "VE-K",
+    "sector": "Transport",
+    "income": 0.99,
+    "industry": 0.27,
+    "activity": 0.44,
+    "unemployment": 0.13,
+    "research": 0.999
+  },
+  "VE-L": {
+    "area": "VE-L",
+    "sector": "Tourism",
+    "income": 0.91,
+    "industry": 0.19,
+    "activity": 0.42,
+    "unemployment": 0.12,
+    "research": 0.991
+  },
+  "VE-M": {
+    "area": "VE-M",
+    "sector": "IT and communications",
+    "income": 1.28,
+    "industry": 0.24,
+    "activity": 0.46,
+    "unemployment": 0.12,
+    "research": 1.028
+  },
+  "VE-N": {
+    "area": "VE-N",
+    "sector": "Energy",
+    "income": 1.34,
+    "industry": 0.56,
+    "activity": 0.41,
+    "unemployment": 0.12,
+    "research": 1.034
+  },
+  "VE-O": {
+    "area": "VE-O",
+    "sector": "Tourism",
+    "income": 1.01,
+    "industry": 0.14,
+    "activity": 0.43,
+    "unemployment": 0.15,
+    "research": 1.001
+  },
+  "VE-P": {
+    "area": "VE-P",
+    "sector": "Agriculture",
+    "income": 0.76,
+    "industry": 0.24,
+    "activity": 0.41,
+    "unemployment": 0.16,
+    "research": 0.976
+  },
+  "VE-R": {
+    "area": "VE-R",
+    "sector": "Agriculture",
+    "income": 0.7,
+    "industry": 0.19,
+    "activity": 0.39,
+    "unemployment": 0.18,
+    "research": 0.97
+  },
+  "VE-S": {
+    "area": "VE-S",
+    "sector": "Transport",
+    "income": 0.91,
+    "industry": 0.24,
+    "activity": 0.45,
+    "unemployment": 0.13,
+    "research": 0.991
+  },
+  "VE-T": {
+    "area": "VE-T",
+    "sector": "Agriculture",
+    "income": 0.68,
+    "industry": 0.18,
+    "activity": 0.39,
+    "unemployment": 0.17,
+    "research": 0.968
+  },
+  "VE-U": {
+    "area": "VE-U",
+    "sector": "Agriculture",
+    "income": 0.79,
+    "industry": 0.29,
+    "activity": 0.4,
+    "unemployment": 0.15,
+    "research": 0.979
+  },
+  "VE-V": {
+    "area": "VE-V",
+    "sector": "Energy",
+    "income": 1.29,
+    "industry": 0.49,
+    "activity": 0.42,
+    "unemployment": 0.15,
+    "research": 1.029
+  },
+  "VE-X": {
+    "area": "VE-X",
+    "sector": "Transport",
+    "income": 1.01,
+    "industry": 0.21,
+    "activity": 0.41,
+    "unemployment": 0.19,
+    "research": 1.001
+  },
+  "VE-Y": {
+    "area": "VE-Y",
+    "sector": "Agriculture",
+    "income": 0.62,
+    "industry": 0.18,
+    "activity": 0.36,
+    "unemployment": 0.17,
+    "research": 0.962
+  },
+  "VE-Z": {
+    "area": "VE-Z",
+    "sector": "Tourism",
+    "income": 0.6,
+    "industry": 0.13,
+    "activity": 0.36,
+    "unemployment": 0.16,
+    "research": 0.96
+  }
+}

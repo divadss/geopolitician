@@ -1,0 +1,92 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void HimalayanTrafficCannotBypassTheIndianBorder()
+    {
+        var world = February.Value;
+        var trade = new InlandTrade(Scenario);
+        var country = world.Countries.Single(c => c.Id == "BTN");
+        var civic = country.Society!.Civic!;
+        CountryState Set(double border) => country with
+        {
+            Society = country.Society with
+            {
+                Civic = civic with { Relations = [new("IND", true, 1, 1, 0, border, true, 0, 0, 1)] }
+            }
+        };
+        Assert.Contains("Kolkata", trade.Gateway(world, "BTN")!.Value.Port);
+        Assert.Equal(.35, InlandTrade.CorridorAccess(world, Set(.35), "IND"));
+        Assert.Equal(0, InlandTrade.CorridorAccess(world, Set(0), "BGD"));
+        Assert.Equal(0, trade.Gateway(world with { Countries = world.Countries.Replace(country, Set(0)) }, "BTN")!.Value.Availability);
+        Assert.False(trade.Overseas("BTN", "IND"));
+        var closed = country.Development! with { Rural = country.Development.Rural! with { TransitAvailability = 0 } };
+        Assert.Equal(0, InlandTrade.Factor(country with { Development = closed }, country));
+    }
+
+    [Fact]
+    public void HimalayanProjectsAndPowerAreSettledOnce()
+    {
+        var world = February.Value;
+        var definition = Scenario.Countries.Single(c => c.Id == "BTN");
+        var country = world.Countries.Single(c => c.Id == "BTN");
+        var india = world.Countries.Single(c => c.Id == "IND");
+        Assert.InRange(definition.OpeningDemand!.InvestmentShare, .52, .53);
+        var programs = india.Progress!.Finance.Programs.Where(p => p.Recipient == "BTN").ToArray();
+        var works = Assert.Single(programs, p => p.Purpose == "Infrastructure" && p.Organization == "Development partnership");
+        Assert.Equal(works.GrantUsd + works.DisbursedUsd, country.Progress!.Finance.ProjectFundingUsd, 7);
+        Assert.True(works.DisbursedUsd > 0);
+        Assert.Equal(works.OutstandingUsd, works.DisbursedUsd);
+        Assert.Equal(.8 * 47.1 / 12, country.Progress.Finance.AidUsd, 6);
+        Assert.Equal(47.1 / 12 + .16 * country.Development!.Observation.NominalOutputUsd,
+            works.DisbursedUsd + country.Progress.Finance.AidUsd, 6);
+        Assert.InRange(country.Progress.LifeExpectancy, 61, 63);
+        var buyer = world.Power!.Countries["IND"];
+        var contract = Assert.Single(buyer.Contracts!, c => c.Carrier == 4 && c.Supplier == "BTN");
+        Assert.Equal(240, contract.Months);
+        Assert.True(contract.Minimum > 0);
+        Assert.Equal(12, Enumerable.Range(1, 12).Sum(PowerMarket.Flow), 6);
+        Assert.True(PowerMarket.Flow(7) > PowerMarket.Flow(1));
+        var regions = world.Regions.Where(r => definition.Regions.Any(d => d.Id == r.Id)).ToArray();
+        Assert.True(regions.Sum(r => r.Accounts!.Production.RealElectricity) > 0);
+        foreach (var region in regions)
+            Assert.Equal(region.Accounts!.Production.Gdp, region.Accounts.Expenditure.Gdp, 6);
+    }
+
+    [Fact]
+    public void RoyalCharterPausesInACrisisAndLeadsToAnElectedCabinet()
+    {
+        var world = February.Value;
+        var definition = Scenario.Countries.Single(c => c.Id == "BTN");
+        var country = world.Countries.Single(c => c.Id == "BTN");
+        var power = country.Politics!.Power;
+        Assert.Equal("Hereditary monarchy", power.Regime);
+        Assert.Equal(44, power.Leader.Age);
+        Assert.Contains(power.Blocs, b => b.Name == "Monastic community");
+        Assert.Equal(150, country.Assembly!.Seats.Values.Sum());
+        var date = new DateOnly(2001, 9, 1);
+        Assert.Equal(0, RoyalReform.Advance(power with { CrisisMonths = 1 }, country.Institutions!, date).Item1.CharterMonths);
+        var regions = definition.Regions.Select(r => (r, world.Regions.First(x => x.Id == r.Id), r.Population)).ToArray();
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        for (var month = 0; month < 82; month++)
+        {
+            var today = date.AddMonths(month);
+            country = ElectionCalendar.Advance(country, definition, today, events);
+            country = new PoliticalMonth(definition, country, today, 2000, events).Close(regions);
+        }
+        Assert.Equal(RoyalReform.Heir, country.Politics!.Power.Leader.Name);
+        Assert.Equal("Constitutional monarchy", country.Politics.Power.Regime);
+        Assert.Equal(47, country.Assembly!.Seats.Values.Sum());
+        Assert.NotEmpty(country.Assembly.Ballots!);
+        var appointed = ElectionCalendar.Advance(country, definition, country.Assembly.Pending!.Date, events);
+        Assert.Equal(RoyalReform.Heir, appointed.ParliamentaryOffices!.HeadOfState.Name);
+        Assert.NotNull(appointed.ParliamentaryOffices.HeadOfGovernment.Name);
+        Assert.NotEmpty(appointed.Assembly!.Cabinet!);
+        Assert.Equal(appointed.NextElection, ElectionCalendar.Restore(appointed, definition, appointed.Assembly.Election, null).NextElection);
+    }
+}

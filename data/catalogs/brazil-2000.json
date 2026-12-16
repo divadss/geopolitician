@@ -1,0 +1,245 @@
+{
+  "BR-AC": {
+    "area": "BR-AC",
+    "sector": "Agriculture",
+    "industry": 0.14,
+    "activity": 0.42,
+    "unemployment": 0.1,
+    "farm": 1.15,
+    "research": 0.96
+  },
+  "BR-AL": {
+    "area": "BR-AL",
+    "sector": "Agriculture",
+    "industry": 0.2,
+    "activity": 0.4,
+    "unemployment": 0.14,
+    "farm": 0.94,
+    "research": 0.96
+  },
+  "BR-AP": {
+    "area": "BR-AP",
+    "sector": "Services",
+    "industry": 0.12,
+    "activity": 0.4,
+    "unemployment": 0.13,
+    "farm": 0.43,
+    "research": 0.96
+  },
+  "BR-AM": {
+    "area": "BR-AM",
+    "sector": "Electronics",
+    "industry": 0.43,
+    "activity": 0.4,
+    "unemployment": 0.13,
+    "farm": 0.48,
+    "research": 1.04
+  },
+  "BR-BA": {
+    "area": "BR-BA",
+    "sector": "Agriculture",
+    "industry": 0.27,
+    "activity": 0.44,
+    "unemployment": 0.14,
+    "farm": 1.12,
+    "research": 0.96
+  },
+  "BR-CE": {
+    "area": "BR-CE",
+    "sector": "Tourism",
+    "industry": 0.23,
+    "activity": 0.43,
+    "unemployment": 0.12,
+    "farm": 0.7,
+    "research": 0.96
+  },
+  "BR-DF": {
+    "area": "BR-DF",
+    "sector": "Public administration",
+    "industry": 0.08,
+    "activity": 0.52,
+    "unemployment": 0.13,
+    "farm": 0.23,
+    "research": 1.12
+  },
+  "BR-ES": {
+    "area": "BR-ES",
+    "sector": "Mining",
+    "industry": 0.32,
+    "activity": 0.46,
+    "unemployment": 0.1,
+    "farm": 1.28,
+    "research": 0.96
+  },
+  "BR-GO": {
+    "area": "BR-GO",
+    "sector": "Agriculture",
+    "industry": 0.23,
+    "activity": 0.47,
+    "unemployment": 0.09,
+    "farm": 2.45,
+    "research": 0.96
+  },
+  "BR-MA": {
+    "area": "BR-MA",
+    "sector": "Agriculture",
+    "industry": 0.15,
+    "activity": 0.42,
+    "unemployment": 0.1,
+    "farm": 1.06,
+    "research": 0.96
+  },
+  "BR-MT": {
+    "area": "BR-MT",
+    "sector": "Agriculture",
+    "industry": 0.18,
+    "activity": 0.48,
+    "unemployment": 0.08,
+    "farm": 5.85,
+    "research": 0.96
+  },
+  "BR-MS": {
+    "area": "BR-MS",
+    "sector": "Agriculture",
+    "industry": 0.21,
+    "activity": 0.47,
+    "unemployment": 0.08,
+    "farm": 3.34,
+    "research": 0.96
+  },
+  "BR-MG": {
+    "area": "BR-MG",
+    "sector": "Mining",
+    "industry": 0.33,
+    "activity": 0.46,
+    "unemployment": 0.1,
+    "farm": 1.44,
+    "research": 1.04
+  },
+  "BR-PA": {
+    "area": "BR-PA",
+    "sector": "Mining",
+    "industry": 0.29,
+    "activity": 0.42,
+    "unemployment": 0.11,
+    "farm": 0.87,
+    "research": 0.96
+  },
+  "BR-PB": {
+    "area": "BR-PB",
+    "sector": "Agriculture",
+    "industry": 0.18,
+    "activity": 0.41,
+    "unemployment": 0.12,
+    "farm": 0.73,
+    "research": 0.96
+  },
+  "BR-PR": {
+    "area": "BR-PR",
+    "sector": "Agriculture",
+    "industry": 0.3,
+    "activity": 0.49,
+    "unemployment": 0.09,
+    "farm": 2.54,
+    "research": 1.04
+  },
+  "BR-PE": {
+    "area": "BR-PE",
+    "sector": "Services",
+    "industry": 0.23,
+    "activity": 0.44,
+    "unemployment": 0.15,
+    "farm": 0.61,
+    "research": 0.96
+  },
+  "BR-PI": {
+    "area": "BR-PI",
+    "sector": "Agriculture",
+    "industry": 0.14,
+    "activity": 0.42,
+    "unemployment": 0.09,
+    "farm": 1.2,
+    "research": 0.96
+  },
+  "BR-RJ": {
+    "area": "BR-RJ",
+    "sector": "Energy",
+    "industry": 0.27,
+    "activity": 0.47,
+    "unemployment": 0.13,
+    "farm": 0.18,
+    "research": 1.12
+  },
+  "BR-RN": {
+    "area": "BR-RN",
+    "sector": "Energy",
+    "industry": 0.24,
+    "activity": 0.42,
+    "unemployment": 0.12,
+    "farm": 0.84,
+    "research": 0.96
+  },
+  "BR-RS": {
+    "area": "BR-RS",
+    "sector": "Agriculture",
+    "industry": 0.31,
+    "activity": 0.51,
+    "unemployment": 0.09,
+    "farm": 2.27,
+    "research": 1.04
+  },
+  "BR-RO": {
+    "area": "BR-RO",
+    "sector": "Agriculture",
+    "industry": 0.17,
+    "activity": 0.45,
+    "unemployment": 0.08,
+    "farm": 1.95,
+    "research": 0.96
+  },
+  "BR-RR": {
+    "area": "BR-RR",
+    "sector": "Agriculture",
+    "industry": 0.12,
+    "activity": 0.43,
+    "unemployment": 0.1,
+    "farm": 1.32,
+    "research": 0.96
+  },
+  "BR-SC": {
+    "area": "BR-SC",
+    "sector": "Manufacturing",
+    "industry": 0.39,
+    "activity": 0.51,
+    "unemployment": 0.07,
+    "farm": 1.69,
+    "research": 1.12
+  },
+  "BR-SP": {
+    "area": "BR-SP",
+    "sector": "Vehicles",
+    "industry": 0.36,
+    "activity": 0.5,
+    "unemployment": 0.12,
+    "farm": 0.55,
+    "research": 1.12
+  },
+  "BR-SE": {
+    "area": "BR-SE",
+    "sector": "Energy",
+    "industry": 0.27,
+    "activity": 0.43,
+    "unemployment": 0.11,
+    "farm": 0.75,
+    "research": 0.96
+  },
+  "BR-TO": {
+    "area": "BR-TO",
+    "sector": "Agriculture",
+    "industry": 0.15,
+    "activity": 0.43,
+    "unemployment": 0.09,
+    "farm": 1.78,
+    "research": 0.96
+  }
+}

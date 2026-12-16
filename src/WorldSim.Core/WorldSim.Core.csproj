@@ -1,5 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../data/catalogs/japan-2000.json" LogicalName="japan-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/venezuela-2000.json" LogicalName="venezuela-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/brazil-2000.json" LogicalName="brazil-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/north-sea-2000.json" LogicalName="north-sea-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/regional-markets-2000.json" LogicalName="regional-markets-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/advanced-2000.json" LogicalName="advanced-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/emerging-2000.json" LogicalName="emerging-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/development-2000.json" LogicalName="development-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/commerce-2000.json" LogicalName="commerce-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/china-provinces-2000.json" LogicalName="china-provinces-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/rural-2000.json" LogicalName="rural-2000.json" />

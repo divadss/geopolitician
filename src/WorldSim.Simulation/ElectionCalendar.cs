@@ -30,12 +30,13 @@ internal static class ElectionCalendar
             ExecutiveCycle = ExecutiveCalendar.Initialize(definition),
             ParliamentaryOffices = ParliamentaryCalendar.Initialize(definition.ParliamentaryProfile),
             NationalOffice = OpeningCabinet(definition),
-            Assembly = AssemblyCalendar.Initialize(definition.Assembly, start),
+            Assembly = JapaneseDiet.Opening(AssemblyCalendar.Initialize(definition.Assembly, start), definition.Id, start),
         };
 
     public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,
         Func<string, WorldEvent?>? readEvent)
     {
+        if (state.Politics?.Power.CharterAdopted != null) definition = state.Politics.WithParties(definition);
         var restored = RestoreLegislature(state, definition, date, readEvent);
         restored = ParliamentaryCalendar.RestoreHeadOfState(restored, definition, date);
         var executive = ExecutiveCalendar.Restore(state, definition, date);

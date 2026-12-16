@@ -68,7 +68,8 @@ internal sealed partial class PoliticalMonth
         var old = Previous?.Pact;
         var changed = old?.Term != term;
         var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!;
-        var members = state.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet.ToArray() : [lead.Id];
+        var members = presidential?.Partners.ToArray() ??
+            (state.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet.ToArray() : [lead.Id]);
         var priority = issue switch
         {
             "Public debt" or "Cost of living" => "Tax reform",
@@ -154,6 +155,14 @@ internal sealed partial class PoliticalMonth
         var policy = sponsor != null ? Policies.MaxBy(k => Math.Abs(Position(sponsor.Program, k) - Position(lead.Program, k)))! :
             fallback is "Executive powers" or "Electoral safeguards" || goal == null ? fallback : goal.Policy;
         sponsor ??= parties.FirstOrDefault(p => p.Id == goal?.Sponsor) ?? lead;
+        if (EconomicHistory.Advanced(country.Id) != null && Policies.Contains(policy) && prior != null)
+        {
+            var recent = prior.Bills.Where(b => b.Proposed > date.AddMonths(-21)).Select(b => b.Title).ToHashSet();
+            if (recent.Contains(policy))
+                policy = Policies.Where(k => !recent.Contains(k)).MaxBy(k =>
+                    Math.Abs(Position(sponsor.Program, k) - 50) + (k == fallback ? 15 : 0) +
+                    (k == "Tax reform" ? 20 * (economy.Funding?.Stress ?? 0) : 0) + 10 * Draw("agenda/" + k)) ?? policy;
+        }
         var sign = policy == goal?.Policy && sponsor.Id == goal.Sponsor ? Direction(goal) :
             policy is "Tax reform" or "Migration" or "Trade" or "Cooperation" or "Regional powers" or "Clean energy"
                 && Position(sponsor.Program, policy) < 50 ? -1 : 1;

@@ -134,12 +134,19 @@ public sealed class EconomicAccountsTests
                     : Math.Round(residents * Math.Clamp(development.Ages.WorkingAge /
                         (development.Observation.Population * development.Ages.InitialWorkingShare), 0.5, 2));
                 if (development is not null && beforeSettlement.Countries.First(c => c.Id == owner).EconomyReport is { } report &&
-                    report.Labour.RetirementAge != RetirementRules.Mean(owner, scenario.Start.Year))
+                    (report.Labour.RetirementAge != RetirementRules.Mean(owner, scenario.Start.Year) || MatureEconomy.Applies(owner)))
                 {
                     var baseline = scenario.Countries.First(c => c.Id == owner).Regions.Sum(r => r.Population);
                     var pensionShare = (double)scenario.Pensions!.Value.First(p => p.CountryId == owner).OpeningBeneficiaries / baseline;
                     var pensionBasis = Math.Round(residents * Math.Clamp(development.Ages.Seniors /
                         (development.Observation.Population * development.Ages.InitialSeniorShare), 0.5, 2));
+                    if (MatureEconomy.Applies(owner))
+                    {
+                        var additionalSeniors = Math.Clamp((double)development.Ages.Seniors / development.Observation.Population
+                            - development.Ages.InitialSeniorShare, 0, .22);
+                        var participation = Math.Clamp(10 * report.Labour.Vacancies / Math.Max(1, report.Labour.Workforce), 0, .35);
+                        equivalent += Math.Round(pensionBasis * additionalSeniors * participation);
+                    }
                     equivalent += Math.Round(pensionBasis * pensionShare * (report.Labour.RetirementAge - RetirementRules.Mean(owner, scenario.Start.Year)) / 20);
                 }
                 var workforce = equivalent * laborForceShare - accounts.RecoveringServicePersonnel;

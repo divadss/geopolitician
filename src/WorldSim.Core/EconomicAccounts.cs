@@ -15,6 +15,8 @@ public sealed record ProductionAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double FoodDistribution = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PlayerOutput = 0)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double RealElectricity { get; init; }
     public double Gdp => Industry.ValueAdded + Services.ValueAdded + Agriculture + Energy + PublicServices + ProductTaxes + Defense + FoodDistribution + PlayerOutput;
 }
 

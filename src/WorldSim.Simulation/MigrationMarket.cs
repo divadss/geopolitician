@@ -56,10 +56,12 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             item => item.Sovereign ?? item.RecognizedTerritory, StringComparer.Ordinal);
         // Only inferred limits adapt to this year's migration pressure. Explicit
         // housing, transport and admission limits remain binding.
+        var reports = world.Countries.ToDictionary(c => c.Id, c => c.EconomyReport);
         var pressure = scenario.Countries.ToDictionary(c => c.Id, c =>
         {
             var population = Math.Max(1d, c.Regions.Sum(r => r.Population));
-            var net = (NetTarget(c, month.Year) ?? 0) / population;
+            var net = (NetTarget(c, month.Year) ?? 0) / population -
+                .0216 * (reports.GetValueOrDefault(c.Id)?.Petroleum?.DeparturePressure ?? 0);
             // Hosts do not evict prior arrivals when inflows subside. Phase
             // out temporary sharing over three years as housing catches up.
             var sharing = Math.Max(0, net - .01);
@@ -124,7 +126,6 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             .GroupBy(r => Owner(r.FromRegionId)).ToDictionary(g => g.Key, g => g.Sum(r => (long)r.MonthlyCapacity));
         var seniorShares = world.Countries.ToDictionary(c => c.Id, c =>
             (c.Development?.Ages.Seniors ?? 0) / (double)Math.Max(1L, c.Development?.Observation.Population ?? 1));
-        var reports = world.Countries.ToDictionary(c => c.Id, c => c.EconomyReport);
         var political = new List<Offer>();
         var plans = _routes.Select(route =>
         {
@@ -141,6 +142,12 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var housing = (origin.Housing?.RentBurden ?? .23) - (target.Housing?.RentBurden ?? .23);
                 var jobs = from == to ? .65 * (target.Employment - origin.Employment) + .22 * pay :
                     RegionalBalance.Recruitment(reports.GetValueOrDefault(from), reports.GetValueOrDefault(to));
+                if (from == to && from == "JPN")
+                {
+                    double Pull(RegionState r) => 4 * (RegionalProfile.For(r.Id)?.AnnualPopulationTrend ?? 0) +
+                        .12 * (r.Community?.EmploymentShift ?? 0) + .08 * (r.Community?.Delivery ?? .5);
+                    jobs += Pull(target) - Pull(origin) + .25 * housing;
+                }
                 if (from == to && RegionalProfile.LargeMarket(from))
                 {
                     // Retirement moves favour mild winters, affordable housing and available care.
@@ -160,6 +167,14 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     var remoteness = .10 * distanceCost + .20 * isolation[origin.Id] * decline;
                     jobs += retirement + .55 * tax + Local(target.Id) - Local(origin.Id) + metro + remoteness;
                 }
+                if (from == to && EconomicHistory.Advanced(to) != null)
+                    jobs += 2 * ((target.Community?.EmploymentShift ?? 0) - (origin.Community?.EmploymentShift ?? 0));
+                if (from == to && EconomicHistory.Emerging(to) != null)
+                {
+                    var opportunity = target.Employment - origin.Employment;
+                    var pressure = (target.Community?.InformalHousing ?? 0) - (origin.Community?.InformalHousing ?? 0);
+                    jobs += Math.Clamp(.8 * opportunity - .45 * pressure, -.12, .12);
+                }
                 if (from == to && DevelopmentPlanning.Registration(to, target.Id))
                 {
                     var urban = (target.Community?.Urban ?? .5) - (origin.Community?.Urban ?? .5);
@@ -171,7 +186,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 }
                 attractiveness = Math.Clamp(attractiveness + jobs + .35 * housing, 0, 1);
             }
-            var freeMovement = from != to && (OrganizationPolicy.LabourAccess(world, from, to));
+            var freeMovement = from != to && !HomeRule.Applies(from, origin.Id) &&
+                !HomeRule.Applies(to, target.Id) && OrganizationPolicy.LabourAccess(world, from, to);
             if (from != to)
             {
                 var diaspora = networks.GetValueOrDefault(from)?.GetValueOrDefault(to)?.Residents ?? 0;
@@ -182,6 +198,21 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var preference = ReturnPriority(to) ? 1.65 : 1;
                 attractiveness = Math.Min(1, attractiveness + preference * (ties + returning));
                 if (freeMovement) attractiveness += .10 * (1 - attractiveness);
+            }
+            if (from != to)
+            {
+                var oil = reports.GetValueOrDefault(from)?.Petroleum;
+                var recovery = reports.GetValueOrDefault(to)?.Petroleum;
+                var push = oil?.DeparturePressure ?? 0;
+                var returnees = recovery is { Stress: < .10, Scarring: > .05 } ?
+                    networks.GetValueOrDefault(to)?.GetValueOrDefault(from)?.Residents ?? 0 : 0;
+                if (push > 0 || returnees > 0)
+                {
+                    var extra = Math.Min(8 * route.MonthlyCapacity, (int)Math.Floor(
+                        7 * route.MonthlyCapacity * push + .001 * returnees));
+                    route = route with { MonthlyCapacity = route.MonthlyCapacity + extra };
+                    attractiveness = Math.Min(1, attractiveness + push + (returnees > 0 ? .06 : 0));
+                }
             }
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
@@ -381,12 +412,22 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         var regionOwners = _regions.Select(region => region.RegionId).ToLookup(owner, StringComparer.Ordinal);
         var entries = new Dictionary<string, Queue<MigrationSlot>>(StringComparer.Ordinal);
         var exits = new List<MigrationSlot>();
+        var economic = world.Countries.Where(c => c.EconomyReport?.Petroleum != null)
+            .ToDictionary(c => c.Id, c => c.EconomyReport!.Petroleum!);
         foreach (var target in targets)
         {
             var observed = (long)target.Net!.Value;
             var monthly = observed * month.Month / 12 - observed * (month.Month - 1) / 12;
             var alreadyArrived = immigration.GetValueOrDefault(target.Id);
             var alreadyLeft = emigration.GetValueOrDefault(target.Id);
+            // Do not cancel crisis departures with the historical residual pool.
+            if (economic.TryGetValue(target.Id, out var oil))
+            {
+                var pressure = oil.DeparturePressure;
+                monthly -= (long)Math.Round(openingPopulation[target.Id] * .0018 * pressure);
+                if (oil is { Stress: < .10, Scarring: > .05 })
+                    monthly += (long)Math.Round(.001 * (networks.GetValueOrDefault(target.Id)?.Values.Sum(c => (double)c.Residents) ?? 0));
+            }
             var residual = monthly - alreadyArrived + alreadyLeft;
             if (residual == 0) continue;
 

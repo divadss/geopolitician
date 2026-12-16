@@ -47,7 +47,10 @@ internal static class PoliticalCatalogLoader
             var baseline = baselines?.GetValueOrDefault(country.Id);
             var chamber = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly;
             if (baseline != null && (baseline.Turnout is < 0 or > 100 || baseline.Parties.Any(entry =>
-                chamber?.Opening.Seats.ContainsKey(entry.Key) != true || entry.Value is
+                // A party founded after the previous poll may have a platform,
+                // but cannot receive a vote share from that election.
+                chamber?.Parties.ContainsKey(entry.Key) != true ||
+                entry.Value.Votes.HasValue && !chamber.Opening.Seats.ContainsKey(entry.Key) || entry.Value is
             { Market: < 0 or > 100 } or { Progress: < 0 or > 100 } or { Welfare: < 0 or > 100 } or
             { Liberties: < 0 or > 100 } or { Openness: < 0 or > 100 } or { Secularism: < 0 or > 100 } or
             { Devolution: < 0 or > 100 } or { Votes: < 0 or > 100 })))

@@ -79,6 +79,11 @@ internal sealed partial class WorldCalibration
             routes[index] = link with { Shipping = new(from, to) };
         }
         RegionalFoodTrade(market, routes);
+        // Year-round supply contracts reserve additional capacity on existing
+        // routes. Port congestion, weather and available food still bind.
+        for (var j = 0; j < routes.Count; j++)
+            if (routes[j].ToRegionId is "GRL" or "FRO" && routes[j].Shipping != null)
+                routes[j] = routes[j] with { MonthlyCapacity = routes[j].MonthlyCapacity * 1.55 };
         CalibrateFoodImports(market, routes, sites, Gateway, (from, to) => existing.Contains(("food", from, to)));
         double Inland(string id, CivilTerminal port)
         {

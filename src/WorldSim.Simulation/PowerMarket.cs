@@ -146,6 +146,9 @@ internal sealed partial class PowerMarket
         internal double IslandGenerationShare;
         internal double GridOutput => Output[4] * (1 - IslandGenerationShare);
         internal double GridDemand => Need[4] * (1 - IslandShare);
+        internal Dictionary<string, double>? WindWeights;
+        internal double Reservoir, PriceCap;
+        internal HydroBasin[]? Basins;
         internal double Lng, Sent, AtSea, Fees, Quota, Compliance, Temperature, Runoff, Fx, Efficiency,
             Welfare, Green, Finance, Gdp, Investment, Industry, Wealth, Technology, Weather, BaseOil;
         internal string? Accident;
@@ -197,7 +200,7 @@ internal sealed partial class PowerMarket
                     b.Deposit[k], b.Discovery[k], b.Capacity[k], b.Target[k],
                     Math.Max(0, Math.Min(b.Opening[k], b.Target[k]) - stock));
                 if (k == 0) b.Output[3] = used * .92;
-                if (k == 3) Dispatch(b);
+                if (k == 3) Dispatch(b, month);
             }
         }
         SaveNetwork(books, network);
@@ -209,6 +212,10 @@ internal sealed partial class PowerMarket
 
     internal static double OpeningProducts(EnergyOrigin origin) =>
         Math.Max(0, origin.Use[0] - origin.Generation[2] / Conversion[2]) * .92 / 12;
+
+    // Normalised monthly river flow. Only the weather anomaly persists into the next month.
+    internal static double Flow(int month) =>
+        ((ReadOnlySpan<double>)[.60, .55, .60, .74, .94, 1.25, 1.55, 1.60, 1.48, 1.16, .86, .67])[month - 1];
 
     internal static (double Temperature, double Runoff) Weather(int seed, DateOnly month, string country, PowerAccount? old)
     {
@@ -251,7 +258,16 @@ internal sealed partial class PowerMarket
         double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, month, key, b.Id);
         var latitude = d.Regions.Sum(r => r.Latitude * r.Population) / population;
         var winter = Math.Cos((month.Month - 1) * Math.PI / 6) * Math.Clamp(latitude / 55, -1, 1);
-        (b.Temperature, b.Runoff) = Weather(_scenario.EventSeed, month, b.Id, old);
+        var development = EconomicHistory.Development(b.Id);
+        var monsoon = development?.Monsoon == true;
+        double River(DateOnly at)
+        {
+            var wet = SeasonalClimate.Monsoon(_scenario.EventSeed, at, b.Id);
+            return monsoon ? Flow(at.Month) * (1 + .35 * wet) : 1 + .9 * wet;
+        }
+        var weather = old != null ? old with { Runoff = old.Runoff / River(month.AddMonths(-1)) } : old;
+        (b.Temperature, b.Runoff) = Weather(_scenario.EventSeed, month, b.Id, weather);
+        b.Runoff *= River(month);
         var heat = Math.Max(0, winter - .12 * b.Temperature);
         var cooling = Math.Max(0, .35 - winter + .10 * b.Temperature);
         var seasonal = d.Regions[0].HouseholdEnergySeason?[month.Month - 1] ?? (1 + .19 * heat + .1 * cooling - .085);
@@ -263,6 +279,12 @@ internal sealed partial class PowerMarket
         var baseLoad = demand / 12 * scale * normalisation;
         var exporter = ExporterProfile.For(b.Id);
         var elapsed = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
+        if (EconomicHistory.Emerging(b.Id) is { ElectricityGrowth: > 0 } loadGrowth)
+        {
+            var access = Math.Max(0, (state.Development?.Rural?.Electricity ?? 0) - (RuralProfile.For(b.Id)?.Electricity ?? 0));
+            baseLoad *= 1 + loadGrowth.ElectricityGrowth * Math.Clamp((elapsed - 5) / 12d, 0, 5) + .28 * access;
+        }
+        if (b.Id == "IND") baseLoad *= 1 + .017 * Math.Clamp(elapsed / 12d, 0, 5);
         if (exporter != null)
         {
             // Industrial electrification and summer cooling above the generic income response.
@@ -283,6 +305,14 @@ internal sealed partial class PowerMarket
         b.Sectors[4] = baseLoad * (.67 - industry) * (1 + .05 * (cooling - .5));
         b.Sectors[0] += baseLoad * d.Regions.Sum(r => r.Population *
             (world.Regions[_regions[r.Id]].Community?.Resilience?.ElectricityShare ?? .11 * (exporter?.Desalination ?? 0))) / population;
+        if (development != null)
+        {
+            if (RuralProfile.For(b.Id)?.Electricity is > 0 and { } initial && state.Development?.Rural?.Electricity is { } access)
+                b.Sectors[3] *= Math.Pow(Math.Clamp(access / initial, .5, 4), .8);
+            var connection = state.Progress?.Industry is { Sector: "Hydropower" } plant ? plant.OperatingShare :
+                Math.Clamp(elapsed / 48d, 0, 1);
+            b.Sectors[0] += development.IndustrialLoad / 12 * connection * Math.Pow(income, .5);
+        }
         b.Need[4] = b.Sectors.Sum();
         b.Weather = .08 * (heat + cooling - .85) + .2 * (1 - b.Runoff) * opening.Generation[4] / Math.Max(.001, opening.Demand);
         if (Draw("energy-incident") < .00024 * (2 - b.Wealth) * Math.Clamp(Math.Sqrt(opening.Demand / 60), .25, 4))
@@ -291,7 +321,45 @@ internal sealed partial class PowerMarket
             events.Add(new($"power-fault-{b.Id}-{month:yyyyMM}", "EnergyAccident", month.AddMonths(1), b.Id, b.Accident,
                 "Industrial energy accident", "Emergency shutdowns reduced available capacity and required repairs.", null));
         }
-        Invest(b, month, prices, winter, Draw("wind"), world);
+        var wind = Draw("wind");
+        if (EconomicHistory.Northern(b.Id) || b.Id is "DEU" or "NLD" or "BEL")
+            wind = .55 * RandomEventCalendar.Sample(_scenario.EventSeed, month, "wind", "North Sea") + .45 * wind;
+        if (b.Id == "DNK" && b.Profile is { } windMap)
+        {
+            var weights = windMap.Mix.ToDictionary(r => r.Key, r => r.Value[5] *
+                (.80 + .40 * RandomEventCalendar.Sample(_scenario.EventSeed, month, "regional-wind", r.Key)));
+            var sum = weights.Values.Sum();
+            if (sum > 0)
+            {
+                b.WindWeights = weights.ToDictionary(r => r.Key, r => r.Value / sum);
+                wind = Math.Clamp(wind + .6 * (sum - 1), 0, 1);
+            }
+        }
+        if (b.Id is "NOR" or "SWE")
+        {
+            // Reservoirs can shift production between months but cannot create
+            // additional water. Carry unused inflow forward in TWh.
+            var inflow = opening.Generation[4] / 12 * b.Runoff;
+            var reserve = old?.ReservoirTwh ?? 0;
+            var store = Math.Min(.07 * inflow, Math.Max(0, wind - .5) * .2 * inflow);
+            var release = Math.Min(reserve, Math.Max(0, .5 - wind) * .32 * inflow);
+            b.Reservoir = Math.Clamp(reserve + store - release, 0, opening.Generation[4] * .18);
+            if (inflow > 0) b.Runoff *= 1 + (reserve - b.Reservoir) / inflow;
+        }
+        var petroleum = state.EconomyReport?.Petroleum;
+        b.PriceCap = petroleum?.PriceCap ?? 0;
+        if (b.Id == "VEN" && opening.Generation[4] > 0)
+        {
+            // Store wet-season excess and draw on it in drought. Opening water is a stock.
+            var normal = opening.Generation[4] / 12;
+            var reserve = old?.ReservoirTwh ?? 1.2 * normal;
+            var inflow = normal * b.Runoff;
+            var release = Math.Min(reserve, Math.Max(0, normal - inflow) * .85);
+            var store = Math.Min(Math.Max(0, 3 * normal - reserve), .8 * Math.Max(0, inflow - normal));
+            b.Reservoir = reserve + store - release;
+            b.Runoff = (inflow + release - store) / normal;
+        }
+        Invest(b, month, prices, winter, wind, world);
         // Split primary demand into power station fuel and direct end uses, then refine crude once.
         var fuel = new[] { 2, 1, 0 };
         for (var k = 0; k < 3; k++)
@@ -314,6 +382,13 @@ internal sealed partial class PowerMarket
                 var stages = Math.Floor(old.GasBuildMonths / PowerConstruction.TrainMonths) / 4;
                 direct *= 1 + connected * stages * Math.Clamp((elapsed - 10) / 36d, 0, 1);
             }
+            // Recovered district heat displaces boiler gas, without a second
+            // electricity credit. Missing fuel reduces the next month's recovery.
+            if (k == 1 && b.Id is "DNK" or "FIN" or "SWE")
+            {
+                var thermal = (old?.Plants ?? b.Plants).Take(2).Sum(p => p.Output);
+                direct -= Math.Min(.25 * direct, .18 * thermal * Math.Max(0, winter));
+            }
             var domesticPrice = k == 1 ? old?.RetailGas ?? prices[k] : prices[k];
             b.Need[k] = direct * scale * Math.Pow(domesticPrice, -.16) * (k == 1 ? 1 + .18 * winter : 1)
                 + b.Plants[i].Output / Conversion[i];
@@ -321,7 +396,8 @@ internal sealed partial class PowerMarket
         // The primary oil series includes refining losses. Only end use is expressed in products.
         var boilerOil = b.Plants[2].Output / Conversion[2];
         // Replace the implicit opening road/rail/river component in end use.
-        var products = Math.Max(0, b.Need[0] - boilerOil) * .92;
+        var products = Math.Max(0, b.Need[0] - boilerOil) * .92 *
+            (1 + .055 * b.PriceCap + .03 * (petroleum?.Informal ?? 0));
         var implicitTransport = transport.Reference * scale * Math.Pow(prices[0], -.16);
         b.Need[3] = boilerOil + Math.Max(0, products - implicitTransport) + transport.Demand;
         if (opening.EstimatedFuels && opening.Extraction[1] == 0 && _paths[(1, b.Id)].Length == 0 &&
@@ -347,6 +423,7 @@ internal sealed partial class PowerMarket
         if (Atlas.Refineries.ContainsKey(b.Id))
             feed = Math.Max(feed, b.Capacity[3] * .83 - excess / .92);
         b.Need[0] = Math.Min(b.Capacity[3] * (b.Accident is null ? 1 : .55), Math.Max(0, feed - excess / .92));
+        b.Need[0] *= petroleum?.RefineryYield ?? 1;
         foreach (var t in Atlas.Terminals)
         {
             if (t.Country != b.Id || month.Year < t.Year) continue;
@@ -369,7 +446,13 @@ internal sealed partial class PowerMarket
             var target = days / 30 * b.Need[k];
             if (k == 1) target = days / 30 * opening.Use[k] / 12 * scale *
                 Math.Clamp(1 + .5 * Math.Cos((month.Month - 10) * Math.PI / 6) * latitude / 50, .4, 1.6);
-            b.Target[k] = b.Need[k] > 0 ? target : 0;
+            // Cycling a CHP plant off for a windy month does not empty
+            // its coal yard. Keep a working stock based on annual burn.
+            if (k == 2 && b.Id is "DNK" or "FIN" or "SWE")
+                target = Math.Max(target, 2 * opening.Use[k] / 12 * scale);
+            if (b.Id is "JPN" or "KOR" && k is 1 or 2)
+                target = Math.Max(target, opening.Use[k] / 12 * scale * (k == 1 ? 1.25 : 2.4));
+            b.Target[k] = b.Need[k] > 0 || k == 2 ? target : 0;
             b.Opening[k] = old?.Fuels[k].Closing ?? b.Target[k];
             if (k == 3) break;
             var baseline = opening.Extraction[k] / 12;
@@ -402,7 +485,16 @@ internal sealed partial class PowerMarket
             var depletionMonths = k == 0 && project == null && exporter is { OilGrowth: < 0 } ? 12 : 60;
             b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
                 (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion));
+            if (k == 0 && petroleum != null)
+                b.Capacity[k] *= 1 - .007 * (1 - petroleum.Maintenance);
             var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);
+            if (k == 0 && petroleum != null)
+            {
+                var profitable = Math.Clamp(FuelValue(0, prices[k]) / Math.Max(.01, 1.2 * petroleum.UnitCost), .35, 1);
+                extraction *= profitable * (petroleum.StrikeMonths > 0 ? .46 : 1) *
+                    (1 - .28 * petroleum.GridStress - .18 * (1 - petroleum.Expertise) -
+                        .21 * (1 - petroleum.DiluentCoverage) - .08 * (1 - petroleum.Maintenance));
+            }
             if (k == 0 && quota > 0)
             {
                 b.Quota = b.Capacity[k] * quota;

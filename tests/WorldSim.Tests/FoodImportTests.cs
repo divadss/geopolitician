@@ -64,19 +64,29 @@ public sealed class FoodImportTests
         var routes = market.Links.Where(l => owners[l.ToRegionId] == "JPN" && l.Shipping != null &&
             owners[l.FromRegionId] is "USA" or "CHN" or "FRA" or "THA").ToArray();
         Assert.Equal(47, buyers.Length);
-        Assert.Equal(1905.6333, routes.Sum(l => l.MonthlyCapacity), 4);
+        // The benchmark represents contracted imports. Spare port capacity
+        // allows domestic redistribution and replacement purchases after a bad harvest.
+        Assert.Equal(1905.6333, .60 * buyers.Sum(b => b.MonthlyDemand), 4);
+        Assert.All(routes, route => Assert.True(route.FlexibleImport));
         foreach (var buyer in buyers)
         {
             var links = routes.Where(l => l.ToRegionId == buyer.RegionId).ToArray();
-            Assert.Equal(.60 * buyer.MonthlyDemand, links.Sum(l => l.MonthlyCapacity), 7);
+            var deficit = Math.Max(0, buyer.MonthlyDemand - buyer.AnnualHarvest / 12);
+            Assert.Equal(.60 * buyer.MonthlyDemand * 1.95 + Math.Max(0, deficit - .60 * buyer.MonthlyDemand),
+                links.Sum(l => l.MonthlyCapacity), 7);
             Assert.All(links, link =>
             {
                 Assert.Equal(owners[link.FromRegionId], owners[ports[link.Shipping!.FromPort!].RegionId]);
                 Assert.Equal("JPN", owners[ports[link.Shipping.ToPort!].RegionId]);
             });
         }
+        // Spare routes compete for the same berths. Firm orders must fit even
+        // at measured ports whose capacities cannot be increased by calibration.
+        var firmShare = buyers.ToDictionary(b => b.RegionId, b => .60 * b.MonthlyDemand /
+            routes.Where(l => l.ToRegionId == b.RegionId).Sum(l => l.MonthlyCapacity));
         foreach (var group in routes.GroupBy(l => l.Shipping!.ToPort!))
-            Assert.True(ports[group.Key].MonthlyCapacity.Food >= group.Sum(l => l.MonthlyCapacity) - 1e-8);
+            Assert.True(ports[group.Key].MonthlyCapacity.Food >=
+                group.Sum(l => l.MonthlyCapacity * firmShare[l.ToRegionId]) - 1e-8);
 
         // Start Japan empty to make an urgent purchase in the first ordinary month.
         var engine = new WorldEngine(scenario);

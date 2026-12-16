@@ -312,17 +312,42 @@ const indicators = computed(() => {
           <div><dt>Monthly direct investment</dt><dd>{{ rates.format(region.district.market.investmentUsd) }} {{ t('million') }} USD</dd></div>
           <div><dt>Foreign capital stock</dt><dd>{{ rates.format(region.district.market.capitalUsd) }} {{ t('million') }} USD</dd></div>
         </template>
+        <template v-if="region.community.autonomy">
+          <div><dt>Regional governing party</dt><dd>{{ region.community.autonomy.government }}</dd></div>
+          <div><dt>Regional election</dt><dd>{{ calendarDate.format(new Date(region.community.autonomy.elected)) }}</dd></div>
+          <div><dt>Support for greater autonomy</dt><dd>{{ percentage.format(region.community.autonomy.support) }}</dd></div>
+          <div><dt>Regional income tax</dt><dd>{{ percentage.format(region.community.autonomy.taxRate) }}</dd></div>
+          <div><dt>Monthly block grant</dt><dd>{{ number.format(region.community.autonomy.blockGrant) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>Cost of living index</dt><dd>{{ number.format(region.community.autonomy.costIndex * 100) }}</dd></div>
+          <div><dt>Food reserves in months</dt><dd>{{ number.format(region.community.autonomy.foodMonths) }}</dd></div>
+          <div><dt>European Union</dt><dd>{{ region.community.autonomy.euMember ? t('Member') : t('Outside the EU') }}</dd></div>
+        </template>
         <div><dt>Local priority</dt><dd>{{ region.community.priority }}</dd></div>
         <div><dt>Local spending on public services</dt><dd>{{ number.format(region.localCurrency?.spending ?? region.community.localBudget) }} {{ t('million') }} {{ region.localCurrency?.code ?? country.currency }}</dd></div>
+        <div v-if="region.community.localReceipts"><dt>Retained tax revenue</dt><dd>{{ number.format(region.community.localReceipts) }} {{ t('million') }} {{ country.currency }}</dd></div>
+        <div v-if="region.community.employmentShift"><dt>Structural employment effect</dt><dd>{{ rates.format(100 * region.community.employmentShift) }} {{ t('pp') }}</dd></div>
+        <div v-if="!region.community.autonomy && region.community.federalTransfer"><dt>Net regional transfer</dt><dd>{{ number.format(region.community.federalTransfer) }} {{ t('million') }} {{ country.currency }}</dd></div>
+        <template v-if="region.community.stateBudget">
+          <div><dt>Shared tax receipts</dt><dd>{{ number.format(region.community.stateBudget.sharedRevenue) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>Debt to the federation</dt><dd>{{ number.format(region.community.stateBudget.debt) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>New federal loans</dt><dd>{{ number.format(region.community.stateBudget.borrowing) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>Regional interest payments</dt><dd>{{ number.format(region.community.stateBudget.interest) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>Regional principal repaid</dt><dd>{{ number.format(region.community.stateBudget.repayment) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>Informal employment</dt><dd>{{ percentage.format(region.community.stateBudget.informalWork) }}</dd></div>
+          <div><dt>Targeted family benefits</dt><dd>{{ number.format(region.community.stateBudget.familyAid) }} {{ t('million') }} {{ country.currency }}</dd></div>
+          <div><dt>Family benefit coverage</dt><dd>{{ percentage.format(region.community.stateBudget.coverage) }}</dd></div>
+        </template>
+        <div v-if="region.community.informalHousing"><dt>Residents in informal housing</dt><dd>{{ percentage.format(region.community.informalHousing) }}</dd></div>
         <div><dt>Delivery capacity</dt><dd>{{ percentage.format(region.community.delivery) }}</dd></div>
         <template v-if="region.community.resilience">
           <div><dt>Local tension</dt><dd>{{ percentage.format(region.community.resilience.tension) }}</dd></div>
           <div v-if="region.community.resilience.months"><dt>Months of unrest</dt><dd>{{ region.community.resilience.months }}</dd></div>
-          <div v-if="region.community.resilience.congestion"><dt>Tourism congestion</dt><dd>{{ percentage.format(region.community.resilience.congestion) }}</dd></div>
+          <div v-if="region.community.resilience.congestion"><dt>Pressure on local infrastructure</dt><dd>{{ percentage.format(region.community.resilience.congestion) }}</dd></div>
           <div v-if="region.community.resilience.visitorWater"><dt>Visitor water demand index</dt><dd>{{ percentage.format(region.community.resilience.visitorWater) }}</dd></div>
           <div><dt>Groundwater reserve</dt><dd>{{ percentage.format(region.community.resilience.groundwater) }}</dd></div>
           <div><dt>Water reuse</dt><dd>{{ percentage.format(region.community.resilience.recycling) }}</dd></div>
           <div><dt>Irrigation savings</dt><dd>{{ percentage.format(region.community.resilience.irrigation) }}</dd></div>
+          <div v-if="region.community.resilience.irrigationShortage"><dt>Unmet irrigation demand</dt><dd>{{ percentage.format(region.community.resilience.irrigationShortage) }}</dd></div>
           <div v-if="region.community.resilience.desalination"><dt>Desalination capacity</dt><dd>{{ percentage.format(region.community.resilience.desalination) }}</dd></div>
           <div v-if="region.community.resilience.construction"><dt>Desalination project</dt><dd>{{ percentage.format(region.community.resilience.construction) }}</dd></div>
           <div v-if="region.community.resilience.waterInvestment"><dt>Water investment</dt><dd>{{ number.format(region.community.resilience.waterInvestment) }} {{ t('million') }} {{ country.currency }}</dd></div>

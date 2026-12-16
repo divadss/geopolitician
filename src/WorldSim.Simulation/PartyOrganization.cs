@@ -99,6 +99,13 @@ internal sealed partial class PoliticalMonth
         var opposition = Adjust(a.Opposition, 12 + .45 * (100 - reputation) +
             .22 * Math.Abs(p.Program.Progress - axes.SocialProgress) + (a.Character == "Populist" ? 10 : 0), .04);
         var wings = BuildWings(p, power, a);
+        if (country.Id == "JPN" && p.Id == "JP13" && Draw("faction finance") < .004 + .01 * power.Patronage / 100)
+        {
+            var faction = Array.FindIndex(wings, w => w == wings.MaxBy(t => t.Share));
+            wings[faction] = wings[faction] with { Loyalty = Score(wings[faction].Loyalty - 20), Rank = 0 };
+            reputation = Score(reputation - 12);
+            Record("Party scandal", p.Name + " · " + wings[faction].Name, true);
+        }
         var leader = p.Leader;
         var congress = a.Congress;
         if (!civic && date.Month == 1 && (leader.Health < 25 || leader.Age > 81 ||
@@ -177,6 +184,7 @@ internal sealed partial class PoliticalMonth
     {
         string[] labels = power.Competition < 30 ? ["Reformers", "Traditionalists", "Technocrats"]
             : ["Reformers", "Traditionalists", "Regional delegates"];
+        if (country.Id == "JPN" && party.Id == "JP13") labels = ["Kōchikai", "Heisei Kenkyūkai", "Seiwa Seisaku Kenkyūkai"];
         var result = new PartyWing[3];
         for (var i = 0; i < 3; i++)
         {

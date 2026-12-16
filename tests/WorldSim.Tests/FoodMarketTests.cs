@@ -108,7 +108,7 @@ public sealed class FoodMarketTests : IDisposable
             ["GBR"] = .74
         };
         var pilot = scenario.Countries.Where(country => ratios.ContainsKey(country.Id)).ToArray();
-        var months = pilot.SelectMany(country => country.Regions).Select(region => profiles[region.Id].HarvestMonth).Distinct();
+        var months = Enumerable.Range(1, 12);
         var harvests = new Dictionary<string, double>();
         foreach (var month in months)
         {
@@ -116,8 +116,9 @@ public sealed class FoodMarketTests : IDisposable
             var settled = engine.Advance(opening with { Date = end }, true);
             var foods = settled.Regions.Select(region => region.Accounts!.Food!).ToArray();
             CloseEnough(foods.Sum(item => item.Imports), foods.Sum(item => item.Exports));
-            foreach (var region in settled.Regions.Where(region => profiles[region.Id].HarvestMonth == month))
-                harvests.Add(region.Id, region.Accounts!.Food!.Harvest);
+            // Annual supply now includes production outside the main harvest.
+            foreach (var region in settled.Regions)
+                harvests[region.Id] = harvests.GetValueOrDefault(region.Id) + region.Accounts!.Food!.Harvest;
         }
         foreach (var country in pilot)
         {
@@ -125,7 +126,7 @@ public sealed class FoodMarketTests : IDisposable
             var total = regional.Sum(profile => profile.MonthlyDemand) * 12 * ratios[country.Id];
             CloseEnough(total, regional.Sum(profile => profile.AnnualHarvest));
             CloseEnough(total, regional.Sum(profile => harvests[profile.RegionId]));
-            foreach (var month in regional.Select(profile => profile.HarvestMonth).Distinct())
+            foreach (var month in months.Where(m => regional.Any(p => p.Fraction(m) > 0)))
             {
                 var date = new DateOnly(2000, month, 1);
                 Assert.Contains(new ObservedHarvest(country.Id, date), scenario.HarvestWeather!.ObservedHarvests!.Value);

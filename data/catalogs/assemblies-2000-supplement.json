@@ -7524,6 +7524,9 @@
   },
   "THA": {
     "parties": {
+      "thai-rak-thai": {
+        "name": "Thai Rak Thai"
+      },
       "new-aspiration-party": {
         "name": "New Aspiration Party"
       },

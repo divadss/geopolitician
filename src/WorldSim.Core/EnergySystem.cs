@@ -32,6 +32,9 @@ public sealed record PowerGrid(string Region, double Generation, double Demand, 
 public sealed record StorageBook(double Capacity, double Opening, double Charge, double Discharge, double Closing, double Efficiency);
 public sealed record PowerPoint(DateOnly Month, double Price, double Demand, double Generation,
     double Fuel, double Weather, double Currency, double Grid, double Regulation);
+public sealed record HydroBasin(string Name, double Opening, double Inflow, double Release, double Spill,
+    double Stored, double Drought);
+
 public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, PowerGrid[] Regions, PowerFlow[] Purchases,
     StorageBook[] Storage, double[] Sectors, double Generation, double Demand, double Imports, double Exports,
     double Used, double Lost, double Spill, double Unserved, double Price, double Efficiency, double Poverty,
@@ -41,6 +44,10 @@ public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, Pow
     EnergyContract[]? Contracts = null, double GasPrice = 1, double WholesalePrice = 1,
     double LngImportCapacity = 0, double LngExportCapacity = 0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double ReservoirTwh { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public HydroBasin[]? Basins { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double GasBuildMonths { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

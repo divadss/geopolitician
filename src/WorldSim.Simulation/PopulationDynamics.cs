@@ -84,14 +84,49 @@ internal static class PopulationDynamics
             var deaths = i == 0 && underFive.HasValue ? youngest : (month.Deaths - youngest) * bands[i] * risks[i] / Math.Max(1e-12, weight);
             bands[i] = Math.Max(0, bands[i] * start / total - deaths);
         }
-        // Move one month of each five-year band. Descending order prevents double ageing.
+        // Five birth years per band plus arrivals since January. Separate them so a large
+        // cohort passes through retirement once, without immediately ageing its successors.
+        var cohorts = MatureEconomy.Applies(id) ? prior?.YearCohorts?.ToArray() ?? new double[102] : null;
+        var calendar = month.Published.AddMonths(-1).Month;
+        if (cohorts != null)
+        {
+            for (var i = 0; i < 17; i++)
+            {
+                var bucket = cohorts.AsSpan(i * 6, 6);
+                double survivors = 0;
+                foreach (var n in bucket) survivors += n;
+                if (survivors == 0)
+                {
+                    bucket.Fill(bands[i] / 5);
+                    bucket[0] *= (calendar - 1) / 12d;
+                    bucket[5] *= (13 - calendar) / 12d;
+                }
+                else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / survivors;
+            }
+        }
+        // Descending order prevents double ageing.
         for (var i = 16; i >= 0; i--)
         {
-            var ageing = bands[i] / 60;
+            var ageing = cohorts == null ? bands[i] / 60 : cohorts[i * 6 + 5] / (13 - calendar);
+            if (cohorts != null)
+            {
+                cohorts[i * 6 + 5] -= ageing;
+                if (i < 16) cohorts[(i + 1) * 6] += ageing;
+            }
             bands[i] -= ageing;
             bands[i + 1] += ageing;
         }
         bands[0] += month.Births;
+        if (cohorts != null)
+        {
+            cohorts[0] += month.Births;
+            if (calendar == 12)
+                for (var i = 0; i < cohorts.Length; i += 6)
+                {
+                    Array.Copy(cohorts, i, cohorts, i + 1, 5);
+                    cohorts[i] = 0;
+                }
+        }
         for (var i = 0; i < bands.Length; i++)
             bands[i] = Math.Max(0, bands[i] + month.NetMigration * (i < 3 ? .06 : i < 13 ? .078 : .008));
         var scale = month.Population / Math.Max(1e-9, bands.Sum());
@@ -101,6 +136,7 @@ internal static class PopulationDynamics
         return initial with
         {
             Bands = [.. bands],
+            YearCohorts = cohorts == null ? null : [.. cohorts],
             Children = young,
             Seniors = old,
             WorkingAge = month.Population - young - old,

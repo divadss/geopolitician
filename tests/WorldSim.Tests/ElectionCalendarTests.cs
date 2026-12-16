@@ -182,6 +182,15 @@ public sealed class ElectionCalendarTests
         var inaugurationDate = DateOnly.ParseExact(inauguration, "yyyy-MM-dd");
         var elected = engine.Advance(RestorePresidency(engine, "BRA", pollDate.AddDays(-1)), true);
         var cycle = Country(elected, "BRA").ExecutiveCycle!;
+        Assert.NotNull(cycle.Runoff);
+        Assert.Null(cycle.PendingTransition);
+        Assert.Equal(pollDate, cycle.Runoff.FirstRound);
+        var runoffDate = new DateOnly(pollDate.Year, 10, pollDate.Year == 2022 ? 30 : 25);
+        Assert.Equal(runoffDate, cycle.NextElection);
+        elected = engine.Advance(elected with { Date = runoffDate.AddDays(-1) }, true);
+        cycle = Country(elected, "BRA").ExecutiveCycle!;
+        Assert.Null(cycle.Runoff);
+        Assert.Equal(runoffDate, cycle.LastElection);
         var transition = cycle.PendingTransition!;
         Assert.Equal(inaugurationDate, transition.Inauguration);
         Assert.NotNull(transition.Winner?.Name);

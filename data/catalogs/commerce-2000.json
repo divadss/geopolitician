@@ -189,7 +189,7 @@
   "UZB": {"Imports": 0.1926, "Exports": 0.276158, "Investment": 0.006409, "Outward": 0.002, "Reserves": 763.3882},
   "VAT": {"Imports": 0, "Exports": 0, "Investment": 0.012, "Outward": 0.002, "Reserves": null},
   "VCT": {"Imports": 0.439648, "Exports": 0.262882, "Investment": 0.12, "Outward": 0.000632, "Reserves": 42.5842},
-  "VEN": {"Imports": 0, "Exports": 0, "Investment": 0.039635, "Outward": 0.004408, "Reserves": 12277.3103},
+  "VEN": {"Imports": 0.154, "Exports": 0.009, "Investment": 0.039635, "Outward": 0.004408, "Reserves": 12277.3103},
   "VNM": {"Imports": 0.494531, "Exports": 0.408371, "Investment": 0.036708, "Outward": 0.002, "Reserves": 3326.1477},
   "VUT": {"Imports": 0.392366, "Exports": 0.30184, "Investment": 0.067577, "Outward": 0.002, "Reserves": 41.3538},
   "WSM": {"Imports": 0.386882, "Exports": 0.147495, "Investment": 0, "Outward": 0.002, "Reserves": 68.1994},

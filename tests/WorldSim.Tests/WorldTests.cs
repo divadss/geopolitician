@@ -524,10 +524,15 @@ public sealed class WorldTests : IDisposable
         Assert.Equal(0.96008, usa.Opening!.Employment, 5);
         Assert.Equal(local.Employment, alabama.Employment, 5);
         Assert.NotEqual(usa.Opening.Employment, alabama.Employment);
-        Assert.Equal(0.95252, japan.Employment, 5);
+        var national = scenario.Countries.Single(country => country.Id == "JPN");
+        var prefecture = national.Regions.Single(r => r.Id == japan.Id).Opening!;
+        Assert.Equal(0.95252, national.Opening!.Employment, 5);
+        Assert.Equal(prefecture.Employment, japan.Employment, 5);
+        Assert.NotEqual(national.Opening.Employment, japan.Employment);
         Assert.Equal(78.2, usa.Opening.Satisfaction, 1);
         Assert.Equal(local.Satisfaction, alabama.Satisfaction, 5);
-        Assert.Equal(60.9, japan.Satisfaction, 1);
+        Assert.Equal(60.9, national.Opening.Satisfaction, 1);
+        Assert.Equal(prefecture.Satisfaction, japan.Satisfaction, 5);
         Assert.True(alabama.PurchasingPower > japan.PurchasingPower);
         Assert.True(japan.PurchasingPower > czechia.PurchasingPower);
         Assert.True(FirstRegion("VAT", regions).PurchasingPower > 0);

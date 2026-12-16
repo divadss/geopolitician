@@ -6,7 +6,7 @@ export interface Society {
   localBudget: number; currency: string; urban: number; waterStress: number; reefHealth?: number; pollution: number; resources: number
   generationShift: number; mobility: number; priority: string; reason: string; decisionId: string | null
   civic?: { risk: number; reputationLoss: number; integrationLoad: number; ventureCapital: number; techCycle: number
-    digitalExportsUsd: number; royaltiesUsd: number; riskPremium: number; dependency: number; autonomy: number
+    formalization?: number; serviceCapacity?: number; digitalExportsUsd: number; royaltiesUsd: number; riskPremium: number; dependency: number; autonomy: number
     relations: { partner: string; recognized: boolean; contact: number; commerce: number; dispute: number
       border: number; accord: boolean; breaches: number; mediation: number }[] }
   strata: { name: string; share: number; essentialShare: number; bufferMonths: number; opportunity: number; approval: number; relativeFertility?: number }[]
@@ -75,6 +75,9 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
             <dt>Domestic disruption</dt><dd>{{ percent(report.civic.risk) }}</dd>
             <dt>Travel confidence loss</dt><dd>{{ percent(report.civic.reputationLoss) }}</dd>
             <dt>Integration pressure</dt><dd>{{ percent(report.civic.integrationLoad) }}</dd>
+            <template v-if="report.civic.formalization">
+              <dt>Share brought into the formal economy</dt><dd>{{ percent(report.civic.formalization) }}</dd>
+            </template>
             <dt>Loan risk premium</dt><dd>{{ percent(report.civic.riskPremium) }}</dd>
             <dt>Partner dependence</dt><dd>{{ percent(report.civic.dependency) }}</dd>
             <dt>Economic autonomy</dt><dd>{{ percent(report.civic.autonomy) }}</dd>
@@ -85,6 +88,9 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
           <dl>
             <dt>Technology cycle</dt><dd>{{ percent(report.civic.techCycle) }}</dd>
             <dt>Venture capital</dt><dd>{{ score(report.civic.ventureCapital) }} M {{ report.currency }}</dd>
+            <template v-if="report.civic.serviceCapacity">
+              <dt>Growth in digital export capacity</dt><dd>{{ percent(report.civic.serviceCapacity) }}</dd>
+            </template>
             <dt>Digital services exported</dt><dd>{{ score(report.civic.digitalExportsUsd) }} M USD</dd>
             <dt>Licensing receipts</dt><dd>{{ score(report.civic.royaltiesUsd) }} M USD</dd>
           </dl>

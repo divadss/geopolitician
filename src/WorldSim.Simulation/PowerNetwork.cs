@@ -68,12 +68,17 @@ internal sealed partial class PowerMarket
                     foreach (var (_, next, index) in graph[at])
                     {
                         if (next == buyer || nodes.Contains(next)) continue;
+                        // The isolated Kirkenes supply cannot wheel Nordic power
+                        // through Russia (or Russian output across the Nordic grid).
+                        if (k == 4 && ((at, next) is ("NOR", "RUS") or ("RUS", "NOR")) &&
+                            (legs.Length != 0 || buyer != "NOR")) continue;
                         if (k == 4 && legs.Length > 0 && at is "AND" or "LIE" or "LUX" or "MCO" or "SMR" or "VAT") continue;
                         var path = legs.Append(index).ToArray();
                         var year = path.Max(i => Atlas.Lines[i].Year);
                         if (!reached.Add((next, year, path[0]))) continue;
                         paths.Add(new(next, [.. nodes.Reverse()], path, k == 4 ? "grid" : "pipeline"));
-                        queue.Enqueue((next, [.. nodes, next], path));
+                        if (k != 4 || at != "NOR" || next != "RUS")
+                            queue.Enqueue((next, [.. nodes, next], path));
                     }
                 }
                 queue.Enqueue((buyer, [], []));

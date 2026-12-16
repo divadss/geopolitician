@@ -56,7 +56,7 @@ public sealed partial class WorldEngine
                 transfers.Add((home, host, amount));
             }
 
-        // A daily commute requires a real land crossing. Resolve current owners,
+        // Resolve current owners of land, ferry and fixed-link corridors,
         // collapse reciprocal edges and avoid counting a border district's jobs twice.
         var borders = new HashSet<(int From, int To)>();
         var demand = new List<(int From, int To, double Workers)>();
@@ -68,7 +68,10 @@ public sealed partial class WorldEngine
         var month = world.Date.AddMonths(-1);
         var firstPermits = _scenario.Civil is { } data && month.Year is 2000 or 2001
             ? data.Permits[month.Year - 1999] / 12d : 0;
-        foreach (var edge in Exposure.LandCrossings(_scenario))
+        var crossings = Exposure.LandCrossings(_scenario);
+        if (_scenario.Id == "world-2000")
+            crossings = crossings.Append(("SE-M", "DK-84")).Append(("SE-K", "DK-84")).Append(("DK-81", "NO-10"));
+        foreach (var edge in crossings)
         {
             if (!_regionIndex.TryGetValue(edge.From, out var from)
                 || !_regionIndex.TryGetValue(edge.To, out var to)) continue;
@@ -106,6 +109,7 @@ public sealed partial class WorldEngine
                 ("FRA" or "ITA" or "DEU", "CHE") => 2.5,
                 _ => 1
             };
+            corridor *= NorthSeaEconomy.Crossing(_regions[from].Id, _regions[to].Id, month);
             var count = Math.Min(applicants, positions) * corridor * permission;
             if (firstPermits > 0 && source.Id == "CZE" && destination.Id == "DEU" && !labourAccess &&
                 applicants > 0 && positions > applicants && permission > 0)

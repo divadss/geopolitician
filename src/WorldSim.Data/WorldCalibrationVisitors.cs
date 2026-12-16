@@ -54,7 +54,7 @@ internal sealed partial class WorldCalibration
                     "UZB" => 1.26,
                     "KAZ" => 1.36,
                     "DZA" or "AZE" or "EGY" => 1.24,
-                    _ => 1
+                    _ => EconomicHistory.Emerging(target.Id)?.ArrivalsFactor ?? 1
                 };
             var hub = target.Hub.Id;
             var settings = destinations[hub];
@@ -200,7 +200,7 @@ internal sealed partial class WorldCalibration
             }
             var unitSpend = exposure.Spending is > 0 ? Math.Clamp(exposure.Spending.Value / baseline, 65, 2600)
                 : 130 + nation.Prosperity * 550;
-            if (archipelago != null && exposure.Spending > 0) unitSpend /= 1 + nation.Country.SalesTaxRate;
+            if ((archipelago != null || RegionalProfile.RegionalMarket(nation.Id)) && exposure.Spending > 0) unitSpend /= 1 + nation.Country.SalesTaxRate;
             var overnightShare = markets.Sum(m => m.AnnualOvernightDemand) / total;
             // Spend per inbound visit already includes the lower outlay of day visitors.
             var staySpend = exposure.Spending > 0 && nationalCount > 0
@@ -221,6 +221,19 @@ internal sealed partial class WorldCalibration
                 if (winter || place.Latitude < -15) peak = [.. peak.Skip(6), .. peak.Take(6)];
                 var weights = seasonal ? Normalize(local.SeasonWeights.Select((w, j) => w * peak[j]).ToArray(), 1)
                     : local.SeasonWeights.ToArray();
+                if (RegionalProfile.RegionalMarket(nation.Id))
+                {
+                    // Monsoon coasts in the same country need not share a high season.
+                    double[] season = nation.Id switch
+                    {
+                        "TUR" => peak,
+                        "IDN" or "MYS" or "SGP" => [1, .9, .92, .91, .94, 1.06, 1.22, 1.23, 1, .91, .87, 1.17],
+                        "THA" when id is "TH-84" or "TH-80" or "TH-93" => [1.15, 1.17, 1.1, 1, .9, .95, 1.2, 1.22, .89, .7, .56, 1.16],
+                        "VNM" when place.Latitude is > 13 and < 19 => [.85, .92, 1.1, 1.23, 1.25, 1.2, 1.16, 1.06, .82, .72, .76, .93],
+                        _ => [1.37, 1.32, 1.18, 1.01, .81, .74, .85, .9, .69, .82, 1.05, 1.4]
+                    };
+                    weights = Normalize(season.Select(w => 1 + (w - 1) * (info?.Resort == true ? 1 : .55)).ToArray(), 1);
+                }
                 destinations[id] = local with
                 {
                     Beds = historic?.Beds ?? (info?.Beds is > 0 ? info.Beds.Value :

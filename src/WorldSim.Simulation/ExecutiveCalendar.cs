@@ -143,6 +143,11 @@ internal static class ExecutiveCalendar
             if (ranked.Length > 1 && ranked[0].Votes * 2 <= total && DateOnly.MaxValue.DayNumber - date.DayNumber > delay)
             {
                 var secondRound = date.AddDays(delay);
+                if (definition.Id == "BRA" && date.Month == 10)
+                {
+                    var end = new DateOnly(date.Year, 10, 31);
+                    secondRound = end.AddDays(-(int)end.DayOfWeek);
+                }
                 var first = ranked[0].Votes / total * 100;
                 var second = ranked[1].Votes / total * 100;
                 const string type = "executive_first_round";
@@ -195,6 +200,14 @@ internal static class ExecutiveCalendar
     private static IEnumerable<ElectionCandidate> Candidates(CountryDefinition definition, CountryState state, DateOnly date,
         ElectionRoster? roster, bool estimated)
     {
+        if (definition.Id == "VEN" && date == new DateOnly(2000, 7, 30))
+        {
+            var appeal = state.Politics?.Power.Leader.Appeal ?? 50;
+            var backing = Math.Clamp((int)Math.Round(.70 * state.GovernmentSupport + .24 * appeal), 8, 88);
+            return [new("Hugo Chávez", "VE8", "Fifth Republic Movement", backing),
+                new("Francisco Arias Cárdenas", "VE3", "The Radical Cause", 97 - backing),
+                new("Claudio Fermín", "independent", "Independent", 3)];
+        }
         if (definition.Id == "UGA" && date == new DateOnly(2001, 3, 12) && roster == null)
         {
             // The Movement system allowed rival candidates without party lists.
@@ -231,6 +244,10 @@ internal static class ExecutiveCalendar
                 var cycle = state.ExecutiveCycle!;
                 var rules = definition.ExecutiveElectionLaw!.RulesFor(date, date);
                 var name = cycle.Officeholder.PartyId == p.Id ? cycle.Officeholder.Name : p.Leader.Name;
+                var nominee = politics.Congress?.Primaries?.Where(n => n.Year == date.Year && n.Party == p.Id)
+                    .OrderByDescending(n => n.Delegates).ThenByDescending(n => n.States)
+                    .FirstOrDefault(n => rules.CanStand(cycle, n.Name) && IsLivingCandidate(cycle, n.Name));
+                if (nominee != null) name = nominee.Name;
                 if (!rules.CanStand(cycle, name) || !IsLivingCandidate(cycle, name))
                     name = definition.Leadership?.NameFor(date, p.Id, name);
                 return new ElectionCandidate(name, p.Id, p.Name, Math.Max(1, (int)Math.Round(p.Official * 1000)));

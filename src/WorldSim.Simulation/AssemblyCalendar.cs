@@ -107,7 +107,7 @@ internal static class AssemblyCalendar
                 FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
             var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
             if (state.Politics is { } politics && politics.Parties.Any(p => p.Id == available[0]))
-                (cabinet, confidence, delay) = PoliticalBallots.Negotiate(politics, assembly, available, majority);
+                (cabinet, confidence, delay, _) = PoliticalBallots.Negotiate(politics, assembly, available, majority, definition.Id);
             var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
                 appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
                 ? appointed
@@ -191,7 +191,7 @@ internal static class AssemblyCalendar
         bool partialRenewal, string? recordedWinner = null, double? legislativeSupport = null)
     {
         if (state.Politics is { } politics && state.Assembly is { } current && recordedWinner is null &&
-            politics.Parties.Any(p => p.Admitted) && current.Seats.Any(s => !profile.Parties[s.Key].Unaffiliated))
+            politics.Parties.Any(p => p.Admitted) && (politics.Power.CharterAdopted != null || current.Seats.Any(s => !profile.Parties[s.Key].Unaffiliated)))
             return PoliticalBallots.Count(country, current, politics, date, partialRenewal);
         var reference = profile.Results.GetValueOrDefault(date.Year)?.Seats ?? state.Assembly?.Seats ?? profile.Opening.Seats;
         var incumbent = (state.Assembly?.Cabinet ?? profile.Opening.Cabinet)?.ToHashSet(StringComparer.Ordinal) ?? [];

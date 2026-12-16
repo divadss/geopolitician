@@ -58,12 +58,16 @@ internal static class CivicExposure
         var reserve = Math.Clamp((old?.Groundwater ?? 1) + .006 * (rain - .86) -
             .004 * Math.Max(0, scarcity - reuse - irrigation - plants * grid), 0, 1);
         double pumping = 0, rationed = 0;
-        if (DrylandProfile.For(country.Id) is { } basin)
+        var farmsProfile = EconomicHistory.Emerging(country.Id);
+        var coverage = RegionalProfile.For(r.Id)?.Irrigated ?? farmsProfile?.Irrigated ?? 0;
+        var farmWater = DrylandProfile.For(country.Id)?.FarmWater ??
+            (farmsProfile is { FoodReserve: > 0 } ? .50 + .42 * coverage : 0);
+        if (farmWater > 0)
         {
             // Municipal/industrial draw has priority. Unmet irrigation affects
             // next season's yield, pumping consumes power in the next dispatch.
-            var farms = basin.FarmWater * (1 - irrigation) * Math.Clamp(1.7 - .7 * rain, .65, 1.6);
-            var towns = (1 - basin.FarmWater) * (1 + .2 * stress);
+            var farms = farmWater * (1 - irrigation) * Math.Clamp(1.7 - .7 * rain, .65, 1.6);
+            var towns = (1 - farmWater) * (1 + .2 * stress);
             var surface = Math.Max(0, (1 - .63 * scarcity) * rain + reuse + plants * grid);
             var withdrawal = Math.Max(0, farms + towns - surface);
             var stock = old?.Groundwater ?? 1;
@@ -82,7 +86,7 @@ internal static class CivicExposure
         var profile = Exposure.For(c.Id);
         var scale = Math.Max(0, c.Development!.Observation.NominalOutputUsd) *
             Math.Clamp(1 + .45 * sector.TechCycle - .4 * sector.Risk, 0, 1.5);
-        var share = Math.Clamp(profile.Digital ?? 0, 0, .15);
+        var share = Math.Clamp((profile.Digital ?? 0) * (1 + sector.ServiceCapacity), 0, .15);
         return (scale * share, scale * Math.Clamp(profile.Royalties ?? 0, 0, .06));
     }
 
@@ -110,6 +114,21 @@ internal static class CivicExposure
         var venture = Math.Max(0, e.Industries.Sum(i => i.Investment)) *
             Math.Clamp(.09 * exposure * d.Education * (1 + cycle) * (1 - finance) * (1 - risk), 0, .1);
         var autonomy = CivilRelations.Autonomy(c.Id);
-        return new(risk, reputation, integration, cycle, venture, e.DigitalExportsUsd, e.RoyaltiesUsd, premium, dependency, autonomy, ties);
+        double capacity = 0, registered = 0;
+        if (EconomicHistory.Emerging(c.Id) is { } economy)
+        {
+            var entry = (c.Institutions?.Practice.Axes.Economic.BusinessEntry ?? 50) / 100;
+            var administration = (c.Society?.Administration ?? 50) / 100;
+            var conditions = Math.Clamp((entry + administration) / 2 - finance - risk, -1, 1);
+            var firms = e.Industries.Sum(i => (double)i.Small + i.Medium + i.Large);
+            var entryRate = e.Industries.Sum(i => (double)i.Opened) / Math.Max(1, firms);
+            registered = Math.Clamp((old?.Formalization ?? 0) + Math.Min(.0025, .0007 + .08 * entryRate) * conditions, 0, .14);
+            var skills = d.Education * (d.Rural?.Electricity ?? 1);
+            var expansion = (.5 + skills) * (1 + cycle) * (1 - finance) - risk;
+            capacity = Math.Clamp((old?.ServiceCapacity ?? 0) + economy.Outsourcing * expansion / 60,
+                0, 1.6 * economy.Outsourcing);
+        }
+        return new(risk, reputation, integration, cycle, venture, e.DigitalExportsUsd, e.RoyaltiesUsd, premium, dependency, autonomy, ties)
+        { Formalization = registered, ServiceCapacity = capacity };
     }
 }

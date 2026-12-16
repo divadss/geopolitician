@@ -8,6 +8,9 @@ public sealed record PartyEstimate(double? Market = null, double? Progress = nul
     double? Votes = null, bool Inferred = false);
 
 // Scores and vote shares are percentage points. Only completed observations are retained.
+public sealed record PresidentialPact(string President, ImmutableArray<string> Partners, int Seats,
+    int Majority, int MinorityMonths, double Pressure, bool Crisis);
+
 public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerBalance Power,
     ImmutableArray<PoliticalParty> Parties, ImmutableArray<Constituency> Regions, ImmutableArray<Electorate> Groups,
     ImmutableArray<Minister> Ministers, ImmutableArray<Bill> Bills, ImmutableArray<PoliticalRecord> History,
@@ -15,6 +18,9 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
     double Payroll, double Turnout, string Agreement, string Issue, int Term, PartySystem? PartiesDetail = null,
     FederalCongress? Congress = null)
 {
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PresidentialPact? PresidentialPact { get; init; }
+
     public CountryDefinition WithParties(CountryDefinition definition)
     {
         if (definition.Assembly is not { } chamber) return definition;
@@ -22,6 +28,12 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
         foreach (var party in Parties)
             parties[party.Id] = new(party.Name, party.Family, Platform:
                 new(DateOnly.MinValue, DateOnly.MaxValue, party.Program.Market, party.Program.Progress));
+        if (definition.Id == "BTN" && Power.CharterAdopted is { } adopted)
+            definition = definition with
+            {
+                ElectionLaw = new("National Assembly", 5, adopted, adopted.AddMonths(3), DayOfWeek.Monday, 4,
+                    null, null, HasObservedFirstPoll: false)
+            };
         return definition with { Assembly = chamber with { Parties = parties } };
     }
 }
@@ -46,9 +58,19 @@ public sealed record PoliticalParty(string Id, string Name, int? Family, Manifes
 public sealed record PowerBloc(string Name, double Influence, double Loyalty, double Cohesion, double Ambition, string Ally);
 public sealed record PowerBalance(string Regime, string Pillar, double Legitimacy, double Loyalty, double Stability,
     double MediaControl, double Patronage, double Corruption, double Approval, double Declared, double Competition,
-    ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure, SuccessionContest? Contest = null);
+    ImmutableArray<PowerBloc> Blocs, string Lobby, Politician Leader, int CrisisMonths, double ReformPressure, SuccessionContest? Contest = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int CharterMonths { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? CharterAdopted { get; init; }
+}
 public sealed record Constituency(string Id, string Name, long Eligible, double Turnout, double Authority,
-    ImmutableArray<double> Support, string? Council, string? Mayor, double Undecided = 0, IReadOnlyList<double>? Branches = null);
+    ImmutableArray<double> Support, string? Council, string? Mayor, double Undecided = 0, IReadOnlyList<double>? Branches = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? LocalSupport { get; init; }
+}
 public sealed record Electorate(string Name, double Share, double Approval, string Preference, double Participation = 0, double Undecided = 0);
 public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity);
 public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,

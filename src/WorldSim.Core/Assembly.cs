@@ -32,7 +32,11 @@ public sealed record ChamberTransition(DateOnly SuspendedOn, DateOnly ConvenesOn
 public sealed record ConstituencyRule(string Allocation, double Threshold = 0, int MinimumSeats = 1);
 
 public sealed record RegionalBallot(string RegionId, long Eligible, long Turnout, IReadOnlyDictionary<string, long> Votes,
-    IReadOnlyDictionary<string, int>? Seats = null);
+    IReadOnlyDictionary<string, int>? Seats = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? ListVotes { get; init; }
+}
 
 public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string, int> Seats,
     IReadOnlyList<string>? Cabinet = null, CabinetAppointment? Pending = null, ConfidenceAgreement? Confidence = null,

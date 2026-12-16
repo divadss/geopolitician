@@ -64,6 +64,8 @@ const percent = percentLabel
       <dl>
         <div><dt>Resident demand</dt><dd>{{ numbers.format(care.capacity.demand) }}</dd></div>
         <div v-for="[label, value] in capacityRows(care.capacity)" :key="label"><dt>{{ label }}</dt><dd>{{ value }}<CreditButton v-if="label === 'Staff (full-time equivalents)'" metric="medicalStaff" /></dd></div>
+        <div v-if="care.careQuality != null"><dt>Care quality</dt><dd>{{ percent(care.careQuality) }}</dd></div>
+        <div v-if="care.insuredShare != null"><dt>Health insurance coverage</dt><dd>{{ percent(care.insuredShare) }}</dd></div>
         <div><dt>Local treatments for residents</dt><dd>{{ numbers.format(care.treatedLocally) }}</dd></div>
         <div><dt>Treatments outside the region</dt><dd>{{ numbers.format(care.treatedElsewhere) }}</dd></div>
         <div><dt>Treatments for residents</dt><dd>{{ numbers.format(care.residentTreatments) }}</dd></div>
