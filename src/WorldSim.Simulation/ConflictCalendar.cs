@@ -143,7 +143,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var service = force?.Service;
         var debt = country.Debt / Math.Max(1, (service?.Output ?? 0) * 12);
         var responsiveness = (country.Institutions?.Practice.Axes.Competition ?? 50) / 100;
-        var cost = (service?.Weariness ?? 0) * (0.8 + 0.4 * responsiveness) + Math.Min(20, debt * 10) +
+        var cost = 18 * (1 - (force?.Stores?.Availability ?? 1)) + 15 * (force?.Stores?.Administration ?? 0) +
+            (service?.Weariness ?? 0) * (0.8 + 0.4 * responsiveness) + Math.Min(20, debt * 10) +
             (country.Development?.Policy.Priority == "Debt stabilization" ? 10 : 0);
         return cost >= 42 || country.GovernmentSupport < 38 ? "Seek a settlement" : objective;
     }

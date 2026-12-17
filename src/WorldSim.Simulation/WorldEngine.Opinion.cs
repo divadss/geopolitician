@@ -130,7 +130,7 @@ public sealed partial class WorldEngine
         var previous = dispute.EarlierWars ?? [];
         if (dispute.WarSince is { } start && dispute.PeaceOn is { } end)
             previous = previous.Add(new(dispute.ActiveWarId ?? dispute.Id, start, dispute.WarStartKnown, end,
-                dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners));
+                dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
         var opened = _security!.Declaration(dispute.Id, world.Date, episode);
         var reason = $"{a} → {b} · −100";
@@ -149,6 +149,7 @@ public sealed partial class WorldEngine
             PeaceOn = null,
             AllQuietSince = opened.IsEmpty ? world.Date : null,
             Chronicle = null,
+            Terms = null,
             Battles = opened,
             Decision = reason,
             Escalation = null

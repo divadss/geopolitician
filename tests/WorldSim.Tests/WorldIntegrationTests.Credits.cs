@@ -88,6 +88,16 @@ public sealed partial class WorldIntegrationTests
             Assert.DoesNotContain(reloaded.Events(archive.Date, archive.Revision), e => e.Type == "player_intervention");
             Assert.Equal(first.EventId, Assert.Single(store.PlayerEvents(branch, "CZE", archive.Date, 0, first.Revision)).Id);
             Assert.Equal(2, store.PlayerEvents(branch, "CZE", archive.Date, 0, second.Revision).Count);
+
+            var next = Scenario with { SaveGeneration = Scenario.SaveGeneration + 1 };
+            var reset = new WorldRunner(next, store, TimeProvider.System);
+            Assert.NotEqual(branch, reset.Current.BranchId);
+            Assert.Equal(Scenario.Start, reset.Current.World.Date);
+            Assert.True(reset.Current.Paused);
+            Assert.Equal(0, accounts.Visit(alice, day)!.Credits);
+            Assert.Single(store.Spending(alice, 0));
+            Assert.Empty(store.CheckpointDates(branch));
+            Assert.Equal(reset.Current.BranchId, new WorldRunner(next, store, TimeProvider.System).Current.BranchId);
         }
         finally { TestDatabase.Remove(directory, path); }
     }

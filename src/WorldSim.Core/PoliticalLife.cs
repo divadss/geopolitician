@@ -20,6 +20,8 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
 {
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PresidentialPact? PresidentialPact { get; init; }
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DefenseMandate { get; init; }
 
     public CountryDefinition WithParties(CountryDefinition definition)
     {
@@ -73,6 +75,7 @@ public sealed record Constituency(string Id, string Name, long Eligible, double 
 }
 public sealed record Electorate(string Name, double Share, double Approval, string Preference, double Participation = 0, double Undecided = 0);
 public sealed record Minister(string Office, string Party, string Name, double Skill, double Integrity);
+public sealed record PublicVote(string Kind, DateOnly Deadline, int Signatures = 0, double? CantonsYes = null, double? CantonsTotal = null);
 public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, int Yes, int Total, string Status,
     double Implementation, double? Referendum = null, int? UpperYes = null, string? Sponsor = null, string? Amendment = null,
     IReadOnlyDictionary<string, int>? Division = null, double Direction = 1,
@@ -80,5 +83,7 @@ public sealed record Bill(string Title, DateOnly Proposed, DateOnly? Decided, in
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Review { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PublicVote? PublicVote { get; init; }
 }
 public sealed record PoliticalRecord(DateOnly Date, string Kind, string Detail);

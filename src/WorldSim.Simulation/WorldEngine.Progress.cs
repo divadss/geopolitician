@@ -75,6 +75,7 @@ public sealed partial class WorldEngine
             // Approximate local composition with relative income. Normalize below to preserve national births.
             var strata = c.Society?.Strata;
             var prior = c.Progress;
+            var care = SouthernAfrica.Care(c, world.Date.AddMonths(-1));
             var people = Math.Max(1L, o.Population);
             var chains = MaterialMarket.Chains(c, minerals[i], partners,
                 _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(c.Id) : null);
@@ -221,6 +222,11 @@ public sealed partial class WorldEngine
                         + 4 * (capacity - openingCare) + 1.6 * gap + .8 * (delivery - .65)
                         - 7 * o.Shortfall - 8 * burden - 4 * damage, 30, 90);
                 }
+                if (care != null)
+                {
+                    life = Math.Clamp(care.Life + 3 * (capacity - d.Health) + 1.3 * gap
+                        - 7 * o.Shortfall - 8 * burden - 4 * damage, 30, 90);
+                }
                 var mix = strata is { Length: 3 } groups
                     ? Math.Clamp(Math.Log(ratio), -1, 1) * (groups[2].RelativeFertility - groups[0].RelativeFertility) * .5 : 0;
                 var fertility = Math.Clamp(1 + mix + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
@@ -269,7 +275,7 @@ public sealed partial class WorldEngine
                     District = local with
                     {
                         Fertility = local.Fertility / Math.Max(.5, mean),
-                        Mortality = Math.Clamp(1 + (expectancy - local.LifeExpectancy) * .016 + .25 * local.HealthBurden +
+                        Mortality = (care?.Mortality ?? 1) * Math.Clamp(1 + (expectancy - local.LifeExpectancy) * .016 + .25 * local.HealthBurden +
                         .1 * local.Damage - Math.Clamp(12 * (RegionalProfile.For(regions[j].Id)?.AnnualPopulationTrend ?? 0), -.14, .14), .65, 1.6)
                     }
                 };
@@ -295,7 +301,7 @@ public sealed partial class WorldEngine
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)
-                { Council = council }
+                { Course = prior?.Course, Council = council, Care = care, FarmDisruption = SouthernAfrica.Disruption(c, world.Date.AddMonths(-1)) }
             };
             if (o.Population > 0) Record("Population", o.Population);
             if (e.AnnualGrowth is { } growth)

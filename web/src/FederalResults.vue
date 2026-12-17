@@ -48,8 +48,8 @@ const popularWinner = computed(() => [...results.value].sort((a, b) => b.votes -
     </dl>
     <details v-if="candidates.length">
       <summary><span>Presidential primaries</span> · {{ candidates[0]?.year }}</summary>
-      <p v-for="candidate in candidates" :key="candidate.party + candidate.name">
-        <b>{{ candidate.name }}</b> · {{ party(candidate.party) }}<br>
+      <p v-for="(candidate, index) in candidates" :key="candidate.party + index">
+        <b>{{ party(candidate.party) }}</b><br>
         <span>{{ candidate.office }}</span>
         <template v-if="candidate.home"> · {{ states.find(s => s.id === candidate.home)?.name }}</template>
         · <span>Campaigns</span> {{ candidate.campaigns }}<br>

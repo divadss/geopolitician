@@ -1,0 +1,101 @@
+{
+  "ZA-EC": {
+    "area": "ZA-EC",
+    "output": 8.1,
+    "unemployment": 0.3,
+    "activity": 0.29,
+    "industry": 0.26,
+    "urban": 0.38,
+    "farm": 1.14,
+    "research": 0.91,
+    "sector": "Vehicles"
+  },
+  "ZA-FS": {
+    "area": "ZA-FS",
+    "output": 5.7,
+    "unemployment": 0.25,
+    "activity": 0.38,
+    "industry": 0.31,
+    "urban": 0.71,
+    "farm": 2.7,
+    "research": 0.97,
+    "sector": "Agriculture"
+  },
+  "ZA-GT": {
+    "area": "ZA-GT",
+    "output": 33.7,
+    "unemployment": 0.2,
+    "activity": 0.49,
+    "industry": 0.25,
+    "urban": 0.97,
+    "farm": 0.12,
+    "research": 1.11,
+    "sector": "Finance"
+  },
+  "ZA-NL": {
+    "area": "ZA-NL",
+    "output": 16.4,
+    "unemployment": 0.28,
+    "activity": 0.36,
+    "industry": 0.33,
+    "urban": 0.46,
+    "farm": 1.15,
+    "research": 0.99,
+    "sector": "Transport"
+  },
+  "ZA-LP": {
+    "area": "ZA-LP",
+    "output": 6.6,
+    "unemployment": 0.31,
+    "activity": 0.27,
+    "industry": 0.25,
+    "urban": 0.12,
+    "farm": 1.25,
+    "research": 0.87,
+    "sector": "Agriculture"
+  },
+  "ZA-MP": {
+    "area": "ZA-MP",
+    "output": 7.0,
+    "unemployment": 0.23,
+    "activity": 0.39,
+    "industry": 0.45,
+    "urban": 0.39,
+    "farm": 1.6,
+    "research": 0.96,
+    "sector": "Energy"
+  },
+  "ZA-NW": {
+    "area": "ZA-NW",
+    "output": 6.7,
+    "unemployment": 0.25,
+    "activity": 0.36,
+    "industry": 0.41,
+    "urban": 0.38,
+    "farm": 1.55,
+    "research": 0.93,
+    "sector": "Mining"
+  },
+  "ZA-NC": {
+    "area": "ZA-NC",
+    "output": 2.2,
+    "unemployment": 0.22,
+    "activity": 0.4,
+    "industry": 0.37,
+    "urban": 0.7,
+    "farm": 2.2,
+    "research": 0.98,
+    "sector": "Mining"
+  },
+  "ZA-WC": {
+    "area": "ZA-WC",
+    "output": 13.6,
+    "unemployment": 0.15,
+    "activity": 0.47,
+    "industry": 0.23,
+    "urban": 0.89,
+    "farm": 1.4,
+    "research": 1.09,
+    "sector": "Tourism"
+  }
+}

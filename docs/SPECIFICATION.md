@@ -4,6 +4,8 @@
 
 **Základní režim** · Pozorovatel. Všechny státy se rozhodují samostatně, i když je nikdo nesleduje. Po spuštění se svět může od reálných dějin odchýlit. Uživatel nemusí vydávat příkazy, aby vznikly volby, hospodářský růst, krize, spojenectví a změny hranic.
 
+**Víceleté plánování a kontrola světa** · [Pravidla pro vlády, hospodářství, krize a války](calibration/world-planning.md) platí od generace 14 ve World 2000. Při přechodu na tuto generaci a na generaci 1 v laboratoři začíná nová pozastavená hra. Zůstatky kreditů a historie útrat zůstávají u účtů.
+
 **Zobrazení výsledků** · Hráč vidí potvrzený stav a výsledky nejpozději k datu otevřeného pohledu. Rozhraní, jeho API, grafy a kronika nesmějí zpřístupňovat projekce budoucí produkce, daňového inkasa ani výsledků jiných ukazatelů a událostí. Z kalendáře lze zobrazovat termíny vyplývající z platných pravidel a přijatých rozhodnutí a také zaznamenané závazky. Předběžné propočty aktérů a oddělené kontrolní běhy slouží simulaci a internímu ověřování.
 
 **Čas a další verze** · Nejpomalejší rychlost posune svět o jeden herní den za jednu skutečnou minutu. Přesná pravidla určuje oddíl 6.3. Pro pozdější přihlášení a zásahy za denní kredity připrav již v první verzi frontu příkazů a stabilní identifikátory. Účty, kredity ani hostovaná databáze nesmějí bránit spuštění lokálního světa.

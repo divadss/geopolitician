@@ -48,6 +48,7 @@ internal static class SimulationAudit
                 Statistical: c.Regions.Where(r => !PopulationScope.Separate(c.Id, r.Id)).Sum(r => r.Population),
                 Real: c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId],
                 Regions: c.Regions.Select(r => r.Id).ToHashSet(), Series: new Queue<CountryObservation>(),
+                Trade: new Queue<(double Imports, double Exports, double Rate, double Generation, double? Inflation)>(),
                 Civil: new Queue<(long Visitors, double Risk, double Commuters, double Farms, double Water)>(),
                 Food: new Queue<(double Affordability, double Supply, double Harvest, double Imports, double Stock)>()));
         var cutoff = opening.AddDays(days);
@@ -263,6 +264,16 @@ internal static class SimulationAudit
                     {
                         if (record.Series.Count == 12) record.Series.Dequeue();
                         record.Series.Enqueue(d.Observation);
+                        if (record.Trade.Count == 12) record.Trade.Dequeue();
+                        var accounts = country.EconomyReport;
+                        record.Trade.Enqueue((accounts?.External.ImportsUsd ?? 0, accounts?.External.ExportsUsd ?? 0,
+                            world.Currencies[currencyIndexes[scenario.Countries[index].CurrencyId]].UnitsPerDollar,
+                            world.Power?.Countries.GetValueOrDefault(country.Id)?.Generation ?? 0, accounts?.Inflation));
+                        if (d.Ages.YearCohorts is { } cohorts && d.Ages.Bands is { } bands)
+                            Check(cohorts.Length == 102 && cohorts.All(v => double.IsFinite(v) && v >= 0) &&
+                                Balanced(cohorts.Sum() + bands[^1], d.Observation.Population), country.Id, "age cohorts");
+                        if (country.Progress?.Course?.Changes is { } delta)
+                            Check(Balanced(delta.Employment + delta.Productivity, delta.Output), country.Id, "output contributions");
                         if (record.Civil.Count == 12) record.Civil.Dequeue();
                         record.Civil.Enqueue((visitors[country.Id].Sum(f => f.OvernightTrips + f.DayTrips),
                             country.Society?.Civic?.Risk ?? 0, country.EconomyReport?.Labour.Mobility?.IncomingCommuters ?? 0,
@@ -396,7 +407,7 @@ internal static class SimulationAudit
                     Check(Balanced(bank.Assets, bank.LiabilitiesAndEquity), country.Id, "bank balance");
                 if (country.Budget is { } budget && prior.Institutions?.HasState != false)
                 {
-                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.CompactGrants + budget.CompactProjects + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
+                    var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.CustomsSettlement + budget.CompactGrants + budget.CompactProjects + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
                     var uses = budget.PublicConsumption + budget.PublicInvestment + budget.CompactContribution + budget.EuropeanContribution + budget.Transfers + budget.Interest +
                         budget.BankEquityPurchase + budget.PrincipalRepaid + budget.ForeignFundPurchase + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
                     Check(budget.ForeignFundUsd >= 0 && budget.StabilizationFund >= 0 && budget.StabilizationFund <= budget.Cash, country.Id, "stabilization fund");
@@ -451,6 +462,14 @@ internal static class SimulationAudit
             if (outputWindow.Count == 24) outputWindow.Dequeue();
             outputWindow.Enqueue(realOutput);
             Check(ReferenceEquals(world, engine.RestoreStapleStocks(world)), "world", "stock changed on restore");
+            foreach (var force in world.Security?.Defense ?? [])
+                if (force.Stores is { } stores)
+                    Check(stores.Closing >= 0 && stores.Availability is >= 0 and <= 1 &&
+                        Balanced(stores.Opening + stores.Produced, stores.Used + stores.Closing) &&
+                        stores.AdministrationSpending <= (force.LastMonthlySpending ?? 0) + 1e-6,
+                        force.CountryId, "campaign stores and administration");
+            if (days > 3650 && world.Date.Month == 1)
+                Console.Error.WriteLine($"Closed {world.Date.Year - 1}, {failures} violations.");
             if (months == 1 || world.Date.Month == 1 || world.Date.Month == cutoff.Month && world.Date.Year == cutoff.Year)
                 samples.Add(new
                 {
@@ -512,6 +531,13 @@ internal static class SimulationAudit
                         return new
                         {
                             c.Id,
+                            annualImportsUsd = openingCountry.Trade.Sum(t => t.Imports),
+                            annualExportsUsd = openingCountry.Trade.Sum(t => t.Exports),
+                            annualGenerationTwh = openingCountry.Trade.Sum(t => t.Generation),
+                            annualInflation = openingCountry.Trade.All(t => t.Inflation.HasValue) ? openingCountry.Trade.Average(t => t.Inflation) : null,
+                            annualQuote = openingCountry.Trade.Average(t => t.Rate),
+                            currency = scenario.Countries.First(def => def.Id == c.Id).CurrencyId,
+                            closingReservesUsd = c.EconomyReport?.External.ReservesUsd,
                             openingPopulation = openingCountry.Population,
                             openingStatisticalPopulation = openingCountry.Statistical,
                             statisticalPopulation = year.Last().Population - scenario.Countries.First(def => def.Id == c.Id).Regions
@@ -625,7 +651,11 @@ internal static class SimulationAudit
         {
             if (ok) return;
             failures++;
-            if (issues.Count < 20) issues.Add(FormattableString.Invariant($"{world.Date:yyyy-MM-dd} {id} {account}"));
+            if (issues.Count < 20)
+            {
+                issues.Add(FormattableString.Invariant($"{world.Date:yyyy-MM-dd} {id} {account}"));
+                if (days > 3650) Console.Error.WriteLine(issues[^1]);
+            }
         }
     }
 

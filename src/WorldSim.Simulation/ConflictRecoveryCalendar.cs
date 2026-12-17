@@ -308,6 +308,18 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                     DevelopmentPlanning.BirthWeight(rate.RegionId, observed, .5);
                 birthRate *= Blend(born?.Year, development.FertilityFactor * change);
                 deathRate *= Blend(died?.Year, development.MortalityFactor);
+                if (scenario.GlobalCalibration && month.Year > 2025)
+                {
+                    var cohort = PopulationDynamics.CohortRates(development);
+                    var birthWeight = PopulationDynamics.CohortWeight(month, born?.Year ?? scenario.Start.Year);
+                    var deathWeight = PopulationDynamics.CohortWeight(month, died?.Year ?? scenario.Start.Year);
+                    // Retain local differences without multiplying the new age distribution
+                    // by the old fertility and mortality adjustment a second time.
+                    var localBirths = anchor?.BirthRate is > 0 ? rate.AnnualBirthRate / anchor.BirthRate.Value : 1;
+                    var localDeaths = anchor?.DeathRate is > 0 ? rate.AnnualOrdinaryDeathRate / anchor.DeathRate.Value : 1;
+                    birthRate += birthWeight * (cohort.Births * localBirths * DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5) - birthRate);
+                    deathRate += deathWeight * (cohort.Deaths * localDeaths - deathRate);
+                }
             }
             if (state.PlayerEffects?.GetValueOrDefault(rate.RegionId) is { } effect)
             {

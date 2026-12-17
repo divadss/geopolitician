@@ -65,6 +65,9 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <p v-if="power.crisisMonths" class="warning">Leadership crisis · {{ durationLabel(power.crisisMonths, 'month') }}</p>
     <dl>
       <div><dt>Governing basis</dt><dd>{{ life.agreement }}</dd></div>
+      <div v-if="life.defenseMandate != null">
+        <dt>Collective defence mandate</dt><dd>{{ t(life.defenseMandate ? 'Approved' : 'Military neutrality') }}</dd>
+      </div>
       <template v-if="life.presidentialPact">
         <div><dt>Coalition seats / majority needed</dt><dd>{{ life.presidentialPact.seats }} / {{ life.presidentialPact.majority }}</dd></div>
         <div><dt>Presidential coalition</dt><dd>{{ life.presidentialPact.partners.map(id => life.parties.find(p => p.id === id)?.name ?? id).join(' · ') }}</dd></div>
@@ -117,8 +120,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       </label>
       <PartyExplorer v-if="model" :life="life" :model="model" :party-id="party.id" :axes="axes" :color="color" @select="focus = $event" />
       <dl>
-        <div><dt>Leader</dt><dd>{{ party.leader.name }} · {{ party.leader.age }}</dd></div>
-        <div><dt>Experience / appeal</dt><dd>{{ n(party.leader.experience) }} / {{ n(party.leader.appeal) }}</dd></div>
+        <div><dt>Leader</dt><dd>{{ party.name }}</dd></div>
         <div><dt>Seats</dt><dd>{{ seats(party.id) }}</dd></div>
         <div v-if="life.senate"><dt>Upper chamber</dt><dd>{{ life.senate[party.id] ?? 0 }} / {{ life.system.upperSeats }}</dd></div>
         <div v-if="party.votes != null"><dt>Last ballot</dt><dd>{{ n(party.votes) }} votes</dd></div>
@@ -145,6 +147,10 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <details>
           <summary>{{ localRegion(r) }} · authority {{ n(r.authority) }}</summary>
           <p>{{ n(r.eligible) }} eligible</p>
+          <template v-if="r.seats && life.system.method === 'Hagenbach–Bischoff'">
+            <h4>{{ t('Cantonal seats') }} · {{ life.pollDate }}</h4>
+            <div v-for="(count, id) of r.seats" :key="id" class="row"><span>{{ name(id) }}</span><b>{{ count }}</b></div>
+          </template>
           <p v-if="r.council">Regional majority · {{ r.council }}</p>
           <p v-if="r.mayor">Municipal leadership · {{ r.mayor }}</p>
           <div v-for="(v, i) of r.support" :key="i" class="row"><span>{{ life.parties[i]?.name }}<small v-if="r.branches">Local network · {{ n(r.branches[i]!) }}</small></span>{{ pct(v) }}</div>
@@ -171,7 +177,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
           <summary>Cabinet timeline</summary>
           <article v-for="(c, i) in [...model.cabinets].reverse()" :key="i">
             <small>{{ c.since }} · {{ durationLabel(duration(c.since, model.cabinets[model.cabinets.length-i]?.since ?? life.asOf), 'day') }}</small>
-            <div>{{ c.arrangement }} · {{ c.premier }}</div>
+            <div>{{ c.arrangement }}</div>
             <small>{{ c.parties.map(id => t(name(id))).join(' · ') }}</small>
           </article>
         </details>
@@ -179,7 +185,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <table aria-label="Cabinet ministers">
         <thead><tr><th>Portfolio</th><th>Skill</th><th>Integrity</th></tr></thead>
         <tbody><tr v-for="m of life.ministers" :key="m.office">
-          <th scope="row">{{ m.office }}<small>{{ m.name }} · {{ m.party }}</small></th>
+          <th scope="row">{{ m.office }}<small>{{ m.party }}</small></th>
           <td>{{ n(m.skill) }}</td><td>{{ n(m.integrity) }}</td>
         </tr></tbody>
       </table>
@@ -198,12 +204,21 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
           <summary>Votes in favour by party</summary>
           <div v-for="(yes, id) in bill.division" :key="id" class="row"><span>{{ name(id) }}</span>{{ yes }}</div>
         </details>
-        <small v-if="bill.decided">For {{ bill.yes }}/{{ bill.total }}
+        <template v-if="bill.publicVote">
+          <small>{{ t(bill.publicVote.kind) }} · {{ bill.publicVote.deadline }}</small>
+          <small v-if="bill.publicVote.kind !== 'Constitutional referendum'">
+            <span>Signatures</span> {{ n(bill.publicVote.signatures) }} / {{ n(bill.publicVote.kind === 'Popular initiative' ? 100000 : 50000) }}
+          </small>
+          <small v-if="bill.publicVote.cantonsYes != null && bill.publicVote.kind !== 'Optional referendum'">
+            <span>Cantonal votes</span> {{ bill.publicVote.cantonsYes }} / {{ bill.publicVote.cantonsTotal }}
+          </small>
+        </template>
+        <small v-if="bill.decided"><template v-if="bill.total">For {{ bill.yes }}/{{ bill.total }}</template>
           <template v-if="bill.upperYes != null"> · Upper {{ bill.upperYes }}/{{ life.system.upperSeats }}</template>
           <template v-if="bill.delegationsYes != null"> · <span>State delegations</span> {{ bill.delegationsYes }}/4</template>
           <template v-if="bill.review"> · <span>{{ life.congress ? bill.review : bill.review === 'Cleared' ? 'Council approval' : bill.review === 'Mediated' ? 'Approved after mediation' : 'Returned by council' }}</span></template>
           <template v-if="bill.assent != null && !life.congress"> · <span>{{ bill.assent ? 'Royal assent' : 'Assent withheld' }}</span></template>
-          <template v-if="bill.referendum != null"> · Referendum {{ pct(bill.referendum) }}</template>
+          <template v-if="bill.referendum != null"><span v-if="bill.total"> · </span>Referendum {{ pct(bill.referendum) }}</template>
           <template v-if="bill.status !== 'Rejected'"> · Implemented {{ pct(100 * bill.implementation) }}</template>
         </small>
       </article>
@@ -211,9 +226,8 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <details class="assembly">
       <summary>Power and influence</summary>
       <h4>{{ power.pillar }}</h4>
-      <p>{{ power.leader.name }} · age {{ power.leader.age }}</p>
+      <p>{{ life.officeParty }}</p>
       <dl>
-        <div><dt>Health / ambition</dt><dd>{{ n(power.leader.health) }} / {{ n(power.leader.ambition) }}</dd></div>
         <div><dt>Elite loyalty</dt><dd>{{ n(power.loyalty) }}<CreditButton metric="loyalty" /></dd></div>
         <div><dt>Media control</dt><dd>{{ n(power.mediaControl) }}<CreditButton metric="media" /></dd></div>
         <div><dt>Patronage / corruption</dt><dd>{{ n(power.patronage) }} / {{ n(power.corruption) }}<CreditButton metric="corruption" /></dd></div>

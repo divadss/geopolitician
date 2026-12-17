@@ -1,0 +1,56 @@
+name: World calibration
+on:
+  push:
+    paths: &inputs
+      - 'src/**'
+      - 'data/**'
+      - 'scripts/*world*.py'
+      - 'docs/calibration/world-*.csv'
+      - '.github/workflows/world-validation.yml'
+      - 'global.json'
+      - 'Directory.*'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+    inputs:
+      years:
+        description: Simulated years starting in 2000
+        required: true
+        default: '5'
+        type: choice
+        options: ['5', '26', '50', '100']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-validation-${{ github.ref }}-${{ inputs.years || '5' }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      YEARS: ${{ inputs.years || '5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python scripts/test-world-validation.py
+      - run: dotnet build src/WorldSim.Cli -c Release
+      - name: Compare the complete historical interval
+        run: |
+          baseline=docs/calibration/world-baseline-2004.csv
+          if (( YEARS >= 26 )); then baseline=docs/calibration/world-results-2025.csv; fi
+          python scripts/world-validation.py --years "$YEARS" --out .local/validation --baseline "$baseline"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-${{ env.YEARS }}-years
+          path: .local/validation/*.csv
+          if-no-files-found: warn

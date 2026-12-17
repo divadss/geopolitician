@@ -197,7 +197,7 @@ internal sealed class RandomEventCalendar
                 (target.Other is { } other ? $" Do stejného děje vstupuje také {TerritoryName(other)}." : "");
             if (target.Country < 0) explanation += $" Celkový počet zasažených území je {affected}.";
             if (effect == "presidentialSuccession")
-                explanation = $"Zemřel {world.Countries[target.Country].ExecutiveCycle!.Officeholder.Name}. {explanation}";
+                explanation = $"Zemřel prezident. {explanation}";
             events.Add(new(id, $"random_{item.Id}", date, target.Country < 0 ? "" : _countries[target.Country].Id,
                 target.Region < 0 ? null : _regions[target.Region].Id, item.Name!, explanation, null,
                 PartnerCountryId: effect == "relations" ? target.Other!.Id : null));

@@ -313,8 +313,8 @@ internal static class RankingViews
             Directory = world.Countries.Where(c => c.Institutions?.HasState == true && c.Politics != null).Select(c => new
             {
                 c.Id,
-                Names = c.Politics!.Parties.SelectMany(p => new[] { PoliticalViews.PartyLabel(p.Name), p.Leader.Name })
-                    .Concat(c.Politics.Ministers.Select(m => m.Name)).Append(c.Politics.Power.Leader.Name).Distinct()
+                Names = c.Politics!.Parties.Select(p => PoliticalViews.PartyLabel(p.Name))
+                    .Concat(c.Politics.Ministers.Select(m => PoliticalViews.PartyLabel(m.Party))).Distinct()
             })
         };
         return JsonSerializer.SerializeToUtf8Bytes(new { world.Date, world.Revision, run.BranchId, Month = month, Rows = rows, Summary = summary }, JsonSerializerOptions.Web);

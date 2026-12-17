@@ -40,6 +40,11 @@ internal sealed partial class WorldCalibration
         // 1999 only
         "LIE" => 3.05558101873071,
         // 2000 only
+        "ZAF" => 46.13683,
+        "SWZ" => 12.29099,
+        "NAM" => 20.89465,
+        "ZMB" => 7.95597,
+        "BRA" => 26.07485,
         "ATG" => 6.67449807774455,
         "BHS" => 22.8511433291645,
         "BLZ" => 17.026648781764,
@@ -55,6 +60,12 @@ internal sealed partial class WorldCalibration
             or "Parliamentary democracy" or "Federal democracy";
         var law = country.ExecutiveElectionLaw ?? (representative ? EstimatedPresidency(country) : null);
         if (country.Id == "BRA" && law != null) law = law with { RunoffDelayDays = 21 };
+        if (country.Id == "CHE" && country.ElectionLaw is { } election)
+            country = country with
+            {
+                ElectionLaw = election with
+                { PollingMonth = 10, PollingWeekday = DayOfWeek.Sunday, PollingWeek = 3, PollingStartDay = 1 }
+            };
         return country with { ModeledPolitics = representative, ExecutiveElectionLaw = law };
     }
 

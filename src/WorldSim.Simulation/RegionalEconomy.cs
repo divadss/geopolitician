@@ -66,9 +66,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
         var potential = Potential(month) * trend;
         var payroll = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) * NorthSeaEconomy.Bargaining(authority, old) * potential + defense.Payroll + PublicPayroll(old, publicFinancing);
-        var incomeTax = IncomeTax(payroll, authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
+        var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
+            authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) *
-            (authority?.Id == "BRA" && old.Community?.StateBudget is { } stateBudget
+            (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         var savings = old.Accounts?.HouseholdSavings ?? OpeningSavings(authority);
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
@@ -93,6 +94,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     {
         var grid = power?.Regions.FirstOrDefault(g => g.Region == region.Id);
         var blackout = grid is { Demand: > 0 } ? Math.Clamp(grid.Unserved / grid.Demand, 0, 1) : 0;
+        var restrictions = power?.Restrictions == null ? null : PowerRestrictions.Allocate(blackout);
         var fuels = power?.Fuels;
         var fuelDemand = fuels?.Skip(1).Sum(f => f.Demand) ?? 0;
         var shortageShare = fuelDemand > 0 ? 1 - fuels!.Skip(1).Sum(f => f.Used) / fuelDemand : 0;
@@ -106,6 +108,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var past = old.Accounts;
         var potential = Potential(month) * trend;
         var progress = authority?.Progress;
+        var disruption = progress?.FarmDisruption ?? 0;
+        potential *= (1 - .51 * disruption) * (1 - .07 * (progress?.Care?.Burden ?? 0));
         potential *= 1 + (progress?.Industry?.CapacityGain ?? 0);
         if (authority?.Id == "NRU")
             potential *= 1 - .04 * (progress?.Minerals.FirstOrDefault(m => m.Mineral == "Phosphate rock")?.Depletion ?? 0);
@@ -142,9 +146,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var civilianWorkers = Math.Max(0, availableWorkers - defense.Personnel);
         var localRisk = old.Community?.Resilience?.Risk ?? 0;
         var hiringAdjustment = (authority?.EconomyReport?.Labour.HiringAdjustment ?? 0)
-            - .075 * localRisk - .03 * (authority?.Society?.Civic?.ReputationLoss ?? 0)
+            - .06 * (restrictions?.Households ?? 0) - .075 * localRisk - .03 * (authority?.Society?.Civic?.ReputationLoss ?? 0)
             + LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0);
-        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock, hiringAdjustment);
+        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock + .19 * (restrictions?.Industry ?? 0), hiringAdjustment);
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
 
         var crisis = authority?.EconomyReport?.Crisis;
@@ -164,9 +168,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             Math.Min(.65 * industryWages, compensation * payrollContributionRate * .84)) : 0;
         industryWages -= entitlement;
         var payroll = compensation - entitlement;
-        var incomeTax = IncomeTax(payroll, authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
+        var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
+            authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) *
-            (authority?.Id == "BRA" && old.Community?.StateBudget is { } stateBudget
+            (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         var payrollContributions = compensation * payrollContributionRate;
 
@@ -178,7 +183,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             ? .55 + .45 * ResidentWorkforce.CitizenShare(groups) : 1;
         var transfers = Math.Max(resources * 0.03 * flexibleTransfers * eligibility, pensionPayments)
             + resources * (shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
-        if (authority?.Id == "BRA" && old.Community?.StateBudget is { } funded)
+        if (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } funded)
             transfers += funded.Coverage * WorldEngine.FamilyNeed(old.Community, resources);
         if (authority?.Development is { } age && MatureEconomy.Applies(authority.Id))
         {
@@ -333,6 +338,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (adjustment != null)
             investmentSpending *= Math.Clamp(1 - .045 * precautionary - .024 * adjustment.Stagnation
                 - .08 * adjustment.DistressedFirms - .22 * adjustment.OffshoreShare, .8, 1);
+        investmentSpending *= 1 - .56 * disruption;
+        if (progress?.Course is { } course)
+        {
+            var reconstruction = (past?.CapitalRecovery?.Unrestored ?? 0) > 0 ? course.Rebuilding : 0;
+            investmentSpending *= 1 + .009 * NationalPlanning.Weight(course, "Industry") +
+                .12 * reconstruction - .09 * course.ImportStress - .06 * course.Flight;
+        }
         if (demandCalibration is null) investmentSpending *= prices.Industry;
         var investmentCreditLimit = 0d;
         var institutionalFundingLimit = 0d;
@@ -375,7 +387,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             industryInvestmentShare = Math.Clamp(industryInvestmentShare + plan.IndustryShift, .05, .95);
         var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
         var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
-        var industryCapacity = _industry * _capacityFactor * technology * capacity * (1 - productionLoss) * (1 - defense.CapitalShare);
+        var industryCapacity = (1 - .68 * (restrictions?.Industry ?? 0)) * _industry * _capacityFactor * technology * capacity * (1 - productionLoss) * (1 - defense.CapitalShare);
         var industryLaborCapacity = _industry * _capacityFactor * technology * industry.AvailableShare * potential * (1 - defense.LaborShare);
         var energyCapacity = _industry * _capacityFactor * technology * coverage * potential;
         var constructionOrders = publicConstructionBudget / prices.Industry;
@@ -477,7 +489,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var realGdp = manufactured + providedServices + harvest * foodBasePrice - industrialTrade.ImportCost / prices.Industry
             + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20 * publicFinancing
             + (retailGoods + residentServices + travelServices) * effectiveSalesTax + (defense.Spending + defense.Exports - defense.Imports + publicOperatingCost + publicMaintenance) / old.PriceIndex;
-        var depreciation = usableCapital * CapitalDepreciation;
+        var depreciation = usableCapital * (CapitalDepreciation + .008 * disruption);
         var damagedCapital = (past?.CapitalRecovery?.Unrestored ?? past?.ConflictCapitalLoss ?? 0) + capitalLoss;
         CapitalRecoveryAccounts? recovery = null;
         if (damagedCapital > 0)
@@ -559,7 +571,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
         var congestion = calibratedMarket ? RegionalBalance.Congestion(old, region.Population) : 0;
         var satisfaction = Economy.Adjust(old.Satisfaction,
-            Math.Clamp(_satisfactionTarget - 12 * (1 - (foodAccess?.Lower ?? 1)) - 6 * congestion + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * blackout - 4 * (power?.Poverty ?? 0) - 25 * defense.JobShock, 0, 100), 0.42);
+            Math.Clamp(_satisfactionTarget - 12 * (1 - (foodAccess?.Lower ?? 1)) - 6 * congestion + (purchasingPowerRatio - 1) * 40 - shortage * 11 - 12 * (restrictions?.Households ?? blackout) - 4 * (power?.Poverty ?? 0) - 25 * defense.JobShock, 0, 100), 0.42);
 
         var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome + donatedConsumptionValue + imputed,
             Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,
@@ -615,6 +627,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private double LocalHiring(CountryState? authority, DateOnly month, double shortage)
     {
         if (!calibratedMarket || authority is null) return 0;
+        if (authority.Id == "CHE" && authority.EconomyReport is { } report)
+            return -AlpineEconomy.Matching(region, report);
         var years = (month.Year - start.Year) + (month.Month - start.Month) / 12d;
         if (authority.EconomyReport?.Labour is { Residents: { } cohorts } labour)
         {
@@ -623,6 +637,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var response = Math.Clamp(contracted * (.013 + .25 * vacancies) * (1 - shortage), 0, .018);
             return response * Math.Clamp(labour.Unemployed / Math.Max(1, labour.Workforce) / .012, .15, 1);
         }
+        // Some displaced workers switch to subsistence and casual work.
+        // Count them once as employed. Lower productivity applies even when
+        // open unemployment does not rise with the fall in real earnings.
+        if (authority.Progress is { FarmDisruption: > 0 } farms)
+            return .014 * farms.FarmDisruption * (1 - shortage);
         var oil = authority.EconomyReport?.Petroleum;
         var disruption = oil == null ? 0 : .006 * oil.InvestorRisk + .038 * oil.Stress + (oil.StrikeMonths > 0 ? .08 : 0);
         return -disruption + RegionalBalance.RecoveryHiring(authority.Id, _opening.Employment, years, shortage)

@@ -154,7 +154,8 @@ public sealed class WorldCalibrationTests
         CheckOpeningFinance(scenario, state);
         var victimRates = scenario.Countries.Where(c => c.Safety?.IntentionalHomicideVictimsPer100k != null)
             .ToDictionary(c => c.Id, c => c.Safety!.IntentionalHomicideVictimsPer100k!.Value);
-        Assert.Equal(13, victimRates.Count);
+        Assert.Equal(18, victimRates.Count);
+        Assert.Equal(46.13683, victimRates["ZAF"]);
         Assert.Equal(22.8511433291645, victimRates["BHS"]);
         Assert.Equal(3.05558101873071, victimRates["LIE"]);
         Assert.Equal((10.1641510392844 + 2.91923924625243) / 2, victimRates["DMA"]);

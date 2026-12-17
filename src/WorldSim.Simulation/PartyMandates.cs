@@ -31,6 +31,7 @@ internal sealed partial class PoliticalMonth
 
     private static double Position(Manifesto p, string key) => key switch
     {
+        "Collective defence mandate" => .5 * (p.Defence + p.Integration) + 8,
         "Tax reform" => p.Taxes,
         "Social insurance" => p.Welfare,
         "Clean energy" => p.Environment,
@@ -70,6 +71,11 @@ internal sealed partial class PoliticalMonth
         var lead = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Support)!;
         var members = presidential?.Partners.ToArray() ??
             (state.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet.ToArray() : [lead.Id]);
+        if (country.Id == "CHE")
+        {
+            var council = SwissInstitutions.Council(state.Assembly, parties);
+            members = [.. parties.Where(p => council.Any(m => m.Party == p.Name)).Select(p => p.Id)];
+        }
         var priority = issue switch
         {
             "Public debt" or "Cost of living" => "Tax reform",

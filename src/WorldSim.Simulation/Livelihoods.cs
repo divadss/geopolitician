@@ -31,8 +31,10 @@ internal static class Livelihoods
         var self = Opening.SelfEmployment.GetValueOrDefault(country.Id, .08 + .60 * (1 - education));
         var informal = Math.Clamp(.74 * self + .45 * MarketDynamics.Informality(country)
             + .18 * (1 - education) - .08, .025, .94);
+        var disruption = country.Progress?.FarmDisruption ?? 0;
+        informal += (1 - informal) * .68 * disruption;
         var slack = hours > 0 ? Math.Clamp(.86 - worked / hours, 0, .86) : 0;
-        var shortHours = Math.Clamp(.018 + .085 * informal + slack * .38
+        var shortHours = Math.Clamp(.018 + .21 * disruption + .085 * informal + slack * .38
             + .08 * labour.LongTerm / Math.Max(1, labour.Workforce), 0, .45);
         return (employed * informal, employed * shortHours);
     }

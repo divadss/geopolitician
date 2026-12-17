@@ -65,6 +65,12 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         </div>
         <details>
           <summary>Demand and grid losses</summary>
+          <template v-if="p.restrictions">
+            <p class="alert">Load shedding stage · {{ p.restrictions.stage }}</p>
+            <p>Industrial restrictions · {{ pct(p.restrictions.industry) }}</p>
+            <p>Household restrictions · {{ pct(p.restrictions.households) }}</p>
+            <p>Essential service restrictions · {{ pct(p.restrictions.essential) }}</p>
+          </template>
           <p>Gross demand by sector · TWh</p>
           <div v-for="(v,i) in p.sectors" :key="i" class="line"><span>{{ t(sectors[i]!) }}</span><b>{{ num(v) }}</b></div>
           <p>Net demand · {{ num(p.demand) }} TWh</p>
@@ -146,6 +152,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
             <article v-if="g.capacity || g.building">
               <div class="line"><strong>{{ t(sources[i]!) }}</strong>{{ location(g.region) }}</div>
               <p>{{ num(g.output) }} / {{ num(g.capacity) }} TWh · {{ durationLabel(g.age,'year') }} · {{ num(g.cost) }} USD/MWh</p>
+              <p v-if="g.maintenanceBacklog">Maintenance backlog · {{ pct(g.maintenanceBacklog) }}</p>
               <small>Offline · {{ num(g.offline) }} TWh · Retired · {{ num(g.retired) }} TWh</small>
               <p v-if="g.building">Under construction · {{ num(g.building) }} TWh · {{ durationLabel(g.progress,'month') }}</p>
             </article>

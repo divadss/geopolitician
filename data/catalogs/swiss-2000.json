@@ -1,0 +1,262 @@
+{
+  "CH-AG": {
+    "area": "CH-AG",
+    "income": 0.98,
+    "unemployment": 0.025,
+    "activity": 0.57,
+    "industry": 0.34,
+    "farm": 1.36,
+    "research": 1.03,
+    "sector": "Electronics"
+  },
+  "CH-AR": {
+    "area": "CH-AR",
+    "income": 0.82,
+    "unemployment": 0.018,
+    "activity": 0.57,
+    "industry": 0.35,
+    "farm": 1.7,
+    "research": 0.97,
+    "sector": "Industry"
+  },
+  "CH-AI": {
+    "area": "CH-AI",
+    "income": 0.77,
+    "unemployment": 0.012,
+    "activity": 0.58,
+    "industry": 0.32,
+    "farm": 2.4,
+    "research": 0.95,
+    "sector": "Agriculture"
+  },
+  "CH-BL": {
+    "area": "CH-BL",
+    "income": 1.07,
+    "unemployment": 0.023,
+    "activity": 0.57,
+    "industry": 0.31,
+    "farm": 1.15,
+    "research": 1.06,
+    "sector": "Pharmaceuticals"
+  },
+  "CH-BS": {
+    "area": "CH-BS",
+    "income": 1.85,
+    "unemployment": 0.035,
+    "activity": 0.55,
+    "industry": 0.38,
+    "farm": 0.02,
+    "research": 1.16,
+    "sector": "Pharmaceuticals"
+  },
+  "CH-BE": {
+    "area": "CH-BE",
+    "income": 0.96,
+    "unemployment": 0.023,
+    "activity": 0.56,
+    "industry": 0.24,
+    "farm": 1.8,
+    "research": 1.02,
+    "sector": "Services"
+  },
+  "CH-FR": {
+    "area": "CH-FR",
+    "income": 0.85,
+    "unemployment": 0.028,
+    "activity": 0.54,
+    "industry": 0.3,
+    "farm": 2.3,
+    "research": 1.0,
+    "sector": "Agriculture"
+  },
+  "CH-GE": {
+    "area": "CH-GE",
+    "income": 1.32,
+    "unemployment": 0.048,
+    "activity": 0.56,
+    "industry": 0.14,
+    "farm": 0.26,
+    "research": 1.08,
+    "sector": "Finance"
+  },
+  "CH-GL": {
+    "area": "CH-GL",
+    "income": 0.91,
+    "unemployment": 0.024,
+    "activity": 0.56,
+    "industry": 0.43,
+    "farm": 1.16,
+    "research": 0.96,
+    "sector": "Industry"
+  },
+  "CH-GR": {
+    "area": "CH-GR",
+    "income": 0.87,
+    "unemployment": 0.018,
+    "activity": 0.57,
+    "industry": 0.18,
+    "farm": 1.36,
+    "research": 0.97,
+    "sector": "Tourism"
+  },
+  "CH-JU": {
+    "area": "CH-JU",
+    "income": 0.79,
+    "unemployment": 0.042,
+    "activity": 0.54,
+    "industry": 0.46,
+    "farm": 2.15,
+    "research": 1.01,
+    "sector": "Precision machinery"
+  },
+  "CH-LU": {
+    "area": "CH-LU",
+    "income": 0.92,
+    "unemployment": 0.021,
+    "activity": 0.57,
+    "industry": 0.27,
+    "farm": 1.74,
+    "research": 1.0,
+    "sector": "Services"
+  },
+  "CH-NE": {
+    "area": "CH-NE",
+    "income": 1.02,
+    "unemployment": 0.043,
+    "activity": 0.55,
+    "industry": 0.43,
+    "farm": 0.93,
+    "research": 1.08,
+    "sector": "Precision machinery"
+  },
+  "CH-NW": {
+    "area": "CH-NW",
+    "income": 1.03,
+    "unemployment": 0.013,
+    "activity": 0.59,
+    "industry": 0.32,
+    "farm": 1.06,
+    "research": 1.02,
+    "sector": "Electronics"
+  },
+  "CH-OW": {
+    "area": "CH-OW",
+    "income": 0.81,
+    "unemployment": 0.014,
+    "activity": 0.57,
+    "industry": 0.33,
+    "farm": 1.55,
+    "research": 0.98,
+    "sector": "Tourism"
+  },
+  "CH-SH": {
+    "area": "CH-SH",
+    "income": 1.05,
+    "unemployment": 0.027,
+    "activity": 0.56,
+    "industry": 0.39,
+    "farm": 1.32,
+    "research": 1.03,
+    "sector": "Industry"
+  },
+  "CH-SZ": {
+    "area": "CH-SZ",
+    "income": 0.95,
+    "unemployment": 0.017,
+    "activity": 0.58,
+    "industry": 0.26,
+    "farm": 1.29,
+    "research": 0.99,
+    "sector": "Finance"
+  },
+  "CH-SO": {
+    "area": "CH-SO",
+    "income": 0.91,
+    "unemployment": 0.027,
+    "activity": 0.56,
+    "industry": 0.34,
+    "farm": 1.34,
+    "research": 0.99,
+    "sector": "Industry"
+  },
+  "CH-SG": {
+    "area": "CH-SG",
+    "income": 0.94,
+    "unemployment": 0.024,
+    "activity": 0.57,
+    "industry": 0.36,
+    "farm": 1.34,
+    "research": 1.01,
+    "sector": "Industry"
+  },
+  "CH-TG": {
+    "area": "CH-TG",
+    "income": 0.84,
+    "unemployment": 0.023,
+    "activity": 0.57,
+    "industry": 0.35,
+    "farm": 2.31,
+    "research": 0.98,
+    "sector": "Agriculture"
+  },
+  "CH-TI": {
+    "area": "CH-TI",
+    "income": 0.91,
+    "unemployment": 0.046,
+    "activity": 0.51,
+    "industry": 0.24,
+    "farm": 0.57,
+    "research": 1.0,
+    "sector": "Services"
+  },
+  "CH-UR": {
+    "area": "CH-UR",
+    "income": 0.77,
+    "unemployment": 0.015,
+    "activity": 0.55,
+    "industry": 0.32,
+    "farm": 1.18,
+    "research": 0.95,
+    "sector": "Energy"
+  },
+  "CH-VS": {
+    "area": "CH-VS",
+    "income": 0.78,
+    "unemployment": 0.039,
+    "activity": 0.53,
+    "industry": 0.24,
+    "farm": 1.24,
+    "research": 0.98,
+    "sector": "Energy"
+  },
+  "CH-VD": {
+    "area": "CH-VD",
+    "income": 1.06,
+    "unemployment": 0.039,
+    "activity": 0.55,
+    "industry": 0.21,
+    "farm": 1.34,
+    "research": 1.1,
+    "sector": "IT and communications"
+  },
+  "CH-ZG": {
+    "area": "CH-ZG",
+    "income": 1.57,
+    "unemployment": 0.019,
+    "activity": 0.6,
+    "industry": 0.26,
+    "farm": 0.79,
+    "research": 1.09,
+    "sector": "Finance"
+  },
+  "CH-ZH": {
+    "area": "CH-ZH",
+    "income": 1.31,
+    "unemployment": 0.025,
+    "activity": 0.59,
+    "industry": 0.18,
+    "farm": 0.48,
+    "research": 1.1,
+    "sector": "Finance"
+  }
+}

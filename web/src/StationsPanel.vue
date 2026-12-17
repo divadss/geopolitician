@@ -119,6 +119,14 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
           <p><span>Days without fighting</span> <b>{{ e.chronicle.quietDays }}</b></p>
           <p v-if="e.chronicle.seaContactDays"><span>Days in a shared sea sector</span> <b>{{ e.chronicle.seaContactDays }}</b></p>
           <p>Pauses / resumptions <b>{{ e.chronicle.pauses }} / {{ e.chronicle.resumptions }}</b></p>
+          <template v-if="e.terms">
+            <h4>Campaign objectives</h4>
+            <p v-for="[side, aim] in [[e.sideA, e.terms.sideA], [e.sideB, e.terms.sideB]] as const" :key="side">
+              {{ side }} · <span>{{ aim.goal }}</span> <span v-if="aim.region">· {{ location(aim.region) }}</span>
+              <b>{{ pct(aim.fulfilment) }}</b>
+            </p>
+            <p v-if="e.terms.payer && !e.end">Reparations under negotiation <b>{{ e.terms.payer }} · {{ usd(e.terms.reparationsUsd) }}</b></p>
+          </template>
           <p>Negotiating rounds <b>{{ e.chronicle.rounds }}</b></p>
           <p>Consent A / B <b>{{ num(e.chronicle.consentA) }}% / {{ num(e.chronicle.consentB) }}%</b></p>
           <p>Unresolved grievances <b>{{ num(e.chronicle.grievance) }} / 100</b></p>

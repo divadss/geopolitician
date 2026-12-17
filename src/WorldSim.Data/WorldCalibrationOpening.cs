@@ -153,6 +153,9 @@ internal sealed partial class WorldCalibration
         }
         if (EconomicHistory.Advanced(country.Id) is { } advanced)
             trend = Math.Max(0, trend - advanced.Overlap);
+        // The opening financial boom is followed by a slowdown. Commuter capacity
+        // and service exports already enter the production and demand accounts.
+        if (country.Id == "CHE") cycle = Math.Clamp(cycle - .036, -.05, .02);
         return _workServices.CalibrateLabor(country with
         {
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
@@ -242,7 +245,7 @@ internal sealed partial class WorldCalibration
                     ? annualDemand / 12 / nation.Population : 1 / 40_000d;
                 var rural = RuralProfile.For(nation.Id);
                 // Distribute the annual harvest without changing the national food balance.
-                double Land(RegionDefinition r) => nation.Id is "JPN" or "BRA" ? RegionalProfile.For(r.Id)?.Farm ?? 1 : EconomicHistory.Northern(nation.Id) ? r.Id switch
+                double Land(RegionDefinition r) => nation.Id is "JPN" or "BRA" or "CHE" or "ZAF" ? RegionalProfile.For(r.Id)?.Farm ?? 1 : EconomicHistory.Northern(nation.Id) ? r.Id switch
                 {
                     "GRL" or "NO-21" => .035,
                     "FRO" or "ALD" => .42,
@@ -268,11 +271,16 @@ internal sealed partial class WorldCalibration
                     var second = rain.Second == 0 ? 0 : (rain.Second + 1) % 12 + 1;
                     var fraction = second == 0 ? 0 : .46;
                     var yield = demand * monthsProduced * Land(region) / average;
-                    if (nation.Id == "BRA")
+                    if (nation.Id is "BRA" or "CHE" or "ZAF")
                     {
                         // Relative production weights keep the national food account unchanged.
                         var (main, later, laterShare) = region.Id switch
                         {
+                            "ZA-WC" or "ZA-NC" => (11, 3, .24),
+                            _ when nation.Id == "ZAF" => (5, 10, .18),
+                            "CH-TI" or "CH-VS" or "CH-VD" or "CH-GE" => (9, 6, .28),
+                            "CH-UR" or "CH-GR" or "CH-OW" or "CH-AI" => (9, 7, .19),
+                            _ when nation.Id == "CHE" => (8, 10, .25),
                             "BR-MT" or "BR-MS" or "BR-GO" or "BR-PR" => (3, 7, .28),
                             "BR-RS" or "BR-SC" => (4, 11, .19),
                             "BR-BA" or "BR-PE" or "BR-AL" or "BR-SE" or "BR-CE" or "BR-PB" or "BR-RN" => (6, 11, .32),
@@ -281,7 +289,7 @@ internal sealed partial class WorldCalibration
                         };
                         var crop = new StapleRegion(region.Id, demand, yield, main, 0,
                             SecondHarvest: later, SecondShare: laterShare, YieldPotential: Math.Clamp(region.OpeningTechnology, .1, 2))
-                        { ContinuousShare = .38 };
+                        { ContinuousShare = nation.Id == "CHE" ? .55 : .38 };
                         var monthly = yield / 12;
                         var deficit = 0d;
                         var bridge = 0d;

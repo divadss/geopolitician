@@ -114,7 +114,8 @@ internal static class FederalPolitics
                 {
                     if (field.Count >= 3) break;
                     var office = current.Senators.Any(s => s.Party == party.Id && s.State == home.Id) ? "Senator" : "Governor";
-                    var candidate = CandidateName(seed, date.Year, party.Id, home.Id);
+                    // An opaque identity is sufficient for repeat campaigns and term limits.
+                    var candidate = FormattableString.Invariant($"primary/{date.Year}/{party.Id}/{home.Id}");
                     if (field.Any(p => p.Name == candidate) || candidates.Any(p => p.Name == candidate) ||
                         !rules.CanStand(cycle, candidate) || cycle.DeceasedOfficeholders?.Contains(candidate) == true) continue;
                     field.Add(new(date.Year, party.Id, candidate, office, home.Id, 0, 0, 1));
@@ -141,13 +142,5 @@ internal static class FederalPolitics
             candidates.AddRange(field);
         }
         return result with { Primaries = candidates };
-    }
-
-    private static string CandidateName(int seed, int year, string party, string home)
-    {
-        string[] given = ["Dana", "Alex", "Sam", "Rachel", "Evelyn", "Michael", "Joan", "Martin", "Julia", "Daniel", "James", "Victor"];
-        string[] family = ["Parker", "Hale", "Sullivan", "Coleman", "Vega", "Franklin", "Bennett", "Walsh", "Morris", "Baker", "Torres", "Warren", "Grant", "Patel", "Ellis", "Hayes"];
-        int Pick(string key, int count) => (int)(RandomEventCalendar.Sample(seed, new(year, 1, 1), key + party, home) * count) % count;
-        return given[Pick("given", given.Length)] + " " + family[Pick("surname", family.Length)];
     }
 }

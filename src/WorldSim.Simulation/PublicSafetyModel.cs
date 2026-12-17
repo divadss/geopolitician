@@ -24,7 +24,7 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
 
     public SafetyState Settle(SafetyState state, DateOnly month, double purchasingPower, double publicSpending,
         WorldEvent? cause, ImmutableArray<WorldEvent>.Builder events, long population, string authority = "National government",
-        double safetyChange = 0, double? realPublicSpending = null)
+        double safetyChange = 0, double? realPublicSpending = null, CountryState? prior = null)
     {
         var closedOn = month.AddMonths(1);
         var initialPower = (country.Opening ?? OpeningStatistics.Default).PurchasingPower;
@@ -46,6 +46,15 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         var rates = new[] { _calibration.Property, _calibration.Violence, _calibration.Fraud, _calibration.Corruption };
         var deviations = new[] { incomePressure * 0.3 - quality * 0.1, incomePressure * 0.1,
             incomePressure * 0.16, (_startingTrust - state.CourtTrust) * 0.003 };
+        if (prior?.EconomyReport is { } economic && SouthernAfrica.Labour(country.Id) is { } opening)
+        {
+            var organized = .004 * (prior.Politics?.Power.Corruption ?? 30)
+                + .18 * Math.Min(1, state.OpenCourtCases / Math.Max(1d, population * .01));
+            var policing = .18 * quality * availability + .002 * state.CourtTrust;
+            deviations[1] += .55 * (economic.Labour.YouthRate - opening.Youth)
+                + .45 * (economic.Households.Gini - .42) + organized - policing;
+            deviations[0] += .5 * organized - .3 * policing;
+        }
         var seed = Seed(month, country.Id);
         var monthShare = DateTime.DaysInMonth(month.Year, month.Month) / (DateTime.IsLeapYear(month.Year) ? 366.0 : 365.0);
         var previous = state.Months.IsEmpty ? null : state.Months[^1];

@@ -119,7 +119,7 @@ public sealed partial class WorldEngine
             ongoing ? old!.Opened : date, date, reason, id);
         events.Add(new(id, "negotiation", date, c.Id, null, $"{topic} · {stage}", reason,
             ongoing ? old!.EventId : null, PartnerCountryId: partner));
-        return (talks, [updated, .. memory.Where(m => m.Partner != partner).Take(15)]);
+        return (talks, [updated, .. memory.Where(m => m.Partner != partner).Take(31)]);
     }
 
     internal static int AgreementMonths(int seed, DateOnly accepted, string pair, string topic)

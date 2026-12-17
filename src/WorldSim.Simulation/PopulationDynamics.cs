@@ -62,6 +62,32 @@ internal static class PopulationDynamics
         return present * initial.Sum() / Math.Max(1e-9, opening * population);
     }
 
+    // Long after the recorded period a fixed crude rate reproduces the opening
+    // age mix indefinitely. Use today's parent cohorts and survival by age instead.
+    internal static (double Births, double Deaths) CohortRates(Development d)
+    {
+        var ages = d.Ages;
+        var total = Math.Max(1, ages.Children + ages.WorkingAge + ages.Seniors);
+        var parents = 0d;
+        if (ages.Bands is { Length: 18 } bands)
+            for (var i = 3; i <= 9; i++) parents += bands[i]; // ages 15–49
+        else parents = ages.WorkingAge * .7;
+        var familySize = 1.55 + .85 * (1 - d.Education) + .32 * (1 - d.Health);
+        var births = .49 * parents / total * familySize / 35 *
+            (1 - .15 * d.Observation.Shortfall - .05 * (1 - d.Observation.Employment));
+        var careGap = 1 - d.Health;
+        var deaths = (ages.Children * (.0007 + .007 * careGap * careGap)
+            + ages.WorkingAge * (.0019 + .0026 * careGap)
+            + ages.Seniors * (.046 + .016 * careGap)) / total;
+        return (births, deaths * (1 + .2 * d.Observation.Shortfall));
+    }
+
+    internal static double CohortWeight(DateOnly month, int lastObservedYear)
+    {
+        var years = month.Year - Math.Max(2025, lastObservedYear) - 1 + month.Month / 12d;
+        return years <= 0 ? 0 : 1 - Math.Exp(-years / 12);
+    }
+
     internal static AgeStructure Advance(string id, AgeStructure? prior, AgeStructure estimate, CountryObservation month,
         double[]? observedMortality = null, long? underFive = null)
     {
@@ -86,57 +112,57 @@ internal static class PopulationDynamics
         }
         // Five birth years per band plus arrivals since January. Separate them so a large
         // cohort passes through retirement once, without immediately ageing its successors.
-        var cohorts = MatureEconomy.Applies(id) ? prior?.YearCohorts?.ToArray() ?? new double[102] : null;
+        var cohorts = prior?.YearCohorts is { Length: 102 } years ? years.ToArray() : new double[102];
         var calendar = month.Published.AddMonths(-1).Month;
-        if (cohorts != null)
+        for (var i = 0; i < 17; i++)
         {
-            for (var i = 0; i < 17; i++)
+            var bucket = cohorts.AsSpan(i * 6, 6);
+            double survivors = 0;
+            foreach (var n in bucket) survivors += n;
+            if (survivors == 0)
             {
-                var bucket = cohorts.AsSpan(i * 6, 6);
-                double survivors = 0;
-                foreach (var n in bucket) survivors += n;
-                if (survivors == 0)
-                {
-                    bucket.Fill(bands[i] / 5);
-                    bucket[0] *= (calendar - 1) / 12d;
-                    bucket[5] *= (13 - calendar) / 12d;
-                }
-                else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / survivors;
+                bucket.Fill(bands[i] / 5);
+                bucket[0] *= (calendar - 1) / 12d;
+                bucket[5] *= (13 - calendar) / 12d;
             }
+            else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / survivors;
         }
         // Descending order prevents double ageing.
         for (var i = 16; i >= 0; i--)
         {
-            var ageing = cohorts == null ? bands[i] / 60 : cohorts[i * 6 + 5] / (13 - calendar);
-            if (cohorts != null)
-            {
-                cohorts[i * 6 + 5] -= ageing;
-                if (i < 16) cohorts[(i + 1) * 6] += ageing;
-            }
+            var ageing = cohorts[i * 6 + 5] / (13 - calendar);
+            cohorts[i * 6 + 5] -= ageing;
+            if (i < 16) cohorts[(i + 1) * 6] += ageing;
             bands[i] -= ageing;
             bands[i + 1] += ageing;
         }
         bands[0] += month.Births;
-        if (cohorts != null)
-        {
-            cohorts[0] += month.Births;
-            if (calendar == 12)
-                for (var i = 0; i < cohorts.Length; i += 6)
-                {
-                    Array.Copy(cohorts, i, cohorts, i + 1, 5);
-                    cohorts[i] = 0;
-                }
-        }
+        cohorts[0] += month.Births;
+        if (calendar == 12)
+            for (var i = 0; i < cohorts.Length; i += 6)
+            {
+                Array.Copy(cohorts, i, cohorts, i + 1, 5);
+                cohorts[i] = 0;
+            }
         for (var i = 0; i < bands.Length; i++)
             bands[i] = Math.Max(0, bands[i] + month.NetMigration * (i < 3 ? .06 : i < 13 ? .078 : .008));
         var scale = month.Population / Math.Max(1e-9, bands.Sum());
         for (var i = 0; i < bands.Length; i++) bands[i] *= scale;
+        // Keep the single-year populations reconciled after net migration.
+        for (var i = 0; i < 17; i++)
+        {
+            var bucket = cohorts.AsSpan(i * 6, 6);
+            double sum = 0;
+            foreach (var n in bucket) sum += n;
+            if (sum == 0) bucket[calendar == 12 ? 1 : 0] = bands[i];
+            else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / sum;
+        }
         var young = (long)Math.Round(bands.Take(3).Sum());
         var old = Math.Min(month.Population - young, (long)Math.Round(bands.Skip(13).Sum()));
         return initial with
         {
             Bands = [.. bands],
-            YearCohorts = cohorts == null ? null : [.. cohorts],
+            YearCohorts = [.. cohorts],
             Children = young,
             Seniors = old,
             WorkingAge = month.Population - young - old,

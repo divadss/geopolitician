@@ -17,7 +17,12 @@ internal static class MaterialMarket
         new("Uranium", 35500, 19000, 55, "CAN AUS NER NAM RUS KAZ UZB USA UKR ZAF CHN"),
         new("Gold", 2580, 7.4e6, 22, "ZAF USA AUS CHN CAN RUS PER IDN UZB GHA BRA PNG MEX"),
         new("Rare earths", 84000, 4100, 82, "CHN USA IND MYS BRA"),
-        new("Phosphate rock", 132e6, 25, 60, "")
+        new("Phosphate rock", 132e6, 25, 60, ""),
+        // Keep indices stable for existing worlds. Rough diamonds use tonnes (5 million carats).
+        new("Platinum group", 380, 12e6, 85, "ZAF RUS CAN USA ZWE FIN"),
+        new("Chromite", 15e6, 60, 55, "ZAF KAZ IND TUR ZWE FIN BRA"),
+        new("Manganese", 7.6e6, 560, 60, "ZAF AUS GAB CHN BRA IND UKR"),
+        new("Diamonds", 24, 290e6, 32, "BWA RUS COD ZAF AUS AGO CAN NAM")
     ];
 
     // BGS 2000 mine output and USGS 2000 reserve edition, converted to tonnes.
@@ -69,8 +74,24 @@ internal static class MaterialMarket
         [(7, "AUS")] = (977146, null)
     };
 
+    internal static double Corridor(WorldState world)
+    {
+        double rail = 0;
+        var count = 0;
+        foreach (var r in world.Regions)
+            if (r.Id is "ZA-NC" or "ZA-NW" or "ZA-MP" or "ZA-LP" && r.Transport is { } t)
+            {
+                rail += Math.Clamp(.008 * t.RailAccess + .012 * t.RailQuality, 0, 1);
+                count++;
+            }
+        var ports = world.CivilTransport?.Maritime?.Ports.Where(p => p.CountryId == "ZAF").ToArray() ?? [];
+        var queue = ports.Sum(p => p.Waiting) / Math.Max(1, ports.Sum(p => p.Capacity));
+        return (.36 + .64 * (count == 0 ? 1 : rail / count)) / (1 + Math.Min(3, queue));
+    }
+
     internal static ImmutableArray<MineralAccount>[] Clear(WorldState world, Scenario scenario)
     {
+        var corridor = Corridor(world);
         var countries = world.Countries;
         var count = countries.Length;
         var rows = countries.Select(_ => ImmutableArray.CreateBuilder<MineralAccount>(Ores.Length)).ToArray();
@@ -82,6 +103,7 @@ internal static class MaterialMarket
         {
             var producers = ore.Producers.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var distribution = producers.Select((id, i) => (id, w: k == 6 && i == 0 ? 6 : 1 / Math.Pow(i + 1, .78))).ToDictionary();
+            if (k >= 8) distribution["ZAF"] = k switch { 8 => 2.45, 9 => 1.65, 10 => .68, _ => .39 };
             // A sustained shortage encourages development of existing deposits.
             var last = countries.Where(c => c.Progress is { } p && p.Minerals.Length > k).Select(c => c.Progress!.Minerals[k]).ToArray();
             var tightness = Math.Clamp(last.Sum(x => x.Demand) / Math.Max(1, last.Sum(x => x.Extracted)) - 1, 0, 1);
@@ -89,6 +111,7 @@ internal static class MaterialMarket
             // stay separate from the documented pilot observations.
             var phosphate = ore.Name == "Phosphate rock";
             var remaining = ore.WorldTonnes - Pilot.Where(p => p.Key.Item1 == k).Sum(p => p.Value.Output);
+            var price = ore.Cost * (1 + .65 * tightness);
             var weight = distribution.Values.Sum();
             var offer = new double[count];
             var order = new double[count];
@@ -101,7 +124,8 @@ internal static class MaterialMarket
                 var yearly = known ? pilot.Output : phosphate
                     ? country.Id switch { "NRU" => 650791, "CXR" => 612000, "IRQ" => 200000, "PRK" => 100000, _ => 0 }
                     : remaining * distribution.GetValueOrDefault(country.Id) / weight;
-                var old = country.Progress?.Minerals.FirstOrDefault(m => m.Mineral == ore.Name);
+                var old = country.Progress is { } priorReport && priorReport.Minerals.Length > k && priorReport.Minerals[k].Mineral == ore.Name
+                    ? priorReport.Minerals[k] : country.Progress?.Minerals.FirstOrDefault(m => m.Mineral == ore.Name);
                 var initial = finite ? 1.65e6 : pilot.Reserves ?? yearly * ore.Years;
                 var opening = old?.Reserves ?? initial;
                 var technology = Math.Clamp(1 + .05 * (country.Development?.Milestones.Length ?? 0) +
@@ -119,7 +143,7 @@ internal static class MaterialMarket
                 var stress = Math.Clamp(country.EconomyReport?.Funding?.Stress ?? 0, 0, 1);
                 var replacement = Math.Min(.004 * baseCapacity, Math.Max(0, target - prior)) * (1 - stress);
                 var capacity = opening <= 0 ? 0 : (prior + replacement) * (1 - .04 * Math.Max(0, depth - .70));
-                var extracted = Math.Min(opening, capacity * Math.Clamp(coverage, 0, 1) * Math.Clamp(ore.Cost / cost, .25, 1));
+                var extracted = Math.Min(opening, capacity * Math.Clamp(coverage, 0, 1) * Math.Clamp(price / cost, .25, 1));
                 var closing = opening - extracted + discovery;
                 var depletion = initial > 0 ? Math.Clamp(1 - closing / initial, 0, 1) : 0;
                 var demand = ore.WorldTonnes / 12 * .93 * Math.Max(0, industrial[i]) / Math.Max(1, worldBase);
@@ -128,10 +152,12 @@ internal static class MaterialMarket
                 if (k == 2 || k == 6) demand *= 1 + .08 * (country.Development?.Milestones.Length ?? 0);
                 stocks[i] = (old?.Inventory ?? demand * 1.5) + extracted;
                 offer[i] = Math.Max(0, stocks[i] - demand * 1.2);
+                if (country.Id == "ZAF") offer[i] = Math.Min(offer[i], 1.3 * capacity * corridor);
                 var access = Math.Clamp(country.Development?.InputCoverage ?? 0, 0, 1);
                 order[i] = Math.Max(0, demand * 1.2 - stocks[i]) * access;
                 rows[i].Add(new(ore.Name, closing, extracted, discovery,
-                    cost, demand, 0, 0, 0, 0, known, pilot.Reserves.HasValue, depletion, capacity));
+                    cost, demand, 0, 0, 0, 0, known, pilot.Reserves.HasValue, depletion, capacity)
+                { WorldPrice = price });
             }
             var supply = offer.Sum();
             var requested = order.Sum();
@@ -151,8 +177,8 @@ internal static class MaterialMarket
 
     private static readonly (string Sector, string? Input, int[] Minerals)[] Recipes =
     [
-        ("Metals",null,[0,3]), ("Chemicals",null,[2,7]), ("Machinery","Metals",[0,1]),
-        ("Electronics","Chemicals",[1,5,6]), ("Vehicles","Electronics",[0,2,3]),
+        ("Metals",null,[0,3,9,10]), ("Chemicals",null,[2,7]), ("Machinery","Metals",[0,1,11]),
+        ("Electronics","Chemicals",[1,5,6]), ("Vehicles","Electronics",[0,2,3,8]),
         ("Construction","Metals",[0,1]), ("Textiles","Chemicals",[]), ("Energy",null,[4])
     ];
 

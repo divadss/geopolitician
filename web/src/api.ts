@@ -93,6 +93,7 @@ export interface TerritoryProfile {
     climate: Record<string, number> | null
   }
   currency?: {
+    displayUnit?: { code: string; divisor: number } | null
     id: string
     activeName: string
     authority: string
@@ -382,6 +383,7 @@ export interface BudgetAccounts {
   foreignFundUsd?: number
   foreignFundPurchase?: number
   europeanGrants?: number
+  customsSettlement?: number
   compactGrants?: number
   compactProjects?: number
   compactMaterials?: number
@@ -408,6 +410,7 @@ export interface BudgetAccounts {
 }
 
 export interface EconomicReport {
+  displayUnit?: { code: string; divisor: number } | null
   exportCycle?: {
     risk: number; spread: number; competitiveness: number; orders: number; commodityCycle: number
     investmentFactor: number; flightShare: number; currencyPressure: number
@@ -551,6 +554,8 @@ export interface LabourMarket {
   skillShortage: number
   retrained: number
   longTerm: number
+  discouraged?: number
+  mismatch?: number
   youthRate: number
   commuters: number
   skilledMigration: number
@@ -863,6 +868,8 @@ export interface PartySystem {
 }
 
 export interface PoliticalReport {
+  officeParty: string
+  defenseMandate: boolean | null
   congress?: {
     appropriations?: string
     houseBudgetVotes?: number | null
@@ -910,12 +917,13 @@ export interface PoliticalReport {
   groups: { name: string; share: number; approval: number; preference: string; undecided: number }[]
   regions: {
     id: string; name: string; eligible: number; support: number[]; authority: number
-    council: string | null; mayor: string | null; branches?: number[]; votes?: Record<string, number> | null; undecided: number
+    council: string | null; mayor: string | null; branches?: number[]; votes?: Record<string, number> | null; seats?: Record<string, number> | null; undecided: number
   }[]
   ministers: { office: string; party: string; name: string; skill: number; integrity: number }[]
   bills: {
     title: string; proposed: string; decided: string | null; yes: number; total: number; status: string
     implementation: number; referendum: number | null; upperYes: number | null
+    publicVote?: { kind: string; deadline: string; signatures: number; cantonsYes?: number | null; cantonsTotal?: number | null }
     review?: string | null; assent?: boolean | null; delegationsYes?: number | null
     sponsor?: string; amendment?: string; division?: Record<string, number>
   }[]
@@ -923,7 +931,19 @@ export interface PoliticalReport {
 }
 
 export interface WorldRecord { metric: string; holder: string; value: number; achieved: string }
+export interface NationalCourse {
+  priority: string; secondary: string; adopted: string; reviews: number; improvement: number
+  mandate?: { party: string; started: string; delivery: number; reviews: number; taxChange: number; welfareChange: number } | null
+  trackRecord: { party: string; kept: number; missed: number; confidence: number }[]
+  reformCost: number; importStress: number; flight: number; exposure: number; rebuilding: number
+  sequence?: { trigger: string; stage: number; months: number } | null
+  sectors: { sector: string; advantage: number; orders: number; expansion: number }[]
+  changes?: { output: number; employment: number; productivity: number; population: number
+    births: number; deaths: number; netMigration: number; otherPopulation: number
+    exportsUsd: number; importsUsd: number; reservesUsd: number; approval: number } | null
+}
 export interface CountryProgress {
+  course?: NationalCourse | null
   council?: {
     startYear: number; targetGrowth: number; months: number; performance: number
     reformers: number; planners: number; social: number; industryShift: number; childLimit: number | null
@@ -940,7 +960,9 @@ export interface CountryProgress {
   upwardMoves: number; downwardMoves: number; growthMonths: number
   diaspora: { host: string; residents: number; qualified: number; returned: number; skilledDepartures: number
     skilledReturns: number; savingsBroughtHomeUsd: number }[]
-  minerals: { mineral: string; reserves: number; extracted: number; discovery: number; unitCost: number
+  care?: { hiv: number; tuberculosis: number; treatment: number }
+  farmDisruption?: number
+  minerals: { worldPrice?: number; mineral: string; reserves: number; extracted: number; discovery: number; unitCost: number
     depletion?: number; capacity?: number
     demand: number; imported: number; exported: number; inventory: number; used: number
     documentedOutput: boolean; documentedReserves: boolean }[]
@@ -1278,7 +1300,8 @@ export interface PowerAccount {
   lines?: {carrier:number; a:string; b:string; capacity:number; used:number; added:number; constructionMonths:number}[]
   gasBuildMonths?: number
   wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
-  plants:{region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
+  restrictions?: { stage:number; industry:number; households:number; essential:number }
+  plants:{maintenanceBacklog?:number;region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
   fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;deposit:number;discovery:number;capacity:number}[]
   purchases:PowerFlow[]
   sectors:number[]
@@ -1325,6 +1348,7 @@ export interface Constitution {
 }
 
 export interface World {
+  currencyUnits?: Record<string, { code: string; divisor: number }>
   regionValues?: Record<string, number | null>
   branchId: string
   records?: WorldRecord[] | null
@@ -1361,6 +1385,7 @@ export interface RegionalAdministration {
   agreementId: string; effectiveOn: string; basis: string; sovereign: string | null
 }
 export interface RegionalOccupation {
+  resistance?: number; disrupted?: boolean
   regionId: string; sovereign: string; controller: string; since: string; cessionOn: string | null
 }
 export interface NuclearReserveMarker {
@@ -1508,7 +1533,9 @@ export interface Site {
   capacity:number; condition:number; status:string; shared:boolean; operationsUsd:number; constructionUsd:number
   civilJobs:number; publicSupport:number; history:{date:string; personnel:number; status:string}[]
 }
+interface CampaignAim { goal: string; region?: string | null; fulfilment: number; acceptance: number }
 export interface ConflictEpisode {
+  terms?: { sideA: CampaignAim; sideB: CampaignAim; observers: boolean; payer?: string | null; reparationsUsd: number } | null
   initiator?: string | null
   partners?: { countryId: string; ally: string; sponsor: string; on: string; basis: string; jointDeclaration: boolean
     leftOn?: string | null; exitReason?: string; consent?: number; jointPeace?: boolean }[]
@@ -1606,6 +1633,7 @@ export interface SecurityProfile {
   defense: { industry?:DefenseIndustryMonth; navy?: NavyLedger | null; activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
     service?: ServiceMonth
     budgetHistory?: { month: string; spending: number | null; service?: ServiceMonth }[] | null
+    stores?: { closing: number; availability: number; conversion: number; administrationSpending: number } | null
     lastMonthlySpending: number | null; lastPayroll: number | null; readiness: number; settledMonth: string | null;
     lastCallups: number; lastReleases: number; mobilizedPersonnel: number; serviceSystem: string | null; commitmentMonths: number | null;
     spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;

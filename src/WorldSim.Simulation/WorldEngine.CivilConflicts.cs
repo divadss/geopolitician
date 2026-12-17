@@ -163,7 +163,7 @@ public sealed partial class WorldEngine
                 Power = power,
                 Term = term,
                 Agreement = authority,
-                History = [.. life.History.Append(new(date, authority, $"{outgoing} → {name}")).TakeLast(24)]
+                History = [.. life.History.Append(new(date, authority, authority)).TakeLast(24)]
             }
         };
     }

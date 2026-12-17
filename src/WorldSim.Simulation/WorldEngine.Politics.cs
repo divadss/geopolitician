@@ -29,7 +29,12 @@ public sealed partial class WorldEngine
             }
             var events = reports[index] = ImmutableArray.CreateBuilder<WorldEvent>();
             var month = new PoliticalMonth(_scenario.Countries[index], country, world.Date, _scenario.EventSeed, events)
-            { UseSimd = _useSimd };
+            {
+                UseSimd = _useSimd,
+                Attacked = country.Id is "CHE" or "AUT" or "IRL" && world.Security?.Disputes.Any(d =>
+                    d.WarSince != null && d.Initiator != country.Id && d.Initiator != null &&
+                    (d.SideA == country.Id || d.SideB == country.Id) && (d.PeaceOn == null || d.PeaceOn.Value.Year >= world.Date.Year - 3)) == true
+            };
             var regions = moved?[index] ?? _countryRegions[index].RegionIndexes;
             var definition = _scenario.Countries[index];
             var zone = definition.Access?.Zone;
@@ -48,13 +53,15 @@ public sealed partial class WorldEngine
 internal sealed partial class PoliticalMonth(CountryDefinition country, CountryState state, DateOnly date, int seed,
     ImmutableArray<WorldEvent>.Builder events)
 {
+    internal bool Attacked { get; init; }
     private readonly PoliticalLife? prior = state.Politics;
     private readonly PoliticalAxes axes = state.Institutions!.Practice.Axes;
     private readonly EconomicReport economy = state.EconomyReport!;
     private readonly Development society = state.Development!;
     private readonly List<PoliticalRecord> records = [];
     private readonly PoliticalSystem system = PoliticalBallots.Law(
-        PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition), country.Id, date);
+        PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition), country.Id,
+        country.Id == "ITA" && state.Assembly is { } chamber ? chamber.Election : date);
     private double Draw(string key) => RandomEventCalendar.Sample(seed, date, key, country.Id);
     private static double Score(double value) => Math.Clamp(value, 0, 100);
     private static double Adjust(double current, double target, double rate) => Score(current + (target - current) * rate);
@@ -154,7 +161,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         {
             power = power with { Leader = governing.Leader, Pillar = governing.Name };
             succession = true;
-            Record("Cabinet", governing.Leader.Name + " · " + governing.Name, true);
+            Record("Cabinet", governing.Name, true);
         }
         presidential = Negotiate(polls, power);
         if (presidential != null)
@@ -207,6 +214,14 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
+        if (country.Id == "CHE")
+        {
+            agreement = "Federal Council";
+            var chair = SwissInstitutions.Chair(cabinet, date.Year);
+            if (date.Month != 1 && state.NationalOffice?.Affiliation is { } incumbent) chair = incumbent;
+            power = power with { Leader = power.Leader with { Name = chair }, Pillar = agreement };
+            if (date.Month == 1) Record("President of the Confederation", chair, true);
+        }
         if (presidential != null) agreement = presidential.MinorityMonths == 0 ? "Majority coalition" : "Minority cabinet";
         if (prior is not null && (prior.Term != state.GovernmentTerm || prior.Agreement != agreement))
             Record("Cabinet", agreement + " · " + cabinet[0].Party);
@@ -226,7 +241,11 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
         var life = new PoliticalLife(date, system, power, polls, electorate.Regions, electorate.Groups, cabinet,
             laws.Bills, [.. (prior?.History ?? []).Concat(records).TakeLast(24)], senate, memory, trust,
             laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills), congress)
-        { PresidentialPact = presidential };
+        {
+            PresidentialPact = presidential,
+            DefenseMandate = prior?.DefenseMandate == true ||
+                laws.Bills.Any(b => b.Title == "Collective defence mandate" && b.Status == "In force")
+        };
         var result = state with
         {
             Politics = life,
@@ -236,7 +255,9 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
             NextElection = callEarly ? date.AddDays(60) : state.NextElection
         };
-        if (succession)
+        if (country.Id == "CHE")
+            result = result with { NationalOffice = new(null, new DateOnly(date.Year, 1, 1), power.Leader.Name) };
+        else if (succession)
         {
             var successor = new ParliamentaryOfficeholder(power.Leader.Name, date, power.Pillar);
             result = country.Id == "BTN" && result.ParliamentaryOffices is { } offices

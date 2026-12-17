@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 internal sealed partial class PoliticalMonth
 {
     private string? Incumbent => IncumbentId(state);
-    private static string? IncumbentId(CountryState government) =>
+    internal static string? IncumbentId(CountryState government) =>
         government.Id == "VEN" && government.ExecutiveCycle?.Officeholder.Name == "Hugo Chávez" ? "VE8" :
         government.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet[0] :
             government.ExecutiveCycle?.Officeholder.PartyId ?? government.LegislativeWinner?.PartyId;
@@ -56,6 +56,28 @@ internal sealed partial class PoliticalMonth
             foreach (var (id, seats) in chamber.Seats.OrderBy(x => x.Key, StringComparer.Ordinal))
                 if (list.All(p => p.Id != id) && catalog.Parties.TryGetValue(id, out var p) && !p.Unaffiliated)
                     list.Add(CreateParty(id, p, seats * 100d / total));
+            if (country.Id == "ZAF" && date >= new DateOnly(2000, 6, 24) && catalog.Parties.TryGetValue("ZA20", out var alliance))
+            {
+                // Seats still belong to the outgoing caucuses until the election.
+                // Transfer party resources once and retain the constituency history.
+                var predecessor = list.Find(p => p.Id == "ZA5");
+                if (predecessor != null && list.All(p => p.Id != "ZA20"))
+                {
+                    var successor = CreateParty("ZA20", alliance, predecessor.Base);
+                    list.Add(successor with
+                    {
+                        Support = predecessor.Support,
+                        Loyalty = predecessor.Loyalty,
+                        Organization = predecessor.Organization
+                    });
+                    mergers["ZA5"] = "ZA20";
+                    Record("Merger", $"{predecessor.Name} joined {successor.Name}.");
+                }
+                list.RemoveAll(p => p.Id == "ZA5");
+                if (date.Year == 2003 && date.Month == 4 && catalog.Parties.TryGetValue("ZA11", out var entrants)
+                    && list.All(p => p.Id != "ZA11"))
+                    list.Add(CreateParty("ZA11", entrants, 1.4));
+            }
             if (country.Id == "BRA" && chamber.Election.Year < 2002)
             {
                 string[] entrants = ["BR14", "BR15", "BR24", "BR31"];
@@ -145,6 +167,14 @@ internal sealed partial class PoliticalMonth
                 (government ? Math.Max(0, 52 - memory) : 0) - .24 * p.Leader.Ambition, .09);
             var credibility = Adjust(p.Credibility, government ? .7 * memory + .3 * (100 - power.Corruption)
                 : 30 + .35 * unity + .12 * p.Leader.Experience, .075);
+            var loyalty = p.Loyalty;
+            if (country.Id == "ZAF" && p.Id == "ZA1")
+            {
+                var legacy = 25 * Math.Exp(-Math.Max(0, date.Year - 2000) / 22d);
+                var scandal = Math.Max(0, power.Corruption - 42);
+                unity = Score(unity - .045 * scandal);
+                loyalty = Adjust(loyalty, Score(50 + legacy + .22 * (memory - 50) - .7 * scandal), .045);
+            }
             var leader = Age(p.Leader);
             var program = p.Program;
             if (date.Month == 1)
@@ -169,6 +199,7 @@ internal sealed partial class PoliticalMonth
                 Program = program,
                 Leader = leader,
                 Admitted = admitted,
+                Loyalty = loyalty,
                 Cohesion = unity,
                 ReformWing = wing,
                 Credibility = credibility,

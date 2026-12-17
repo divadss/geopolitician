@@ -12,6 +12,7 @@ internal static class PoliticalBallots
         chamber.Seats.Where(x => !Vacant(x.Key)).Sum(x => x.Value);
 
     internal static PoliticalSystem Law(PoliticalSystem system, string id, DateOnly poll) =>
+        id == "CHE" ? system with { Method = "Hagenbach–Bischoff", Preferential = true } :
         id == "JPN" ? system with
         {
             UpperSeats = (poll.Year * 12 + poll.Month) switch
@@ -121,6 +122,8 @@ internal static class PoliticalBallots
         var system = Law(life.System, definition.Id, poll);
         if (system.Method is "Internal appointment" or "Non-competitive selection")
             return (chamber.Seats.ToFrozenDictionary(StringComparer.Ordinal), []);
+        if (definition.Id == "CHE" && !partial && life.Regions.Length is > 0 and <= 200 && life.Parties.Any(p => p.Admitted))
+            return SwissInstitutions.Count(definition, life with { System = system });
         if (definition.Id == "BRA" && !partial && BrazilianCongress.Complete(life))
             return BrazilianCongress.Count(life, poll);
         if (definition.Id == "JPN" && life.Regions.Any(r => r.Id.StartsWith("JP-", StringComparison.Ordinal)))

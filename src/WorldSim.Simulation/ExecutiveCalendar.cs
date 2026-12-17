@@ -62,11 +62,11 @@ internal static class ExecutiveCalendar
         var deceased = (cycle.DeceasedOfficeholders ?? []).Append(departed).ToArray();
         var successor = definition.Leadership?.NameFor(date, "Acting president", departed);
         if (successor is null || deceased.Contains(successor, StringComparer.Ordinal))
-            successor = definition.Leadership?.FictionalNames.FirstOrDefault(name => !deceased.Contains(name, StringComparer.Ordinal));
+            successor = definition.Leadership?.FictionalNames.FirstOrDefault(name => !deceased.Contains(name, StringComparer.Ordinal))
+                ?? FormattableString.Invariant($"acting/{definition.Id}/{date.DayNumber}");
         events.Add(new(ElectionCalendar.EventId(date, "acting_president", definition.Id), "acting_president", date,
             definition.Id, null, "Dočasné převzetí prezidentského úřadu",
-            successor is null ? "Prezidentské pravomoci dočasně vykonává zastupující úřad." :
-                $"{successor} dočasně přebírá prezidentské pravomoci.", cause));
+            "Prezidentské pravomoci dočasně vykonává zastupující úřad.", cause));
         return state with
         {
             ExecutiveCycle = cycle with
@@ -265,7 +265,8 @@ internal static class ExecutiveCalendar
     {
         var successor = transition.Winner?.Name ?? definition.Leadership?.NameFor(date, law.Office, cycle.Officeholder.Name);
         if (!IsLivingCandidate(cycle, successor))
-            successor = definition.Leadership?.FictionalNames.FirstOrDefault(name => IsLivingCandidate(cycle, name));
+            successor = definition.Leadership?.FictionalNames.FirstOrDefault(name => IsLivingCandidate(cycle, name))
+                ?? FormattableString.Invariant($"executive/{definition.Id}/{date.DayNumber}");
         var officeholder = transition.IncumbentReelected
             ? cycle.Officeholder with
             {

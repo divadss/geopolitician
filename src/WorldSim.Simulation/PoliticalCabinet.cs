@@ -20,6 +20,7 @@ internal sealed partial class PoliticalMonth
 
     private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
+        if (country.Id == "CHE") return SwissInstitutions.Council(update ?? state.Assembly, parties);
         if (update == null && prior is not null &&
             (presidential == null || prior.PresidentialPact is { } old && old.Partners.SequenceEqual(presidential.Partners)) && prior.Term == state.GovernmentTerm && power.Leader.Name == prior.Power.Leader.Name &&
             (state.Assembly?.Caretaker == true) == (prior.Agreement == "Caretaker") && power.CrisisMonths != 3)
@@ -70,7 +71,7 @@ internal sealed partial class PoliticalMonth
             var allies = reform ? "servants-of-irans-construction" : "society-of-combatant-clergy";
             lead = parties.FirstOrDefault(p => p.Id == president) ?? parties.FirstOrDefault(p => p.Id == allies) ?? lead;
         }
-        var partner = parties.Where(p => presidential?.Partners.Contains(p.Id) == true ||
+        var partner = parties.Where(p => country.Id == "CHE" && cabinet.Any(m => m.Party == p.Name) || presidential?.Partners.Contains(p.Id) == true ||
             assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
@@ -85,6 +86,11 @@ internal sealed partial class PoliticalMonth
         for (int i = 0; i < bills.Count; i++)
         {
             var bill = bills[i];
+            if (bill.Status == "Public consultation" && bill.PublicVote != null)
+            {
+                bills[i] = Consult(bill, parties, regions);
+                continue;
+            }
             if (bill.Status == "Proposed")
             {
                 if (!mandate) continue;
@@ -117,7 +123,7 @@ internal sealed partial class PoliticalMonth
                 if (congress != null && !council)
                     upper = FederalPolitics.SenateVotes(congress, regions, parties, bill,
                         p => bill.Direction < 0 ? 100 - Position(p.Program, bill.Title) : Position(p.Program, bill.Title), seed);
-                double? referendum = bill.Title == "Electoral safeguards" && (axes.DirectParticipation > 45 || country.Id == "CHE") ?
+                double? referendum = bill.Title == "Electoral safeguards" && axes.DirectParticipation > 45 && country.Id != "CHE" ?
                     Score(.6 * power.ReformPressure + .4 * power.Approval + 10 * (Draw("referendum") - .5)) : null;
                 var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
@@ -153,6 +159,23 @@ internal sealed partial class PoliticalMonth
                     Referendum = referendum,
                     Status = passed ? "Adopted" : "Rejected"
                 };
+                var neutrality = bill.Title == "Collective defence mandate";
+                if (neutrality && country.Id is "CHE" or "IRL" or "AUT")
+                {
+                    passed &= state.GovernmentSupport >= 55 && (country.Id != "AUT" || 3 * yes >= 2 * total);
+                    bills[i] = bills[i] with { Status = passed ? "Adopted" : "Rejected" };
+                }
+                if ((country.Id == "CHE" || country.Id == "IRL" && neutrality) && passed)
+                {
+                    var mandatory = neutrality || bill.Title is "Electoral safeguards" or "Executive powers";
+                    bills[i] = bills[i] with
+                    {
+                        Status = "Public consultation",
+                        Decided = null,
+                        PublicVote = new(mandatory ? "Constitutional referendum" : "Optional referendum",
+                            mandatory ? date.AddMonths(3) : date.AddDays(100))
+                    };
+                }
                 if (bill.Sponsor != null && pact.Partners.Contains(bill.Sponsor))
                     pact = pact with { Disputes = Math.Max(0, pact.Disputes + (passed ? -1 : 1)) };
                 Record(bill.Title, $"{bills[i].Status} · {yes}/{total} " + (council ? "council support" : "seats"));
@@ -207,6 +230,18 @@ internal sealed partial class PoliticalMonth
                 Laws = institutions.Laws with { Axes = rules }
             };
         }
+        if (Attacked && mandate && prior?.DefenseMandate != true && state.GovernmentSupport >= 55 &&
+            !bills.Any(b => b.Title == "Collective defence mandate" && b.Proposed.Year >= date.Year - 2))
+            bills.Add(new("Collective defence mandate", date, null, 0, 0, "Proposed", 0));
+        if (country.Id == "CHE" && mandate && date.Month == 6 &&
+            !bills.Any(b => b.Status == "Public consultation" && b.PublicVote?.Kind == "Popular initiative"))
+        {
+            var sponsor = parties.Where(p => p.Admitted && !partner.Contains(p)).MaxBy(p => p.Support);
+            var title = Draw("initiative") < .5 ? "Clean energy" : "Housing";
+            if (sponsor != null && !bills.Any(b => b.Title == title && b.Status is "Proposed" or "Adopted" or "Public consultation"))
+                bills.Add(new(title, date, null, 0, 0, "Public consultation", 0, Sponsor: sponsor.Id)
+                { PublicVote = new("Popular initiative", date.AddMonths(18)) });
+        }
         if (mandate && date.Month is 2 or 5 or 8 or 11 && assembly?.Caretaker != true && assembly?.Pending == null &&
             bills.Count(b => b.Status is "Proposed" or "Adopted") < 3)
         {
@@ -223,7 +258,7 @@ internal sealed partial class PoliticalMonth
                 issue == "Public debt" || power.Lobby == "Business groups" && roll > .61 ? "Payroll relief" :
                 welfare > 50 || power.Lobby == "Trade unions" ? "Social insurance" : "Public investment";
             var next = Proposal(parties, lead, proposal, date.Month == 5 && power.Competition > 35);
-            if (!bills.Any(b => b.Title == next.Title && b.Status is "Proposed" or "Adopted")) bills.Add(next);
+            if (!bills.Any(b => b.Title == next.Title && b.Status is "Proposed" or "Adopted" or "Public consultation")) bills.Add(next);
         }
         if (institutionalShift != 0 && institutions.Transition == null)
         {
@@ -235,7 +270,12 @@ internal sealed partial class PoliticalMonth
                 Practice = institutions.Practice with { Axes = practice with { Decentralization = Score(practice.Decentralization + institutionalShift) } }
             };
         }
-        while (bills.Count > 10) bills.RemoveAt(bills.FindIndex(b => b.Status is "Rejected" or "In force"));
+        while (bills.Count > 10)
+        {
+            var archive = bills.FindIndex(b => b.Status is "Rejected" or "In force");
+            if (archive < 0) break;
+            bills.RemoveAt(archive);
+        }
         return ([.. bills], Math.Clamp(services, -.03, .03), Math.Min(transfers, .035), Math.Clamp(payroll, -.04, .04), institutions);
     }
 }

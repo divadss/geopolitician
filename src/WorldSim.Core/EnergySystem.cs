@@ -26,7 +26,26 @@ public sealed record EnergyTradeBalance(double PurchasesUsd, double SalesUsd, do
     public double NetUsd => SalesUsd + TransitUsd - PurchasesUsd;
 }
 public sealed record GeneratorFleet(string Region, double Capacity, double Output, double Age, double Offline,
-    double Retired, double Building, double Progress, double Cost, double Jobs);
+    double Retired, double Building, double Progress, double Cost, double Jobs)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double MaintenanceBacklog { get; init; }
+}
+
+public sealed record PowerRestrictions(int Stage, double Industry, double Households, double Essential)
+{
+    // Weighted cuts of 40%, 50% and 10% of load. Protect clinics and pumps until
+    // discretionary loads are exhausted. The weighted sum is the actual shortfall.
+    public static PowerRestrictions? Allocate(double gap)
+    {
+        if (gap <= 0) return null;
+        var industry = Math.Min(1, 1.5 * gap);
+        var homes = Math.Min(1, (gap - .4 * industry) / .5);
+        var essential = Math.Clamp((gap - .4 * industry - .5 * homes) / .1, 0, 1);
+        return new(gap switch { < .025 => 1, < .06 => 2, < .12 => 3, < .2 => 4, < .35 => 5, _ => 6 },
+            industry, homes, essential);
+    }
+}
 public sealed record PowerGrid(string Region, double Generation, double Demand, double NetIn, double Lost,
     double Unserved, double Capacity, double Price);
 public sealed record StorageBook(double Capacity, double Opening, double Charge, double Discharge, double Closing, double Efficiency);
@@ -54,4 +73,6 @@ public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, Pow
     public double? RetailGas { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double GasSupportUsd { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PowerRestrictions? Restrictions { get; init; }
 }

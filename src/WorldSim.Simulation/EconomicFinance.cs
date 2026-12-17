@@ -177,7 +177,9 @@ internal static class EconomicFinance
         held = Math.Max(held, foreign);
         var civilian = Math.Max(0, (b?.PublicConsumption ?? 0) - (b?.PublicMaintenance ?? 0) - defense);
         var schools = civilian * (.15 + education * .1);
-        var hospitals = civilian * (.18 + health * .12);
+        var care = country.Progress?.Care;
+        var hospitals = civilian * (.18 + health * .12 +
+            (care == null ? 0 : .16 * care.Burden + .05 * care.Treatment * care.Hiv));
         var subsidies = civilian * (country.Development?.Policy.Priority == "Innovation" ? .09 : .04);
         return new(receipts, country.SalesTaxCollected * .15, (country.Institutions?.Practice.Axes.Redistribution ?? 50) >= 50,
             MarketDynamics.Informality(country), schools, hospitals, civilian - schools - hospitals - subsidies,
@@ -205,6 +207,15 @@ internal static class EconomicFinance
         var boom = loans > 10 * output && (country.Banking?.Flows?.NewLoans ?? 0) > .05 * output;
         var shock = Math.Clamp(.002 * risk + .005 * Math.Max(0, housing.MortgageBurden - .35) +
             (housing.Phase == "Correction" ? .001 : 0) + (prior?.CreditBoom == true && !boom ? .0006 : 0), 0, .02);
+        if (AlpineEconomy.Fees(country.Id) > 0)
+        {
+            var foreign = foreignAssets + foreignFunding;
+            var mismatch = Math.Abs(foreignAssets - foreignFunding) / Math.Max(.001, foreign);
+            var fx = Math.Abs(country.EconomyReport?.External.ExchangePressure ?? 0);
+            var exposure = Math.Clamp(risk + mismatch * fx + (prior?.ForeignRisk ?? 0) * .15, 0, 1);
+            run = Math.Min(.08, run + .035 * Math.Max(0, exposure - .08) * (1 - insurance));
+            shock = Math.Min(.02, shock + .003 * exposure);
+        }
         return new(loans - mortgages - consumer, consumer, mortgages, deposits * insurance, foreignAssets, foreignFunding,
             risk, run, shock, boom, insolvent ? "Insolvent" : run > 0 ? "Deposit flight" :
             country.Banking?.CapitalConstrained == true ? "Capital constrained" : "Normal");
@@ -215,7 +226,7 @@ internal static class EconomicFinance
 
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
-        double pegPolicySpread = 0, bool band = false, bool euroMember = false)
+        double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -246,6 +257,7 @@ internal static class EconomicFinance
             var confidence = credibility * openness * Math.Max(0, 1 - 14 * risk);
             desired += Math.Max(0, -balance) * advanced.ReserveDemand * confidence;
             desired += output * .012 * advanced.ReserveDemand * confidence;
+            desired += output * AlpineEconomy.HavenDemand(country.Id, globalStress, confidence);
             // Managed floats attract short-term capital while building a
             // precautionary buffer. The incentive fades with import cover.
             var accumulation = Math.Max(0, advanced.Intervention - .5);
@@ -257,6 +269,8 @@ internal static class EconomicFinance
                 (1 - .6 * oil.ExchangeControls + oil.Leakage);
         if (country.EconomyReport?.ExportCycle is { } cycle)
             desired -= output * cycle.FlightShare;
+        var flight = country.Progress?.Course?.Flight ?? 0;
+        desired -= output * .035 * flight;
         var flow = balance + desired;
         var interventionShare = Math.Max(peg ? .95 : managed && flow > 0 ? .85 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
         var ceiling = peg ? 12 * output : managed ? Math.Clamp(12 * imports, 2 * output, 4 * output) : 2 * output;
@@ -280,6 +294,9 @@ internal static class EconomicFinance
         if (advanced != null && !peg)
         {
             interventionShare = advanced.Intervention;
+            if (country.Id == "CHE" && flow > 0)
+                interventionShare = Math.Clamp(interventionShare + .4 * globalStress +
+                    4 * Math.Max(0, target - (inflation ?? target)), .15, .8);
             var opening = EconomicHistory.Commerce(country.Id)?.Reserves ?? 0;
             // Under a float, routine operations use a fraction of the existing
             // buffer. A funding shock can still force larger sales.
@@ -295,6 +312,20 @@ internal static class EconomicFinance
         }
         // National central banks in a currency union cannot defend a
         // national exchange rate. The financial account absorbs the residual.
+        if (!peg && !band && !euroMember && country.Progress?.Course is { } plan)
+        {
+            var cover = stock / Math.Max(.001, imports);
+            var buffer = Math.Clamp((cover - 1) / 3, 0, 1);
+            // Curtail routine sales before a temporary deficit wipes out operating reserves.
+            // A run or acute funding stress can still exhaust the stock.
+            if (flow < 0 && risk < .04 && flight < .5)
+                available = Math.Min(available, .12 * Math.Max(0, stock - 1.25 * imports) + stock * (.005 + .08 * flight));
+            if (flow < 0 && flight > 0)
+                interventionShare = Math.Clamp(interventionShare + flight * (.42 * buffer - .16), .05, .95);
+            if (flow > 0 && cover < 4)
+                interventionShare = Math.Min(1, interventionShare + (1 - buffer) *
+                    (.06 + .14 * NationalPlanning.Weight(plan, "Resilience")));
+        }
         if (euroMember) interventionShare = 0;
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;

@@ -204,6 +204,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var oil = reports.GetValueOrDefault(from)?.Petroleum;
                 var recovery = reports.GetValueOrDefault(to)?.Petroleum;
                 var push = oil?.DeparturePressure ?? 0;
+                if (from == "ZWE" && SouthernAfrica.Sacu(to))
+                    push += .26 * (world.Countries.First(c => c.Id == from).Progress?.FarmDisruption ?? 0);
                 var returnees = recovery is { Stress: < .10, Scarring: > .05 } ?
                     networks.GetValueOrDefault(to)?.GetValueOrDefault(from)?.Residents ?? 0 : 0;
                 if (push > 0 || returnees > 0)

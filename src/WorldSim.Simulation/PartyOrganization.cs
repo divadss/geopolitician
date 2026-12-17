@@ -126,7 +126,7 @@ internal sealed partial class PoliticalMonth
                 } : w)];
             }
             congress = new(date, votes >= 50 ? "Incumbent" : winner.Name, Math.Max(votes, 100 - votes), leader.Name);
-            Record("Party congress", FormattableString.Invariant($"{p.Name} · {leader.Name} · {congress.Votes:F1}%"));
+            Record("Party congress", FormattableString.Invariant($"{p.Name} · {congress.Votes:F1}%"));
         }
         var rest = a with
         {

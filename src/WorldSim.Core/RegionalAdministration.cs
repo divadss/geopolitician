@@ -11,6 +11,8 @@ public sealed record RegionalAdministration(string RegionId, string RecognizedTe
 public sealed record RegionalOccupation(string RegionId, string Sovereign, string Controller, string DisputeId,
     string WarId, string BattleId, DateOnly Since, DateOnly? CessionOn = null, string? SettlementEventId = null)
 {
+    public double Resistance { get; init; }
+    public bool Disrupted { get; init; }
     public bool CanNegotiate(SecurityState security) => CessionOn is null &&
         security.Disputes.Any(item => item.Id == DisputeId && item.PeaceOn is null &&
             (item.ActiveWarId ?? item.Id) == WarId);

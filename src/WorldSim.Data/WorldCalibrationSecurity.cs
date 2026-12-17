@@ -52,7 +52,8 @@ internal sealed partial class WorldCalibration
             return new(nation.Id, 0, 0, 0, 0, new([], [], exclusion.Source, EvidenceStatus.Reported));
         known ??= new(nation.Id, null, null, null, 50, EstimateOpeningReadiness: true);
         var active = known.ActivePersonnel ?? Count(nation.Population * (0.0014 + 0.0015 * nation.Prosperity));
-        var reserves = known.Reserves ?? (int)Math.Min(int.MaxValue - active, Math.Round(active * 0.65));
+        var reserves = known.Reserves ?? (nation.Id == "CHE" ? 320_000 :
+            (int)Math.Min(int.MaxValue - active, Math.Round(active * 0.65)));
         var observedBudget = historical?.DefenseSpendingShare;
         var budget = known.BudgetShare ?? observedBudget ?? (active == 0 ? 0 : 0.012 + 0.012 * nation.Prosperity);
         var dollarsPerMember = active > 0 ? 12_000_000 * nation.MonthlyOutput * budget / nation.Currency.UnitsPerDollar / active : 0;
@@ -108,7 +109,8 @@ internal sealed partial class WorldCalibration
         {
             // Preserve reported branch totals. Only inferred reserves can move into the general pool.
             var free = Math.Max(0, reserves - authored.Values.Sum(item => item.Reserves ?? 0));
-            var monthlyLimit = Math.Max(1, Math.Min(free / 12, active / 40));
+            var monthlyLimit = nation.Id == "CHE" ? Math.Min(free, 35_000) :
+                Math.Max(1, Math.Min(free / 12, active / 40));
             LimitEstimatedReserves(services, authored, reserves - Math.Min(free, monthlyLimit * 6));
             if (free > 0)
                 mobilization = new(monthlyLimit, monthlyLimit, 0.85, "Estimated reserve service", 3);

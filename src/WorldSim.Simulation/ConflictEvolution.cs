@@ -61,9 +61,16 @@ internal sealed class ConflictEvolution(Scenario scenario)
             consentA = Review(consentA, d.Politics?.GoalA);
             consentB = Review(consentB, d.Politics?.GoalB);
         }
+        var terms = domestic == null ? CampaignEconomy.Terms(d, h, a, b) : null;
+        if (round && terms != null)
+        {
+            consentA = Math.Clamp(consentA + terms.SideA.Acceptance, 0, 100);
+            consentB = Math.Clamp(consentB + terms.SideB.Acceptance, 0, 100);
+        }
         var grievance = Math.Clamp(h.Grievance * .98 + (h.QuietDays == 0 ? 1 : -1) + .04 * pressure, 0, 100);
         return d with
         {
+            Terms = terms,
             DomesticOpposition = domestic,
             Chronicle = h with
             {
@@ -140,8 +147,15 @@ internal sealed class ConflictEvolution(Scenario scenario)
                 var observer = totalDays > 0 && (d.MediationOfferedOn != null || old.Grievance > 40);
                 var score = d.Battles.Where(b => b.LocalParties == null).Select(b => b.Score).DefaultIfEmpty().Average();
                 var payer = d.DomesticOpposition == null && Math.Abs(score) > 25 ? (score > 0 ? d.SideB : d.SideA) : null;
+                var damages = payer == null ? 0 : old.CostUsd * .12;
+                if (d.Terms is { } reviewed && totalDays > 0)
+                {
+                    payer = reviewed.Payer;
+                    damages = reviewed.ReparationsUsd;
+                    observer = reviewed.Observers;
+                }
                 agreement = new(totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" : "Mutual recognition",
-                    autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, payer == null ? 0 : old.CostUsd * .12);
+                    autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, damages);
             }
             if (first && !overseas.IsEmpty)
                 events.Add(new($"{date:yyyyMMdd}/remote/{d.Id}", "overseas_contact", date, d.SideA, null,

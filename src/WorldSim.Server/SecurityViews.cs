@@ -384,6 +384,11 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
+        if (defense?.Governance is { Approver: DefenseApprover.Executive } mandate)
+        {
+            var government = run.World.Countries.First(c => c.Id == country.Id);
+            defense = defense with { Governance = mandate with { Officeholder = PoliticalViews.OfficeParty(government, country) } };
+        }
         var openingEquipment = rules is not null ? EquipmentRoster.DetailedAt(rules, country.Id, run.World.Date, defense) : [];
         var inventory = (rules?.NavalInventories ?? []).Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
             .OrderBy(item => item.EffectiveOn).ToArray();
@@ -653,6 +658,8 @@ internal static class SecurityViews
                     item.BattleId,
                     item.Since,
                     item.CessionOn,
+                    item.Resistance,
+                    item.Disrupted,
                     Negotiable = canNegotiate && item.CanNegotiate(security) &&
                         (item.Sovereign == country.Id || item.Controller == country.Id) &&
                         !run.World.Countries.Any(party => (party.Id == item.Sovereign || party.Id == item.Controller) &&
@@ -754,6 +761,7 @@ internal static class SecurityViews
                     Participants = Participants(p.Chronicle, p.Campaign, p.Battles, Partners(p.Partners, p.Councils)),
                     OnNationalTerritory = p.Battles.Any(b => regionIds.Contains(b.RegionId)),
                     p.Chronicle,
+                    p.Terms,
                     Fronts = p.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason, b.LocalParties, b.OpenedOn, b.ClosedOn })
                 })
                 .Append(new
@@ -771,6 +779,7 @@ internal static class SecurityViews
                     Participants = Participants(d.Chronicle, d.Campaign, d.Battles, Partners(d.Partners, d.Councils)),
                     OnNationalTerritory = d.Battles.Any(b => regionIds.Contains(b.RegionId)),
                     d.Chronicle,
+                    d.Terms,
                     Fronts = d.Battles.Select(b => new { b.Id, b.RegionId, b.Status, b.ActiveDays, b.Outcome, b.PauseReason, b.LocalParties, b.OpenedOn, b.ClosedOn })
                 })),
             BasingPermits = (runner.Scenario.Security?.BasingPermits ?? []).Where(item => item.From <= run.World.Date &&

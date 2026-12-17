@@ -23,6 +23,18 @@ internal static class DevelopmentModel
         ("AI-assisted services", Branch.Digital, "Digital public services", "Machine learning")
     ];
 
+    internal static double Diffusion(double realIncome, double investment, double skills, double power,
+        double inputs, double isolation, double supplierStress)
+    {
+        // Annual real output per resident in opening USD. The return is bounded
+        // even at subsistence income and vanishes without investment or usable inputs.
+        var gap = Math.Clamp(Math.Log(6000 / Math.Max(1, realIncome)) / Math.Log(10), 0, 1);
+        var equipment = Math.Clamp((investment - .065) / .125, 0, 1);
+        var access = Math.Clamp(1 - .8 * isolation - .6 * supplierStress, 0, 1);
+        var capacity = Math.Clamp(equipment * power * inputs * access, 0, 1);
+        return capacity * (.006 * skills + .029 * gap * (.55 + .45 * skills));
+    }
+
     internal static double InvestmentCatchUp(OpeningDemandCalibration demand, double technology,
         double investment, double naturalGrowth)
     {

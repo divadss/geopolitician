@@ -199,6 +199,24 @@ internal sealed partial class PowerMarket
         // counterflows first, then schedule the residual within available production.
         if (k == 4)
         {
+            // Reserve a firm tranche before spot bids. The normal route checks
+            // still enforce generation, transmission, transit and embargo limits.
+            if (month == _scenario.Start)
+            {
+                void Firm(string buyer, string supplier, double annual)
+                {
+                    if (books.TryGetValue(buyer, out var importer) && books.ContainsKey(supplier) &&
+                        _paths[(4, buyer)].Any(p => p.Supplier == supplier))
+                        importer.Contracts.Add(new(4, supplier, "grid", 180, annual / 12, .78));
+                }
+                Firm("ZAF", "MOZ", 5.8);
+                Firm("NAM", "ZAF", .70);
+                Firm("BWA", "ZAF", .96);
+                Firm("SWZ", "ZAF", .62);
+                Firm("LSO", "ZAF", .12);
+                Firm("ZWE", "ZAF", 1.6);
+                Firm("ZWE", "ZMB", 1.2);
+            }
             if (books.TryGetValue("BRA", out var brazil) && books.ContainsKey("PRY") &&
                 _paths[(4, "BRA")].Any(p => p.Supplier == "PRY" && p.Legs.Length == 1) &&
                 !brazil.Contracts.Any(c => c.Carrier == 4 && c.Supplier == "PRY" && c.Minimum > 0) &&
@@ -217,6 +235,20 @@ internal sealed partial class PowerMarket
             var retention = Math.Max(0, 1 - .1 * (month.Year - _scenario.Start.Year));
             var patterns = Atlas.Exchanges.Where(e => e.Month == month.Month && retention > 0)
                 .ToDictionary(e => (e.A, e.B), e => e with { Volume = e.Volume * retention });
+            // Intramonth off-peak purchases and peak sales net to zero. Both directions
+            // use actual line capacity, bilateral access and separately invoiced deliveries.
+            if (books.TryGetValue("CHE", out var alpine))
+            {
+                foreach (var neighbor in new[] { "FRA", "DEU", "ITA", "AUT" })
+                {
+                    if (patterns.ContainsKey(("CHE", neighbor)) || patterns.ContainsKey((neighbor, "CHE")) ||
+                        !books.TryGetValue(neighbor, out var partner)) continue;
+                    var peak = Math.Min(alpine.GridOutput, partner.GridOutput) *
+                        (neighbor == "AUT" ? .025 : .065) * Math.Clamp(.55 + alpine.Reservoir / 8.8, .55, 1.4);
+                    patterns[("CHE", neighbor)] = new("CHE", neighbor, month.Month, peak);
+                    patterns[(neighbor, "CHE")] = new(neighbor, "CHE", month.Month, peak);
+                }
+            }
             foreach (var e in patterns.Values.Where(e => string.CompareOrdinal(e.A, e.B) < 0))
             {
                 if (!books.TryGetValue(e.A, out var a) || !books.TryGetValue(e.B, out var b)) continue;
@@ -241,7 +273,7 @@ internal sealed partial class PowerMarket
                 // Cap the historic profile by current production and available grid.
                 if (e.Volume > reverse) Profile(b, x, Math.Min(e.Volume - reverse, Math.Max(0, a.GridOutput - a.Exports[4])), dealAB);
                 else Profile(a, y, Math.Min(reverse - e.Volume, Math.Max(0, b.GridOutput - b.Exports[4])), dealBA);
-                if (retention == 1)
+                if (retention == 1 && e.A != "CHE" && e.B != "CHE")
                 {
                     observed.Add((a.Id, b.Id));
                     observed.Add((b.Id, a.Id));
@@ -249,7 +281,9 @@ internal sealed partial class PowerMarket
             }
         }
 
-        var orders = books.Values.OrderBy(b => k == 4 && b.Origin.Generation.Sum() < .4 * b.Origin.Demand ? 0 : 1)
+        var orders = books.Values.OrderBy(b => k == 4 && (SouthernAfrica.Sacu(b.Id) || b.Id == "ZWE") &&
+            b.Contracts.Any(c => c.Carrier == 4 && c.Minimum > 0) ? -1 :
+            k == 4 && b.Origin.Generation.Sum() < .4 * b.Origin.Demand ? 0 : 1)
             .ThenBy(b => RandomEventCalendar.Sample(_scenario.EventSeed, month, "power-trade", b.Id)).ToArray();
         // Port ownership is fixed throughout this clearing. Keep the same two
         // first destinations for every seller, including the second land leg.
@@ -302,6 +336,23 @@ internal sealed partial class PowerMarket
                 }
                 if (k == 1 && (b.Receive <= b.AtSea || s.Liquefy <= s.Sent)) continue;
                 yield return new(s.Id, [], [], k == 1 ? "LNG" : "freight");
+            }
+        }
+        // The Southern African pool serves firm exports before spot sales,
+        // including off-peak deliveries in a month with a small local shortfall.
+        // Preserve at least 95% of domestic load and book each delivery once.
+        if (k == 4 && books.TryGetValue("ZAF", out var hub))
+        {
+            foreach (var b in orders)
+            {
+                var deal = b.Contracts.FirstOrDefault(c => c.Carrier == 4 && c.Supplier == hub.Id && c.Minimum > 0);
+                if (deal == null) continue;
+                var free = Math.Max(0, hub.GridOutput - hub.Exports[4] - .95 * hub.GridDemand);
+                var quantity = Math.Min(free, Math.Min(Need(b), deal.Minimum));
+                if (quantity <= 1e-9) continue;
+                var route = Routes(b, hub).FirstOrDefault(r => r.Mode == "grid" && r.Legs.Length == 1);
+                if (route != null && Quote(b, hub, route, deal) is { } offer && Deliver(b, offer, quantity, deal) > 0)
+                    matched.Add((hub.Id, b.Id));
             }
         }
         // Contracts survive outages. Honour the minimum only when it can be

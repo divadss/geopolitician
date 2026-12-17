@@ -87,6 +87,9 @@ public sealed partial class WorldEngine
                 if (budget.CompactMaterials > 0)
                     Record(_countryIndex["USA"], index, budget.CompactMaterials / Rate(index));
             }
+        foreach (var (index, country) in world.Countries.Index())
+            if (country.Budget is { CustomsSettlement: not 0 } settled)
+                accounts[index].Transfers += settled.CustomsSettlement / Rate(index);
         if (world.Europe?.Settlement is { } payments)
             foreach (var (id, account) in payments.Accounts)
                 accounts[_countryIndex[id]].Transfers += account.Net;
@@ -158,9 +161,9 @@ public sealed partial class WorldEngine
                     openness = Math.Min(1, openness * 1.15);
                 var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
                 // Tag matched shares of existing non-loan assets and wholesale funding.
-                var assets = Math.Max(0, .1 * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);
-                var funding = Math.Max(0, .1 * (target.Banking?.Balance.OtherFunding ?? 0) / Rate(buyer) - accounts[buyer].Funding);
-                var claim = Math.Min(Math.Min(assets, funding), amount * 2 * openness);
+                var assets = Math.Max(0, (.1 + 6 * AlpineEconomy.Fees(source.Id)) * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);
+                var funding = Math.Max(0, (.1 + 6 * AlpineEconomy.Fees(target.Id)) * (target.Banking?.Balance.OtherFunding ?? 0) / Rate(buyer) - accounts[buyer].Funding);
+                var claim = Math.Min(Math.Min(assets, funding), amount * (2 + 60 * AlpineEconomy.Fees(source.Id)) * openness);
                 accounts[seller].Claims += claim;
                 accounts[buyer].Funding += claim;
                 accounts[seller].AtRisk += claim * risk;
@@ -258,6 +261,11 @@ public sealed partial class WorldEngine
         List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs, CommunitySettlement? communities, out ForeignFlows[]? partnerships)
     {
         var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
+        // A synchronized downturn or banking distress raises demand for liquid reserve assets.
+        var globalStress = opening.Countries.Where(c => c.EconomyReport != null)
+            .Select(c => Math.Clamp((c.EconomyReport!.Crisis?.BankingStress ?? 0) +
+                10 * Math.Max(0, -(c.EconomyReport.QuarterGrowth ?? 0)) +
+                (c.EconomyReport.Funding?.Stress ?? 0), 0, 1)).DefaultIfEmpty().Average();
         var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities);
         partnerships = _scenario.Id == "world-2000" ? Partnerships(opening, world, flows) : null;
         var links = partnerships;
@@ -447,7 +455,7 @@ public sealed partial class WorldEngine
             if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro);
+                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress);
             external = external with
             {
                 Other = flow.Other,
@@ -498,6 +506,8 @@ public sealed partial class WorldEngine
                 .04 * Math.Clamp((flow.Inward - flow.Outward) * quote / Math.Max(.001, nominal), -.1, .1), .92, 1.04);
             if (flow.Other is { } trade && EconomicHistory.Commerce(country.Id) is { } baseline)
             {
+                if (trade.RealExchangeIndex is { } fxIndex)
+                    demand *= 1 + .10 * Math.Clamp(fxIndex - 1, -.25, .2);
                 demand *= 1 - .08 * Math.Min(1, baseline.Exports) * (1 - trade.ExportDemand);
                 capacity *= 1 - .04 * Math.Min(1, baseline.Imports) * (1 - trade.InputCoverage);
             }
@@ -574,6 +584,8 @@ public sealed partial class WorldEngine
             }
             if (flow.Digital + flow.Royalties > 0)
                 report = report with { DigitalExportsUsd = flow.Digital, RoyaltiesUsd = flow.Royalties };
+            if (CurrencyScale.On(world.Currencies[currency].Id, month) is { } unit)
+                report = report with { DisplayUnit = unit };
             if (crisis is not null) report = report with { Crisis = crisis };
             if (livelihoods is not null) report = report with { Livelihoods = livelihoods };
             var openingDebt = old is null ? 0 : old.Treasury.ShortBonds + old.Treasury.MediumBonds + old.Treasury.LongBonds;

@@ -18,6 +18,9 @@ internal static class PoliticalViews
         "Independent list led by Željko Glasnović" => Independents,
         "People's Party - Reformists - HSS Brace Radic - Umirovl Jenici  - ŽELJKO LACKOVIĆ - NEZAVISNE LISTE" =>
             "People's Party - Reformists / Croatian Peasant Party / Pensioners / Independent Lists",
+        // Old personalist parties appended a leader after the generated region/year.
+        _ when party.Split(" · ") is [var title, var place, _] && place.Length >= 4 &&
+            int.TryParse(place.AsSpan(place.Length - 4), out _) => title + " · " + place,
         _ => party,
     };
 
@@ -36,12 +39,49 @@ internal static class PoliticalViews
     public static CandidateView Candidate(CountryDefinition? country, ElectionCandidate candidate) =>
         new(Affiliation(country, candidate.Party, candidate.PartyId));
 
+    internal static string OfficeParty(CountryState state, CountryDefinition? definition)
+    {
+        if (state.Assembly?.Caretaker == true) return Nonpartisan;
+        if (state.NationalOffice?.Affiliation is { } office && (state.Id == "CHE" ||
+            state.Politics?.Parties.Any(p => p.Name == office) == true)) return PartyLabel(office);
+        if (state.ExecutiveCycle?.Officeholder is { } executive)
+            return Affiliation(definition, executive.Party, executive.PartyId,
+                executive.TermStarted == definition?.ExecutiveElectionLaw?.OpeningOfficeholder.TermStarted
+                    ? definition.Affiliations?.Executive : Nonpartisan);
+        if (state.Assembly?.Cabinet is [var id, ..] &&
+            state.Politics?.Parties.FirstOrDefault(p => p.Id == id) is { } leader) return PartyLabel(leader.Name);
+        return state.NationalOffice == null && definition?.Affiliations?.Leader is { } opening
+            ? PartyLabel(opening) : Nonpartisan;
+    }
+
+    // Older snapshots and the append-only journal can contain pre-migration descriptions.
+    internal static string Detail(string kind, string detail)
+    {
+        if (kind == "Party congress" && detail.Split(" · ") is [.., var person, var result] parts &&
+            parts.Length >= 3 && result.EndsWith('%') && !person.Any(char.IsDigit))
+            return string.Join(" · ", parts[..^2]) + " · " + result;
+        if (kind == "Succession" && detail.IndexOf(" confirmed ", StringComparison.Ordinal) is var at && at >= 0)
+            return detail[..at];
+        if (kind == "Congressional election" && detail.IndexOf(" received ", StringComparison.Ordinal) is var vote && vote >= 0)
+            return Nonpartisan + detail[vote..];
+        if (kind == "Cabinet" && detail.IndexOf(" · ", StringComparison.Ordinal) is var cut && cut >= 0)
+            return detail[(cut + 3)..];
+        if (detail.Contains(" → ", StringComparison.Ordinal) && kind != "Regime transition") return kind;
+        return detail;
+    }
+
     public static EventView Event(WorldEvent item, CountryDefinition? country)
     {
-        var explanation = item.Explanation;
+        var explanation = item.Type == "political_change" ? Detail(item.Title, item.Explanation) : item.Explanation;
+        if (item.Type == "acting_president")
+            explanation = "Prezidentské pravomoci dočasně vykonává zastupující úřad.";
+        if (item.Type == "random_presidential_assassination")
+            explanation = "Zemřel prezident. Prezidentský úřad přebírá dočasný nástupce do řádného předání mandátu.";
         if (item.ElectionWinner is { } winner)
         {
             var affiliation = Candidate(country, winner).Affiliation;
+            if (item.Type == "premier_election" && explanation.LastIndexOf(" · ", StringComparison.Ordinal) is var split && split > 0)
+                explanation = affiliation + explanation[split..];
             var prefix = winner.Party;
             if (winner.Name is { } name && explanation.StartsWith($"{name} ({winner.Party}) ", StringComparison.Ordinal))
             {

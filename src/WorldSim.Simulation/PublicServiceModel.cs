@@ -131,8 +131,11 @@ internal sealed class PublicServiceModel
                 // Reassign part of the uncommitted service appropriation to
                 // contracted care. Capacity, staff and funding remain binding.
                 var room = Math.Max(0, 1 - school * schoolShare - clinic * careShare);
+                var chronicCare = governments.GetValueOrDefault(_countryIds[index])?.Progress?.Care;
+                var critical = world.Power?.Countries.GetValueOrDefault(_countryIds[index])?.Restrictions?.Essential ?? 0;
+                var chronic = chronicCare == null ? 0 : .36 * chronicCare.Burden + .04 * chronicCare.Treatment;
                 var extension = Math.Min(room / Math.Max(.001, careShare), insurance?.Capacity ?? 0);
-                var care = AdjustCapacity(Prepare(healthcare, appropriation * (clinic + extension), 0, present * (1 + .18 * onboarding + 1.15 * agePressure), settings.RegionId,
+                var care = AdjustCapacity(Prepare(healthcare, appropriation * (clinic + extension) * (1 - .8 * critical), 0, present * (1 + chronic + .18 * onboarding + 1.15 * agePressure), settings.RegionId,
                     PublicCapacityKind.Healthcare, investment, operation * (clinic + extension),
                     staffingFactor: (player?.MedicalStaff ?? 1) * (1 + extension)), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;

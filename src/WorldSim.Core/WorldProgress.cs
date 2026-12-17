@@ -31,7 +31,11 @@ public sealed record MineralAccount(string Mineral, double Reserves, double Extr
     double UnitCost, double Demand, double Imported, double Exported, double Inventory, double Used,
     bool DocumentedOutput, bool DocumentedReserves,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Depletion = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Capacity = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Capacity = 0)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double WorldPrice { get; init; }
+}
 
 // Capacity additions become available in the next production period. Power is in TWh/month.
 public sealed record IndustrialProject(string Name, string Sector, double Progress, double OperatingShare,
@@ -51,12 +55,21 @@ public sealed record ForeignFlows(ImmutableArray<InvestmentLink> Investors, Immu
     public double ProjectFundingUsd { get; init; }
 }
 
+public sealed record ChronicCare(double Hiv, double Tuberculosis, double Treatment, double Burden,
+    double Life, double Mortality);
+
 public sealed record CountryProgress(DateOnly Published, ImmutableArray<MigrationCommunity> Diaspora,
     ImmutableArray<MineralAccount> Minerals, ImmutableArray<SupplyChain> Chains, ForeignFlows Finance,
     double Reputation, double CrisisMemory, double SkillBalance, double RegionalGap, double LifeExpectancy,
     double HouseholdSize, double HealthBurden, double Damage, long UpwardMoves, long DownwardMoves, int GrowthMonths,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndustrialProject? Industry = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NationalCourse? Course { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ChronicCare? Care { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double FarmDisruption { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlanningCouncil? Council { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

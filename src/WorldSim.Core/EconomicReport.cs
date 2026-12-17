@@ -14,6 +14,8 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
     FundingConditions? Funding = null, CustomsReport? Customs = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CurrencyScale? DisplayUnit { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FinancialCrisis? Crisis { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PetroleumAccount? Petroleum { get; init; }
@@ -81,6 +83,10 @@ public sealed record LabourMarket(double Workforce, double Unemployed, double Va
     public double? RetirementWomen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ResidentLabour? Residents { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Discouraged { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Mismatch { get; init; }
 }
 
 // Workers on a permit are already residents of the host. Commuters remain at home.
@@ -128,6 +134,8 @@ public sealed record OtherTrade(double Equipment, double Inputs, double Consumer
 {
     public double InputCoverage { get; init; } = 1;
     public double ExportDemand { get; init; } = 1;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? RealExchangeIndex { get; init; }
     public double Purchases => Equipment + Inputs + ConsumerGoods + Services;
 }
 

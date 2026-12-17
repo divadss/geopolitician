@@ -4,7 +4,7 @@
   "name": "World 2000",
   "map": "earth",
   "start": "2000-01-01",
-  "saveGeneration": 13,
+  "saveGeneration": 14,
   "securityCatalog": "security-2000.json",
   "historicalCatalog": "world-2000-profile.json",
   "electionCatalog": "competitive-calendars.json",

@@ -87,6 +87,12 @@ public sealed record RegionalProfile(string Area, double? Income, double? Unempl
         using var brazil = typeof(RegionalProfile).Assembly.GetManifestResourceStream("brazil-2000.json")!;
         foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(brazil, JsonSerializerOptions.Web)!)
             catalog.Add(id, profile);
+        using var swiss = typeof(RegionalProfile).Assembly.GetManifestResourceStream("swiss-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(swiss, JsonSerializerOptions.Web)!)
+            catalog.Add(id, profile);
+        using var provinces = typeof(RegionalProfile).Assembly.GetManifestResourceStream("south-africa-2000.json")!;
+        foreach (var (id, profile) in JsonSerializer.Deserialize<Dictionary<string, RegionalProfile>>(provinces, JsonSerializerOptions.Web)!)
+            catalog.Add(id, profile);
         return catalog;
     }
 }

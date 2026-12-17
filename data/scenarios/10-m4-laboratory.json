@@ -4,6 +4,7 @@
   "name": "Fictional conflict laboratory",
   "map": "fiction",
   "start": "2000-01-01",
+  "saveGeneration": 1,
   "migration": {
     "regions": [
       { "regionId": "ARV-01", "housingCapacity": 4520000, "monthlyDepartureShare": 0.001 },

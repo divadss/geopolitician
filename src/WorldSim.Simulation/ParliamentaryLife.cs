@@ -7,7 +7,8 @@ internal sealed partial class PoliticalMonth
 {
     private IReadOnlyDictionary<string, int>? RenewUpper(ImmutableArray<PoliticalParty> parties)
     {
-        if (system.UpperSeats == 0 || !parties.Any(p => p.Admitted)) return prior?.Senate;
+        if (system.UpperSeats == 0) return null;
+        if (!parties.Any(p => p.Admitted)) return prior?.Senate?.Values.Sum() == system.UpperSeats ? prior.Senate : null;
         var (years, portion, month) = country.Id switch
         {
             "USA" => (2, 3, 11),
@@ -23,7 +24,11 @@ internal sealed partial class PoliticalMonth
             _ => (country.ElectionLaw?.TermYears is > 0 and < 10 ? country.ElectionLaw.TermYears : 4, 1, 10)
         };
         var old = prior?.Senate;
-        if (old != null && (date.Month != month || (date.Year - (country.Id == "JPN" ? 2001 : 2000)) % years != 0)) return old;
+        // Both Italian chambers are elected together, including early elections.
+        var renewalDue = country.Id == "ITA" && state.Assembly is { } sitting
+            ? sitting.Election > date.AddMonths(-1) && sitting.Election <= date
+            : date.Month == month && (date.Year - (country.Id == "JPN" ? 2001 : 2000)) % years == 0;
+        if (old != null && old.Values.Sum() == system.UpperSeats && !renewalDue) return old;
         var total = system.UpperSeats;
         var renew = old == null ? total : Math.Max(1, total / portion);
         var weights = parties.Where(p => p.Admitted).ToDictionary(p => p.Id, p => p.Official);
@@ -41,7 +46,11 @@ internal sealed partial class PoliticalMonth
     private List<PartyTie> Relations(ImmutableArray<PoliticalParty> parties, IReadOnlyList<Bill> bills)
     {
         var old = Previous?.Relations.ToDictionary(r => (r.A, r.B), r => r);
-        var settled = bills.Where(b => b.Decided == date && b.Division != null).ToArray();
+        // Attribute the division to the legislature that actually voted. A later
+        // referendum may be settled after an intervening parliamentary election.
+        var settled = bills.Where(b => b.Division != null && (b.PublicVote is null ? b.Decided == date :
+            b.Status == "Public consultation" && !((prior?.Bills ?? []).Any(old =>
+                old.Proposed == b.Proposed && old.Title == b.Title && old.PublicVote != null)))).ToArray();
         List<PartyTie> ties = [];
         for (int i = 0; i < parties.Length; i++)
             for (int j = i + 1; j < parties.Length; j++)
@@ -61,7 +70,7 @@ internal sealed partial class PoliticalMonth
                 foreach (var bill in settled)
                 {
                     if (!bill.Division!.TryGetValue(a.Id, out var first) || !bill.Division.TryGetValue(b.Id, out var second)) continue;
-                    bool Supports(string id, int yes) => yes * 2 > state.Assembly!.Seats[id];
+                    bool Supports(string id, int yes) => state.Assembly?.Seats.TryGetValue(id, out var seats) == true && yes * 2 > seats;
                     var together = Supports(a.Id, first) == Supports(b.Id, second);
                     trust = Score(trust + (together ? 2 : allies ? -9 : -2));
                     rivalry = Score(rivalry + (together ? -1 : allies ? 6 : 1));

@@ -54,7 +54,7 @@ internal sealed partial class PoliticalMonth
         }
         int yes = MembersSupporting("president", 14, .55 * support + .45 * approval);
         bool renew = yes >= 8 && leader.Health >= 23;
-        Record("Congressional election", $"{leader.Name} received {yes}/14 votes. " +
+        Record("Congressional election", $"Independent · {yes}/14 votes. " +
             (renew ? "Mandate renewed." : "Congress selected another at-large member."), true);
         return !renew;
     }

@@ -28,6 +28,13 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             finances?.Practice.Axes.MarketCoordination ?? 60;
         var spendingAdjustment = 0.24 + 0.24 * marketPreference / 100;
         var funding = baseline.CivilPurchasesShare / 0.20 * taxFinancing * (1 - pressure * spendingAdjustment);
+        if (country.Id == "CHE" && month.Year >= 2003 && government.Budget is { } last)
+        {
+            // Cyclically adjusted expenditure ceiling. Recessions permit a temporary deficit.
+            var slack = Math.Clamp(.015 - (government.EconomyReport?.AnnualGrowth ?? .015), -.035, .08);
+            var structuralGap = (-last.Balance - slack * last.Revenue) / output;
+            funding *= 1 - Math.Clamp(2 * structuralGap, 0, .18);
+        }
         var payrollRate = Math.Min(Math.Max(0.38, baseline.PayrollContributionRate), baseline.PayrollContributionRate + pressure * 0.045);
         var receipts = government.Budget is { BorrowingLimit: not null } budget
             ? Math.Clamp(budget.Revenue / output, 0.06, 0.42) : 0.20;
@@ -74,6 +81,8 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var market = (PartyPlatform.ForGovernment(country, government, date)?.EconomicFreedom ??
             government.Institutions?.Practice.Axes.MarketCoordination ?? 60) / 100;
         var fiscalWeight = 0.45 + 1.65 * Math.Clamp(deficit / 0.10 + overdue, 0, 1);
+        var course = government.Progress?.Course;
+        fiscalWeight += .22 * NationalPlanning.Weight(course, "Solvency");
         var householdWeight = 0.45 + 0.60 * market + householdPressure;
         var baseRatio = Math.Max(0.01, government.IncomeBaseRatio);
         var normalizedBase = government.IncomeTaxCollected / Math.Max(current * baseRatio, 0.001) / monthlyOutput;
@@ -99,7 +108,10 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
                 var with = rate * (target * (1 - weight) + baseRatio * weight);
                 net += normalizedBase * (with - without) / ReviewHorizons.Length;
             }
-            var score = fiscalWeight * net - householdWeight * delta * normalizedBase - 0.00035;
+            var pledge = course?.Mandate;
+            var progress = pledge?.Term == government.GovernmentTerm ?
+                Math.Abs(pledge.InitialTax + pledge.TaxChange - current) - Math.Abs(pledge.InitialTax + pledge.TaxChange - rate) : 0;
+            var score = .07 * progress + fiscalWeight * net - householdWeight * delta * normalizedBase - 0.00035;
             if (score > best.Score)
             {
                 nearest = (best.Score, best.Label);

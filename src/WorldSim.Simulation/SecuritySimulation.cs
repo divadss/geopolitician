@@ -308,6 +308,30 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var openingPensions = (scenario.Pensions ?? []).ToDictionary(p => p.CountryId);
         var children = (state.VitalBalances ?? []).ToDictionary(v => v.RegionId, v => v.ChildrenBelow(15));
         var controllers = ArmyFormations.Controllers(state);
+        if (_industry != null && state.Occupations is { Length: > 0 } occupations)
+        {
+            var forces = state.Defense.ToDictionary(f => f.CountryId);
+            var revised = occupations.ToBuilder();
+            foreach (var (i, zone) in occupations.Index())
+            {
+                if (!regional!.TryGetValue(zone.RegionId, out var region) ||
+                    !forces.TryGetValue(zone.Controller, out var occupier)) continue;
+                var stationed = (occupier.Composition?.Presence ?? []).Concat(occupier.RegionalStaff ?? [])
+                    .Where(p => p.RegionId == zone.RegionId).Sum(p => (double)p.Personnel);
+                var share = Math.Min(1, stationed / Math.Max(1, .05 * (occupier.ActivePersonnel ?? 0)));
+                var resistance = CampaignEconomy.Resistance(zone.Resistance, region.Satisfaction,
+                    .5 * (region.HealthCoverage + region.EducationCoverage), share);
+                var disruption = resistance > .25 && RandomEventCalendar.Sample(scenario.EventSeed, month,
+                    zone.BattleId, "resistance") < .22 * resistance;
+                revised[i] = zone with { Resistance = resistance, Disrupted = disruption };
+                if (disruption)
+                    events.Add(new($"{date:yyyyMMdd}/resistance/{zone.RegionId}", "occupation_resistance",
+                        date, zone.Controller, zone.RegionId, "Odpor proti okupaci",
+                        "Místní odboj narušil výrobu a zvýšil náklady vojenské správy.", null, PartnerCountryId: zone.Sovereign));
+            }
+            state = state with { Occupations = revised.MoveToImmutable() };
+        }
+        var administration = (state.Occupations ?? []).ToLookup(o => o.Controller);
         var defense = state.Defense.Select(item =>
         {
             var hasAuthority = activeGovernments.Contains(item.CountryId);
@@ -394,6 +418,23 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 policyCost = _nuclear!.Expense(next, position);
                 policies[item.CountryId] = position with { PolicySpending = policyCost };
             }
+            if (_industry != null)
+            {
+                var zones = administration[item.CountryId];
+                var burden = Math.Min(1, zones.Sum(o => .07 + .24 * o.Resistance + (o.Disrupted ? .14 : 0)));
+                var active = Math.Clamp((item.ActiveDaysThisMonth - item.ActivityDiscount) / days, 0, 1);
+                var funding = (spending ?? 0) / Math.Max(.001, item.ApprovedMonthlyBudget ?? 0);
+                var stores = CampaignEconomy.Stores(item, active, funding, government.Development?.InputCoverage ?? 1,
+                    burden, zones.Select(o => o.Resistance).DefaultIfEmpty().Max(),
+                    NationalPlanning.Weight(government.Progress?.Course, "Security"));
+                // Earmark operating funds within the already posted appropriation.
+                var administrationCost = Math.Max(0, (spending ?? 0) - (next.LastPayroll ?? 0) - policyCost) * .35 * burden;
+                policyCost += administrationCost;
+                next = next with { Stores = stores with { AdministrationSpending = administrationCost } };
+                if (stores.Availability < .8 && item.Stores?.Availability is not < .8)
+                    events.Add(new($"{date:yyyyMMdd}/stores/{item.CountryId}", "military_shortage", date,
+                        item.CountryId, null, "Nedostatek vojenských zásob", "Zásobování omezuje bojeschopnost armády.", null));
+            }
             next = DefenseReadiness.Settle(next, input, month, spending,
                 country.Regions.Sum(region => region.MonthlyOutputMillions) * price, policyCost);
             if (scenario.GlobalCalibration)
@@ -413,6 +454,23 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         }).ToImmutableArray();
         if (_industry is not null)
             defense = _industry.Close(world, state, month, defense, allocations, accountingRegions, reviews, events);
+        if (_industry != null)
+            foreach (var force in defense)
+            {
+                if (force.Stores is not { Conversion: > .001 } stores) continue;
+                // Additional shifts use spare civilian plant and labour, after defence firms.
+                IReadOnlyList<RegionDefinition> districts = accountingRegions == null ?
+                    _countries[force.CountryId].Regions : accountingRegions[force.CountryId];
+                foreach (var district in districts)
+                {
+                    if (!allocations.TryGetValue(district.Id, out var entry)) continue;
+                    allocations[district.Id] = entry with
+                    {
+                        CapitalShare = entry.CapitalShare + (1 - entry.CapitalShare) * .055 * stores.Conversion,
+                        LaborShare = entry.LaborShare + (1 - entry.LaborShare) * .036 * stores.Conversion
+                    };
+                }
+            }
         foreach (var (region, workers) in recovering)
             allocations.TryAdd(region, new(0, 0, 0, RecoveringWorkers: workers));
         if (_stations != null)
@@ -925,7 +983,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var id = $"{dispute.Id}-{trigger.Id}";
         var prior = new PreviousConflictEpisode(dispute.ActiveWarId ?? dispute.Id, opened, dispute.WarStartKnown,
             peace, dynamicReview ? "Mutual peace agreement" : dispute.Decision, dispute.Battles, dispute.Chronicle,
-            dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners);
+            dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms);
         var battles = OpenFronts(input, date, id).Select(battle =>
         {
             var predecessor = dispute.Battles.FirstOrDefault(item => item.RegionId == battle.RegionId);
@@ -948,6 +1006,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             Refusals = null,
             Campaign = null,
             Chronicle = null,
+            Terms = null,
             Politics = updated.Politics is { } politics ? ConflictCalendar.Mark(politics with
             { Responses = [], GoalA = input.ObjectiveA, GoalB = input.ObjectiveB }, date, "Conflict renewed") : null,
             EarlierWars = (dispute.EarlierWars ?? []).Add(prior),

@@ -1,4 +1,8 @@
+import { shallowRef } from 'vue'
+import type { World } from './api'
 import { numberFormat, language } from './format'
+// All panels follow the selected snapshot, including navigation back through the archive.
+export const currencyUnits = shallowRef<NonNullable<World['currencyUnits']>>({})
 const number = numberFormat({ maximumFractionDigits: 2 })
 const smallNumber = numberFormat({ maximumSignificantDigits: 2 })
 
@@ -11,6 +15,7 @@ function amount(value: number, currency: string, units: 'millions' | 'units') {
 }
 
 export function formatMoney(value: number, currency: string, unitsPerDollar: number, units: 'millions' | 'units' = 'millions') {
-  const local = amount(value, currency, units)
+  const display = currencyUnits.value[currency]
+  const local = amount(value / (display?.divisor ?? 1), display?.code ?? currency, units)
   return currency === 'USD' ? local : local + ' (' + amount(value / unitsPerDollar, 'USD', units) + ')'
 }

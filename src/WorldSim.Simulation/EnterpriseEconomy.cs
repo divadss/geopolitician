@@ -106,6 +106,12 @@ internal static class EnterpriseEconomy
                 }
                 signal += Math.Min(.18, .45 * burden / Math.Max(.001, imports));
             }
+            if (country.Progress?.Course?.Sectors is { } phases && i < phases.Length && phases[i].Sector == Names[i])
+            {
+                var phase = phases[i];
+                weights[i] *= 1 + .055 * (phase.Advantage - 1) + .18 * phase.Expansion;
+                signal += .32 * phase.Orders - .14 * phase.Expansion;
+            }
             demand[i] = capacity * Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
             if (previous is not null && i < previous.Industries.Length)
             {
@@ -179,6 +185,11 @@ internal static class EnterpriseEconomy
             }
             for (int i = 0; i < labor.Length; i++)
                 labor[i] = basis[Group(i)] > 0 ? labor[i] / basis[Group(i)] * targets[Group(i)] : 0;
+        }
+        if (country.Id == "ZAF" && country.Development.Observation.EnergyCoverage < 1)
+        {
+            var gap = 1 - country.Development.Observation.EnergyCoverage;
+            for (int i = 2; i < 9; i++) labor[i] *= 1 - (i is 2 or 3 or 4 ? .64 : .34) * gap;
         }
         var totalLabor = Math.Max(1e-8, labor.Sum());
         var result = ImmutableArray.CreateBuilder<IndustryBranch>();
@@ -264,10 +275,33 @@ internal static class EnterpriseEconomy
             extension = Math.Max(0, Math.Max(old.RetirementAge - statutory,
                 Math.Min(proposed, old.RetirementAge - statutory + 1d / 72)));
         }
+        var rate = unemployed / Math.Max(1, workforce);
+        var youth = Math.Min(1, 1.75 * rate);
+        double discouraged = 0, mismatch = 0;
+        if (SouthernAfrica.Labour(country.Id) is { } anchor)
+        {
+            var young = d.Ages.Children / (double)Math.Max(1, d.Ages.WorkingAge);
+            var entrants = Math.Clamp(young / 15, 0, .12);
+            var openings = (vacancies + retrained) / Math.Max(1, workforce);
+            var skills = Math.Max(0, need - skilled);
+            var friction = Math.Min(anchor.Adult * .5, .08 * (1 - d.Education) + .36 * skills + .5 * entrants);
+            mismatch = Math.Min(unemployed, workforce * friction);
+            longTerm = Math.Clamp(longTerm + .019 * mismatch - .22 * retrained, 0, unemployed);
+            var potential = Math.Max(0, d.Ages.WorkingAge - workforce);
+            discouraged = Math.Clamp(.96 * (old?.Discouraged ?? .45 * longTerm)
+                + .023 * longTerm - .04 * (vacancies + retrained), 0, potential);
+            var target = anchor.Youth + 1.32 * (rate - anchor.Adult)
+                - .024 * (country.Progress?.FarmDisruption ?? 0) + .54 * (friction - Math.Min(.06, .5 * anchor.Adult))
+                + .13 * (longTerm / Math.Max(1, unemployed) - .30) - .52 * openings;
+            youth = Math.Clamp((old?.YouthRate ?? anchor.Youth) * .83 + .17 * target, 0, 1);
+            hiring += Math.Clamp(.12 * openings - .014 * mismatch / Math.Max(1, workforce), -.004, .003);
+        }
         return new(workforce, unemployed, vacancies, skilled, missing, retrained, longTerm,
-            Math.Min(1, 1.75 * unemployed / Math.Max(1, workforce)), commuters, migration, automation,
+            youth, commuters, migration, automation,
             (ages.Men + ages.Women) / 2 + extension, hiring)
         {
+            Discouraged = discouraged,
+            Mismatch = mismatch,
             RetirementMen = ages.Men == ages.Women ? null : ages.Men + extension,
             RetirementWomen = ages.Men == ages.Women ? null : ages.Women + extension
         };
@@ -293,7 +327,24 @@ internal static class EnterpriseEconomy
             return [.. w.Select(v => v / total)];
         }
         var shares = Weights(skew);
+        if (country.Id == "ZAF")
+        {
+            // Centre the survey on the opening disposable income distribution.
+            // Keep the response to employment, wages, grants and fiscal policy.
+            double[] sample = [.031, .056, .098, .188, .627];
+            var tilt = Math.Clamp(skew - .515 - .15 * (country.EconomyReport?.AnnualWageGrowth ?? 0)
+                - .7 * ((country.Budget?.Transfers ?? 0) / Math.Max(1, available) - .07), -.18, .18);
+            var weights = Weights(tilt);
+            var total = sample.Select((s, i) => s * weights[i]).Sum();
+            shares = [.. sample.Select((s, i) => s * weights[i] / total)];
+        }
         var taxes = Weights(skew + (progressive ? .23 : 0));
+        if (country.Id == "ZAF")
+        {
+            taxes = [.. shares.Select((s, i) => s * (1 + (progressive ? .12 : .02) * i))];
+            var totalTax = taxes.Sum();
+            for (var i = 0; i < taxes.Length; i++) taxes[i] /= totalTax;
+        }
         var consumption = Weights(skew * .58);
         var debts = Weights(skew * .62);
         var reserves = Weights(skew * 1.55);

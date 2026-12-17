@@ -11,3 +11,7 @@ Hráčské rozhraní a jeho API používají stav a potvrzené výsledky k datu 
 ## Jídlo
 
 Simulace, přeprava, obchod i pomoc používají jedinou abstraktní jednotku jídla. Údaje podle jednotlivých druhů slouží pouze jako podklad k souhrnné kalibraci podle [pořadníku rešerše](data/research/BACKLOG.md#m5-food-balances).
+
+## Politické funkce
+
+Ve všech hráčských zobrazeních a jejich API uváděj držitele politických funkcí a kandidáty výhradně podle politické strany. U nestraníků uváděj nezávislou příslušnost. Pravidlo platí také pro vedení stran, ministry, regiony, obce, volby, historii, události a vyhledávání, včetně starších uložených her. Nezobrazuj osobní jména ani nevytvářej náhradní jména pro budoucí období. Nové politické mechanismy musí fungovat i po skončení historických dat bez doplňování jmen.

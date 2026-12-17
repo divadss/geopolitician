@@ -113,7 +113,9 @@ public sealed record BudgetAccounts(
     public double ForeignFundUsd { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ForeignFundPurchase { get; init; }
-    public double PrimaryBalance => Revenue + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CustomsSettlement { get; init; }
+    public double PrimaryBalance => Revenue + CustomsSettlement + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }
 

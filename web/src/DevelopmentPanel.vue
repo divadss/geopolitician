@@ -22,6 +22,10 @@ const ages = computed(() => {
 })
 const flows = computed(()=>props.report.finance)
 const project = computed(()=>props.report.industry)
+const course = computed(() => props.region ? undefined : props.report.course)
+const change = computed(() => course.value?.changes)
+const partyName = (id: string) => props.country.politics?.parties.find(p => p.id === id)?.name ?? id
+const points = (v: number) => v.toLocaleString(prefs.language, {signDisplay:'exceptZero', maximumFractionDigits:2})
 const recovery = computed(()=>props.report.reconstruction)
 </script>
 
@@ -31,6 +35,12 @@ const recovery = computed(()=>props.report.reconstruction)
     <div class="stats">
       <div>People per home<strong>{{ num(area.householdSize,2) }}</strong></div>
       <div>Life expectancy (years)<strong>{{ num(area.lifeExpectancy) }}</strong></div>
+      <template v-if="!region && report.care">
+        <div>HIV prevalence (15–49)<strong>{{ pct(report.care.hiv) }}</strong></div>
+        <div>HIV treatment coverage<strong>{{ pct(report.care.treatment) }}</strong></div>
+        <div>TB cases per 100,000 per year<strong>{{ num(report.care.tuberculosis,0) }}</strong></div>
+      </template>
+      <div v-if="!region && report.farmDisruption">Farm disruption<strong>{{ pct(report.farmDisruption) }}</strong></div>
       <div>Health pressure<strong>{{ pct(area.healthBurden) }}</strong></div>
       <div>Damage awaiting repair<strong>{{ pct(area.damage) }}</strong></div>
       <template v-if="insurance">
@@ -40,6 +50,38 @@ const recovery = computed(()=>props.report.reconstruction)
         <div>Claims paid this month<strong>{{ domestic(insurance.paid) }}</strong></div>
       </template>
     </div>
+    <details v-if="change">
+      <summary>What changed this month?</summary>
+      <p>Real output change <b>{{ pct(change.output) }}</b></p>
+      <p>Employment contribution (pp) <b>{{ points(100 * change.employment) }}</b></p>
+      <p>Output per worker contribution (pp) <b>{{ points(100 * change.productivity) }}</b></p>
+      <p>Population change <b>{{ points(change.population) }}</b></p>
+      <p>Births / deaths <b>{{ num(change.births, 0) }} / {{ num(change.deaths, 0) }}</b></p>
+      <p>Net migration <b>{{ points(change.netMigration) }}</b></p>
+      <p v-if="change.otherPopulation">Other population changes <b>{{ points(change.otherPopulation) }}</b></p>
+      <p>Change in exports <b>{{ money(change.exportsUsd) }}</b></p>
+      <p>Change in imports <b>{{ money(change.importsUsd) }}</b></p>
+      <p>Change in foreign reserves <b>{{ money(change.reservesUsd) }}</b></p>
+      <p>Approval change (pp) <b>{{ points(change.approval) }}</b></p>
+    </details>
+    <details v-if="course">
+      <summary>National strategy and promises</summary>
+      <p>Primary objective <b>{{ course.priority }}</b></p>
+      <p>Secondary objective <b>{{ course.secondary }}</b></p>
+      <p>Adopted <b>{{ date.format(new Date(course.adopted)) }}</b></p>
+      <p v-if="course.sequence">Supply crisis stage <b>{{ course.sequence.stage }} / 3</b></p>
+      <p v-if="course.importStress">Supplier stress <b>{{ pct(course.importStress) }}</b></p>
+      <p v-if="course.flight">Capital flight pressure <b>{{ pct(course.flight) }}</b></p>
+      <template v-if="course.mandate">
+        <h4>{{ partyName(course.mandate.party) }}</h4>
+        <p>Tax pledge (pp) <b>{{ points(course.mandate.taxChange * 100) }}</b></p>
+        <p>Transfer share pledge (pp) <b>{{ points(course.mandate.welfareChange * 100) }}</b></p>
+        <p>Promise delivery <b>{{ pct(course.mandate.delivery) }}</b></p>
+        <p v-if="course.reformCost">Political cost of reforms <b>{{ num(course.reformCost) }} / 8</b></p>
+      </template>
+      <h4 v-if="course.trackRecord.length">Annual reviews · kept / missed</h4>
+      <p v-for="entry in course.trackRecord" :key="entry.party">{{ partyName(entry.party) }} <b>{{ entry.kept }} / {{ entry.missed }}</b></p>
+    </details>
     <template v-if="region?.district">
       <p>Regional identity <b>{{ num(region.district.identity) }} / 100</b></p>
       <p>Capacity restored <b>{{ pct(region.district.rebuilt) }}</b></p>
@@ -91,6 +133,7 @@ const recovery = computed(()=>props.report.reconstruction)
         <p v-if="m.capacity">Monthly extraction capacity <b>{{ tonnes(m.capacity) }}</b></p>
         <p v-if="m.depletion">Deposit depletion <b>{{ pct(m.depletion) }}</b></p>
         <p v-if="m.reserves>0">Cost per tonne <b>{{ num(m.unitCost) }} USD</b></p>
+        <p v-if="m.worldPrice">World price per tonne <b>{{ num(m.worldPrice) }} USD</b></p>
         <p>Imports / exports <b>{{ tonnes(m.imported) }} / {{ tonnes(m.exported) }}</b></p>
         <p>Used / required <b>{{ tonnes(m.used) }} / {{ tonnes(m.demand) }}</b></p>
         <template v-if="m.demand>0">

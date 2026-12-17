@@ -2980,6 +2980,9 @@ test('applies monetary changes to the live profile and retains earlier cash in a
   const adopted = '2001-01-01'
   const changeover = '2002-01-01'
   date = await advance(date, changeover)
+  expect((await profile('TJK', opening)).displayUnit ?? null).toBeNull()
+  expect((await profile('TJK', adopted)).displayUnit).toEqual({ code: 'TJS', divisor: 1000 })
+  expect((await (await request.get(world)).json()).currencyUnits.TJR).toEqual({ code: 'TJS', divisor: 1000 })
   const wto = async (territory, date) => {
     const response = await request.get(world + '/profile', { params: { territory, date } })
     expect(response.ok()).toBeTruthy()
@@ -3867,4 +3870,62 @@ test('shows local currency boards, party plans and settled provincial investment
     expect(profile.currency.id).toBe(quote.split(' ')[1])
     expect(profile.currency.unitsPerDollar).toBeCloseTo(Number.parseFloat(quote), 4)
   }
+})
+
+test('publishes political offices by party in live and archived reports', async ({ request }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-03-01')
+  const opening = await (await request.get(world + '?date=2000-01-01&territory=CHE')).json()
+  expect(opening.countries.find(c => c.id === 'CHE').leader.affiliation).toBe("Swiss People's Party")
+  for (const id of ['CHE', 'USA', 'CZE']) {
+    const response = await request.get(world, { params: { territory: id } })
+    expect(response.status()).toBe(200)
+    const { countries } = await response.json()
+    const country = countries.find(c => c.id === id)
+    const life = country.politics
+    expect(life.officeParty).toBeTruthy()
+    expect(life.power.leader.name).toBe(life.officeParty)
+    for (const p of life.parties) {
+      expect(p.leader.name).toBe(p.name)
+      for (const wing of p.organization?.wings ?? []) expect(wing.candidate).toBe(p.name)
+      if (p.organization?.congress) expect(p.organization.congress.chair).toBe(p.name)
+    }
+    for (const minister of life.ministers) expect(minister.name).toBe('')
+    expect(JSON.stringify(life)).not.toMatch(/Adolf Ogi|Bill Clinton|George W\. Bush|Al Gore|Miloš Zeman|Václav Havel/)
+    if (id === 'CHE') {
+      expect(life.ministers).toHaveLength(7)
+      if (life.asOf.startsWith('2000-')) expect(life.officeParty).toBe("Swiss People's Party")
+      expect(country.leader.affiliation).toBe(life.officeParty)
+    }
+  }
+})
+
+test('shows adopted strategy and reconciles monthly changes on mobile', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const url = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, url, '2000-03-01')
+  const state = await (await request.get(url + '?territory=ZAF')).json()
+  const course = state.countries.find(c => c.id === 'ZAF').progress.course
+  expect(course.adopted <= state.date).toBeTruthy()
+  expect(course.priority).not.toBe(course.secondary)
+  expect(course.sectors).toHaveLength(15)
+  const changes = course.changes
+  expect(changes.productivity + changes.employment).toBeCloseTo(changes.output, 9)
+  expect(changes.births - changes.deaths + changes.netMigration + changes.otherPopulation).toBe(changes.population)
+  const security = await (await request.get(url + '/security?territory=ZAF')).json()
+  const stores = security.defense.stores
+  expect(stores.opening + stores.produced).toBeCloseTo(stores.used + stores.closing, 8)
+  await page.setViewportSize({ width: 360, height: 720 })
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('ZAF')
+  await chooseAdditionalSection(page, 'Development')
+  const panel = page.getByRole('region', { name: 'Population and development' })
+  await panel.getByText('What changed this month?').click()
+  await panel.getByText('National strategy and promises').click()
+  await expect(panel.getByText('Employment contribution (pp)')).toBeVisible()
+  await expect(panel.getByText('Primary objective')).toBeVisible()
+  await expectNoDataSources(panel)
+  await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })

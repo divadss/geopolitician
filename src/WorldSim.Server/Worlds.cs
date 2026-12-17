@@ -217,7 +217,8 @@ internal sealed record WorldView(
     IReadOnlyList<RegionalControlDispute> ContestedControl, IReadOnlyList<string> OppositionRegions,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
     object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes, ConstitutionalState? Constitution, IReadOnlyList<WorldRecord>? Records,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, double?>? RegionValues = null,
+    IReadOnlyDictionary<string, CurrencyScale>? CurrencyUnits = null);
 
 internal static class WorldViews
 {
@@ -826,7 +827,7 @@ internal static class WorldViews
                 Commodities: selected && usesMoney ? world.Commodities : null,
                 DamageShare: damage > 0 ? damage / (capital + damage) : 0,
                 SeparatePopulation: separate, Rural: selected ? state.Development?.Rural : null,
-                Politics: selected && isState ? PoliticalReport.Describe(state) : null,
+                Politics: selected && isState ? PoliticalReport.Describe(state, definition) : null,
                 Progress: selected ? state.Progress : null, AgeBands: selected ? state.Development?.Ages.Bands : null,
                 Succession: selected ? state.Politics?.Power.Contest : null,
                 Blocs: selected ? world.Blocs?.Where(b => b.Members.Contains(state.Id) || b.Former.Contains(state.Id)).ToArray() : null,
@@ -940,7 +941,9 @@ internal static class WorldViews
                     territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
-                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution, world.Records);
+                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution, world.Records,
+            CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
+                .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));
     }
 
     public static EventView DescribeEvent(Scenario scenario, WorldEvent item)

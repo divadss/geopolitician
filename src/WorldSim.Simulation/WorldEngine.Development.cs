@@ -342,6 +342,16 @@ public sealed partial class WorldEngine
                     var net = share - (definition.OpeningDemand?.InvestmentShare ?? .20);
                     dividend = .006 * room * learning + .06 * Math.Clamp(net, -.08, .08);
                 }
+                // After the five-year opening impulse, funded adoption of existing production
+                // methods can still raise output per worker. The gap closes as real income rises.
+                if (_scenario.GlobalCalibration && country.Progress?.Course is { } course)
+                {
+                    var realIncome = 12e6 * observation.RealOutputUsd / Math.Max(1, basis);
+                    var adoption = DevelopmentModel.Diffusion(realIncome, share, learning, energy, coverage,
+                        country.Access?.Isolation ?? 0, course.ImportStress);
+                    // Do not pay the same return twice during a funded expansion.
+                    dividend += Math.Max(0, adoption - .4 * carry);
+                }
                 dividend += labourConstraint + (EconomicHistory.Emerging(country.Id) == null ? expansion : 0);
                 // Keep the labour contribution separate from the falling return on capital.
                 var labourGrowth = Math.Clamp(expansion * 1.5, 0, .024) * coverage;

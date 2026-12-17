@@ -90,6 +90,7 @@ internal static class HistoricalViews
             Currency = new
             {
                 Id = local?.Code ?? issuer ?? activeCurrency.Id,
+                DisplayUnit = CurrencyScale.On(local?.Code ?? issuer ?? activeCurrency.Id, world.Date),
                 PolicyRate = local == null ? activeCurrency.PolicyRate : world.Currencies.Single(c => c.Id == "USD").PolicyRate,
                 UnitsPerDollar = local?.UnitsPerDollar ?? activeCurrency.UnitsPerDollar,
                 ActiveName = issuer == null ? openingCurrency.ActiveName : openingCurrency.HistoricalName,

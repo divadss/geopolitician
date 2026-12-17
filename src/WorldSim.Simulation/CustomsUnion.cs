@@ -41,11 +41,11 @@ internal sealed class CustomsUnion
         static bool Nafta(string id) => id is "MEX" or "CAN" or "USA";
         bool Area(string id) => eu.Contains(id) || id is "ISL" or "NOR" or "LIE";
         var customsPair = !eu.Contains("CZE") && !eu.Contains("SVK") && !former.Contains("CZE") && !former.Contains("SVK");
-        string[] authority = [.. ids.Select(id => eu.Contains(id) ? "EU" : customsPair && id is "CZE" or "SVK" ? "CZ-SK" : id)];
+        string[] authority = [.. ids.Select(id => eu.Contains(id) ? "EU" : _scenario.Id == "world-2000" && SouthernAfrica.Sacu(id) ? "SACU" : customsPair && id is "CZE" or "SVK" ? "CZ-SK" : id)];
         int[][] groups = [.. Enumerable.Range(0, ids.Length).GroupBy(i => authority[i]).Select(g => g.ToArray())];
         OpeningTariffs?[] anchors = [.. authority.Select(id => _scenario.Tariffs.GetValueOrDefault(id switch
         {
-            "EU" => "EUU", "CZ-SK" => "CZE", _ => id
+            "EU" => "EUU", "SACU" => "ZAF", "CZ-SK" => "CZE", _ => id
         }))];
         var agreements = new Preference[ids.Length, ids.Length];
         for (var i = 0; i < ids.Length; i++)

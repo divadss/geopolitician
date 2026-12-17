@@ -17,6 +17,7 @@ internal sealed class FoodMarket
 
     private readonly InlandTrade? _inland;
     private readonly Dictionary<int, double> _reserveMonths = [];
+    private readonly Dictionary<int, double> _landRoom = [];
     private readonly double[] _baseDemand;
     private readonly int[] _flexible;
     private readonly int[] _reserveRoutes;
@@ -41,6 +42,13 @@ internal sealed class FoodMarket
                     ?? ExporterProfile.For(country.Id)?.FoodReserve ?? EconomicHistory.Emerging(country.Id)?.FoodReserve ?? 0;
                 foreach (var region in country.Regions)
                 {
+                    if (country.Id is "CHE" or "NLD" or "SGP" or "LIE" or "JPN")
+                    {
+                        var urban = region.OpeningUrban ?? .7;
+                        var terrain = region.Id is "CH-UR" or "CH-VS" or "CH-GR" or "CH-OW" or "CH-GL" ? .45 : 1;
+                        var land = Math.Clamp(400 * region.AreaKm2 / Math.Max(1, region.Population), .04, 1);
+                        _landRoom[regionIndex[region.Id]] = .19 * terrain * land * (1 - .75 * urban);
+                    }
                     var target = country.Id == "JPN" ? region.Id == "JP-47" ? 5 : 3.5 :
                         HomeRule.Applies(country.Id, region.Id) ? 4 : months;
                     if (target > 0) _reserveMonths[regionIndex[region.Id]] = target;
@@ -209,6 +217,7 @@ internal sealed class FoodMarket
             if (month.Year == _openingYear) return crops;
             var region = world.Regions[index];
             var yield = (region.Community?.HarvestFactor ?? 1) * crops;
+            if (owners != null) yield *= 1 - .58 * (world.Countries[owners[index]].Progress?.FarmDisruption ?? 0);
             if (region.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(region.Id) is { Farm: > 0 } profile)
             {
                 var mechanization = Math.Max(0, region.Technology / Math.Max(.01, region.TechnologyReference ?? 1) - 1);
@@ -243,8 +252,18 @@ internal sealed class FoodMarket
                 var expectedYield = LocalYield(index) * (1 - .5 * prior.LastHarvestLoss);
                 var pressure = Math.Clamp(1 - coverage * expectedYield, 0, .12);
                 var response = pressure * Math.Clamp(1 - stockMonths / 3, 0, 1);
-                cultivation[index] = Math.Min(1.50, NextCultivation(prior.Cultivation, stockMonths, coverage)
+                var proposed = Math.Min(1.50, NextCultivation(prior.Cultivation, stockMonths, coverage)
                     + prior.Cultivation * response);
+                if (_landRoom.TryGetValue(index, out var room))
+                {
+                    // Dependable imports reduce the incentive to cultivate expensive marginal land.
+                    var imported = Math.Clamp((prior.Imports - prior.Exports) / prior.Demand, 0, 1);
+                    var incentive = Math.Clamp(.25 + response * 5 - .22 * imported, .025, 1);
+                    if (proposed > prior.Cultivation)
+                        proposed = prior.Cultivation + incentive * (proposed - prior.Cultivation);
+                    proposed = Math.Min(proposed, 1 + room);
+                }
+                cultivation[index] = proposed;
             }
             // Less productive farms have less capital for buffering a bad season.
             var shortfallRisk = Math.Clamp(1 - profile.YieldPotential, 0, 1);

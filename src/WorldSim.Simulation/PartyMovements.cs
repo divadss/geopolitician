@@ -100,7 +100,7 @@ internal sealed partial class PoliticalMonth
         {
             if (local) created = created with { Program = created.Program with { Devolution = kind == "Separatist" ? 99 : 87 } };
             if (kind == "Anti-corruption") created = created with { Program = created.Program with { Liberties = 88 } };
-            if (kind == "Personalist") created = created with { Name = created.Name + " · " + created.Leader.Name, Leader = created.Leader with { Appeal = 83 } };
+            if (kind == "Personalist") created = created with { Leader = created.Leader with { Appeal = 83 } };
             created = created with { Organization = Found(created, kind, local ? excluded?.Id : null) };
             Record("New party", $"{created.Name} · {kind}");
         }

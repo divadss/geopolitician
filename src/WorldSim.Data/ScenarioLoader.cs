@@ -97,7 +97,7 @@ public static class ScenarioLoader
             }
             if (country.Leadership is { } leadership &&
                 (!ValidOpeningOffice(leadership.Opening, scenario.Start) ||
-                 leadership.FictionalNames is not { Count: >= 2 } names || names.Any(string.IsNullOrWhiteSpace) ||
+                 leadership.FictionalNames is not { Count: 0 or >= 2 } names || names.Any(string.IsNullOrWhiteSpace) ||
                  names.Distinct(StringComparer.Ordinal).Count() != names.Count))
             {
                 throw new InvalidDataException($"Invalid leadership profile for {country.Id}.");

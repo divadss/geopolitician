@@ -36,7 +36,7 @@ public sealed partial class WorldEngine
             var access = target.Access is { } control && AccessState.Open(_scenario.Countries[buyer]) is { } initial ?
                 Math.Clamp(control.FinancialAccess / Math.Max(.05, initial.FinancialAccess), 0, 1.25) : 1;
             projects[buyer] = target.Development.Observation.NominalOutputUsd * baseline.Investment * access *
-                (1 - risk) * (.66 + Appeal(target)) * (1 - .55 * recovery(buyer));
+                (1 - .85 * (target.Progress?.FarmDisruption ?? 0)) * (1 - risk) * (.66 + Appeal(target)) * (1 - .55 * recovery(buyer));
             projects[buyer] *= target.EconomyReport?.ExportCycle?.InvestmentFactor ?? 1;
             projects[buyer] *= 1 - .78 * (target.EconomyReport?.Petroleum?.InvestorRisk ?? 0);
             if (projects[buyer] <= 0) continue;
@@ -90,6 +90,8 @@ public sealed partial class WorldEngine
         var components = new double[count];
         var machinery = new double[count];
         var capacity = new double[count];
+        var feeShares = new double[count];
+        var priceIndex = new double?[count];
         var wto = OrganizationPolicy.Roster(_scenario, world, "WTO");
         foreach (var (i, country) in world.Countries.Index())
         {
@@ -119,7 +121,28 @@ public sealed partial class WorldEngine
                 Math.Clamp(.5 + 2.5 * (country.Development?.InvestmentShare ?? 0), .5, 1.15);
             // Indian import liberalisation accelerated late in the opening period.
             var importAccess = country.Id == "IND" ? integration * integration : integration;
-            var orders = output[i] * share.Imports * (1 + 1.19 * accession + importAccess * (emerging?.Imports ?? 0));
+            var plan = country.Progress?.Course;
+            var strain = plan?.ImportStress ?? 0;
+            // Expand only the residual basket. Established supply contracts steer matching,
+            // but still compete for the same output, liquidity and customs clearance.
+            var smallMarket = Math.Clamp(1 - output[i] / 10000, 0, 1);
+            var network = integration * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
+                .08 * smallMarket + .035 * NationalPlanning.Weight(plan, "Industry"), 0, .32);
+            // Once the first round of integration is over, recurring orders allow firms
+            // to enter supply chains. Gross trade can grow faster than value added.
+            if (prior is { Suppliers.Length: > 0 } && plan != null)
+            {
+                var years = month.Year - _scenario.Start.Year + (month.Month - _scenario.Start.Month) / 12d;
+                var maturity = 1 - Math.Exp(-Math.Max(0, years - 5) / 10);
+                var openness = Math.Clamp(1 - (country.Access?.Isolation ?? 0), 0, 1);
+                var scope = Math.Clamp(1.25 - .55 * (share.Imports + share.Exports), .25, 1);
+                var participation = Math.Clamp((country.Development?.InvestmentShare ?? 0) / .18, 0, 1);
+                network += .72 * maturity * participation * openness * scope * (1 - .8 * accession) *
+                    Math.Clamp(.55 + plan.Exposure, .55, 1);
+            }
+            funding *= 1 - .22 * strain - .12 * (plan?.Flight ?? 0);
+            var orders = output[i] * share.Imports * (1 + network) * (1 + 1.19 * accession + importAccess * (emerging?.Imports ?? 0));
+            if (country.Id == "ZAF") orders *= 1 + .28 * integration * integration;
             var cycle = prior?.ExportCycle;
             if (cycle != null)
                 orders *= Math.Clamp(1 - ExportMarkets.Elasticity(country.Id) * (.23 * (cycle.Competitiveness - 1) + .09 * cycle.Risk), .55, 1.24);
@@ -142,10 +165,37 @@ public sealed partial class WorldEngine
             }
             var input = prior?.External.Other?.InputCoverage ?? 1;
             capacity[i] = output[i] * share.Exports * (1 + 1.19 * accession + integration * (emerging?.Exports ?? 0));
+            capacity[i] *= (1 + network) * (1 - .18 * strain);
             capacity[i] *= 1 - .56 * (oil?.DutchDisease ?? 0);
             if (cycle != null)
                 capacity[i] *= Math.Clamp(1 + 1.5 * cycle.Orders + ExportMarkets.Elasticity(country.Id) *
                     (.85 * (cycle.Competitiveness - 1) + cycle.Exposure * cycle.CommodityCycle), .55, 2.2);
+            if (country.Id == "ZAF" && country.Progress is { } mining)
+            {
+                var gross = mining.Minerals.Sum(m => m.Exported * m.WorldPrice);
+                var full = mining.Minerals.Sum(m => m.Capacity * m.UnitCost);
+                // Adjust existing export offers, never book a second invoice.
+                if (full > 0) capacity[i] *= 1 + .24 * Math.Clamp(gross / full - .68, -.68, .8);
+            }
+            if (country.Id == "CHE" && prior is { History.Length: > 0 })
+            {
+                var currency = _countryCurrencies[i];
+                var relative = world.Currencies[currency].UnitsPerDollar / _scenario.Currencies[currency].UnitsPerDollar;
+                var prices = prior.History[^1].Prices;
+                var competitiveness = Math.Clamp(relative * Math.Pow(1.02, Math.Clamp((month.Year - _scenario.Start.Year) + (month.Month - _scenario.Start.Month) / 12d, 0, 30)) /
+                    Math.Max(.1, prices), .65, 1.45);
+                var regions = _scenario.Countries[i].Regions;
+                var sensitivity = regions.Sum(r => r.MonthlyOutputMillions * AlpineEconomy.Elasticity(RegionalProfile.Specialization(r.Id))) /
+                    Math.Max(.001, regions.Sum(r => r.MonthlyOutputMillions));
+                // Contracted volumes adjust gradually. Exporters absorb part of an appreciation in margins.
+                var lagged = .8 * (prior.External.Other?.RealExchangeIndex ?? 1) + .2 * competitiveness;
+                priceIndex[i] = lagged;
+                capacity[i] *= Math.Pow(lagged, sensitivity) * Math.Pow(competitiveness, .18);
+            }
+            // Asset management is a share of the service invoice. Client principal is never output.
+            feeShares[i] = AlpineEconomy.Fees(country.Id) *
+                Math.Clamp(1 - stress - 4 * (prior?.Finance.RunShare ?? 0), 0, 1);
+            capacity[i] += feeShares[i] * output[i];
             supply[i] = capacity[i] * (1 - .45 * (1 - input));
         }
 
@@ -162,6 +212,8 @@ public sealed partial class WorldEngine
         {
             if (demand[i] <= 0) continue;
             var buyer = world.Countries[i];
+            var established = buyer.EconomyReport?.Suppliers.ToDictionary(s => s.Supplier, s => s.DeliveredUsd);
+            var contracts = established?.Values.Sum() ?? 0;
             for (var j = 0; j < count; j++)
             {
                 if (i == j || supply[j] <= 0) continue;
@@ -169,8 +221,15 @@ public sealed partial class WorldEngine
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
                     ? 1 + ExportMarkets.Elasticity(seller.Id) * exports.Exposure * ExportMarkets.DemandWeight(buyer.Id) * exports.CommodityCycle : 1;
-                weights[i, j] = supply[j] * preference * (1 + 3 * ties) *
+                var repeat = contracts > 0 ? established!.GetValueOrDefault(seller.Id) / contracts : 0;
+                weights[i, j] = supply[j] * (1 + 4 * repeat) * preference * (1 + 3 * ties) *
                     TradeAccess.Fraction(seller.Id, buyer.Id, _scenario.Start, TradeSector.Industry);
+            }
+            if (SouthernAfrica.Sacu(buyer.Id) && buyer.Id != "ZAF" && _countryIndex.TryGetValue("ZAF", out var hub) && weights[i, hub] > 0)
+            {
+                double rest = 0;
+                for (var j = 0; j < count; j++) if (j != hub) rest += weights[i, j];
+                weights[i, hub] = Math.Max(weights[i, hub], rest * 1.6);
             }
             if (EconomicHistory.Development(buyer.Id) is { } plan && _countryIndex.TryGetValue(plan.Partner, out var partner)
                 && weights[i, partner] > 0)
@@ -227,6 +286,11 @@ public sealed partial class WorldEngine
                 var intermediate = .32 * (1 - extra) * industrial * priority;
                 var consumer = .24 * (1 - extra) * industrial * commercial;
                 var service = .18 * (1 - extra) * value * Access(TradeSector.Services) * commercial;
+                var fees = Math.Min(.28, feeShares[j] * output[j] / Math.Max(.001, capacity[j]));
+                equipment *= 1 - fees;
+                intermediate *= 1 - fees;
+                consumer *= 1 - fees;
+                service = service * (1 - fees) + fees * value * Access(TradeSector.Services) * commercial;
                 var invoice = equipment + intermediate + consumer + service;
                 var scale = Math.Min(1, value / Math.Max(1e-12, invoice));
                 machines += equipment * scale;
@@ -246,6 +310,7 @@ public sealed partial class WorldEngine
             accounts[i].Other = other with
             {
                 Sales = sellers[i],
+                RealExchangeIndex = priceIndex[i],
                 InputCoverage = components[i] > 0 ? Math.Min(1, other.Inputs / components[i]) : 1,
                 ExportDemand = supply[i] > 0 ? Math.Min(1, sellers[i] / supply[i]) : 1
             };

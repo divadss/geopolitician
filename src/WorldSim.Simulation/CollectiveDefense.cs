@@ -176,6 +176,9 @@ internal sealed class CollectiveDefense(Scenario scenario)
     }
 
     // Existing collective treaties have regional candidate pools. New pacts are open worldwide.
+    internal static bool CanCommit(CountryState country) =>
+        country.Id is not ("CHE" or "AUT" or "IRL") || country.Politics?.DefenseMandate == true;
+
     private DefensePact Membership(DefensePact pact, Dictionary<string, CountryState> countries,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, Func<string, string, double> affinity, Func<string, bool> atWar)
     {
@@ -203,7 +206,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         {
             if (pact.Members.Contains(id) || Recent(id) || Draw(id) >= (newPact ? .025 : .08) || pact.Credibility < 55 ||
                 !countries.TryGetValue(id, out var c) || c.Institutions?.HasState == false ||
-                c.GovernmentSupport < 50 || atWar(id)) continue;
+                !CanCommit(c) || c.GovernmentSupport < 50 || atWar(id)) continue;
             if (pact.Members.All(m => countries[m].Institutions?.HasState != false && affinity(m, id) >= 0) &&
                 pact.Members.Average(m => affinity(id, m)) >= (newPact ? 35 : 15)) return Change(id, true);
         }
@@ -234,7 +237,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, Func<string, string, double> affinity,
         Func<string, bool> unavailable)
     {
-        var eligible = countries.Values.Where(c => !unavailable(c.Id) && c.Institutions?.HasState == true &&
+        var eligible = countries.Values.Where(c => CanCommit(c) && !unavailable(c.Id) && c.Institutions?.HasState == true &&
             c.GovernmentSupport >= 50 && !pacts.Any(p => p.Changes.Any(x => x.CountryId == c.Id && x.On.AddYears(5) > date)))
             .Select(c => c.Id).Order(StringComparer.Ordinal).ToArray();
         // One proposal per pair, independent of dictionary order. Select at most one founding pair per year.

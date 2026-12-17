@@ -18,7 +18,7 @@ internal sealed partial class PowerMarket
     internal static double DependableOutput(int type, GeneratorFleet plant, double coverage)
     {
         // Include committed projects once in the plan. Only settled capacity can dispatch.
-        var maintenance = Math.Min(.85, .018 + .035 * plant.Age / Life[type]);
+        var maintenance = Math.Min(.85, .32 * plant.MaintenanceBacklog + .018 + .035 * plant.Age / Life[type]);
         return (plant.Capacity * (1 - maintenance) + plant.Building * .982) * coverage;
     }
 
@@ -50,12 +50,21 @@ internal sealed partial class PowerMarket
         var outageRisk = old is { Demand: > 0 } ? Math.Min(.2, old.Unserved / old.Demand) : 0;
         var target = (.8 * normal + .2 * b.Need[4]) * (1.055 + outageRisk);
         // Winter CHP and cross-border sales need spare Danish thermal capacity.
+        if (b.Id == "ZAF") target *= 1.11;
         if (b.Id == "DNK") target *= 1.16;
         var fastGrid = ExporterProfile.For(b.Id) is { ElectricityGrowth: > 0 } ||
             b.Id is "IND" or "PHL" or "BGD";
         var expansion = EconomicHistory.Emerging(b.Id)?.ElectricityGrowth ?? 0;
+        if (b.Id == "ZAF") expansion = .023;
         fastGrid |= expansion >= .02;
         if (fastGrid) target *= 1.16;
+        // The small importing grids plan domestic additions against their
+        // contracted supply. Persistent shortages still trigger new projects.
+        if (b.Id is "BWA" or "NAM" or "SWZ" or "LSO" && old?.Contracts is { } deals)
+        {
+            var reserved = deals.Where(c => c.Carrier == 4 && c.Months > 1).Sum(c => c.Minimum);
+            target -= Math.Min(.48 * target, reserved) * (1 - 4 * outageRisk);
+        }
         var entitlement = Itaipu(b, world);
         target = Math.Max(0, target - entitlement);
         // Undeveloped deposits alone cannot fuel a power station.
@@ -80,6 +89,14 @@ internal sealed partial class PowerMarket
             if (i is 3 or 4 or 7 && b.Origin.Generation[i] == 0) continue;
             var score = costs[i] * (i < 3 ? 1 + .65 * b.Green : i is 5 or 6 ? 1 - .5 * b.Green : 1) / coverage;
             if (b.Id == "DNK" && i == 4) continue;
+            // Existing mine-mouth supply favours coal. Early wind integration
+            // and access to biomass are limited until the network develops.
+            if (b.Id == "ZAF")
+            {
+                if (i == 0) score *= .82 + .18 * Math.Min(1, years / 15d);
+                if (i is 5 or 6) score *= 1 + .85 * Math.Max(0, 1 - years / 12d);
+                if (i == 7 && (old?.Plants[7].Capacity ?? 0) >= .005 * target) continue;
+            }
             if (b.Id == "DNK" && i == 5) score *= .72;
             if (i == 4 && (old?.Plants[i].Capacity ?? 0) > b.Origin.Generation[i] / 10) continue;
             if (i == 3) score *= 1.48;
@@ -99,11 +116,13 @@ internal sealed partial class PowerMarket
         for (var i = 0; i < 8; i++)
         {
             var last = old?.Plants[i];
-            var site = last is not null && b.Country.Regions.Any(r => r.Id == last.Region)
+            var site = b.Id == "ZAF" && b.Profile?.Sites is { } mapped ? mapped[i] :
+                last is not null && b.Country.Regions.Any(r => r.Id == last.Region)
                 ? last.Region : b.Profile?.Sites?[i] ?? sites[i % sites.Length].Id;
             var capacity = last?.Capacity ?? b.Origin.Generation[i] / 12 * 1.04;
             // Opening generation is an average. Peaking turbines and oil
             // units have lower utilisation than baseload coal plants.
+            if (last == null && b.Id == "ZAF" && i == 0) capacity *= 1.038;
             if (last == null && b.Id == "DNK" && i < 3)
                 capacity *= i switch { 0 => 1.32, 1 => 2.25, _ => 2.6 };
             if (last == null && b.Id is "JPN" or "KOR" && i < 3)
@@ -135,8 +154,23 @@ internal sealed partial class PowerMarket
                 b.Investment += project * costs[i] * 110 / duration * Math.Min(1, duration - progress);
                 b.Construction.Plants.Add((b.Id, i, duration));
             }
-            var outage = .018 + .035 * age / Life[i] + (b.Accident == site ? .45 : 0);
-            outage = Math.Min(.85, outage + InfrastructureLedger.Power(world.Regions[_regions[site]]));
+            var backlog = 0d;
+            if (i == 0 && capacity > 0 && b.Id is "ZAF" or "ZWE" or "BWA")
+            {
+                var country = world.Countries[b.Index];
+                var workforce = country.EconomyReport?.Labour;
+                var skillGap = (workforce?.SkillShortage ?? 0) / Math.Max(1, workforce?.Workforce ?? 1);
+                var parts = country.Development?.InputCoverage ?? 1;
+                var management = (country.Society?.Administration ?? 60) / 100;
+                var service = b.Finance * (.45 + .55 * parts) * (.65 + .5 * management) * (1 - skillGap);
+                var wear = .43 + .68 * age / Life[i] + .55 * outageRisk;
+                backlog = Math.Clamp((last?.MaintenanceBacklog ?? 0) + .022 * (wear - service), 0, 1);
+            }
+            var outage = .32 * backlog + .018 + .035 * age / Life[i] + (b.Accident == site ? .45 : 0);
+            var damage = b.Id == "ZAF" && b.Profile is { } profile
+                ? profile.Mix.Sum(r => r.Value[i] * InfrastructureLedger.Power(world.Regions[_regions[r.Key]]))
+                : InfrastructureLedger.Power(world.Regions[_regions[site]]);
+            outage = Math.Min(.85, outage + damage);
             outage += .18 * (world.Countries[b.Index].EconomyReport?.Petroleum?.GridStress ?? 0);
             var weather = i switch
             {
@@ -146,12 +180,26 @@ internal sealed partial class PowerMarket
                 _ => 1
             };
             var potential = capacity * (1 - Math.Min(.85, outage)) * weather;
+            if (i == 4 && b.Id is "CHE" or "AUT")
+            {
+                // Inflow is measured after outages. Snow shifts the annual cycle towards summer.
+                var inflow = potential * (1 - .46 * winter);
+                var storage = b.Id == "CHE" ? 8.8 : 3.2;
+                var opening = Math.Clamp(old?.ReservoirTwh ?? .57 * storage, 0, storage);
+                var dispatchTarget = capacity * (.96 + .08 * winter);
+                var shift = Math.Clamp(dispatchTarget - inflow, -Math.Min(.40 * inflow, storage - opening),
+                    Math.Min(.18 * capacity, opening));
+                b.Reservoir = opening - shift;
+                potential = inflow + shift;
+            }
             b.Plants[i] = new(site, capacity, potential, age, capacity * outage, retired, project, progress, costs[i],
-                capacity * (i is 5 or 6 ? 265 : 510) + project * 1550);
+                capacity * (i is 5 or 6 ? 265 : 510) + project * 1550)
+            { MaintenanceBacklog = backlog };
         }
         if (b.Id is "BRA" or "PRY" && b.Origin.Generation[4] > 0) DispatchBasins(b, world, month);
         var planned = Math.Max(b.Need[4], b.Origin.Generation.Sum() / 12);
         if (entitlement > 0) planned = Math.Max(0, b.Need[4] - entitlement);
+        if (b.Id == "ZAF") planned += .52;
         if (b.Id == "DNK")
         {
             double Scarcity(string id) => 1 - (world.Power?.Countries.GetValueOrDefault(id)?.Runoff ?? 1);
@@ -381,6 +429,7 @@ internal sealed partial class PowerMarket
                 var coverage = .35 + .35 * (r.OpeningUrban ?? .5) + .30 * Math.Clamp(r.OpeningTechnology, 0, 1);
                 initial = Math.Max(initial * coverage, .92 * Math.Abs(weight - share));
             }
+            if (b.Id == "ZAF") initial = Math.Max(initial, .14 * weight + 1.18 * Math.Abs(weight - share));
             if (japan) initial = Math.Max(initial, .4 * weight + 1.4 * Math.Abs(weight - share));
             var cap = previous?.Capacity ?? total * initial;
             var stranded = ExportBottleneck(previous, old?.Unserved ?? 0, old?.Spill ?? 0);
@@ -503,6 +552,14 @@ internal sealed partial class PowerMarket
             b.Lng, b.Sent, b.AtSea, b.Fees, b.Quota, b.Compliance, b.Temperature, b.Runoff, b.Accident,
             [.. (old?.History ?? []).TakeLast(59), point], new(b.Paid, b.Earned, b.Fees), [.. b.Lines],
             [.. b.Contracts], b.Prices[1], b.Wholesale, b.Receive, b.Liquefy)
-        { ReservoirTwh = b.Reservoir, Basins = b.Basins, GasBuildMonths = old?.GasBuildMonths ?? 0, RetailGas = retailGas, GasSupportUsd = gasSupport };
+        {
+            Restrictions = SouthernAfrica.Sacu(b.Id) || b.Id is "ZMB" or "ZWE" or "MOZ"
+                ? PowerRestrictions.Allocate(outage) : null,
+            ReservoirTwh = b.Reservoir,
+            Basins = b.Basins,
+            GasBuildMonths = old?.GasBuildMonths ?? 0,
+            RetailGas = retailGas,
+            GasSupportUsd = gasSupport
+        };
     }
 }

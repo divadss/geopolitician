@@ -413,6 +413,8 @@ public sealed partial class WorldEngine
         var yards = _scenario.Id == "world-2000" ? MaritimeAccounts.Yards(_scenario, state) : null;
         var defense = _security is not null && state.Security is { } securityState
             ? _security.Close(securityState, month, state, defenseRegions, presence, events, yards) : default;
+        var resistance = defense.State?.Occupations?.ToDictionary(o => o.RegionId,
+            o => .04 * o.Resistance + (o.Disrupted ? .09 : 0));
         var reviews = defense.State?.Defense.ToDictionary(f => f.CountryId, f => f.Industry?.Review);
         var investment = _publicInvestment?.Plan(state, month, movedRegions, reviews);
         // Share the same settled market pressure with the actual and comparison accounts.
@@ -594,6 +596,7 @@ public sealed partial class WorldEngine
         var contracts = _scenario.GlobalCalibration ? _scenario.Countries.Select(_ => new List<SupplyContract>()).ToArray() : null;
         var customs = _customs?.Review(state, date, events);
         var compact = CompactPayments(state, month);
+        var pool = _scenario.Id == "world-2000" ? SouthernAfrica.Pool(state, _scenario) : null;
         var europeanBudget = EuropeanBudget(state, month, movedRegions);
         var europe = state.Europe is { } union
             ? EuropeanIntegration.Close(union, _scenario, state, date, europeanBudget, customs?.TradeVote, events) : null;
@@ -889,8 +892,9 @@ public sealed partial class WorldEngine
             var payment = compact?.GetValueOrDefault(previous.Id) ?? default;
             var euGrants = (funds?.Received ?? 0) * currency.UnitsPerDollar;
             var euDues = (funds?.Contribution ?? 0) * currency.UnitsPerDollar;
-            var grants = euGrants + (payment.Operating + payment.Projects) * currency.UnitsPerDollar;
-            var dues = euDues + payment.Contribution * currency.UnitsPerDollar;
+            var settlement = (pool?.GetValueOrDefault(previous.Id) ?? 0) * currency.UnitsPerDollar;
+            var grants = Math.Max(0, settlement) + euGrants + (payment.Operating + payment.Projects) * currency.UnitsPerDollar;
+            var dues = Math.Max(0, -settlement) + euDues + payment.Contribution * currency.UnitsPerDollar;
             var saving = levy.HasValue ? ResourceFinance.Saving(previous.Id, month, resourceReceipts, cleanRevenue) : 0;
             if (previous.EconomyReport?.Petroleum is { } upstream)
                 saving *= 1 - .55 * upstream.Control - .4 * upstream.Stress;
@@ -902,6 +906,7 @@ public sealed partial class WorldEngine
             {
                 Revenue = cleanRevenue,
                 Transfers = transfers,
+                CustomsSettlement = settlement,
                 EuropeanGrants = euGrants,
                 EuropeanContribution = euDues,
                 CompactGrants = payment.Operating * currency.UnitsPerDollar,
@@ -932,7 +937,9 @@ public sealed partial class WorldEngine
                 (nuclear?.Countries.GetValueOrDefault(previous.Id)?.ApprovalChange ?? 0);
             var updated = previous with
             {
-                GovernmentSupport = Math.Clamp(approval + approvalChange, 0, 100),
+                GovernmentSupport = Math.Clamp(approval + approvalChange
+                    - (previous.Progress?.Course?.Sequence?.Stage == 3 ? .35 : 0)
+                    - .06 * (previous.Progress?.Course?.ReformCost ?? 0), 0, 100),
                 CrisisInvestmentRisk = investmentRisk,
             };
             // Legislative ballots use the approval available before the accounting period closes.
@@ -952,7 +959,7 @@ public sealed partial class WorldEngine
                 {
                     Safety = civic.Settle(reviewed, month, people > 0 ? purchasingPower / people : 0,
                         publicServices - publicMaintenance + alternativeServices, civicCause, events, people, authority,
-                        randomEvents?.Get("safety", index).Delta ?? 0, _scenario.GlobalCalibration ? realServices : null),
+                        randomEvents?.Get("safety", index).Delta ?? 0, _scenario.GlobalCalibration ? realServices : null, previous),
                 };
             }
             if (disruptionTransfers > 0)
@@ -1066,12 +1073,14 @@ public sealed partial class WorldEngine
         }
         published = published with { Regions = settledRegions.MoveToImmutable() };
         published = CloseReconstruction(published, movedRegions, funded, state.Currencies);
+        if (_scenario.Id == "world-2000") published = CloseNationalPlans(state, published);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");
         return CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld));
 
         double ProductionLoss(double existing, int index) =>
-            ApplyShock(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])), index);
+            ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),
+                resistance?.GetValueOrDefault(state.Regions[index].Id) ?? 0), index);
 
         double ApplyShock(double loss, int index) =>
             randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - loss) * effect.Factor : loss;
@@ -1108,7 +1117,8 @@ public sealed partial class WorldEngine
                     CivilFunding = plan.CivilFunding * (1 + politics.Services) *
                         (politics.Congress != null ? FederalPolitics.Funding(politics.Congress) :
                             politics.PartiesDetail?.Pact.Budget == "Provisional" ? .97 : 1),
-                    FlexibleTransfers = plan.FlexibleTransfers * (1 + politics.Transfers),
+                    FlexibleTransfers = plan.FlexibleTransfers * (1 + politics.Transfers) *
+                        NationalPlanning.TransferFactor(state.Countries[index]),
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
                 };
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)
@@ -1326,6 +1336,10 @@ public sealed partial class WorldEngine
         var mandates = state.Countries.Select((country, i) => (currency: _countryCurrencies[i], country.EconomyReport))
             .GroupBy(row => row.currency).Where(group => group.Count() == 1 && group.First().EconomyReport is not null)
             .ToDictionary(group => group.Key, group => group.First().EconomyReport!);
+        // A second CHF user has no independent mandate on the Swiss National Bank.
+        if (_countryIndex.TryGetValue("CHE", out var issuer) &&
+            state.Currencies[_countryCurrencies[issuer]].Id == "CHF" && state.Countries[issuer].EconomyReport is { } swiss)
+            mandates[_countryCurrencies[issuer]] = swiss;
         // A common central bank responds to area-wide activity and employment.
         var indicators = new (double Growth, double JobGap, double Weight)[currencies.Count];
         for (var j = 0; j < state.Countries.Length; j++)
@@ -1333,6 +1347,7 @@ public sealed partial class WorldEngine
             var member = state.Countries[j];
             if (member.Development is not { } economy || member.EconomyReport is not { } report) continue;
             var id = _countryCurrencies[j];
+            if (state.Currencies[id].Id == "CHF" && member.Id != "CHE") continue;
             var weight = economy.Observation.NominalOutputUsd;
             var initial = _scenario.Countries[j].Opening?.Employment ?? economy.Observation.Employment;
             indicators[id].Growth += (report.QuarterGrowth ?? 0) * weight;

@@ -37,7 +37,7 @@ import { infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
 import { metrics, nationalMetric, palette } from './map-metrics'
 import { flagAsset, mapAsset, territoryMarker, territoryPoint, unitIconPath } from './map-assets'
-import { formatMoney } from './money'
+import { formatMoney, currencyUnits } from './money'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
@@ -113,6 +113,7 @@ function centerJourney(item: Journey) {
   void nextTick(() => map.value?.focusJourney(route, modalInspector.value ? 0 : panelClose.value?.closest('aside')?.clientWidth ?? 0))
 }
 watch(world, (current, previous) => {
+  currencyUnits.value = current?.currencyUnits ?? {}
   const target = armyTarget.value
   if (!target?.journeyId || !current) return
   const journey = current.journeys.find(item => item.id === target.journeyId && item.countryId === target.countryId)

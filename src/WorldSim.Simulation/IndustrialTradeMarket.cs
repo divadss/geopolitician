@@ -26,6 +26,7 @@ internal sealed class IndustrialTradeMarket(
         var offers = new double[count];
         var orders = new double[count];
         var contracted = new double[count];
+        var corridor = MaterialMarket.Corridor(world);
         var supply = new double[regions.Length];
         var demand = new double[regions.Length];
         for (var i = 0; i < regions.Length; i++)
@@ -38,6 +39,8 @@ internal sealed class IndustrialTradeMarket(
             var exporter = world.Countries[owners[i]];
             var reliability = Math.Clamp(world.Regions[i].EnergyCoverage, 0, 1)
                 * (.8 + .2 * (exporter.Development?.InputCoverage ?? 1));
+            if (exporter.Id == "ZAF" && RegionalProfile.Specialization(regions[i].Id) is "Mining" or "Energy")
+                reliability *= corridor;
             supply[i] = inventory * .60 * UnitPrice(i) / ExchangeRate(i) * reliability;
             demand[i] = output * .15 / ExchangeRate(i);
             offers[LocalMarket(i)] += supply[i];

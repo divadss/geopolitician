@@ -71,7 +71,7 @@ internal sealed partial class WorldCalibration
             Math.Clamp(.96 + .09 * Math.Log(Relative(r)) + .65 * (data.Tech - .07), .8, 1.22) :
             Math.Pow(Relative(r), .18) * profiles[r.Id].Research;
         // Keep the output-weighted national technology baseline when introducing local dispersion.
-        var large = RegionalProfile.ModelRegions(country.Id) || agricultural || country.Id is "JPN" or "VEN";
+        var large = RegionalProfile.ModelRegions(country.Id) || agricultural || country.Id is "CHE" or "JPN" or "VEN" or "ZAF";
         var techScale = large && rows.Any(r => r.OpeningTechnology > 0) ? rows.Sum(r => Value(r) * r.OpeningTechnology) /
             rows.Sum(r => Value(r) * r.OpeningTechnology * Technology(r)) : 1;
         RegionDefinition ApplyRegion(RegionDefinition r)

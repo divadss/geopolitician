@@ -3,7 +3,7 @@ import { displayCountry } from './observer/preferences'
 import CreditButton from './CreditButton.vue'
 import { numberFormat } from './format'
 import { computed, ref } from 'vue'
-import { formatMoney } from './money'
+import { formatMoney, currencyUnits } from './money'
 import type { CommodityExchange, Country, EconomicReport, HousingMarket } from './api'
 
 const props = defineProps<{
@@ -26,8 +26,10 @@ const pct = (v: number | null) => v == null ? '—' : percent.format(v)
 const count = (v: number) => whole.format(v)
 const usd = (v: number) => formatMoney(v, 'USD', 1)
 const oil = computed(() => props.report.petroleum)
-const divisor = computed(() => 10 ** (oil.value?.removedZeros ?? 0))
-const money = (v: number, rate = props.unitsPerDollar) => formatMoney(v / divisor.value, props.currency, rate / divisor.value)
+const unit = computed(() => currencyUnits.value[props.currency] ?? props.report.displayUnit)
+const displayCurrency = computed(() => unit.value?.code ?? props.currency)
+const divisor = computed(() => unit.value?.divisor ?? 10 ** (oil.value?.removedZeros ?? 0))
+const money = (v: number, rate = props.unitsPerDollar) => formatMoney(v / divisor.value, displayCurrency.value, rate / divisor.value)
 const month = (v: string) => v.slice(0, 7)
 const home = computed(() => props.regional ? props.housing : props.report.housing)
 const holders = computed(() => props.report.balanceSheet)
@@ -60,7 +62,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
 <template>
   <section v-if="!regional" class="markets" aria-label="Economic dashboard">
     <header><span>{{ month(report.month) }} · Settled</span><strong>{{ report.cycle }}</strong></header>
-    <p v-if="divisor > 1"><span>Currency conversion in this report</span> · 1 {{ currency }} = {{ count(divisor) }} <span>original units</span></p>
+    <p v-if="divisor > 1"><span>Currency conversion in this report</span> · 1 {{ displayCurrency }} = {{ count(divisor) }} <span>original units</span></p>
     <div class="readings">
       <div>Real GDP · year<strong>{{ pct(report.annualGrowth) }}</strong></div>
       <div>GDP · 3 months<strong>{{ pct(report.quarterGrowth) }}</strong></div>
@@ -99,7 +101,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <dl>
         <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
         <div><dt>Purchasing power</dt><dd>{{ fmt(report.purchasingPowerPerCapita) }} int. dollars</dd></div>
-        <div><dt>Median monthly pay</dt><dd>{{ fmt(living.medianWage / divisor) }} {{ currency }}</dd></div>
+        <div><dt>Median monthly pay</dt><dd>{{ fmt(living.medianWage / divisor) }} {{ displayCurrency }}</dd></div>
         <div><dt>Real pay · annual change</dt><dd>{{ pct(report.annualWageGrowth) }}</dd></div>
         <div><dt>Gini coefficient · five groups</dt><dd>{{ fmt(living.gini) }}</dd></div>
         <div><dt>Below 60% of median income</dt><dd>{{ pct(living.poverty) }}</dd></div>
@@ -129,7 +131,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         <div><dt>Value added</dt><dd>{{ money(branch.valueAdded) }}</dd></div>
         <div><dt>Demand</dt><dd>{{ money(branch.demand) }}</dd></div>
         <div><dt>Jobs</dt><dd>{{ count(branch.workers) }}</dd></div>
-        <div><dt>Value added per worker</dt><dd>{{ fmt(branch.productivity * 1e6 / divisor) }} {{ currency }}</dd></div>
+        <div><dt>Value added per worker</dt><dd>{{ fmt(branch.productivity * 1e6 / divisor) }} {{ displayCurrency }}</dd></div>
         <div><dt>Payroll</dt><dd>{{ money(branch.payroll) }}</dd></div>
         <div><dt>Operating profit</dt><dd>{{ money(branch.profit) }}</dd></div>
         <div><dt>Capital · opening prices</dt><dd>{{ money(branch.capital, referenceUnitsPerDollar) }}</dd></div>
@@ -154,6 +156,8 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
           <div><dt>Underemployed</dt><dd>{{ count(income.underemployed) }}</dd></div>
         </template>
         <div><dt>Unemployed / long-term</dt><dd>{{ count(work.unemployed) }} / {{ count(work.longTerm) }}</dd></div>
+        <div v-if="work.discouraged"><dt>Discouraged workers</dt><dd>{{ count(work.discouraged) }}</dd></div>
+        <div v-if="work.mismatch"><dt>Unemployed due to skills mismatch</dt><dd>{{ count(work.mismatch) }}</dd></div>
         <div><dt>Youth unemployment</dt><dd>{{ pct(work.youthRate) }}</dd></div>
         <div><dt>Vacancies</dt><dd>{{ count(work.vacancies) }}<CreditButton metric="vacancies" /></dd></div>
         <div><dt>Qualified workforce</dt><dd>{{ pct(work.skilledShare) }}<CreditButton metric="skilled" /></dd></div>
@@ -300,13 +304,13 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details>
       <summary>Currency and financial stability</summary>
-      <dl v-if="oil"><div><dt>Official exchange rate</dt><dd>{{ fmt(unitsPerDollar / divisor) }} {{ currency }}/USD</dd></div></dl>
+      <dl v-if="oil"><div><dt>Official exchange rate</dt><dd>{{ fmt(unitsPerDollar / divisor) }} {{ displayCurrency }}/USD</dd></div></dl>
       <dl v-if="crisis">
         <div><dt>Banking stress</dt><dd>{{ pct(crisis.bankingStress) }}</dd></div>
         <div><dt>Currency stress</dt><dd>{{ pct(crisis.currencyStress) }}</dd></div>
         <div><dt>Monthly inflation</dt><dd>{{ pct(crisis.monthlyInflation) }}</dd></div>
         <div v-if="crisis.hyperinflation"><dt>Hyperinflation</dt><dd>✓</dd></div>
-        <div v-if="crisis.parallelPremium > .001"><dt>Parallel exchange rate</dt><dd>{{ fmt(crisis.parallelRate / divisor) }} {{ currency }}/USD (+{{ pct(crisis.parallelPremium) }})</dd></div>
+        <div v-if="crisis.parallelPremium > .001"><dt>Parallel exchange rate</dt><dd>{{ fmt(crisis.parallelRate / divisor) }} {{ displayCurrency }}/USD (+{{ pct(crisis.parallelPremium) }})</dd></div>
         <div v-if="crisis.debtRelief > 0"><dt>Debt written off</dt><dd>{{ money(crisis.debtRelief) }}</dd></div>
         <div v-if="crisis.rescheduled > 0"><dt>Debt rescheduled</dt><dd>{{ money(crisis.rescheduled) }}</dd></div>
       </dl>

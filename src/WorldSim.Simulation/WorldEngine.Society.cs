@@ -68,6 +68,8 @@ public sealed partial class WorldEngine
                 var council = councils?.GetValueOrDefault(region.Id);
                 var grid = grids?.GetValueOrDefault(region.Id);
                 var gridCoverage = grid is { Demand: > 0 } ? Unit(1 - grid.Unserved / grid.Demand) : 1;
+                if (world.Power?.Countries.GetValueOrDefault(c.Id)?.Restrictions != null)
+                    gridCoverage = 1 - (PowerRestrictions.Allocate(1 - gridCoverage)?.Essential ?? 0);
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
                     administration, axes.Decentralization, council, e, c, conflict, coastal.Contains(region.Id),
                     _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id), gridCoverage,
@@ -116,7 +118,8 @@ public sealed partial class WorldEngine
             var survey = _scenario.Civil?.Household(c.Id, date);
             if (survey != null) standard = .9 * standard + 5 * (survey.Nonfinancial + survey.Happiness);
             var strata = Strata(c, e, standard, mobility);
-            var consumer = Ease(prior?.HouseholdConfidence, Score(50 - 22 * civic.ReputationLoss + 85 * (e.AnnualWageGrowth ?? 0)
+            var emergency = c.Progress?.Course?.Sequence?.Stage ?? 0;
+            var consumer = Ease(prior?.HouseholdConfidence, Score(50 - (emergency >= 2 ? 5 : 0) - 22 * civic.ReputationLoss + 85 * (e.AnnualWageGrowth ?? 0)
                 - 65 * Math.Max(0, (e.Inflation ?? 0) - .03) - 20 * (living.ConsumptionPressure - .2)
                 + .24 * (strata.Sum(g => g.Share * g.Approval) - 55)), .18);
             if (survey != null) consumer = .9 * consumer + 10 * survey.Finances;
@@ -146,6 +149,7 @@ public sealed partial class WorldEngine
                 events.Add(new(decision, "national_priority", date, c.Id, null, priority, reason, source?.Id ?? d.Pressure?.CauseId));
             }
             var (talks, memory) = Negotiate(world, i, forums, disputes, events);
+            memory = NationalPlanning.Remember(c.Id, memory, date, world.Security, causes[c.Id]);
             var federation = world.Constitution?.Federations.FirstOrDefault(f => f.Members.Contains(c.Id));
             var agreement = federation != null && federation.Chair != c.Id
                 ? world.Countries[_countryIndex[federation.Chair]].Society?.Talks : talks;
@@ -239,6 +243,8 @@ public sealed partial class WorldEngine
         var rainfall = Math.Clamp(1 + RuralProfile.Season(rains, month.Month) + SeasonalClimate.Monsoon(_scenario.EventSeed, month, country.Id) + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
             - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
+        if (SouthernAfrica.Sacu(country.Id) || country.Id is "ZWE" or "ZMB" or "MOZ")
+            supply *= .28 + .72 * gridCoverage;
         var island = IslandEconomy.For(country.Id);
         if (island != null)
             supply = Unit(supply - island.Atoll * (.10 + .20 * Math.Max(0, 1 - rainfall)));
@@ -272,7 +278,20 @@ public sealed partial class WorldEngine
             autonomy = HomeRule.Close(r, country, date, old?.Autonomy, receipts, grant, budget);
         }
         StateBudget? ledger = null;
-        if (country.Id == "BRA")
+        if (country.Id == "CHE")
+        {
+            var own = Math.Clamp(receipts, 0, Math.Max(0, budget - transfer));
+            var shared = Math.Max(0, budget - transfer - own);
+            var debt = old?.StateBudget?.Debt ?? Math.Max(0, a.Production.Gdp) * 1.2;
+            var interest = Math.Min(.1 * budget, debt * .0025);
+            var repayment = Math.Min(.08 * budget, debt / 360);
+            var borrowing = Math.Clamp((.98 - r.Employment) * budget, 0, Math.Max(0, 40 * budget - debt));
+            budget = Math.Max(0, own + shared + transfer + borrowing - interest - repayment);
+            ledger = new(own, shared, transfer, debt, borrowing, interest, repayment, debt + borrowing - repayment,
+                budget, 0, 0, services);
+            receipts = own;
+        }
+        if (country.Id is "BRA" or "ZAF")
         {
             // State liabilities to the federation cancel on consolidation. Debt service
             // and advances redistribute an existing appropriation inside government.

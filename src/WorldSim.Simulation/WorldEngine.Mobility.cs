@@ -92,6 +92,13 @@ public sealed partial class WorldEngine
             var attraction = Math.Clamp(1 - pools[home].Wage / pools[host].Wage, 0, .8);
             var origin = world.Regions[from].Accounts!;
             var target = world.Regions[to].Accounts!;
+            if (destination.Id == "CHE")
+            {
+                var pay = (target.Production.Industry.Wages + target.Production.Services.Wages) /
+                    Math.Max(1, target.Production.Industry.Jobs + target.Production.Services.Jobs) /
+                    opening.Currencies[_regionCurrencies[to]].UnitsPerDollar;
+                attraction = Math.Clamp(1 - pools[home].Wage / Math.Max(1e-10, pay), 0, .8);
+            }
             var workers = origin.LaborForce ?? 0;
             var jobs = target.Production.Industry.Jobs + target.Production.Services.Jobs;
             // Small employment centres draw on much larger neighbouring populations.
@@ -106,7 +113,7 @@ public sealed partial class WorldEngine
                 ("PSX", "ISR") => 10d,
                 ("MYS", "SGP") => 5,
                 ("MEX", "USA") => 2.2,
-                ("FRA" or "ITA" or "DEU", "CHE") => 2.5,
+                ("FRA" or "ITA" or "DEU" or "AUT", "CHE") => 4.8 * AlpineEconomy.Access(_regions[to].Id, month, world.Regions[to]),
                 _ => 1
             };
             corridor *= NorthSeaEconomy.Crossing(_regions[from].Id, _regions[to].Id, month);

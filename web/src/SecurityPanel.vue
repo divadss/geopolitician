@@ -526,6 +526,12 @@ async function showDay(date: string) {
           <div><dt>Active personnel</dt><dd>{{ count(profile.defense.activePersonnel) }}</dd></div>
           <div><dt>Reserves</dt><dd>{{ count(profile.defense.reserves) }}</dd></div>
           <div><dt>Readiness</dt><dd>{{ numbers.format(profile.defense.readiness) }} / 100</dd></div>
+          <template v-if="profile.defense.stores">
+            <div><dt>Stores at full intensity (months)</dt><dd>{{ numbers.format(profile.defense.stores.closing) }}</dd></div>
+            <div><dt>Operational demand met</dt><dd>{{ percent.format(profile.defense.stores.availability) }}</dd></div>
+            <div><dt>Wartime conversion index</dt><dd>{{ percent.format(profile.defense.stores.conversion) }}</dd></div>
+            <div v-if="profile.defense.stores.administrationSpending"><dt>Occupation spending</dt><dd>{{ amount(profile.defense.stores.administrationSpending, profile) }}</dd></div>
+          </template>
           <div v-if="profile.defense.serviceSystem"><dt>Service system</dt><dd>{{ profile.defense.serviceSystem }}</dd></div>
           <div v-if="profile.defense.commitmentMonths"><dt>Minimum commitment</dt><dd>{{ durationLabel(profile.defense.commitmentMonths, 'month') }}</dd></div>
           <div v-if="profile.defense.serviceSystem"><dt>Mobilized reserves</dt><dd>{{ numbers.format(profile.defense.mobilizedPersonnel) }}</dd></div>
@@ -924,6 +930,8 @@ async function showDay(date: string) {
           <div v-for="item in profile.occupations" :key="item.regionId">
             <dt>{{ localPlace(item.region) }}</dt>
             <dd>{{ item.controller }} controls the region since {{ item.since }}. Sovereignty belongs to {{ item.sovereign }}.
+              <span v-if="item.resistance != null"> <span>Resistance</span> {{ percent.format(item.resistance) }}</span>
+              <strong v-if="item.disrupted">Production disrupted</strong>
               <span v-if="item.cessionOn"> Transfer by agreement on {{ item.cessionOn }}.</span>
             </dd>
             <dd v-if="canControl && item.negotiable && !openOffer(item.regionId, item.battleId)">

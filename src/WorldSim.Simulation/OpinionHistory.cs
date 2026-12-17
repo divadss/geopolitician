@@ -50,7 +50,7 @@ internal sealed partial class PoliticalMonth
         if (recent == null || recent.Term != state.GovernmentTerm || recent.Arrangement != agreement ||
             !recent.Parties.SequenceEqual(pact.Partners))
             cabinets.Add(new(date, state.GovernmentTerm, agreement, pact.Partners,
-                state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? state.NationalOffice?.Name));
+                pact.Partners.Count > 0 ? parties.FirstOrDefault(p => p.Id == pact.Partners[0])?.Name : null));
         var archived = (Previous?.Archive ?? []).Concat(retired).Where(a => parties.All(p => p.Id != a.Id));
         return new(deciding, Relations(parties, bills), [.. archived.TakeLast(24)],
             [.. (Previous?.Samples ?? []).Append(current).TakeLast(60)], Transfers(last, current, parties), [.. changes],

@@ -284,6 +284,8 @@ internal sealed partial class PowerMarket
             var access = Math.Max(0, (state.Development?.Rural?.Electricity ?? 0) - (RuralProfile.For(b.Id)?.Electricity ?? 0));
             baseLoad *= 1 + loadGrowth.ElectricityGrowth * Math.Clamp((elapsed - 5) / 12d, 0, 5) + .28 * access;
         }
+        if (b.Id == "ZAF") baseLoad *= 1 + .003 * Math.Clamp((elapsed - 5) / 12d, 0, 5);
+        if (b.Id is "BWA" or "NAM") baseLoad *= 1 + .036 * Math.Clamp((elapsed - 5) / 12d, 0, 5);
         if (b.Id == "IND") baseLoad *= 1 + .017 * Math.Clamp(elapsed / 12d, 0, 5);
         if (exporter != null)
         {

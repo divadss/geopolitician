@@ -10,6 +10,10 @@ import { compact, displayCountry } from './observer/preferences'
 import { regionCodes } from './observer/region-codes'
 
 const props = defineProps<{ profile: TerritoryProfile; regional: boolean; focusEurope?: boolean; section: 'place' | 'currency' | 'diplomacy' }>()
+const cash = computed(() => {
+  const local = props.profile.currency
+  return local?.cash.map(code => code === local.id ? local.displayUnit?.code ?? code : code).join(', ')
+})
 const eu = computed(() => props.profile.europe)
 const stages = {
   Partner: 'EEA partner', Candidate: 'Candidate country', Invited: 'Invited to negotiate',
@@ -129,14 +133,18 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
         <div><dt>Arrangement</dt><dd>{{ profile.currency.deviation ? profile.currency.regime : profile.currency.historicalRegime ?? profile.currency.regime }}</dd></div>
         <div v-if="profile.currency.deviation && profile.currency.historicalRegime"><dt>Opening historical arrangement</dt><dd>{{ profile.currency.historicalRegime }}</dd></div>
         <div><dt>Policy rate</dt><dd>{{ percentages.format(profile.currency.policyRate) }}</dd></div>
-        <div><dt>Units per USD</dt><dd>{{ exchange.format(profile.currency.unitsPerDollar) }}</dd></div>
-        <div v-if="profile.currency.peg"><dt>Exchange-rate peg</dt><dd>{{ exchange.format(profile.currency.peg.ratio) }} per {{ profile.currency.peg.anchor }}</dd></div>
+        <template v-if="profile.currency.displayUnit">
+          <div><dt>Units per USD</dt><dd>{{ exchange.format(profile.currency.unitsPerDollar / profile.currency.displayUnit.divisor) }} {{ profile.currency.displayUnit.code }}</dd></div>
+          <div><dt>Currency conversion in this report</dt><dd>1 {{ profile.currency.displayUnit.code }} = {{ profile.currency.displayUnit.divisor }} {{ profile.currency.id }}</dd></div>
+        </template>
+        <div v-else><dt>Units per USD</dt><dd>{{ exchange.format(profile.currency.unitsPerDollar) }}</dd></div>
+        <div v-if="profile.currency.peg"><dt>Exchange-rate peg</dt><dd>{{ exchange.format(profile.currency.peg.ratio / (profile.currency.displayUnit?.divisor ?? 1)) }} per {{ profile.currency.peg.anchor }}</dd></div>
         <div v-if="profile.currency.deviation && !profile.currency.officialCurrency && !profile.currency.cash.includes(profile.currency.historicalCode)">
           <dt>Opening monetary unit</dt><dd>{{ profile.currency.historicalName }}</dd>
         </div>
         <div v-if="profile.currency.officialCurrency"><dt>Official currency</dt><dd>{{ profile.currency.officialCurrency }}</dd></div>
         <div v-if="profile.currency.paymentsAuthority"><dt>Payments authority</dt><dd>{{ profile.currency.paymentsAuthority }}</dd></div>
-        <div><dt>Cash currencies</dt><dd>{{ profile.currency.cash.join(', ') }}</dd></div>
+        <div><dt>Cash currencies</dt><dd>{{ cash }}</dd></div>
         <div v-if="profile.currency.openingCashIssuer">
           <dt>Opening banknote issuer</dt><dd>{{ profile.currency.openingCashIssuer }}</dd>
         </div>

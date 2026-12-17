@@ -81,10 +81,10 @@ const rows = computed(() => {
       </details>
       <details>
         <summary>Factions and congress</summary>
-        <p v-if="org.congress">{{ org.congress.held }} · {{ org.congress.chair }} · {{ n(org.congress.votes) }}%</p>
+        <p v-if="org.congress">{{ org.congress.held }} · {{ party.name }} · {{ n(org.congress.votes) }}%</p>
         <article v-for="wing in org.wings" :key="wing.name">
           <strong>{{ wing.name }} · {{ n(wing.share) }}%</strong>
-          <div>{{ wing.candidate }} · {{ steps[wing.rank] }}</div>
+          <div>{{ steps[wing.rank] }}</div>
           <small>{{ wing.patron }} · Loyalty {{ n(wing.loyalty) }}</small>
         </article>
       </details>

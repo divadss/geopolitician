@@ -33,6 +33,8 @@ internal sealed partial class PoliticalMonth
         double cast = 0, electorate = 0;
         var incumbent = parties.FirstOrDefault(p => p.Id == Incumbent) ?? parties.MaxBy(p => p.Base)!;
         var previousIndex = prior?.Parties.Select((p, index) => (p.Id, index)).ToDictionary(x => x.Id, x => x.index);
+        if (country.Id == "ZAF" && previousIndex != null && previousIndex.TryGetValue("ZA5", out var dp))
+            previousIndex.TryAdd("ZA20", dp);
         var old = prior?.Regions.ToDictionary(r => r.Id);
         var governing = parties.Select(p => p == incumbent || state.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
         var issue = LeadingIssue();
@@ -46,6 +48,10 @@ internal sealed partial class PoliticalMonth
         var support = new double[parties.Count];
         // These inputs are constant across all regions and age groups in the survey.
         var priorParty = parties.Select(p => previousIndex?.GetValueOrDefault(p.Id, -1) ?? -1).ToArray();
+        var planning = state.Progress?.Course;
+        var credibility = parties.Select((party, index) =>
+            (planning?.TrackRecord.FirstOrDefault(r => r.Party == party.Id)?.Confidence ?? 0) * 1.7 -
+            (governing[index] ? planning?.ReformCost ?? 0 : 0)).ToArray();
         var personal = parties.Select(p => (p.Credibility - 50) * .32 + (p.Leader.Appeal - 50) *
             (p.Organization!.Character == "Personalist" ? .55 : system.Preferential ? .35 : .15) + p.Campaign * .11).ToArray();
         var stable = parties.Select(p => .55 * p.Loyalty / 100 + .14 * p.Organization!.Core / 100 + .15 * power.Competition / 100).ToArray();
@@ -94,7 +100,19 @@ internal sealed partial class PoliticalMonth
                 turnout = Math.Clamp(.68 * anchor + .32 * turnout + (power.Legitimacy - 55) * .08, 20, 98);
             }
             var branches = new double[parties.Count];
-            var regional = country.Id == "IND" ? parties.Select(p => ElectoralAlliances.RegionalAppeal(p.Id, region.Id)).ToArray() : null;
+            var regional = country.Id == "IND" ? parties.Select(p => ElectoralAlliances.RegionalAppeal(p.Id, region.Id)).ToArray() :
+                country.Id == "ZAF" ? parties.Select(p => (p.Id, region.Id) switch
+                {
+                    ("ZA3", "ZA-NL") => 3.8,
+                    ("ZA3", _) => .32,
+                    ("ZA5" or "ZA20", "ZA-WC") => 2.45,
+                    ("ZA20", "ZA-GT") => 1.4,
+                    ("ZA1", "ZA-EC" or "ZA-LP") => 1.44,
+                    ("ZA1", "ZA-WC") => .62,
+                    ("ZA1", _) => Math.Clamp(1 - .006 * Math.Max(0, power.Corruption - 45)
+                        - .003 * Math.Max(0, 60 - p.Cohesion), .52, 1),
+                    _ => 1d
+                }).ToArray() : null;
             var grant = region.Community is { LocalBudget: > 0 } community ?
                 Math.Clamp(community.FederalTransfer / community.LocalBudget, -.5, .5) : 0;
             var cooperation = last?.Council == incumbent.Name ? 1 : .55;
@@ -162,7 +180,7 @@ internal sealed partial class PoliticalMonth
                     var concern = state.Society?.Civic?.ReputationLoss ?? 0;
                     double Appeal(double value) => (regional?[i] ?? 1) * baseShare[i] * (stable[i] + (1 - stable[i]) * Math.Exp(value / 35));
                     swing[i] = Appeal(performance);
-                    var appeal = performance + pressure + personal[i] + momentum[i] +
+                    var appeal = performance + credibility[i] + pressure + personal[i] + momentum[i] +
                         concern * (.22 * (p.Program.Defence - 50) + .1 * (p.Credibility - 50));
                     ground[i] = Appeal(appeal);
                     alignment[i] = Appeal(appeal - distance);

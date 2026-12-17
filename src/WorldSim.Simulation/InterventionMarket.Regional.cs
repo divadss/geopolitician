@@ -403,7 +403,11 @@ public sealed partial class InterventionMarket
                         Unemployed = unemployed,
                         LongTerm = Math.Min(e.Labour.LongTerm, unemployed),
                         Vacancies = Math.Min(e.Labour.Vacancies, workforce),
-                        YouthRate = Math.Min(1, 1.75 * unemployed / Math.Max(1, workforce))
+                        Mismatch = Math.Min(e.Labour.Mismatch, unemployed),
+                        YouthRate = SouthernAfrica.Labour(_country.Id) == null
+                            ? Math.Min(1, 1.75 * unemployed / Math.Max(1, workforce))
+                            : Math.Clamp(e.Labour.YouthRate + 1.32 * (unemployed / Math.Max(1, workforce)
+                                - e.Labour.Unemployed / Math.Max(1, e.Labour.Workforce)), 0, 1)
                     }
                 }
             };

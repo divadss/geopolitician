@@ -132,7 +132,7 @@ internal static class ElectionCalendar
             members.Add(party.Id);
         }
         events?.Add(new(EventId(date, "premier_election", state.Id), "premier_election", date, state.Id, null,
-            "Direct election of the prime minister", FormattableString.Invariant($"{name} · {Math.Max(score, 100 - score):F1}%"),
+            "Direct election of the prime minister", FormattableString.Invariant($"{winner.Name} · {Math.Max(score, 100 - score):F1}%"),
             null, new(name, winner.Id, winner.Name)));
         return state with
         {

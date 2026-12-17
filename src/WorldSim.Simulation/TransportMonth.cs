@@ -21,6 +21,7 @@ internal sealed class TransportMonth
     private readonly TransportProfile[] _baseline;
     private readonly double[] _riverShare;
     private readonly Dictionary<string, long> _presence;
+    private double _gotthardLoss;
     internal double[] FreightFactors { get; }
 
     private static double VisitorLegKm(string mode, bool crossBorder) =>
@@ -163,6 +164,16 @@ internal sealed class TransportMonth
         }
         for (var i = 0; i < weights.Length; i++)
             FreightFactors[i] = weights[i] > 0 ? FreightFactors[i] / weights[i] : 1;
+        if (index.TryGetValue("CH-UR", out var uri) && index.TryGetValue("CH-TI", out var ticino) &&
+            index.TryGetValue("CH-VS", out var valais) && owners[uri] == owners[ticino] && owners[uri] == owners[valais])
+        {
+            // Gotthard and the alternative Lötschberg–Simplon corridor share north–south traffic.
+            var damage = Math.Max(InfrastructureLedger.Transport(world.Regions[uri]), InfrastructureLedger.Transport(world.Regions[ticino]));
+            var disruption = Math.Max(world.Regions[uri].Community?.Resilience?.Risk ?? 0,
+                world.Regions[ticino].Community?.Resilience?.Risk ?? 0);
+            _gotthardLoss = Math.Clamp(damage + .4 * disruption, 0, 1);
+            FreightFactors[owners[uri]] *= 1 + _gotthardLoss * (.24 - .12 * Rail(_network[valais]));
+        }
     }
 
     private long Residents(int i) => Math.Max(0, _regions[i].Population + _presence.GetValueOrDefault(_regions[i].Id));
@@ -217,6 +228,16 @@ internal sealed class TransportMonth
             }
             Haul(flow.FromRegionId, flow.Shipping?.FromPort, flow.Shipping?.AccessKm ?? 0);
             Haul(flow.ToRegionId, flow.Shipping?.ToPort, flow.Shipping?.TransferKm ?? 0);
+        }
+        if (_gotthardLoss > 0)
+        {
+            var alternative = _index["CH-VS"];
+            foreach (var crossing in new[] { _index["CH-UR"], _index["CH-TI"] })
+            {
+                var diverted = freight[crossing] * _gotthardLoss;
+                freight[crossing] -= diverted;
+                freight[alternative] += diverted * 1.3;
+            }
         }
         var totals = new TransportFuel[_world.Countries.Length];
         var price = Math.Pow(Math.Clamp(_world.Power?.Prices[3] ?? 1, .4, 4), -.18);

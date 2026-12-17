@@ -1,3 +1,5 @@
+[Kalibrace 198 správ a dlouhodobá kontrola světa](calibration/world-planning.md) popisuje pravidla od generace 14, srovnání s roky 2000–2025 a postup spuštění.
+
 [Výsledky po úpravách koalic](AUDIT-COALITIONS-AFTER.md) zahrnují změny obchodních omezení, přímé účasti a mírových dohod.
 
 [Audit světové války a koalic z 15. prosince 2026](AUDIT-COALITIONS.md) porovnává deset běžných simulací s vyvolanými krizemi a zátěžovými testy až 97 států.

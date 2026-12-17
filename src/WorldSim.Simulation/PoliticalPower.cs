@@ -181,6 +181,7 @@ internal sealed partial class PoliticalMonth
         if (crisis == 0 && old?.CrisisMonths > 0) Record("Crisis resolved", "Institutional support recovered.");
         var holder = state.NationalOffice?.Name ?? (country.Leadership?.SeparateOffice == true ? country.Leadership.Opening.Holder :
             state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
+        if (country.Id == "CHE") holder = state.NationalOffice?.Affiliation ?? country.Affiliations?.Leader ?? "Federal Council";
         if (royal) holder = state.ParliamentaryOffices?.HeadOfState.Name ?? state.NationalOffice?.Name ?? country.Leadership?.Opening.Holder;
         var leader = old is null || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
@@ -197,6 +198,7 @@ internal sealed partial class PoliticalMonth
             incumbent.Influence * incumbent.Loyalty * .75;
         succession = internalOffice && (leader.Health < 23 || leader.Age >= retirement ||
             !rest && crisis >= 6 && crisis % 6 == 0 && challenge && rival.Ambition > support);
+        if (country.Id == "CHE") succession = false;
         if (country.Id == "FSM")
             succession = CongressRenewal(leader, support, approval);
         if (country.Id is "MCO" or "VAT")
@@ -236,7 +238,7 @@ internal sealed partial class PoliticalMonth
             var incoming = Person(winner, heir ?? (regime == "Single-party state" ? nominee?.Candidate : null), leader.Name);
             if (royal) incoming = RoyalReform.Age(incoming, date);
             stability = Score(stability - cult * (heir == null ? 16 : 7));
-            Record("Succession", $"{winner} confirmed {incoming.Name} after {leader.Name}.", true);
+            Record("Succession", winner, true);
             leader = incoming;
             if (winner != pillar)
             {
