@@ -209,8 +209,11 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   await navigation.getByLabel('More sections').click()
   await navigation.getByRole('button', { name: 'Food', exact: true }).click()
   const food = page.getByRole('region', { name: 'Food market' })
-  await expect(food.getByText('8.56 food units', { exact: true })).toBeVisible()
-  await expect(food.getByText('7.56 food units', { exact: true })).toBeVisible()
+  // Signed-in observers also have a credit button inside the production value.
+  const production = food.locator('dl div').filter({ hasText: 'Food production' }).locator('dd')
+  await expect(production).toBeVisible()
+  await expect(production).toHaveText(/^8\.56 food units\b/)
+  await expect(food.locator('dl div').filter({ hasText: 'Closing stock' }).locator('dd')).toHaveText('7.56 food units')
   await page.unrouteAll({ behavior: 'wait' })
 })
 

@@ -150,10 +150,17 @@ public sealed class WorldDynamicsTests
     {
         var scenario = Earth.Value;
         var engine = new WorldEngine(scenario);
-        var before = Advance(engine, engine.Create(), new(2000, 9, 30));
+        const string terminal = "kushiro-energy-terminal";
+        // Schools admit in September. Fund August maintenance explicitly so
+        // earlier budget arrears do not count as a missed month in this test.
+        var august = Advance(engine, engine.Create(), new(2000, 8, 31));
+        var funded = engine.Advance(WithRevenue(august, 1_000_000), true);
+        var before = Advance(engine, funded, new(2000, 9, 30));
+        Assert.Equal(1, Maintenance(before, terminal, PublicCapacityKind.Energy).Condition);
         var normal = engine.Advance(WithRevenue(before, 1_000_000), true);
         var worn = engine.Advance(WithRevenue(before, 0), true);
         Assert.Equal(0.97, Maintenance(worn, "CZ-10", PublicCapacityKind.Education).Condition, 8);
+        Assert.Equal(0.97, Maintenance(worn, terminal, PublicCapacityKind.Energy).Condition, 8);
         Assert.Equal(0, Country(worn, "CZE").Budget!.PublicMaintenance);
         Assert.True(Region(worn, "CZ-10").PublicServices!.Education!.Capacity.PhysicalUnits <
             Region(normal, "CZ-10").PublicServices!.Education!.Capacity.PhysicalUnits);
@@ -164,8 +171,8 @@ public sealed class WorldDynamicsTests
 
         var serialized = JsonSerializer.Serialize(worn.PublicMaintenance, ScenarioLoader.JsonOptions);
         var restored = JsonSerializer.Deserialize<PublicMaintenanceAccount[]>(serialized, ScenarioLoader.JsonOptions)!;
-        var october = Advance(engine, WithRevenue(worn with { PublicMaintenance = [.. restored] }, 1_000_000), new(2000, 10, 31));
-        var repaired = engine.Advance(october, true);
+        var october = Advance(engine, worn with { PublicMaintenance = [.. restored] }, new(2000, 10, 31));
+        var repaired = engine.Advance(WithRevenue(october, 1_000_000), true);
         var repair = Maintenance(repaired, "CZ-10", PublicCapacityKind.Education);
         Assert.Equal(1, repair.Condition);
         Assert.True(repair.SpentMillionsUsd > repair.RequiredMillionsUsd);
@@ -174,14 +181,35 @@ public sealed class WorldDynamicsTests
         Assert.Equal(domesticRegions.Sum(id => Region(repaired, id).Accounts!.PublicMaintenance),
             Country(repaired, "CZE").Budget!.PublicMaintenance, 8);
         Assert.Equal(0, costs.StatisticalDiscrepancy, 8);
-        // Maintenance restores the physical asset. A separately recorded loss
-        // of operating days can still reduce that month's available throughput.
-        const string terminal = "kushiro-energy-terminal";
         Assert.Equal(1, Maintenance(repaired, terminal, PublicCapacityKind.Energy).Condition);
-        var daysLost = october.Security?.Transport?.Exposure.FirstOrDefault(e => e.TerminalId == terminal)?.LostCapacityDays ?? 0;
-        var localLoss = InfrastructureLedger.Transport(Region(october, "JP-01"));
-        var reduction = Math.Max(localLoss, Math.Clamp(daysLost / 31, 0, 1));
-        Assert.Equal(TerminalCapacity(normal) * (1 - reduction), TerminalCapacity(repaired), 8);
+        AssertThroughput(october, repaired, 1);
+
+        // Two missed months cause six points of wear. A funded month repairs at most four.
+        var deferred = engine.Advance(WithRevenue(october, 0), true);
+        Assert.Equal(0.94, Maintenance(deferred, terminal, PublicCapacityKind.Energy).Condition, 8);
+        var november = Advance(engine, deferred, new(2000, 11, 30));
+        var partial = engine.Advance(WithRevenue(november, 1_000_000), true);
+        var asset = Maintenance(partial, terminal, PublicCapacityKind.Energy);
+        Assert.Equal(0.98, asset.Condition, 8);
+        Assert.Equal(2 * asset.RequiredMillionsUsd, asset.SpentMillionsUsd, 8);
+        AssertThroughput(november, partial, 0.98);
+        var december = Advance(engine, partial, new(2000, 12, 31));
+        var complete = engine.Advance(WithRevenue(december, 1_000_000), true);
+        Assert.Equal(1, Maintenance(complete, terminal, PublicCapacityKind.Energy).Condition);
+        AssertThroughput(december, complete, 1);
+
+        void AssertThroughput(WorldState opening, WorldState settled, double condition)
+        {
+            // Temporary disruption affects throughput independently of physical condition.
+            var expansions = scenario.PublicInvestment!.Projects.Where(p => p.TargetId == terminal &&
+                p.Kind == PublicCapacityKind.Energy && (opening.PublicProjects ?? []).Any(a => a.ProjectId == p.Id && a.CompletedOn != null));
+            var capacity = scenario.CivilTransport!.Terminals.Single(t => t.Id == terminal).MonthlyCapacity.Energy
+                + expansions.Sum(p => p.AddedCapacity);
+            var daysLost = opening.Security?.Transport?.Exposure.FirstOrDefault(e => e.TerminalId == terminal)?.LostCapacityDays ?? 0;
+            var localLoss = InfrastructureLedger.Transport(Region(opening, "JP-01"));
+            var reduction = Math.Max(localLoss, Math.Clamp(daysLost / (double)opening.Date.Day, 0, 1));
+            Assert.Equal(capacity * condition * (1 - reduction), TerminalCapacity(settled), 8);
+        }
     }
 
     private static double TerminalCapacity(WorldState state) => state.CivilTransport!.Terminals
