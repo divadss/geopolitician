@@ -1229,8 +1229,14 @@ test('explores historical transport infrastructure from the live atlas and the a
   await page.getByRole('checkbox', { name: 'Infrastructure' }).check()
   const picker = page.getByRole('combobox', { name: 'Find infrastructure' })
   const panel = page.getByRole('region', { name: 'Infrastructure' })
-  await expect(picker.locator('optgroup[label="Seaports"] option')).toHaveCount(690)
-  await expect(picker.locator('optgroup[label="Airports"] option')).toHaveCount(501)
+  const { sites } = await (await request.get('/api/v1/worlds/world-2000/infrastructure')).json()
+  for (const [label, kind] of [['Seaports', 'port'], ['Airports', 'airport']]) {
+    const options = picker.locator(`optgroup[label="${label}"] option`)
+    const ids = sites.filter(site => site.kind === kind).map(site => site.id).sort()
+    await expect(options).toHaveCount(ids.length)
+    expect(await options.evaluateAll(items => items.map(item => item.value).sort())).toEqual(ids)
+  }
+  await expect(picker.locator('option[value="port-kolkata"]')).toHaveText('Kolkata')
   await expect(page.locator('.infrastructure-marker')).toHaveCount(0)
 
   await picker.selectOption('port-wpi-28930')
