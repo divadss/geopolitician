@@ -54,6 +54,33 @@ public sealed class PowerPlanningTests
     }
 
     [Fact]
+    public void EmergencyFuelNetsStocksAndContractsAndCannotFillStorage()
+    {
+        Assert.Equal(0, PowerMarket.EssentialFuel(0, 3.4, 20, 0));
+        Assert.Equal(0, PowerMarket.EssentialFuel(1, 0, 20, 0));
+        Assert.Equal(8.5, PowerMarket.EssentialFuel(1, 3.4, 20, 0), 9);
+        Assert.Equal(2.25, PowerMarket.EssentialFuel(.5, 3.4, 20, 2), 9);
+        Assert.Equal(0, PowerMarket.EssentialFuel(.5, 3.4, 20, 5));
+        Assert.Equal(3, PowerMarket.EssentialFuel(1, 3.4, 5, 2));
+    }
+
+    [Fact]
+    public void IslandPlanningUsesOneYearOfMissingGenerationWithoutBankingSurpluses()
+    {
+        static PowerPoint Month(double generation) => new(default, 1, 10, generation, 0, 0, 0, 0, 0);
+        var year = Enumerable.Repeat(Month(10), 12).ToArray();
+        year[0] = Month(0);
+        Assert.Equal(0, PowerMarket.IslandDeficit(year));
+        Assert.Equal(0, PowerMarket.IslandDeficit(year[..11]));
+        Assert.Equal(0, PowerMarket.IslandDeficit([Month(0), .. year]));
+        year[1] = Month(25);
+        year[2] = Month(0);
+        Assert.InRange(PowerMarket.IslandDeficit(year), .2, .23);
+        Assert.Equal(1, PowerMarket.IslandDeficit([.. Enumerable.Repeat(Month(1), 12)]));
+        Assert.Equal(0, PowerMarket.IslandDeficit(null));
+    }
+
+    [Fact]
     public void ForecastUsesSeasonallyMatchedYearsAndBoundsGrowth()
     {
         static PowerPoint[] History(double growth) => Enumerable.Range(0, 24).Select(m =>

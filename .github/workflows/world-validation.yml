@@ -11,6 +11,8 @@ on:
       - 'Directory.*'
   pull_request:
     paths: *inputs
+  schedule:
+    - cron: '23 4 * * 1'
   workflow_dispatch:
     inputs:
       years:
@@ -42,15 +44,23 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test-world-validation.py
+      - run: python scripts/test-world-ensemble.py
       - run: dotnet build src/WorldSim.Cli -c Release
       - name: Compare the complete historical interval
         run: |
           baseline=docs/calibration/world-baseline-2004.csv
           if (( YEARS >= 26 )); then baseline=docs/calibration/world-results-2025.csv; fi
           python scripts/world-validation.py --years "$YEARS" --out .local/validation --baseline "$baseline"
+      - name: Compare three seeds over the first five years
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.years == '5')
+        run: |
+          for seed in 42 2026; do
+            python scripts/world-validation.py --years 5 --seed "$seed" --out ".local/alternate-$seed"
+          done
+          python scripts/world-ensemble.py --reports .local/validation/audit.json .local/alternate-*/audit.json --out .local/validation/ensemble
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: world-${{ env.YEARS }}-years
-          path: .local/validation/*.csv
+          path: .local/validation/**/*.csv
           if-no-files-found: warn

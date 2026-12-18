@@ -28,19 +28,84 @@ class WorldValidation(unittest.TestCase):
             self.assertGreater(refs[code, 2000]["population"], 0)
         self.assertIsNone(refs["KOS", 2000]["quote"])
 
+    def test_supplement_does_not_invent_observations(self):
+        refs = audit["reference"]()
+        self.assertEqual(22_745_431, refs["TWN", 2004]["population"])
+        self.assertAlmostEqual(15.9794, refs["TWN", 2004]["growth"], places=4)
+        self.assertAlmostEqual(18.6094, refs["KOS", 2004]["growth"], places=4)
+        self.assertIsNone(refs["SAH", 2004]["population"])
+        self.assertIsNone(refs["TWN", 2024]["population"])
+        self.assertEqual(43.2, refs["CZE", 2024]["debt"])
+        self.assertNotIn("debt", refs["CZE", 2025])
+
+    def test_consumption_is_real_per_person_and_requires_a_comparable_base(self):
+        index = audit["per_capita_index"]
+        self.assertAlmostEqual(120, index(1440, 120, 1000, 100))
+        self.assertEqual(0, index(0, 110, 1000, 100))
+        self.assertIsNone(index(None, 110, 1000, 100))
+        self.assertIsNone(index(1200, 0, 1000, 100))
+        self.assertIsNone(index(1200, 110, 0, 100))
+        refs = audit["reference"]()
+        self.assertGreater(refs["CZE", 2024]["household"], 0)
+        self.assertNotIn("household", refs["CZE", 2025])
+
     def test_panel_units(self):
-        sample = dict(currency="USD", openingStatisticalPopulation=100, statisticalPopulation=110,
+        sample = dict(debtRatio=.6, currency="USD", openingStatisticalPopulation=100, statisticalPopulation=110,
                       realRatio=1.2, employment=.93, annualInflation=None, annualQuote=1,
                       annualImportsUsd=125, annualExportsUsd=70, annualGenerationTwh=1)
-        reference = dict(real=110, imports=100, inflation=3, unemployment=5, population=105)
+        reference = dict(debt=56, real=110, imports=100, inflation=3, unemployment=5, population=105)
         result = {k: gap for k, _, _, gap in audit["compare"](
             sample, None, {"realRatio": 1}, reference, {"real": 100}, 2001)}
+        self.assertAlmostEqual(4, result["debt"])
         self.assertAlmostEqual(10, result["growth"])
         self.assertAlmostEqual(2, result["unemployment"])
         self.assertAlmostEqual(25, result["imports"])
         self.assertAlmostEqual(0, result["population"])
         self.assertIsNone(result["inflation"])
         self.assertIsNone(result["exports"])
+        self.assertNotIn("consumption", result)
+
+    def test_consumption_compares_each_series_with_its_own_opening_year(self):
+        first = dict(realRatio=1, openingPopulation=90, population=110, statisticalPopulation=100,
+                     annualRealConsumption=1000)
+        current = dict(realRatio=1, currency="USD", population=130, statisticalPopulation=110, employment=.9,
+                       annualQuote=1, annualImportsUsd=0, annualExportsUsd=0, annualGenerationTwh=0,
+                       annualRealConsumption=1440)
+        initial = dict(population=200, household=8000)
+        observed = dict(population=250, household=10000)
+        result = {k: (model, actual, error) for k, model, actual, error in audit["compare"](
+            current, first, first, observed, initial, 2001)}
+        model, actual, error = result["consumption"]
+        self.assertAlmostEqual(120, model)
+        self.assertAlmostEqual(100, actual)
+        self.assertAlmostEqual(20, error)
+
+    def test_output_per_job_and_income_per_person_use_different_denominators(self):
+        first = dict(realRatio=1, annualEmployment=50, annualRealHouseholdIncome=500,
+                     openingPopulation=100, population=100, statisticalPopulation=95)
+        row = dict(first, realRatio=1.5, annualEmployment=75, annualRealHouseholdIncome=720,
+                   population=140, currency="USD", annualQuote=1, annualImportsUsd=0,
+                   annualExportsUsd=0, annualGenerationTwh=0, employment=.93)
+        initial = dict(productivity=9000, income=200)
+        current = dict(productivity=10000, income=240)
+        result = {k: (x, y, error) for k, x, y, error in audit["compare"](
+            row, first, first, current, initial, 2001)}
+        self.assertAlmostEqual(100, result["productivity"][0])
+        self.assertAlmostEqual(-10, result["productivity"][2])
+        self.assertAlmostEqual(120, result["income"][0])
+        self.assertAlmostEqual(0, result["income"][2])
+        missing = {k: error for k, _, _, error in audit["compare"](
+            dict(row, annualEmployment=0), first, first, current, dict(productivity=9000), 2001)}
+        self.assertIsNone(missing["productivity"])
+        self.assertIsNone(missing["income"])
+
+    def test_living_standards_coverage(self):
+        refs = audit["reference"]()
+        self.assertAlmostEqual(52418, refs["USA", 2024]["income"])
+        self.assertEqual(100, refs["CZE", 2010]["income"])
+        self.assertGreater(refs["UGA", 2024]["productivity"], 0)
+        self.assertNotIn("income", refs["CHN", 2024])
+        self.assertNotIn("productivity", refs["PLW", 2024])
 
     def test_vitals_are_annual_and_account_for_conflicts_once(self):
         current = dict(date="2002-01-01", population=103, totalBirths=40,
@@ -49,6 +114,16 @@ class WorldValidation(unittest.TestCase):
         self.assertEqual((20, 14, 3, 3), audit["annual_vitals"](current, prior))
         with self.assertRaisesRegex(ValueError, "population balance"):
             audit["annual_vitals"]({**current, "population": 106}, prior)
+
+    def test_trade_errors_separate_extremes_and_exclude_missing_series(self):
+        rows = list(audit["trade_errors"]({
+            (2004, "imports"): [-80, -75, 0, 100, 200],
+            (2004, "reserves"): [-95],
+            (2004, "exports"): [],
+            (2004, "debt"): [300],
+        }))
+        self.assertEqual([(2004, "imports", 5, 80, 160, 1, 1),
+                          (2004, "reserves", 1, 95, 95, 1, 0)], rows)
 
     def test_single_country_regression(self):
         with tempfile.TemporaryDirectory() as folder:

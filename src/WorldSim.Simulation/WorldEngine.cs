@@ -88,11 +88,18 @@ public sealed partial class WorldEngine
                 (country, change) => (country.CurrencyId, Change: change)).Where(item => item.Change.Peg is not null)
                 .Select(item => new Conversion(currencies[item.CurrencyId], currencies[item.Change.Peg!.Anchor], item.Change.On, item.Change.Peg.Ratio))]
             : [];
-        _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
+        var trends = scenario.Countries.Select(country =>
+        {
+            var index = currencies[country.CurrencyId];
+            var anchored = scenario.Currencies[index].Peg != null || _cashIssuers[index] >= 0;
+            return scenario.GlobalCalibration ? MarketDynamics.PriceTrend(country, scenario.Start.Year, anchored) : .02;
+        }).ToArray();
+        _economies = [.. scenario.Countries.SelectMany((country, i) => country.Regions.Select(region =>
             new RegionalEconomy(region, scenario.Currencies[currencies[country.CurrencyId]].UnitsPerDollar,
                 region.Opening ?? country.Opening, scenario.SeasonalHouseholdEnergy,
                 country.Fiscal?.PayrollContributionRate ?? 0, scenario.GlobalCalibration,
-                scenario.GlobalCalibration ? country.Fiscal?.CivilPurchasesShare : null, scenario.Start, country.OpeningDemand, country.Historical)))];
+                scenario.GlobalCalibration ? country.Fiscal?.CivilPurchasesShare : null, scenario.Start, country.OpeningDemand, country.Historical,
+                trends[i])))];
         _countryRegions = new (int[], double)[scenario.Countries.Length];
         var offset = 0;
         for (var index = 0; index < _countryRegions.Length; index++)
@@ -574,7 +581,7 @@ public sealed partial class WorldEngine
                         populationChange, pensions,
                         fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
-                        previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry);
+                        previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry, fiscal[countryIndex].ExtraTransfers);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -692,7 +699,8 @@ public sealed partial class WorldEngine
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     power?.Countries.GetValueOrDefault(definition.Id), state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,
-                    extractionLevy: levyWeight > 0 ? levy * ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : levy);
+                    extractionLevy: levyWeight > 0 ? levy * ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : levy,
+                    extraTransfers: policy.ExtraTransfers);
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
@@ -907,6 +915,7 @@ public sealed partial class WorldEngine
                 Revenue = cleanRevenue,
                 Transfers = transfers,
                 CustomsSettlement = settlement,
+                SupplementaryShare = policy.SupplementaryShare,
                 EuropeanGrants = euGrants,
                 EuropeanContribution = euDues,
                 CompactGrants = payment.Operating * currency.UnitsPerDollar,
@@ -1052,9 +1061,10 @@ public sealed partial class WorldEngine
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power,
             Europe: europe);
         if (!_scenario.GlobalCalibration) return result;
-        var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies));
+        var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
+        var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles));
         timer.Next("development");
-        var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state) : null;
+        var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state, profiles!) : null;
         var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, out var links);
         timer.Next("markets");
         var society = CloseSociety(state, markets, movedRegions);
@@ -1123,8 +1133,6 @@ public sealed partial class WorldEngine
                 };
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)
                 plan = EconomicFinance.Review(plan, credit, report, output, _openingOutput[index], state.Countries[index].Maturities, imf.Contains(country.Id));
-            if (reviews?.GetValueOrDefault(country.Id) is { ServiceCut: > 0 } review)
-                plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
             if (_scenario.Id == "world-2000" && PetroleumEconomy.Profile(country.Id) != null && regions.Length > 0)
             {
                 // Civil wages and supplies already receive 60% price indexation. Fund the remaining
@@ -1134,6 +1142,11 @@ public sealed partial class WorldEngine
                 var adjustment = Math.Clamp(Math.Pow(prices, .39), .85, 2.4);
                 plan = plan with { CivilFunding = plan.CivilFunding * adjustment };
             }
+            if (_scenario.GlobalCalibration)
+                plan = FiscalPolicy.Services(plan, state.Countries[index], output, _openingOutput[index],
+                    month.Year - _scenario.Start.Year + (month.Month - _scenario.Start.Month) / 12d);
+            if (reviews?.GetValueOrDefault(country.Id) is { ServiceCut: > 0 } review)
+                plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
             plans[index] = plan;
             var funding = country.Fiscal is null ? 1 : plan.CivilFunding;
             if (_scenario.GlobalCalibration && state.Countries[index].Institutions is { HasState: false } institutions)
@@ -1388,12 +1401,18 @@ public sealed partial class WorldEngine
             // Compare rates from the same opening snapshot, even if USD has already closed.
             // A currency union shares one spread, weighted like its consumption basket.
             var rateEffect = _dollar < 0 || index == _dollar || FixedRate(index, external, state.Date) ? 0 :
-                MarketDynamics.InterestRateEffect(currency.PolicyRate - state.Currencies[_dollar].PolicyRate,
+                MarketDynamics.InterestRateEffect(MarketDynamics.RealSpread(
+                    currency.PolicyRate - state.Currencies[_dollar].PolicyRate, mandate?.Inflation,
+                    mandates.GetValueOrDefault(_dollar)?.Inflation, _scenario.GlobalCalibration ? elapsed : 0),
                     aggregate.WeightedOpenness / aggregate.Weight);
             if (currency.Id == "JPY" && mandate?.BalanceSheet is { } sheet)
                 rateEffect += .007 * sheet.Deleveraging + (sheet.Easing ? .002 : 0)
                     - .005 * Math.Clamp(1 - sheet.Deleveraging / .7, 0, 1);
             var priceChange = monthlyInflation - .02 / 12 + rateEffect;
+            if (_scenario.GlobalCalibration && elapsed >= 60 && mandate != null &&
+                !FixedRate(index, external, state.Date))
+                priceChange -= MarketDynamics.DomesticAppreciation(mandate.AnnualGrowth, mandate.Inflation,
+                    mandate.Funding?.Stress ?? 0);
             if (mandate?.ExportCycle is { } cycle && !FixedRate(index, external, state.Date))
                 priceChange += cycle.CurrencyPressure;
             if (mandate?.Petroleum is { } petroleum && !FixedRate(index, external, state.Date))
@@ -1402,6 +1421,14 @@ public sealed partial class WorldEngine
             var change = external is null ? Math.Clamp(priceChange, -.02, .02) :
                 Math.Clamp(priceChange + MarketDynamics.ExchangePressureResponse * external.ExchangePressure + correction,
                     -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
+            if (_scenario.GlobalCalibration && external is { FloatingAfterCrisis: true } && !FixedRate(index, external, state.Date))
+            {
+                // A failed peg must clear the unmet demand for currency. Avoid
+                // returning immediately to the old parity during a financing run.
+                var premium = MarketDynamics.CurrencyRun(external.ExchangePressure, external.ReservesUsd,
+                    external.ImportsUsd, correction);
+                change = Math.Max(change, Math.Min(.25, change + premium));
+            }
             // The statistical rate converges towards the commercial market.
             // No change of units, asset write-down or overnight GDP shock.
             if (_scenario.Id == "world-2000" && currency.Id == "IRR")

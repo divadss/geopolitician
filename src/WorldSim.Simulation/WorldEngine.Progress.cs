@@ -301,7 +301,7 @@ public sealed partial class WorldEngine
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)
-                { Course = prior?.Course, Council = council, Care = care, FarmDisruption = SouthernAfrica.Disruption(c, world.Date.AddMonths(-1)) }
+                { Mobility = communities.Profiles[i], Review = prior?.Review, Course = prior?.Course, Council = council, Care = care, FarmDisruption = SouthernAfrica.Disruption(c, world.Date.AddMonths(-1)) }
             };
             if (o.Population > 0) Record("Population", o.Population);
             if (e.AnnualGrowth is { } growth)

@@ -6,6 +6,12 @@ internal sealed partial class PowerMarket
 {
     private sealed record Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score);
 
+    // After repeated outages, an isolated grid procures a firm share of
+    // this month's generator fuel before the ordinary spot round. Contracts
+    // clear first. Local production, stocks and deliveries reduce the order.
+    internal static double EssentialFuel(double deficit, double power, double demand, double available) =>
+        Math.Max(0, Math.Min(demand, .85 * power / Conversion[2]) * deficit - available);
+
     private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
         WorldState world, Dictionary<string, DisputeState> disputes, HashSet<string> wars, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
     {
@@ -383,10 +389,14 @@ internal sealed partial class PowerMarket
         }
         // Let every importer cover current consumption before discretionary
         // stock rebuilding. Reconsider diversification if only one source remains.
-        for (var pass = 0; pass < (k == 4 ? 1 : 2); pass++)
+        for (var pass = k == 3 ? -1 : 0; pass < (k == 4 ? 1 : 2); pass++)
             foreach (var b in orders)
             {
-                double Order() => Need(b) - (pass == 0 ? b.Target[k] : 0);
+                if (pass < 0 && IslandEconomy.For(b.Id) == null) continue;
+                var deficit = pass < 0 ? IslandDeficit(b.Old?.History) : 0;
+                double Order() => pass < 0
+                    ? EssentialFuel(deficit, b.Plants[2].Output, b.Need[3], b.Balance(3))
+                    : Need(b) - (pass == 0 ? b.Target[k] : 0);
                 if (Order() > 1e-9)
                 {
                     var options = Routes(b).Where(r => !observed.Contains((r.Supplier, b.Id)) && Available(sellers[r.Supplier]) > 1e-9)
@@ -401,7 +411,7 @@ internal sealed partial class PowerMarket
                         Deliver(b, offer, Math.Min(limit, Math.Min(Order(), Available(offer.Seller))));
                     }
                 }
-                if (pass == 0 && k != 4) continue;
+                if (pass <= 0 && k != 4) continue;
                 var volume = b.Purchases.Where(f => f.Carrier == k).Sum(f => f.Volume);
                 if (volume > 0) b.Prices[k] = b.Purchases.Where(f => f.Carrier == k)
                     .Sum(f => (f.InvoiceUsd + (f.InvoiceUsd - f.TransitUsd) *

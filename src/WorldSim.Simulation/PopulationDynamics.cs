@@ -38,6 +38,17 @@ internal static class PopulationDynamics
         return .075 * fertility * survival * (.5 + .5 * education);
     }
 
+    // Where child survival is high, the transition to smaller families
+    // starts before the age structure itself changes appreciably. Measured
+    // birth rates take precedence in the vital balance.
+    internal static double FamilyTransition(HistoricalYearCalibration? opening, double education, double elapsed)
+    {
+        if (opening is not { BirthRate: { } births, DeathRate: { } deaths }) return 0;
+        var scope = Math.Clamp((births - .010) / .010, 0, 1) * Math.Clamp((.042 - births) / .012, 0, 1);
+        var survival = Math.Clamp((.014 - deaths) / .006, 0, 1);
+        return .25 * scope * survival * (.65 + .35 * education) * Math.Clamp((elapsed - 5) / 13, 0, 1);
+    }
+
     // Both sexes, ages 0–4 through 85+. The monthly update mutates its own copy.
     private static double[] Opening(string id, AgeStructure ages)
     {
@@ -62,6 +73,18 @@ internal static class PopulationDynamics
         return present * initial.Sum() / Math.Max(1e-9, opening * population);
     }
 
+    internal static Movement Migrants(CountryState origin, CountryState destination, long people, bool forced)
+    {
+        var opportunity = destination.Development?.Observation.Employment ?? .85;
+        var education = origin.Development?.Education ?? .5;
+        var children = (long)Math.Round(people * (forced ? .32 : .15 - .06 * opportunity));
+        var seniors = (long)Math.Round(people * (forced ? .09 : .025));
+        var workers = people - children - seniors;
+        var educated = (long)Math.Round(workers * Math.Clamp(.22 + .65 * education +
+            (forced ? 0 : .10 * opportunity), 0, 1));
+        return new(children, workers, seniors, educated, 0);
+    }
+
     // Long after the recorded period a fixed crude rate reproduces the opening
     // age mix indefinitely. Use today's parent cohorts and survival by age instead.
     internal static (double Births, double Deaths) CohortRates(Development d)
@@ -70,9 +93,16 @@ internal static class PopulationDynamics
         var total = Math.Max(1, ages.Children + ages.WorkingAge + ages.Seniors);
         var parents = 0d;
         if (ages.Bands is { Length: 18 } bands)
-            for (var i = 3; i <= 9; i++) parents += bands[i]; // ages 15–49
+        {
+            // Five-year maternal age groups. Education shifts the peak to later ages.
+            ReadOnlySpan<double> early = [.55, 1.65, 1.85, 1.45, .95, .45, .10];
+            ReadOnlySpan<double> late = [.15, .95, 1.75, 2.00, 1.50, .55, .10];
+            for (var i = 0; i < 7; i++)
+                parents += bands[i + 3] * (early[i] + d.Education * (late[i] - early[i]));
+        }
         else parents = ages.WorkingAge * .7;
-        var familySize = 1.55 + .85 * (1 - d.Education) + .32 * (1 - d.Health);
+        var familySize = 1.48 + .74 * (1 - d.Education) + .28 * (1 - d.Health);
+        familySize *= Math.Clamp(1 + .16 * (d.FertilityFactor - .85), .94, 1.06);
         var births = .49 * parents / total * familySize / 35 *
             (1 - .15 * d.Observation.Shortfall - .05 * (1 - d.Observation.Employment));
         var careGap = 1 - d.Health;
@@ -85,11 +115,11 @@ internal static class PopulationDynamics
     internal static double CohortWeight(DateOnly month, int lastObservedYear)
     {
         var years = month.Year - Math.Max(2025, lastObservedYear) - 1 + month.Month / 12d;
-        return years <= 0 ? 0 : 1 - Math.Exp(-years / 12);
+        return years <= 0 ? 0 : 1 - Math.Exp(-years / 9);
     }
 
     internal static AgeStructure Advance(string id, AgeStructure? prior, AgeStructure estimate, CountryObservation month,
-        double[]? observedMortality = null, long? underFive = null)
+        double[]? observedMortality = null, long? underFive = null, MigrationProfile? migration = null)
     {
         var bands = prior?.Bands?.ToArray() ?? Opening(id, estimate);
         var total = Math.Max(1, bands.Sum());
@@ -144,8 +174,13 @@ internal static class PopulationDynamics
                 Array.Copy(cohorts, i, cohorts, i + 1, 5);
                 cohorts[i] = 0;
             }
+        var residual = month.NetMigration - (migration?.Arrivals.People ?? 0) + (migration?.Departures.People ?? 0);
         for (var i = 0; i < bands.Length; i++)
-            bands[i] = Math.Max(0, bands[i] + month.NetMigration * (i < 3 ? .06 : i < 13 ? .078 : .008));
+        {
+            double Share(Movement m) => i < 3 ? m.Children / 3d : i < 13 ? m.Working / 10d : m.Seniors / 5d;
+            var flow = migration == null ? 0 : Share(migration.Arrivals) - Share(migration.Departures);
+            bands[i] = Math.Max(0, bands[i] + flow + residual * (i < 3 ? .06 : i < 13 ? .078 : .008));
+        }
         var scale = month.Population / Math.Max(1e-9, bands.Sum());
         for (var i = 0; i < bands.Length; i++) bands[i] *= scale;
         // Keep the single-year populations reconciled after net migration.

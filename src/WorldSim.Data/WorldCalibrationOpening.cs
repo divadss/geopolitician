@@ -153,6 +153,16 @@ internal sealed partial class WorldCalibration
         }
         if (EconomicHistory.Advanced(country.Id) is { } advanced)
             trend = Math.Max(0, trend - advanced.Overlap);
+        else if (EconomicHistory.Emerging(country.Id) == null && ExporterProfile.For(country.Id) == null &&
+            IslandEconomy.For(country.Id) == null && national?.PreOpeningGrowth is { } priorGrowth)
+        {
+            // With heavy investment but weak prior growth the recovery mostly
+            // reflects new capital. It already raises productive capacity.
+            var overlapShare = convergence * Math.Clamp((.025 - priorGrowth) / .02, 0, 1) *
+                Math.Clamp(maturity * 5, 0, 1);
+            trend *= 1 - overlapShare;
+            cycle *= 1 - overlapShare;
+        }
         // The opening financial boom is followed by a slowdown. Commuter capacity
         // and service exports already enter the production and demand accounts.
         if (country.Id == "CHE") cycle = Math.Clamp(cycle - .036, -.05, .02);

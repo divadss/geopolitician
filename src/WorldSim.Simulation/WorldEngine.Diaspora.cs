@@ -6,9 +6,27 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     private sealed record CommunitySettlement(ImmutableArray<MigrationCommunity>[] Links, double[] Skills,
-        long[] Issued, long[] Expired, HashSet<string> Wars);
+        long[] Issued, long[] Expired, HashSet<string> Wars, MigrationProfile[] Profiles);
 
-    private CommunitySettlement SettleCommunities(WorldState world, WorldState opening)
+    private MigrationProfile[] MigrationProfiles(WorldState world)
+    {
+        var empty = new Movement(0, 0, 0, 0, 0);
+        var profiles = world.Countries.Select(_ => new MigrationProfile(empty, empty)).ToArray();
+        foreach (var flow in world.Migration?.Flows ?? [])
+        {
+            if (flow.Moved <= 0 || flow.FromCountryId == flow.ToCountryId) continue;
+            var from = _countryIndex[flow.FromCountryId];
+            var to = _countryIndex[flow.ToCountryId];
+            var forced = flow.Id.Contains("/refugee_", StringComparison.Ordinal) ||
+                flow.Id.StartsWith("political-", StringComparison.Ordinal);
+            var people = PopulationDynamics.Migrants(world.Countries[from], world.Countries[to], flow.Moved, forced);
+            profiles[from] = profiles[from] with { Departures = profiles[from].Departures + people };
+            profiles[to] = profiles[to] with { Arrivals = profiles[to].Arrivals + people };
+        }
+        return profiles;
+    }
+
+    private CommunitySettlement SettleCommunities(WorldState world, WorldState opening, MigrationProfile[] profiles)
     {
         var countries = world.Countries;
         var skilled = new double[countries.Length];
@@ -63,7 +81,7 @@ public sealed partial class WorldEngine
                     workersReturning: Math.Max(0, back - repatriated));
             }).ToArray();
         var eligible = new Dictionary<(int, string), long>();
-        foreach (var (from, to, total, back, experienced, applicants, workersReturning) in flows)
+        foreach (var (from, to, total, back, returningSkilled, applicants, workersReturning) in flows)
         {
             var a = countries[from];
             var b = countries[to];
@@ -75,7 +93,19 @@ public sealed partial class WorldEngine
                 + .25 * ((b.Development?.Observation.Employment ?? .85) - .85);
             var share = Math.Clamp(selection * (a.EconomyReport?.Labour.SkilledShare ?? .35) *
                 (1 + .35 * Math.Max(0, (b.Development?.Education ?? 0) - (a.Development?.Education ?? 0))), 0, .9);
-            var trained = (long)Math.Round(migrants * share);
+            var ordinaryShare = Math.Clamp(applicants / Math.Max(1d, migrants), 0, 1);
+            var trained = (long)Math.Round(migrants * share * (.65 + .26 * ordinaryShare));
+            var room = Math.Min(profiles[from].Departures.Educated - profiles[from].Departures.Skilled,
+                profiles[to].Arrivals.Educated - profiles[to].Arrivals.Skilled);
+            var experienced = Math.Min(room, returningSkilled);
+            trained = Math.Min(room - experienced, trained);
+            Movement Include(Movement movement)
+            {
+                var count = movement.Skilled + trained + experienced;
+                return movement with { Skilled = count };
+            }
+            profiles[from] = profiles[from] with { Departures = Include(profiles[from].Departures) };
+            profiles[to] = profiles[to] with { Arrivals = Include(profiles[to].Arrivals) };
             var outgoing = links[from].GetValueOrDefault(b.Id) ?? new MigrationCommunity(b.Id, 0, 0, 0, 0, 0, 0);
             links[from][b.Id] = outgoing with
             {
@@ -137,7 +167,7 @@ public sealed partial class WorldEngine
             }
         return new([..links.Select(dict => dict.Values.Where(x => x.Residents + x.Returned > 0)
             .OrderByDescending(x => x.Residents).ThenBy(x => x.Host,StringComparer.Ordinal).ToImmutableArray())],
-            skilled, issued, expired, wars);
+            skilled, issued, expired, wars, profiles);
     }
 }
 

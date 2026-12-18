@@ -39,15 +39,26 @@ internal static class SimulationAudit
         var mandates = 0;
         var mobilizationPeak = 0;
         var episodes = 0;
+        var currencyCrises = 0;
+        var creditSqueezes = 0;
+        var militaryTakeovers = 0;
+        var countryMonths = 0L;
+        var defaultEpisodes = 0;
+        var lastDefault = new Dictionary<string, int>();
+        var distress = new HashSet<string>();
         var renewals = 0;
         var domestic = 0;
         var crises = 0;
         var expansions = 0;
+        // The local accounting unit survives changes of administration.
+        var openingRates = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Rate: rates[c.CurrencyId])))
+            .ToDictionary(r => r.Id, r => r.Rate);
         var focus = scenario.Countries.Where(c => allCountries || c.Id is "ETH" or "FJI" or "CHN" or "USA" or "CZE")
             .ToDictionary(c => c.Id, c => (Population: c.Regions.Sum(r => r.Population),
                 Statistical: c.Regions.Where(r => !PopulationScope.Separate(c.Id, r.Id)).Sum(r => r.Population),
                 Real: c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId],
                 Regions: c.Regions.Select(r => r.Id).ToHashSet(), Series: new Queue<CountryObservation>(),
+                Households: new Queue<(double Consumption, double Income, double Jobs)>(),
                 Trade: new Queue<(double Imports, double Exports, double Rate, double Generation, double? Inflation)>(),
                 Civil: new Queue<(long Visitors, double Risk, double Commuters, double Farms, double Water)>(),
                 Food: new Queue<(double Affordability, double Supply, double Harvest, double Imports, double Stock)>()));
@@ -79,6 +90,8 @@ internal static class SimulationAudit
                     tariffRounds[stage] = tariffRounds.GetValueOrDefault(stage) + 1;
                     Check(item.CauseId == null || ids.Contains(item.CauseId), item.Id, "tariff decision chain");
                 }
+                if (item.Type == "currency_crisis") currencyCrises++;
+                if (item.Type == "funding_squeeze") creditSqueezes++;
                 if (item.Type == "mandate_opened") mandates++;
                 if (item.Type == "political_crisis") crises++;
                 if (item.Type == "war_renewed") renewals++;
@@ -202,6 +215,19 @@ internal static class SimulationAudit
                 Check(region.EnergyStock >= -1e-8 && accounts.EnergyHouseholdUse >= 0 && accounts.EnergyIndustrialUse >= 0
                     && Balanced(before.EnergyStock + source.EnergyProduction + region.EnergyImports,
                         region.EnergyExports + accounts.EnergyHouseholdUse + accounts.EnergyIndustrialUse + region.EnergyStock), id, "energy");
+                if (!accounts.QuintileExpenses.IsDefault)
+                    Check(accounts.QuintileExpenses.Length == 5 && accounts.QuintileExpenses.All(v => v >= -1e-8)
+                        && Balanced(accounts.QuintileExpenses.Sum(), accounts.Expenditure.HouseholdConsumption),
+                        id, "quintile purchases");
+                if (before.Accounts is { } earlier && (earlier.PendingCapital != null || accounts.PendingCapital != null))
+                {
+                    var spending = accounts.Expenditure;
+                    var delivered = (spending.PrivateInvestment - spending.PrivateInvestmentServices) / earlier.NextPrices.Industry
+                        + spending.PrivateInvestmentServices / earlier.NextPrices.Services;
+                    Check(Balanced(earlier.ProductiveCapital + (earlier.PendingCapital?.Total ?? 0) + delivered,
+                        accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0) + accounts.Depreciation +
+                        accounts.ConflictCapitalLoss), id, "installed and pending capital");
+                }
                 if (accounts.Food is { } food)
                 {
                     foodDemand += food.Demand;
@@ -244,6 +270,17 @@ internal static class SimulationAudit
             var assignments = (previous.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
             var owners = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Owner: assignments.GetValueOrDefault(r.Id, c.Id))))
                 .ToDictionary(r => r.Id, r => r.Owner);
+            var households = new Dictionary<string, (double Consumption, double Income, double Jobs)>();
+            foreach (var region in world.Regions)
+            {
+                if (region.Accounts is not { } ledger) continue;
+                var owner = owners[region.Id];
+                var totals = households.GetValueOrDefault(owner);
+                totals.Consumption += ledger.Expenditure.HouseholdConsumption / region.PriceIndex / openingRates[region.Id];
+                totals.Income += ledger.HouseholdIncome / region.PriceIndex / openingRates[region.Id];
+                totals.Jobs += ledger.Production.Industry.Jobs + ledger.Production.Services.Jobs + ledger.DefensePersonnel;
+                households[owner] = totals;
+            }
             var visitors = (world.Tourism?.Flows ?? []).Where(f => owners[f.FromRegionId] != owners[f.ToRegionId])
                 .ToLookup(f => owners[f.ToRegionId]);
             var foodByOwner = scenario.Countries.SelectMany(c => c.Regions.Select(r => assignments.GetValueOrDefault(r.Id, c.Id)))
@@ -264,6 +301,8 @@ internal static class SimulationAudit
                     {
                         if (record.Series.Count == 12) record.Series.Dequeue();
                         record.Series.Enqueue(d.Observation);
+                        if (record.Households.Count == 12) record.Households.Dequeue();
+                        record.Households.Enqueue(households.GetValueOrDefault(country.Id));
                         if (record.Trade.Count == 12) record.Trade.Dequeue();
                         var accounts = country.EconomyReport;
                         record.Trade.Enqueue((accounts?.External.ImportsUsd ?? 0, accounts?.External.ExportsUsd ?? 0,
@@ -355,15 +394,52 @@ internal static class SimulationAudit
                         Stress: >= 0 and <= 1, PartnerStress: >= 0 and <= 1,
                         Vulnerability: >= 0 and <= 1, TransferShare: >= 0 and <= .17
                     }, country.Id, "funding cycle");
-                    Check(fiscal.Refinanced >= -1e-8 && fiscal.ForcedExtension >= 0 &&
-                        fiscal.ForcedExtension <= (prior.Maturities?.ShortTerm[0] ?? (prior.EconomyReport?.Treasury.ShortBonds ?? 0) / 12) *
-                        (1 + Math.Max(0, country.ForeignPrincipal?.Revaluation ?? 0) / Math.Max(1e-8, prior.Debt)) + 1e-8 &&
-                        (country.Maturities is not { } bonds ||
-                            Balanced(bonds.ShortTerm.Sum(), fiscal.ShortBonds) && Balanced(bonds.MediumTerm.Sum(), fiscal.MediumBonds) &&
-                            Balanced(bonds.LongTerm.Sum(), fiscal.LongBonds) && bonds.ShortTerm.All(x => x >= 0) &&
-                            bonds.MediumTerm.All(x => x >= 0) && bonds.LongTerm.All(x => x >= 0)),
-                        country.Id, "rollover and extensions");
-                    if (fiscal.Rating == "D" && prior.EconomyReport?.Treasury.Rating != "D") newDefaults++;
+                    // Revalue the opening principal before taking the ratio, just as
+                    // the treasury does. Adding 1 after division loses a ULP on large
+                    // foreign liabilities. Retirements can only lower this upper bound.
+                    var openingBonds = prior.EconomyReport?.Treasury;
+                    var principal = openingBonds == null ? 0 :
+                        openingBonds.ShortBonds + openingBonds.MediumBonds + openingBonds.LongBonds;
+                    var revalued = principal + Math.Max(0, country.ForeignPrincipal?.Revaluation ?? 0);
+                    var due = (prior.Maturities?.ShortTerm[0] ?? (openingBonds?.ShortBonds ?? 0) / 12) *
+                        (principal > 0 ? revalued / principal : 0);
+                    Check(fiscal.Refinanced >= -1e-8, country.Id, "negative refinancing");
+                    if (!(fiscal.ForcedExtension >= 0 && fiscal.ForcedExtension <= due + 1e-8))
+                        Check(false, country.Id, $"extension {fiscal.ForcedExtension:R} exceeds due {due:R}, debt {prior.Debt:R}");
+                    if (country.Maturities is { } bonds)
+                    {
+                        CheckTerm(bonds.ShortTerm, fiscal.ShortBonds, "short");
+                        CheckTerm(bonds.MediumTerm, fiscal.MediumBonds, "medium");
+                        CheckTerm(bonds.LongTerm, fiscal.LongBonds, "long");
+
+                        void CheckTerm(IEnumerable<double> slots, double balance, string term)
+                        {
+                            var total = slots.Sum();
+                            if (!Balanced(total, balance) || !slots.All(x => x >= 0))
+                                Check(false, country.Id, $"{term} bonds {total:R}, treasury {balance:R}, smallest payment {slots.Min():R}");
+                        }
+                    }
+                    countryMonths++;
+                    if (country.Politics?.Power.Contest is { Winner: "Senior officers" or "Security services" } contest &&
+                        contest.Winner == contest.Challenger && prior.Politics?.Power.Contest?.Winner == null)
+                        militaryTakeovers++;
+                    if (fiscal.Rating == "D")
+                    {
+                        if (prior.EconomyReport?.Treasury.Rating != "D") newDefaults++;
+                        // A return to D within a year belongs to the same restructuring.
+                        if (!lastDefault.TryGetValue(country.Id, out var seen) || months - seen > 12)
+                            defaultEpisodes++;
+                        lastDefault[country.Id] = months;
+                        distress.Add(country.Id);
+                    }
+                    if (country.Progress?.Review is { } review)
+                    {
+                        Check(Balanced(review.Industries.Sum(s => s.Inflow), report.External.InvestmentInUsd) &&
+                            review.Industries.All(s => s.Inflow >= 0 && s.RelocatedIn >= 0 && s.RelocatedIn <= s.Inflow &&
+                                s.RelocatedOut >= 0 && double.IsFinite(s.Efficiency)), country.Id, "sector investment");
+                        Check(review.Annual == null || review.Annual.Months == 12 && review.Annual.Year < world.Date.Year,
+                            country.Id, "annual publication");
+                    }
                     Check(report.Suppliers.All(contract => contract.DeliveredUsd >= 0 &&
                         contract.DeliveredUsd <= contract.OrderedUsd + 1e-8), country.Id, "industrial orders");
                     if (report.Customs is { } customs)
@@ -436,6 +512,15 @@ internal static class SimulationAudit
                 Check(Balanced(deliveredUsd, imports) && Balanced(deliveredUsd, exports), "world", "industrial invoices");
                 Check(Balanced(reports.Sum(r => r.External.ExportsUsd), reports.Sum(r => r.External.ImportsUsd)), "world", "external trade");
                 Check(Balanced(reports.Sum(r => r.Finance.InterbankAssetsUsd), reports.Sum(r => r.Finance.InterbankFundingUsd)), "world", "interbank exposures");
+                var movements = world.Countries.Select(c => c.Progress?.Mobility).OfType<MigrationProfile>().ToArray();
+                var zero = new Movement(0, 0, 0, 0, 0);
+                Check(movements.Aggregate(zero, (total, x) => total + x.Arrivals) ==
+                    movements.Aggregate(zero, (total, x) => total + x.Departures), "world", "migration composition");
+                var projects = world.Countries.SelectMany(c => c.Progress?.Review?.Industries ?? []).ToArray();
+                Check(Balanced(projects.Sum(s => s.RelocatedIn), projects.Sum(s => s.RelocatedOut)),
+                    "world", "relocated capacity");
+                Check(Balanced(reports.Sum(r => r.External.InvestmentInUsd), reports.Sum(r => r.External.InvestmentOutUsd)),
+                    "world", "foreign investment");
                 Check(world.Currencies.All(c => c.UnitsPerDollar > 0 && double.IsFinite(c.UnitsPerDollar)), "world", "exchange rates");
                 Check(world.Commodities is { } market && market.Markets.All(m => m.Price > 0 && m.Stock >= -1e-6), "world", "commodities");
             }
@@ -468,9 +553,16 @@ internal static class SimulationAudit
                         Balanced(stores.Opening + stores.Produced, stores.Used + stores.Closing) &&
                         stores.AdministrationSpending <= (force.LastMonthlySpending ?? 0) + 1e-6,
                         force.CountryId, "campaign stores and administration");
+            var sampleDue = months == 1 || world.Date.Month == 1 || world.Date.Month == cutoff.Month && world.Date.Year == cutoff.Year;
+            var annualFoodGap = sampleDue && foodWindow.Count == 12 && foodWindow.Sum(f => f.Demand) > 0
+                ? foodWindow.Sum(f => f.Unmet) / foodWindow.Sum(f => f.Demand) : (double?)null;
+            var medianDebt = sampleDue && reports.Length > 0
+                ? reports.Select(r => r.Treasury.DebtRatio).Order().Skip((reports.Length - 1) / 2)
+                    .Take(2 - reports.Length % 2).Average() : (double?)null;
             if (days > 3650 && world.Date.Month == 1)
-                Console.Error.WriteLine($"Closed {world.Date.Year - 1}, {failures} violations.");
-            if (months == 1 || world.Date.Month == 1 || world.Date.Month == cutoff.Month && world.Date.Year == cutoff.Year)
+                Console.Error.WriteLine(FormattableString.Invariant(
+                    $"Closed {world.Date.Year - 1}, {failures} violations. Population {population}, median debt {medianDebt:P2}, unmet food {annualFoodGap:P2}."));
+            if (sampleDue)
                 samples.Add(new
                 {
                     world.Date,
@@ -531,12 +623,23 @@ internal static class SimulationAudit
                         return new
                         {
                             c.Id,
+                            peers = EconomicPeers.Group(c.Id),
+                            technologyTransfer = c.Progress?.Review?.Industries.Sum(s => s.Transfer),
+                            skilledBalance = c.Progress?.Review?.Period.SkilledBalance,
+                            lifeExpectancy = c.Progress?.LifeExpectancy,
+                            liquidityStress = c.EconomyReport?.Funding?.Stress,
+                            annualRealConsumption = openingCountry.Households.Sum(t => t.Consumption),
+                            annualRealHouseholdIncome = openingCountry.Households.Sum(t => t.Income),
+                            annualEmployment = openingCountry.Households.Average(t => t.Jobs),
+                            annualPrices = year.Average(t => t.PriceIndex),
                             annualImportsUsd = openingCountry.Trade.Sum(t => t.Imports),
                             annualExportsUsd = openingCountry.Trade.Sum(t => t.Exports),
                             annualGenerationTwh = openingCountry.Trade.Sum(t => t.Generation),
                             annualInflation = openingCountry.Trade.All(t => t.Inflation.HasValue) ? openingCountry.Trade.Average(t => t.Inflation) : null,
                             annualQuote = openingCountry.Trade.Average(t => t.Rate),
                             currency = scenario.Countries.First(def => def.Id == c.Id).CurrencyId,
+                            euroSince = world.Europe?.Countries.GetValueOrDefault(c.Id)?.EuroSince,
+                            convergenceMonths = world.Europe?.Countries.GetValueOrDefault(c.Id)?.ConvergenceMonths,
                             closingReservesUsd = c.EconomyReport?.External.ReservesUsd,
                             openingPopulation = openingCountry.Population,
                             openingStatisticalPopulation = openingCountry.Statistical,
@@ -588,6 +691,12 @@ internal static class SimulationAudit
                     indirectDeaths = world.Security?.VitalBalances?.Sum(x => x.IndirectDeaths),
                     refugeesAbroad = world.Migration?.Refugees?.Sum(x => x.Away),
                     episodes,
+                    currencyCrises,
+                    creditSqueezes,
+                    militaryTakeovers,
+                    countryMonths,
+                    defaultEpisodes,
+                    countriesDefaulted = distress.Count,
                     domestic,
                     renewals,
                     crises,
@@ -597,13 +706,11 @@ internal static class SimulationAudit
                     crossBorderMoves = migration?.Flows.Where(item => item.FromCountryId != item.ToCountryId).Sum(item => (long)item.Moved),
                     regionsWithUnmetFoodDemand = world.Regions.Count(item => item.Accounts?.Food?.UnmetDemand > 1e-6),
                     foodStockMonths = foodDemand > 0 ? stock / foodDemand : (double?)null,
-                    annualUnmetFoodShare = foodWindow.Count == 12 && foodWindow.Sum(f => f.Demand) > 0
-                        ? foodWindow.Sum(f => f.Unmet) / foodWindow.Sum(f => f.Demand) : (double?)null,
+                    annualUnmetFoodShare = annualFoodGap,
                     annualUnaffordableFoodShare = foodWindow.Count == 12 && foodWindow.Sum(f => f.Demand) > 0
                         ? foodWindow.Sum(f => f.Unaffordable) / foodWindow.Sum(f => f.Demand) : (double?)null,
                     countriesWithoutDebt = world.Countries.Count(c => c.EconomyReport is not null && c.Debt <= 1e-8),
-                    medianDebtRatio = reports.Length > 0 ? reports.Select(r => r.Treasury.DebtRatio).Order()
-                        .Skip((reports.Length - 1) / 2).Take(2 - reports.Length % 2).Average() : (double?)null,
+                    medianDebtRatio = medianDebt,
                     tariffDecisions = new Dictionary<string, int>(tariffRounds),
                     redirectedUsd = reports.Sum(r => r.Customs?.RedirectedUsd ?? 0),
                     industrialDutyUsd = reports.Sum(r => r.Customs?.IndustrialDutyUsd ?? 0),

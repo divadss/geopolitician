@@ -41,6 +41,22 @@ internal sealed partial class PowerMarket
         return Math.Min(excess, Math.Min(unmet, spilled));
     }
 
+    // Isolated grids cannot cover repeated generation deficits through a
+    // neighbouring network. Compare the energy delivered over a full year
+    // with local load. One bad month alone does not justify a new fleet.
+    internal static double IslandDeficit(PowerPoint[]? history)
+    {
+        if (history is not { Length: >= 12 }) return 0;
+        var load = 0d;
+        var missing = 0d;
+        for (var i = 1; i <= 12; i++)
+        {
+            load += history[^i].Demand;
+            missing += Math.Max(0, history[^i].Demand - history[^i].Generation);
+        }
+        return load > 0 ? Math.Clamp((missing / load - .10) / .30, 0, 1) : 0;
+    }
+
     private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world)
     {
         var old = b.Old;
@@ -57,6 +73,8 @@ internal sealed partial class PowerMarket
         var expansion = EconomicHistory.Emerging(b.Id)?.ElectricityGrowth ?? 0;
         if (b.Id == "ZAF") expansion = .023;
         fastGrid |= expansion >= .02;
+        if (years > 5 && _scenario.GlobalCalibration && old is { History.Length: >= 24 })
+            fastGrid |= DemandForecast(old.History, 24) > 1.065 || outageRisk > .065;
         if (fastGrid) target *= 1.16;
         // The small importing grids plan domestic additions against their
         // contracted supply. Persistent shortages still trigger new projects.
@@ -73,6 +91,8 @@ internal sealed partial class PowerMarket
             (old?.Lines?.Any(l => l.Carrier == 1 && l.Capacity > 0) ??
                 Atlas.Lines.Any(l => l.Carrier == 1 && l.Year <= month.Year && (l.A == b.Id || l.B == b.Id))) ||
             Atlas.Terminals.Any(t => t.Country == b.Id && !t.Export && t.Year <= month.Year);
+        var isolated = IslandEconomy.For(b.Id) != null;
+        var shortfall = isolated ? IslandDeficit(old?.History) : 0;
         var existing = old == null ? b.Origin.Generation.Sum() / 12 : 0;
         var costs = new double[8];
         var best = -1;
@@ -107,11 +127,19 @@ internal sealed partial class PowerMarket
                 var variableShare = ((old?.Plants[5].Capacity ?? 0) + (old?.Plants[6].Capacity ?? 0)) / Math.Max(.001, target);
                 score *= 1 + 4 * variableShare * variableShare / b.Technology;
             }
-            if (i < 3 && b.Origin.Extraction[2 - i] == 0) score *= 1.25;
+            if (i < 3 && b.Origin.Extraction[2 - i] == 0) score *= 1.25 + 3 * shortfall;
             if (score < bestCost) (best, bestCost) = (i, score);
         }
         if (best >= 0) target *= DemandForecast(old?.History, BuildMonths(best));
         var gap = Math.Max(0, target - existing);
+        if (shortfall > 0 && old != null && best is 5 or 6)
+        {
+            // A single month of restored diesel deliveries can overstate
+            // dependable supply. Allow a local replacement for part of the
+            // deficit, net of committed wind and solar projects.
+            var pending = old.Plants[5].Building + old.Plants[6].Building;
+            gap = Math.Max(gap, .25 * shortfall * normal - pending);
+        }
         var sites = b.Country.Regions.OrderByDescending(r => r.EnergyProduction + r.MonthlyOutputMillions * .0001).ToArray();
         for (var i = 0; i < 8; i++)
         {

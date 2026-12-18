@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InterventionOutcome from './InterventionOutcome.vue'
 import { localRegion } from './observer/place-names'
 import { prefs, displayCountry } from './observer/preferences'
 import { t, creditUnit } from './observer/locale'
@@ -418,6 +419,7 @@ function typeValue(event: Event) {
           <article v-for="e in history" :key="e.id">
             <small>{{ e.date }} {{ e.regionId }}</small>
             <h3>{{ e.title }}</h3>{{ e.explanation }}
+            <InterventionOutcome :key="e.id + date" :base="base" :event-id="e.id" :date="date" />
           </article>
           <p v-if="!history.length">No interventions have been made in this country yet.</p>
         </template>
@@ -428,6 +430,7 @@ function typeValue(event: Event) {
             <details><summary>Result of change</summary>
               <p v-for="c in r.changes" :key="c.metric">{{ label(c.metric) }} · {{ display(c,c.before) }} → {{ display(c,c.after) }}</p>
             </details>
+            <InterventionOutcome :key="r.eventId + date" :base="base" :event-id="r.eventId" :date="date" />
           </article>
           <p v-if="!mine.length">No payments on this page.</p>
         </template>

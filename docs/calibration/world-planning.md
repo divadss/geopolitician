@@ -44,7 +44,9 @@ GitHub Actions kontrolují pět let po relevantních změnách. Ručně lze zvol
 
 Příkaz kontroluje měsíční bilance v enginu, úplnost let, rozsah hodnot a složení panelu. Ukládá data po zemích do countries.csv, souhrn odchylek do summary.csv, roční stav světa včetně přírůstku obyvatel, narození a oddělených úmrtí při konfliktech do stress.csv a meziroční propady na polovinu i nárůsty na dvojnásobek do warnings.csv. Velký skok populace nebo produktu se posuzuje zvlášť kvůli možným územním změnám. Uložený audit lze přepočítat pomocí `--report cesta/audit.json` místo `--years`.
 
-### Výsledky
+### Výsledky původní verze 6046a05
+
+Aktuální soubory CSV už obsahují výsledky [následné kalibrace](world-tuning.md). Níže jsou zachované hodnoty před úpravami.
 
 V roce 2004 byl medián absolutní relativní odchylky populace 0,99 % pro 193 správ. U růstu reálného produktu byl medián absolutního rozdílu 4,83 procentního bodu pro 189 správ. Odpovídající výsledky pro nezaměstnanost a inflaci byly 1,09 a 1,02 bodu.
 

@@ -304,6 +304,8 @@ public sealed partial class WorldEngine
                 realEnergy = 0, shortages = 0, surplus = 0, priorOutput = 0, nominal = 0, defense = 0;
             var taxes = new TaxReceipts(0, 0, 0, 0, 0, 0);
             var homes = new List<HousingMarket>(ids.Length);
+            var groupExpenses = new double[5];
+            var allocated = true;
             double hours = 0, worked = 0;
             var current = _scenario.Countries[index].Historical?.FirstOrDefault(y => y.Year == month.Year);
             var pressure = current?.NetMigration is > 0
@@ -356,6 +358,8 @@ public sealed partial class WorldEngine
                 priorOutput += before.NominalOutput * factor;
                 available += a.HouseholdIncome * factor;
                 spending += a.Expenditure.HouseholdConsumption * factor;
+                if (a.QuintileExpenses.IsDefault) allocated = false;
+                else for (var q = 0; q < 5; q++) groupExpenses[q] += a.QuintileExpenses[q] * factor;
                 savings += a.HouseholdSavings * factor;
                 essential += ((a.Food?.Consumed ?? 0) * (a.Food?.UnitPrice ?? 0) +
                     a.EnergyHouseholdUse * local * RegionalEconomy.EnergyPriceUsd * energyFactor) * factor;
@@ -426,7 +430,7 @@ public sealed partial class WorldEngine
             var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,
                 capital, inventory, investment, exchange, flow.Inward * quote, transit,
                 _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(country.Id) : null,
-                _scenario.Id == "world-2000" ? RuralProfile.For(country.Id) : null);
+                _scenario.Id == "world-2000" ? RuralProfile.For(country.Id) : null, worked, observation.PriceIndex);
             LivelihoodReport? livelihoods = null;
             if (_scenario.Id == "world-2000")
             {
@@ -436,7 +440,7 @@ public sealed partial class WorldEngine
                     transit / quote);
             }
             var living = EnterpriseEconomy.Households(country, finance, housingMarket, labour, available, spending, savings,
-                payroll, essential, treasury.Progressive, livelihoods);
+                payroll, essential, treasury.Progressive, livelihoods, allocated ? groupExpenses : null);
             var real = observation.RealOutputUsd;
             var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
                 nominal, realIndustry, realServices, harvest, realEnergy, -imports)
@@ -453,9 +457,14 @@ public sealed partial class WorldEngine
             var band = _scenario.Id == "world-2000" && quote > 0 && _euro >= 0 &&
                 opening.Currencies[currency].Id == "DKK" && old?.External.FloatingAfterCrisis != true;
             if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
+            var commonCurrency = _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress);
+                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,
+                _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
+                links?[index].BookedProfitUsd ?? 0);
+            if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
+                external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with
             {
                 Other = flow.Other,
@@ -463,7 +472,6 @@ public sealed partial class WorldEngine
             };
             if (world.Power?.Countries.GetValueOrDefault(country.Id) is { } power)
                 external = external with { Electricity = power.Price };
-            var commonCurrency = _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             if (commonCurrency)
                 external = external with { Target = .02, FloatingAfterCrisis = false };
             var funding = FundingCycle.Close(country, nominal,

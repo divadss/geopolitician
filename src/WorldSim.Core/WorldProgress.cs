@@ -53,6 +53,7 @@ public sealed record ForeignFlows(ImmutableArray<InvestmentLink> Investors, Immu
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ProjectFundingUsd { get; init; }
+    [JsonIgnore] public double BookedProfitUsd => HostedUsd - ShiftedUsd;
 }
 
 public sealed record ChronicCare(double Hiv, double Tuberculosis, double Treatment, double Burden,
@@ -66,6 +67,10 @@ public sealed record CountryProgress(DateOnly Published, ImmutableArray<Migratio
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NationalCourse? Course { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NationalReview? Review { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MigrationProfile? Mobility { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChronicCare? Care { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

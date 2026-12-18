@@ -23,6 +23,67 @@ internal static class DevelopmentModel
         ("AI-assisted services", Branch.Digital, "Digital public services", "Machine learning")
     ];
 
+    internal static double InvestmentProductivity(string group, double realIncome, double investment,
+        double employment, double inputs, double power, double skills, double ventureReturn)
+    {
+        // Only equipment in productive use raises output per worker.
+        var utilisation = Math.Clamp((employment - .70) / .22, 0, 1);
+        var deepening = Math.Clamp((investment - .12) / .11, 0, 1);
+        var capacity = deepening * utilisation * inputs * power;
+        // Outside integrated manufacturing chains, some equipment
+        // replaces obsolete plant before it raises capacity.
+        if (group is "mixed" or "islands")
+            return -.004 * (1 - .5 * capacity) * Math.Clamp(realIncome / 3000, 0, 1);
+        var residual = group switch
+        {
+            // Venture-backed innovation already contributes to trend.
+            "advanced" => Math.Max(0, .008 - ventureReturn),
+            "industrializing" => .014,
+            "resources" => .010,
+            _ => 0
+        };
+        return residual * capacity * skills;
+    }
+
+    internal static double MarketIntegration(EuropeanUnion? europe, string id, DateOnly date)
+    {
+        if (europe is not { Dissolved: null } ||
+            europe.Countries.GetValueOrDefault(id) is not { SingleMarket: true } participant) return 0;
+        if (participant.Admitted is not { } joined) return 1;
+        // Supplier qualification, training and equipment renewal take several
+        // investment cycles. Accession alone does not change current output.
+        var months = (date.Year - joined.Year) * 12 + date.Month - joined.Month;
+        return Math.Clamp((months - 24) / 96d, 0, 1);
+    }
+
+    // Estimate output per current job from a full year of production so a
+    // single harvest cannot look like sustained productivity growth.
+    internal static double ProductivityAdjustment(string group, ImmutableArray<EconomicPoint> history, double jobs,
+        double openingOutput, double openingJobs, double investment, double skills, double supply, double stress,
+        double integration = 0)
+    {
+        if (history.Length < 12 || jobs <= 0 || openingOutput <= 0 || openingJobs <= 0) return 0;
+        var annual = 0d;
+        for (var i = 1; i <= 12; i++) annual += history[^i].Real;
+        if (annual <= 0) return 0;
+        var perJob = annual * 1e6 / jobs;
+        var relative = (annual / jobs) / (12 * openingOutput / openingJobs);
+        var mature = Math.Clamp((perJob - 4500) / 16000, 0, 1);
+        var equipment = Math.Clamp((investment - .08) / .16, 0, 1);
+        var adoption = equipment * supply * skills * Math.Clamp(1 - stress, 0, 1);
+        // A shared market lets firms adopt suppliers' processes. This is a
+        // return on working equipment, not another payment from regional funds.
+        var access = integration * Math.Clamp((22500 - perJob) / 10000, 0, 1);
+        var convergence = .036 * access * Math.Clamp((2 - relative) / .55, 0, 1);
+        var recovery = Math.Clamp((1.08 - relative) / .28, 0, 1);
+        var saturation = Math.Clamp((relative - 1.1) / .58, 0, 1);
+        var frontier = Math.Clamp((investment - .24) / .12, 0, 1);
+        var replacement = group is "mixed" or "resources" ? .038 : .015;
+        var diffusion = group is "industrializing" or "islands" ? .008 * (1 - mature) : 0;
+        return (.026 * recovery + diffusion + convergence) * adoption -
+            replacement * saturation * mature * (1 - .65 * frontier);
+    }
+
     internal static double Diffusion(double realIncome, double investment, double skills, double power,
         double inputs, double isolation, double supplierStress)
     {

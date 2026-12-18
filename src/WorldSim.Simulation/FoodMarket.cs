@@ -232,7 +232,19 @@ internal sealed class FoodMarket
             var adoption = region.Technology / Math.Max(.01, region.TechnologyReference ?? 1) - 1;
             var gain = Math.Clamp(Math.Min(growth * .5, adoption * .5), 0, .18);
             var scarce = Math.Clamp(1 - region.FoodStock / (food.Demand * 4), 0, 1);
-            return yield * (1 + gain * scarce * Math.Clamp((month.Year - _openingYear - 5) / 5d, 0, 1));
+            var years = month.Year - _openingYear - 5;
+            // Improved seed, irrigation and storage diffuse slowly on land already
+            // under cultivation. Water stress and a lack of inputs limit the gain.
+            var intensification = 0d;
+            if (owners != null && world.Countries[owners[index]].Development is { } d)
+            {
+                var resources = Math.Clamp(d.InvestmentShare / .2, 0, 1) * d.InputCoverage *
+                    Math.Clamp(1 - .75 * (region.Community?.Stress ?? 0), 0, 1);
+                var pressure = Math.Clamp(growth / 2, 0, 1);
+                intensification = Math.Min(1, .6 + .4 * adoption) * resources * pressure *
+                    (1 - Math.Exp(-years / 32d));
+            }
+            return yield * (1 + gain * scarce * Math.Clamp(years / 5d, 0, 1) + intensification);
         }
         double totalDemand = 0, normalHarvest = 0;
         foreach (var (index, profile) in _profiles)

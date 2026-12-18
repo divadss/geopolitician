@@ -33,6 +33,12 @@ public sealed record ExpenditureAccounts(
 
 public sealed record GoodsPrices(double Industry, double Services, double Food);
 
+public sealed record CapitalPipeline(double EquipmentDue, double InTwoMonths, double InThreeMonths, double ServicesDue)
+{
+    [JsonIgnore]
+    public double Total => EquipmentDue + InTwoMonths + InThreeMonths + ServicesDue;
+}
+
 public sealed record MonthlyAccounts(
     DateOnly Month, ProductionAccounts Production, ExpenditureAccounts Expenditure, double RealGdp,
     double HouseholdIncome, double HouseholdSavings, double IncomeTax, double Transfers,
@@ -56,6 +62,14 @@ public sealed record MonthlyAccounts(
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ServiceEqualization { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CapitalPipeline? PendingCapital { get; init; }
+    // Installation value at this month's prices is a capacity signal only.
+    [JsonIgnore]
+    public double? InstalledInvestment { get; init; }
+    // Only needed while aggregating this close. National group balances persist.
+    [JsonIgnore]
+    public System.Collections.Immutable.ImmutableArray<double> QuintileExpenses { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DominantIndustry { get; init; }
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
@@ -115,6 +129,8 @@ public sealed record BudgetAccounts(
     public double ForeignFundPurchase { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double CustomsSettlement { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double SupplementaryShare { get; init; }
     public double PrimaryBalance => Revenue + CustomsSettlement + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }

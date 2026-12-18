@@ -41,11 +41,80 @@ internal static class MarketDynamics
 
     internal const double ExchangePressureResponse = .085;
 
+    // After a peg breaks, a liquidity premium can overshoot the equilibrium
+    // price. As the real exchange rate falls, the premium must dissipate:
+    // an empty reserve account alone cannot trigger a fresh collapse each month.
+    internal static double CurrencyRun(double pressure, double reserves, double imports, double correction)
+    {
+        if (imports <= 0) return 0;
+        var shortage = Math.Clamp(1 - reserves / imports, 0, 1);
+        var remaining = Math.Clamp(1 + correction / .02, 0, 1);
+        return .08 * Math.Clamp((pressure - .04) * 4, 0, 1) * shortage * remaining;
+    }
+
     // A positive domestic minus reference spread lowers local units per reference unit.
     // Model partial monthly pass-through of the annual spread. Cap the spread
     // before scaling by access so extreme crisis rates cannot bypass controls.
     internal static double InterestRateEffect(double policySpread, double openness) =>
         -.30 * Math.Clamp(policySpread, -.12, .12) / 12 * Math.Clamp(openness, 0, 1);
+
+    // Part of inflation in a growing economy reflects the higher relative
+    // price of local services. Only the remainder weakens external purchasing power.
+    internal static double DomesticAppreciation(double? growth, double? inflation, double stress)
+    {
+        if (growth == null || inflation == null) return 0;
+        var gain = Math.Clamp(.40 * (growth.Value - .01), 0, .015);
+        return Math.Min(gain, Math.Max(0, inflation.Value)) * (1 - stress) / 12;
+    }
+
+    internal static double RealSpread(double nominal, double? inflation, double? reference, int months)
+    {
+        if (inflation == null || reference == null) return nominal;
+        // Investors partly discount persistent differences in expected inflation.
+        // Do not turn a single crisis print into an unlimited currency shock.
+        var weight = .6 * Math.Clamp((months - 60) / 96d, 0, 1);
+        return nominal - weight * Math.Clamp(inflation.Value - reference.Value, -.08, .08);
+    }
+
+    internal static double SpendingFromSavings(double savings, double income, double employment, double stress)
+    {
+        if (income <= 0) return 0;
+        var precaution = 3 + 6 * Math.Clamp((.95 - employment) / .25, 0, 1);
+        var available = Math.Max(0, savings - precaution * income);
+        return (1 - stress) * Math.Min(.06 * income, .0025 * available);
+    }
+
+    internal static double Indexation(double trend, int months)
+    {
+        // Stagger contract renewal after the opening window. Integrate the
+        // linear transition in log rates rather than repricing past months.
+        var years = months / 12d;
+        var renewal = Math.Min(9, years);
+        var domestic = renewal * renewal / 18 + (years - renewal);
+        return Math.Pow(1.02, years - domestic) * Math.Pow(1 + trend, domestic);
+    }
+
+    internal static double PriceTrend(CountryDefinition country, int openingYear, bool anchored)
+    {
+        // Use the median of the opening window so a single devaluation
+        // cannot turn into permanently compounding wage indexation.
+        var rates = (country.Historical ?? []).Where(y => y.Year >= openingYear && y.Year < openingYear + 5 &&
+            y.Inflation.HasValue).Select(y => y.Inflation!.Value).Order().ToArray();
+        var group = EconomicPeers.Group(country.Id);
+        var normal = group switch
+        {
+            "advanced" => .022,
+            "industrializing" => .046,
+            "agrarian" => .053,
+            "resources" => .043,
+            _ => .033
+        };
+        var typical = rates.Length >= 3 ? (rates[(rates.Length - 1) / 2] + rates[rates.Length / 2]) / 2 :
+            country.Regions.FirstOrDefault()?.OpeningInflation ?? normal;
+        var trend = .02 + .90 * (normal - .02) + .25 * (Math.Clamp(typical, -.01, .12) - normal);
+        if (anchored) trend = .022 + .25 * (trend - .022);
+        return Math.Clamp(trend, .01, .085);
+    }
 
     // Pressure is a flow. Without a level response, even modest persistent
     // outflows compound into an unbounded real depreciation. Use the prior
@@ -55,7 +124,7 @@ internal static class MarketDynamics
         if (relativeQuote <= 0 || domesticPrices <= 0) return 0;
         var foreignPrices = Math.Pow(1.02, Math.Clamp(months, 0, 360) / 12d);
         var gap = Math.Log(relativeQuote * foreignPrices / domesticPrices);
-        var band = Math.Log(1.20);
+        var band = Math.Log(1.16);
         return Math.Clamp(.04 * (Math.Clamp(gap, -band, band) - gap), -.04, .04);
     }
 

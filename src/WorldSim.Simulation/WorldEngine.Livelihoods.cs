@@ -21,6 +21,11 @@ public sealed partial class WorldEngine
             var a = region.Accounts!;
             regions[r] = region with
             {
+                // Remittances and cross-border dividends arrive after retail
+                // clearing. Keep real purchasing power aligned with settled income.
+                PurchasingPower = a.HouseholdIncome > 0
+                    ? region.PurchasingPower * ((a.HouseholdIncome + local) / a.HouseholdIncome)
+                    : region.PurchasingPower,
                 Accounts = a with { HouseholdIncome = a.HouseholdIncome + local, HouseholdSavings = a.HouseholdSavings + local }
             };
         }

@@ -24,6 +24,7 @@ public sealed partial class WorldEngine
         var budget = world.Countries.Select(c => c.Institutions?.UsesMoney == false ? 0 :
             (c.Development?.Observation.NominalOutputUsd ?? 0) * (EconomicHistory.Commerce(c.Id)?.Outward ?? 0)
             * (1 - .6 * (c.EconomyReport?.Funding?.Stress ?? 0))).ToArray();
+        var returns = world.Countries.Select(IndustrialCapital.Return).ToArray();
         var projects = new double[budget.Length];
         var offers = new List<(int Buyer, int Seller, double Priority)>();
         foreach (var (buyer, target) in world.Countries.Index())
@@ -39,6 +40,7 @@ public sealed partial class WorldEngine
                 (1 - .85 * (target.Progress?.FarmDisruption ?? 0)) * (1 - risk) * (.66 + Appeal(target)) * (1 - .55 * recovery(buyer));
             projects[buyer] *= target.EconomyReport?.ExportCycle?.InvestmentFactor ?? 1;
             projects[buyer] *= 1 - .78 * (target.EconomyReport?.Petroleum?.InvestorRisk ?? 0);
+            projects[buyer] *= 1 + .35 * returns[buyer] + .10 * NationalReviewModel.Policy(target, "Industry");
             if (projects[buyer] <= 0) continue;
             foreach (var (seller, source) in world.Countries.Index())
             {
@@ -50,6 +52,8 @@ public sealed partial class WorldEngine
                 var network = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
                 var priority = 6 * ties + (supplier ? 3 : 0) + Math.Min(1, network / 100000d);
                 // Prefer projects of a similar size when relationships are equal.
+                priority += .7 * (returns[buyer] - returns[seller]) + .45 * IndustrialCapital.CostGap(source, target)
+                    + .55 * NationalReviewModel.Influence(target, source.Id);
                 priority -= .1 * Math.Abs(Math.Log(budget[seller] / projects[buyer]));
                 offers.Add((buyer, seller, priority));
             }
@@ -100,8 +104,11 @@ public sealed partial class WorldEngine
             // Only part of a previous positive inflow is renewable. The portfolio
             // residual cannot be treated as a guaranteed new loan.
             var advanced = EconomicHistory.Advanced(country.Id);
+            // Exclude the two sides of the previous profit booking from
+            // both renewable credit and spendable foreign-currency income.
+            var booked = country.Progress?.Finance.BookedProfitUsd ?? 0;
             var rollover = advanced == null || prior == null ? 0 :
-                Math.Min(.45 * prior.External.ImportsUsd, Math.Max(0, prior.External.PortfolioUsd)) *
+                Math.Min(.45 * prior.External.ImportsUsd, Math.Max(0, prior.External.PortfolioUsd + booked)) *
                 (.45 + .55 * advanced.ReserveDemand) * prior.External.Credibility * (1 - (prior.Funding?.Stress ?? 0));
             var liquidity = prior?.External is { ImportsUsd: > 0 } bank ?
                 Math.Clamp((bank.ReservesUsd / 3 + bank.ExportsUsd + bank.InvestmentInUsd + rollover) / bank.ImportsUsd, .55, 1) : 1;
@@ -125,6 +132,7 @@ public sealed partial class WorldEngine
             var strain = plan?.ImportStress ?? 0;
             // Expand only the residual basket. Established supply contracts steer matching,
             // but still compete for the same output, liquidity and customs clearance.
+            var newExports = 0d;
             var smallMarket = Math.Clamp(1 - output[i] / 10000, 0, 1);
             var network = integration * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
                 .08 * smallMarket + .035 * NationalPlanning.Weight(plan, "Industry"), 0, .32);
@@ -137,9 +145,20 @@ public sealed partial class WorldEngine
                 var openness = Math.Clamp(1 - (country.Access?.Isolation ?? 0), 0, 1);
                 var scope = Math.Clamp(1.25 - .55 * (share.Imports + share.Exports), .25, 1);
                 var participation = Math.Clamp((country.Development?.InvestmentShare ?? 0) / .18, 0, 1);
-                network += .72 * maturity * participation * openness * scope * (1 - .8 * accession) *
+                // Smaller producers can specialise across borders without financing
+                // a complete supply chain. A market already integrated at accession
+                // has less scope for this second round of expansion.
+                var group = EconomicPeers.Group(country.Id);
+                var depth = EconomicFinance.NetworkDepth(group, smallMarket, share.Imports + share.Exports);
+                var links = maturity * participation * openness * (1 - .92 * accession) *
                     Math.Clamp(.55 + plan.Exposure, .55, 1);
+                network += depth * links * scope;
+                // Producers with little residual trade at opening can develop
+                // new products. Only matched orders will generate FX receipts.
+                newExports = links * Math.Max(0, .18 - share.Exports) *
+                    (group is "resources" or "agrarian" ? .65 : .18);
             }
+            funding *= 1 + .025 * NationalReviewModel.Policy(country, "Security") * strain;
             funding *= 1 - .22 * strain - .12 * (plan?.Flight ?? 0);
             var orders = output[i] * share.Imports * (1 + network) * (1 + 1.19 * accession + importAccess * (emerging?.Imports ?? 0));
             if (country.Id == "ZAF") orders *= 1 + .28 * integration * integration;
@@ -157,7 +176,7 @@ public sealed partial class WorldEngine
                 // With capital controls, protect previously contracted imports.
                 // Rebuild three months of cover over a year, or draw only a
                 // fraction of excess reserves to bridge a temporary shortfall.
-                var receipts = fx.ExportsUsd + fx.IncomeUsd + fx.TransfersUsd +
+                var receipts = fx.ExportsUsd + (fx.IncomeUsd - booked) + fx.TransfersUsd +
                     accounts[i].Inward - accounts[i].Outward;
                 var buffer = fx.ReservesUsd - 3 * (accounts[i].Imports + demand[i]);
                 var available = receipts - accounts[i].Imports + buffer / (buffer > 0 ? 4 : 12);
@@ -166,6 +185,7 @@ public sealed partial class WorldEngine
             var input = prior?.External.Other?.InputCoverage ?? 1;
             capacity[i] = output[i] * share.Exports * (1 + 1.19 * accession + integration * (emerging?.Exports ?? 0));
             capacity[i] *= (1 + network) * (1 - .18 * strain);
+            capacity[i] += output[i] * newExports * (1 - .18 * strain);
             capacity[i] *= 1 - .56 * (oil?.DutchDisease ?? 0);
             if (cycle != null)
                 capacity[i] *= Math.Clamp(1 + 1.5 * cycle.Orders + ExportMarkets.Elasticity(country.Id) *

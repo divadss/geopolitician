@@ -66,6 +66,10 @@ public sealed record IndustryBranch(string Name, double ValueAdded, double Payro
 {
     public double IndependentWorkers => Small + Medium + Large == 0 ? Workers : 0;
     public double IndependentOutput => Small + Medium + Large == 0 ? ValueAdded : 0;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double WorkedHours { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double RealValuePerHour { get; init; }
 }
 public sealed record IncomeGroup(int Fifth, double Income, double Expenses, double Savings, double Debt,
     double DirectTax, double EssentialShare, double ReserveMonths, double DebtService, double NetSavingsMoved = 0);
@@ -148,6 +152,8 @@ public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, doub
     public ExchangeWindow? Rates { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OtherTrade? Other { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double BufferMonths { get; init; }
     public double TradeUsd => ExportsUsd - ImportsUsd;
     public double CurrentUsd => TradeUsd + IncomeUsd + TransfersUsd;
 }

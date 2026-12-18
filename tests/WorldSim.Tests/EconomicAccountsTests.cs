@@ -120,8 +120,17 @@ public sealed class EconomicAccountsTests
                         accounts.HouseholdSavings, accounts.Expenditure.HouseholdConsumption);
                     var serviceInvestment = accounts.Expenditure.PrivateInvestmentServices;
                     var goodsInvestment = accounts.Expenditure.PrivateInvestment - serviceInvestment;
-                    CloseEnough(past.ProductiveCapital + goodsInvestment / past.NextPrices.Industry + serviceInvestment / past.NextPrices.Services
-                        - accounts.Depreciation - accounts.ConflictCapitalLoss, accounts.ProductiveCapital);
+                    var additions = goodsInvestment / past.NextPrices.Industry + serviceInvestment / past.NextPrices.Services;
+                    CloseEnough(past.ProductiveCapital + (past.PendingCapital?.Total ?? 0) + additions
+                        - accounts.Depreciation - accounts.ConflictCapitalLoss,
+                        accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0));
+                    if (scenario.GlobalCalibration)
+                    {
+                        var immediate = Math.Min(additions, accounts.Depreciation + (accounts.CapitalRecovery?.Restored ?? 0));
+                        var commissioned = (past.PendingCapital?.EquipmentDue ?? 0) + (past.PendingCapital?.ServicesDue ?? 0);
+                        CloseEnough(past.ProductiveCapital - accounts.Depreciation - accounts.ConflictCapitalLoss
+                            + immediate + commissioned, accounts.ProductiveCapital);
+                    }
                 }
 
                 var industry = accounts.Production.Industry;

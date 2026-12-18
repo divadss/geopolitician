@@ -7,7 +7,7 @@ import subprocess
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from statistics import median
+from statistics import median, quantiles
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "docs/calibration/world-reference.csv"
@@ -21,7 +21,7 @@ UNITS = dict(AZM=5000, ECS=25000, MGF=5, SRG=1000, AFA=1000, BYR=10000, GHC=1000
 EURO = dict(GRD=(2001, 340.75), SIT=(2007, 239.64), CYP=(2008, .585274),
             MTL=(2008, .4293), SKK=(2009, 30.126), EEK=(2011, 15.6466),
             LVL=(2014, .702804), LTL=(2015, 3.4528), HRK=(2023, 7.5345))
-POINTS = {"growth", "unemployment", "inflation"}
+POINTS = {"debt", "growth", "unemployment", "inflation"}
 
 
 def quote(unit, year, value):
@@ -36,8 +36,31 @@ def quote(unit, year, value):
 
 def reference():
     with REFERENCE.open() as file:
-        return {(r["id"], int(r["year"])): {k: float(v) if v else None for k, v in r.items()
+        refs = {(r["id"], int(r["year"])): {k: float(v) if v else None for k, v in r.items()
                 if k not in ("id", "year")} for r in csv.DictReader(file)}
+    with REFERENCE.with_name("world-supplement.csv").open() as file:
+        for r in csv.DictReader(file):
+            row = refs[r["id"], int(r["year"])]
+            key, value = r["metric"], float(r["value"])
+            if row.get(key) is not None or not math.isfinite(value) or not r["source"]:
+                raise ValueError(f"Invalid or duplicate observation {r}")
+            row[key] = value
+    with REFERENCE.with_name("world-consumption.csv").open() as file:
+        for r in csv.DictReader(file):
+            row = refs[r["id"], int(r["year"])]
+            value = float(r["household_consumption_2020_usd"])
+            if "household" in row or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"Invalid or duplicate household expenditure {r}")
+            row["household"] = value
+    with REFERENCE.with_name("world-living.csv").open() as file:
+        for r in csv.DictReader(file):
+            row = refs[r["id"], int(r["year"])]
+            key, value = r["metric"], float(r["value"])
+            if (key not in {"productivity", "income"} or key in row or not math.isfinite(value)
+                    or value <= 0 or not r["source"]):
+                raise ValueError(f"Invalid or duplicate living standards series {r}")
+            row[key] = value
+    return refs
 
 
 def run(args):
@@ -52,17 +75,48 @@ def run(args):
     return json.loads(result.stdout)
 
 
+def per_capita_index(value, population, base, base_population):
+    if (value is None or value < 0 or not population or population <= 0 or
+            not base or base <= 0 or not base_population or base_population <= 0):
+        return None
+    return 100 * (value / population) / (base / base_population)
+
+
 def compare(row, previous, first, ref, initial, year):
     observed = ref.copy()
     observed["quote"] = quote(row["currency"], year, ref.get("quote"))
-    observed["growth"] = 100 * (ref["real"] / initial["real"] - 1) if ref.get("real") and initial.get("real") else None
+    observed["growth"] = 100 * (ref["real"] / initial["real"] - 1) if ref.get("real") and initial.get("real") else ref.get("growth")
     start = previous["statisticalPopulation"] if previous else row["openingStatisticalPopulation"]
-    model = dict(population=(start + row["statisticalPopulation"]) / 2,
+    model = dict(debt=100 * row["debtRatio"] if row.get("debtRatio") is not None else None,
+                 population=(start + row["statisticalPopulation"]) / 2,
                  growth=100 * (row["realRatio"] / first["realRatio"] - 1) if first["realRatio"] else None,
                  unemployment=100 * (1 - row["employment"]),
                  inflation=100 * row["annualInflation"] if row.get("annualInflation") is not None else None,
                  imports=row["annualImportsUsd"], exports=row["annualExportsUsd"],
                  reserves=row.get("closingReservesUsd"), generation=row["annualGenerationTwh"], quote=row["annualQuote"])
+    # Compare volumes per resident, not dollar levels across different base years.
+    # Older audit files did not collect household expenditure.
+    if "annualRealConsumption" in first or "annualRealHouseholdIncome" in first:
+        # Household ledgers include all administered regions, including those
+        # reported separately in population statistics (e.g. Hong Kong).
+        base_population = (first["openingPopulation"] + first["population"]) / 2
+        opening = previous["population"] if previous else row["openingPopulation"]
+        population = (opening + row["population"]) / 2
+        if "annualRealConsumption" in first:
+            model["consumption"] = per_capita_index(row.get("annualRealConsumption"), population,
+                                                    first["annualRealConsumption"], base_population)
+            observed["consumption"] = per_capita_index(ref.get("household"), ref.get("population"),
+                                                       initial.get("household"), initial.get("population"))
+        if "annualRealHouseholdIncome" in first:
+            model["income"] = per_capita_index(row.get("annualRealHouseholdIncome"), population,
+                                               first["annualRealHouseholdIncome"], base_population)
+            # Eurostat and BEA already publish real income per capita.
+            observed["income"] = per_capita_index(ref.get("income"), 1, initial.get("income"), 1)
+    if "annualEmployment" in first:
+        # The same constant opening GDP denominator cancels in realRatio / first.realRatio.
+        model["productivity"] = per_capita_index(row["realRatio"], row.get("annualEmployment"),
+                                                 first["realRatio"], first["annualEmployment"])
+        observed["productivity"] = per_capita_index(ref.get("productivity"), 1, initial.get("productivity"), 1)
     for key, value in model.items():
         historical = observed.get(key)
         gap = None
@@ -72,6 +126,17 @@ def compare(row, previous, first, ref, initial, year):
             elif historical > 0:
                 gap = 100 * (value / historical - 1)
         yield key, value, historical, gap
+
+
+def trade_errors(gaps):
+    """Report the tails separately so changes in coverage cannot hide outliers."""
+    for (year, key), vals in sorted(gaps.items()):
+        if key not in ("imports", "exports", "reserves") or not vals:
+            continue
+        errors = list(map(abs, vals))
+        p90 = quantiles(errors, n=10, method="inclusive")[-1] if len(errors) > 1 else errors[0]
+        yield (year, key, len(vals), round(median(errors), 5), round(p90, 5),
+               sum(v < -75 for v in vals), sum(v > 100 for v in vals))
 
 
 def annual_vitals(sample, prior):
@@ -132,6 +197,7 @@ def validate(report, destination, baseline=None):
                     if isinstance(v, float) and not math.isfinite(v):
                         raise ValueError((year, code, k, v))
                 if (r["population"] < 0 or r["realRatio"] < 0 or r["annualQuote"] <= 0 or
+                        r.get("annualRealConsumption", 0) < 0 or r.get("annualEmployment", 0) < 0 or
                         (r.get("closingReservesUsd") or 0) < -1e-6 or not 0 <= r["employment"] <= 1.000001):
                     raise ValueError((year, code, "invalid state"))
                 if prior:
@@ -143,9 +209,15 @@ def validate(report, destination, baseline=None):
                     out.writerow([code, year, key, value, historical, gap, "pp" if key in POINTS else "%"])
                     if gap is not None:
                         gaps[year, key].append(gap)
-                        if year == 2004:
+                        # New indicators remain diagnostic until their baselines are reviewed.
+                        if year == 2004 and key not in {"consumption", "income", "productivity"}:
                             country_errors[code, key] = abs(gap)
                 previous[code] = r
+    with (destination / "trade-errors.csv").open("w", newline="") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(["year", "metric", "count", "median_absolute_pct", "p90_absolute_pct",
+                         "below_quarter_of_reference", "above_twice_reference"])
+        writer.writerows(trade_errors(gaps))
     with (destination / "warnings.csv").open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["year", "id", "metric", "previous", "current"])
@@ -184,7 +256,7 @@ def validate(report, destination, baseline=None):
 
 def check_countries(path, errors):
     # A single broken country can go undetected by the worldwide median.
-    limits = dict(population=3, growth=8, inflation=6, unemployment=4, generation=30,
+    limits = dict(debt=12, population=3, growth=8, inflation=6, unemployment=4, generation=30,
                   imports=40, exports=40, reserves=100, quote=50)
     with path.open() as file:
         for r in csv.DictReader(file):

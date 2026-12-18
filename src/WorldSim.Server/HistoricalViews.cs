@@ -5,6 +5,22 @@ namespace WorldSim.Server;
 
 internal static class HistoricalViews
 {
+    // The intervention itself has a receipt. Later national observations are
+    // context, not a counterfactual estimate of the effect of one purchase.
+    internal static IEnumerable<CountryObservation> OutcomeSeries(IReadOnlyList<CountryObservation> series, DateOnly day)
+    {
+        var baseline = series.LastOrDefault(x => x.Published <= day);
+        if (baseline != null) yield return baseline;
+        var after = series.Where(x => x.Published > day).ToArray();
+        if (after.Length == 0) yield break;
+        foreach (var row in after)
+        {
+            var elapsed = (row.Published.Year - day.Year) * 12 + row.Published.Month - day.Month;
+            if (row == after[0] || row == after[^1] || elapsed is 3 or 6 || elapsed % 12 == 0)
+                yield return row;
+        }
+    }
+
     public static object? Find(Scenario scenario, WorldState world, string territoryId)
     {
         if (scenario.History is not { } history) return null;

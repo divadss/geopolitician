@@ -13,7 +13,7 @@ internal static class EnterpriseEconomy
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
         double industry, double services, double tourism, double jobs, double payroll, double capital, double inventory,
         double investment, CommodityExchange commodities, double foreignInvestment, double transitValueAdded = 0,
-        NationalIndustry? survey = null, RuralProfile? rural = null)
+        NationalIndustry? survey = null, RuralProfile? rural = null, double workedHours = 0, double deflator = 1)
     {
         var practice = country.Institutions?.Practice;
         var freedom = (practice?.Axes.Economic.BusinessEntry ?? 60) / 100;
@@ -106,6 +106,11 @@ internal static class EnterpriseEconomy
                 }
                 signal += Math.Min(.18, .45 * burden / Math.Max(.001, imports));
             }
+            if (country.Progress?.Review?.Industries is { } capitalPlan && i < capitalPlan.Length && capitalPlan[i].Sector == Names[i])
+            {
+                weights[i] *= 1 + capitalPlan[i].Efficiency;
+                signal += .15 * capitalPlan[i].Transfer;
+            }
             if (country.Progress?.Course?.Sectors is { } phases && i < phases.Length && phases[i].Sector == Names[i])
             {
                 var phase = phases[i];
@@ -192,12 +197,22 @@ internal static class EnterpriseEconomy
             for (int i = 2; i < 9; i++) labor[i] *= 1 - (i is 2 or 3 or 4 ? .64 : .34) * gap;
         }
         var totalLabor = Math.Max(1e-8, labor.Sum());
+        // Apportion actual hours once across branches, including informal work.
+        // Shift hours, not headcounts, when orders change.
+        var intensity = new double[Names.Length];
+        var totalHoursWeight = 0d;
+        for (var i = 0; i < Names.Length; i++)
+        {
+            intensity[i] = labor[i] * Math.Clamp(demand[i], .65, 1.15);
+            totalHoursWeight += intensity[i];
+        }
         var result = ImmutableArray.CreateBuilder<IndustryBranch>();
         for (var i = 0; i < Names.Length; i++)
         {
             var old = previous != null && previous.Industries.Length > i ? previous.Industries[i] : null;
             var share = Math.Max(0, value[i]) / positive;
             var workers = jobs * labor[i] / totalLabor;
+            var hours = totalHoursWeight > 0 ? workedHours * (intensity[i] / totalHoursWeight) : 0;
             var wages = payroll * (wageShares?[i] ?? share);
             var ownership = i < 9 || i == 14 ? practice?.Ownership.Industry : practice?.Ownership.Services;
             var owned = ownership is null ? .18 : ownership.Public / Math.Max(.001, ownership.Total);
@@ -227,7 +242,11 @@ internal static class EnterpriseEconomy
             result.Add(new(Names[i], value[i], wages, workers, capital * share, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
                 count - medium - large, medium, large, opened, closed, investment * (investmentShares?[i] ?? share),
-                entries - opened, exits - closed));
+                entries - opened, exits - closed)
+            {
+                WorkedHours = hours,
+                RealValuePerHour = hours > 0 && deflator > 0 ? value[i] * 1e6 / deflator / hours : 0
+            });
         }
         return result.ToImmutable();
     }
@@ -309,7 +328,7 @@ internal static class EnterpriseEconomy
 
     public static LivingStandards Households(CountryState country, FinancialSystem finance, HousingMarket housing,
         LabourMarket labour, double available, double spent, double savings, double wages, double essential, bool progressive,
-        LivelihoodReport? livelihoods = null)
+        LivelihoodReport? livelihoods = null, double[]? groupExpenses = null)
     {
         var old = country.EconomyReport?.Households;
         // Less predictable work shifts earnings away from the lower quintiles.
@@ -345,7 +364,7 @@ internal static class EnterpriseEconomy
             var totalTax = taxes.Sum();
             for (var i = 0; i < taxes.Length; i++) taxes[i] /= totalTax;
         }
-        var consumption = Weights(skew * .58);
+        var consumption = groupExpenses ?? Weights(skew * .58);
         var debts = Weights(skew * .62);
         var reserves = Weights(skew * 1.55);
         var groups = ImmutableArray.CreateBuilder<IncomeGroup>();
@@ -376,7 +395,14 @@ internal static class EnterpriseEconomy
             var active = 0d;
             for (var i = 0; i < 5; i++)
                 if (cash[i] > purchases[i]) active += consumption[i];
-            if (active == 0) break;
+            if (active == 0)
+            {
+                // A late transfer can change who can settle an existing bill.
+                // Use the remaining balances if all funded orders were cleared.
+                consumption = [.. cash.Select((v, i) => Math.Max(0, v - purchases[i]))];
+                active = consumption.Sum();
+                if (active == 0) break;
+            }
             for (var i = 0; i < 5; i++)
                 purchases[i] = Math.Min(cash[i], purchases[i] + remaining * consumption[i] / active);
             remaining = spent - purchases.Sum();

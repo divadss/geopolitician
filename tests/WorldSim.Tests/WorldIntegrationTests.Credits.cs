@@ -89,6 +89,14 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(first.EventId, Assert.Single(store.PlayerEvents(branch, "CZE", archive.Date, 0, first.Revision)).Id);
             Assert.Equal(2, store.PlayerEvents(branch, "CZE", archive.Date, 0, second.Revision).Count);
 
+            var child = new WorldEvent("test-child", "followup", archive.Date, "CZE", null, "", "", first.EventId);
+            var later = child with { Id = "test-later", CauseId = child.Id, Date = archive.Date.AddDays(1) };
+            store.Commit(runner.Current, [], [child, later], eventRevisions: [first.Revision, second.Revision]);
+            Assert.Empty(store.Consequences(branch, first.EventId, archive.Date, archive.Revision));
+            Assert.Equal(child, Assert.Single(store.Consequences(branch, first.EventId, archive.Date, second.Revision)));
+            Assert.Equal(new[] { child, later }, store.Consequences(branch, first.EventId, later.Date, second.Revision));
+            Assert.Empty(store.Consequences(branch, second.EventId, later.Date, second.Revision));
+
             var next = Scenario with { SaveGeneration = Scenario.SaveGeneration + 1 };
             var reset = new WorldRunner(next, store, TimeProvider.System);
             Assert.NotEqual(branch, reset.Current.BranchId);

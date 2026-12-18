@@ -78,6 +78,7 @@ public sealed partial class WorldEngine
                 recipient = candidates.Where(j => i != j && !blocked.Contains(BilateralDiplomacy.Key(c.Id, countries[j].Id)))
                     .OrderByDescending(j => .22 * Appeal(countries[j]) + .18 * (countries[j].Progress?.Reputation ?? 50) / 100
                         + .2 * (1 - Income(j) / 5500) + .2 * (books[j].Investors.ContainsKey(c.Id) ? 1 : 0)
+                        + .1 * NationalReviewModel.Influence(countries[j], c.Id)
                         + .4 * RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, c.Id, countries[j].Id)).FirstOrDefault(-1);
             }
             if (recipient < 0 || recipient == i) continue;

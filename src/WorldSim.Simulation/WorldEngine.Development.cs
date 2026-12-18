@@ -32,6 +32,9 @@ public sealed partial class WorldEngine
             utilisation = Math.Clamp(orders * Math.Min(.19, sales), -.025, room * .45) * d.InputCoverage;
         }
         var value = (1 + utilisation) * d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
+        if (country.Progress?.Review is { } review)
+            value *= 1 + review.Productivity + .006 * review.Strategy.Legacy +
+                .012 * NationalReviewModel.Policy(country, "Industry") + .01 * NationalReviewModel.Policy(country, "Recovery");
         if (country.Access is not { } access) return value;
         var local = _scenario.Countries[_countryIndex[country.Id]].Access?.Zone == region
             ? 1 + .08 * access.Isolation * Math.Min(1, access.FinancialAccess * 10) : 1;
@@ -40,7 +43,7 @@ public sealed partial class WorldEngine
     }
 
     private WorldState CloseDevelopment(WorldState result, int[][]? moved, HashSet<TradeContact> contacts,
-        IndustrialTradeSettlement[]? supplies, ImmutableArray<CurrencyState> openingRates)
+        IndustrialTradeSettlement[]? supplies, ImmutableArray<CurrencyState> openingRates, MigrationProfile[]? profiles)
     {
         var date = result.Date;
         var countries = result.Countries.ToBuilder();
@@ -98,10 +101,10 @@ public sealed partial class WorldEngine
                 countries[index] = country with { Development = null };
                 continue;
             }
-            double industry = 0, adopted = 0, technology = 0;
+            double industry = 0, adopted = 0, technology = 0, openingJobs = 0;
             var knowledge = result.Technology?.Countries[index].Knowledge;
             long pop = 0, births = 0, deaths = 0, migration = 0;
-            double localNominal = 0;
+            double localNominal = 0, installedInvestment = 0;
             var localRate = openingRates[_countryCurrencies[index]].UnitsPerDollar;
             double output = 0, prices = 0, weights = 0, jobs = 0, workforce = 0, education = 0, health = 0, energy = 0,
                 demand = 0, shortfall = 0, investment = 0, nominal = 0, orders = 0, delivered = 0;
@@ -139,6 +142,8 @@ public sealed partial class WorldEngine
                     adopted += residents;
                 var workers = region.Accounts?.LaborForce ?? residents;
                 jobs += region.Employment * workers;
+                var openingLabour = _regions[i].Opening ?? _scenario.Countries[_regionCountries[i]].Opening ?? OpeningStatistics.Default;
+                openingJobs += _regions[i].Population * openingLabour.LaborForceShare * openingLabour.Employment;
                 workforce += workers;
                 education += region.EducationCoverage * residents;
                 health += region.HealthCoverage * residents;
@@ -150,6 +155,7 @@ public sealed partial class WorldEngine
                 }
                 var rate = result.Currencies[_regionCurrencies[i]].UnitsPerDollar;
                 investment += (region.Accounts?.Expenditure.FixedInvestment ?? 0) / rate;
+                installedInvestment += (region.Accounts?.InstalledInvestment ?? region.Accounts?.Expenditure.FixedInvestment ?? 0) / rate;
                 nominal += region.NominalOutput / rate;
                 localNominal += region.NominalOutput * (localRate / openingRates[_regionCurrencies[i]].UnitsPerDollar);
                 orders += supplies?[i].OrderedUsd ?? 0;
@@ -183,7 +189,7 @@ public sealed partial class WorldEngine
                 rural = RuralEconomy.Services(RuralProfile.For(country.Id), old?.Rural, observation, health, education, share,
                     meals, transit?.Port, transit?.Availability ?? 1);
                 ages = PopulationDynamics.Advance(country.Id, old?.Ages, ages, observation, vitalProfile?.Mortality,
-                    rural.UnderFiveRisk != null ? rural.UnderFiveDeaths : null);
+                    rural.UnderFiveRisk != null ? rural.UnderFiveDeaths : null, profiles?[index]);
             }
             var pressure = DevelopmentModel.Escalate(country, observation, triggers[country.Id].FirstOrDefault()?.Id, events);
             if (old?.Pressure?.Stage != pressure?.Stage)
@@ -285,31 +291,36 @@ public sealed partial class WorldEngine
                 trend *= Math.Pow(1 - drag, 1d / 12);
             }
             // Persistent disruption slows capital formation beyond the immediate loss of demand.
+            var ventureReturn = 0d;
             if (country.Society?.Civic is { } civic)
             {
                 var overhang = Math.Max(0, civic.ReputationLoss - .15);
                 var financed = country.EconomyReport?.Industries.Sum(b => b.Investment) ?? 0;
                 var innovative = Math.Min(1, civic.VentureCapital / Math.Max(.001, financed) * 50);
-                trend *= Math.Pow(1 - .067 * overhang + .006 * innovative * Math.Max(0, 1 + civic.TechCycle), 1d / 12);
+                ventureReturn = .006 * innovative * Math.Max(0, 1 + civic.TechCycle);
+                trend *= Math.Pow(1 - .067 * overhang + ventureReturn, 1d / 12);
             }
+            // The expenditure ledger records investment once, upon purchase.
+            // Only completed projects enter the productivity channel.
+            var installedShare = nominal > 0 ? Math.Clamp(installedInvestment / nominal, 0, 1) : 0;
             if (date <= _scenario.Start.AddYears(5) && definition.OpeningDemand is { } openingDemand)
             {
                 // Compare investment with the opening share. The separate return
                 // on new capital depends on the remaining productivity gap.
-                var gap = Math.Clamp(share - openingDemand.InvestmentShare, -.10, .10);
+                var gap = Math.Clamp(installedShare - openingDemand.InvestmentShare, -.10, .10);
                 var gain = gap > 0 ? gap * learning * energy * coverage : gap;
                 // Harvests can concentrate an entire year's crop into one month.
                 // Only a full comparable year can establish a sustained gap.
                 var history = ComparableHistory(result, country, date);
                 var recoveryRate = DevelopmentModel.CapacityRecovery(history, output, weights,
-                    observation.Employment, energy, coverage, share);
+                    observation.Employment, energy, coverage, installedShare);
                 // Reducing the opening demand component must not recreate it as
                 // extra convergence headroom. New investment still earns a return.
                 var pace = EconomicHistory.Emerging(country.Id) is { GrowthOverlap: > 0 } economy
                     ? openingDemand with { PotentialGrowth = openingDemand.PotentialGrowth + economy.GrowthOverlap }
                     : openingDemand;
                 var catchUp = DevelopmentModel.InvestmentCatchUp(pace,
-                    weights > 0 ? technology / weights : 1, share, 12d * (births - deaths) / basis);
+                    weights > 0 ? technology / weights : 1, installedShare, 12d * (births - deaths) / basis);
                 trend *= Math.Pow(1 + .06 * gain + recoveryRate + catchUp * learning * energy * coverage, 1d / 12);
             }
             else if (date > _scenario.Start.AddYears(5))
@@ -318,13 +329,13 @@ public sealed partial class WorldEngine
                 // Only investment above the replacement benchmark adds to this trend.
                 // Investment and education also improve capacity directly. Their additional
                 // contribution to productivity falls as accumulated capital deepens.
-                var investmentGap = share - .20;
+                var investmentGap = installedShare - .20;
                 var dividend = .0105 + Math.Max(0, investmentGap) * .075 + (education - .5) * .012;
                 // Carry a funded expansion across the end of the opening demand series.
                 // Its contribution tapers over two decades, and drops with weak investment or missing inputs.
                 var years = (date.Year - _scenario.Start.Year - 5) + (date.Month - 1) / 12d;
                 var transitionShare = Math.Clamp(1 - years / 20, 0, 1);
-                var capitalDeepening = Math.Clamp((share - .15) / .12, 0, 1);
+                var capitalDeepening = Math.Clamp((installedShare - .15) / .12, 0, 1);
                 var carry = Math.Clamp(((definition.OpeningDemand?.PotentialGrowth ?? 0) - .035) * 2.8, 0, .083)
                     * capitalDeepening * Math.Sqrt(transitionShare) * coverage;
                 // The opening basket uses the initial population. Growth in the domestic
@@ -339,7 +350,7 @@ public sealed partial class WorldEngine
                     // sector output. Credit only the residual technology gap and
                     // investment above the country's own replacement benchmark.
                     var room = Math.Clamp((.90 - (weights > 0 ? technology / weights : 1)) / .35, 0, 1);
-                    var net = share - (definition.OpeningDemand?.InvestmentShare ?? .20);
+                    var net = installedShare - (definition.OpeningDemand?.InvestmentShare ?? .20);
                     dividend = .006 * room * learning + .06 * Math.Clamp(net, -.08, .08);
                 }
                 // After the five-year opening impulse, funded adoption of existing production
@@ -347,10 +358,27 @@ public sealed partial class WorldEngine
                 if (_scenario.GlobalCalibration && country.Progress?.Course is { } course)
                 {
                     var realIncome = 12e6 * observation.RealOutputUsd / Math.Max(1, basis);
-                    var adoption = DevelopmentModel.Diffusion(realIncome, share, learning, energy, coverage,
+                    dividend += DevelopmentModel.InvestmentProductivity(EconomicPeers.Group(country.Id), realIncome,
+                        installedShare, observation.Employment, coverage, energy, learning, ventureReturn);
+                    var integration = DevelopmentModel.MarketIntegration(result.Europe, country.Id, date);
+                    dividend += DevelopmentModel.ProductivityAdjustment(EconomicPeers.Group(country.Id), basisMonths, jobs, weights, openingJobs,
+                        installedShare, learning, coverage * energy, course.ImportStress, integration);
+                    var adoption = DevelopmentModel.Diffusion(realIncome, installedShare, learning, energy, coverage,
                         country.Access?.Isolation ?? 0, course.ImportStress);
                     // Do not pay the same return twice during a funded expansion.
-                    dividend += Math.Max(0, adoption - .4 * carry);
+                    // High opening investment growth cannot keep compounding at the
+                    // same pace once the local productivity gap has narrowed.
+                    var headroom = Math.Clamp(1 - realIncome / 20000, .18, 1);
+                    carry *= headroom;
+                    // Resource rents do not employ the same share of new workers
+                    // as manufacturing or a domestic services economy.
+                    var catchUp = Math.Clamp(1 - realIncome / 3000, 0, 1);
+                    if (ExporterProfile.For(country.Id) != null) catchUp *= .20;
+                    dividend += Math.Max(0, adoption * (.65 + .52 * catchUp) - .4 * carry);
+                    // A growing working population can use existing low-capital
+                    // production methods before firms reach the deepening threshold.
+                    labourConstraint += catchUp * Math.Max(0, naturalGrowth) * (1 - capitalDeepening)
+                        * coverage * energy * observation.Employment * .50;
                 }
                 dividend += labourConstraint + (EconomicHistory.Emerging(country.Id) == null ? expansion : 0);
                 // Keep the labour contribution separate from the falling return on capital.
@@ -365,6 +393,8 @@ public sealed partial class WorldEngine
             var lateTransition = Math.Clamp((elapsed - 12) / 13, 0, 1);
             var transition = 1.035 - .205 * lateTransition * (.65 + .35 * education)
                 - PopulationDynamics.EarlyFertilityAdjustment(baseline, education) * (1 - lateTransition);
+            if (_scenario.GlobalCalibration)
+                transition -= PopulationDynamics.FamilyTransition(baseline, education, elapsed);
             var healthGains = .14 * Math.Clamp((elapsed - 5) / 15, 0, 1) * (.5 + .5 * health);
             // Sustained emigration of younger households reduces births beyond the
             // national age average. Better access to care matters most at high initial mortality.
@@ -375,6 +405,16 @@ public sealed partial class WorldEngine
             var exposure = PopulationDynamics.BirthExposure(country.Id, ages, basis, vitalProfile);
             var fertility = Math.Clamp((1 - migrantEffect) * transition * exposure *
                 (1 - 0.15 * observation.Shortfall - .18 * malnutrition - 0.05 * (1 - observation.Employment)), 0.65, 1.25);
+            // Sustained skilled departures affect the teaching and innovation base.
+            // Compare the net balance with the skill mix of all working migrants.
+            if (profiles?[index] is { } movesByAge && country.Progress?.Mobility is { } mobility)
+            {
+                var expected = (mobility.Arrivals.Working - mobility.Departures.Working) *
+                    (country.EconomyReport?.Labour.SkilledShare ?? .35);
+                var drain = Math.Clamp((country.Progress.SkillBalance - expected) / basis, -.001, .001);
+                trend *= 1 + .55 * drain;
+                education = Math.Clamp(education + .12 * (movesByAge.Arrivals.Educated - movesByAge.Departures.Educated) / basis, 0, 1);
+            }
             var ageingRisk = MatureEconomy.Applies(country.Id) ? 3.25 : .85;
             var mortality = Math.Clamp(1 + ageingRisk * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
                 - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall + .37 * malnutrition, 0.75, 1.5);

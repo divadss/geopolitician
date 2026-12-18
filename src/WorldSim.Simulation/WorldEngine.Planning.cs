@@ -10,6 +10,13 @@ public sealed partial class WorldEngine
         var countries = world.Countries.ToBuilder();
         var events = world.Events.ToBuilder();
         var previous = opening.Countries.ToDictionary(c => c.Id);
+        var current = world.Countries.ToDictionary(c => c.Id);
+        var investments = IndustrialCapital.Allocate(world, current);
+        var enemies = WarCoalition.Hostilities(world.Security);
+        var treaties = DefensePact.Current(_scenario.History, world.Security)
+            .Where(t => DefensePact.Covers(t) && t.Since <= world.Date).ToArray();
+        var support = world.Countries.SelectMany(c => (c.Progress?.Finance.Programs ?? [])
+            .Select(p => (p.Recipient, c.Id, Aid: p.GrantUsd + p.DisbursedUsd))).ToLookup(x => x.Recipient);
         var defense = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
         var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince != null && d.PeaceOn == null).ToArray();
         // Compare value-added shares in one currency, independent of country ordering.
@@ -33,7 +40,25 @@ public sealed partial class WorldEngine
             var conversion = defense.GetValueOrDefault(c.Id)?.Stores?.Conversion ?? 0;
             var course = NationalPlanning.Close(before, c, world.Date, wars.Any(w => w.Involves(c.Id)),
                 conversion, shares, previous, events);
-            countries[i] = c with { Progress = progress with { Course = course } };
+            var prior = before.Progress?.Review;
+            var policy = NationalReviewModel.Plan(c, course, prior?.Strategy, world.Date);
+            var year = NationalReviewModel.Year(c, prior, world.Date, wars.Any(w => w.Involves(c.Id)));
+            var annual = year.Months == 12 && world.Date.Month == 1 ? year : prior?.Annual;
+            var allies = treaties.Where(t => t.Recipients.Contains(c.Id)).SelectMany(t => t.Providers).Distinct();
+            var partners = NationalReviewModel.Partners(c, current, allies, support[c.Id].Select(x => (x.Id, x.Aid)), enemies);
+            var sectors = investments[c.Id];
+            var branches = c.EconomyReport.Industries;
+            var efficiency = sectors.Select((s, j) => s.Efficiency * Math.Max(0, branches[j].ValueAdded)).Sum() /
+                Math.Max(.001, branches.Sum(b => Math.Max(0, b.ValueAdded)));
+            // Only part of a branch's efficiency gain reaches aggregate output.
+            // Domestic diffusion needs workers with the relevant skills and inputs.
+            efficiency *= c.Development.InputCoverage * (.2 + .55 * c.Development.Education);
+            var b = c.Budget;
+            var fx = c.EconomyReport.External;
+            var review = new NationalReview(policy, sectors, efficiency, partners, year, annual,
+                b?.NewBorrowing ?? 0, b?.PrincipalRepaid ?? 0, c.ForeignPrincipal?.Revaluation ?? 0, b?.DebtRelief ?? 0,
+                fx.ImportsUsd > 0 ? fx.ReservesUsd / fx.ImportsUsd : 0, fx.BufferMonths);
+            countries[i] = c with { Progress = progress with { Course = course, Review = review } };
         }
         return world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() };
     }

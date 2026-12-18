@@ -12,6 +12,32 @@ internal static class InterventionEndpoints
     internal static void MapInterventions(this RouteGroupBuilder world)
     {
         var group = world.MapGroup("/interventions");
+        group.MapGet("/outcome", (string id, string eventId, DateOnly? date, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+            if (run == null || db.ReadEvent(run.BranchId, eventId, run.World.Revision) is not
+                { Type: "player_intervention" } root || root.Date > run.World.Date) return Results.NotFound();
+            var definitions = runner.Scenario.At(run.World).Countries.ToDictionary(c => c.Id);
+            var consequences = db.Consequences(run.BranchId, root.Id, run.World.Date, run.World.Revision);
+            var series = db.Observations(run.BranchId, root.CountryId, run.World.Date, true);
+            return Results.Ok(new
+            {
+                Root = root.Id,
+                Through = run.World.Date,
+                Events = consequences.Select(e => PoliticalViews.Event(e, definitions.GetValueOrDefault(e.CountryId))),
+                Outcomes = HistoricalViews.OutcomeSeries(series, root.Date).Select(o => new
+                {
+                    o.Published,
+                    o.Population,
+                    o.RealOutputUsd,
+                    o.Employment,
+                    o.Support,
+                    o.DebtUsd,
+                    o.Shortfall
+                })
+            });
+        });
         group.MapGet("/history", (string id, string country, DateOnly? date, int? offset, Worlds worlds, SqliteRunStore db) =>
         {
             if (worlds.Find(id) is not { } runner) return Results.NotFound();

@@ -258,7 +258,17 @@ internal static class EuropeanIntegration
         var report = country.EconomyReport;
         var fiscal = report?.Treasury;
         var deficit = -(country.Budget?.Balance ?? 0) * 12 / Math.Max(.001, fiscal?.AnnualNominal ?? 1);
-        var stable = country.Institutions?.HasState == true && row.Stage == Member &&
+        // Participation in ERM II is voluntary. A quiet exchange rate alone
+        // does not start the two-year clock. Greece is already in ERM at opening.
+        // Small markets have more to gain from a common settlement currency.
+        // Lower transaction costs can tip a close decision, not a strong rejection.
+        var size = country.Development?.Observation.Population ?? 10_000_000;
+        var incentive = Math.Clamp(1 - size / 10_000_000d, 0, 1);
+        var mandate = Mandate(country);
+        var willing = row.ConvergenceMonths > 0 ||
+            (row.Admitted == null || date >= row.Admitted.Value.AddYears(2)) &&
+            row.Alignment >= 75 && row.Support >= 53 - 10 * incentive && mandate >= 55 - 14 * incentive;
+        var stable = willing && country.Institutions?.HasState == true && row.Stage == Member &&
             report?.Funding?.Stress is not >= .6 && report?.Crisis?.CurrencyStress is not >= .25 &&
             (row.Support ?? 50) >= 42 && Math.Abs(ratio / (row.Parity ?? ratio) - 1) <= .15;
         if (!stable) return row with { ConvergenceMonths = 0, Parity = null };
@@ -268,7 +278,8 @@ internal static class EuropeanIntegration
         // stability before using the documented conversion. Subsequent entrants fix their own quote.
         var eligible = greek ? row.ConvergenceMonths >= 21 && deficit < .1 :
             months >= 24 && report?.Inflation is >= -.01 and <= .035 && deficit <= .03 && fiscal?.DebtRatio <= .60;
-        if (date.Month != 1 || !eligible)
+        var consent = row.Support >= 50 - 7 * incentive && mandate >= 50 - 10 * incentive;
+        if (date.Month != 1 || !eligible || !greek && !consent)
             return row with { ConvergenceMonths = Math.Min(24, months), Parity = row.Parity ?? ratio };
         var fixedRate = greek ? scenario.History!.MonetaryCalendar!.Countries["GRC"].Single(c => c.Peg != null).Peg!.Ratio : ratio;
         return row with { Euro = true, EuroSince = date, EuroRatio = fixedRate, Parity = null, ConvergenceMonths = 0 };

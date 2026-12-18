@@ -65,6 +65,9 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
             using var auxiliaryTables = Create(connection, """
                 CREATE INDEX IF NOT EXISTS events_country ON events
                     (branch, json_extract(CAST(payload AS TEXT), '$.countryId'), day DESC, id DESC);
+                CREATE INDEX IF NOT EXISTS event_causes ON events
+                    (branch, json_extract(CAST(payload AS TEXT), '$.causeId'), day)
+                    WHERE json_extract(CAST(payload AS TEXT), '$.causeId') IS NOT NULL;
                 CREATE INDEX IF NOT EXISTS events_partner ON events
                     (branch, json_extract(CAST(payload AS TEXT), '$.partnerCountryId'), day DESC, id DESC);
                 CREATE TABLE IF NOT EXISTS observations (

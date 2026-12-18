@@ -942,7 +942,24 @@ export interface NationalCourse {
     births: number; deaths: number; netMigration: number; otherPopulation: number
     exportsUsd: number; importsUsd: number; reservesUsd: number; approval: number } | null
 }
+interface Movement {
+  children: number; working: number; seniors: number; educated: number; skilled: number
+}
+export interface NationalReview {
+  strategy: { goal: string; adopted: string; baseline: number; current: number; target: number
+    reform: string; enacted: string; implementation: number }
+  industries: { sector: string; inflow: number; capital: number; relocatedIn: number; relocatedOut: number
+    transfer: number; efficiency: number }[]
+  partners: { country: string; weight: number; economic: number; security: number }[]
+  productivity: number; borrowing: number; redemption: number; revaluation: number; relief: number; reserveCover: number
+  annual?: { year: number; population: number; births: number; deaths: number; migration: number; output: number
+    employment: number; imports: number; exports: number; investment: number; reserves: number; debtRatio: number
+    shortfall: number; life: number; support: number; growth?: number | null; skilledBalance: number
+    crisisMonths: number; warMonths: number } | null
+}
 export interface CountryProgress {
+  review?: NationalReview | null
+  mobility?: { arrivals: Movement; departures: Movement } | null
   course?: NationalCourse | null
   council?: {
     startYear: number; targetGrowth: number; months: number; performance: number

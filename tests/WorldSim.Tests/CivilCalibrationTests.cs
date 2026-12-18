@@ -66,7 +66,14 @@ public sealed class CivilCalibrationTests
         Assert.Contains(settled.Migration.Flows, f => f.FromCountryId == "CZE" && f.ToCountryId == "SVK" && f.Moved > 0);
         foreach (var id in new[] { "CZE", "DEU" })
         {
-            var development = settled.Countries.Single(c => c.Id == id).Development!;
+            var country = settled.Countries.Single(c => c.Id == id);
+            var development = country.Development!;
+            // Hold the age composition of actual moves constant in both mortality scenarios.
+            var mobility = Assert.IsType<MigrationProfile>(country.Progress!.Mobility);
+            Assert.Equal(settled.Migration.Flows.Where(f => f.ToCountryId == id && f.FromCountryId != id)
+                .Sum(f => (long)f.Moved), mobility.Arrivals.People);
+            Assert.Equal(settled.Migration.Flows.Where(f => f.FromCountryId == id && f.ToCountryId != id)
+                .Sum(f => (long)f.Moved), mobility.Departures.People);
             var ages = development.Ages;
             var observation = development.Observation;
             var profile = evidence.Profile(id, 2000)!;
@@ -75,8 +82,8 @@ public sealed class CivilCalibrationTests
             var risk = Assert.IsType<double>(rural.UnderFiveRisk);
             var youngest = Math.Min(observation.Deaths, (long)Math.Round(observation.Births * risk));
             Assert.Equal(youngest, rural.UnderFiveDeaths);
-            var expected = PopulationDynamics.Advance(id, null, ages, observation, profile.Mortality, youngest);
-            var unweighted = PopulationDynamics.Advance(id, null, ages, observation, underFive: youngest);
+            var expected = PopulationDynamics.Advance(id, null, ages, observation, profile.Mortality, youngest, mobility);
+            var unweighted = PopulationDynamics.Advance(id, null, ages, observation, underFive: youngest, migration: mobility);
             Assert.Equal(observation.Population, ages.Children + ages.WorkingAge + ages.Seniors);
             Assert.Equal(expected.Seniors, ages.Seniors);
             Assert.NotEqual(unweighted.Seniors, ages.Seniors);

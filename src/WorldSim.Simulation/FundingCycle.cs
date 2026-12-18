@@ -55,8 +55,12 @@ internal static class FundingCycle
         if (country.Budget is { } budget && country.Institutions?.HasState != false)
         {
             var target = TargetBalance(openingDebtRatio, debt, stress);
-            // Do not assume that every treasury borrows to the ceiling.
-            if (debt < .60 && budget.PaymentArrears == 0)
+            // Harvests, export rents and tourism receipts can be highly seasonal.
+            // Keep the conservative rule for economies exposed to these cycles.
+            if (country.Progress?.Review?.Annual != null && country.EconomyReport is { } report &&
+                EconomicPeers.Group(country.Id) is not ("agrarian" or "resources" or "islands"))
+                target = FundedBalance(target, debt, stress, report, budget, output);
+            else if (debt < .60 && budget.PaymentArrears == 0)
                 target = Math.Max(target, -.02 * debt * (1 - stress));
             var gap = budget.Balance / output - target;
             if (budget.PaymentArrears > 0 || country.EconomyReport?.Treasury.Rating == "D")
@@ -67,6 +71,23 @@ internal static class FundingCycle
                 Math.Max(ceiling, support - .005));
         }
         return new(vulnerability, Math.Clamp(next, 0, 1), external, support);
+    }
+
+    internal static double FundedBalance(double target, double debt, double stress, EconomicReport report,
+        BudgetAccounts budget, double output)
+    {
+        if (budget.PaymentArrears > 0 || report.Treasury.Rating == "D") return Math.Max(0, target);
+        // Debt dilution from sustained nominal growth allows a measured
+        // deficit. Don't finance permanent commitments with an inflation spike.
+        var growth = Math.Clamp(report.AnnualGrowth ?? .02, -.03, .065);
+        var prices = Math.Clamp(report.Inflation ?? .02, 0, .04);
+        var nominal = Math.Max(0, (1 + growth) * (1 + prices) - 1);
+        var capacity = Math.Clamp(budget.Revenue / output, 0, .35) * .14;
+        var headroom = Math.Clamp((.95 - debt) / .55, 0, 1);
+        var sustainable = -Math.Min(.60, debt) * nominal / (1 + nominal);
+        var speed = headroom * (1 - stress);
+        var goal = target + speed * .45 * (sustainable - target);
+        return Math.Max(goal, -capacity * (1 - stress));
     }
 
     internal static double TargetBalance(double openingDebtRatio, double debtRatio, double stress)

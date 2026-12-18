@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReviewPanel from './ReviewPanel.vue'
 import { computed } from 'vue'
 import { dateFormat, percentLabel as pct } from './format'
 import type { Country, CountryProgress, Region } from './api'
@@ -64,6 +65,7 @@ const recovery = computed(()=>props.report.reconstruction)
       <p>Change in foreign reserves <b>{{ money(change.reservesUsd) }}</b></p>
       <p>Approval change (pp) <b>{{ points(change.approval) }}</b></p>
     </details>
+    <ReviewPanel v-if="!region && report.review" :review="report.review" :mobility="report.mobility" :country="country" :names="names" />
     <details v-if="course">
       <summary>National strategy and promises</summary>
       <p>Primary objective <b>{{ course.priority }}</b></p>

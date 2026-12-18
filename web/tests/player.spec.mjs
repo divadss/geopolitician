@@ -68,6 +68,12 @@ test('player spends credits with preview, private receipt and public history', a
     await expect(panel.locator('article').first()).toContainText('FJI')
     const [news] = await (await request.get(api + '/history?country=CZE')).json()
     expect(news.id).toBe(receipt.eventId)
+    await panel.getByText('Follow this intervention').first().click()
+    await expect(panel.getByText('National indicators over time')).toBeVisible()
+    const outcome = await (await request.get(api + '/outcome?eventId=' + news.id)).json()
+    expect(outcome.root).toBe(news.id)
+    expect(JSON.stringify(outcome)).not.toContain(session.account.id)
+    expect((await request.get(api + '/outcome?eventId=' + news.id + '&date=2000-01-01')).status()).toBe(404)
     expect(JSON.stringify(news)).not.toContain(session.account.id)
     expect(news).not.toHaveProperty('order')
 

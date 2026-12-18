@@ -63,6 +63,29 @@ public sealed partial class SqliteRunStore
         return result;
     }
 
+    public List<WorldEvent> Consequences(Guid branch, string root, DateOnly through, long revision)
+    {
+        using var db = Open();
+        using var query = BranchQuery(db, """
+            WITH RECURSIVE linked(id) AS (
+                SELECT $root
+                UNION
+                SELECT e.id FROM events e JOIN linked l ON json_extract(CAST(e.payload AS TEXT), '$.causeId')=l.id
+                WHERE e.branch=$branch AND e.day <= $day AND e.revision <= $revision
+                LIMIT 51
+            )
+            SELECT e.payload FROM linked l JOIN events e ON e.branch=$branch AND e.id=l.id
+            WHERE l.id<>$root ORDER BY e.day, e.revision, e.id
+            """, branch);
+        query.Parameters.AddWithValue("$root", root);
+        query.Parameters.AddWithValue("$day", through.DayNumber);
+        query.Parameters.AddWithValue("$revision", revision);
+        using var reader = query.ExecuteReader();
+        var result = new List<WorldEvent>();
+        while (reader.Read()) result.Add(Deserialize<WorldEvent>(reader.GetFieldValue<byte[]>(0)));
+        return result;
+    }
+
     public List<WorldEvent> PlayerEvents(Guid branch, string country, DateOnly through, int offset, long maxRevision = long.MaxValue)
     {
         using var db = Open();

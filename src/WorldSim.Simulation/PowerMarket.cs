@@ -279,6 +279,17 @@ internal sealed partial class PowerMarket
         var baseLoad = demand / 12 * scale * normalisation;
         var exporter = ExporterProfile.For(b.Id);
         var elapsed = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
+        // Delayed electrification of industry and households. The opening
+        // intensity gap shrinks as per-capita use approaches a mature grid.
+        if (elapsed > 60 && _scenario.GlobalCalibration)
+        {
+            var perHead = demand * 1e9 / Math.Max(1, population);
+            var gap = Math.Clamp(1 - perHead / 3650, 0, 1);
+            var progress = 1 - Math.Exp(-(elapsed - 60) / 204d);
+            var investment = Math.Clamp((state.Development?.InvestmentShare ?? 0) / .2, 0, 1);
+            var industrial = Math.Clamp((b.Industry - .15) / .35, 0, 1);
+            baseLoad *= 1 + gap * progress * investment * (.51 + .64 * industrial + .33 * Math.Max(0, income - 1));
+        }
         if (EconomicHistory.Emerging(b.Id) is { ElectricityGrowth: > 0 } loadGrowth)
         {
             var access = Math.Max(0, (state.Development?.Rural?.Electricity ?? 0) - (RuralProfile.For(b.Id)?.Electricity ?? 0));
@@ -290,7 +301,16 @@ internal sealed partial class PowerMarket
         if (exporter != null)
         {
             // Industrial electrification and summer cooling above the generic income response.
-            baseLoad *= 1 + exporter.ElectricityGrowth * Math.Clamp(elapsed / 12d, 0, 5);
+            var expansion = Math.Clamp(elapsed / 12d, 0, 5);
+            // After the opening expansion, downstream industry and cooling
+            // still electrify. Slow the uptake as the market matures and
+            // constrain it by financed investment, without promising supply.
+            if (elapsed > 60 && _scenario.GlobalCalibration)
+            {
+                var funded = Math.Clamp((state.Development?.InvestmentShare ?? 0) / .20, 0, 1);
+                expansion += 8 * (1 - Math.Exp(-(elapsed - 60) / 144d)) * funded;
+            }
+            baseLoad *= 1 + exporter.ElectricityGrowth * expansion;
             if (exporter.Gulf) seasonal += .34 * (cooling - .35);
         }
         b.IslandShare = d.Regions.Where(r => Atlas.Islands.Contains(r.Id)).Sum(r =>

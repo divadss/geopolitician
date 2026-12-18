@@ -1,3 +1,17 @@
+[Spotřeba domácností, jednotný trh a ostrovní sítě](calibration/world-households.md) porovnává sedm variant a ověřuje vybranou kalibraci se třemi různými průběhy událostí.
+
+[Produktivita, příjmy a životní úroveň domácností](calibration/world-living.md) porovnává vývoj produktu na pracovníka, reálných příjmů a spotřeby ve dvou 26letých bězích.
+
+[Inflace, kurzy a spotřeba domácností](calibration/world-prices.md) porovnává vývoj cen, měn a reálných nákupů na obyvatele ve 198 výchozích správách.
+
+[Obchod a devizové rezervy](calibration/world-trade.md) porovnává dovoz, vývoz a rezervy ve dvou bězích a sleduje i největší odchylky jednotlivých zemí.
+
+[Kalibrace dluhu, růstu a rezerv](calibration/world-macro.md) porovnává roční odchylky let 2000–2025 a výsledky tří pětiletých běhů.
+
+[Vývoj států a kontrola více běhů](calibration/world-ensemble.md) popisuje změny simulace, výroční zprávy a srovnání výsledků podle skupin zemí.
+
+[Nová kalibrace světa](calibration/world-tuning.md) porovnává vývoj všech 198 výchozích správ včetně veřejného dluhu a doplněných historických řad.
+
 [Kalibrace 198 správ a dlouhodobá kontrola světa](calibration/world-planning.md) popisuje pravidla od generace 14, srovnání s roky 2000–2025 a postup spuštění.
 
 [Výsledky po úpravách koalic](AUDIT-COALITIONS-AFTER.md) zahrnují změny obchodních omezení, přímé účasti a mírových dohod.

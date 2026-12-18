@@ -2,7 +2,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFunding, double FlexibleTransfers, SovereignCredit? Credit = null)
+internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFunding, double FlexibleTransfers, SovereignCredit? Credit = null, double SupplementaryShare = 0,
+    double ExtraTransfers = 0)
 {
     private static readonly int[] ReviewHorizons = [3, 12, 36];
 
@@ -62,6 +63,54 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             funding = Math.Min(funding, available / (openingOutput * 0.20));
         }
         return new(payrollRate, funding, 1 - pressure * spendingAdjustment, credit);
+    }
+
+    // Update the appropriation from the last settled balance. Additional services
+    // must still pass through public payroll, procurement and treasury settlement.
+    internal static FiscalPolicy Services(FiscalPolicy plan, CountryState government, double output,
+        double opening, double years)
+    {
+        if (years <= 5 || opening <= 0 || output <= 0 || plan.Credit == null ||
+            government.Budget is not { } last || government.EconomyReport is not { History.Length: > 0 } report ||
+            government.Institutions is { HasState: false } or { UsesMoney: false }) return plan;
+        var stress = report.Funding?.Stress ?? 0;
+        var room = Math.Clamp(1 - report.Treasury.DebtRatio / .95, 0, 1);
+        var access = Math.Clamp(plan.Credit.Value.Limit / output / SovereignCredit.NormalAccess, 0, 1);
+        var social = NationalPlanning.Weight(government.Progress?.Course, "Households");
+        var prudence = NationalPlanning.Weight(government.Progress?.Course, "Solvency");
+        var flexibility = government.Id == "CHE" ? .1 : 1 - .5 * prudence;
+        var deficit = (.035 + .009 * social - .014 * NationalReviewModel.Policy(government, "Solvency")) * room * access * flexibility * (1 - stress);
+        // Expansion of services and benefits in a growing tax base. A
+        // government can borrow only against recurring receipts and credit.
+        var receipts = Math.Clamp(last.Revenue / output, 0, .35);
+        var headroom = Math.Clamp(1 - report.Treasury.DebtRatio / .75, 0, 1);
+        var investment = Math.Clamp(((government.Development?.InvestmentShare ?? .12) - .12) / .16, 0, 1);
+        var scale = EconomicPeers.Group(government.Id) switch
+        {
+            "industrializing" => .14 + .09 * investment,
+            "agrarian" or "mixed" => .08 + .06 * investment,
+            "advanced" => .04 + .04 * investment,
+            _ => 0
+        };
+        deficit += scale * receipts * headroom * access * flexibility * (1 - stress);
+        var balance = (last.Balance - last.PaymentArrears) / output;
+        var change = .12 * Math.Clamp(balance + deficit, -.06, .045);
+        var ceiling = Math.Min(.21, (.6 + scale) * last.Revenue / output) * Math.Clamp((years - 5) / 4, 0, 1);
+        var share = Math.Clamp(last.SupplementaryShare + change, 0, Math.Max(0, ceiling));
+        if (last.PaymentArrears > 0 || access < .25 || stress > .5)
+            share = Math.Min(share, .90 * last.SupplementaryShare);
+        var unit = Economy.PublicServiceBudget(opening, Math.Max(.01, report.History[^1].Prices));
+        // Civil capacity cannot expand in proportion to nominal GDP during
+        // hyperinflation. Pay the remaining allocation as household benefits,
+        // outside public production and above the pension floor.
+        var services = Math.Min(.30 * plan.CivilFunding, (.28 - .10 * social) * share * output / unit);
+        var benefits = Math.Max(0, share * output - services * unit);
+        return plan with
+        {
+            CivilFunding = plan.CivilFunding + services,
+            ExtraTransfers = benefits / opening,
+            SupplementaryShare = share
+        };
     }
 
     public static TaxDecision? ReviewIncomeTax(CountryDefinition country, CountryState government, DateOnly date,

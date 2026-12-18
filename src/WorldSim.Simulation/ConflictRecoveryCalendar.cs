@@ -311,14 +311,22 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                 if (scenario.GlobalCalibration && month.Year > 2025)
                 {
                     var cohort = PopulationDynamics.CohortRates(development);
+                    var nation = countries[_home[rate.RegionId]];
+                    var affordability = (nation.EconomyReport?.Housing.RentBurden ?? .26) - .26;
+                    var income = development.Observation.RealOutputUsd * 12e6 / Math.Max(1L, development.Observation.Population);
+                    var means = Math.Clamp(Math.Log(1 + income / 3000) / 3, 0, 1);
+                    var life = nation.Progress?.LifeExpectancy ?? 70;
+                    var families = Math.Clamp(1 - .30 * affordability + .035 * (means - .4) +
+                        .025 * NationalReviewModel.Policy(nation, "Households"), .85, 1.08);
+                    var survival = Math.Clamp(1 - .006 * (life - 70) - .03 * (means - .4), .86, 1.18);
                     var birthWeight = PopulationDynamics.CohortWeight(month, born?.Year ?? scenario.Start.Year);
                     var deathWeight = PopulationDynamics.CohortWeight(month, died?.Year ?? scenario.Start.Year);
                     // Retain local differences without multiplying the new age distribution
                     // by the old fertility and mortality adjustment a second time.
                     var localBirths = anchor?.BirthRate is > 0 ? rate.AnnualBirthRate / anchor.BirthRate.Value : 1;
                     var localDeaths = anchor?.DeathRate is > 0 ? rate.AnnualOrdinaryDeathRate / anchor.DeathRate.Value : 1;
-                    birthRate += birthWeight * (cohort.Births * localBirths * DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5) - birthRate);
-                    deathRate += deathWeight * (cohort.Deaths * localDeaths - deathRate);
+                    birthRate += birthWeight * (cohort.Births * families * localBirths * DevelopmentPlanning.BirthWeight(rate.RegionId, policy, .5) - birthRate);
+                    deathRate += deathWeight * (cohort.Deaths * survival * localDeaths - deathRate);
                 }
             }
             if (state.PlayerEffects?.GetValueOrDefault(rate.RegionId) is { } effect)
