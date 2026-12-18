@@ -440,7 +440,8 @@ public sealed partial class WorldEngine
                     transit / quote);
             }
             var living = EnterpriseEconomy.Households(country, finance, housingMarket, labour, available, spending, savings,
-                payroll, essential, treasury.Progressive, livelihoods, allocated ? groupExpenses : null);
+                payroll, essential, treasury.Progressive, livelihoods, allocated ? groupExpenses : null,
+                _scenario.Countries[index].OpeningDemand?.IncomeShares);
             var real = observation.RealOutputUsd;
             var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
                 nominal, realIndustry, realServices, harvest, realEnergy, -imports)
@@ -462,7 +463,8 @@ public sealed partial class WorldEngine
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
                 _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,
                 _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
-                links?[index].BookedProfitUsd ?? 0);
+                links?[index].BookedProfitUsd ?? 0,
+                pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board");
             if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
                 external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with

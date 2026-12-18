@@ -1,4 +1,5 @@
 """Offline checks for conversions, missing data and both regression guards."""
+import json
 import runpy
 import tempfile
 import unittest
@@ -8,6 +9,118 @@ audit = runpy.run_path(str(Path(__file__).with_name("world-validation.py")))
 
 
 class WorldValidation(unittest.TestCase):
+    def test_opening_supplement_never_overwrites_or_looks_ahead(self):
+        catalogs = audit["SCENARIO"].parents[1] / "catalogs"
+        primary = json.loads((catalogs / "opening-calibration-2000.json").read_text())["countries"]
+        observations = json.loads((catalogs / "opening-economy-2000.json").read_text())
+        self.assertEqual(len(observations), len({(r["country"], r["field"]) for r in observations}))
+        for r in observations:
+            code, field = r["country"], r["field"]
+            self.assertNotIn(code, {"MNE", "SDS"})
+            self.assertNotIn(field, primary[code])
+            self.assertTrue(r["source"])
+            self.assertLessEqual(r["year"], 1999 if field == "preOpeningGrowth" else 2000)
+            self.assertGreaterEqual(r["year"], 1995)
+            if field == "incomeShares":
+                self.assertEqual(len(r["values"]), 5)
+                self.assertEqual(r["values"], sorted(r["values"]))
+                self.assertAlmostEqual(sum(r["values"]), 1, delta=.003)
+            else:
+                self.assertEqual(len(r["values"]), 1)
+        # The source records dissaving even though it cannot finance any new projects.
+        lookup = {(r["country"], r["field"]): r["values"][0] for r in observations}
+        self.assertLess(lookup["SLE", "grossSavingShare"], 0)
+        self.assertAlmostEqual(lookup["TWN", "investmentShare"], 2718886 / 10328549)
+        self.assertNotIn(("ARG", "incomeShares"), lookup)  # Urban only
+        self.assertNotIn(("AGO", "incomeShares"), lookup)  # Consumption survey
+
+    def test_complete_opening_covers_every_active_country_without_circular_estimates(self):
+        catalogs = audit["SCENARIO"].parents[1] / "catalogs"
+
+        def read(name):
+            return json.loads((catalogs / f"{name}-2000.json").read_text())
+
+        fields = {"consumptionShare", "investmentShare", "preOpeningGrowth", "openingGrowth",
+                  "monthlyHours", "productivity", "researchOutputShare", "incomeShares", "grossSavingShare",
+                  "bankCapitalShare", "privateCreditShare", "nonperformingShare"}
+        active = {r["id"] for r in json.loads(audit["SCENARIO"].read_text())["countries"]} - {"SDS", "MNE"}
+        self.assertEqual(len(active), 198)
+        primary = read("opening-calibration")["countries"]
+        covered = {(code, field) for code in active for field in fields if field in primary.get(code, {})}
+        covered.update((r["country"], r["field"]) for r in read("opening-economy"))
+        for r in read("banking"):
+            covered.update((r["countryId"], field)
+                           for field in ("bankCapitalShare", "privateCreditShare", "nonperformingShare"))
+        completion = read("opening-economy-completion")
+        direct = covered | {(r["country"], r["field"]) for r in completion
+                            if r["source"] not in {"peers", "GFDD-returns"}}
+        for r in completion:
+            code, field = r["country"], r["field"]
+            self.assertNotIn((code, field), covered)
+            self.assertTrue(1995 <= r["year"] <= (1999 if field == "preOpeningGrowth" else 2000))
+            self.assertEqual(len(r["values"]), 5 if field == "incomeShares" else 1)
+            if r["source"] == "peers":
+                self.assertEqual(len(r["peers"]), 7)
+                self.assertEqual(len(set(r["peers"])), 7)
+                self.assertNotIn("PRK", r["peers"])
+                self.assertNotIn(code, r["peers"])
+                self.assertTrue(all((peer, field) in direct for peer in r["peers"]))
+            if field == "incomeShares":
+                self.assertAlmostEqual(sum(r["values"]), 1, places=7)
+                self.assertEqual(r["values"], sorted(r["values"]))
+                self.assertGreater(min(r["values"]), 0)
+            covered.add((code, field))
+        self.assertEqual(covered, {(code, field) for code in active for field in fields})
+        # The urban-only and expenditure surveys rejected above must stay excluded.
+        for code in ("ARG", "AGO"):
+            source = next(r["source"] for r in completion if (r["country"], r["field"]) == (code, "incomeShares"))
+            self.assertEqual(source, "SWIID")
+
+    def test_opening_proxies_keep_units_and_reject_inconsistent_capital(self):
+        methods = runpy.run_path(str(Path(__file__).with_name("complete-opening-economy.py")))
+        catalogs = audit["SCENARIO"].parents[1] / "catalogs"
+        rows = json.loads((catalogs / "opening-economy-completion-2000.json").read_text())
+        for row in rows:
+            if row["source"] == "SWIID":
+                self.assertEqual(row["field"], "incomeShares")
+                expected = methods["quintiles"](row["gini"])
+                self.assertEqual(row["values"], [round(value, 9) for value in expected])
+        with self.assertRaises(ValueError):
+            methods["quintiles"](36.2)
+        data = {("AAA", f"GFDD.EI.{key:02}", 2000): value
+                for key, value in [(5, 1), (6, 10), (9, 1.5), (10, 15)]}
+        self.assertEqual(methods["capital"](data, "AAA"), (2000, .1))
+        data["AAA", "GFDD.EI.10", 2000] = 9
+        self.assertIsNone(methods["capital"](data, "AAA"))
+        data["AAA", "GFDD.EI.10", 2000] = 0
+        self.assertIsNone(methods["capital"](data, "AAA"))
+
+    def test_regional_inputs_match_opening_territories_and_years(self):
+        catalogs = audit["SCENARIO"].parents[1] / "catalogs"
+        world = json.loads(audit["SCENARIO"].read_text())
+        data = json.loads((catalogs / "regional-economy-2000.json").read_text())
+        regions = {r["id"]: c["id"] for c in world["countries"] for r in c["regions"]}
+        covered = json.loads((catalogs / "regional-output-2000.json").read_text())["countries"]
+        self.assertEqual(data["year"], int(world["start"][:4]))
+        for region, row in data["output"].items():
+            self.assertNotIn(region, covered.get(regions[region], {}).get("regionalGdp", {}))
+            self.assertGreater(row["relativeOutput"], 0)
+            self.assertGreater(row["cells"], 0)
+        for region, site in data["power"].items():
+            self.assertIn(region, regions)
+            self.assertGreater(site["plants"], 0)
+            self.assertGreater(site["capacityMW"], 0)
+        for field in ("hours", "areaHours", "activity", "unemployment"):
+            for code, row in data[field].items():
+                self.assertIn(code, regions.values())
+                self.assertTrue(1995 <= row["year"] <= data["year"])
+                self.assertTrue(row["survey"])
+                if field in ("hours", "areaHours"):
+                    keys = ("industry", "services") if field == "hours" else ("urban", "rural")
+                    self.assertTrue(all(5 <= row[k] <= 85 for k in keys))
+                else:
+                    self.assertTrue(all(0 <= row[k] <= 1 for k in ("urban", "rural")))
+
     def test_accounting_units(self):
         quote = audit["quote"]
         for code in ("ZWD", "MZM", "ZMK"):
@@ -104,6 +217,10 @@ class WorldValidation(unittest.TestCase):
         self.assertAlmostEqual(52418, refs["USA", 2024]["income"])
         self.assertEqual(100, refs["CZE", 2010]["income"])
         self.assertGreater(refs["UGA", 2024]["productivity"], 0)
+        self.assertAlmostEqual(1350.3284274, refs["CHN", 2000]["income"])
+        self.assertAlmostEqual(7599.28853995, refs["CHN", 2023]["income"])
+        self.assertAlmostEqual(19201.0594567, refs["CAN", 2000]["income"])
+        self.assertEqual(38, sum("income" in row for (_, year), row in refs.items() if year == 2000))
         self.assertNotIn("income", refs["CHN", 2024])
         self.assertNotIn("productivity", refs["PLW", 2024])
 

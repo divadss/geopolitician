@@ -319,6 +319,20 @@ public sealed class MarketTests
         Close(0, result.CurrentUsd + result.PortfolioUsd + result.InterventionUsd);
         Assert.True(result.FloatingAfterCrisis);
         Assert.False(Shock(false).FloatingAfterCrisis);
+
+        ExternalAccounts Board(double credibility)
+        {
+            var country = stressed with
+            {
+                EconomyReport = prior with { External = prior.External with { ReservesUsd = 5, Credibility = credibility } }
+            };
+            return EconomicFinance.External(country, 100, 0, 120, 0, 0, 0, 0, .15, .02, true, .9, currencyBoard: true);
+        }
+        var stable = Board(.9);
+        Close(0, stable.ReservesUsd);
+        Assert.True(stable.ExchangePressure > .05);
+        Assert.False(stable.FloatingAfterCrisis);
+        Assert.True(Board(.2).FloatingAfterCrisis);
     }
 
     [Fact]

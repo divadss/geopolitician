@@ -55,7 +55,12 @@ public sealed class CivilCalibrationTests
 
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();
-        Assert.Equal(70.6, opening.Regions.Single(r => r.Id == "CZ-32").Satisfaction, 8);
+        var initial = opening.Regions.ToDictionary(r => r.Id);
+        var czechRegions = governments["CZE"].Regions;
+        Assert.Equal(70.6, czechRegions.Sum(r => r.Population * initial[r.Id].Satisfaction)
+            / czechRegions.Sum(r => r.Population), 8);
+        Assert.Equal(plzen.Opening!.Satisfaction, initial[plzen.Id].Satisfaction, 8);
+        Assert.NotEqual(initial["CZ-10"].Satisfaction, initial[plzen.Id].Satisfaction);
         var settled = engine.Advance(opening with { Date = new(2000, 1, 31) }, true);
         var regions = settled.Regions.ToDictionary(r => r.Id);
         Assert.NotNull(regions["CZ-32"].Community);

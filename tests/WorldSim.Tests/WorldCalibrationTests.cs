@@ -269,11 +269,129 @@ public sealed class WorldCalibrationTests
         });
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(.10, .025)]
+    [InlineData(.20, .05)]
+    [InlineData(.25, .0625)]
+    [InlineData(.40, .25)]
+    [InlineData(1, 1)]
+    [InlineData(1.5, 1.25)]
+    public void RegionalServicesScaleDownOverheadButStillRequireFunding(double funding, double expected)
+    {
+        Assert.Equal(expected, PublicServiceModel.OperatingCapacity(funding), 10);
+    }
+
+    private static double Jobs(RegionDefinition r) => r.Population * r.Opening!.LaborForceShare * r.Opening.Employment;
+
+    private static double AverageHours(CountryDefinition c) =>
+        c.Regions.Sum(r => Jobs(r) * r.Labor!.MonthlyHoursPerJob) / c.Regions.Sum(Jobs);
+
+    [Fact]
+    public void RegionalDifferencesPreserveNationalControlsAndLocalSurveys()
+    {
+        var scenario = Load();
+        var countries = scenario.Countries.Where(c => c.Regions.Length > 1).ToDictionary(c => c.Id);
+        var rates = scenario.Security!.VitalRates!.Value.ToDictionary(r => r.RegionId);
+        Assert.Equal(190, countries.Count);
+        Assert.Equal(3462, countries.Values.Sum(c => c.Regions.Length));
+        foreach (var (id, country) in countries)
+        {
+            var rows = country.Regions;
+            void Varies(Func<RegionDefinition, double> value, string field)
+            {
+                var min = rows.Min(value);
+                var max = rows.Max(value);
+                Assert.True(max - min > 1e-7 * max, $"{id} {field} is identical in every region.");
+            }
+            Varies(r => r.MonthlyOutputMillions / r.Population, "output per resident");
+            Varies(r => r.IndustrialShare, "industry");
+            Varies(r => r.Labor!.IndustrialJobShare, "industrial employment");
+            Varies(r => r.OpeningTechnology, "technology");
+            Varies(r => rates[r.Id].AnnualBirthRate, "birth rate");
+            Varies(r => rates[r.Id].AnnualOrdinaryDeathRate, "death rate");
+            if (id is "NRU" or "SGP")
+                Assert.All(rows, r => Assert.Equal(1d, r.OpeningUrban!.Value, 8));
+            else
+                Varies(r => r.OpeningUrban!.Value, "urban population share");
+            Varies(r => r.Labor!.MonthlyHoursPerJob, "working time");
+            Varies(r => r.Labor!.WageMultiplier, "wages");
+            Varies(r => r.Opening!.LaborForceShare, "participation");
+            Varies(r => r.Opening!.Employment, "employment");
+            Varies(r => r.Opening!.PurchasingPower, "purchasing power");
+            Varies(r => r.Opening!.HealthCoverage, "health");
+            Varies(r => r.Opening!.Satisfaction, "satisfaction");
+            if (rows.Any(r => r.Opening!.EducationCoverage < 1))
+                Varies(r => r.Opening!.EducationCoverage, "education");
+            Varies(r => r.EssentialEnergy / r.Population, "household energy");
+            Varies(r => r.IndustrialEnergy / r.Population, "industrial energy");
+            Varies(r => r.EnergyProduction / r.Population, "generation");
+        }
+
+        // Reweighting the labour force must not change actual job counts
+        // or the mix of industrial work and hours in the Czech surveys.
+        var cz = countries["CZE"];
+        Assert.Equal(4718528.023960814, cz.Regions.Sum(Jobs), 5);
+        Assert.Equal(1925288.877222216, cz.Regions.Sum(r => Jobs(r) * r.Labor!.IndustrialJobShare), 5);
+        Assert.Equal(157.095291242, AverageHours(cz), 8);
+        var germany = countries["DEU"].Regions;
+        Assert.Equal(50, germany.Sum(r => r.EnergyProduction), 8);
+        Assert.Equal(20, germany.Sum(r => r.EssentialEnergy), 8);
+        Assert.Equal(30, germany.Sum(r => r.IndustrialEnergy), 8);
+        var argentina = countries["ARG"].Regions;
+        Assert.Equal(23683.6458327, argentina.Sum(r => r.MonthlyOutputMillions), 6);
+        double PerResident(string id)
+        {
+            var region = argentina.Single(r => r.Id == id);
+            return region.MonthlyOutputMillions / region.Population;
+        }
+        Assert.True(PerResident("AR-C") > PerResident("AR-B"));
+        var singapore = countries["SGP"].Regions;
+        Assert.Equal(.012696, singapore.Sum(r => r.Population * rates[r.Id].AnnualBirthRate) / singapore.Sum(r => r.Population), 10);
+        Assert.Equal(.004427, singapore.Sum(r => r.Population * rates[r.Id].AnnualOrdinaryDeathRate) / singapore.Sum(r => r.Population), 10);
+    }
+
     private static void CheckOpeningFinance(Scenario scenario, WorldState state)
     {
         var definitions = scenario.Banking!.Value.ToDictionary(b => b.CountryId);
         Assert.Equal(200_000, definitions["CZE"].Opening.NonperformingLoans);
         Assert.Equal(68_112.7, definitions["SVK"].Opening.NonperformingLoans);
+        Assert.Equal(.224, definitions["CHN"].Opening.NonperformingShare, 10);
+        Assert.Equal(.306, definitions["MDA"].Opening.CapitalRatio, 10);
+        var taiwan = scenario.Countries.Single(c => c.Id == "TWN").OpeningDemand!;
+        Assert.Equal((1.20 + .552434035) / 3, taiwan.ConsumptionShare, 8);
+        Assert.Equal((.48 + .26323988) / 3, taiwan.InvestmentShare, 8);
+        Assert.Equal((.40 + .29561103) / 3, taiwan.GrossSavingShare, 8);
+        Assert.Equal(.40 / 3, scenario.Countries.Single(c => c.Id == "SLE").OpeningDemand!.GrossSavingShare, 8);
+        Assert.Equal(.0006517, scenario.Countries.Single(c => c.Id == "ECU").ResearchOutputShare);
+        Assert.All(scenario.Countries, country =>
+        {
+            Assert.True(country.ResearchOutputShare > 0, country.Id);
+            var shares = country.OpeningDemand!.IncomeShares!;
+            Assert.Equal(5, shares.Count);
+            Assert.InRange(shares.Sum(), .997, 1.003);
+            Assert.All(country.Regions, region => Assert.True(region.Labor?.MonthlyHoursPerJob > 0, region.Id));
+        });
+        Assert.Equal(.627, scenario.Countries.Single(c => c.Id == "ZAF").OpeningDemand!.IncomeShares![4], 8);
+        var kenya = scenario.Countries.Single(c => c.Id == "KEN");
+        Assert.Equal(39.74 * 52 / 12, AverageHours(kenya), 6);
+        Assert.True(kenya.Regions.Single(r => r.Id == "KE-110").Labor!.MonthlyHoursPerJob > AverageHours(kenya));
+        Assert.Equal(.204392323, definitions["BIH"].Opening.CapitalRatio, 8);
+        var palau = scenario.Countries.Single(c => c.Id == "PLW");
+        Assert.Equal(.004285827, palau.ResearchOutputShare);
+        Assert.InRange(palau.Regions[0].OpeningTechnology, .8, .999);
+        Assert.InRange(palau.OpeningDemand!.IncomeShares![4], .43, .45);
+        // National income surveys have very different upper quintiles. The monthly
+        // household budget must preserve that difference after policy and taxes.
+        double TopShare(string id)
+        {
+            var groups = state.Countries.Single(c => c.Id == id).EconomyReport!.Households.Groups;
+            return groups[4].Income / groups.Sum(g => g.Income);
+        }
+        Assert.InRange(TopShare("BRA"), .53, .74);
+        Assert.InRange(TopShare("CZE"), .27, .45);
+        Assert.InRange(TopShare("AGO"), .45, .66);
+        Assert.InRange(TopShare("ARG"), .42, .62);
         var india = definitions["IND"].Opening;
         Assert.Equal(.058, india.CapitalRatio, 10);
         Assert.Equal(.147, india.NonperformingShare, 10);
@@ -329,12 +447,17 @@ public sealed class WorldCalibrationTests
         Assert.Equal(0.958, prague.Employment, 8);
         Assert.Equal(0.84, opening.Regions.Single(region => region.Id == "CZ-42").Employment, 8);
         Assert.InRange(prague.PurchasingPower, 230, 238);
-        Assert.InRange(prague.Technology, 0.71, 0.73);
+        var czech = scenario.Countries.Single(c => c.Id == "CZE");
+        var nationalTechnology = czech.Regions.Sum(r => r.OpeningTechnology * r.MonthlyOutputMillions) /
+            czech.Regions.Sum(r => r.MonthlyOutputMillions);
+        Assert.Equal(.7185518979169145, nationalTechnology, 10);
+        Assert.True(prague.Technology > nationalTechnology);
         Assert.Equal(prague.Technology, prague.TechnologyReference);
         Assert.Equal(prague.Technology, opening.Technology!.Countries.Single(country => country.CountryId == "CZE").Knowledge.Industry);
         Assert.Equal(scenario.Countries.Single(country => country.Id == "CZE").Regions.Single(region => region.Id == "CZ-10")
             .MonthlyOutputMillions, prague.NominalOutput);
-        Assert.Equal(122.16148374, german.Labor!.MonthlyHoursPerJob, 8);
+        Assert.Equal(122.16148374, AverageHours(scenario.Countries.Single(c => c.Id == "DEU")), 8);
+        Assert.NotEqual(german.Labor!.MonthlyHoursPerJob, berlin.Labor!.MonthlyHoursPerJob);
         Assert.Equal(0.041, opening.Countries.Single(country => country.Id == "DEU").Banking!.Balance.CapitalRatio, 10);
         Assert.Contains(opening.Regions, region => region.EnergyCoverage < 1);
         Assert.All(opening.EnergyFlows, flow => Assert.Equal(0, flow));

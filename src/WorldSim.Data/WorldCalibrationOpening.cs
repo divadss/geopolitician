@@ -30,11 +30,17 @@ internal sealed partial class WorldCalibration
             incomeCoverage.Sum(region => (double)_opening.Regions[region.Id].IncomePerResident!.Value * region.Population) /
             incomeCoverage.Sum(region => region.Population);
         var tech = national?.Productivity is { } productivity ? Math.Clamp(Math.Sqrt(productivity), 0.4, 1.6) : 1;
+        // Use the same partial adjustment for equipment and the mature
+        // component of growth when TFP comes from comparable economies.
+        // Otherwise new investment earns a catch-up return on top of the original trend.
+        const double peerWeight = .20;
+        if (national?.EstimatedProductivity == true) tech = 1 + peerWeight * (tech - 1);
         var season = national?.ElectricityUse is { } electricityUse ? Normalize(electricityUse, 12) : null;
         // Smooth unusually strong pre-opening cycles in mature economies. Regional technology
         // and capital investment also raise output independently of the demand trend.
         var trend = Math.Clamp(national?.PreOpeningGrowth ?? .02, 0, .05);
         var maturity = Math.Clamp(((national?.Productivity ?? .35) - .35) / .65, 0, 1);
+        if (national?.EstimatedProductivity == true) maturity *= peerWeight;
         trend *= 1 - .58 * maturity;
         var investment = national?.InvestmentShare ?? .24;
         var saving = national?.GrossSavingShare ?? .20;
@@ -172,7 +178,7 @@ internal sealed partial class WorldCalibration
             Historical = national?.Historical ?? country.Historical,
             OpeningDemand = new(Math.Clamp(national?.ConsumptionShare ?? 0.60, 0.38, 0.72),
                 Math.Clamp(investment, .09, 1 - Math.Clamp(national?.ConsumptionShare ?? .60, .38, .72)),
-                trend, saving, cycle, oilExpansion, openingOil, openingGas),
+                trend, saving, cycle, oilExpansion, openingOil, openingGas, national?.IncomeShares),
             Regions = [.. country.Regions.Select(region =>
             {
                 var local = _opening.Regions.GetValueOrDefault(region.Id);

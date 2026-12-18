@@ -258,7 +258,7 @@ internal static class EconomicFinance
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
-        bool commonCurrency = false, double integration = 0, double bookedProfit = 0)
+        bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -448,8 +448,11 @@ internal static class EconomicFinance
         }
         var run = risk > .02 || flight > .35 || (risk > 0 || flight > .1) &&
             previous?.ExchangePressure > .08 && pressure > .08;
+        // A currency board separates the monetary base from Treasury financing.
+        // Losing the peg also requires capital flight or a loss of confidence.
+        var boardRun = !currencyBoard || flight > .35 || credibility < .5;
         var floating = previous?.FloatingAfterCrisis == true || (peg || band) && !euroMember && !commonCurrency &&
-            reserves < .01 * output && pressure > .05 && run;
+            reserves < .01 * output && pressure > .05 && run && boardRun;
         var regime = inflation switch
         {
             null => "Building history",

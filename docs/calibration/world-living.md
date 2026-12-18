@@ -8,7 +8,10 @@ Tato kalibrace navazuje na [ceny a spotřebu](world-prices.md). Základ tvoří 
 - **Reálný příjem na obyvatele** vychází z měsíčního disponibilního příjmu domácností po vypořádání daní, odvodů, transferů a přeshraničních plateb. Účet zahrnuje i spotřebovanou potravinovou pomoc a vlastní spotřebu produkce. Částka se dělí cenovým indexem regionu a výchozím kurzem. Roční součet dělíme průměrem populace na začátku a konci roku. V Evropě kontrolujeme [upravený hrubý disponibilní příjem domácností na osobu ve stálých cenách](https://ec.europa.eu/eurostat/databrowser/view/nasa_10_ki/default/table?lang=en) a v USA [reálný osobní disponibilní příjem na obyvatele podle BEA](https://fred.stlouisfed.org/series/A229RX0A048NBEA). Řady se liší pokrytím veřejných služeb poskytovaných v naturáliích, zejména zdravotnictví a školství. Srovnání je orientační.
 - **Životní úroveň** ověřujeme přes [reálnou spotřebu na osobu](world-consumption.csv) do roku 2024. Příjem domácnosti mohou také uspořit. Samotné zvýšení příjmů tedy nezaručí vyšší nákupy. Kvalitu veřejných služeb, rozdělení životní úrovně uvnitř země ani subjektivní spokojenost tímto měřítkem přímo neověřujeme.
 
-Nový [kontrolní soubor](world-living.csv) obsahuje 4 443 pozorování produktivity pro 172 zemí a 800 pozorování příjmů pro 32 zemí. Hodnotu za rok 2000 má 171, respektive 29 zemí. Další mezery snižují počet srovnatelných zemí v jednotlivých letech. Audit chybějící údaje nedoplňuje. V modelu se příjmy a nákupy vztahují ke všem obyvatelům spravovaných regionů. Platí také [omezení územního srovnání](world-prices.md). Kontrolní řady zůstávají mimo běžící hru.
+Původní verze [kontrolního souboru](world-living.csv) pro výsledky tohoto auditu obsahovala 4 443 pozorování produktivity pro 172 zemí a 800 pozorování příjmů pro 32 zemí. Hodnotu za rok 2000 mělo 171, respektive 29 zemí. Další mezery snižují počet srovnatelných zemí v jednotlivých letech. Audit chybějící údaje nedoplňuje. V modelu se příjmy a nákupy vztahují ke všem obyvatelům spravovaných regionů. Platí také [omezení územního srovnání](world-prices.md). Kontrolní řady zůstávají mimo běžící hru.
+
+Při [doplnění ekonomických vstupů](opening-economy.md) přibylo v kontrolním souboru 220 dalších ročních hodnot za Austrálii, Brazílii, Čínu, Japonsko, JAR, Kanadu, Jižní Koreu, Nový Zéland a Spojené království. Celkem máme 1 020 pozorování příjmů ve 41 zemích, z toho 38 zemí se základem v roce 2000. Pro novou skupinu počítáme čistý disponibilní příjem domácností a neziskových institucí na osobu ve stálých cenách. Podíl čistého disponibilního příjmu B6N a konečné spotřeby P3 ze stejného ročního účtu OECD v domácí měně násobíme objemem spotřeby OSN ve stálých cenách a dělíme počtem obyvatel. Jde o odvozenou kontrolní řadu. Zahrnuje spotřební deflátor a liší se od upraveného hrubého příjmu Eurostatu. Porovnáváme vývoj uvnitř zemí. U žádné země nespojujeme příjmové řady různých poskytovatelů a nedoplňujeme chybějící roky interpolací.
+
 
 ## Rozpočty domácností
 
@@ -116,12 +119,14 @@ python scripts/world-validation.py --years 26 --seed 42 --out /tmp/living-42
 python scripts/world-ensemble.py --reports /tmp/living-26/audit.json /tmp/living-42/audit.json --out /tmp/living-ensemble
 ```
 
-K obnovení historického souboru slouží `python scripts/world-living.py <adresář>`. Skript používá mapování ISO 3166-1 z balíčku `iso-codes`, jehož umístění lze změnit volbou `--iso`. Do adresáře patří následující tři soubory.
+K obnovení historického souboru slouží `python scripts/world-living.py <adresář>`. Skript používá mapování ISO 3166-1 z balíčku `iso-codes`, jehož umístění lze změnit volbou `--iso`. Do adresáře patří následující soubory. Pro obě tabulky OECD lze zadat samostatný adresář volbou `--oecd`.
 
 | Soubor | Zdroj a řada |
 |---|---|
 | `SL.GDP.PCAP.EM.KD.json` | [World Development Indicators](https://api.worldbank.org/v2/country/all/indicator/SL.GDP.PCAP.EM.KD?format=json&per_page=20000), jedna úplná stránka |
 | `eu.json` | [Eurostat, roční sektorové účty](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_ki?lang=en&freq=A), S14_S15, B7G_R_HAB_2010 |
 | `usa.csv` | [BEA přes FRED](https://fred.stlouisfed.org/graph/fredgraph.csv?id=A229RX0A048NBEA), A229RX0A048NBEA |
+| `balance.csv` | [OECD, roční sektorové účty](https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NASEC10@DF_TABLE13_BAL,1.1/?format=csvfilewithlabels), S1M, B6N |
+| `expense.csv` | [OECD, roční výdaje](https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NASEC10@DF_TABLE13_EXP,1.1/?format=csvfilewithlabels), S1M, P3 |
 
 Zveřejňovatelé mohou historické řady revidovat. Pro přesné opakování výsledků použijte soubor v repozitáři. Výchozí simulaci jsme spustili se stejným rozšířeným měřením před změnou mechanismů. Starší výstup bez měsíčních součtů příjmů a počtů pracovníků lze číst i nadále, chybějící ukazatele v něm nelze zpětně odvodit z HDP.

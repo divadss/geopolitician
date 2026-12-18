@@ -1,0 +1,2819 @@
+{
+  "year": 2000,
+  "output": {
+    "AR-A": {
+      "relativeOutput": 0.401387,
+      "cells": 27
+    },
+    "AR-B": {
+      "relativeOutput": 1.4734488,
+      "cells": 47
+    },
+    "AR-C": {
+      "relativeOutput": 1.8355862,
+      "cells": 1
+    },
+    "AR-D": {
+      "relativeOutput": 0.778698,
+      "cells": 14
+    },
+    "AR-E": {
+      "relativeOutput": 0.6519264,
+      "cells": 14
+    },
+    "AR-F": {
+      "relativeOutput": 0.5744708,
+      "cells": 17
+    },
+    "AR-G": {
+      "relativeOutput": 0.3453753,
+      "cells": 24
+    },
+    "AR-H": {
+      "relativeOutput": 0.3562978,
+      "cells": 19
+    },
+    "AR-J": {
+      "relativeOutput": 0.5049729,
+      "cells": 18
+    },
+    "AR-K": {
+      "relativeOutput": 0.4488992,
+      "cells": 20
+    },
+    "AR-L": {
+      "relativeOutput": 0.7271792,
+      "cells": 25
+    },
+    "AR-M": {
+      "relativeOutput": 0.6329508,
+      "cells": 25
+    },
+    "AR-N": {
+      "relativeOutput": 0.4046037,
+      "cells": 10
+    },
+    "AR-P": {
+      "relativeOutput": 0.3567807,
+      "cells": 16
+    },
+    "AR-Q": {
+      "relativeOutput": 1.0795863,
+      "cells": 19
+    },
+    "AR-R": {
+      "relativeOutput": 0.7555906,
+      "cells": 35
+    },
+    "AR-S": {
+      "relativeOutput": 0.6253435,
+      "cells": 26
+    },
+    "AR-T": {
+      "relativeOutput": 0.4276045,
+      "cells": 7
+    },
+    "AR-U": {
+      "relativeOutput": 0.8863981,
+      "cells": 40
+    },
+    "AR-V": {
+      "relativeOutput": 2.5609644,
+      "cells": 10
+    },
+    "AR-W": {
+      "relativeOutput": 0.3913112,
+      "cells": 16
+    },
+    "AR-X": {
+      "relativeOutput": 0.6758236,
+      "cells": 31
+    },
+    "AR-Y": {
+      "relativeOutput": 0.3984432,
+      "cells": 11
+    },
+    "AR-Z": {
+      "relativeOutput": 1.381252,
+      "cells": 44
+    },
+    "BW-CE": {
+      "relativeOutput": 1.3849075,
+      "cells": 25
+    },
+    "BW-FR": {
+      "relativeOutput": 3.1480309,
+      "cells": 1
+    },
+    "BW-GA": {
+      "relativeOutput": 1.217272,
+      "cells": 2
+    },
+    "BW-GH": {
+      "relativeOutput": 0.4109194,
+      "cells": 19
+    },
+    "BW-JW": {
+      "relativeOutput": 0.4888248,
+      "cells": 1
+    },
+    "BW-KG": {
+      "relativeOutput": 0.4856473,
+      "cells": 16
+    },
+    "BW-KL": {
+      "relativeOutput": 0.9926279,
+      "cells": 4
+    },
+    "BW-KW": {
+      "relativeOutput": 0.7770061,
+      "cells": 9
+    },
+    "BW-LO": {
+      "relativeOutput": 0.7061801,
+      "cells": 1
+    },
+    "BW-NE": {
+      "relativeOutput": 1.7147364,
+      "cells": 2
+    },
+    "BW-NW": {
+      "relativeOutput": 0.4374696,
+      "cells": 17
+    },
+    "BW-SE": {
+      "relativeOutput": 0.9547646,
+      "cells": 3
+    },
+    "BW-SO": {
+      "relativeOutput": 0.7133676,
+      "cells": 6
+    },
+    "BW-SP": {
+      "relativeOutput": 3.1480309,
+      "cells": 1
+    },
+    "CL-AI": {
+      "relativeOutput": 0.8405557,
+      "cells": 24
+    },
+    "CL-AN": {
+      "relativeOutput": 2.2708462,
+      "cells": 20
+    },
+    "CL-AP": {
+      "relativeOutput": 1.2204721,
+      "cells": 5
+    },
+    "CL-AR": {
+      "relativeOutput": 0.4869588,
+      "cells": 9
+    },
+    "CL-AT": {
+      "relativeOutput": 1.0927494,
+      "cells": 16
+    },
+    "CL-BI": {
+      "relativeOutput": 0.8082098,
+      "cells": 8
+    },
+    "CL-CO": {
+      "relativeOutput": 0.7667458,
+      "cells": 10
+    },
+    "CL-LI": {
+      "relativeOutput": 1.0700381,
+      "cells": 6
+    },
+    "CL-LL": {
+      "relativeOutput": 0.5941823,
+      "cells": 16
+    },
+    "CL-LR": {
+      "relativeOutput": 0.5512973,
+      "cells": 6
+    },
+    "CL-MA": {
+      "relativeOutput": 2.469054,
+      "cells": 36
+    },
+    "CL-ML": {
+      "relativeOutput": 0.6925991,
+      "cells": 9
+    },
+    "CL-NB": {
+      "relativeOutput": 0.8081171,
+      "cells": 4
+    },
+    "CL-RM": {
+      "relativeOutput": 1.1125593,
+      "cells": 7
+    },
+    "CL-TA": {
+      "relativeOutput": 1.2370187,
+      "cells": 10
+    },
+    "CL-VS": {
+      "relativeOutput": 1.0040466,
+      "cells": 6
+    },
+    "CO-AMA": {
+      "relativeOutput": 0.5689354,
+      "cells": 21
+    },
+    "CO-ANT": {
+      "relativeOutput": 1.1591209,
+      "cells": 16
+    },
+    "CO-ARA": {
+      "relativeOutput": 3.7479901,
+      "cells": 6
+    },
+    "CO-ATL": {
+      "relativeOutput": 0.7741492,
+      "cells": 3
+    },
+    "CO-BOL": {
+      "relativeOutput": 0.7591199,
+      "cells": 10
+    },
+    "CO-BOY": {
+      "relativeOutput": 0.9143761,
+      "cells": 11
+    },
+    "CO-CAL": {
+      "relativeOutput": 0.9070319,
+      "cells": 3
+    },
+    "CO-CAQ": {
+      "relativeOutput": 0.7724226,
+      "cells": 16
+    },
+    "CO-CAS": {
+      "relativeOutput": 1.5076501,
+      "cells": 11
+    },
+    "CO-CAU": {
+      "relativeOutput": 0.755301,
+      "cells": 9
+    },
+    "CO-CES": {
+      "relativeOutput": 0.7199189,
+      "cells": 8
+    },
+    "CO-CHO": {
+      "relativeOutput": 0.9024215,
+      "cells": 11
+    },
+    "CO-COR": {
+      "relativeOutput": 0.655648,
+      "cells": 7
+    },
+    "CO-GUA": {
+      "relativeOutput": 0.6030053,
+      "cells": 15
+    },
+    "CO-GUV": {
+      "relativeOutput": 1.066125,
+      "cells": 11
+    },
+    "CO-HUI": {
+      "relativeOutput": 0.9054238,
+      "cells": 7
+    },
+    "CO-LAG": {
+      "relativeOutput": 1.1578896,
+      "cells": 7
+    },
+    "CO-MAG": {
+      "relativeOutput": 0.7229883,
+      "cells": 7
+    },
+    "CO-MET": {
+      "relativeOutput": 1.2334695,
+      "cells": 14
+    },
+    "CO-NAR": {
+      "relativeOutput": 0.4196485,
+      "cells": 7
+    },
+    "CO-NSA": {
+      "relativeOutput": 0.6793795,
+      "cells": 8
+    },
+    "CO-PUT": {
+      "relativeOutput": 0.4841023,
+      "cells": 10
+    },
+    "CO-QUI": {
+      "relativeOutput": 0.8497546,
+      "cells": 1
+    },
+    "CO-RIS": {
+      "relativeOutput": 0.8657288,
+      "cells": 4
+    },
+    "CO-SAN": {
+      "relativeOutput": 0.9669449,
+      "cells": 9
+    },
+    "CO-SAP": {
+      "relativeOutput": 1.6199921,
+      "cells": 1
+    },
+    "CO-SUC": {
+      "relativeOutput": 0.543713,
+      "cells": 5
+    },
+    "CO-TOL": {
+      "relativeOutput": 1.1499701,
+      "cells": 9
+    },
+    "CO-VAC": {
+      "relativeOutput": 1.0785453,
+      "cells": 7
+    },
+    "CO-VAU": {
+      "relativeOutput": 0.6736316,
+      "cells": 13
+    },
+    "CO-VID": {
+      "relativeOutput": 1.1852698,
+      "cells": 20
+    },
+    "COL-1398": {
+      "relativeOutput": 1.3492482,
+      "cells": 5
+    },
+    "COL-1399": {
+      "relativeOutput": 1.4232364,
+      "cells": 3
+    },
+    "EE-37": {
+      "relativeOutput": 1.436845,
+      "cells": 5
+    },
+    "EE-39": {
+      "relativeOutput": 0.773893,
+      "cells": 3
+    },
+    "EE-44": {
+      "relativeOutput": 0.6704894,
+      "cells": 5
+    },
+    "EE-49": {
+      "relativeOutput": 0.672353,
+      "cells": 3
+    },
+    "EE-51": {
+      "relativeOutput": 0.940509,
+      "cells": 4
+    },
+    "EE-57": {
+      "relativeOutput": 1.0759103,
+      "cells": 4
+    },
+    "EE-59": {
+      "relativeOutput": 0.7536204,
+      "cells": 3
+    },
+    "EE-65": {
+      "relativeOutput": 0.6697292,
+      "cells": 4
+    },
+    "EE-67": {
+      "relativeOutput": 0.7548444,
+      "cells": 4
+    },
+    "EE-70": {
+      "relativeOutput": 1.277961,
+      "cells": 4
+    },
+    "EE-74": {
+      "relativeOutput": 0.773893,
+      "cells": 4
+    },
+    "EE-78": {
+      "relativeOutput": 0.6708615,
+      "cells": 2
+    },
+    "EE-82": {
+      "relativeOutput": 0.6717578,
+      "cells": 4
+    },
+    "EE-84": {
+      "relativeOutput": 0.6905459,
+      "cells": 4
+    },
+    "EE-86": {
+      "relativeOutput": 0.6683621,
+      "cells": 2
+    },
+    "HU-BA": {
+      "relativeOutput": 0.7768662,
+      "cells": 4
+    },
+    "HU-BC": {
+      "relativeOutput": 0.6448752,
+      "cells": 2
+    },
+    "HU-BE": {
+      "relativeOutput": 0.6911834,
+      "cells": 4
+    },
+    "HU-BK": {
+      "relativeOutput": 0.9087076,
+      "cells": 8
+    },
+    "HU-BU": {
+      "relativeOutput": 1.4593653,
+      "cells": 2
+    },
+    "HU-BZ": {
+      "relativeOutput": 0.6463168,
+      "cells": 5
+    },
+    "HU-CS": {
+      "relativeOutput": 0.7378175,
+      "cells": 2
+    },
+    "HU-DE": {
+      "relativeOutput": 0.6992017,
+      "cells": 1
+    },
+    "HU-DU": {
+      "relativeOutput": 0.7885376,
+      "cells": 1
+    },
+    "HU-ED": {
+      "relativeOutput": 1.2266062,
+      "cells": 1
+    },
+    "HU-EG": {
+      "relativeOutput": 0.6528027,
+      "cells": 2
+    },
+    "HU-FE": {
+      "relativeOutput": 1.13325,
+      "cells": 2
+    },
+    "HU-GS": {
+      "relativeOutput": 1.0786303,
+      "cells": 3
+    },
+    "HU-GY": {
+      "relativeOutput": 1.0592308,
+      "cells": 1
+    },
+    "HU-HB": {
+      "relativeOutput": 0.694087,
+      "cells": 4
+    },
+    "HU-HE": {
+      "relativeOutput": 1.0945561,
+      "cells": 4
+    },
+    "HU-HV": {
+      "relativeOutput": 0.7397479,
+      "cells": 1
+    },
+    "HU-JN": {
+      "relativeOutput": 0.9300969,
+      "cells": 5
+    },
+    "HU-KE": {
+      "relativeOutput": 1.2118341,
+      "cells": 2
+    },
+    "HU-KM": {
+      "relativeOutput": 0.7739881,
+      "cells": 2
+    },
+    "HU-KV": {
+      "relativeOutput": 0.7703561,
+      "cells": 1
+    },
+    "HU-MI": {
+      "relativeOutput": 0.6556941,
+      "cells": 1
+    },
+    "HU-NK": {
+      "relativeOutput": 0.9224249,
+      "cells": 2
+    },
+    "HU-NO": {
+      "relativeOutput": 1.2544378,
+      "cells": 6
+    },
+    "HU-NY": {
+      "relativeOutput": 0.6923091,
+      "cells": 2
+    },
+    "HU-PE": {
+      "relativeOutput": 1.4433303,
+      "cells": 6
+    },
+    "HU-PS": {
+      "relativeOutput": 0.7885241,
+      "cells": 2
+    },
+    "HU-SD": {
+      "relativeOutput": 0.7397479,
+      "cells": 1
+    },
+    "HU-SF": {
+      "relativeOutput": 1.2266062,
+      "cells": 1
+    },
+    "HU-SH": {
+      "relativeOutput": 1.1420482,
+      "cells": 1
+    },
+    "HU-SK": {
+      "relativeOutput": 0.6521457,
+      "cells": 1
+    },
+    "HU-SN": {
+      "relativeOutput": 1.1420482,
+      "cells": 1
+    },
+    "HU-SO": {
+      "relativeOutput": 0.7760997,
+      "cells": 4
+    },
+    "HU-SS": {
+      "relativeOutput": 0.7885376,
+      "cells": 1
+    },
+    "HU-ST": {
+      "relativeOutput": 0.4881474,
+      "cells": 1
+    },
+    "HU-SZ": {
+      "relativeOutput": 0.6001321,
+      "cells": 4
+    },
+    "HU-TB": {
+      "relativeOutput": 1.2266062,
+      "cells": 1
+    },
+    "HU-TO": {
+      "relativeOutput": 0.7885373,
+      "cells": 2
+    },
+    "HU-VA": {
+      "relativeOutput": 1.0972004,
+      "cells": 3
+    },
+    "HU-VE": {
+      "relativeOutput": 1.0265858,
+      "cells": 4
+    },
+    "HU-VM": {
+      "relativeOutput": 1.0615734,
+      "cells": 2
+    },
+    "HU-ZA": {
+      "relativeOutput": 0.94216,
+      "cells": 4
+    },
+    "HU-ZE": {
+      "relativeOutput": 0.9923684,
+      "cells": 1
+    },
+    "IE-CE": {
+      "relativeOutput": 0.976575,
+      "cells": 4
+    },
+    "IE-CN": {
+      "relativeOutput": 0.9466519,
+      "cells": 5
+    },
+    "IE-CW": {
+      "relativeOutput": 0.7959545,
+      "cells": 2
+    },
+    "IE-DL": {
+      "relativeOutput": 0.6488413,
+      "cells": 5
+    },
+    "IE-KE": {
+      "relativeOutput": 1.2091158,
+      "cells": 4
+    },
+    "IE-KK": {
+      "relativeOutput": 0.7890693,
+      "cells": 2
+    },
+    "IE-KY": {
+      "relativeOutput": 1.0742238,
+      "cells": 4
+    },
+    "IE-LD": {
+      "relativeOutput": 0.64674,
+      "cells": 2
+    },
+    "IE-LH": {
+      "relativeOutput": 1.1728166,
+      "cells": 2
+    },
+    "IE-LM": {
+      "relativeOutput": 0.6519163,
+      "cells": 4
+    },
+    "IE-LS": {
+      "relativeOutput": 0.736911,
+      "cells": 3
+    },
+    "IE-MH": {
+      "relativeOutput": 1.216687,
+      "cells": 2
+    },
+    "IE-MN": {
+      "relativeOutput": 0.8702605,
+      "cells": 3
+    },
+    "IE-MO": {
+      "relativeOutput": 0.7413395,
+      "cells": 4
+    },
+    "IE-OY": {
+      "relativeOutput": 0.6655512,
+      "cells": 5
+    },
+    "IE-RN": {
+      "relativeOutput": 0.7292048,
+      "cells": 3
+    },
+    "IE-SO": {
+      "relativeOutput": 0.6606275,
+      "cells": 3
+    },
+    "IE-WH": {
+      "relativeOutput": 0.6873166,
+      "cells": 2
+    },
+    "IE-WW": {
+      "relativeOutput": 1.1499735,
+      "cells": 2
+    },
+    "IE-WX": {
+      "relativeOutput": 0.7963623,
+      "cells": 1
+    },
+    "IRL-1444": {
+      "relativeOutput": 0.8053684,
+      "cells": 4
+    },
+    "IRL-5568": {
+      "relativeOutput": 0.7477356,
+      "cells": 2
+    },
+    "IRL-5569": {
+      "relativeOutput": 1.1378701,
+      "cells": 1
+    },
+    "IRL-5570": {
+      "relativeOutput": 0.9653516,
+      "cells": 1
+    },
+    "IRL-5571": {
+      "relativeOutput": 0.7884835,
+      "cells": 1
+    },
+    "IRL-5572": {
+      "relativeOutput": 0.8538051,
+      "cells": 2
+    },
+    "IRL-5574": {
+      "relativeOutput": 1.2287874,
+      "cells": 1
+    },
+    "IRL-713": {
+      "relativeOutput": 0.7461696,
+      "cells": 5
+    },
+    "IRL-724": {
+      "relativeOutput": 0.8719892,
+      "cells": 4
+    },
+    "IRL-726": {
+      "relativeOutput": 0.9830633,
+      "cells": 2
+    },
+    "IRL-78": {
+      "relativeOutput": 1.0946082,
+      "cells": 7
+    },
+    "KR-11": {
+      "relativeOutput": 1.0350438,
+      "cells": 2
+    },
+    "KR-26": {
+      "relativeOutput": 1.0094877,
+      "cells": 2
+    },
+    "KR-27": {
+      "relativeOutput": 1.2291961,
+      "cells": 2
+    },
+    "KR-28": {
+      "relativeOutput": 1.0620792,
+      "cells": 1
+    },
+    "KR-29": {
+      "relativeOutput": 0.789068,
+      "cells": 1
+    },
+    "KR-30": {
+      "relativeOutput": 0.8903475,
+      "cells": 1
+    },
+    "KR-31": {
+      "relativeOutput": 0.9956663,
+      "cells": 1
+    },
+    "KR-41": {
+      "relativeOutput": 1.0238742,
+      "cells": 6
+    },
+    "KR-42": {
+      "relativeOutput": 0.9254582,
+      "cells": 8
+    },
+    "KR-43": {
+      "relativeOutput": 0.9145063,
+      "cells": 5
+    },
+    "KR-44": {
+      "relativeOutput": 0.8069674,
+      "cells": 5
+    },
+    "KR-45": {
+      "relativeOutput": 0.8397117,
+      "cells": 4
+    },
+    "KR-46": {
+      "relativeOutput": 0.8547064,
+      "cells": 4
+    },
+    "KR-47": {
+      "relativeOutput": 1.0671039,
+      "cells": 8
+    },
+    "KR-48": {
+      "relativeOutput": 1.1687007,
+      "cells": 5
+    },
+    "KR-49": {
+      "relativeOutput": 0.9907038,
+      "cells": 1
+    },
+    "KR-50": {
+      "relativeOutput": 0.8903475,
+      "cells": 1
+    },
+    "LV003": {
+      "relativeOutput": 0.9531176,
+      "cells": 6
+    },
+    "LV005": {
+      "relativeOutput": 0.491765,
+      "cells": 9
+    },
+    "LV006": {
+      "relativeOutput": 1.4144998,
+      "cells": 4
+    },
+    "LV007": {
+      "relativeOutput": 1.2952399,
+      "cells": 8
+    },
+    "LV008": {
+      "relativeOutput": 0.6423721,
+      "cells": 7
+    },
+    "LV009": {
+      "relativeOutput": 1.12258,
+      "cells": 5
+    },
+    "LY-AJ": {
+      "relativeOutput": 8.6624777,
+      "cells": 28
+    },
+    "LY-BA": {
+      "relativeOutput": 0.6674634,
+      "cells": 5
+    },
+    "LY-BU": {
+      "relativeOutput": 0.6759002,
+      "cells": 12
+    },
+    "LY-GD": {
+      "relativeOutput": 0.6586988,
+      "cells": 13
+    },
+    "LY-GT": {
+      "relativeOutput": 0.6562013,
+      "cells": 11
+    },
+    "LY-JA": {
+      "relativeOutput": 0.6693945,
+      "cells": 4
+    },
+    "LY-JI": {
+      "relativeOutput": 0.6706426,
+      "cells": 2
+    },
+    "LY-JU": {
+      "relativeOutput": 1.1333751,
+      "cells": 19
+    },
+    "LY-KF": {
+      "relativeOutput": 0.7796338,
+      "cells": 47
+    },
+    "LY-MB": {
+      "relativeOutput": 0.6726135,
+      "cells": 3
+    },
+    "LY-MI": {
+      "relativeOutput": 0.6718242,
+      "cells": 13
+    },
+    "LY-MJ": {
+      "relativeOutput": 0.6670072,
+      "cells": 4
+    },
+    "LY-MQ": {
+      "relativeOutput": 0.654157,
+      "cells": 40
+    },
+    "LY-MZ": {
+      "relativeOutput": 0.6711628,
+      "cells": 18
+    },
+    "LY-NQ": {
+      "relativeOutput": 0.6621064,
+      "cells": 3
+    },
+    "LY-QB": {
+      "relativeOutput": 0.6752151,
+      "cells": 7
+    },
+    "LY-SB": {
+      "relativeOutput": 0.6552467,
+      "cells": 7
+    },
+    "LY-SR": {
+      "relativeOutput": 0.8046513,
+      "cells": 10
+    },
+    "LY-TN": {
+      "relativeOutput": 0.6710895,
+      "cells": 1
+    },
+    "LY-WD": {
+      "relativeOutput": 0.6571911,
+      "cells": 10
+    },
+    "LY-WS": {
+      "relativeOutput": 0.6674715,
+      "cells": 18
+    },
+    "LY-ZA": {
+      "relativeOutput": 0.6686706,
+      "cells": 3
+    },
+    "MH-L": {
+      "relativeOutput": 7.2553894,
+      "cells": 1
+    },
+    "MH-T": {
+      "relativeOutput": 0.5370075,
+      "cells": 1
+    },
+    "MK-03": {
+      "relativeOutput": 0.804173,
+      "cells": 2
+    },
+    "MK-04": {
+      "relativeOutput": 1.0353507,
+      "cells": 4
+    },
+    "MK-36": {
+      "relativeOutput": 0.9877785,
+      "cells": 2
+    },
+    "MK-44": {
+      "relativeOutput": 1.1311974,
+      "cells": 4
+    },
+    "MK-52": {
+      "relativeOutput": 0.8467862,
+      "cells": 4
+    },
+    "MK-62": {
+      "relativeOutput": 1.2525103,
+      "cells": 2
+    },
+    "MT-46": {
+      "relativeOutput": 1.0186155,
+      "cells": 1
+    },
+    "MT-51": {
+      "relativeOutput": 1.0186155,
+      "cells": 1
+    },
+    "MT-61": {
+      "relativeOutput": 0.779681,
+      "cells": 1
+    },
+    "MT-68": {
+      "relativeOutput": 1.0186155,
+      "cells": 1
+    },
+    "NO-01": {
+      "relativeOutput": 1.034616,
+      "cells": 3
+    },
+    "NO-02": {
+      "relativeOutput": 1.0944402,
+      "cells": 4
+    },
+    "NO-03": {
+      "relativeOutput": 1.2338087,
+      "cells": 2
+    },
+    "NO-04": {
+      "relativeOutput": 0.8820181,
+      "cells": 13
+    },
+    "NO-05": {
+      "relativeOutput": 1.2332554,
+      "cells": 11
+    },
+    "NO-06": {
+      "relativeOutput": 1.152513,
+      "cells": 7
+    },
+    "NO-07": {
+      "relativeOutput": 1.1822468,
+      "cells": 4
+    },
+    "NO-08": {
+      "relativeOutput": 0.8271537,
+      "cells": 8
+    },
+    "NO-09": {
+      "relativeOutput": 0.8619727,
+      "cells": 7
+    },
+    "NO-10": {
+      "relativeOutput": 0.9078252,
+      "cells": 5
+    },
+    "NO-11": {
+      "relativeOutput": 1.0329188,
+      "cells": 5
+    },
+    "NO-12": {
+      "relativeOutput": 0.9788103,
+      "cells": 9
+    },
+    "NO-14": {
+      "relativeOutput": 0.9395291,
+      "cells": 12
+    },
+    "NO-15": {
+      "relativeOutput": 0.8973095,
+      "cells": 10
+    },
+    "NO-16": {
+      "relativeOutput": 0.8873875,
+      "cells": 11
+    },
+    "NO-17": {
+      "relativeOutput": 0.8162116,
+      "cells": 12
+    },
+    "NO-18": {
+      "relativeOutput": 0.7909595,
+      "cells": 22
+    },
+    "NO-19": {
+      "relativeOutput": 0.8127076,
+      "cells": 18
+    },
+    "NO-20": {
+      "relativeOutput": 0.7700706,
+      "cells": 24
+    },
+    "SI-CENTRAL": {
+      "relativeOutput": 1.1379693,
+      "cells": 4
+    },
+    "SI-COAST": {
+      "relativeOutput": 1.1172264,
+      "cells": 2
+    },
+    "SI-DRAVA": {
+      "relativeOutput": 0.8367847,
+      "cells": 2
+    },
+    "SI-NORTHWEST": {
+      "relativeOutput": 1.113292,
+      "cells": 4
+    },
+    "SI-SAVINJA": {
+      "relativeOutput": 0.9552987,
+      "cells": 3
+    },
+    "SI-SOUTHEAST": {
+      "relativeOutput": 0.9707939,
+      "cells": 3
+    },
+    "ST-P": {
+      "relativeOutput": 8.0351292,
+      "cells": 1
+    },
+    "ST-S": {
+      "relativeOutput": 0.5331779,
+      "cells": 1
+    },
+    "UA-05": {
+      "relativeOutput": 0.8752556,
+      "cells": 7
+    },
+    "UA-07": {
+      "relativeOutput": 0.758245,
+      "cells": 8
+    },
+    "UA-09": {
+      "relativeOutput": 1.0097007,
+      "cells": 8
+    },
+    "UA-12": {
+      "relativeOutput": 1.2388203,
+      "cells": 10
+    },
+    "UA-14": {
+      "relativeOutput": 1.1975278,
+      "cells": 11
+    },
+    "UA-18": {
+      "relativeOutput": 0.918413,
+      "cells": 9
+    },
+    "UA-21": {
+      "relativeOutput": 0.6005795,
+      "cells": 7
+    },
+    "UA-23": {
+      "relativeOutput": 1.3298777,
+      "cells": 11
+    },
+    "UA-26": {
+      "relativeOutput": 0.7269132,
+      "cells": 6
+    },
+    "UA-30": {
+      "relativeOutput": 1.1766583,
+      "cells": 1
+    },
+    "UA-32": {
+      "relativeOutput": 1.150884,
+      "cells": 9
+    },
+    "UA-35": {
+      "relativeOutput": 0.9231152,
+      "cells": 10
+    },
+    "UA-40": {
+      "relativeOutput": 0.7357906,
+      "cells": 1
+    },
+    "UA-43": {
+      "relativeOutput": 0.7368803,
+      "cells": 10
+    },
+    "UA-46": {
+      "relativeOutput": 0.7975936,
+      "cells": 9
+    },
+    "UA-48": {
+      "relativeOutput": 0.943928,
+      "cells": 11
+    },
+    "UA-51": {
+      "relativeOutput": 1.0181984,
+      "cells": 14
+    },
+    "UA-53": {
+      "relativeOutput": 1.2114948,
+      "cells": 9
+    },
+    "UA-56": {
+      "relativeOutput": 0.8478163,
+      "cells": 6
+    },
+    "UA-59": {
+      "relativeOutput": 1.0571784,
+      "cells": 9
+    },
+    "UA-61": {
+      "relativeOutput": 0.7415021,
+      "cells": 8
+    },
+    "UA-63": {
+      "relativeOutput": 1.0680233,
+      "cells": 12
+    },
+    "UA-65": {
+      "relativeOutput": 0.9253986,
+      "cells": 10
+    },
+    "UA-68": {
+      "relativeOutput": 0.8567284,
+      "cells": 6
+    },
+    "UA-71": {
+      "relativeOutput": 1.0355024,
+      "cells": 10
+    },
+    "UA-74": {
+      "relativeOutput": 1.0365684,
+      "cells": 12
+    },
+    "UA-77": {
+      "relativeOutput": 0.7258081,
+      "cells": 7
+    }
+  },
+  "power": {
+    "CH-AG": {
+      "plants": 7,
+      "capacityMW": 1423.79
+    },
+    "CH-BE": {
+      "plants": 20,
+      "capacityMW": 1163.43
+    },
+    "CH-BL": {
+      "plants": 2,
+      "capacityMW": 36.07
+    },
+    "CH-FR": {
+      "plants": 2,
+      "capacityMW": 11.46
+    },
+    "CH-GE": {
+      "plants": 3,
+      "capacityMW": 165.5
+    },
+    "CH-GL": {
+      "plants": 5,
+      "capacityMW": 44.82
+    },
+    "CH-GR": {
+      "plants": 19,
+      "capacityMW": 1081.24
+    },
+    "CH-JU": {
+      "plants": 1,
+      "capacityMW": 1.03
+    },
+    "CH-NW": {
+      "plants": 5,
+      "capacityMW": 67.46
+    },
+    "CH-OW": {
+      "plants": 1,
+      "capacityMW": 54.0
+    },
+    "CH-SG": {
+      "plants": 7,
+      "capacityMW": 20.58
+    },
+    "CH-SH": {
+      "plants": 1,
+      "capacityMW": 28.9
+    },
+    "CH-SO": {
+      "plants": 1,
+      "capacityMW": 1035.0
+    },
+    "CH-SZ": {
+      "plants": 5,
+      "capacityMW": 281.96
+    },
+    "CH-TI": {
+      "plants": 19,
+      "capacityMW": 1345.52
+    },
+    "CH-UR": {
+      "plants": 9,
+      "capacityMW": 174.51
+    },
+    "CH-VD": {
+      "plants": 3,
+      "capacityMW": 67.5
+    },
+    "CH-VS": {
+      "plants": 25,
+      "capacityMW": 3819.0
+    },
+    "CH-ZH": {
+      "plants": 1,
+      "capacityMW": 46.9
+    },
+    "DE-BB": {
+      "plants": 10,
+      "capacityMW": 4976.6
+    },
+    "DE-BE": {
+      "plants": 9,
+      "capacityMW": 2933.0
+    },
+    "DE-BW": {
+      "plants": 27,
+      "capacityMW": 7638.0
+    },
+    "DE-BY": {
+      "plants": 82,
+      "capacityMW": 7041.96
+    },
+    "DE-HB": {
+      "plants": 2,
+      "capacityMW": 546.0
+    },
+    "DE-HE": {
+      "plants": 16,
+      "capacityMW": 2442.3
+    },
+    "DE-HH": {
+      "plants": 4,
+      "capacityMW": 278.5
+    },
+    "DE-MV": {
+      "plants": 7,
+      "capacityMW": 794.7
+    },
+    "DE-NI": {
+      "plants": 27,
+      "capacityMW": 6546.8
+    },
+    "DE-NW": {
+      "plants": 64,
+      "capacityMW": 16561.2
+    },
+    "DE-RP": {
+      "plants": 20,
+      "capacityMW": 2673.1
+    },
+    "DE-SH": {
+      "plants": 7,
+      "capacityMW": 2443.4
+    },
+    "DE-SL": {
+      "plants": 6,
+      "capacityMW": 1794.0
+    },
+    "DE-SN": {
+      "plants": 12,
+      "capacityMW": 5199.65
+    },
+    "DE-ST": {
+      "plants": 21,
+      "capacityMW": 2082.8
+    },
+    "DE-TH": {
+      "plants": 9,
+      "capacityMW": 919.8
+    },
+    "DO-SOUTHWEST": {
+      "plants": 1,
+      "capacityMW": 260.0
+    },
+    "ES-AB": {
+      "plants": 1,
+      "capacityMW": 215.81
+    },
+    "ES-AL": {
+      "plants": 2,
+      "capacityMW": 1132.79
+    },
+    "ES-AV": {
+      "plants": 1,
+      "capacityMW": 61.95
+    },
+    "ES-B": {
+      "plants": 2,
+      "capacityMW": 123.08
+    },
+    "ES-BA": {
+      "plants": 3,
+      "capacityMW": 96.7
+    },
+    "ES-BI": {
+      "plants": 2,
+      "capacityMW": 979.72
+    },
+    "ES-C": {
+      "plants": 6,
+      "capacityMW": 753.64
+    },
+    "ES-CA": {
+      "plants": 3,
+      "capacityMW": 1311.73
+    },
+    "ES-CC": {
+      "plants": 8,
+      "capacityMW": 3154.32
+    },
+    "ES-CO": {
+      "plants": 3,
+      "capacityMW": 391.33
+    },
+    "ES-CR": {
+      "plants": 2,
+      "capacityMW": 121.33
+    },
+    "ES-CS": {
+      "plants": 1,
+      "capacityMW": 25.71
+    },
+    "ES-CU": {
+      "plants": 1,
+      "capacityMW": 54.45
+    },
+    "ES-GC": {
+      "plants": 3,
+      "capacityMW": 298.29
+    },
+    "ES-GI": {
+      "plants": 1,
+      "capacityMW": 88.55
+    },
+    "ES-GR": {
+      "plants": 2,
+      "capacityMW": 25.36
+    },
+    "ES-GU": {
+      "plants": 4,
+      "capacityMW": 1287.15
+    },
+    "ES-HU": {
+      "plants": 9,
+      "capacityMW": 571.03
+    },
+    "ES-J": {
+      "plants": 1,
+      "capacityMW": 15.2
+    },
+    "ES-L": {
+      "plants": 15,
+      "capacityMW": 836.84
+    },
+    "ES-LE": {
+      "plants": 6,
+      "capacityMW": 2171.37
+    },
+    "ES-LU": {
+      "plants": 6,
+      "capacityMW": 677.651
+    },
+    "ES-M": {
+      "plants": 2,
+      "capacityMW": 105.86
+    },
+    "ES-MA": {
+      "plants": 1,
+      "capacityMW": 376.88
+    },
+    "ES-MU": {
+      "plants": 1,
+      "capacityMW": 537.28
+    },
+    "ES-NA": {
+      "plants": 2,
+      "capacityMW": 45.54
+    },
+    "ES-O": {
+      "plants": 9,
+      "capacityMW": 2574.18
+    },
+    "ES-OR": {
+      "plants": 18,
+      "capacityMW": 1779.03
+    },
+    "ES-P": {
+      "plants": 1,
+      "capacityMW": 485.85
+    },
+    "ES-PM": {
+      "plants": 2,
+      "capacityMW": 729.0
+    },
+    "ES-S": {
+      "plants": 2,
+      "capacityMW": 421.75
+    },
+    "ES-SA": {
+      "plants": 4,
+      "capacityMW": 2604.6
+    },
+    "ES-SE": {
+      "plants": 1,
+      "capacityMW": 207.99
+    },
+    "ES-SO": {
+      "plants": 2,
+      "capacityMW": 37.8
+    },
+    "ES-T": {
+      "plants": 4,
+      "capacityMW": 3349.61
+    },
+    "ES-TE": {
+      "plants": 1,
+      "capacityMW": 1055.77
+    },
+    "ES-TF": {
+      "plants": 2,
+      "capacityMW": 847.28
+    },
+    "ES-TO": {
+      "plants": 2,
+      "capacityMW": 278.74
+    },
+    "ES-V": {
+      "plants": 5,
+      "capacityMW": 2786.71
+    },
+    "ES-VI": {
+      "plants": 1,
+      "capacityMW": 27.78
+    },
+    "ES-Z": {
+      "plants": 3,
+      "capacityMW": 403.56
+    },
+    "ES-ZA": {
+      "plants": 5,
+      "capacityMW": 654.84
+    },
+    "ET-OR": {
+      "plants": 4,
+      "capacityMW": 394.2
+    },
+    "FJ-C": {
+      "plants": 1,
+      "capacityMW": 160.0
+    },
+    "FJ-W": {
+      "plants": 1,
+      "capacityMW": 20.0
+    },
+    "ID-NB": {
+      "plants": 1,
+      "capacityMW": 124.0
+    },
+    "ID-PA": {
+      "plants": 1,
+      "capacityMW": 195.0
+    },
+    "IE-MO": {
+      "plants": 1,
+      "capacityMW": 6.45
+    },
+    "IS-2": {
+      "plants": 1,
+      "capacityMW": 76.0
+    },
+    "IS-3": {
+      "plants": 1,
+      "capacityMW": 8.0
+    },
+    "IS-5": {
+      "plants": 1,
+      "capacityMW": 150.0
+    },
+    "IS-6": {
+      "plants": 3,
+      "capacityMW": 77.0
+    },
+    "IS-7": {
+      "plants": 1,
+      "capacityMW": 27.0
+    },
+    "IS-8": {
+      "plants": 7,
+      "capacityMW": 910.6
+    },
+    "KH-12": {
+      "plants": 1,
+      "capacityMW": 18.6
+    },
+    "KH-18": {
+      "plants": 1,
+      "capacityMW": 5.0
+    },
+    "LB-AS": {
+      "plants": 2,
+      "capacityMW": 540.0
+    },
+    "LB-BI": {
+      "plants": 1,
+      "capacityMW": 35.0
+    },
+    "LB-JA": {
+      "plants": 2,
+      "capacityMW": 505.0
+    },
+    "LB-JL": {
+      "plants": 1,
+      "capacityMW": 642.8
+    },
+    "MD-RI": {
+      "plants": 1,
+      "capacityMW": 16.0
+    },
+    "MOZ-1927": {
+      "plants": 1,
+      "capacityMW": 166.0
+    },
+    "MZ-B": {
+      "plants": 1,
+      "capacityMW": 44.0
+    },
+    "MZ-T": {
+      "plants": 1,
+      "capacityMW": 2075.0
+    },
+    "NZ-BOP": {
+      "plants": 1,
+      "capacityMW": 60.0
+    },
+    "NZ-CAN": {
+      "plants": 1,
+      "capacityMW": 29.0
+    },
+    "NZ-HKB": {
+      "plants": 2,
+      "capacityMW": 102.0
+    },
+    "NZ-OTA": {
+      "plants": 1,
+      "capacityMW": 432.0
+    },
+    "NZ-TAS": {
+      "plants": 1,
+      "capacityMW": 32.0
+    },
+    "NZ-TKI": {
+      "plants": 1,
+      "capacityMW": 32.0
+    },
+    "NZ-WKO": {
+      "plants": 7,
+      "capacityMW": 746.0
+    },
+    "PE-ANC": {
+      "plants": 1,
+      "capacityMW": 247.0
+    },
+    "PE-ARE": {
+      "plants": 1,
+      "capacityMW": 145.0
+    },
+    "PE-CUS": {
+      "plants": 1,
+      "capacityMW": 189.0
+    },
+    "PE-HUV": {
+      "plants": 2,
+      "capacityMW": 1008.0
+    },
+    "PE-PIU": {
+      "plants": 1,
+      "capacityMW": 26.4
+    },
+    "PE-PUN": {
+      "plants": 1,
+      "capacityMW": 114.0
+    },
+    "PG-NCD": {
+      "plants": 1,
+      "capacityMW": 24.0
+    },
+    "PT-01": {
+      "plants": 3,
+      "capacityMW": 11.8
+    },
+    "PT-02": {
+      "plants": 1,
+      "capacityMW": 1.4
+    },
+    "PT-03": {
+      "plants": 12,
+      "capacityMW": 141.7
+    },
+    "PT-04": {
+      "plants": 4,
+      "capacityMW": 21.5
+    },
+    "PT-05": {
+      "plants": 4,
+      "capacityMW": 47.6
+    },
+    "PT-06": {
+      "plants": 3,
+      "capacityMW": 118.4
+    },
+    "PT-07": {
+      "plants": 1,
+      "capacityMW": 1.4
+    },
+    "PT-08": {
+      "plants": 1,
+      "capacityMW": 2.0
+    },
+    "PT-09": {
+      "plants": 6,
+      "capacityMW": 106.3
+    },
+    "PT-10": {
+      "plants": 1,
+      "capacityMW": 44.0
+    },
+    "PT-11": {
+      "plants": 1,
+      "capacityMW": 7.2
+    },
+    "PT-12": {
+      "plants": 6,
+      "capacityMW": 99.9
+    },
+    "PT-13": {
+      "plants": 7,
+      "capacityMW": 57.7
+    },
+    "PT-14": {
+      "plants": 3,
+      "capacityMW": 727.5
+    },
+    "PT-15": {
+      "plants": 4,
+      "capacityMW": 1300.8
+    },
+    "PT-16": {
+      "plants": 5,
+      "capacityMW": 79.0
+    },
+    "PT-17": {
+      "plants": 10,
+      "capacityMW": 260.4
+    },
+    "PT-18": {
+      "plants": 19,
+      "capacityMW": 177.0
+    },
+    "PT-20": {
+      "plants": 3,
+      "capacityMW": 19.3
+    },
+    "PT-30": {
+      "plants": 6,
+      "capacityMW": 44.06
+    },
+    "SA-01": {
+      "plants": 4,
+      "capacityMW": 1116.6
+    },
+    "SA-02": {
+      "plants": 4,
+      "capacityMW": 2011.1
+    },
+    "SA-03": {
+      "plants": 3,
+      "capacityMW": 844.2
+    },
+    "SA-04": {
+      "plants": 6,
+      "capacityMW": 5689.3
+    },
+    "SA-05": {
+      "plants": 1,
+      "capacityMW": 104.5
+    },
+    "SA-06": {
+      "plants": 1,
+      "capacityMW": 48.4
+    },
+    "SA-07": {
+      "plants": 2,
+      "capacityMW": 287.0
+    },
+    "SA-11": {
+      "plants": 1,
+      "capacityMW": 81.03
+    },
+    "SE-AB": {
+      "plants": 4,
+      "capacityMW": 814.0
+    },
+    "SE-AC": {
+      "plants": 20,
+      "capacityMW": 2376.0
+    },
+    "SE-BD": {
+      "plants": 9,
+      "capacityMW": 3398.0
+    },
+    "SE-C": {
+      "plants": 5,
+      "capacityMW": 237.0
+    },
+    "SE-D": {
+      "plants": 2,
+      "capacityMW": 38.0
+    },
+    "SE-E": {
+      "plants": 1,
+      "capacityMW": 3.7
+    },
+    "SE-G": {
+      "plants": 3,
+      "capacityMW": 26.8
+    },
+    "SE-I": {
+      "plants": 1,
+      "capacityMW": 10.2
+    },
+    "SE-N": {
+      "plants": 5,
+      "capacityMW": 64.6
+    },
+    "SE-O": {
+      "plants": 4,
+      "capacityMW": 369.0
+    },
+    "SE-S": {
+      "plants": 12,
+      "capacityMW": 329.2
+    },
+    "SE-U": {
+      "plants": 3,
+      "capacityMW": 200.0
+    },
+    "SE-W": {
+      "plants": 11,
+      "capacityMW": 212.1
+    },
+    "SE-X": {
+      "plants": 8,
+      "capacityMW": 214.7
+    },
+    "SE-Y": {
+      "plants": 19,
+      "capacityMW": 1213.0
+    },
+    "SE-Z": {
+      "plants": 15,
+      "capacityMW": 1072.2
+    },
+    "TZ-04": {
+      "plants": 1,
+      "capacityMW": 80.0
+    },
+    "TZ-09": {
+      "plants": 1,
+      "capacityMW": 8.0
+    },
+    "TZ-16": {
+      "plants": 2,
+      "capacityMW": 384.0
+    },
+    "TZ-25": {
+      "plants": 1,
+      "capacityMW": 68.0
+    },
+    "YE-AD": {
+      "plants": 1,
+      "capacityMW": 125.0
+    },
+    "YE-HU": {
+      "plants": 1,
+      "capacityMW": 150.0
+    },
+    "YE-SA": {
+      "plants": 1,
+      "capacityMW": 41.0
+    },
+    "YE-TA": {
+      "plants": 1,
+      "capacityMW": 160.0
+    }
+  },
+  "hours": {
+    "AUT": {
+      "year": 2000,
+      "survey": "BA:103",
+      "industry": 39.76,
+      "services": 38.41,
+      "agriculture": 48.17
+    },
+    "BEL": {
+      "year": 2000,
+      "survey": "BA:2257",
+      "industry": 37.97,
+      "services": 35.43,
+      "agriculture": 52.25
+    },
+    "BGR": {
+      "year": 2000,
+      "survey": "BA:2258",
+      "industry": 40.5,
+      "services": 40.76,
+      "agriculture": 40.12
+    },
+    "BOL": {
+      "year": 2000,
+      "survey": "BX:15722",
+      "industry": 47.6,
+      "services": 47.41,
+      "agriculture": 43.87
+    },
+    "BWA": {
+      "year": 1996,
+      "survey": "BA:964",
+      "industry": 44.79,
+      "services": 47.33,
+      "agriculture": 51.3
+    },
+    "CAN": {
+      "year": 2000,
+      "survey": "BA:147",
+      "industry": 41.05,
+      "services": 35.72,
+      "agriculture": 45.21
+    },
+    "CHE": {
+      "year": 2000,
+      "survey": "BA:253",
+      "industry": 40.73,
+      "services": 36.15,
+      "agriculture": 47.73
+    },
+    "CYP": {
+      "year": 2000,
+      "survey": "BA:36",
+      "industry": 38.41,
+      "services": 39.39,
+      "agriculture": 41.4
+    },
+    "CZE": {
+      "year": 1999,
+      "survey": "BA:149",
+      "industry": 41.94,
+      "services": 43.97,
+      "agriculture": 45.23
+    },
+    "DEU": {
+      "year": 2000,
+      "survey": "BA:2242",
+      "industry": 39.2,
+      "services": 36.88,
+      "agriculture": 46.8
+    },
+    "DNK": {
+      "year": 2000,
+      "survey": "BA:2487",
+      "industry": 35.32,
+      "services": 33.01,
+      "agriculture": 42.59
+    },
+    "ESP": {
+      "year": 2000,
+      "survey": "BA:2244",
+      "industry": 38.83,
+      "services": 37.58,
+      "agriculture": 44.43
+    },
+    "EST": {
+      "year": 2000,
+      "survey": "BA:42",
+      "industry": 39.81,
+      "services": 39.77,
+      "agriculture": 46.52
+    },
+    "FIN": {
+      "year": 2000,
+      "survey": "BA:2486",
+      "industry": 37.78,
+      "services": 35.09,
+      "agriculture": 46.71
+    },
+    "FRA": {
+      "year": 2000,
+      "survey": "BA:148",
+      "industry": 39.44,
+      "services": 37.4,
+      "agriculture": 46.91
+    },
+    "GBR": {
+      "year": 2000,
+      "survey": "BA:666",
+      "industry": 40.75,
+      "services": 34.49,
+      "agriculture": 46.07
+    },
+    "GRC": {
+      "year": 2000,
+      "survey": "BA:317",
+      "industry": 42.15,
+      "services": 42.07,
+      "agriculture": 41.4
+    },
+    "HUN": {
+      "year": 2000,
+      "survey": "BA:656",
+      "industry": 40.74,
+      "services": 40.65,
+      "agriculture": 44.01
+    },
+    "IDN": {
+      "year": 2000,
+      "survey": "BA:510",
+      "industry": 44.11,
+      "services": 45.78,
+      "agriculture": 31.58
+    },
+    "IRL": {
+      "year": 2000,
+      "survey": "BA:772",
+      "industry": 40.17,
+      "services": 35.69,
+      "agriculture": 54.2
+    },
+    "ISL": {
+      "year": 2000,
+      "survey": "BA:2255",
+      "industry": 46.04,
+      "services": 39.78,
+      "agriculture": 55.1
+    },
+    "ITA": {
+      "year": 2000,
+      "survey": "BA:2238",
+      "industry": 40.67,
+      "services": 38.05,
+      "agriculture": 42.04
+    },
+    "KEN": {
+      "year": 1999,
+      "survey": "BA:7008",
+      "industry": 40.74,
+      "services": 46.16,
+      "agriculture": 33.65
+    },
+    "KHM": {
+      "year": 2000,
+      "survey": "BA:1321",
+      "industry": 50.14,
+      "services": 46.23,
+      "agriculture": 49.21
+    },
+    "KOR": {
+      "year": 2000,
+      "survey": "BA:222",
+      "industry": 50.71,
+      "services": 52.42,
+      "agriculture": 42.46
+    },
+    "KOS": {
+      "year": 2000,
+      "survey": "BB:16127",
+      "industry": 46.06,
+      "services": 41.36,
+      "agriculture": 32.58
+    },
+    "LTU": {
+      "year": 2000,
+      "survey": "BA:2245",
+      "industry": 40.2,
+      "services": 39.08,
+      "agriculture": 38.39
+    },
+    "LUX": {
+      "year": 2000,
+      "survey": "BA:2261",
+      "industry": 40.52,
+      "services": 38.32,
+      "agriculture": 53.26
+    },
+    "LVA": {
+      "year": 2000,
+      "survey": "BA:2246",
+      "industry": 42.31,
+      "services": 42.24,
+      "agriculture": 42.6
+    },
+    "MDA": {
+      "year": 2000,
+      "survey": "BA:571",
+      "industry": 40.27,
+      "services": 39.76,
+      "agriculture": 33.81
+    },
+    "MLT": {
+      "year": 2000,
+      "survey": "BA:341",
+      "industry": 42.7,
+      "services": 42.0
+    },
+    "NLD": {
+      "year": 2000,
+      "survey": "BA:2236",
+      "industry": 35.63,
+      "services": 30.34,
+      "agriculture": 38.56
+    },
+    "NOR": {
+      "year": 2000,
+      "survey": "BA:2250",
+      "industry": 35.68,
+      "services": 32.95,
+      "agriculture": 43.87
+    },
+    "PAN": {
+      "year": 1997,
+      "survey": "BB:16128",
+      "industry": 39.13,
+      "services": 39.99,
+      "agriculture": 33.02
+    },
+    "PER": {
+      "year": 2000,
+      "survey": "BX:375",
+      "industry": 41.25,
+      "services": 44.49,
+      "agriculture": 33.71
+    },
+    "POL": {
+      "year": 2000,
+      "survey": "BA:2241",
+      "industry": 41.82,
+      "services": 39.45,
+      "agriculture": 41.19
+    },
+    "PRT": {
+      "year": 2000,
+      "survey": "BA:2252",
+      "industry": 39.75,
+      "services": 38.72,
+      "agriculture": 35.24
+    },
+    "PRY": {
+      "year": 1999,
+      "survey": "BX:534",
+      "industry": 43.94,
+      "services": 47.11,
+      "agriculture": 36.85
+    },
+    "ROU": {
+      "year": 2000,
+      "survey": "BA:436",
+      "industry": 41.25,
+      "services": 42.01,
+      "agriculture": 36.75
+    },
+    "SLB": {
+      "year": 1999,
+      "survey": "BB:14050",
+      "industry": 37.57,
+      "services": 36.88,
+      "agriculture": 26.04
+    },
+    "SVK": {
+      "year": 2000,
+      "survey": "BA:398",
+      "industry": 41.33,
+      "services": 41.79,
+      "agriculture": 42.64
+    },
+    "SVN": {
+      "year": 2000,
+      "survey": "BA:446",
+      "industry": 40.19,
+      "services": 39.86,
+      "agriculture": 49.12
+    },
+    "SWE": {
+      "year": 2000,
+      "survey": "BA:2519",
+      "industry": 38.09,
+      "services": 35.75,
+      "agriculture": 38.29
+    },
+    "TUR": {
+      "year": 2000,
+      "survey": "BA:622",
+      "industry": 50.65,
+      "services": 51.87,
+      "agriculture": 37.42
+    },
+    "ZAF": {
+      "year": 2000,
+      "survey": "BA:595",
+      "industry": 46.69,
+      "services": 46.28,
+      "agriculture": 50.72
+    }
+  },
+  "areaHours": {
+    "AUT": {
+      "year": 2000,
+      "survey": "BA:103",
+      "urban": 39.17,
+      "rural": 39.85
+    },
+    "BEL": {
+      "year": 2000,
+      "survey": "BA:2257",
+      "urban": 36.4,
+      "rural": 36.02
+    },
+    "BOL": {
+      "year": 2000,
+      "survey": "BX:15722",
+      "urban": 47.71,
+      "rural": 43.85
+    },
+    "BWA": {
+      "year": 1996,
+      "survey": "BA:964",
+      "urban": 48.3,
+      "rural": 46.0
+    },
+    "CHE": {
+      "year": 2000,
+      "survey": "BA:253",
+      "urban": 36.93,
+      "rural": 38.66
+    },
+    "CHL": {
+      "year": 2000,
+      "survey": "BX:138",
+      "urban": 48.04,
+      "rural": 48.74
+    },
+    "CYP": {
+      "year": 2000,
+      "survey": "BA:36",
+      "urban": 39.29,
+      "rural": 39.21
+    },
+    "DEU": {
+      "year": 2000,
+      "survey": "BA:2242",
+      "urban": 37.7,
+      "rural": 38.95
+    },
+    "DNK": {
+      "year": 2000,
+      "survey": "BA:2487",
+      "urban": 33.64,
+      "rural": 34.51
+    },
+    "ESP": {
+      "year": 2000,
+      "survey": "BA:2244",
+      "urban": 37.89,
+      "rural": 39.95
+    },
+    "FIN": {
+      "year": 2000,
+      "survey": "BA:2486",
+      "urban": 35.42,
+      "rural": 37.44
+    },
+    "FRA": {
+      "year": 2000,
+      "survey": "BA:148",
+      "urban": 38.23,
+      "rural": 38.58
+    },
+    "GBR": {
+      "year": 2000,
+      "survey": "BA:2247",
+      "urban": 35.74,
+      "rural": 36.28
+    },
+    "GRC": {
+      "year": 2000,
+      "survey": "BA:317",
+      "urban": 41.84,
+      "rural": 42.41
+    },
+    "IDN": {
+      "year": 2000,
+      "survey": "BA:510",
+      "urban": 45.0,
+      "rural": 35.51
+    },
+    "IRL": {
+      "year": 2000,
+      "survey": "BA:772",
+      "urban": 36.23,
+      "rural": 39.92
+    },
+    "ISL": {
+      "year": 2000,
+      "survey": "BA:2255",
+      "urban": 41.88,
+      "rural": 43.34
+    },
+    "ITA": {
+      "year": 2000,
+      "survey": "BA:2238",
+      "urban": 39.1,
+      "rural": 38.95
+    },
+    "KEN": {
+      "year": 1999,
+      "survey": "BA:7008",
+      "urban": 50.41,
+      "rural": 35.57
+    },
+    "KHM": {
+      "year": 2000,
+      "survey": "BA:1321",
+      "urban": 49.65,
+      "rural": 48.64
+    },
+    "KOR": {
+      "year": 2000,
+      "survey": "BA:222",
+      "urban": 50.91,
+      "rural": 47.58
+    },
+    "KOS": {
+      "year": 2000,
+      "survey": "BB:16127",
+      "urban": 43.91,
+      "rural": 36.77
+    },
+    "LTU": {
+      "year": 2000,
+      "survey": "BA:2245",
+      "urban": 40.04,
+      "rural": 38.48
+    },
+    "LUX": {
+      "year": 2000,
+      "survey": "BA:2261",
+      "urban": 39.13,
+      "rural": 39.29
+    },
+    "MDA": {
+      "year": 2000,
+      "survey": "BA:571",
+      "urban": 39.72,
+      "rural": 35.04
+    },
+    "NLD": {
+      "year": 2000,
+      "survey": "BA:2236",
+      "urban": 31.44,
+      "rural": 32.77
+    },
+    "PAN": {
+      "year": 1997,
+      "survey": "BB:16128",
+      "urban": 40.03,
+      "rural": 35.76
+    },
+    "PER": {
+      "year": 2000,
+      "survey": "BX:375",
+      "urban": 44.26,
+      "rural": 34.49
+    },
+    "PRT": {
+      "year": 2000,
+      "survey": "BA:2252",
+      "urban": 38.8,
+      "rural": 38.12
+    },
+    "PRY": {
+      "year": 1999,
+      "survey": "BX:534",
+      "urban": 46.24,
+      "rural": 40.12
+    },
+    "SVN": {
+      "year": 1996,
+      "survey": "BA:446",
+      "urban": 41.46,
+      "rural": 44.61
+    },
+    "SWE": {
+      "year": 2000,
+      "survey": "BA:2519",
+      "urban": 36.7,
+      "rural": 36.24
+    },
+    "TUR": {
+      "year": 2000,
+      "survey": "BA:622",
+      "urban": 51.26,
+      "rural": 41.48
+    }
+  },
+  "activity": {
+    "AUT": {
+      "year": 2000,
+      "survey": "BA:103",
+      "urban": 0.58788,
+      "rural": 0.58526
+    },
+    "BEL": {
+      "year": 2000,
+      "survey": "BA:2257",
+      "urban": 0.52185,
+      "rural": 0.55086
+    },
+    "BOL": {
+      "year": 2000,
+      "survey": "BX:15722",
+      "urban": 0.64152,
+      "rural": 0.81881
+    },
+    "BWA": {
+      "year": 1996,
+      "survey": "BA:964",
+      "urban": 0.62503,
+      "rural": 0.43433999999999995
+    },
+    "CHE": {
+      "year": 2000,
+      "survey": "BA:253",
+      "urban": 0.66837,
+      "rural": 0.70073
+    },
+    "CHL": {
+      "year": 2000,
+      "survey": "BX:138",
+      "urban": 0.56941,
+      "rural": 0.49125
+    },
+    "CYP": {
+      "year": 2000,
+      "survey": "BA:36",
+      "urban": 0.61248,
+      "rural": 0.58136
+    },
+    "DEU": {
+      "year": 2000,
+      "survey": "BA:2242",
+      "urban": 0.57001,
+      "rural": 0.5948599999999999
+    },
+    "DNK": {
+      "year": 2000,
+      "survey": "BA:2487",
+      "urban": 0.65791,
+      "rural": 0.6515900000000001
+    },
+    "DOM": {
+      "year": 2000,
+      "survey": "BA:3",
+      "urban": 0.60448,
+      "rural": 0.55035
+    },
+    "ECU": {
+      "year": 2000,
+      "survey": "BA:19",
+      "urban": 0.6275200000000001,
+      "rural": 0.6482899999999999
+    },
+    "ESP": {
+      "year": 2000,
+      "survey": "BA:2244",
+      "urban": 0.54295,
+      "rural": 0.48960000000000004
+    },
+    "ETH": {
+      "year": 1999,
+      "survey": "BA:1126",
+      "urban": 0.6181300000000001,
+      "rural": 0.6754399999999999
+    },
+    "FIN": {
+      "year": 2000,
+      "survey": "BA:2486",
+      "urban": 0.67078,
+      "rural": 0.60597
+    },
+    "FRA": {
+      "year": 2000,
+      "survey": "BA:148",
+      "urban": 0.56828,
+      "rural": 0.5398499999999999
+    },
+    "GBR": {
+      "year": 2000,
+      "survey": "BA:2247",
+      "urban": 0.61919,
+      "rural": 0.62373
+    },
+    "GHA": {
+      "year": 2000,
+      "survey": "AA:1162",
+      "urban": 0.69473,
+      "rural": 0.79181
+    },
+    "GRC": {
+      "year": 2000,
+      "survey": "BA:317",
+      "urban": 0.52422,
+      "rural": 0.49276000000000003
+    },
+    "IDN": {
+      "year": 2000,
+      "survey": "BA:510",
+      "urban": 0.6121500000000001,
+      "rural": 0.72788
+    },
+    "IND": {
+      "year": 2000,
+      "survey": "BX:2228",
+      "urban": 0.49357999999999996,
+      "rural": 0.60109
+    },
+    "IRL": {
+      "year": 2000,
+      "survey": "BA:772",
+      "urban": 0.61174,
+      "rural": 0.57663
+    },
+    "ISL": {
+      "year": 2000,
+      "survey": "BA:2255",
+      "urban": 0.83589,
+      "rural": 0.84222
+    },
+    "ITA": {
+      "year": 2000,
+      "survey": "BA:2238",
+      "urban": 0.48353999999999997,
+      "rural": 0.46657
+    },
+    "KEN": {
+      "year": 1999,
+      "survey": "BA:7008",
+      "urban": 0.8428100000000001,
+      "rural": 0.67645
+    },
+    "KHM": {
+      "year": 2000,
+      "survey": "BA:1321",
+      "urban": 0.67613,
+      "rural": 0.8035899999999999
+    },
+    "KOR": {
+      "year": 2000,
+      "survey": "BA:222",
+      "urban": 0.61322,
+      "rural": 0.6613800000000001
+    },
+    "KOS": {
+      "year": 2000,
+      "survey": "BB:16127",
+      "urban": 0.38618,
+      "rural": 0.47333
+    },
+    "LTU": {
+      "year": 2000,
+      "survey": "BA:2245",
+      "urban": 0.6329699999999999,
+      "rural": 0.57562
+    },
+    "LUX": {
+      "year": 2000,
+      "survey": "BA:2261",
+      "urban": 0.52807,
+      "rural": 0.5561699999999999
+    },
+    "MDA": {
+      "year": 2000,
+      "survey": "BA:571",
+      "urban": 0.5779299999999999,
+      "rural": 0.61512
+    },
+    "MYS": {
+      "year": 2000,
+      "survey": "AA:539",
+      "urban": 0.59061,
+      "rural": 0.53686
+    },
+    "NLD": {
+      "year": 2000,
+      "survey": "BA:2236",
+      "urban": 0.63566,
+      "rural": 0.62482
+    },
+    "PAN": {
+      "year": 1997,
+      "survey": "BB:16128",
+      "urban": 0.6072299999999999,
+      "rural": 0.56512
+    },
+    "PER": {
+      "year": 2000,
+      "survey": "BX:375",
+      "urban": 0.66913,
+      "rural": 0.83344
+    },
+    "POL": {
+      "year": 2000,
+      "survey": "BA:432",
+      "urban": 0.55017,
+      "rural": 0.57148
+    },
+    "PRT": {
+      "year": 2000,
+      "survey": "BA:2252",
+      "urban": 0.61694,
+      "rural": 0.58189
+    },
+    "PRY": {
+      "year": 1999,
+      "survey": "BX:534",
+      "urban": 0.66322,
+      "rural": 0.64945
+    },
+    "SVN": {
+      "year": 1996,
+      "survey": "BA:446",
+      "urban": 0.5738300000000001,
+      "rural": 0.57806
+    },
+    "SWE": {
+      "year": 2000,
+      "survey": "BA:2519",
+      "urban": 0.70179,
+      "rural": 0.6811400000000001
+    },
+    "TUR": {
+      "year": 2000,
+      "survey": "BA:622",
+      "urban": 0.44067999999999996,
+      "rural": 0.58672
+    }
+  },
+  "unemployment": {
+    "AUT": {
+      "year": 2000,
+      "survey": "BA:103",
+      "urban": 0.05284,
+      "rural": 0.037599999999999995
+    },
+    "BEL": {
+      "year": 2000,
+      "survey": "BA:2257",
+      "urban": 0.06561,
+      "rural": 0.07223
+    },
+    "BOL": {
+      "year": 2000,
+      "survey": "BX:15722",
+      "urban": 0.06758,
+      "rural": 0.00753
+    },
+    "BWA": {
+      "year": 1996,
+      "survey": "BA:964",
+      "urban": 0.22679,
+      "rural": 0.20214
+    },
+    "CHE": {
+      "year": 2000,
+      "survey": "BA:253",
+      "urban": 0.02851,
+      "rural": 0.01698
+    },
+    "CHL": {
+      "year": 2000,
+      "survey": "BX:138",
+      "urban": 0.10796,
+      "rural": 0.07439
+    },
+    "CYP": {
+      "year": 2000,
+      "survey": "BA:36",
+      "urban": 0.05224,
+      "rural": 0.03877
+    },
+    "DEU": {
+      "year": 2000,
+      "survey": "BA:2242",
+      "urban": 0.07632,
+      "rural": 0.09127
+    },
+    "DNK": {
+      "year": 2000,
+      "survey": "BA:2487",
+      "urban": 0.047889999999999995,
+      "rural": 0.04009
+    },
+    "DOM": {
+      "year": 2000,
+      "survey": "BA:3",
+      "urban": 0.07281,
+      "rural": 0.047560000000000005
+    },
+    "ECU": {
+      "year": 2000,
+      "survey": "BA:19",
+      "urban": 0.06138,
+      "rural": 0.022330000000000003
+    },
+    "ESP": {
+      "year": 2000,
+      "survey": "BA:2244",
+      "urban": 0.13388999999999998,
+      "rural": 0.14885
+    },
+    "ETH": {
+      "year": 1999,
+      "survey": "BA:1126",
+      "urban": 0.16471,
+      "rural": 0.015
+    },
+    "FIN": {
+      "year": 2000,
+      "survey": "BA:2486",
+      "urban": 0.10246000000000001,
+      "rural": 0.11865
+    },
+    "FRA": {
+      "year": 2000,
+      "survey": "BA:148",
+      "urban": 0.11068,
+      "rural": 0.08854
+    },
+    "GBR": {
+      "year": 2000,
+      "survey": "BA:2247",
+      "urban": 0.05591,
+      "rural": 0.04138
+    },
+    "GHA": {
+      "year": 2000,
+      "survey": "AA:1162",
+      "urban": 0.128,
+      "rural": 0.08628999999999999
+    },
+    "GRC": {
+      "year": 2000,
+      "survey": "BA:317",
+      "urban": 0.12420999999999999,
+      "rural": 0.0765
+    },
+    "IDN": {
+      "year": 2000,
+      "survey": "BA:510",
+      "urban": 0.09201000000000001,
+      "rural": 0.04056
+    },
+    "IND": {
+      "year": 2000,
+      "survey": "BX:2228",
+      "urban": 0.052300000000000006,
+      "rural": 0.01969
+    },
+    "IRL": {
+      "year": 2000,
+      "survey": "BA:772",
+      "urban": 0.04215,
+      "rural": 0.043840000000000004
+    },
+    "ISL": {
+      "year": 2000,
+      "survey": "BA:2255",
+      "urban": 0.017,
+      "rural": 0.022789999999999998
+    },
+    "ITA": {
+      "year": 2000,
+      "survey": "BA:2238",
+      "urban": 0.10747999999999999,
+      "rural": 0.11410000000000001
+    },
+    "KEN": {
+      "year": 1999,
+      "survey": "BA:7008",
+      "urban": 0.23954,
+      "rural": 0.03068
+    },
+    "KHM": {
+      "year": 2000,
+      "survey": "BA:1321",
+      "urban": 0.04008,
+      "rural": 0.02596
+    },
+    "KOR": {
+      "year": 2000,
+      "survey": "BA:222",
+      "urban": 0.04173,
+      "rural": 0.02161
+    },
+    "KOS": {
+      "year": 2000,
+      "survey": "BB:16127",
+      "urban": 0.21617,
+      "rural": 0.0641
+    },
+    "LTU": {
+      "year": 2000,
+      "survey": "BA:2245",
+      "urban": 0.17309999999999998,
+      "rural": 0.14586
+    },
+    "LUX": {
+      "year": 2000,
+      "survey": "BA:2261",
+      "urban": 0.025310000000000003,
+      "rural": 0.01701
+    },
+    "MDA": {
+      "year": 2000,
+      "survey": "BA:571",
+      "urban": 0.15828,
+      "rural": 0.03368
+    },
+    "MYS": {
+      "year": 2000,
+      "survey": "AA:539",
+      "urban": 0.01611,
+      "rural": 0.021789999999999997
+    },
+    "NLD": {
+      "year": 2000,
+      "survey": "BA:2236",
+      "urban": 0.027360000000000002,
+      "rural": 0.023849999999999996
+    },
+    "PAN": {
+      "year": 1997,
+      "survey": "BB:16128",
+      "urban": 0.05622,
+      "rural": 0.023119999999999998
+    },
+    "PER": {
+      "year": 2000,
+      "survey": "BX:375",
+      "urban": 0.058739999999999994,
+      "rural": 0.00876
+    },
+    "POL": {
+      "year": 2000,
+      "survey": "BA:432",
+      "urban": 0.15345,
+      "rural": 0.14245
+    },
+    "PRT": {
+      "year": 2000,
+      "survey": "BA:2252",
+      "urban": 0.04228,
+      "rural": 0.024980000000000002
+    },
+    "PRY": {
+      "year": 1999,
+      "survey": "BX:534",
+      "urban": 0.07621,
+      "rural": 0.02334
+    },
+    "SVN": {
+      "year": 1996,
+      "survey": "BA:446",
+      "urban": 0.06677,
+      "rural": 0.07778
+    },
+    "SWE": {
+      "year": 2000,
+      "survey": "BA:2519",
+      "urban": 0.05154,
+      "rural": 0.056459999999999996
+    },
+    "TUR": {
+      "year": 2000,
+      "survey": "BA:622",
+      "urban": 0.08805999999999999,
+      "rural": 0.03899
+    }
+  }
+}

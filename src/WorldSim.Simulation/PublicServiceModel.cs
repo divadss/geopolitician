@@ -85,9 +85,7 @@ internal sealed class PublicServiceModel
             {
                 var opening = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, 1) * _referenceFunding[index];
                 var real = appropriation / Math.Max(1e-12, opening * previous.PriceIndex);
-                // Estimated fixed overhead takes a fifth of the reference budget.
-                // Buildings and staff still cap throughput even if more money is available.
-                operation = Math.Clamp((real - .2) / .8, 0, 1.25);
+                operation = OperatingCapacity(real);
             }
             // Shift a small share between services within the paid appropriation.
             var transfer = 0d;
@@ -258,6 +256,15 @@ internal sealed class PublicServiceModel
             FundedUnits = (int)Math.Min(int.MaxValue, Math.Floor(capacity.FundedUnits * factor)),
             StaffFte = capacity.StaffFte * factor,
         };
+
+    // Overhead stays fixed until funding falls below a quarter of normal.
+    // In an emergency, part of the site can close to keep one fifth of the
+    // paid budget available for care or teaching. Staff and site limits apply.
+    internal static double OperatingCapacity(double realFunding)
+    {
+        var overhead = Math.Min(.20, .80 * realFunding);
+        return Math.Clamp((realFunding - overhead) / .80, 0, 1.25);
+    }
 
     private static double ReferenceFunding(CountryDefinition country) =>
         country.Fiscal is { CivilPurchasesShare: > 0 } fiscal ? fiscal.CivilPurchasesShare / .20 : 1;

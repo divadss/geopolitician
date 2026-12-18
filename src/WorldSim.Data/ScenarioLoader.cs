@@ -69,6 +69,10 @@ public static class ScenarioLoader
                 !InRange(demand.OilExpansion) || !double.IsFinite(demand.OpeningOilTwh) || demand.OpeningOilTwh < 0 ||
                 demand.OilExpansion > 0 && demand.OpeningOilTwh == 0))
                 throw new InvalidDataException($"Invalid opening demand for {country.Id}.");
+            if (country.OpeningDemand?.IncomeShares is { } shares &&
+                (shares.Count != 5 || shares.Any(s => !InRange(s) || s <= 0) ||
+                 !shares.SequenceEqual(shares.Order()) || Math.Abs(shares.Sum() - 1) > .003))
+                throw new InvalidDataException($"Invalid household income shares for {country.Id}.");
             if (country.ResearchOutputShare is { } research && !InRange(research))
                 throw new InvalidDataException($"Invalid research share for {country.Id}.");
             if (country.Fiscal is { } fiscal && (!Nonnegative(fiscal.PayrollContributionRate) || fiscal.PayrollContributionRate > 0.6 ||

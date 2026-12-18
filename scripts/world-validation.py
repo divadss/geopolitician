@@ -110,7 +110,7 @@ def compare(row, previous, first, ref, initial, year):
         if "annualRealHouseholdIncome" in first:
             model["income"] = per_capita_index(row.get("annualRealHouseholdIncome"), population,
                                                first["annualRealHouseholdIncome"], base_population)
-            # Eurostat and BEA already publish real income per capita.
+            # All three sources have already been converted to real income per capita.
             observed["income"] = per_capita_index(ref.get("income"), 1, initial.get("income"), 1)
     if "annualEmployment" in first:
         # The same constant opening GDP denominator cancels in realRatio / first.realRatio.

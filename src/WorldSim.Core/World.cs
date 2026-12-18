@@ -28,7 +28,8 @@ public sealed record HistoricalYearCalibration(int Year, double? BirthRate = nul
     double? Inflation = null, int? NetMigration = null);
 
 public sealed record OpeningDemandCalibration(double ConsumptionShare, double InvestmentShare, double PotentialGrowth, double GrossSavingShare,
-    double OpeningCycle = 0, double OilExpansion = 0, double OpeningOilTwh = 0, double OpeningGasTwh = 0);
+    double OpeningCycle = 0, double OilExpansion = 0, double OpeningOilTwh = 0, double OpeningGasTwh = 0,
+    IReadOnlyList<double>? IncomeShares = null);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)

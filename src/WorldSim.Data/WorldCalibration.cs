@@ -37,7 +37,11 @@ internal sealed partial class WorldCalibration
         var ports = (world.Security?.FormationNetwork?.OceanPorts() ?? []).ToHashSet(StringComparer.Ordinal);
         var commercial = (world.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "port" && !t.SmallLanding && !t.Caspian)
             .Select(t => t.RegionId).ToHashSet();
-        _nations = world.Countries.Select(CalibrateOpening).Select(RegionalAccounts).Select(country => new Nation(country, currencies[country.CurrencyId],
+        var regional = RegionalEconomyInputs.Load(world, path);
+        var exports = world.EnergyLinks.GroupBy(link => link.FromRegionId).ToDictionary(g => g.Key, g => g.Sum(link => link.MonthlyUnits));
+        _nations = world.Countries.Select(CalibrateOpening).Select(RegionalAccounts)
+            .Select(c => regional?.Complete(c, world, exports) ?? c)
+            .Select(country => new Nation(country, currencies[country.CurrencyId],
             country.Regions.MaxBy(region => region.Population)!,
             country.Regions.Where(region => ports.Contains(region.Id)).MaxBy(region => region.Population),
             country.Regions.Where(region => commercial.Contains(region.Id)).MaxBy(region => region.Population))).ToArray();
@@ -107,7 +111,9 @@ internal sealed partial class WorldCalibration
         var observations = _opening.Countries.GetValueOrDefault(country.Id);
         // Gross national savings include foreign income. Treat the residual as a bounded
         // estimate of government consumption, excluding separately budgeted defense.
-        if (observations is { ConsumptionShare: { } consumption, GrossSavingShare: { } savings })
+        // A residual across different vintages of national accounts can include
+        // large foreign transfers. Do not book it as government consumption.
+        if (observations is { SupplementalDemand: false, ConsumptionShare: { } consumption, GrossSavingShare: { } savings })
             spending = Math.Clamp(1 - consumption - savings - defenseShare, 0.07, 0.10 + 0.13 * nation.Prosperity);
         var transfers = Math.Max(0.03, 0.009 + 0.045 * nation.Prosperity);
         var coupon = FiscalBaseline.OpeningCoupon(nation.Currency.ReferenceRate);
@@ -142,30 +148,39 @@ internal sealed partial class WorldCalibration
     {
         var share = nation.Prosperity;
         var published = _opening.Countries.GetValueOrDefault(nation.Id);
-        var loansToOutput = published?.PrivateCreditShare is { } privateCredit ? Math.Clamp(privateCredit * 0.68, 0.05, 1.3)
-            : 0.14 + 0.44 * share;
+        // Sample-based ratios carry less weight than a national balance sheet.
+        static double Combine(double prior, double? input, double weight) =>
+            input is { } value ? weight == 1 ? value : prior + weight * (value - prior) : prior;
+        var loansToOutput = Combine(0.14 + 0.44 * share,
+            published?.PrivateCreditShare is { } privateCredit ? Math.Clamp(privateCredit * 0.68, 0.05, 1.3) : null,
+            published?.EstimatedCredit == true ? .30 : 1);
         var loans = Math.Max(1e-4, nation.MonthlyOutput * 12 * loansToOutput);
         var assets = loans / (0.58 + 0.10 * share);
         var liquidity = 0.2 * assets;
         var deposits = 0.69 * assets;
         var observedCapital = published?.BankCapitalShare;
         var observedImpaired = published?.NonperformingShare;
-        var capital = observedCapital ?? (0.095 + 0.025 * share + 0.01 * Math.Min(1, loansToOutput));
+        var capitalWeight = published?.CapitalMethod switch { "peers" => .30, "GFDD-returns" => .65, _ => 1d };
+        var capital = Combine(0.095 + 0.025 * share + 0.01 * Math.Min(1, loansToOutput), observedCapital, capitalWeight);
+        var impaired = Combine(0.1 - 0.068 * share, observedImpaired, published?.EstimatedImpairment == true ? .30 : 1);
         var equity = capital * assets;
         var policyRate = Math.Clamp(nation.Currency.ReferenceRate, 0, 0.35);
         // Deeper credit markets include more long-term loans. Approximate a mixed
         // amortization schedule of five to twenty years for estimated balance sheets.
         var repaymentMonths = 60 + 180 * Math.Min(1, loansToOutput);
         var evidence = ImmutableArray.CreateBuilder<BankingEvidence>();
-        if (observedCapital.HasValue)
-            evidence.Add(new(_world.Start, "Bank capital and reserves", "The 1999 capital and reserves ratio anchors the estimated opening equity share.",
+        if (published?.CapitalMethod == "WDI-capital")
+            evidence.Add(new(_world.Start, "Bank capital", "Capital as a share of assets in 2000.",
+                "https://data.worldbank.org/indicator/FB.BNK.CAPA.ZS"));
+        else if (observedCapital.HasValue && capitalWeight == 1)
+            evidence.Add(new(_world.Start, "Bank capital and reserves", "The historical capital and reserves ratio anchors the estimated opening equity share.",
                 "https://databank.worldbank.org/metadataglossary/global-financial-development/series/GFDD.SI.03"));
-        if (observedImpaired.HasValue)
-            evidence.Add(new(_world.Start, "Nonperforming loans", "The 1999 ratio of nonperforming to gross loans applies to the estimated opening loan stock.",
+        if (observedImpaired.HasValue && published?.EstimatedImpairment != true)
+            evidence.Add(new(_world.Start, "Nonperforming loans", "The historical ratio of nonperforming to gross loans applies to the estimated opening loan stock.",
                 "https://databank.worldbank.org/metadataglossary/global-financial-development/series/GFDD.SI.02"));
         if (evidence.Count == 0)
             evidence.Add(new(_world.Start, "Scenario estimate", "The opening balance uses opening output and a broad income-dependent credit range.", BankSource));
-        return new(nation.Id, _world.Start, new(loans, loans * (observedImpaired ?? (0.1 - 0.068 * share)), liquidity,
+        return new(nation.Id, _world.Start, new(loans, loans * impaired, liquidity,
             assets - loans - liquidity, deposits, assets - deposits - equity, equity), policyRate + 0.025,
             policyRate + 0.035, policyRate * 0.65, 0.18 + 0.27 * share,
             MinimumCapitalRatio: Math.Min(0.055 + 0.008 * (1 - share), capital * 0.68),

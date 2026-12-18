@@ -42,7 +42,10 @@ internal sealed record OpeningCalibration(
         var result = JsonSerializer.Deserialize<OpeningCalibration>(stream, ScenarioLoader.JsonOptions)
             ?? throw new InvalidDataException("Missing opening calibration.");
         if (result.Opening != start) throw new InvalidDataException("The opening calibration must match the scenario start date.");
-        if (result.Countries is null || result.Regions is null || result.Migration is null ||
+        if (result.Countries is null) throw new InvalidDataException("Missing country calibration.");
+        if (file == "opening-calibration-2000.json")
+            result = EconomicObservation.Apply(result, Path.GetDirectoryName(catalog)!);
+        if (result.Regions is null || result.Migration is null ||
             result.Countries.Values.Any(country =>
                 !OptionalRange(country.Productivity, 0.01, 20) ||
                 !OptionalRange(country.MonthlyHours, 1, 744) ||
@@ -56,7 +59,7 @@ internal sealed record OpeningCalibration(
                 !OptionalRange(country.PrivateCreditShare, 0.001, 4) ||
                 !OptionalRange(country.CerealTonnes, 0, 1_000_000_000) ||
                 !OptionalRange(country.DefenseSpendingShare, 0, 1) ||
-                !OptionalRange(country.BankCapitalShare, 0.001, 0.3) ||
+                !OptionalRange(country.BankCapitalShare, 0.001, 0.31) ||
                 !OptionalRange(country.NonperformingShare, 0, 1) ||
                 !OptionalRange(country.AverageHospitalStay, 0.1, 365) ||
                 country.CurativeBeds is <= 0 || country.AnnualDischarges is <= 0 ||
@@ -187,7 +190,9 @@ internal sealed record CountryCalibration(double? Productivity = null, double? M
     IReadOnlyList<HistoricalYearCalibration>? Historical = null, OpeningDefenseCalibration? Defense = null,
     DefenseExpenditure? DefenseCosts = null, double? NonperformingShare = null,
     PrimarySchoolCalibration? PrimarySchool = null, int? AnnualDischarges = null,
-    IReadOnlyList<string>? TourismExcludedRegions = null);
+    IReadOnlyList<string>? TourismExcludedRegions = null, IReadOnlyList<double>? IncomeShares = null,
+    bool SupplementalDemand = false, bool EstimatedProductivity = false, bool EstimatedCredit = false,
+    bool EstimatedImpairment = false, string? CapitalMethod = null);
 
 internal sealed record PrimarySchoolCalibration(int Year, int Duration, int? Teachers, int? Enrolled, double? GrossPercent)
 {

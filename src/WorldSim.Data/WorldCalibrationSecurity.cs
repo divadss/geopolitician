@@ -158,12 +158,17 @@ internal sealed partial class WorldCalibration
         {
             var unresolved = nation.Country.Regions.Where(region => rates.GetValueOrDefault(region.Id)?.Evidence?.Regional != true).ToArray();
             var population = unresolved.Sum(region => region.Population);
-            var average = population > 0 ? unresolved.Sum(region => UrbanShare(region) * region.Population) / population : 0;
+            // The urban share saturates in city states. Retain the density
+            // differential there without changing either national vital rate.
+            var dense = unresolved.Length > 1 && unresolved.All(r => UrbanShare(r) == 1);
+            double Exposure(RegionDefinition r) => dense
+                ? Math.Log10(1 + r.Population / Math.Max(1, r.AreaKm2)) / 6 : UrbanShare(r);
+            var average = population > 0 ? unresolved.Sum(region => Exposure(region) * region.Population) / population : 0;
             return nation.Country.Regions.Select(region =>
             {
                 var rate = rates.GetValueOrDefault(region.Id);
                 if (rate?.Evidence?.Regional == true) return rate;
-                var adjustment = UrbanShare(region) - average;
+                var adjustment = Exposure(region) - average;
                 var births = rate?.AnnualBirthRate ?? 0.032 - 0.02 * nation.Prosperity;
                 var deaths = rate?.AnnualOrdinaryDeathRate ?? 0.014 - 0.006 * nation.Prosperity;
                 return new RegionalVitalRate(region.Id, births * (1 - 0.24 * adjustment), deaths * (1 - 0.12 * adjustment),

@@ -59,16 +59,20 @@ public sealed class PacificCensusTests
         var initial = engine.Create();
         var closed = initial;
         do closed = engine.Advance(closed, true); while (closed.Date.Day != 1);
+        var openingRegions = initial.Regions.ToDictionary(r => r.Id);
         foreach (var id in islands.Keys.Union(openings.Keys))
         {
-            double workers = 0, employed = 0;
-            foreach (var region in countries[id].Regions)
+            var regions = countries[id].Regions;
+            if (openings.TryGetValue(id, out var rates))
             {
-                if (openings.TryGetValue(id, out var rates))
-                {
-                    Assert.Equal(rates.Workforce, region.Opening!.LaborForceShare, 10);
-                    Assert.Equal(rates.Employment, initial.Regions.Single(r => r.Id == region.Id).Employment, 10);
-                }
+                static double Workforce(RegionDefinition r) => r.Population * r.Opening!.LaborForceShare;
+                var workforce = regions.Sum(Workforce);
+                Assert.Equal(rates.Workforce, workforce / regions.Sum(r => r.Population), 10);
+                Assert.Equal(rates.Employment, regions.Sum(r => Workforce(r) * openingRegions[r.Id].Employment) / workforce, 10);
+            }
+            double workers = 0, employed = 0;
+            foreach (var region in regions)
+            {
                 var row = closed.Regions.Single(r => r.Id == region.Id);
                 var accounts = Assert.IsType<MonthlyAccounts>(row.Accounts);
                 Assert.Equal(initial.Date, accounts.Month);

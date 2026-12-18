@@ -328,7 +328,7 @@ internal static class EnterpriseEconomy
 
     public static LivingStandards Households(CountryState country, FinancialSystem finance, HousingMarket housing,
         LabourMarket labour, double available, double spent, double savings, double wages, double essential, bool progressive,
-        LivelihoodReport? livelihoods = null, double[]? groupExpenses = null)
+        LivelihoodReport? livelihoods = null, double[]? groupExpenses = null, IReadOnlyList<double>? sample = null)
     {
         var old = country.EconomyReport?.Households;
         // Less predictable work shifts earnings away from the lower quintiles.
@@ -346,11 +346,10 @@ internal static class EnterpriseEconomy
             return [.. w.Select(v => v / total)];
         }
         var shares = Weights(skew);
-        if (country.Id == "ZAF")
+        if (sample is not null)
         {
-            // Centre the survey on the opening disposable income distribution.
-            // Keep the response to employment, wages, grants and fiscal policy.
-            double[] sample = [.031, .056, .098, .188, .627];
+            // Centre the distribution on the opening income shares while keeping
+            // the response to employment, wages, grants and fiscal policy.
             var tilt = Math.Clamp(skew - .515 - .15 * (country.EconomyReport?.AnnualWageGrowth ?? 0)
                 - .7 * ((country.Budget?.Transfers ?? 0) / Math.Max(1, available) - .07), -.18, .18);
             var weights = Weights(tilt);
@@ -358,7 +357,7 @@ internal static class EnterpriseEconomy
             shares = [.. sample.Select((s, i) => s * weights[i] / total)];
         }
         var taxes = Weights(skew + (progressive ? .23 : 0));
-        if (country.Id == "ZAF")
+        if (sample is not null)
         {
             taxes = [.. shares.Select((s, i) => s * (1 + (progressive ? .12 : .02) * i))];
             var totalTax = taxes.Sum();

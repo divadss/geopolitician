@@ -207,7 +207,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (taxes is not null)
         {
             // The baseline payroll residual must not offset marginal extraction receipts.
-            earnings -= taxes.Total;
+            // The collected amounts are capped jointly but rounded separately.
+            // A fully taxed surplus must leave zero cash for retained earnings.
+            earnings = Math.Max(0, earnings - taxes.Total);
             if (entitlement > 0)
             {
                 var payout = authority?.EconomyReport?.Petroleum is { } enterprise

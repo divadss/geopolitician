@@ -12783,6 +12783,13 @@
       }
     },
     "ZAF": {
+      "incomeShares": [
+        0.031,
+        0.056,
+        0.098,
+        0.188,
+        0.627
+      ],
       "productivity": 0.73602337,
       "consumptionShare": 0.656238482,
       "investmentShare": 0.14387055,
