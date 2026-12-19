@@ -1,5 +1,7 @@
 # Kalibrace World 2000
 
+[Výsledky automatické optimalizace všech 12 parametrů](world-optimizer-full.md) zahrnují porovnání 28 variant a samostatnou kontrolu za roky 2018–2025.
+
 Ve hře používá každá země údaje dostupné při poslední měsíční uzávěrce. Historické odchylky vyhodnocuje samostatný nástroj. Spuštěná hra nikdy nenačítá jeho výsledky. Starší uložené hry bez odvětvových pozic je sestaví při příští uzávěrce. Po skončení dostupných historických řad pokračuje stejný výpočet.
 
 ## Ekonomika v měsíčním kroku
@@ -99,6 +101,6 @@ V nastavení A jsme u zbývajícího obchodu po oddělení samostatně vypořád
 
 ### Ověření nástroje na krátkém experimentu
 
-V samostatném pokusu s výchozím nastavením A jsme uložili svět k 1. lednu 2001. Pro rok 2001 jsme porovnali tři změny parametru `ImportResponse` na dvou posloupnostech událostí. Před vyhodnocením výsledků za rok 2002 si nástroj vybral hodnotu 0,20. Skóre v roce 2001 kleslo z 0,462440 na 0,462373 a v roce 2002 z 0,593303 na 0,593138. Takto malý posun za dva roky sám o sobě nestačí ke změně základního nastavení. Krátký experiment ověřil celý postup včetně vyhodnocení dříve odloženého roku. Dlouhodobé automatické prohledání všech parametrů v tomto kroku neproběhlo.
+V samostatném pokusu s výchozím nastavením A jsme uložili svět k 1. lednu 2001. Pro rok 2001 jsme porovnali tři změny parametru `ImportResponse` na dvou posloupnostech událostí. Před vyhodnocením výsledků za rok 2002 si nástroj vybral hodnotu 0,20. Skóre v roce 2001 kleslo z 0,462440 na 0,462373 a v roce 2002 z 0,593303 na 0,593138. Takto malý posun za dva roky sám o sobě nestačí ke změně základního nastavení. Krátký experiment ověřil celý postup včetně vyhodnocení dříve odloženého roku. Následoval [samostatný běh se všemi parametry](world-optimizer-full.md).
 
 Při opětovném načtení mezistavu se do konce roku 2001 shodovaly všechny vzorky obou výchozích běhů se souvislou simulací. Obnovení s jinou počáteční hodnotou generátoru správně selhalo. Znovuvyhodnocení uložených experimentů dalo totožné tabulky citlivosti, pořadí a rozhodnutí.
