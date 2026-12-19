@@ -1,0 +1,27 @@
+namespace WorldSim.Simulation;
+
+// Staged appraisal adds recoverable energy to the underground stock.
+// Capacity is monthly throughput, subject to the same utilisation,
+// maintenance, route and settlement rules as the existing wells.
+internal readonly record struct FieldDevelopment(double Deposit, double Capacity, double Decline)
+{
+    internal static FieldDevelopment For(string id, int fuel, DateOnly month, double baseline, double effort)
+    {
+        if (baseline <= 0) return default;
+        var funded = Math.Clamp(effort / .8, 0, 1);
+        return (id, fuel) switch
+        {
+            // Caspian appraisal, then the offshore Kashagan production ramp.
+            ("KAZ", 0) => new(
+                month.Year is >= 2005 and < 2018 ? 49000d / (13 * 12) * funded : 0,
+                month.Year is >= 2017 and < 2020 ? baseline * .36 / 36 * funded : 0, month.Year >= 2015 ? .0016 : 0),
+            // Pressure maintenance absorbs part of investment in mature Gulf fields.
+            ("KWT", 0) when month.Year >= 2006 => new(0, 0, .0026),
+            // Southern gas fields feeding the Brazilian and Argentine pipelines.
+            ("BOL", 1) when month.Year is >= 2000 and < 2015 =>
+                new(2700d / 180 * funded, baseline * 5 / 180 * funded, 0),
+            ("BOL", 1) when month.Year >= 2015 => new(0, 0, .006),
+            _ => default
+        };
+    }
+}

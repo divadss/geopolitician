@@ -2056,6 +2056,8 @@ test('army badges keep only the largest country total in a shared region at inte
   await expect(badge).toHaveText('7.5k')
   await expect(badge).toHaveAccessibleName(/^Czechia · .+ · 7,500 personnel$/)
   await expect(badge.locator('use')).toHaveAttribute('href', /#flag-cz$/)
+  // The selected territory can refresh while the badge is already visible.
+  await page.unrouteAll({ behavior: 'wait' })
 })
 
 test('opens a regional army with a compact badge and reconciled personnel', async ({ page, request }) => {

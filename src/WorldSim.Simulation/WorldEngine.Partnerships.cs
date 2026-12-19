@@ -195,6 +195,49 @@ public sealed partial class WorldEngine
             }
         }
 
+        // A regional development bank pools funding. Use member accounts
+        // as counterparties, as for IBRD, without giving a bilateral grant
+        // or construction budget to the borrower.
+        var month = world.Date.AddMonths(-1);
+        if (_scenario.GlobalCalibration && month >= ReserveFacility.DisbursementMonth &&
+            _countryIndex.TryGetValue(ReserveFacility.Recipient, out var recipientIndex))
+        {
+            var borrower = countries[recipientIndex];
+            var request = ReserveFacility.Request(month, borrower);
+            var shares = new List<(int Index, DevelopmentProgram? Prior, bool Paused, double Capacity)>();
+            foreach (var id in ReserveFacility.FundingMembers)
+            {
+                if (!_countryIndex.TryGetValue(id, out var i)) continue;
+                var member = countries[i];
+                var prior = member.Progress?.Finance.Programs.FirstOrDefault(p =>
+                    p.Organization == ReserveFacility.Lender && p.Recipient == borrower.Id);
+                if (prior == null && request <= 0) continue;
+                var paused = !Eligible(i) || !Eligible(recipientIndex) || borrower.Budget?.PaymentArrears > 0 ||
+                    borrower.EconomyReport?.Treasury.Rating == "D" ||
+                    blocked.Contains(BilateralDiplomacy.Key(member.Id, borrower.Id));
+                var room = request <= 0 || paused || member.Budget?.PaymentArrears > 0 ? 0 :
+                    Math.Max(0, .01 * Output(i) * (1 - (member.EconomyReport?.Funding?.Stress ?? 0))
+                        - programs[i].Sum(p => p.GrantUsd + p.DisbursedUsd));
+                shares.Add((i, prior, paused, room));
+            }
+            var capacity = shares.Sum(s => s.Capacity);
+            var fraction = capacity > 0 ? Math.Min(1, request / capacity) : 0;
+            foreach (var (i, prior, paused, room) in shares)
+            {
+                var loan = ReserveFacility.Settle(month, prior, room * fraction, paused);
+                if (loan == null) continue;
+                programs[i].Add(loan);
+                var net = loan.DisbursedUsd - loan.PrincipalUsd;
+                borrowing[i] -= net;
+                borrowing[recipientIndex] += net;
+                books[i].Income += loan.InterestUsd;
+                books[recipientIndex].Income -= loan.InterestUsd;
+                books[recipientIndex].ReserveDeposit += ReserveFacility.Deposit(loan.DisbursedUsd);
+                debt[recipientIndex] += loan.OutstandingUsd;
+                service[recipientIndex] += loan.PrincipalUsd + loan.InterestUsd;
+            }
+        }
+
         // Opening five-year commitments. The sponsor represents the financing consortium.
         // Settle both sides before allocating the next month's construction envelope.
         const string partnership = "Development partnership";

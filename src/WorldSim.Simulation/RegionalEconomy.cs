@@ -123,6 +123,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var gasWeight = Math.Clamp(startFlow.OpeningGasTwh / (startFlow.OpeningGasTwh + startFlow.OpeningOilTwh), .12, .75);
             var exposure = exporter.MiningShare * (RegionalProfile.Specialization(region.Id) == "Energy" ? .62 : .34);
             potential *= 1 + exposure * Math.Clamp(oilChange * (1 - gasWeight) + gasChange * gasWeight, -.85, 1.5);
+            // New jobs can serve downstream activity, but an expanding
+            // workforce cannot replicate a fixed volume of oil production.
+            if (authority.Id == "KWT" && residents > 0)
+                potential *= DevelopmentModel.OilLabourFactor(exporter.MiningShare, 1 + oilChange,
+                    (region.Population + populationChange) / (double)region.Population);
         }
         else if (progress?.Industry?.Sector != "Oil" &&
             demandCalibration is { OilExpansion: > 0, OpeningOilTwh: > 0 } oil && fuels is { Length: > 0 })

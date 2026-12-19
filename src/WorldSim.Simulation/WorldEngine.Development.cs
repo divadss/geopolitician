@@ -6,14 +6,24 @@ namespace WorldSim.Simulation;
 public sealed partial class WorldEngine
 {
     // Workforce and pension profiles already include the opening age mix.
-    internal static (long WorkforceChange, long PensionBase) PopulationBases(Development? prior, long opening, long delta, long children)
+    internal static (long WorkforceChange, long PensionBase) PopulationBases(Development? prior, long opening, long delta, long children,
+        MigrationState? migration = null, string? regionId = null)
     {
         if (prior is null) return (delta - children, Math.Max(0, opening + delta - children));
         var age = prior.Ages;
         var population = Math.Max(1, prior.Observation.Population);
         long Reweight(long count, double initial) =>
             (long)Math.Round(Math.Max(0, opening + delta) * Math.Clamp(count / (population * initial), 0.5, 2));
-        return (Reweight(age.WorkingAge, age.InitialWorkingShare) - opening, Reweight(age.Seniors, age.InitialSeniorShare));
+        var working = Reweight(age.WorkingAge, age.InitialWorkingShare);
+        // New work-permit holders participate more often than residents of
+        // the same age at opening. Only the net stock still present counts.
+        if (prior.Observation.CountryId == "KWT" && migration != null &&
+            migration.Regions.FirstOrDefault(r => r.RegionId == regionId) is { } moves)
+        {
+            var entrants = Math.Max(0, moves.TotalArrivals - moves.TotalDepartures);
+            working += (long)Math.Round(Math.Min(.32 * working, .74 * entrants));
+        }
+        return (working - opening, Reweight(age.Seniors, age.InitialSeniorShare));
     }
 
     private double Productivity(CountryState country, string region)
@@ -33,7 +43,7 @@ public sealed partial class WorldEngine
         }
         var value = (1 + utilisation) * d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
         if (country.Progress?.Review is { } review)
-            value *= 1 + review.Productivity + .006 * review.Strategy.Legacy +
+            value *= 1 + review.Productivity + (review.Network?.OutputEffect ?? 0) + .006 * review.Strategy.Legacy +
                 .012 * NationalReviewModel.Policy(country, "Industry") + .01 * NationalReviewModel.Policy(country, "Recovery");
         if (country.Access is not { } access) return value;
         var local = _scenario.Countries[_countryIndex[country.Id]].Access?.Zone == region

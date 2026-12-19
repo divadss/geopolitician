@@ -22,7 +22,11 @@ public sealed record NationalYear(int Year, int Months, long Population, long Bi
     int CrisisMonths, int WarMonths);
 public sealed record NationalReview(DevelopmentStrategy Strategy, ImmutableArray<IndustryCapital> Industries,
     double Productivity, ImmutableArray<ForeignPartner> Partners, NationalYear Period, NationalYear? Annual,
-    double Borrowing, double Redemption, double Revaluation, double Relief, double ReserveCover, double CoverTarget);
+    double Borrowing, double Redemption, double Revaluation, double Relief, double ReserveCover, double CoverTarget)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProductionNetwork? Network { get; init; }
+}
 
 // Structural groups use opening characteristics, never the later audit errors.
 public static class EconomicPeers

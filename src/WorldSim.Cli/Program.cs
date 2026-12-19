@@ -95,12 +95,28 @@ if (args is ["institution-coverage", var scenarioPath])
     }
 }
 
+if (args is ["calibration-parameters"])
+{
+    Console.WriteLine(JsonSerializer.Serialize(CalibrationParameters.Registry, ScenarioLoader.JsonOptions));
+    return 0;
+}
+
 var calibration = "historical";
+var fromYear = 2000;
+string? parameterPath = null, resumePath = null, checkpointPath = null;
 string? foodPath = null;
 while (args.Length >= 5 && (args[^2] == "--calibration" ||
-    args[0] is ("audit" or "audit-all") && args[^2] == "--food-report"))
+    args[0] is ("audit" or "audit-all") && args[^2] == "--food-report" ||
+    args[0] == "audit-all" && args[^2] is ("--parameters" or "--from-year" or "--resume" or "--checkpoint")))
 {
     if (args[^2] == "--calibration") calibration = args[^1];
+    else if (args[^2] == "--parameters") parameterPath = args[^1];
+    else if (args[^2] == "--from-year")
+    {
+        if (!int.TryParse(args[^1], out fromYear) || fromYear is < 2000 or > 9998) return 2;
+    }
+    else if (args[^2] == "--resume") resumePath = args[^1];
+    else if (args[^2] == "--checkpoint") checkpointPath = args[^1];
     else foodPath = args[^1];
     args = args[..^2];
 }
@@ -110,6 +126,7 @@ if (!ScenarioCalibration.IsValid(calibration) || args.Length != 3 && !seededAudi
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
     Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|benchmark-simd|profile|audit|audit-all] <scenario.json> <days> [audit-seed] [--calibration historical|free|no-migration|no-vitals] [--food-report new.csv]");
+    Console.Error.WriteLine("       audit-all options: [--parameters file.json] [--from-year year] [--resume input.gz] [--checkpoint output.gz]");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
     Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html|--refresh-comparisons]");
     return 2;
@@ -125,7 +142,24 @@ if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
 
 if (args[0] == "benchmark-simd") return SimdBenchmark.Run(scenario, days);
 
-var engine = new WorldEngine(scenario);
+var parameters = CalibrationParameters.Default;
+if (parameterPath != null)
+{
+    try { parameters = CalibrationParameters.Read(File.ReadAllText(parameterPath)); }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 2;
+    }
+}
+if ((resumePath != null || checkpointPath != null) &&
+    (scenario.Id != "world-2000" || scenario.Start != new DateOnly(2000, 1, 1) ||
+     scenario.Start.AddDays(days) is not { Month: 1, Day: 1 } || foodPath != null))
+{
+    Console.Error.WriteLine("Checkpoints require audit-all of complete World 2000 years without --food-report.");
+    return 2;
+}
+var engine = new WorldEngine(scenario, false, parameters, fromYear);
 if (args[0] == "profile")
 {
     SimulationProfile.Run(engine, days);
@@ -136,9 +170,10 @@ if (args[0] is "audit" or "audit-all")
     try
     {
         using var foodReport = foodPath == null ? null : new StreamWriter(File.Open(foodPath, FileMode.CreateNew, FileAccess.Write));
-        return SimulationAudit.Run(scenario, engine, days, Console.Out, args[0] == "audit-all", foodReport, calibration) ? 0 : 1;
+        return SimulationAudit.Run(scenario, engine, days, Console.Out, args[0] == "audit-all", foodReport, calibration,
+            new(resumePath, checkpointPath, args[1], calibration, scenario.EventSeed, parameters, fromYear)) ? 0 : 1;
     }
-    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
     {
         Console.Error.WriteLine(ex.Message);
         return 2;

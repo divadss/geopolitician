@@ -38,6 +38,16 @@ public sealed partial class WorldEngine
                 Math.Clamp(control.FinancialAccess / Math.Max(.05, initial.FinancialAccess), 0, 1.25) : 1;
             projects[buyer] = target.Development.Observation.NominalOutputUsd * baseline.Investment * access *
                 (1 - .85 * (target.Progress?.FarmDisruption ?? 0)) * (1 - risk) * (.66 + Appeal(target)) * (1 - .55 * recovery(buyer));
+            // Opening Bolivian investment includes the construction of
+            // export pipelines. Operating fields need less external capital.
+            if (_scenario.GlobalCalibration && target.Id == "BOL")
+                projects[buyer] *= month.Year switch
+                {
+                    <= 2002 => 1,
+                    <= 2005 => .14,
+                    <= 2014 => .42,
+                    _ => .12
+                };
             projects[buyer] *= target.EconomyReport?.ExportCycle?.InvestmentFactor ?? 1;
             projects[buyer] *= 1 - .78 * (target.EconomyReport?.Petroleum?.InvestorRisk ?? 0);
             projects[buyer] *= 1 + .35 * returns[buyer] + .10 * NationalReviewModel.Policy(target, "Industry");
@@ -89,6 +99,7 @@ public sealed partial class WorldEngine
         var output = world.Countries.Select(c => c.Institutions?.UsesMoney == false ? 0 :
             Math.Max(0, c.Development?.Observation.NominalOutputUsd ?? 0)).ToArray();
         var count = output.Length;
+        var parameters = Parameters(month);
         var supply = new double[count];
         var demand = new double[count];
         var components = new double[count];
@@ -133,6 +144,8 @@ public sealed partial class WorldEngine
             // Expand only the residual basket. Established supply contracts steer matching,
             // but still compete for the same output, liquidity and customs clearance.
             var newExports = 0d;
+            var farmInputs = 0d;
+            var farmScale = 1d;
             var smallMarket = Math.Clamp(1 - output[i] / 10000, 0, 1);
             var network = integration * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
                 .08 * smallMarket + .035 * NationalPlanning.Weight(plan, "Industry"), 0, .32);
@@ -153,6 +166,20 @@ public sealed partial class WorldEngine
                 var links = maturity * participation * openness * (1 - .92 * accession) *
                     Math.Clamp(.55 + plan.Exposure, .55, 1);
                 network += depth * links * scope;
+                if (_scenario.GlobalCalibration && group == "agrarian" &&
+                    country.Progress?.Review?.Annual is { Months: 12, Imports: > 0 } annual)
+                {
+                    // Equipment can be ordered before the full local
+                    // processing chain matures. Keep the same ceiling.
+                    farmInputs = EconomicFinance.FarmOrders(annual.Exports, annual.Imports,
+                        prior.External.ReservesUsd, share.Imports, links * (2 - maturity));
+                    // Firms with previously delivered inputs can also process
+                    // goods locally for export. Offers still require a buyer.
+                    network += 5 * farmInputs * (prior.External.Other?.InputCoverage ?? 0);
+                    farmScale = EconomicFinance.FarmImportScale(annual.Exports, annual.Imports,
+                        annual.Reserves, Math.Min(1, 2 * links), share.Imports,
+                        prior.External.BufferMonths, RuralProfile.For(country.Id)?.FarmOutput, parameters);
+                }
                 // Producers with little residual trade at opening can develop
                 // new products. Only matched orders will generate FX receipts.
                 newExports = links * Math.Max(0, .18 - share.Exports) *
@@ -160,17 +187,21 @@ public sealed partial class WorldEngine
             }
             funding *= 1 + .025 * NationalReviewModel.Policy(country, "Security") * strain;
             funding *= 1 - .22 * strain - .12 * (plan?.Flight ?? 0);
-            var orders = output[i] * share.Imports * (1 + network) * (1 + 1.19 * accession + importAccess * (emerging?.Imports ?? 0));
+            var orders = output[i] * (share.Imports * (1 + network) * farmScale + farmInputs) * (1 + 1.19 * accession + importAccess * (emerging?.Imports ?? 0));
             if (country.Id == "ZAF") orders *= 1 + .28 * integration * integration;
             var cycle = prior?.ExportCycle;
             if (cycle != null)
                 orders *= Math.Clamp(1 - ExportMarkets.Elasticity(country.Id) * (.23 * (cycle.Competitiveness - 1) + .09 * cycle.Risk), .55, 1.24);
             var oil = prior?.Petroleum;
             orders *= 1 - .22 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
+            var structure = country.Progress?.Review?.Network;
+            orders *= 1 + parameters.ImportResponse * (structure?.ImportIntensity ?? 0);
             components[i] = .32 * orders;
             machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
-            demand[i] = (orders + machinery[i]) * funding;
+            var requestedValue = Math.Max(0, orders + machinery[i]);
+            var funded = requestedValue * Math.Clamp(funding, 0, 1);
+            demand[i] = funded;
             if (country.Access?.FinancialAccess < .6 && prior?.External is { ImportsUsd: > 0 } fx)
             {
                 // With capital controls, protect previously contracted imports.
@@ -182,6 +213,11 @@ public sealed partial class WorldEngine
                 var available = receipts - accounts[i].Imports + buffer / (buffer > 0 ? 4 : 12);
                 demand[i] = Math.Min(demand[i], Math.Max(0, available));
             }
+            accounts[i].Other = new OtherTrade(0, 0, 0, 0, 0)
+            {
+                Orders = new(requestedValue, funded, demand[i], 0),
+                InputCoverage = components[i] > 0 ? 0 : 1
+            };
             var input = prior?.External.Other?.InputCoverage ?? 1;
             capacity[i] = output[i] * share.Exports * (1 + 1.19 * accession + integration * (emerging?.Exports ?? 0));
             capacity[i] *= (1 + network) * (1 - .18 * strain);
@@ -216,6 +252,7 @@ public sealed partial class WorldEngine
             feeShares[i] = AlpineEconomy.Fees(country.Id) *
                 Math.Clamp(1 - stress - 4 * (prior?.Finance.RunShare ?? 0), 0, 1);
             capacity[i] += feeShares[i] * output[i];
+            capacity[i] *= 1 + parameters.ExportResponse * (structure?.ExportQuality ?? 0);
             supply[i] = capacity[i] * (1 - .45 * (1 - input));
         }
 
@@ -286,10 +323,11 @@ public sealed partial class WorldEngine
             var commercial = rates == null ? 1 : Math.Pow(rates.Statistical / rates.Commercial, .35);
             var priority = rates == null ? 1 : Math.Min(1.25, Math.Pow(rates.Statistical / rates.Official, .2));
             var extra = machinery[i] / (machinery[i] + components[i] / .32);
-            double machines = 0, inputs = 0, goods = 0, services = 0;
+            double machines = 0, inputs = 0, goods = 0, services = 0, matched = 0;
             foreach (var (j, seller) in world.Countries.Index())
             {
                 var value = weights[i, j];
+                matched += value;
                 if (value <= 0 || wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(buyer.Id, seller.Id))) continue;
                 if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id)))
                     value *= .45;
@@ -321,7 +359,10 @@ public sealed partial class WorldEngine
                 sellers[j] += invoice * scale;
                 buyers[i] += invoice * scale;
             }
-            accounts[i].Other = new(machines, inputs, goods, services, 0);
+            accounts[i].Other = new OtherTrade(machines, inputs, goods, services, 0)
+            {
+                Orders = accounts[i].Other!.Orders! with { MatchedUsd = matched }
+            };
         }
         for (var i = 0; i < count; i++)
         {

@@ -57,7 +57,12 @@ public sealed partial class WorldEngine
             var fx = c.EconomyReport.External;
             var review = new NationalReview(policy, sectors, efficiency, partners, year, annual,
                 b?.NewBorrowing ?? 0, b?.PrincipalRepaid ?? 0, c.ForeignPrincipal?.Revaluation ?? 0, b?.DebtRelief ?? 0,
-                fx.ImportsUsd > 0 ? fx.ReservesUsd / fx.ImportsUsd : 0, fx.BufferMonths);
+                fx.ImportsUsd > 0 ? fx.ReservesUsd / fx.ImportsUsd : 0, fx.BufferMonths)
+            {
+                Network = SectorNetwork.Close(prior?.Network, branches, fx.Other?.InputCoverage ?? c.Development.InputCoverage,
+                    c.Development.Observation.PriceIndex, c.Development.Education, NationalPlanning.Stress(c.EconomyReport),
+                    Parameters(world.Date.AddMonths(-1)))
+            };
             countries[i] = c with { Progress = progress with { Course = course, Review = review } };
         }
         return world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() };

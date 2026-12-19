@@ -404,6 +404,10 @@ internal sealed partial class PowerMarket
                 var stages = Math.Floor(old.GasBuildMonths / PowerConstruction.TrainMonths) / 4;
                 direct *= 1 + connected * stages * Math.Clamp((elapsed - 10) / 36d, 0, 1);
             }
+            // The Brazil-Bolivia pipeline opened access to gas for new
+            // industrial customers. Supply still competes through the network.
+            if (_scenario.GlobalCalibration && k == 1 && b.Id == "BRA")
+                direct *= 1 + .85 * Math.Clamp((elapsed - 60) / 96d, 0, 1);
             // Recovered district heat displaces boiler gas, without a second
             // electricity credit. Missing fuel reduces the next month's recovery.
             if (k == 1 && b.Id is "DNK" or "FIN" or "SWE")
@@ -483,7 +487,9 @@ internal sealed partial class PowerMarket
             var effort = b.Finance * Math.Min(2, prices[k]);
             b.Discovery[k] = Draw("exploration-" + k) < .024 * effort ? baseline * 18 * Draw("field-" + k) : 0;
             var project = k == 0 && state.Progress?.Industry is { Sector: "Oil" } field ? field : null;
-            b.Discovery[k] += project?.NewDepositTwh ?? 0;
+            var fields = _scenario.GlobalCalibration && project == null
+                ? FieldDevelopment.For(b.Id, k, month, baseline, effort) : default;
+            b.Discovery[k] += (project?.NewDepositTwh ?? 0) + fields.Deposit;
             reserves += b.Discovery[k];
             var months = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
             var expansion = k == 0 && project is null && reserves > baseline * 60 && baseline > 0
@@ -505,8 +511,8 @@ internal sealed partial class PowerMarket
             // The profile of a mature field already includes its decline.
             // Avoid applying a second generic five-year decline to the same wells.
             var depletionMonths = k == 0 && project == null && exporter is { OilGrowth: < 0 } ? 12 : 60;
-            b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
-                (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion));
+            b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + fields.Capacity + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
+                (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion - fields.Decline));
             if (k == 0 && petroleum != null)
                 b.Capacity[k] *= 1 - .007 * (1 - petroleum.Maintenance);
             var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);

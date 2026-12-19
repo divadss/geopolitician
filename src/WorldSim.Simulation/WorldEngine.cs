@@ -56,8 +56,15 @@ public sealed partial class WorldEngine
 
     public WorldEngine(Scenario scenario) : this(scenario, useSimd: false) { }
 
-    internal WorldEngine(Scenario scenario, bool useSimd)
+    private readonly CalibrationParameters _parameters;
+    private readonly int _fromYear;
+    private CalibrationParameters Parameters(DateOnly month) =>
+        month.Year >= _fromYear ? _parameters : CalibrationParameters.Default;
+
+    internal WorldEngine(Scenario scenario, bool useSimd, CalibrationParameters? parameters = null, int fromYear = 1)
     {
+        _parameters = parameters ?? CalibrationParameters.Default;
+        _fromYear = fromYear;
         _useSimd = useSimd;
         _scenario = scenario;
         if (scenario.Id == "world-2000" && scenario.EnergyOrigins.Count > 0) _power = new(scenario);
@@ -225,7 +232,7 @@ public sealed partial class WorldEngine
         if (IncludesChanges(_scenario)) return this;
         var cached = _successor;
         if (cached != null && IncludesChanges(cached._scenario)) return cached;
-        return _successor = new WorldEngine(_scenario.At(state));
+        return _successor = new WorldEngine(_scenario.At(state), _useSimd, _parameters, _fromYear);
     }
 
     public bool CanRestore(WorldState state) => For(state).Matches(state);
@@ -570,7 +577,7 @@ public sealed partial class WorldEngine
                     var economy = _economies[index];
                     allottedEnergy[index] = economy.AllocateEnergy(previous, month.Month, imports[index], exports[index]);
                     var (populationChange, retirementBase) = PopulationBases(previousCountry.Development, _regions[index].Population,
-                        presence.GetValueOrDefault(previous.Id), children.GetValueOrDefault(previous.Id));
+                        presence.GetValueOrDefault(previous.Id), children.GetValueOrDefault(previous.Id), state.Migration, previous.Id);
                     var localRate = state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
                     var pensions = pensionPerResident * retirementBase * localRate / pensionCurrency;
                     (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, month, allottedEnergy[index],
@@ -663,7 +670,7 @@ public sealed partial class WorldEngine
                 var populationChange = presence.GetValueOrDefault(region.Id);
                 var present = region.Population + populationChange;
                 var (workingAgeChange, pensionBasis) = PopulationBases(previous.Development, region.Population,
-                    populationChange, children.GetValueOrDefault(region.Id));
+                    populationChange, children.GetValueOrDefault(region.Id), state.Migration, region.Id);
                 var localCurrency = state.Currencies[_regionCurrencies[regionIndex]];
                 var referenceRate = _scenario.Currencies[_regionCurrencies[regionIndex]].ReferenceRate;
                 var fiscalRate = currency.UnitsPerDollar / localCurrency.UnitsPerDollar;

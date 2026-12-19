@@ -96,6 +96,13 @@ internal static class DevelopmentModel
             replacement * saturation * mature * (1 - .65 * frontier);
     }
 
+    internal static double OilLabourFactor(double miningShare, double volume, double labour)
+    {
+        if (labour <= 1) return 1;
+        var supported = 1.56 * Math.Max(0, volume);
+        return 1 - miningShare * Math.Clamp(1 - Math.Max(1, supported) / labour, 0, .50);
+    }
+
     internal static double ExporterProductivity(ExporterProfile profile, double openingPerWorker,
         double currentPerWorker, double investment, double skills, double inputs, double employmentGrowth)
     {

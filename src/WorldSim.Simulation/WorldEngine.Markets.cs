@@ -18,7 +18,7 @@ public sealed partial class WorldEngine
         public LabourMobility? Mobility;
         public long ForeignResidents;
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
-        public double Digital, Royalties;
+        public double Digital, Royalties, ReserveDeposit;
         public OtherTrade? Other;
         public double PartnerCycle;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
@@ -431,7 +431,8 @@ public sealed partial class WorldEngine
             var industries = EnterpriseEconomy.Branches(country, agri, energy, industry, services, tourism, jobs, payroll,
                 capital, inventory, investment, exchange, flow.Inward * quote, transit,
                 _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(country.Id) : null,
-                _scenario.Id == "world-2000" ? RuralProfile.For(country.Id) : null, worked, observation.PriceIndex);
+                _scenario.Id == "world-2000" ? RuralProfile.For(country.Id) : null, worked, observation.PriceIndex,
+                _scenario.Id == "world-2000" ? Parameters(month) : null);
             LivelihoodReport? livelihoods = null;
             if (_scenario.Id == "world-2000")
             {
@@ -466,7 +467,8 @@ public sealed partial class WorldEngine
                 _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
                 links?[index].BookedProfitUsd ?? 0,
                 pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board",
-                (country.Budget?.ForeignFundPurchase ?? 0) / quote);
+                (country.Budget?.ForeignFundPurchase ?? 0) / quote, _scenario.GlobalCalibration ? month : null, flow.ReserveDeposit,
+                _scenario.Id == "world-2000" ? Parameters(month) : null);
             if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
                 external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with

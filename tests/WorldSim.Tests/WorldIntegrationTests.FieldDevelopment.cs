@@ -1,0 +1,149 @@
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void CaspianAppraisalIsFiniteAndPrecedesOffshoreProduction()
+    {
+        FieldDevelopment Field(int year, double effort = 1) =>
+            FieldDevelopment.For("KAZ", 0, new(year, 1, 1), 35, effort);
+        Assert.Equal(default, Field(2004));
+        Assert.Equal(0, Field(2007, 0).Deposit);
+        Assert.InRange(Field(2007, .4).Deposit, 1, Field(2007).Deposit - 1);
+        Assert.Equal(49000, Enumerable.Range(2000, 40).Sum(y => 12 * Field(y).Deposit), 7);
+        Assert.Equal(0, Field(2016).Capacity);
+        Assert.True(Field(2017).Capacity > 0);
+        Assert.Equal(0, Field(2017, 0).Capacity);
+        Assert.Equal(0, Field(2018).Deposit);
+        Assert.Equal(0, Field(2020).Capacity);
+        Assert.True(Field(2020).Decline > 0);
+        Assert.Equal(default, FieldDevelopment.For("KAZ", 1, new(2017, 1, 1), 35, 1));
+    }
+
+    [Fact]
+    public void BolivianGasReconcilesUndergroundAndSurfaceAccountsInTheWorld()
+    {
+        var fuel = February.Value.Power!.Countries["BOL"].Fuels[1];
+        var start = Scenario.EnergyOrigins["BOL"].GasReserves!.Value;
+        Assert.True(fuel.Discovery > 0);
+        Assert.Equal(start + fuel.Discovery, fuel.Deposit + fuel.Production, 8);
+        Assert.Equal(fuel.Opening + fuel.Production + fuel.Imports, fuel.Used + fuel.Closing + fuel.Exports, 8);
+        var mature = FieldDevelopment.For("BOL", 1, new(2016, 1, 1), 2.6, 1);
+        Assert.Equal(0, mature.Deposit);
+        Assert.Equal(0, mature.Capacity);
+        Assert.True(mature.Decline > 0);
+    }
+
+    [Fact]
+    public void FarmOrdersRequireBothExportReceiptsAndLiquidity()
+    {
+        double Orders(double exports = 1100, double imports = 1200, double stock = 400, double links = 1) =>
+            EconomicFinance.FarmOrders(exports, imports, stock, .2, links);
+        Assert.Equal(0, Orders(0));
+        Assert.Equal(0, Orders(imports: 0));
+        Assert.Equal(0, Orders(stock: 100));
+        Assert.Equal(0, Orders(links: 0));
+        Assert.True(Orders(800) > 0);
+        Assert.True(Orders() > Orders(800));
+        Assert.True(Orders() > Orders(stock: 200));
+        Assert.Equal(Orders(), Orders(5000, stock: 5000));
+    }
+
+    [Fact]
+    public void RepeatedContractIntakesCannotBypassJobAndEnergyLimits()
+    {
+        var host = ExporterProfile.For("KWT")!;
+        int Demand(double rounds, double vacancies = .02, double power = 1) =>
+            MigrationMarket.ContractDemand(0, host, 100000, .98, vacancies, power, 0, rounds);
+        Assert.True(Demand(4) > Demand(1));
+        Assert.Equal(0, Demand(4, 0));
+        Assert.Equal(0, Demand(4, power: .5));
+        Assert.Equal(Demand(4, .04), Demand(4, 1));
+    }
+
+    [Fact]
+    public void ReturningWorkersReverseParticipationWithoutChangingResidentsOrPensions()
+    {
+        var development = February.Value.Countries.Single(c => c.Id == "KWT").Development!;
+        (long WorkforceChange, long PensionBase) Basis(long arrivals, long departures)
+        {
+            var migration = new MigrationState(new(2014, 1, 1),
+                [new RegionalMigration("KW-KU", arrivals, departures, 0, 0)], []);
+            return WorldEngine.PopulationBases(development, 100000, 12000, 0, migration, "KW-KU");
+        }
+        var original = Basis(0, 0);
+        var withPermits = Basis(10000, 0);
+        Assert.Equal(original.WorkforceChange + 7400, withPermits.WorkforceChange);
+        Assert.Equal(withPermits, Basis(18000, 8000));
+        Assert.Equal(original.PensionBase, withPermits.PensionBase);
+        Assert.Equal(original, Basis(10000, 10000));
+        Assert.Equal(original, Basis(0, 10000));
+        Assert.Equal(Basis(100000, 0), Basis(200000, 0));
+    }
+
+    [Theory]
+    [InlineData(2009, 261.98 * 1.56)]
+    [InlineData(2021, 677.44 * 1.42)]
+    public void ExceptionalDrawingRightsSettleOnceAndRemainInsideTheReserveStock(int year, double credit)
+    {
+        var country = PoolMember("ZWE", 100, 100, 100);
+        var old = country.EconomyReport!;
+        var crisis = new FinancialCrisis(0, 0, 0, 1, 0, false, 0, 0, 0, 10000, 0);
+        ExternalAccounts Close(int month, ExternalAccounts? previous = null, bool collapse = true) =>
+            EconomicFinance.External(country with
+            {
+                EconomyReport = old with { Crisis = collapse ? crisis : null, External = previous ?? old.External }
+            }, 500, 100, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: 1, calibratedMonth: new(year, month, 1));
+        var regular = Close(7);
+        Assert.Equal(0, regular.DrawingRightsUsd);
+        Assert.Equal(0, Close(8, collapse: false).DrawingRightsUsd);
+        var allocation = Close(8);
+        Assert.Equal(credit, allocation.DrawingRightsUsd, 8);
+        Assert.Equal(regular.ReservesUsd + credit, allocation.ReservesUsd, 8);
+        Assert.Equal(regular.PortfolioUsd + credit, allocation.PortfolioUsd, 8);
+        Assert.Equal(regular.ExchangePressure, allocation.ExchangePressure);
+        var next = Close(9, allocation);
+        Assert.InRange(next.DrawingRightsUsd, 0, credit - 1);
+        Assert.True(next.DrawingRightsUsd <= next.ReservesUsd);
+        Assert.Equal(allocation.ReservesUsd, next.ReservesUsd + next.InterventionUsd, 8);
+        Assert.Equal(0, next.PortfolioUsd + next.InterventionUsd, 8);
+    }
+
+    [Fact]
+    public void PrivateDollarsRemainOutsideOfficialReservesAfterCurrencyCollapse()
+    {
+        var country = PoolMember("ZWE", 100, 100, 140);
+        var old = country.EconomyReport!;
+        var crisis = new FinancialCrisis(0, 0, 0, 1, 0, false, 0, 0, 0, 10000, 0);
+        ExternalAccounts Close(FinancialCrisis? shock) => EconomicFinance.External(country with
+        {
+            EconomyReport = old with { Crisis = shock }
+        }, 500, 140, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: 1);
+        var before = Close(null);
+        var after = Close(crisis);
+        Assert.True(after.BufferMonths < before.BufferMonths);
+        Assert.True(after.ReservesUsd < before.ReservesUsd);
+        Assert.True(after.PortfolioUsd < before.PortfolioUsd);
+        Assert.Equal(100, after.ReservesUsd + after.InterventionUsd, 9);
+        Assert.Equal(0, 40 + after.PortfolioUsd + after.InterventionUsd, 9);
+    }
+
+    [Fact]
+    public void SalesAgainstGasExportShortfallsRequireADeficitAndCannotOverdrawReserves()
+    {
+        var country = PoolMember("BOL", 100, 100, 10);
+        ExternalAccounts Close(int year, double exports = 10, bool shared = false) =>
+            EconomicFinance.External(country, 500, exports, 100, 0, 0, 0, 0, .02, .02, false, 1,
+                integration: 1, commonCurrency: shared, calibratedMonth: new(year, 1, 1));
+        var sale = Close(2020);
+        Assert.True(sale.InterventionUsd > Close(2012).InterventionUsd);
+        Assert.InRange(sale.ReservesUsd, 0, 99.99);
+        Assert.Equal(100, sale.ReservesUsd + sale.InterventionUsd, 9);
+        Assert.Equal(90, sale.PortfolioUsd + sale.InterventionUsd, 9);
+        Assert.True(Close(2020, 150).InterventionUsd <= 0);
+        Assert.Equal(0, Close(2020, shared: true).InterventionUsd);
+    }
+}

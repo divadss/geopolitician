@@ -8,7 +8,7 @@ namespace WorldSim.Cli;
 internal static class SimulationAudit
 {
     public static bool Run(Scenario scenario, WorldEngine engine, int days, TextWriter output, bool allCountries = false, TextWriter? foodReport = null,
-        string calibration = "historical")
+        string calibration = "historical", AuditOptions? options = null)
     {
         foodReport?.WriteLine("month,region,opening,harvest,imports,exports,aidIn,aidOut,consumed,storageLoss,closing,demand,unavailable,unaffordable,inboundCapacity,price");
 
@@ -62,7 +62,40 @@ internal static class SimulationAudit
                 Trade: new Queue<(double Imports, double Exports, double Rate, double Generation, double? Inflation)>(),
                 Civil: new Queue<(long Visitors, double Risk, double Commuters, double Farms, double Water)>(),
                 Food: new Queue<(double Affordability, double Supply, double Harvest, double Imports, double Stock)>()));
+        var drivers = focus.Keys.ToDictionary(k => k, _ => new AuditDrivers());
         var cutoff = opening.AddDays(days);
+        if (options?.Resume != null)
+        {
+            var checkpoint = options.Load(cutoff);
+            world = checkpoint.World;
+            samples = checkpoint.Samples;
+            ids = checkpoint.Ids;
+            types = checkpoint.Types;
+            outputWindow = checkpoint.OutputWindow;
+            months = checkpoint.Months;
+            randomEvents = checkpoint.RandomEvents;
+            tariffRounds = checkpoint.TariffRounds;
+            activeFrontDays = checkpoint.ActiveFrontDays;
+            stalemateDays = checkpoint.StalemateDays;
+            mandates = checkpoint.Mandates;
+            mobilizationPeak = checkpoint.MobilizationPeak;
+            episodes = checkpoint.Episodes;
+            currencyCrises = checkpoint.CurrencyCrises;
+            creditSqueezes = checkpoint.CreditSqueezes;
+            militaryTakeovers = checkpoint.MilitaryTakeovers;
+            countryMonths = checkpoint.CountryMonths;
+            defaultEpisodes = checkpoint.DefaultEpisodes;
+            lastDefault = checkpoint.LastDefault;
+            distress = checkpoint.Distress;
+            renewals = checkpoint.Renewals;
+            domestic = checkpoint.Domestic;
+            crises = checkpoint.Crises;
+            expansions = checkpoint.Expansions;
+            scenario = scenario.At(world);
+            regions = scenario.Countries.SelectMany(c => c.Regions).ToArray();
+            regionRates = scenario.Countries.SelectMany(c => c.Regions.Select(_ => rates[c.CurrencyId])).ToArray();
+            regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
+        }
         while (world.Date < cutoff)
         {
             var previous = world;
@@ -299,6 +332,8 @@ internal static class SimulationAudit
                 {
                     if (focus.TryGetValue(country.Id, out var record))
                     {
+                        if (world.Date.Month == 2) drivers[country.Id] = new();
+                        drivers[country.Id].Add(country);
                         if (record.Series.Count == 12) record.Series.Dequeue();
                         record.Series.Enqueue(d.Observation);
                         if (record.Households.Count == 12) record.Households.Dequeue();
@@ -469,6 +504,26 @@ internal static class SimulationAudit
                     }
                     Check(Balanced(bankLoans.BusinessLoans + bankLoans.Mortgages + bankLoans.ConsumerLoans,
                         country.Banking?.Balance.Loans ?? 0), country.Id, "loan portfolios");
+                    if (payments.Other is { Orders: { } order } residual)
+                        Check(order.RequestedUsd >= order.FundedUsd && order.FundedUsd >= order.ApprovedUsd &&
+                            order.ApprovedUsd + 1e-8 * Math.Max(1, order.ApprovedUsd) >= order.MatchedUsd &&
+                            order.MatchedUsd + 1e-8 * Math.Max(1, order.MatchedUsd) >= residual.Purchases &&
+                            residual.Purchases >= 0, country.Id, "residual orders");
+                    if (payments.TradeCredit is { } credit)
+                        Check(credit.DrawUsd >= 0 && credit.RepaidUsd >= 0 && credit.OutstandingUsd >= 0 &&
+                            Balanced((prior.EconomyReport?.External.TradeCredit?.OutstandingUsd ?? 0) +
+                                credit.DrawUsd, credit.OutstandingUsd + credit.RepaidUsd), country.Id, "trade credit");
+                    if (country.Progress?.Review?.Network is { } network)
+                    {
+                        var mix = network.Mix;
+                        Check(Balanced(1, mix.Farm + mix.Industry + mix.Resources + mix.Technology + mix.Services + mix.Finance) &&
+                            network.Sectors.Length == report.Industries.Length && network.Sectors.All(row =>
+                                row.Utilization is >= 0 and <= 1 && row.InputCoverage is >= 0 and <= 1 &&
+                                row.Cash >= 0 && row.CashUsed >= 0 && row.CashSaved >= 0 &&
+                                double.IsFinite(row.Potential)), country.Id, "production network");
+                    }
+                    Check(payments.DrawingRightsUsd >= 0 && payments.DrawingRightsUsd <= payments.ReservesUsd + 1e-8,
+                        country.Id, "drawing rights included in official reserves");
                     Check(payments.ReservesUsd >= 0 && Balanced(payments.CurrentUsd + payments.InvestmentInUsd +
                         payments.PortfolioUsd + payments.InterventionUsd + (country.Progress?.Finance.NetBorrowingUsd ?? 0), payments.InvestmentOutUsd), country.Id, "balance of payments");
                     Check(report.Households.Gini is >= 0 and <= 1 && report.Households.Groups.All(group =>
@@ -624,6 +679,7 @@ internal static class SimulationAudit
                         {
                             c.Id,
                             peers = EconomicPeers.Group(c.Id),
+                            drivers = drivers[c.Id].Summary(c),
                             technologyTransfer = c.Progress?.Review?.Industries.Sum(s => s.Transfer),
                             skilledBalance = c.Progress?.Review?.Period.SkilledBalance,
                             lifeExpectancy = c.Progress?.LifeExpectancy,
@@ -730,6 +786,12 @@ internal static class SimulationAudit
                     banksWithNegativeEquity = world.Countries.Count(item => item.Banking?.Balance.Equity < 0),
                 });
         }
+
+        if (options?.Save != null && failures == 0)
+            options.Write(new(options.Prefix(world.Date.Year), world, samples, ids, types, outputWindow, months,
+                randomEvents, tariffRounds, activeFrontDays, stalemateDays, mandates, mobilizationPeak,
+                episodes, currencyCrises, creditSqueezes, militaryTakeovers, countryMonths, defaultEpisodes,
+                lastDefault, distress, renewals, domestic, crises, expansions));
 
         output.WriteLine(JsonSerializer.Serialize(new
         {

@@ -1,5 +1,7 @@
 # Devizové rezervy zemědělských ekonomik a produktivita vývozců surovin
 
+Další výsledky pro Bolívii, Zimbabwe, Kuvajt, Kazachstán a dovoz zemědělských ekonomik shrnuje [navazující kalibrace](world-fields-trade.md).
+
 ## Srovnání
 
 Navazujeme na [základní kalibraci rezerv a produktivity](world-reserves-productivity.md) v revizi `9bdac92`. Počáteční stav World 2000, historické řady, semena událostí a limity kontrol jsou stejné. Historické hodnoty slouží ke zpětné kontrole. Simulace se při rozhodování neřídí budoucí hodnotou cílového ukazatele.

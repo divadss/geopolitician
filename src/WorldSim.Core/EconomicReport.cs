@@ -138,6 +138,8 @@ public sealed record FinancialSystem(double BusinessLoans, double ConsumerLoans,
 public sealed record ExchangeWindow(double Official, double Commercial, double Statistical);
 public sealed record OtherTrade(double Equipment, double Inputs, double ConsumerGoods, double Services, double Sales)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OrderStages? Orders { get; init; }
     public double InputCoverage { get; init; } = 1;
     public double ExportDemand { get; init; } = 1;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -156,6 +158,11 @@ public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, doub
     public OtherTrade? Other { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double BufferMonths { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TradeFinance? TradeCredit { get; init; }
+    // Undrawn portion of exceptional allocations, included in ReservesUsd.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DrawingRightsUsd { get; init; }
     public double TradeUsd => ExportsUsd - ImportsUsd;
     public double CurrentUsd => TradeUsd + IncomeUsd + TransfersUsd;
 }

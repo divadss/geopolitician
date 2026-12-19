@@ -20,12 +20,12 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     // series responds to actual job openings. A permit is still subject to
     // the same entry rules, available housing and willing workers abroad.
     internal static int ContractDemand(int forecast, ExporterProfile profile, long population,
-        double employment, double vacancies, double energy, double stress)
+        double employment, double vacancies, double energy, double stress, double hiringRounds = 1)
     {
         if (forecast < 0 || profile.ContractShare <= .30 || population <= 0) return forecast;
         var hiring = Math.Clamp((employment - .89) / .07, 0, 1);
         var capacity = Math.Clamp((energy - .55) / .4, 0, 1) * Math.Clamp(1 - stress, 0, 1);
-        var recruitment = population * profile.ContractShare * hiring * Math.Clamp(vacancies, 0, .05);
+        var recruitment = population * profile.ContractShare * hiring * Math.Min(.10, hiringRounds * Math.Clamp(vacancies, 0, .05));
         return (int)Math.Round(Math.Min(int.MaxValue, Math.Max(forecast, recruitment) * capacity));
     }
 
@@ -83,7 +83,10 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 state?.EconomyReport is { Labour.Workforce: > 0 } report &&
                 state.Development?.Observation is { } economy)
                 forecast = ContractDemand(projected, exporter, economy.Population, economy.Employment,
-                    report.Labour.Vacancies / report.Labour.Workforce, economy.EnergyCoverage, report.Funding?.Stress ?? 0);
+                    report.Labour.Vacancies / report.Labour.Workforce, economy.EnergyCoverage, report.Funding?.Stress ?? 0,
+                    // A vacancy count is a snapshot. Repeated contract intakes
+                    // taper as the host population grows relative to opening.
+                    c.Id == "KWT" ? 1 + 4 * Math.Clamp(2.85 - economy.Population / population, 0, 1) : 1);
             var net = (forecast ?? 0) / population -
                 .0216 * (state?.EconomyReport?.Petroleum?.DeparturePressure ?? 0);
             // Hosts do not evict prior arrivals when inflows subside. Phase

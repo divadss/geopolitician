@@ -1,4 +1,5 @@
 .local/
+__pycache__/
 **/bin/
 **/obj/
 node_modules/

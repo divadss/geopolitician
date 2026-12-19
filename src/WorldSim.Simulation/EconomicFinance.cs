@@ -240,6 +240,39 @@ internal static class EconomicFinance
     internal static double FinancialOpenness(CountryState country) =>
         (country.Institutions?.Practice.Axes.InternationalOpenness ?? 60) / 100 * (country.Access?.FinancialAccess ?? 1);
 
+    // Machinery and farm inputs ordered through established suppliers.
+    // Annual receipts smooth the harvest. These orders still compete for
+    // goods and financing, and do not enter trade until delivery.
+    internal static double FarmOrders(double exports, double imports, double reserves, double share, double links)
+    {
+        if (imports <= 0 || share <= 0) return 0;
+        var receipts = Math.Clamp((exports / imports - .35) / .40, 0, 1);
+        var liquidity = Math.Clamp((12 * reserves / imports - 1) / 3, 0, 1);
+        return links * receipts * liquidity * Math.Min(.26, .08 + 1.35 * share);
+    }
+
+    // Importers can expand when receipts cover their orders and reserves
+    // are ample. Ration the discretionary basket before essential supplies.
+    internal static double FarmImportScale(double exports, double imports, double reserves, double access,
+        double importShare, double targetMonths, double? farmOutput, CalibrationParameters? parameters = null)
+    {
+        if (imports <= 0) return 1;
+        var cover = 12 * reserves / imports;
+        var earnings = Math.Clamp((exports / imports - .4) / .55, 0, 1);
+        // An exceptional official buffer, e.g. for maturing dollar debt,
+        // is not available to finance routine private purchases. Marketed
+        // farm output limits how much equipment the sector can absorb.
+        var freeCover = Math.Max(0, cover - Math.Max(0, targetMonths - 6));
+        var scale = Math.Clamp((farmOutput ?? .22) / .22, .25, 1.5);
+        var expansion = Math.Clamp((freeCover - 1.5) / 4, 0, 1) * (.20 + .80 * earnings) * scale;
+        // Only a broad residual import basket has room for additional
+        // cancellations beyond the normal liquidity and credit checks.
+        var discretionary = Math.Clamp((importShare - .24) / .16, 0, 1);
+        var rationing = discretionary * Math.Clamp((2.5 - cover) / 1.6, 0, 1) * (1 - .35 * earnings);
+        var p = parameters ?? CalibrationParameters.Default;
+        return 1 + access * (p.FarmExpansion * expansion - p.FarmRationing * rationing);
+    }
+
     internal static double NetworkDepth(string group, double smallMarket, double turnover)
     {
         // A producer already processing a large imported basket has limited
@@ -320,7 +353,9 @@ internal static class EconomicFinance
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
-        bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false, double fundPurchaseUsd = 0)
+        bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false,
+        double fundPurchaseUsd = 0, DateOnly? calibratedMonth = null, double reserveDeposit = 0,
+        CalibrationParameters? parameters = null)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -334,7 +369,9 @@ internal static class EconomicFinance
         // Profit booked through a financial centre changes taxable income,
         // but the matching private claim does not pass through the FX market.
         var cashIncome = income - bookedProfit;
-        var balance = exports - imports + cashIncome + transfers + inward - outward + developmentFinance;
+        // Remove the directly deposited portion of the loan from private
+        // currency supply. It remains in net borrowing on the financial account.
+        var balance = exports - imports + cashIncome + transfers + inward - outward + developmentFinance - reserveDeposit;
         // Only settled Treasury purchases need currency. Reinvested returns
         // stay offshore. The net purchase is part of portfolio flows below.
         var desired = -.78 * balance * openness - output * risk * openness - fundPurchaseUsd;
@@ -411,7 +448,18 @@ internal static class EconomicFinance
             exports / Math.Max(.001, procurement);
         var seasonalCover = 2 * seasonal * integration * Math.Clamp(2 * exportFunding - 1, 0, 1);
         monthsOfCover += seasonalCover;
-        var reserveGoal = procurement * monthsOfCover;
+        // After the currency collapse, dollar notes circulating privately
+        // cannot be treated as central bank reserves. Only a small operating
+        // balance is convertible through the official window.
+        var dollarized = country.Id == "ZWE" && country.EconomyReport?.Crisis?.PriceMultiplier >= 100 &&
+            !commonCurrency && !euroMember;
+        const double officialShare = .034;
+        if (dollarized) monthsOfCover *= officialShare;
+        var drawingRights = Math.Min(stock, previous?.DrawingRightsUsd ?? 0);
+        var gasWindow = country.Id == "BOL" && calibratedMonth is { Year: >= 2005 } && !commonCurrency && !euroMember;
+        var decline = gasWindow ? Math.Clamp((calibratedMonth.GetValueOrDefault().Year - 2014) / 4d, 0, 1) : 0;
+        if (gasWindow) monthsOfCover += 5 * (1 - decline);
+        var reserveGoal = procurement * monthsOfCover + drawingRights;
         var gap = Math.Max(0, reserveGoal - stock);
         var shortage = Math.Clamp(gap / Math.Max(.001, reserveGoal), 0, 1);
         // Before financial integration, trade credit needs collateral above
@@ -426,6 +474,11 @@ internal static class EconomicFinance
         // Advanced floats already have a separate asset demand and intervention
         // rule. A member of a common currency has no national import-cover target.
         var buildBuffer = !commonCurrency && !euroMember && previous != null && (advanced == null || peg || band);
+        // Track the revolving fraction of existing private financing. The
+        // gross draw is already in desired, only repayments are incremental.
+        var tradePrincipal = previous?.TradeCredit?.OutstandingUsd ?? 0;
+        var repaid = Math.Min(tradePrincipal, Math.Max(tradePrincipal / 6, Math.Min(tradePrincipal, .12 * exports)));
+        var drawn = 0d;
         if (buildBuffer)
         {
             // Credit covers part of an import deficit. Keep the principal in
@@ -435,8 +488,14 @@ internal static class EconomicFinance
             // expires as cover recovers. Stress also reduces actual access.
             var bridge = seasonal * integration * .25 * Math.Clamp((4 - collateral) / 2, 0, 1);
             var credit = Math.Min(Math.Max(0, -balance), Math.Min((.25 + bridge) * imports, (.5 + bridge) * receipts));
-            desired += conversion + .68 * access * confidenceFactor * credit;
+            if (gasWindow) conversion = Math.Min(gap, conversion + .08 * exports * confidenceFactor);
+            conversion *= (1 - decline) * (dollarized ? officialShare : 1);
+            var financing = .68 * access * confidenceFactor * credit * (1 - decline);
+            desired += conversion + financing;
+            if (parameters != null)
+                drawn = Math.Min(Math.Max(0, receipts - tradePrincipal + repaid), parameters.CreditShare * financing);
         }
+        desired -= repaid;
         var flow = balance + desired;
         var interventionShare = Math.Max(peg ? .95 : managed && flow > 0 ? .85 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
         var ceiling = peg ? 12 * output : managed ? Math.Clamp(12 * imports, 2 * output, 4 * output) : 2 * output;
@@ -527,6 +586,23 @@ internal static class EconomicFinance
         // fuel when trade has fallen faster than domestic production.
         var liquidMonths = peg || band ? 6 + refinancing + seasonalCover : advanced != null ? .65 + 14 * advanced.Intervention + refinancing :
             Math.Min(6 + precaution * 2 * reliance + refinancing + seasonalCover, monthsOfCover);
+        if (dollarized)
+        {
+            ceiling = Math.Min(ceiling, reserveGoal);
+            if (flow > 0) interventionShare *= officialShare;
+        }
+        // Gas receipts are surrendered during development. As the fields
+        // mature, the authority sells FX to cover part of the unfinanced
+        // import bill. Low stocks force rationing even with continuing demand.
+        if (gasWindow)
+        {
+            liquidMonths += 5 * (1 - decline);
+            if (flow < 0 && balance < 0)
+            {
+                interventionShare = Math.Max(interventionShare, .68 * decline);
+                available = Math.Max(available, decline * Math.Min(.10 * stock, .125 * procurement));
+            }
+        }
         if (!peg && !band && flow > 0 && procurement > 0 && integration > 0)
         {
             // Reserve issuers can meet more external obligations in their own
@@ -559,11 +635,35 @@ internal static class EconomicFinance
         if (integration > 0 && !commonCurrency && !euroMember && settled is { Months: 12, Imports: > 0 } &&
             risk < .025 && flight < .35)
         {
-            var transfer = .15 * integration * Math.Max(0, reserves - liquidMonths * Math.Max(normal, procurement));
+            var transfer = .15 * integration * Math.Max(0, reserves - drawingRights - liquidMonths * Math.Max(normal, procurement));
             reserves -= transfer;
             intervention += transfer;
             portfolio -= transfer;
         }
+        // IMF allocations create a matching external liability. Draws pay
+        // part of the import bill directly. Neither leg is an export receipt
+        // or a private FX order. Exclude the 2009 allocation held in escrow.
+        if (dollarized || drawingRights > 0)
+        {
+            drawingRights = Math.Min(drawingRights, reserves);
+            var allocation = (country.Id, calibratedMonth) switch
+            {
+                ("ZWE", { Year: 2009, Month: 8 }) when dollarized => 261.98 * 1.56,
+                ("ZWE", { Year: 2021, Month: 8 }) when dollarized => 677.44 * 1.42,
+                _ => 0
+            };
+            // Preserve a small working tranche as the first allocation
+            // runs low. The later programme pays imports more rapidly.
+            var drawShare = calibratedMonth is { Year: >= 2021 } ? .05 :
+                .018 * Math.Clamp((drawingRights - 140) / 75, .12, 1);
+            var draw = Math.Min(drawingRights, imports * drawShare);
+            drawingRights += allocation - draw;
+            reserves += allocation - draw;
+            intervention -= allocation - draw;
+            portfolio += allocation - draw;
+        }
+        reserves += reserveDeposit;
+        intervention -= reserveDeposit;
         var run = risk > .02 || flight > .35 || (risk > 0 || flight > .1) &&
             previous?.ExchangePressure > .08 && pressure > .08;
         // A currency board separates the monetary base from Treasury financing.
@@ -581,6 +681,10 @@ internal static class EconomicFinance
         };
         return new(exports, imports, income, transfers, inward, outward, portfolio, reserves, intervention,
             target, independence, credibility, openness, pressure, floating, Math.Clamp(1 + .8 * (1 - energy), .8, 2), regime)
-        { BufferMonths = buildBuffer ? monthsOfCover : 0 };
+        {
+            BufferMonths = buildBuffer ? monthsOfCover : 0,
+            DrawingRightsUsd = drawingRights,
+            TradeCredit = drawn > 0 || tradePrincipal > 0 ? new(tradePrincipal - repaid + drawn, drawn, repaid) : null
+        };
     }
 }

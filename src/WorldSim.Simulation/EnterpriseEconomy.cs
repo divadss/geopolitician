@@ -13,7 +13,7 @@ internal static class EnterpriseEconomy
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
         double industry, double services, double tourism, double jobs, double payroll, double capital, double inventory,
         double investment, CommodityExchange commodities, double foreignInvestment, double transitValueAdded = 0,
-        NationalIndustry? survey = null, RuralProfile? rural = null, double workedHours = 0, double deflator = 1)
+        NationalIndustry? survey = null, RuralProfile? rural = null, double workedHours = 0, double deflator = 1, CalibrationParameters? parameters = null)
     {
         var practice = country.Institutions?.Practice;
         var freedom = (practice?.Axes.Economic.BusinessEntry ?? 60) / 100;
@@ -33,6 +33,8 @@ internal static class EnterpriseEconomy
         weights[7] *= (1 + (exposure.Electronics ?? 0)) * (1 + .55 * cycle);
         if (survey == null && exposure.Manufacturing is { } manufacturing)
             weights[8] *= Math.Clamp(1.7 - 4 * manufacturing, .35, 1.8);
+        var network = country.Progress?.Review?.Network;
+        var positions = network?.Sectors.Length == Names.Length ? network.Sectors : [];
         var demand = new double[Names.Length];
         for (var i = 0; i < Names.Length; i++)
         {
@@ -117,6 +119,12 @@ internal static class EnterpriseEconomy
                 weights[i] *= 1 + .055 * (phase.Advantage - 1) + .18 * phase.Expansion;
                 signal += .32 * phase.Orders - .14 * phase.Expansion;
             }
+            if (!positions.IsDefaultOrEmpty && positions[i].Sector == Names[i])
+            {
+                var plant = positions[i];
+                weights[i] *= 1 + network!.Adjustment * .025 * (plant.Potential - 1);
+                signal -= .04 * (1 - plant.InputCoverage) * network.Adjustment;
+            }
             demand[i] = capacity * Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
             if (previous is not null && i < previous.Industries.Length)
             {
@@ -196,7 +204,14 @@ internal static class EnterpriseEconomy
             var gap = 1 - country.Development.Observation.EnergyCoverage;
             for (int i = 2; i < 9; i++) labor[i] *= 1 - (i is 2 or 3 or 4 ? .64 : .34) * gap;
         }
+        // Reallocate existing jobs before normalizing so every worker is counted once.
+        if (!positions.IsDefaultOrEmpty)
+            for (int i = 0; i < labor.Length; i++)
+                if (positions[i].Sector == Names[i]) labor[i] *= 1 + positions[i].Hiring;
         var totalLabor = Math.Max(1e-8, labor.Sum());
+        var assets = parameters == null ? null : SectorNetwork.Capital(previous?.Industries ?? [],
+            Math.Max(0, capital), value.Select(v => Math.Max(0, v) / positive).ToArray(),
+            investmentShares, parameters.CapitalWear);
         // Apportion actual hours once across branches, including informal work.
         // Shift hours, not headcounts, when orders change.
         var intensity = new double[Names.Length];
@@ -216,9 +231,12 @@ internal static class EnterpriseEconomy
             var wages = payroll * (wageShares?[i] ?? share);
             var ownership = i < 9 || i == 14 ? practice?.Ownership.Industry : practice?.Ownership.Services;
             var owned = ownership is null ? .18 : ownership.Public / Math.Max(.001, ownership.Total);
-            var profit = value[i] - wages - share * capital * (.005 + (country.Banking?.NewLoanRate ?? 0) / 120);
+            var plantCapital = assets?[i] ?? share * capital;
+            var profit = value[i] - wages - plantCapital * (.005 + (country.Banking?.NewLoanRate ?? 0) / 120);
             var stress = Math.Clamp((1 - demand[i]) + (profit < 0 ? .15 : 0) +
                 (country.Banking?.LiquidityConstrained == true ? .2 : 0), 0, 1);
+            if (profit < 0 && !positions.IsDefaultOrEmpty && positions[i].Sector == Names[i])
+                stress = Math.Max(0, stress - .15 * Math.Min(1, positions[i].Cash * deflator / -profit));
             var target = workers / (12 + 30 * owned + 9 * costs[i]);
             var count = old is null ? (long)Math.Round(target) : old.Small + old.Medium + old.Large;
             var entry = .002 + freedom * .004 + Math.Min(.012, foreignInvestment / positive);
@@ -239,7 +257,7 @@ internal static class EnterpriseEconomy
             var large = (long)Math.Round(count * (.006 + owned * .04));
             var medium = (long)Math.Round(count * (.065 + owned * .08));
             var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 1 / Math.Sqrt(count));
-            result.Add(new(Names[i], value[i], wages, workers, capital * share, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
+            result.Add(new(Names[i], value[i], wages, workers, plantCapital, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
                 count - medium - large, medium, large, opened, closed, investment * (investmentShares?[i] ?? share),
                 entries - opened, exits - closed)
