@@ -4,6 +4,7 @@ import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import { t } from './observer/locale'
 import TerritoryIcon, { type TerritoryIconName } from './TerritoryIcon.vue'
+import type { Pulse } from './observer/atlas'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { WorldEvent } from './api'
@@ -19,6 +20,7 @@ const props = defineProps<{
   intervention?: InterventionContext
   country: Country
   rows: RankedCountry[]
+  comparisons?: Pulse['comparisons']
   world?: World
   region?: Region
   migrationRoutes: World['migrationRoutes']
@@ -150,7 +152,7 @@ const indicators = computed(() => {
       </button>
     </section>
 
-    <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
+    <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" :comparisons="comparisons" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
     <section v-if="initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
       <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
       <div v-if="status" class="overview-subsection">

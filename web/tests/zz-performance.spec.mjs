@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { mergeView } from '../src/live-view.ts'
+import { mergeView, readView } from '../src/live-view.ts'
 import { metrics, nationalMetric } from '../src/map-metrics.ts'
 import { useBasemapOnly } from './map-fixture.mjs'
 
@@ -110,6 +110,7 @@ test('daily patches reproduce the whole view and do not cross layer or territory
   expect(basis.militaryMarkers.length).toBeGreaterThan(0)
   const conditional = url + '&since=' + token
   expect((await request.get(conditional)).status()).toBe(304)
+  expect((await request.get(url + '&since=' + randomUUID())).headers()['x-view-full']).toBe('missing')
   await command('step')
   const reply = await request.get(conditional)
   const patch = await reply.json()
@@ -120,6 +121,8 @@ test('daily patches reproduce the whole view and do not cross layer or territory
   expect(restored).toEqual(await full.json())
   const compact = await request.get(conditional, { headers: { 'X-Country-Fields': '1' } })
   expect(mergeView(basis, await compact.json())).toEqual(restored)
+  const spans = await request.get(conditional, { headers: { 'X-Country-Fields': '1', 'X-Marker-Spans': '1' } })
+  expect(mergeView(basis, await spans.json())).toEqual(restored)
   const regionUrl = path + '?layers=0&metric=gdp&territory=CZE'
   const region = await request.get(regionUrl)
   await command('step')
@@ -134,6 +137,113 @@ test('daily patches reproduce the whole view and do not cross layer or territory
     if (alternate.includes('layers=0')) expect(data.militaryMarkers).toEqual([])
   }
   expect((await request.get(path + '?layers=32')).status()).toBe(400)
+})
+
+test('moves, duplicates and replaces markers while rejecting corrupt spans', () => {
+  const a = { personnel: 12 }, b = { personnel: 23 }, c = { personnel: 34 }
+  const base = { militaryMarkers: [a, b, c] }
+  function apply(spans, items = { 1: { personnel: 56 } }) {
+    return mergeView(base, { rows: { militaryMarkers: { length: 4, tail: 0, spans, items } } }).militaryMarkers
+  }
+  expect(apply([[0, 2, 1], [2, 1, 2]])).toEqual([c, { personnel: 56 }, b, c])
+  expect(base.militaryMarkers).toEqual([a, b, c])
+  for (const invalid of [[[0, -1, 1]], [[0, 1, 3]], [[0, 0, 2], [1, 0, 2]], [[3, 0, 2]], [[0, 0, 1]]])
+    expect(() => apply(invalid)).toThrow()
+  expect(() => apply([[0, 0, 3], [3, 0, 1]])).toThrow()
+})
+
+test('a bad marker reference retries once without a baseline', async () => {
+  const url = '/world-2000?layers=16'
+  const original = globalThis.fetch
+  const base = { token: 'previous', url, world: { militaryMarkers: [{ personnel: 12 }] } }
+  const invalid = { patch: base.token, rows: { militaryMarkers: { length: 1, tail: 0, items: {}, spans: [[0, 3, 1]] } } }
+  const calls = []
+  try {
+    globalThis.fetch = async (target, options) => {
+      calls.push(target)
+      expect(options.headers['X-Marker-Spans']).toBe('1')
+      return Response.json(calls.length === 1 ? invalid : base.world, { headers: { 'X-View': 'new' } })
+    }
+    const result = await readView(url, base, new AbortController().signal)
+    expect(result.world).toEqual(base.world)
+    expect(result.token).toBe('new')
+    expect(calls).toEqual([path + '?layers=16&since=previous', path + '?layers=16'])
+    globalThis.fetch = async () => Response.json(invalid)
+    await expect(readView(url, undefined, new AbortController().signal)).rejects.toThrow('without a base')
+  } finally { globalThis.fetch = original }
+})
+
+test('scoped routes and terminal ledgers match the original public views', async ({ request }) => {
+  test.setTimeout(120000)
+  const session = await (await request.get('/api/v1/session')).json()
+  async function command(kind) {
+    const reply = await request.post(path + '/commands', {
+      headers: { 'X-WorldSim-CSRF': session.csrfToken }, data: { id: randomUUID(), kind },
+    })
+    expect(reply.ok()).toBe(true)
+  }
+  const clock = await (await request.get(path + '/clock')).json()
+  if (!clock.paused) await command('pause')
+  const get = async query => (await request.get(path + query)).json()
+  if ((await get('?layers=0')).date.startsWith('2000-01-')) await command('month')
+  const all = await get('?layers=1')
+  expect(all.foodMarket.routes.length).toBeGreaterThan(0)
+  for (const territory of ['CZE', 'CZ-10', 'USA']) {
+    const query = '?layers=9&territory=' + territory
+    const response = await request.get(path + query + '&localFood=true&localTransport=true')
+    const view = await response.json()
+    const regions = new Set(view.countries.find(c => c.id === territory)?.regions.map(r => r.id) ?? [territory])
+    const routes = all.foodMarket.routes.filter(r => regions.has(r.from.id) || regions.has(r.to.id))
+    expect(view.foodMarket).toEqual({ ...all.foodMarket, routes })
+    const global = await get('?layers=8&territory=' + territory)
+    const network = global.civilTransport, local = view.civilTransport
+    const ids = new Set(network.terminals.filter(t => regions.has(t.terminal.regionId)).map(t => t.terminal.id))
+    expect(local.terminals.filter(t => ids.has(t.terminal.id))).toEqual(network.terminals.filter(t => ids.has(t.terminal.id)))
+    expect(local.movements).toEqual(network.movements.filter(m => ids.has(m.fromTerminalId) || ids.has(m.toTerminalId)))
+    expect(local.maritime.shipments).toEqual(network.maritime.shipments)
+    const ports = new Set(local.maritime.shipments.flatMap(s => [s.from, s.to]))
+    expect(local.maritime.ports.filter(p => ports.has(p.terminalId))).toEqual(network.maritime.ports.filter(p => ports.has(p.terminalId)))
+    if (territory === 'CZE') {
+      const site = 'airport-prague-ruzyne'
+      const airport = (await get('?layers=8&localTransport=true&site=' + site)).civilTransport
+      expect(airport.terminals.find(t => t.terminal.id === site)).toEqual(network.terminals.find(t => t.terminal.id === site))
+      expect(airport.movements).toEqual(network.movements.filter(m => m.traffic === 'passengers' &&
+        (m.fromTerminalId === site || m.toTerminalId === site)))
+      const legacy = await request.get(path + query + '&since=' + response.headers()['x-view'])
+      expect(legacy.headers()['x-view-full']).toBe('scope')
+      expect((await legacy.json()).foodMarket).toEqual(all.foodMarket)
+    }
+  }
+  const archive = '?layers=1&territory=CZ-10&date=2000-01-01'
+  const original = (await get(archive)).foodMarket
+  expect((await get(archive + '&localFood=true')).foodMarket).toEqual(original && {
+    ...original, routes: original.routes.filter(r => r.from.id === 'CZ-10' || r.to.id === 'CZ-10'),
+  })
+})
+
+test('profile validators and country comparisons respect selection and archive', async ({ request }) => {
+  const url = path + '/profile?territory='
+  const tag = (await request.get(url + 'CZE')).headers().etag
+  expect(tag).toBeTruthy()
+  const headers = { 'If-None-Match': tag }
+  expect((await request.get(url + 'CZE', { headers })).status()).toBe(304)
+  expect((await request.get(url + 'DEU', { headers })).status()).toBe(200)
+  for (const date of ['', 'date=2000-01-01']) {
+    const full = await (await request.get(path + '/rankings?' + date)).json()
+    const result = await (await request.get(path + '/pulse?territory=CZE&' + date)).json()
+    expect(result.branchId).toBe(full.branchId)
+    expect(result.date).toBe(full.date)
+    expect(result.row).toEqual(full.rows.find(row => row.id === 'CZE'))
+    expect(result.comparisons).toHaveProperty('population')
+    for (const [key, comparison] of Object.entries(result.comparisons)) {
+      const values = full.rows.map(row => row[key]).filter(value => value != null)
+      expect(comparison).toEqual({
+        higher: values.filter(v => v > result.row[key]).length,
+        lower: values.filter(v => v < result.row[key]).length,
+        count: values.length,
+      })
+    }
+  }
 })
 
 test('compact map metrics match the full regional accounts for every region', async ({ request }) => {
@@ -230,6 +340,9 @@ test('negotiates compressed assets and preserves the original JavaScript', async
 
 test('loads only visible atlas assets and shares an edition with the ranking table', async ({ page }) => {
   test.setTimeout(90000)
+  // Territorial control now uses regional geometry even on the opening world map.
+  // Check lazy loading with this overlay off, then enable it explicitly.
+  await page.addInitScript(() => localStorage.setItem('worldsim.showAdministration', 'false'))
   const paths = []
   page.on('request', r => paths.push(new URL(r.url()).pathname))
   await page.goto('/')
@@ -240,6 +353,20 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
   expect(paths.filter(p => p.endsWith('/rankings'))).toEqual([])
   expect(paths.filter(p => p === path + '/atlas')).toHaveLength(1)
   expect(paths.filter(p => p === '/flags/catalog.svg' || p === '/maps/relief.jpg' || p.startsWith('/maps/tiles/regions/'))).toEqual([])
+  const menu = page.locator('summary').filter({ hasText: 'Map layers' })
+  await menu.click()
+  const control = page.getByRole('checkbox', { name: 'Territorial control and administration' })
+  // On January 1 there may be no disputed territories yet.
+  if (await control.count()) {
+    await control.check()
+    await expect.poll(() => paths.some(p => p.startsWith('/maps/tiles/regions/'))).toBe(true)
+  }
+  await menu.click()
+  await page.locator('.country-picker').selectOption('CZE')
+  await expect(page.locator('.pulse .data-tile').first()).toBeAttached()
+  expect(paths.filter(p => p.endsWith('/pulse'))).toHaveLength(1)
+  expect(paths.filter(p => p.endsWith('/rankings'))).toEqual([])
+  await page.getByRole('button', { name: 'Close details' }).click()
   await page.getByRole('button', { name: 'Rankings', exact: true }).click()
   const table = page.getByRole('table', { name: 'Country rankings' })
   await expect(table).toBeVisible()
@@ -320,8 +447,8 @@ test('recent views remain usable during cache eviction', async ({ request }) => 
   const first = await request.get(url)
   let token = first.headers()['x-view']
   const countries = (await first.json()).countries
-  // Exceed the shared 96 MiB budget with distinct projections of one fixed date.
-  for (const { id } of countries.slice(0, 54)) {
+  // Exceed the default 192 MiB budget with distinct projections of one fixed date.
+  for (const { id } of countries.slice(0, 108)) {
     const next = url + '&territory=' + encodeURIComponent(id)
     const result = await request.get(next + '&fromView=' + token)
     expect(result.ok(), id).toBe(true)

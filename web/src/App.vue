@@ -327,7 +327,7 @@ const maximized = ref(false)
 const sizeControls = ref(false)
 const sheet = ref(2)
 const lens = ref<Lens>('growth')
-const { rows, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
+const { rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
   useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens, computed(() => metric.value === 'thematic'), t, displayCountry)
 provide(rankingKey, rankings)
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
@@ -397,14 +397,19 @@ function endSwipe(e:TouchEvent){
   }
 }
 watch(selected,id=>{ sheet.value=2; if(id) immersive.value=false })
+const terminalDetail = computed(() => selectedInfrastructureId.value
+  ? selectedInfrastructure.value?.kind === 'airport' || selectedInfrastructure.value?.kind === 'port'
+  : tab.value === 'terminals')
 // Flags mirror Layers in LiveViews. Request details only for the open panel or visible overlays.
 const viewLayers = computed(() =>
   (tab.value === 'food' ? 1 : 0) |
   (passengers.value || tab.value === 'tourism' ? 2 : 0) |
   (tab.value === 'services' ? 4 : 0) |
-  (terminals.value || tab.value === 'terminals' || !!selectedInfrastructureId.value ? 8 : 0) |
+  (terminals.value || terminalDetail.value ? 8 : 0) |
   (showMilitary.value || showStations.value || showMilitaryPorts.value || showMilitaryAirfields.value ||
     tab.value === 'military' || selectedSea.value ? 16 : 0))
+const terminalScope = computed(() => terminals.value || !(viewLayers.value & 8)
+  ? '' : selectedInfrastructureId.value ? 'site:' + selectedInfrastructureId.value : 'local')
 const mapZoom = ref(0)
 const overview = computed(() => scenario.value?.map === 'earth' && mapZoom.value < 3.5 &&
   !armyTarget.value && !showSeaRegions.value && !selectedSea.value && !!(viewLayers.value & 16))
@@ -555,6 +560,7 @@ async function refresh(force = false, update?: OverviewUpdate) {
   const at = date.value
   const territoryId = selected.value
   const layers = viewLayers.value
+  const transportScope = terminalScope.value
   const indicator = regionMetric.value
   const compact = overview.value
   if (!id || stopped || (document.hidden && !force)) return
@@ -570,6 +576,11 @@ async function refresh(force = false, update?: OverviewUpdate) {
     if (at) parameters.set('date', at)
     if (territoryId) parameters.set('territory', territoryId)
     parameters.set('layers',String(layers))
+    if (territoryId && (layers & 1)) parameters.set('localFood', 'true')
+    if (transportScope) {
+      parameters.set('localTransport', 'true')
+      if (transportScope.startsWith('site:')) parameters.set('site', transportScope.slice(5))
+    }
     if (indicator) parameters.set('metric',indicator)
     if (compact) parameters.set('overview','true')
     const url = path(id) + '?' + parameters
@@ -578,7 +589,7 @@ async function refresh(force = false, update?: OverviewUpdate) {
     const result = pushed ?? await readView(url, recent.get(url) ?? frame, controller.signal)
     const next = result.world
     if (stopped || controller.signal.aborted || id !== scenario.value?.id || at !== date.value ||
-        territoryId !== selected.value || layers !== viewLayers.value || indicator !== regionMetric.value || compact !== overview.value) return
+        territoryId !== selected.value || transportScope !== terminalScope.value || layers !== viewLayers.value || indicator !== regionMetric.value || compact !== overview.value) return
     if (result === frame) { error.value = ''; return }
     if (frame?.world.revision !== next.revision || frame.world.branchId !== next.branchId ||
         frame.world.date !== next.date || frame.world.historical !== next.historical) recent.clear()
@@ -1007,12 +1018,16 @@ watch(date, () => {
   cause.value = undefined
   void refresh(true)
 })
-watch([selected, viewLayers, regionMetric, overview], () => { void refresh(true) })
+watch([selected, viewLayers, terminalScope, regionMetric, overview], () => { void refresh(true) })
 watch(sharedOverview, () => { void subscribe() })
 const needsHistoricalProfile = computed(() => tab.value === 'profile' || tab.value === 'economy' || tab.value === 'diplomacy' && !region.value)
-watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.date], async ([id, territoryId, at, active], previous, onCleanup) => {
-  const [previousId, previousTerritory, previousDate] = previous ?? []
-  if (id !== previousId || territoryId !== previousTerritory || at !== previousDate) historicalProfile.value = undefined
+const profiles = new Map<string, { tag: string; profile: TerritoryProfile }>()
+watch([
+  () => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.revision, () => world.value?.branchId,
+], async ([id, territoryId, at, active, , branch], previous, onCleanup) => {
+  const [previousId, previousTerritory, previousDate, , , previousBranch] = previous ?? []
+  if (id !== previousId || territoryId !== previousTerritory || at !== previousDate || branch !== previousBranch)
+    historicalProfile.value = undefined
   if (!id || !scenario.value?.hasHistoricalProfile || !territoryId || !active) return
   const controller = new AbortController()
   onCleanup(() => controller.abort())
@@ -1020,7 +1035,19 @@ watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => w
   if (at) parameters.set('date', at)
   historicalProfileError.value = ''
   try {
-    historicalProfile.value = await request<TerritoryProfile>(path(id) + '/profile?' + parameters, { signal: controller.signal })
+    const url = '/api/v1/worlds' + path(id) + '/profile?' + parameters
+    const key = JSON.stringify([branch, url])
+    const cached = profiles.get(key)
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-store',
+      headers: cached ? { 'If-None-Match': cached.tag } : {} })
+    if (!response.ok && !(response.status === 304 && cached)) throw new Error('Profile HTTP ' + response.status)
+    const profile: TerritoryProfile = response.status === 304 ? cached!.profile : await response.json()
+    if (controller.signal.aborted) return
+    const tag = response.headers.get('ETag') ?? (response.status === 304 ? cached?.tag : undefined)
+    profiles.delete(key)
+    if (tag) profiles.set(key, { tag, profile })
+    if (profiles.size > 12) profiles.delete(profiles.keys().next().value!)
+    historicalProfile.value = profile
   } catch (reason) {
     if (!controller.signal.aborted) historicalProfileError.value = reason instanceof Error ? reason.message : String(reason)
   }
@@ -1546,7 +1573,8 @@ onUnmounted(() => {
                   :intervention="inlineContext" :migration-routes="loadedTerritory === selected && world ? world.migrationRoutes : []"
                   :population-balance="loadedTerritory === selected ? world?.populationBalance : null"
                   :displacement-routes="loadedTerritory === selected ? world?.displacementRoutes ?? [] : []"
-                  :rows="rows"
+                  :rows="detailRows"
+                  :comparisons="comparisons"
                   :world="world" :constitution="world?.constitution" :control="regionalControl" @applied="interventionApplied" @budget="showBudget" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
                 />
                 <template v-else-if="tab === 'profile'">

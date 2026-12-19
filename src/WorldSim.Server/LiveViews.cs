@@ -12,22 +12,26 @@ namespace WorldSim.Server;
 [Flags]
 internal enum Layers { Food = 1, Passengers = 2, Healthcare = 4, Transport = 8, Forces = 16, All = 31 }
 
-internal sealed class LiveViews(IResponseCompressionProvider compression) : IDisposable
+internal sealed class LiveViews(IResponseCompressionProvider compression, IConfiguration configuration) : IDisposable
 {
     // Only public simulation state goes into this cache. Account, receipt, and
     // session endpoints never use it. A missed baseline always yields a full view.
-    private const long Budget = 96 * 1024 * 1024;
-    private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = Budget });
+    private static long Budget(IConfiguration configuration) =>
+        Math.Clamp(configuration.GetValue("LiveViews:CacheMiB", 192), 16, 1024) * 1024L * 1024;
+    private readonly long _budget = Budget(configuration);
+    private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = Budget(configuration) });
     private readonly ConcurrentDictionary<Key, Lazy<Frame>> _building = new();
-    private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview);
+    private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview, bool LocalFood = false, bool LocalTransport = false, string? Site = null);
     private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
-    private readonly ConcurrentDictionary<(Guid, Guid, bool), Lazy<byte[]>> _patches = new();
+    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool), Lazy<byte[]>> _patches = new();
     private sealed record Frame(Guid Token, WorldView View)
     {
         public Lazy<byte[]> Body { get; } = new(() => JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web));
         // Reserve headroom for the projection and a possible full response.
         public long Weight => 2_000_000L + View.MilitaryMarkers.Count * 900L +
-            (View.CivilTransport != null ? 12_000_000L : 0) + (View.FoodMarket != null ? 6_000_000L : 0) +
+            (View.CivilTransport is { } transport ? transport.Terminals.Count * 1600L +
+                transport.Movements.Count * 600L + (transport.Maritime?.Shipments.Length ?? 0) * 500L : 0) +
+            (View.FoodMarket?.Routes.Count ?? 0) * 512L +
             (View.PassengerRoutes.Count + View.HealthcareRoutes.Count) * 1200L +
             (View.RegionValues?.Count ?? 0) * 120L + View.Countries.Sum(c => c.Regions.Count * 18_000L);
     }
@@ -68,7 +72,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
             var frame = new Frame(Guid.NewGuid(), build());
             var life = TimeSpan.FromMinutes(2);
             var weight = frame.Weight;
-            if (weight + 512 > Budget) return frame;
+            if (weight + 512 > _budget) return frame;
             var options = new MemoryCacheEntryOptions().SetSize(weight).SetSlidingExpiration(life);
             _cache.Set(k, frame, options);
             // MemoryCache rejects the triggering entry before evicting old ones.
@@ -89,7 +93,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
     private Frame Project(WorldRunner runner, RunState run, double achieved, Key key) => Get(key, () =>
     {
         var s = key.Scope;
-        var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric);
+        var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric, s.LocalFood, s.LocalTransport, s.Site);
         return s.Overview && s.Layers.HasFlag(Layers.Forces) ? Overview(view, s.Territory) : view;
     });
 
@@ -106,21 +110,32 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
     }
 
     public IResult Read(HttpResponse response, WorldRunner runner, RunState run, DateOnly? archive, double achieved,
-        string? territory, int flags, string? metric, Guid? since, Guid? fromView, bool overview)
+        string? territory, int flags, string? metric, Guid? since, Guid? fromView, bool overview, bool localFood, bool localTransport, string? site)
     {
         if (flags is < 0 or > (int)Layers.All || (metric != null && !RegionalIndicators.Supported(metric))) return Results.BadRequest();
         if (since.HasValue && fromView.HasValue) return Results.BadRequest();
         var layers = (Layers)flags;
-        var scope = new Scope(run.BranchId, archive, territory, layers, metric, overview);
+        if (site?.Length > 160) return Results.BadRequest();
+        localFood &= territory != null && layers.HasFlag(Layers.Food);
+        localTransport &= layers.HasFlag(Layers.Transport) && (territory != null || !string.IsNullOrEmpty(site));
+        var scope = new Scope(run.BranchId, archive, territory, layers, metric, overview,
+            localFood, localTransport, localTransport ? site : null);
         var key = new Key(scope, run.World.Revision, run.Paused, run.Speed);
         // Retain a valid baseline for this request even if inserting the new
         // projection displaces it from the shared cache.
         Frame? basis = null;
-        if ((since ?? fromView) is Guid token && _cache.TryGetValue(token, out Key? previousKey) &&
-            previousKey!.Scope.Branch == scope.Branch && previousKey.Scope.Archive == scope.Archive &&
-            (fromView.HasValue || previousKey.Scope == scope) &&
-            _cache.TryGetValue(previousKey, out Frame? previous) && previous!.Token == token)
-            basis = previous;
+        var reason = "initial";
+        if ((since ?? fromView) is Guid token)
+        {
+            reason = "missing";
+            if (_cache.TryGetValue(token, out Key? previousKey) && previousKey != null)
+            {
+                if (previousKey.Scope.Branch != scope.Branch || previousKey.Scope.Archive != scope.Archive ||
+                    !fromView.HasValue && previousKey.Scope != scope) reason = "scope";
+                else if (_cache.TryGetValue(previousKey, out Frame? previous) && previous!.Token == token)
+                    basis = previous;
+            }
+        }
         var current = Project(runner, run, achieved, key);
         response.Headers.CacheControl = "no-store";
         response.Headers["X-View"] = current.Token.ToString();
@@ -132,29 +147,33 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         }
         if (basis is { } old)
         {
-            var diff = Patch(old, current, response.HttpContext.Request.Headers["X-Country-Fields"] == "1");
+            var headers = response.HttpContext.Request.Headers;
+            var diff = Patch(old, current, headers["X-Country-Fields"] == "1",
+                !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1");
+            reason = "size";
             if (!current.Body.IsValueCreated || diff.Length < current.Body.Value.Length)
             {
                 Interlocked.Increment(ref BackendMetrics.Patches);
                 return Json(response, diff);
             }
         }
+        response.Headers["X-View-Full"] = reason;
         Interlocked.Increment(ref BackendMetrics.Full);
         return Json(response, current.Body.Value);
     }
 
-    private byte[] Patch(Frame old, Frame current, bool countryFields)
+    private byte[] Patch(Frame old, Frame current, bool countryFields, bool spans = false)
     {
-        var pair = (old.Token, current.Token, countryFields);
+        var pair = (old.Token, current.Token, countryFields, spans);
         if (_cache.TryGetValue(pair, out byte[]? diff)) return diff!;
         var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
         {
-            var bytes = Diff(old, current, countryFields);
+            var bytes = Diff(old, current, countryFields, spans);
             return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
                 .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
         }));
         try { return pending.Value; }
-        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool), Lazy<byte[]>>(pair, pending)); }
+        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool), Lazy<byte[]>>(pair, pending)); }
     }
 
     private static WorldView Overview(WorldView view, string? territory)
@@ -173,7 +192,8 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
     private sealed record CountryDelta(Dictionary<string, object?> Set,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Remove);
     private sealed record Rows(int Length, int Tail, Dictionary<int, object> Items,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<int, CountryDelta>? Fields = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<int, CountryDelta>? Fields = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<int[]>? Spans = null);
     private static readonly JsonSerializerOptions Web = JsonSerializerOptions.Web;
     private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] Fields =
         [.. Web.GetTypeInfo<WorldView>().Properties.Where(p => p.Get != null && p.Name is not ("countries" or "militaryMarkers"))];
@@ -248,7 +268,32 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         return fields == null ? null : new(rows.Count, 0, new(), fields);
     }
 
-    private static byte[] Diff(Frame previous, Frame current, bool countryFields)
+    // Each span is [destination, source, count]. Record equality includes the endpoint
+    // and every public field. Repeated markers can safely copy the same source row.
+    private static Rows MarkerSpans(IReadOnlyList<MilitaryMarkerView> before, IReadOnlyList<MilitaryMarkerView> after, Rows edits)
+    {
+        if (edits.Items.Count < 8 || before.Count == 0) return edits;
+        var index = new Dictionary<MilitaryMarkerView, int>(before.Count);
+        for (int i = 0; i < before.Count; i++) index.TryAdd(before[i], i);
+        var items = new Dictionary<int, object>();
+        var spans = new List<int[]>();
+        for (int i = 0; i < after.Count; i++)
+        {
+            if (!index.TryGetValue(after[i], out var source))
+            {
+                items.Add(i, after[i]);
+                continue;
+            }
+            if (spans.Count > 0 && spans[^1] is var last && last[0] + last[2] == i && last[1] + last[2] == source)
+                last[2]++;
+            else spans.Add([i, source, 1]);
+        }
+        // Estimate wire cost without serializing and compressing both alternatives.
+        return spans.Count > 0 && (edits.Items.Count - items.Count) * 6 > spans.Count + 2
+            ? new(after.Count, 0, items, Spans: spans) : edits;
+    }
+
+    private static byte[] Diff(Frame previous, Frame current, bool countryFields, bool spans)
     {
         using var sample = BackendMetrics.Time("patch");
         var before = previous.View;
@@ -257,7 +302,8 @@ internal sealed class LiveViews(IResponseCompressionProvider compression) : IDis
         var rows = new Dictionary<string, Rows>();
         var countries = countryFields ? ChangedCountries(before.Countries, after.Countries) : ChangedRows(before.Countries, after.Countries);
         if (countries != null) rows.Add("countries", countries);
-        if (ChangedRows(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers) rows.Add("militaryMarkers", markers);
+        if (ChangedRows(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers)
+            rows.Add("militaryMarkers", spans ? MarkerSpans(before.MilitaryMarkers, after.MilitaryMarkers, markers) : markers);
         foreach (var field in Fields)
         {
             var value = field.Get!(after);

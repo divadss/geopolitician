@@ -169,7 +169,8 @@ world.MapGet("/clock", (string id, Worlds worlds, HttpResponse response) =>
     });
 });
 world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMetrics, Worlds worlds,
-    int? layers, string? metric, Guid? since, Guid? fromView, bool? overview, LiveViews views, HttpResponse response) =>
+    int? layers, string? metric, Guid? since, Guid? fromView, bool? overview, bool? localFood, bool? localTransport,
+    string? site, LiveViews views, HttpResponse response) =>
 {
     var runner = worlds.Find(id);
     if (runner is null)
@@ -183,7 +184,8 @@ world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMe
         run?.World.Countries.Any(c => c.Id == territory) != true && run?.World.Regions.Any(r => r.Id == territory) != true)
         return Results.NotFound();
     if (run != null && layers.HasValue)
-        return views.Read(response, runner, run, date, achieved, territory, layers.Value, metric, since, fromView, overview == true);
+        return views.Read(response, runner, run, date, achieved, territory, layers.Value, metric, since, fromView, overview == true,
+            localFood == true, localTransport == true, site);
     return run is null ? Results.NotFound() : Results.Ok(WorldViews.Create(runner, run, date.HasValue, achieved, territory, regionalMetrics ?? false));
 });
 world.MapGet("/infrastructure", (string id, Worlds worlds) =>
@@ -235,12 +237,22 @@ world.MapGet("/sea-regions", SecurityViews.SeaRegions);
 world.MapGet("/battles", SecurityViews.List);
 world.MapGet("/battles/{battleId}", SecurityViews.Detail);
 world.MapGet("/battles/{battleId}/history", SecurityViews.History);
-world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds worlds) =>
+world.MapGet("/pulse", RankingViews.Pulse);
+world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds worlds, HttpContext context) =>
 {
     if (worlds.Find(id) is not { } runner) return Results.NotFound();
     var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Observe().State;
-    return run is not null && HistoricalViews.Find(runner.Scenario.At(run.World), run.World, territory) is { } profile
-        ? Results.Ok(profile) : Results.NotFound();
+    if (run == null || HistoricalViews.Find(runner.Scenario.At(run.World), run.World, territory) is not { } profile)
+        return Results.NotFound();
+    // Memberships and administration can change within a month.
+    var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(profile, System.Text.Json.JsonSerializerOptions.Web);
+    var digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+    var tag = new Microsoft.Net.Http.Headers.EntityTagHeaderValue($"\"{run.BranchId:N}-{digest}\"", isWeak: true);
+    context.Response.GetTypedHeaders().ETag = tag;
+    context.Response.Headers.CacheControl = "private,no-cache";
+    if (context.Request.GetTypedHeaders().IfNoneMatch?.Any(t => t.Equals(Microsoft.Net.Http.Headers.EntityTagHeaderValue.Any) ||
+        t.Compare(tag, useStrongComparison: false)) == true) return Results.StatusCode(StatusCodes.Status304NotModified);
+    return Results.Bytes(bytes, "application/json");
 });
 world.MapGet("/event", (string id, string eventId, DateOnly? date, Worlds worlds) =>
     worlds.Find(id) is { } runner && (date.HasValue ? runner.Checkpoint(date.Value) : runner.Current) is { } snapshot &&

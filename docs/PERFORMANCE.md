@@ -1,5 +1,62 @@
 # Performance baseline
 
+## World 2000 network traffic
+
+The baseline is `b5df211`. The updated client opts into scoped food and transport, marker spans, profile validation and a single-country comparison. Both builds use JSON. We ran three fresh SQLite worlds per version on the same pair of logical CPUs (Linux, .NET 11 Release, Node 24, loopback). The table gives median compressed HTTP response bodies in decimal kB, excluding headers, commands, assets and verification copies. The client requests Brotli. Branch and view identifiers vary between runs.
+
+| Workload | Baseline kB | Updated kB | Reduction |
+| --- | ---: | ---: | ---: |
+| Open food from Czechia on February 1 | 836.57 | 2.04 | 99.8% |
+| Refresh that panel on February 6 after switching views | 1,008.35 | 11.91 | 98.8% |
+| February 6 to March 1 with the panel open | 979.92 | 142.62 | 85.4% |
+| Five daily zoomed map updates | 132.25 | 33.79 | 74.4% |
+| Five global transport updates in the same rotation | 895.80 | 31.26 | 96.5% |
+| Comparison for Czechia on February 1 | 119.02 | 1.43 | 98.8% |
+| Six daily profile checks for Czechia | 16.44 | 2.44 | 85.1% |
+| Mixed workload including first loads | 4,905.31 | 1,142.44 | 76.7% |
+
+The mixed total ranges were 4,905,292–4,905,308 and 1,142,434–1,142,572 bytes. Each trial starts on January 1, 2000 and advances a month, five days and another month. It includes a Czechia → Germany → Czechia switch, atlas data and the first full overview, zoomed and global transport loads. Returning to Czechia on the same day produced HTTP 304 in both versions. Five full zoomed reads independently checked the reconstructed markers in order. Those reads affect cache pressure. All three size targets in the [original plan](OPTIMALIZACE-PRENOSU.md) passed on every run. The profile returned one body and five HTTP 304s. The opening overview stayed near 77 kB.
+
+A separate same-revision check on March 1 fetched the entire layer-8 response for Czechia, including unrelated world fields. Global transport took 467.12 kB, domestic terminals with connected routes took 167.88 kB and the Prague airport view took 183.34 kB. The airport retains its directory for nearest-terminal and scheduled-route queries. Enabling the map overlay still asks for all movements.
+
+Median elapsed time summed across the mixed reads fell from 4.00 s to 3.26 s. Median monthly command times were 4.55 and 2.67 s before, 5.05 and 2.79 s after. The first monthly command precedes any scoped request. Shared-host timings varied and three runs cannot establish a change in simulation speed. Process RSS after sampling stayed below 760 MiB in these runs. This was an end-of-run reading, not a peak or a hard process limit.
+
+A follow-up with the new row weights varied only `LiveViews__CacheMiB`. At 96 MiB one food baseline was missing and the workload reached 1,299,903 bytes. At 128 and 192 MiB all baselines survived (1,142,414 and 1,142,441 bytes). The 192 MiB default leaves more space for concurrent views. The 128 MiB option matched its transfer volume in this single-client run. The old server at 96 MiB also lost two global transport baselines during the rotation.
+
+### Repeating the measurements
+
+Build both versions in Release. In the updated `web` directory, set `BASELINE_DLL` to an absolute path to the original server assembly. Use an available CPU pair in place of 0,1 if needed. Run each command separately without a concurrent test suite.
+
+```bash
+export DOTNET_PROCESSOR_COUNT=2
+WORLDSIM_TEST_SERVER="$BASELINE_DLL" taskset -c 0,1 node tests/bench-traffic.mjs --legacy
+taskset -c 0,1 node tests/bench-traffic.mjs
+taskset -c 0,1 node tests/bench-observers.mjs --medium
+taskset -c 0,1 node tests/bench-observers.mjs --medium --push
+```
+
+The traffic script emits JSON Lines. Each call records label, status or patch, bytes, elapsed milliseconds and the full-view reason when available. `RUNS` defaults to three. The observer commands run once each. Repeat them with `WORLDSIM_TEST_SERVER` for the baseline.
+
+### Wire compatibility
+
+* `localFood=true` filters food routes by either endpoint in the selected territory. `localTransport=true` selects terminal activity, movements, counterpart terminals and maritime ledgers. `site` selects an infrastructure detail. These are part of the view scope.
+* `X-Marker-Spans: 1` permits a zoomed HTTP patch to copy runs of equal markers by destination index, source index and count. The client verifies the baseline, coverage and bounds and retries once without a token on failure.
+* `/pulse` returns the selected ranking row and comparison counts from the full edition. The entire table is still available for rankings, thematic maps and observer tools. The profile endpoint validates the serialized content and branch with a weak ETag. The browser separates scenario, branch, selection and archive date.
+* `X-View-Full` distinguishes initial loads, missing baselines, incompatible scopes and size fallbacks. Each cache entry is charged for its projected rows. The budget can be set with `LiveViews__CacheMiB` between 16 and 1,024 MiB. It applies to the shared view cache only.
+
+### Shared live overview at two concurrency levels
+
+Each cell is the median of three independent runs. The 100 observers received February 2, the 500 received February 3. Compare versions within each row because the amount of change differs by day. Delivery time starts at the command and ends when 95% of observers have the update. Bytes count gzip bodies or SignalR payloads, excluding framing and headers.
+
+| Observers and method | Before kB | After kB | Before P95 ms (range) | After P95 ms (range) |
+| --- | ---: | ---: | ---: | ---: |
+| 100 HTTP | 1,627.2 | 1,627.8 | 847 (827–923) | 833 (660–948) |
+| 100 SignalR | 1,626.9 | 1,627.1 | 1,032 (875–1,095) | 1,014 (963–1,084) |
+| 500 HTTP | 3,043.0 | 3,046.0 | 489 (364–590) | 638 (373–697) |
+| 500 SignalR | 3,046.0 | 3,047.0 | 547 (471–582) | 469 (446–554) |
+
+The public overview still uses the same payload. All notifications arrived exactly once and unchanged HTTP reads had empty bodies. The 500-client HTTP median increased by 149 ms. The two slower runs spent 614 and 583 ms in the HTTP response wave itself. Both ranges overlap and the third updated run completed in 373 ms. This setup runs clients and server on the same pair of CPUs. It cannot separate client contention from server latency. The measurements do not support extending push to other views or claiming a general speedup.
+
 ## World 2000 measurements
 
 This comparison uses commit `89398aa` as the baseline, the historical scenario (198 countries, 3,470 regions), Linux, .NET 11 Release, three .NET logical processors and a temporary SQLite database. It measures the same calendar dates on each build. Wall times are indicative on a shared machine. Byte counts are more repeatable.
@@ -165,7 +222,7 @@ In `web`, compare `npm run bench:observers -- --small` with `npm run bench:obser
 * After building the server in Release and the web client, run `npm run bench:observers` in `web`. It starts a disposable test world on loopback and signs in a test administrator. Waves of 100, 500 and 1,000 SignalR clients subscribe to the same scenario. Each wave checks unchanged requests, receipt of a single update and compressed HTTP patches. Reported latencies cover the request burst after notification. This measures a shared view on one machine and excludes rendering, WAN latency and simulation time. In the 1,000-client sample all clients received exactly one notification. The 95th percentile was 280 ms for unchanged views and 1,197 ms for patches. The patch wave transferred 44.01 MB of compressed bodies in total.
 * The disposable `scenario-cache` beside the database is invalidated by input and assembly changes. The first launch rebuilds it. A missing, damaged or unwritable cache falls back to the scenario loader.
 * A listener on the `WorldSim.Simulation` meter can record the `worldsim.month.phase` histogram in milliseconds. Use the `phase` tag to separate opening work, services and food, tourism, trade and power, regional accounts, development, markets, society and politics.
-* Unparameterized world requests keep the original response. The client opts into a layer mask and one regional metric. `X-View` identifies the public response. A matching `since` gets HTTP 304. With `since`, changes are relative to a cached response in the same branch, archive date, territory, layers, metric and overview mode. A panel switch can use `fromView` instead to change the projection within the same branch and archive scope. The browser revalidates up to five recent lightweight views. An evicted or unrelated token gets a complete view. The clock uses `X-Clock` independently. The 96 MiB server cache keeps a valid baseline for the duration of a request and retries admission once under pressure. Account information and receipts stay outside the cache.
+* Unparameterized world requests keep the original response. The client opts into a layer mask and one regional metric. `X-View` identifies the public response. A matching `since` gets HTTP 304. With `since`, changes are relative to a cached response in the same branch, archive date, territory, layers, metric and overview mode. A panel switch can use `fromView` instead to change the projection within the same branch and archive scope. The browser revalidates up to five recent lightweight views. An evicted or unrelated token gets a complete view. The clock uses `X-Clock` independently. The configurable server cache (192 MiB by default) keeps a valid baseline for the duration of a request and retries admission once under pressure. Account information and receipts stay outside the cache.
 
 ### Reproducing the map checks
 

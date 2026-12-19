@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
@@ -432,6 +433,34 @@ internal static class WorldViews
         Lazy<FoodMarketView?> Food, Lazy<PassengerRouteView[]> Passengers, Lazy<HealthcareRouteView[]> Healthcare,
         Lazy<CivilTransportView?> Transport, Lazy<IReadOnlyList<MilitaryMarkerView>> Forces)
     {
+        // Keep only offsets in the shared revision. A route may be domestic or a loop.
+        private readonly Lazy<Dictionary<string, List<int>>> _routes = new(() =>
+        {
+            var index = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            var rows = Food.Value!.Routes;
+            void Add(string id, int position)
+            {
+                if (!index.TryGetValue(id, out var list)) index[id] = list = [];
+                list.Add(position);
+            }
+            for (var i = 0; i < rows.Count; i++)
+            {
+                Add(rows[i].From.Id, i);
+                if (rows[i].To.Id != rows[i].From.Id) Add(rows[i].To.Id, i);
+            }
+            return index;
+        });
+
+        public FoodMarketView? LocalFood(WorldView view, string territory)
+        {
+            if (Food.Value is not { } food) return null;
+            var country = view.Countries.FirstOrDefault(c => c.Id == territory);
+            var index = _routes.Value;
+            IEnumerable<int> positions = country == null ? index.GetValueOrDefault(territory) ?? [] :
+                country.Regions.SelectMany(r => index.GetValueOrDefault(r.Id) ?? []).Distinct().Order();
+            return food with { Routes = [.. positions.Select(i => food.Routes[i])] };
+        }
+
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Dictionary<string, double?>>> _metrics = new();
         public Dictionary<string, double?> Values(string metric) => _metrics.GetOrAdd(metric, key => new(() =>
             Regional.Value.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id,
@@ -537,6 +566,51 @@ internal static class WorldViews
             maritime is null ? null : maritime with { Shipments = [] });
     }
 
+    private static CivilTransportView? LocalTransport(Projection projection, WorldState world, string? territory,
+        WorldView view, string? site)
+    {
+        if (projection.Transport.Value is not { } network) return null;
+        if (!string.IsNullOrEmpty(site))
+        {
+            // Site panels use the directory for nearby ports, nearest airports and
+            // scheduled connections with zero traffic. Only one site needs activity.
+            var mode = network.Terminals.FirstOrDefault(t => t.Terminal.Id == site)?.Terminal.Mode;
+            return new([.. network.Terminals.Where(t => mode == null || t.Terminal.Mode == mode)
+                .Select(t => t.Terminal.Id == site ? t : new CivilTerminalView(t.Terminal, null))],
+                [.. network.Movements.Where(m => m.Traffic == "passengers" &&
+                    (m.FromTerminalId == site || m.ToTerminalId == site))], null);
+        }
+        var owner = view.Countries.FirstOrDefault(c => c.Id == territory || c.Regions.Any(r => r.Id == territory));
+        var domestic = owner?.Regions.Select(r => r.Id).ToHashSet(StringComparer.Ordinal) ?? [];
+        var ids = network.Terminals.Where(t => owner?.Id == territory
+            ? domestic.Contains(t.Terminal.RegionId) : t.Terminal.RegionId == territory)
+            .Select(t => t.Terminal.Id).ToHashSet(StringComparer.Ordinal);
+        var movements = network.Movements.Where(m => ids.Contains(m.FromTerminalId) || ids.Contains(m.ToTerminalId)).ToArray();
+        var directory = new HashSet<string>(ids, StringComparer.Ordinal);
+        foreach (var m in movements)
+        {
+            directory.Add(m.FromTerminalId);
+            directory.Add(m.ToTerminalId);
+        }
+        var maritime = world.CivilTransport?.Maritime;
+        if (maritime != null)
+        {
+            var shipments = maritime.Shipments.Where(s => ids.Contains(s.From) || ids.Contains(s.To)).ToImmutableArray();
+            foreach (var shipment in shipments)
+            {
+                directory.Add(shipment.From);
+                directory.Add(shipment.To);
+            }
+            maritime = maritime with
+            {
+                Shipments = shipments,
+                Ports = [.. maritime.Ports.Where(p => directory.Contains(p.TerminalId))]
+            };
+        }
+        return new([.. network.Terminals.Where(t => domestic.Contains(t.Terminal.RegionId) ||
+            directory.Contains(t.Terminal.Id))], movements, maritime);
+    }
+
     private static CivilTransportView? TransportFor(Projection projection, WorldState world, string? territoryId, WorldView view)
     {
         var transport = projection.Transport.Value;
@@ -557,7 +631,8 @@ internal static class WorldViews
     }
 
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
-        string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null)
+        string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null,
+        bool localFood = false, bool localTransport = false, string? site = null)
     {
         var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
         var common = regionalMetrics ? projection.Regional.Value : projection.Summary;
@@ -569,10 +644,13 @@ internal static class WorldViews
             Speed = run.Speed,
             DayProgress = (double)run.ClockRemainder / SimulationClock.Day,
             AchievedSpeed = achieved,
-            FoodMarket = layers.HasFlag(Layers.Food) ? projection.Food.Value : null,
+            FoodMarket = !layers.HasFlag(Layers.Food) ? null :
+                localFood && territoryId != null ? projection.LocalFood(view, territoryId) : projection.Food.Value,
             PassengerRoutes = layers.HasFlag(Layers.Passengers) ? projection.Passengers.Value : [],
             HealthcareRoutes = layers.HasFlag(Layers.Healthcare) ? projection.Healthcare.Value : [],
-            CivilTransport = layers.HasFlag(Layers.Transport) ? TransportFor(projection, run.World, territoryId, view) : null,
+            CivilTransport = !layers.HasFlag(Layers.Transport) ? null :
+                localTransport ? LocalTransport(projection, run.World, territoryId, view, site) :
+                TransportFor(projection, run.World, territoryId, view),
             MilitaryMarkers = layers.HasFlag(Layers.Forces) ? projection.Forces.Value : [],
             RegionValues = metric == null ? null : projection.Values(metric)
         };

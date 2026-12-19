@@ -2,9 +2,11 @@
 
 **World 2000 · 19. 12. 2026 · výchozí verze `cc64f8c` · cílový server se dvěma CPU jádry**
 
-Nejprve omezíme přenos tras jídla na vybrané území. Potom upravíme aktualizace vojenských značek na přiblížené mapě. U obou změn už známe velikost možné úspory a umíme ověřit, že hráč uvidí stejný výsledek.
+## Výsledek implementace
 
-Stav plánu je **před implementací**. První dva návrhy jsme vyzkoušeli na zachycených odpovědích. Dopad na CPU serveru, odezvu a provoz více hráčů ještě musíme změřit.
+V kombinovaném scénáři klesl součet komprimovaných těl odpovědí ze 4,91 MB na 1,14 MB. Otevření jídla z detailu Česka vyžadovalo 2,0 kB, měsíční aktualizace 142,6 kB a pět denních změn přiblížené mapy 33,8 kB. Všechny tři cíle vyšly ve všech třech průchodech. Srovnávací běhy používají novější základ `b5df211`.
+
+Šest změn zahrnuje místní výběr tras jídla, uchování výchozích pohledů při střídání vrstev, přenos přesunutých vojenských značek odkazem, srovnání jedné země, podmíněné načítání profilů a místní výběr dopravy. [Výsledky a reprodukce měření](PERFORMANCE.md#world-2000-network-traffic) popisují i hranice měření. Následuje původní plán s označením ověřených úkolů. Další rozšíření SignalR na skupiny detailních pohledů zůstává podmíněné samostatným měřením.
 
 ## Výchozí měření a cíle
 
@@ -23,41 +25,41 @@ Samostatné měření v Edge při rozlišení 1 366 × 768 ukázalo přibližně
 ### 0. Zajistit opakovatelné měření
 
 - [ ] Doplnit měření do [výkonnostních testů webu](../web/tests/zz-performance.spec.mjs). Použít dočasnou databázi z [testovacího serveru](../web/tests/start-server.mjs), sestavení Release a čistý profil prohlížeče.
-- [ ] Omezit server na dva logické procesory pomocí afinity nebo dvou vCPU a nastavit `DOTNET_PROCESSOR_COUNT=2`. Obě verze měřit na stejných procesorech bez souběžné testovací sady.
-- [ ] Z 1. 1. 2000 provést příkaz `month`, pět příkazů `step` a další `month`. Zvlášť zaznamenat první načtení, běžné dny, měsíční uzávěrku a návrat na už otevřený detail ČR → Německo → ČR bez posunu data.
+- [x] Omezit server na dva logické procesory pomocí afinity nebo dvou vCPU a nastavit `DOTNET_PROCESSOR_COUNT=2`. Obě verze měřit na stejných procesorech bez souběžné testovací sady.
+- [x] Z 1. 1. 2000 provést příkaz `month`, pět příkazů `step` a další `month`. Zvlášť zaznamenat první načtení, běžné dny, měsíční uzávěrku a návrat na už otevřený detail ČR → Německo → ČR bez posunu data.
 - [ ] Měřit počet požadavků, přenesené bajty HTTP a SignalR, počty úplných odpovědí, rozdílů a odpovědí 304. Vedle objemu dat sledovat čas CPU serveru, paměť, čas simulačního kroku a 95. percentil odezvy klienta. Pro každý scénář provést alespoň tři běhy a uvést rozptyl výsledků.
 
 ### 1. Posílat jen trasy jídla související s výběrem
 
 Český panel využil 84 z 33 043 tras, Praha jen čtyři. Dnes [Worlds.cs](../src/WorldSim.Server/Worlds.cs) vrací všechny trasy a [FoodPanel.vue](../web/src/FoodPanel.vue) je následně filtruje.
 
-- [ ] Přesunout výběr na server. Pro stát zahrnout všechny jeho regiony podle zobrazeného stavu světa, pro region jen jeho vlastní ID. Zachovat trasu, pokud do výběru patří alespoň jeden konec. Vnitrostátní trasu vrátit právě jednou a zachovat pořadí, cenu i jednotku jídla.
+- [x] Přesunout výběr na server. Pro stát zahrnout všechny jeho regiony podle zobrazeného stavu světa, pro region jen jeho vlastní ID. Zachovat trasu, pokud do výběru patří alespoň jeden konec. Vnitrostátní trasu vrátit právě jednou a zachovat pořadí, cenu i jednotku jídla.
 - [ ] Při prvním požadavku na danou revizi vytvořit sdílený index tras podle koncových regionů. Ověřit, jestli na dvou jádrech vychází lépe než jednoduchý průchod seznamem. Výsledek výběru nesmí přepsat sdílená data ostatních hráčů.
-- [ ] Zavést volitelný režim pro nový klient v [App.vue](../web/src/App.vue) a zahrnout jej do klíče pohledu v [LiveViews.cs](../src/WorldSim.Server/LiveViews.cs). Zachovat globální odpověď pro starší klienty a požadavky bez výběru.
+- [x] Zavést volitelný režim pro nový klient v [App.vue](../web/src/App.vue) a zahrnout jej do klíče pohledu v [LiveViews.cs](../src/WorldSim.Server/LiveViews.cs). Zachovat globální odpověď pro starší klienty a požadavky bez výběru.
 - [ ] Ověřit shodu s původním filtrem pro Česko, Prahu, velký stát, území bez tras a archivní pohled. Porovnat také dovoz, vývoz, domácí přesuny a nedostatky. Při přepínání zemí změřit i součet přenosů, protože globální seznam dosud mohl zůstat v klientovi.
 
 ### 2. Nepřenášet znovu vojenské značky posunuté v seznamu
 
 Dne 3. 2. 2000 poslal server na přiblíženou mapu 815 řádků. Jen 18 z nich nebylo možné převzít z předchozího seznamu. Změnu indexu dnes server chápe jako změnu obsahu.
 
-- [ ] V [LiveViews.cs](../src/WorldSim.Server/LiveViews.cs) doplnit alternativní zápis změn. Souvislé úseky shodných značek odkázat na jejich pozici a délku v předchozí odpovědi. Nové nebo změněné značky přenést celé. Při shodě otisku ověřit také obsah.
-- [ ] V [live-view.ts](../web/src/live-view.ts) složit nový seznam v přesném pořadí včetně duplicit. Před použitím ověřit token výchozího pohledu, hranice úseků a výslednou délku. Při chybě načíst plný pohled.
-- [ ] Formát posílat jen klientům, kteří jej podporují. Začít přiblíženou mapou přes HTTP. Zachovat současný zápis pro malé změny, kde může být kratší. Na dvou jádrech se vyhnout dvojí kompresi při každém požadavku.
-- [ ] Po každém kroku porovnat celý složený seznam s plnou odpovědí. Otestovat vložení, odebrání, přeskupení, změnu počtu osob, přiblížení mapy, přepnutí země i ztrátu výchozího pohledu.
+- [x] V [LiveViews.cs](../src/WorldSim.Server/LiveViews.cs) doplnit alternativní zápis změn. Souvislé úseky shodných značek odkázat na jejich pozici a délku v předchozí odpovědi. Nové nebo změněné značky přenést celé. Při shodě otisku ověřit také obsah.
+- [x] V [live-view.ts](../web/src/live-view.ts) složit nový seznam v přesném pořadí včetně duplicit. Před použitím ověřit token výchozího pohledu, hranice úseků a výslednou délku. Při chybě načíst plný pohled.
+- [x] Formát posílat jen klientům, kteří jej podporují. Začít přiblíženou mapou přes HTTP. Zachovat současný zápis pro malé změny, kde může být kratší. Na dvou jádrech se vyhnout dvojí kompresi při každém požadavku.
+- [x] Po každém kroku porovnat celý složený seznam s plnou odpovědí. Otestovat vložení, odebrání, přeskupení, změnu počtu osob, přiblížení mapy, přepnutí země i ztrátu výchozího pohledu.
 
 ### 3. Omezit opakované stahování profilů a žebříčků
 
-- [ ] Pro `/profile` přidat podmíněné načítání přes `ETag` a `If-None-Match`. U českého profilu bylo šest odpovědí od 1. do 6. února obsahově shodných. Cílem je jedno tělo odpovědi a pět potvrzení 304. Každé potvrzení stále přenáší hlavičky.
+- [x] Pro `/profile` přidat podmíněné načítání přes `ETag` a `If-None-Match`. U českého profilu bylo šest odpovědí od 1. do 6. února obsahově shodných. Cílem je jedno tělo odpovědi a pět potvrzení 304. Každé potvrzení stále přenáší hlavičky.
 - [ ] V [HistoricalViews.cs](../src/WorldSim.Server/HistoricalViews.cs) zohlednit i změny během měsíce, například účinnost členství nebo změnu správy. Klient musí oddělit scénář, větev, území a živý či archivní pohled. Ověřit, že při skutečné změně obdrží nový obsah.
-- [ ] V [atlas.ts](../web/src/observer/atlas.ts) zjistit, které údaje z `/rankings` využívá první detail země. Pokud stačí menší souhrn, načíst úplné pořadí až při otevření funkce, která ho potřebuje. Ověřit shodu pořadí, ukazatelů a data vydání.
+- [x] V [atlas.ts](../web/src/observer/atlas.ts) zjistit, které údaje z `/rankings` využívá první detail země. Pokud stačí menší souhrn, načíst úplné pořadí až při otevření funkce, která ho potřebuje. Ověřit shodu pořadí, ukazatelů a data vydání.
 
 ### 4. Prověřit dopravu a výpadky mezipaměti
 
 Při střídání pěti pohledů se u dopravy místo běžné změny kolem 5 kB objevila úplná odpověď o velikosti 483 kB. Příčinu je potřeba potvrdit měřením.
 
 - [ ] V [LiveViews.cs](../src/WorldSim.Server/LiveViews.cs) rozlišit chybějící výchozí pohled, neslučitelný rozsah a situaci, kdy je plná odpověď menší. Změřit četnost při dnešním limitu 96 MiB a při více pozorovatelích.
-- [ ] Oddělit data potřebná pro detail terminálu od celosvětové vrstvy dopravy. Zachovat všechny pohyby potřebné pro vykreslení zapnuté mapové vrstvy. Ověřit i detail letiště, přístavu a námořní přepravy.
-- [ ] Porovnat počet úplných stažení a spotřebu paměti před změnou a po ní. O navýšení limitu rozhodnout až podle výsledků na cílovém serveru.
+- [x] Oddělit data potřebná pro detail terminálu od celosvětové vrstvy dopravy. Zachovat všechny pohyby potřebné pro vykreslení zapnuté mapové vrstvy. Ověřit i detail letiště, přístavu a námořní přepravy.
+- [x] Porovnat počet úplných stažení a spotřebu paměti před změnou a po ní. O navýšení limitu rozhodnout až podle výsledků na cílovém serveru.
 
 ### 5. Rozšířit sdílené aktualizace jen pro často používané pohledy
 

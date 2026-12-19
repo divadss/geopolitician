@@ -3,12 +3,13 @@ import { budgetTotals } from '../budget'
 import { computed } from 'vue'
 import { numberFormat, periodLabel, dateFormat } from '../format'
 import { type Country, type World, type WorldEvent } from '../api'
+import type { Pulse } from './atlas'
 import { indicators, rankCountries, formatValue, type Indicator, type RankedCountry } from '../rankings'
 import TerritoryIcon from '../TerritoryIcon.vue'
 import Spark from './AtlasSpark.vue'
 import { displayCountry, currency, priority, concerns } from './preferences'
 import { t } from './locale'
-const props = defineProps<{ country:Country; rows:RankedCountry[]; world:World }>()
+const props = defineProps<{ country:Country; rows:RankedCountry[]; comparisons?: Pulse['comparisons']; world:World }>()
 defineEmits<{ budget:[]; trend:[key:Indicator]; story:[item:WorldEvent] }>()
 const row = computed(()=>props.rows.find(r=>r.id===props.country.id))
 const cards = computed(()=>{
@@ -27,7 +28,8 @@ const cards = computed(()=>{
         default:return h.population
       }
     }).filter((v):v is number=>v!=null)
-    const rank = rankCountries(props.rows,k,false).find(a=>a.row===r)?.rank
+    const comparison = props.comparisons?.[k]
+    const rank = comparison ? comparison.higher + 1 : rankCountries(props.rows,k,false).find(a=>a.row===r)?.rank
     const base=line.at(-13)
     const change = base && line.length===13 ? (line.at(-1)!/base-1)*100 : null
     return [{ k,line,rank,change,label:indicators[k][0],value: k==='gdp'||k==='debt'||k==='perCapita'
@@ -42,9 +44,15 @@ const strengths = computed(()=>{
   if(!r) return []
   const keys:Indicator[]=['growth','employment','education','health','stability','energy','satisfaction','foodShortfall','waterStress','livingStandard','corruption']
   const scores=keys.flatMap(k=>{
-    const available=props.rows.filter(row=>row[k]!=null)
-    if(r[k]==null || available.length<4) return []
+    if (r[k] == null) return []
     const lower=['foodShortfall','waterStress','corruption'].includes(k)
+    const comparison = props.comparisons?.[k]
+    if (comparison) {
+      const direction = lower ? -1 : 1
+      return comparison.count < 4 ? [] : [{ k, score: direction * (comparison.lower - comparison.higher) / comparison.count }]
+    }
+    const available=props.rows.filter(row=>row[k]!=null)
+    if(available.length<4) return []
     const better=available.filter(c=>lower?c[k]!<r[k]!:c[k]!>r[k]!).length
     const worse=available.filter(c=>lower?c[k]!>r[k]!:c[k]!<r[k]!).length
     return [{k,score:(worse-better)/available.length}]

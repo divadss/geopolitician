@@ -7,7 +7,55 @@ namespace WorldSim.Server;
 
 internal static class RankingViews
 {
-    private sealed record Edition(Lazy<byte[]> Map, Lazy<byte[]> Details);
+    private sealed record Edition(Lazy<byte[]> Map, Lazy<byte[]> Details)
+    {
+        public Lazy<JsonElement> Ranking { get; } = new(() => JsonSerializer.Deserialize<JsonElement>(Details.Value));
+    }
+
+    private static readonly string[] PulseMetrics = ["gdp", "population", "perCapita", "employment", "debt", "support",
+        "growth", "education", "health", "stability", "energy", "satisfaction", "foodShortfall", "waterStress",
+        "livingStandard", "corruption"];
+
+    // Count strict comparisons on the same JSON numbers used by the full table.
+    // Ties share the first rank. Only the selected row needs its history.
+    internal static IResult Pulse(string id, Worlds worlds, string territory, DateOnly? date)
+    {
+        if (worlds.Find(id) is not { } runner) return Results.NotFound();
+        var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (run == null) return Results.NotFound();
+        var rows = For(runner, run).Ranking.Value.GetProperty("rows");
+        var row = rows.EnumerateArray().FirstOrDefault(r => r.GetProperty("id").GetString() == territory);
+        var comparisons = new Dictionary<string, object>();
+        if (row.ValueKind != JsonValueKind.Undefined)
+        {
+            foreach (var metric in PulseMetrics)
+            {
+                if (!row.TryGetProperty(metric, out var item) || item.ValueKind != JsonValueKind.Number) continue;
+                double value = item.GetDouble();
+                int higher = 0, lower = 0, count = 0;
+                foreach (var other in rows.EnumerateArray())
+                {
+                    if (!other.TryGetProperty(metric, out var v) || v.ValueKind != JsonValueKind.Number) continue;
+                    count++;
+                    if (v.GetDouble() > value) higher++;
+                    else if (v.GetDouble() < value) lower++;
+                }
+                comparisons[metric] = new { higher, lower, count };
+            }
+        }
+        return Results.Ok(new
+        {
+            run.BranchId,
+            run.World.Date,
+            run.World.Revision,
+            territory,
+            comparisons,
+            Row = row.ValueKind == JsonValueKind.Undefined ? (JsonElement?)null : row
+        });
+    }
+
+    private static Edition For(WorldRunner runner, RunState run) => Revisions.GetValue(run.World,
+        _ => new(new(() => Build(runner, run, true)), new(() => Build(runner, run, false))));
     private static readonly ConditionalWeakTable<WorldState, Edition> Revisions = new();
 
     // One world revision and a single, bounded read. No historical observations are synthesized.
@@ -19,7 +67,7 @@ internal static class RankingViews
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
         var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
         if (run is null) return Results.NotFound();
-        var result = Revisions.GetValue(run.World, _ => new(new(() => Build(runner, run, true)), new(() => Build(runner, run, false))));
+        var result = For(runner, run);
         return Results.Bytes((map ? result.Map : result.Details).Value, "application/json");
     }
 

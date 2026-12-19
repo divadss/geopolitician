@@ -89,7 +89,7 @@ try {
   let token = first.headers()['x-view']
   let frame = { token, url, world: await first.json() }
   if (!token) throw new Error('No baseline')
-  for (const count of process.argv.includes('--small') ? [50] : [100, 500, 1000]) {
+  for (const count of process.argv.includes('--small') ? [50] : process.argv.includes('--medium') ? [100, 500] : [100, 500, 1000]) {
     while (subscribers.length < count) await Promise.all(Array.from({ length: 50 }, () => connect(token)))
     if (push && token === first.headers()['x-view']) {
       const deadline = performance.now() + 15000
