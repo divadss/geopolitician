@@ -11,12 +11,24 @@ public sealed partial class WorldEngine
 
     // Immutable inputs, disjoint outputs. Callers merge national results and
     // events in catalog order. Small fixtures stay on the calling thread.
-    private void ForCountries(Action<int> work)
+    private void ForCountries(Action<int> work, Action? independent = null)
     {
         if (_regions.Length >= 1000 && RegionalWorkers.MaxDegreeOfParallelism > 1)
-            Parallel.For(0, _countryRegions.Length, RegionalWorkers, work);
+        {
+            if (independent == null)
+                Parallel.For(0, _countryRegions.Length, RegionalWorkers, work);
+            else
+                Parallel.For(-1, _countryRegions.Length, RegionalWorkers, i =>
+                {
+                    if (i < 0) independent();
+                    else work(i);
+                });
+        }
         else
+        {
             for (int i = 0; i < _countryRegions.Length; i++) work(i);
+            independent?.Invoke();
+        }
     }
 
     private readonly struct Scratch(int count) : IDisposable

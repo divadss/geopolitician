@@ -11,6 +11,42 @@ public sealed class FormationTravelTests
     private readonly Scenario _scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
 
     [Fact]
+    public void FailedLandSearchIsSharedOnlyWithinTheSameFrontAndTransitRules()
+    {
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([
+            new("ARV-02", "ARV-01"), new("ARV-01", "VES-01"),
+            new("VES-01", "LYD-01"), new("LYD-02", "LYD-01")]));
+        var accessible = new HashSet<string> { "ARV-01", "ARV-02", "LYD-02" };
+        var checks = 0;
+        bool Transit(string region)
+        {
+            checks++;
+            return accessible.Contains(region);
+        }
+
+        var foot = new ArmyFormation("walking", "ARV-02", MilitaryBranch.Land, 1000);
+        var motor = foot with { RegionId = "ARV-01", Mobility = GroundMobility.Mechanized };
+        var blocked = routes.LandRoutesTo("LYD-01", accessible, Transit, true, _scenario.Start);
+        Assert.Null(blocked(foot));
+        var afterSearch = checks;
+        Assert.True(afterSearch > 0);
+        Assert.Null(blocked(motor));
+        Assert.Equal(afterSearch, checks);
+        Assert.NotNull(blocked(foot with { RegionId = "LYD-02" }));
+
+        var tomorrow = _scenario.Start.AddDays(1);
+        var open = routes.LandRoutesTo("LYD-01", accessible, _ => true, true, tomorrow);
+        var expected = routes.Find(motor, "LYD-01", accessible, _ => true, true, tomorrow)!;
+        var actual = open(motor)!;
+        Assert.Equal(expected.Days, actual.Days);
+        Assert.Equal(expected.Regions.ToArray(), actual.Regions.ToArray());
+
+        var closed = routes.LandRoutesTo("LYD-01", accessible, _ => true, false, tomorrow);
+        Assert.Null(closed(motor));
+        Assert.Equal(0, closed(foot with { RegionId = "LYD-01" })!.Days);
+    }
+
+    [Fact]
     public void FullTerminalClosureStopsTravelAndReopeningResumesIt()
     {
         var world = new WorldEngine(_scenario).Create();

@@ -82,6 +82,57 @@ dotnet-trace report .local/settlement.nettrace topN -n 25
 
 In a paired 187-day replay with a single loaded scenario, the two engine builds produced identical serialized state hashes at opening, at all six monthly boundaries and on July 6. Allocations during those six monthly steps totaled 872 MB before and 844 MB after indexing supplier ranks, reusing port lists and moving repeated survey calculations out of the regional loops. The respective monthly time medians were 936 and 969 ms. The timing sample does not establish a simulation speedup.
 
+### Settlement on two logical processors
+
+The country loops use up to four workers, bounded by `Environment.ProcessorCount`. With two processors available, the trade impact comparison shares the two slots with regional accounts. Each country writes to separate region and country slots. Events and inflation contributions are merged in catalog order so that shared currencies retain the same rounding.
+
+To reproduce the two-processor setting in a fresh PowerShell session, build the Release CLI above, then run the following command block. The environment variable sets the processor count seen by .NET. For timing comparisons, also limit the process to two logical processors with CPU affinity or use a two-vCPU host.
+
+```powershell
+$env:DOTNET_PROCESSOR_COUNT = '2'
+dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll profile data/scenarios/00-world.json 187 > .local/two-cpu.csv
+```
+
+Two local Windows runs compared the Release build at `4dc088d` with the revised settlement engine on the same World 2000 inputs. Both used the .NET setting above and process affinity to two logical processors. Each engine advanced from the same immutable input at every step. The runs alternated which engine went first and reversed the starting order. State fingerprints matched at all twelve monthly boundaries through January 1, 2001 in both runs.
+
+| Measurement across two 366-day runs | Before | After |
+| --- | ---: | ---: |
+| Mean elapsed simulation time per year | 11.21 s | 10.45 s |
+| Median regional accounts phase | 90.5 ms | 65.4 ms |
+| Median monthly step | 631.5 ms | 549.2 ms |
+| Median ordinary day | 3.76 ms | 3.73 ms |
+| Total allocations per year, mean | 3.61 GB | 3.56 GB |
+
+The annual elapsed times fell by 4.6% and 8.9% respectively. The monthly medians were more variable, rising from 598 to 620 ms in one run and falling from 655 to 493 ms in the other. Two shorter 187-day comparisons showed a pooled 2.1% reduction in total elapsed time. These measurements cover engine steps only and exclude fingerprinting, SQLite, HTTP and rendering. The local CPU limit approximates a two-vCPU deployment. Measure again on the target host.
+
+### Long runs with two logical processors
+
+The next comparison starts from the revised settlement engine above. Ground deployment now shares failed searches across origins visited during a single search for the same front with the same permissions that day. Successful paths retain the original mobility-dependent travel times and tie-breaking. Changes to trade measures reuse physical networks when the country catalog is unchanged. The power market still reads the updated sanction rules. Migration computes host data once before matching and keeps the original ordinal tie-break.
+
+To repeat the engine workloads, use the Release `profile` command above with 1,096 days for three years or 18,263 days for fifty years. Pass the day count without separators. Both builds started independently from the opening of World 2000 with shocks enabled. The long comparison used the same two logical processors for both builds, with process affinity and `DOTNET_PROCESSOR_COUNT=2`. Timings cover `WorldEngine.Advance`. Each build also saved and reloaded the state on January 1 of 2001, 2010 and 2050 outside the timed intervals. The CLI fingerprints matched across builds and after each reload.
+
+| Engine measurement | Before | After |
+| --- | ---: | ---: |
+| February 2, 2000, allocated bytes | 92.4 MB | 54.8 MB |
+| Ordinary day in 2002, median | 51.3 ms | 5.4 ms |
+| First ten years, elapsed | 140.35 s | 76.78 s |
+| First ten years, cumulative allocation | 54.8 GB | 33.5 GB |
+| Fifty years, elapsed | 428.75 s | 344.33 s |
+| Fifty years, cumulative allocation | 186.2 GB | 157.3 GB |
+| Monthly close over fifty years, median | 494 ms | 474 ms |
+
+These are single long runs on a local Windows host. A separate run of the revised engine on another pair of processors while the full test suite and other benchmarks were running took 455.02 s, with a monthly median of 564 ms. The same three fingerprints matched. Background load can outweigh the time saved. Allocation is cumulative in decimal units and does not measure peak memory. The largest savings occurred when several formations repeatedly tried to reach inaccessible fronts. Gains vary with the conflicts in play.
+
+In a separate comparison the CLI profiled three years four times on the same pair of logical processors, running the original, revised, revised and original engines in that order. All four final fingerprints matched. The mean time fell from 58.05 to 37.57 s and cumulative allocations per run fell from 17.88 to 10.35 GB. The mean step on February 2, 2000 fell from 710 to 326 ms. The two pairs had different background load, and the gain was concentrated in 2002.
+
+### Daily commits through WorldRunner
+
+Run `dotnet run -c Release --file scripts/benchmark-runner.cs -- 3` from the repository root with the same CPU limit. The optional argument is the number of months, defaulting to three. Each run creates a disposable SQLite database, steps World 2000 one day per command, reopens the store and checks the final serialized run against the in-memory state. The benchmark excludes startup, the final verification, HTTP and the client.
+
+The CSV reports end-to-end command latency in `total_ms`. The two included intervals are `encode_ms` for preparing the snapshot and `write_ms` for the SQLite transaction and publication of the committed state. Remaining time includes the simulation, command lookup and runner bookkeeping. Allocation counts include the whole process during the command. A running clock can commit several days together, so its per-day cost can differ from these single-step commands.
+
+A local two-processor run from January 1 to April 1, 2000 verified the restored state. Across 88 ordinary days the median command took 22.2 ms, with a median of 12.4 ms for encoding and writing combined. The three monthly commands took 3.54, 2.07 and 1.81 s including first-use costs. This small, cold-start sample measures one Windows installation under load. Repeat on the deployment disk before choosing a clock speed.
+
 ### Browser and shared world overview
 
 The [Web Workers study](WEB-WORKERS.md) compares local processing with worker round trips for atlas search, regional map data and world updates. It includes a reproducible browser benchmark and Czech and English input timings.

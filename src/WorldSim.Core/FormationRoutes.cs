@@ -56,8 +56,8 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
             return km <= 2400 && _airfields.Contains(from) && _airfields.Contains(to) ? new(km, Math.Max(.01, km / 1200), "Air") : null;
         }
         JourneyLeg? best = null;
-        foreach (var link in _links[from].Where(link => link.To == to))
-            if (Step(group, link, date) is { } leg && (best is null || leg.Days < best.Value.Days)) best = leg;
+        foreach (var link in _links[from])
+            if (link.To == to && Step(group, link, date) is { } leg && (best is null || leg.Days < best.Value.Days)) best = leg;
         return best;
     }
 
@@ -86,7 +86,27 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
 
     public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
         Func<string, bool> transit, bool front = false, DateOnly? date = null,
-        Func<string, string, string, bool>? open = null)
+        Func<string, string, string, bool>? open = null) =>
+        Find(formation, destination, accessible, transit, front, date, open, null);
+
+    // One front, one country's transit permissions, one day. Ground mobility
+    // changes travel time but never opens a closed edge. Keep successful
+    // searches independent to preserve the original shortest path and ties.
+    public Func<ArmyFormation, FormationRoute?> LandRoutesTo(string destination, IReadOnlySet<string> accessible,
+        Func<string, bool> transit, bool mayEnter, DateOnly date)
+    {
+        var unreachable = new HashSet<string>(StringComparer.Ordinal);
+        return group =>
+        {
+            if (group.Branch != MilitaryBranch.Land) throw new ArgumentException("Expected a land formation.", nameof(group));
+            if (unreachable.Contains(group.RegionId)) return null;
+            return Find(group, destination, accessible, transit, mayEnter || group.RegionId == destination, date, null, unreachable);
+        };
+    }
+
+    private FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
+        Func<string, bool> transit, bool front, DateOnly? date, Func<string, string, string, bool>? open,
+        HashSet<string>? unreachable)
     {
         var origin = formation.RegionId;
         if (!front && !Accessible(formation.Branch, destination, accessible) || !CanStation(formation.Branch, destination)) return null;
@@ -128,6 +148,9 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
                 queue.Enqueue(next, (time, next));
             }
         }
+        // Exhausting the queue proves that none of the visited origins can
+        // reach this destination under the same transit rules.
+        unreachable?.UnionWith(distanceByRegion.Keys);
         return null;
     }
 
@@ -154,7 +177,7 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
     {
         var standing = Math.Sqrt((_terrain?.GetValueOrDefault(from)?.SurfaceCapacity ?? 1) *
             (_terrain?.GetValueOrDefault(to)?.SurfaceCapacity ?? 1));
-        if (date is null) return standing;
+        if (date is null || !_restrictions.Contains(from) && !_restrictions.Contains(to)) return standing;
         return _restrictions[from].Concat(_restrictions[to]).Where(item => item.From <= date && date < item.Until)
             .DistinctBy(item => item.Id).Aggregate(standing, (capacity, item) => capacity * item.Factor);
     }

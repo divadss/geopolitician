@@ -239,13 +239,13 @@ internal sealed class CustomsMonth
         var rate = Math.Max(0, report.Manufactures + report.PolicyAdjustment) * (1 - deal.IndustrialReduction);
         // The U.S. import return already includes preferences. Keep simulated
         // changes and dispute surcharges, but do not grant the preference twice.
+        var remedy = _remedies.GetValueOrDefault((buyer, seller));
         double Sector(string name, double weight, double? observed)
         {
             var applied = observed != null && deal.Name == "NAFTA"
                 ? Math.Max(0, observed.Value + report.PolicyAdjustment * (1 - deal.IndustrialReduction) * weight)
                 : rate * weight;
-            return Math.Clamp(applied + (penalty.Sector == name ? penalty.Rate : 0)
-                + _remedies.GetValueOrDefault((buyer, seller)), 0, 1);
+            return Math.Clamp(applied + (penalty.Sector == name ? penalty.Rate : 0) + remedy, 0, 1);
         }
         return (new(Sector("Machinery", .9, assessed?.Machinery), Sector("Electronics", .75, assessed?.Electronics),
             Sector("Metals", 1.35, assessed?.Metals), Sector("Vehicles", 1.45, assessed?.Vehicles)), deal.Name);

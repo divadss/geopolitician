@@ -4,7 +4,7 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PowerMarket
 {
-    private sealed record Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score);
+    private readonly record struct Offer(Book Seller, Route Route, double Price, double Fee, double Access, double Score);
 
     // After repeated outages, an isolated grid procures a firm share of
     // this month's generator fuel before the ordinary spot round. Contracts
@@ -27,9 +27,9 @@ internal sealed partial class PowerMarket
                 return s.RestrictedShare * Math.Max(0, until - first) / (end.DayNumber - month.DayNumber);
             }));
         var partners = Atlas.Partners[k];
-        double Access(string a, string b)
+        double Access(string a, string b, string? pair = null)
         {
-            if (wars.Contains(BilateralDiplomacy.Key(a, b))) return 0;
+            if (wars.Count > 0 && wars.Contains(pair ?? BilateralDiplomacy.Key(a, b))) return 0;
             return 1 - bans.GetValueOrDefault((a, b));
         }
         foreach (var b in books.Values)
@@ -62,7 +62,8 @@ internal sealed partial class PowerMarket
                 if (network[i] == null || network[i]!.Remaining <= 1e-10) return null;
                 if (route.Via.Length > 0 && observed.Contains((Atlas.Lines[i].A, Atlas.Lines[i].B))) return null;
             }
-            var access = Access(s.Id, b.Id);
+            var pair = BilateralDiplomacy.Key(b.Id, s.Id);
+            var access = Access(s.Id, b.Id, pair);
             if (TradeAccess.Fraction(s.Id, b.Id, month, TradeSector.Energy) == 0) return null;
             var prior = s.Id;
             foreach (var id in route.Via)
@@ -75,7 +76,7 @@ internal sealed partial class PowerMarket
                 access = Math.Min(access, Math.Clamp(flows[link] / Math.Max(.001, _scenario.EnergyLinks[link].MonthlyUnits), 0, 1));
             if (access <= 0) return null;
             var affinity = BilateralDiplomacy.Score(b.Id, s.Id, null,
-                disputes.GetValueOrDefault(BilateralDiplomacy.Key(b.Id, s.Id)), world.Security?.DiplomaticRelations).FromFirst;
+                disputes.GetValueOrDefault(pair), world.Security?.DiplomaticRelations, pair).FromFirst;
             if (affinity <= -85) return null;
             var buyer = world.Countries[b.Index];
             var policy = _scenario.Countries[b.Index].Access;
@@ -130,8 +131,9 @@ internal sealed partial class PowerMarket
         double Limit(Book b, Offer offer)
         {
             var s = offer.Seller;
-            var used = b.Purchases.Where(p => p.Carrier == k && p.Supplier == s.Id && p.Mode == offer.Route.Mode)
-                .Sum(p => p.Volume);
+            double used = 0;
+            foreach (var p in b.Purchases)
+                if (p.Carrier == k && p.Supplier == s.Id && p.Mode == offer.Route.Mode) used += p.Volume;
             var cap = offer.Route.Mode switch
             {
                 "grid" or "pipeline" => double.PositiveInfinity,
@@ -389,6 +391,7 @@ internal sealed partial class PowerMarket
         }
         // Let every importer cover current consumption before discretionary
         // stock rebuilding. Reconsider diversification if only one source remains.
+        var options = new List<(Offer Bid, int Order)>();
         for (var pass = k == 3 ? -1 : 0; pass < (k == 4 ? 1 : 2); pass++)
             foreach (var b in orders)
             {
@@ -399,11 +402,26 @@ internal sealed partial class PowerMarket
                     : Need(b) - (pass == 0 ? b.Target[k] : 0);
                 if (Order() > 1e-9)
                 {
-                    var options = Routes(b).Where(r => !observed.Contains((r.Supplier, b.Id)) && Available(sellers[r.Supplier]) > 1e-9)
-                        .Select(r => Quote(b, sellers[r.Supplier], r)).OfType<Offer>()
-                        .OrderBy(o => o.Score).ThenBy(o => o.Seller.Id, StringComparer.Ordinal).ToArray();
-                    var diversify = pass == 0 && k != 4 && (b.Old?.Concentration ?? 0) > .53 && options.Any(o => o.Seller != options[0].Seller);
-                    foreach (var offer in options)
+                    options.Clear();
+                    var multipleSellers = false;
+                    foreach (var route in Routes(b))
+                    {
+                        if (observed.Contains((route.Supplier, b.Id))) continue;
+                        var seller = sellers[route.Supplier];
+                        if (Available(seller) <= 1e-9 || Quote(b, seller, route) is not { } bid) continue;
+                        if (options.Count > 0 && seller != options[0].Bid.Seller) multipleSellers = true;
+                        options.Add((bid, options.Count));
+                    }
+                    // Equal prices from the same supplier retain route discovery order.
+                    options.Sort(static (a, b) =>
+                    {
+                        var price = a.Bid.Score.CompareTo(b.Bid.Score);
+                        if (price != 0) return price;
+                        var supplier = string.CompareOrdinal(a.Bid.Seller.Id, b.Bid.Seller.Id);
+                        return supplier != 0 ? supplier : a.Order.CompareTo(b.Order);
+                    });
+                    var diversify = pass == 0 && k != 4 && (b.Old?.Concentration ?? 0) > .53 && multipleSellers;
+                    foreach (var (offer, _) in options)
                     {
                         if (Order() <= 1e-9) break;
                         var limit = diversify ? Math.Max(0, .6 * b.Need[k] -

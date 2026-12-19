@@ -223,9 +223,11 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
                     (group.RegionId == front.RegionId || !scenario.GlobalCalibration || force.ApprovedMonthlyBudget > 0) &&
                     (group.Home == front.RegionId || DeploymentLogistics.CanDeploy(force, front.RegionId, date)) &&
                     (group.RegionId == front.RegionId || !threatened.Contains(group.RegionId)));
+                var landRoutes = branch == MilitaryBranch.Land
+                    ? routes.LandRoutesTo(front.RegionId, accessible, Access(false).Allowed, front.MayEnter, date) : null;
                 var best = candidates.Select(group => (Group: group, Personnel: Deployable(group, front, share)))
                     .Where(item => item.Personnel > 0)
-                    .Select(item => (item.Group, item.Personnel, Assignment: Assignment(item.Group, front, accessible, threatened, date, Access(false).Allowed)))
+                    .Select(item => (item.Group, item.Personnel, Assignment: Assignment(item.Group, front, accessible, threatened, date, Access(false).Allowed, landRoutes)))
                     .Where(item => item.Assignment is { } assignment && assignment.Route.Days <= DateOnly.MaxValue.DayNumber - date.DayNumber)
                     .OrderBy(item => item.Assignment!.Value.SupportDistance)
                     .ThenBy(item => item.Assignment!.Value.Route.Days)
@@ -292,11 +294,12 @@ internal sealed class FormationDeployments(Scenario scenario, FormationRoutes ro
     }
 
     private (string Region, FormationRoute Route, double SupportDistance)? Assignment(ArmyFormation group, FormationFront front,
-        HashSet<string> accessible, HashSet<string> threatened, DateOnly date, Func<string, bool> transit)
+        HashSet<string> accessible, HashSet<string> threatened, DateOnly date, Func<string, bool> transit,
+        Func<ArmyFormation, FormationRoute?>? landRoutes)
     {
-        if (group.Branch == MilitaryBranch.Land)
+        if (landRoutes != null)
         {
-            var path = routes.Find(group, front.RegionId, accessible, transit, front.MayEnter || group.RegionId == front.RegionId, date);
+            var path = landRoutes(group);
             return path is not null ? (front.RegionId, path, 0) : null;
         }
         var range = group.Branch == MilitaryBranch.Air ? 340 : 260;

@@ -61,17 +61,29 @@ public sealed partial class WorldEngine
         var changes = DisplacementLedger.PresenceChanges(result.Security, result.Migration);
         var vital = (result.Security?.VitalBalances ?? []).ToDictionary(v => v.RegionId);
         var moves = (result.Migration?.Regions ?? []).ToDictionary(v => v.RegionId);
-        var partners = contacts.SelectMany(c => new[] { (c.First, c.Second), (c.Second, c.First) }).ToLookup(c => c.Item1, c => c.Item2);
+        // Select the most advanced trading partner from the opening snapshot.
+        var leaders = new int[countries.Count];
+        Array.Fill(leaders, -1);
+        foreach (var contact in contacts)
+        {
+            Consider(contact.First, contact.Second);
+            Consider(contact.Second, contact.First);
+        }
+
+        void Consider(int buyer, int candidate)
+        {
+            var current = leaders[buyer];
+            var partner = result.Countries[candidate];
+            var count = partner.Development?.Milestones.Length ?? 0;
+            var best = current < 0 ? -1 : result.Countries[current].Development?.Milestones.Length ?? 0;
+            if (count > best || count == best && string.CompareOrdinal(partner.Id, result.Countries[current].Id) < 0)
+                leaders[buyer] = candidate;
+        }
+
         var security = result.Security;
         var recovery = security?.Defense.ToDictionary(d => d.CountryId, d => d.Service?.RecoveryBurden ?? 0);
         var disputed = new CooperationClimate(_scenario.Security, security, date);
-        var owners = _regionCountries;
-        if (moved is not null)
-        {
-            owners = [.. _regionCountries];
-            for (var i = 0; i < moved.Length; i++)
-                foreach (var region in moved[i]) owners[region] = i;
-        }
+        var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
         var deliveries = new Dictionary<(int Buyer, int Seller, string Goal), double>();
         void Record(int from, int to, string goal, double amount)
         {
@@ -223,8 +235,7 @@ public sealed partial class WorldEngine
                 Publish("cabinet_review", policy.Priority, policy.Reason, pressure?.CauseId);
 
             var count = old?.Milestones.Length ?? 0;
-            var leader = partners[index].OrderByDescending(i => result.Countries[i].Development?.Milestones.Length ?? 0)
-                .ThenBy(i => result.Countries[i].Id, StringComparer.Ordinal).FirstOrDefault(-1);
+            var leader = leaders[index];
             var lead = leader < 0 ? 0 : Math.Max(0, (result.Countries[leader].Development?.Milestones.Length ?? 0) - count);
             if (country.Access is { } barriers)
                 lead = (int)Math.Round(lead * (1 - barriers.Isolation * barriers.Censorship));

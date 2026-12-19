@@ -147,6 +147,7 @@ internal sealed class CommercialNetwork
                 financing *= (1 - .6 * access.Isolation) * (1 - .8 * access.Isolation * (1 - cover));
             }
             var target = Math.Max(0, volume[b] * (.035 + .020 * freedom / 100) * financing - committed[b]);
+            var partnerPlan = EconomicHistory.Development(buyer.Id);
             const int supplierLimit = 4;
             var options = new List<(double Score, Offer Contract)>(supplierLimit);
             foreach (var pair in _markets[b])
@@ -189,12 +190,19 @@ internal sealed class CommercialNetwork
                 var infrastructure = Math.Clamp((origin.Technology + world.Regions[destinationId].Technology) / 2, .5, 1.5);
                 var inlandCost = transport == null ? 1 : (transport[_owners[pair.From]] + transport[b]) / 2;
                 var charge = pair.Basket?.Freight(world.Date.Month) ?? (.01 + .048 * pair.Distance / infrastructure);
-                var partnerPlan = EconomicHistory.Development(buyer.Id);
                 var preferred = partnerPlan?.Partner == seller.Id;
                 if (preferred) quota *= CivilRelations.Access(buyer, seller.Id);
                 var burden = 1 - Math.Min(_terrain[originId], _terrain[destinationId]);
                 inlandCost *= 1 + .85 * burden / infrastructure;
                 var freight = charge * inlandCost + .04 * (1 - quality);
+                // Historical routes have reserved capacity and do not compete for bid slots.
+                if (pair.Base > 0)
+                {
+                    yield return new Offer(new(pair.From, pair.To, Indexed(pair)), freight, tariff, quota, true,
+                        old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement, restricted || quota == 0);
+                    continue;
+                }
+                if (quota <= 0) continue;
                 // Recent seaborne fees and delays influence supplier choice without
                 // compounding the same freight bill in each subsequent quote.
                 var expectedFreight = old == null ? freight : .5 * (old.Freight + freight);
@@ -206,33 +214,26 @@ internal sealed class CommercialNetwork
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
                     (Math.Clamp(price, .6, 2) * (1 + 6 * expectedFreight + 4 * tariff));
                 if (preferred) score *= 1 + 6 * partnerPlan!.ImportShare;
-                var patron = partner && affinity > 0 && quota > 0;
+                var patron = partner && affinity > 0;
                 score *= quota * (patron ? 1 + 3 * isolation : 1);
                 var share = preferred ? Math.Max(.25, partnerPlan!.ImportShare) : patron ? .25 + .45 * isolation : .25;
-                var amount = pair.Base > 0 ? Indexed(pair) : Math.Min(spare, target * share);
+                var amount = Math.Min(spare, target * share);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.
-                if (pair.Base <= 0)
-                {
-                    var originCountry = _owners[pair.From];
-                    var reserved = manufacturing[originCountry] * .072 - spare;
-                    score *= StockScore(availableUsd[originCountry] - reserved, amount);
-                }
-                if (pair.Base <= 0 && previous is null && prior.Length > 0)
+                var originCountry = _owners[pair.From];
+                var reserved = manufacturing[originCountry] * .072 - spare;
+                score *= StockScore(availableUsd[originCountry] - reserved, amount);
+                if (previous is null && prior.Length > 0)
                     amount *= .5; // New sources ramp up before the first full contract.
-                var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, pair.Base > 0,
-                    old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement, restricted || quota == 0);
-                if (pair.Base > 0) yield return contract;
-                else if (quota > 0)
-                {
-                    // Retain only the four winning bids. Equal scores keep catalog order.
-                    var rank = score * (old is null ? 1 : 3);
-                    var position = options.Count;
-                    while (position > 0 && rank.CompareTo(options[position - 1].Score) > 0) position--;
-                    if (position == supplierLimit) continue;
-                    if (options.Count == supplierLimit) options.RemoveAt(supplierLimit - 1);
-                    options.Insert(position, (rank, contract));
-                }
+                // Retain only the four winning bids. Equal scores keep catalog order.
+                var rank = score * (old is null ? 1 : 3);
+                var position = options.Count;
+                while (position > 0 && rank.CompareTo(options[position - 1].Score) > 0) position--;
+                if (position == supplierLimit) continue;
+                if (options.Count == supplierLimit) options.RemoveAt(supplierLimit - 1);
+                var contract = new Offer(new(pair.From, pair.To, amount), freight, tariff, quota, false,
+                    old?.ReviewOn ?? world.Date.AddMonths(6), duties, terms?.Agreement, restricted);
+                options.Insert(position, (rank, contract));
             }
             foreach (var selected in options)
             {

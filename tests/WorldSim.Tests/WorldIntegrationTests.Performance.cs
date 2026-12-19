@@ -9,18 +9,33 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    private static byte[] Fingerprint<T>(T state)
+    {
+        using var hash = SHA256.Create();
+        using var sink = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
+        JsonSerializer.Serialize(sink, state, ScenarioLoader.JsonOptions);
+        sink.FlushFinalBlock();
+        return hash.Hash!;
+    }
+
+    [Fact]
+    public void ReplayingMonthlySettlementPreservesAccountsAndEventOrder()
+    {
+        var engine = new WorldEngine(Scenario);
+        var opening = February.Value;
+        while (opening.Date.AddDays(1).Day != 1) opening = engine.Advance(opening, true);
+        // A fresh build with the new trade measures must agree with the
+        // engine that reused the opening transport and market indexes.
+        Assert.NotEmpty(opening.Security!.Measures!.Value);
+        var fresh = new WorldEngine(Scenario.At(opening));
+        var expected = Fingerprint(fresh.Advance(opening, true));
+        Assert.Equal(expected, Fingerprint(engine.Advance(opening, true)));
+        Assert.Equal(expected, Fingerprint(engine.Advance(opening, true)));
+    }
+
     [Fact]
     public void DailySnapshotsRoundTripAndRecoverFromAnIndependentBasis()
     {
-        static byte[] Fingerprint(RunState state)
-        {
-            using var hash = SHA256.Create();
-            using var sink = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
-            JsonSerializer.Serialize(sink, state, ScenarioLoader.JsonOptions);
-            sink.FlushFinalBlock();
-            return hash.Hash!;
-        }
-
         var directory = Directory.CreateTempSubdirectory();
         try
         {

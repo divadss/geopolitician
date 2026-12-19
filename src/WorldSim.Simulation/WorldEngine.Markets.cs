@@ -28,10 +28,7 @@ public sealed partial class WorldEngine
         List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities)
     {
         var accounts = world.Countries.Select(_ => new CrossBorder()).ToArray();
-        var owners = (int[])_regionCountries.Clone();
-        if (moved is not null)
-            for (var c = 0; c < moved.Length; c++)
-                foreach (var r in moved[c]) owners[r] = c;
+        var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
         int Owner(string id) => owners[_regionIndex[id]];
         double Rate(int c) => opening.Currencies[_countryCurrencies[c]].UnitsPerDollar;
         void Record(int seller, int buyer, double value)
@@ -170,14 +167,17 @@ public sealed partial class WorldEngine
                 var interest = claim * (target.Banking?.PortfolioRate ?? 0) / 12;
                 accounts[seller].Income += interest;
                 accounts[buyer].Income -= interest;
-                var ties = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
-                var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
                 var stress = source.EconomyReport?.Funding?.Stress ?? 0;
-                var envelope = _scenario.Id == "world-2000" ? 0 : amount * .065;
-                var fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment)
-                    * envelope * openness * (1 - risk) * (1 - .6 * stress)
-                    * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
-                if (sanctioned.Contains(target.Id) && un!.Contains(source.Id)) fdi = 0;
+                // World 2000 settles direct investment separately after all claims are booked.
+                var fdi = 0d;
+                if (_scenario.Id != "world-2000" && !(sanctioned.Contains(target.Id) && un!.Contains(source.Id)))
+                {
+                    var ties = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
+                    var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
+                    fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment)
+                        * (amount * .065) * openness * (1 - risk) * (1 - .6 * stress)
+                        * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
+                }
                 accounts[buyer].Link(source.Id, fdi, claim, stress);
                 accounts[buyer].Inward += fdi;
                 accounts[seller].Outward += fdi;
@@ -200,13 +200,7 @@ public sealed partial class WorldEngine
     internal void SettlePrimaryDuties(WorldState opening, int[][]? moved, CustomsMonth customs,
         IndustrialTradeSettlement[] rows, double[] energyFlows, double energyFactor, FoodMarketState? food, PowerSystem? power = null)
     {
-        var owners = _regionCountries;
-        if (moved != null)
-        {
-            owners = [.. _regionCountries];
-            for (var c = 0; c < moved.Length; c++)
-                foreach (var i in moved[c]) owners[i] = c;
-        }
+        var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
         void Charge(int from, int to, double value, bool energy)
         {
             var buyer = owners[to];

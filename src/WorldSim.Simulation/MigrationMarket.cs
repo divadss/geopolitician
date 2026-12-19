@@ -74,7 +74,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         var states = world.Countries.ToDictionary(c => c.Id);
         var pressure = scenario.Countries.ToDictionary(c => c.Id, c =>
         {
-            var population = Math.Max(1d, c.Regions.Sum(r => r.Population));
+            var population = Math.Max(1d, openingPopulation[c.Id]);
             var state = states.GetValueOrDefault(c.Id);
             var observed = HasObservation(c, month.Year);
             var forecast = NetTarget(c, month.Year);
@@ -232,7 +232,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var recovery = states.GetValueOrDefault(to)?.EconomyReport?.Petroleum;
                 var push = oil?.DeparturePressure ?? 0;
                 if (from == "ZWE" && SouthernAfrica.Sacu(to))
-                    push += .26 * (world.Countries.First(c => c.Id == from).Progress?.FarmDisruption ?? 0);
+                    push += .26 * (states[from].Progress?.FarmDisruption ?? 0);
                 var returnees = recovery is { Stress: < .10, Scarring: > .05 } ?
                     networks.GetValueOrDefault(to)?.GetValueOrDefault(from)?.Residents ?? 0 : 0;
                 if (push > 0 || returnees > 0)
@@ -527,19 +527,28 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         // Country totals are constrained above. Infer bilateral routes in rounds:
         // origins propose simultaneously, and each host shares capacity in proportion
         // to requests. An established community lowers the effective distance.
-        double Cost(string origin, string host)
-        {
-            var abroad = networks.GetValueOrDefault(origin)?.GetValueOrDefault(host)?.Residents ?? 0;
-            var ties = Math.Min(1, abroad * 100d / Math.Max(1L, openingPopulation[origin]));
-            var pending = networks.GetValueOrDefault(host)?.GetValueOrDefault(origin)?.PendingReturns ?? 0;
-            var returns = Math.Min(2, pending * 1_000d / Math.Max(1L, openingPopulation[origin]));
-            var movement = OrganizationPolicy.LabourAccess(world, origin, host) ? .25 : 0;
-            return DistanceSquared(_countryLocations[origin], _countryLocations[host]) / (1 + (ReturnPriority(host) ? 1.65 : 1) * (ties + returns) + movement);
-        }
         var hosts = entries.ToDictionary(p => p.Key, p => p.Value.Sum(s => s.Remaining));
+        // Stable cost ordering keeps the ordinal tie-break for every origin.
+        var destinations = hosts.Keys.Order(StringComparer.Ordinal).Select(id =>
+            (Id: id, Location: _countryLocations[id], Network: networks.GetValueOrDefault(id),
+             Priority: ReturnPriority(id) ? 1.65 : 1)).ToArray();
+        Queue<string> Preferences(string origin)
+        {
+            var population = Math.Max(1L, openingPopulation[origin]);
+            var location = _countryLocations[origin];
+            var network = networks.GetValueOrDefault(origin);
+            return new(destinations.OrderBy(host =>
+            {
+                var abroad = network?.GetValueOrDefault(host.Id)?.Residents ?? 0;
+                var ties = Math.Min(1, abroad * 100d / population);
+                var pending = host.Network?.GetValueOrDefault(origin)?.PendingReturns ?? 0;
+                var returns = Math.Min(2, pending * 1_000d / population);
+                var movement = OrganizationPolicy.LabourAccess(world, origin, host.Id) ? .25 : 0;
+                return DistanceSquared(location, host.Location) / (1 + host.Priority * (ties + returns) + movement);
+            }).Select(host => host.Id));
+        }
         var sources = exits.Where(s => s.Remaining > 0).GroupBy(s => s.Country)
-            .Select(g => new MigrationSource(g.Sum(s => s.Remaining), new(g),
-                new(hosts.Keys.OrderBy(id => Cost(g.Key, id)).ThenBy(id => id, StringComparer.Ordinal))))
+            .Select(g => new MigrationSource(g.Sum(s => s.Remaining), new(g), Preferences(g.Key)))
             .ToArray();
         var reports = new Dictionary<string, long>(StringComparer.Ordinal);
         while (sources.Any(s => s.Remaining > 0))
@@ -674,8 +683,25 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
 
     private static void Limit(IEnumerable<Offer> items, long capacity)
     {
-        var total = items.Sum(item => (long)item.Moved);
+        long total = 0;
+        Offer? only = null;
+        foreach (var item in items)
+        {
+            if (item.Moved == 0) continue;
+            only = total == 0 ? item : null;
+            total += item.Moved;
+        }
         if (total <= capacity) return;
+        if (only != null)
+        {
+            only.Moved = (int)capacity;
+            return;
+        }
+        if (capacity == 0)
+        {
+            foreach (var item in items) item.Moved = 0;
+            return;
+        }
         long allocated = 0;
         var shares = items.Select(item =>
         {

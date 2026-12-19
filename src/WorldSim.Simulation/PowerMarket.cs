@@ -20,6 +20,19 @@ internal sealed partial class PowerMarket
     private static readonly double[] UnitPrice = [17, 11, 6, 24, 45];
     internal static double FuelValue(int kind, double price) => UnitPrice[kind] * price;
 
+    // Sanction definitions follow the new scenario. The physical network
+    // and supplier order remain fixed until the country catalog changes.
+    internal PowerMarket(Scenario scenario, PowerMarket network)
+    {
+        _scenario = scenario;
+        _regions = network._regions;
+        _currency = network._currency;
+        _borders = network._borders;
+        _links = network._links;
+        _paths = network._paths;
+        _supplierRank = network._supplierRank;
+    }
+
     public PowerMarket(Scenario scenario)
     {
         _scenario = scenario;

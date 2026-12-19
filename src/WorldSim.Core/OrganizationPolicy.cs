@@ -62,7 +62,15 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         world.Europe?.LabourAccess(a, b) == true || IslandEconomy.LabourAccess(a, b)
         || Shared(world, "GCC", a, b) || Shared(world, "MERCOSUR", a, b);
 
-    public static bool Shared(WorldState world, string body, string a, string b) =>
-        world.Blocs?.Any(x => x.Id == body && x.Dissolved == null && x.Members.Contains(a) && x.Members.Contains(b)) == true &&
-        world.Organizations?.Suspensions.Any(x => x.Body == body && (x.Country == a || x.Country == b)) != true;
+    public static bool Shared(WorldState world, string body, string a, string b)
+    {
+        foreach (var bloc in world.Blocs ?? [])
+        {
+            if (bloc.Id != body || bloc.Dissolved != null || !bloc.Members.Contains(a) || !bloc.Members.Contains(b)) continue;
+            foreach (var suspension in world.Organizations?.Suspensions ?? [])
+                if (suspension.Body == body && (suspension.Country == a || suspension.Country == b)) return false;
+            return true;
+        }
+        return false;
+    }
 }
