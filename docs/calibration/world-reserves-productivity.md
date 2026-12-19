@@ -1,5 +1,7 @@
 # Devizové rezervy a produktivita práce ve World 2000
 
+Na tento rozbor navazuje [kalibrace zemědělských ekonomik a vývozců surovin](world-agrarian-exporters.md).
+
 Výchozí stav je commit `a03e523` po [regionální kalibraci](regional-economy-2000.md). Porovnání používá stejné historické reference, země, délku simulace a semeno v obou verzích. Hra při rozhodování nečte výsledky z kontrolních řad.
 
 ## Co měříme

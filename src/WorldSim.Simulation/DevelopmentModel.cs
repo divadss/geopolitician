@@ -96,6 +96,25 @@ internal static class DevelopmentModel
             replacement * saturation * mature * (1 - .65 * frontier);
     }
 
+    internal static double ExporterProductivity(ExporterProfile profile, double openingPerWorker,
+        double currentPerWorker, double investment, double skills, double inputs, double employmentGrowth)
+    {
+        if (openingPerWorker <= 0 || currentPerWorker <= 0) return 0;
+        // Suppliers to new extractive projects can upgrade their equipment.
+        // Returns depend on the initial productivity gap, delivered capital
+        // and how much of the economy is outside extraction.
+        var gap = Math.Clamp((6500 - openingPerWorker) / 3500, 0, 1);
+        var room = Math.Clamp((3 - currentPerWorker / openingPerWorker) / 1.5, 0, 1);
+        var capital = Math.Clamp((investment - .10) / .12, 0, 1);
+        var suppliers = .075 * gap * room * (1 - profile.MiningShare) * capital * skills * inputs;
+        // Hiring in local services cannot multiply output from a fixed
+        // stock of wells. Real extraction already enters regional output.
+        var exposure = profile.MiningShare * Math.Clamp(profile.ContractShare / .55, 0, 1);
+        var mature = Math.Clamp((currentPerWorker / openingPerWorker - .55) / .45, 0, 1);
+        var dilution = exposure * mature * Math.Clamp(employmentGrowth, 0, .05);
+        return suppliers - dilution;
+    }
+
     internal static double Diffusion(double realIncome, double investment, double skills, double power,
         double inputs, double isolation, double supplierStress)
     {

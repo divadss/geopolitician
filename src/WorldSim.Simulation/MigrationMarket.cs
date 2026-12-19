@@ -14,6 +14,21 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     private readonly Dictionary<string, long> openingPopulation = scenario.Countries.ToDictionary(c => c.Id,
         c => c.Regions.Sum(r => r.Population));
 
+    private readonly record struct MigrationPressure(double Net, double Sharing, bool Observed, int? Forecast);
+
+    // In labour-importing oil economies, recruitment beyond the observed
+    // series responds to actual job openings. A permit is still subject to
+    // the same entry rules, available housing and willing workers abroad.
+    internal static int ContractDemand(int forecast, ExporterProfile profile, long population,
+        double employment, double vacancies, double energy, double stress)
+    {
+        if (forecast < 0 || profile.ContractShare <= .30 || population <= 0) return forecast;
+        var hiring = Math.Clamp((employment - .89) / .07, 0, 1);
+        var capacity = Math.Clamp((energy - .55) / .4, 0, 1) * Math.Clamp(1 - stress, 0, 1);
+        var recruitment = population * profile.ContractShare * hiring * Math.Clamp(vacancies, 0, .05);
+        return (int)Math.Round(Math.Min(int.MaxValue, Math.Max(forecast, recruitment) * capacity));
+    }
+
     internal static long AdmissionLimit(long residents, double annualNetShare, double employment, double openness, double damage,
         double entry = 0, bool observed = false)
     {
@@ -56,12 +71,21 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             item => item.Sovereign ?? item.RecognizedTerritory, StringComparer.Ordinal);
         // Only inferred limits adapt to this year's migration pressure. Explicit
         // housing, transport and admission limits remain binding.
-        var reports = world.Countries.ToDictionary(c => c.Id, c => c.EconomyReport);
+        var states = world.Countries.ToDictionary(c => c.Id);
         var pressure = scenario.Countries.ToDictionary(c => c.Id, c =>
         {
             var population = Math.Max(1d, c.Regions.Sum(r => r.Population));
-            var net = (NetTarget(c, month.Year) ?? 0) / population -
-                .0216 * (reports.GetValueOrDefault(c.Id)?.Petroleum?.DeparturePressure ?? 0);
+            var state = states.GetValueOrDefault(c.Id);
+            var observed = HasObservation(c, month.Year);
+            var forecast = NetTarget(c, month.Year);
+            if (scenario.GlobalCalibration && !observed && forecast is { } projected &&
+                ExporterProfile.For(c.Id) is { ContractShare: > .30 } exporter &&
+                state?.EconomyReport is { Labour.Workforce: > 0 } report &&
+                state.Development?.Observation is { } economy)
+                forecast = ContractDemand(projected, exporter, economy.Population, economy.Employment,
+                    report.Labour.Vacancies / report.Labour.Workforce, economy.EnergyCoverage, report.Funding?.Stress ?? 0);
+            var net = (forecast ?? 0) / population -
+                .0216 * (state?.EconomyReport?.Petroleum?.DeparturePressure ?? 0);
             // Hosts do not evict prior arrivals when inflows subside. Phase
             // out temporary sharing over three years as housing catches up.
             var sharing = Math.Max(0, net - .01);
@@ -71,7 +95,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 if (age is >= 1 and <= 3 && row.NetMigration is > 0)
                     sharing = Math.Max(sharing, (row.NetMigration.Value / population - .01) * (1 - age / 4d));
             }
-            return (Net: net, Sharing: Math.Min(.05, sharing), Observed: HasObservation(c, month.Year));
+            return new MigrationPressure(net, Math.Min(.05, sharing), observed, forecast);
         });
         var available = _regions.ToDictionary(item => item.RegionId, item =>
         {
@@ -141,7 +165,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             {
                 var housing = (origin.Housing?.RentBurden ?? .23) - (target.Housing?.RentBurden ?? .23);
                 var jobs = from == to ? .65 * (target.Employment - origin.Employment) + .22 * pay :
-                    RegionalBalance.Recruitment(reports.GetValueOrDefault(from), reports.GetValueOrDefault(to));
+                    RegionalBalance.Recruitment(states.GetValueOrDefault(from)?.EconomyReport, states.GetValueOrDefault(to)?.EconomyReport);
                 if (from == to && from == "JPN")
                 {
                     double Pull(RegionState r) => 4 * (RegionalProfile.For(r.Id)?.AnnualPopulationTrend ?? 0) +
@@ -201,8 +225,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             }
             if (from != to)
             {
-                var oil = reports.GetValueOrDefault(from)?.Petroleum;
-                var recovery = reports.GetValueOrDefault(to)?.Petroleum;
+                var oil = states.GetValueOrDefault(from)?.EconomyReport?.Petroleum;
+                var recovery = states.GetValueOrDefault(to)?.EconomyReport?.Petroleum;
                 var push = oil?.DeparturePressure ?? 0;
                 if (from == "ZWE" && SouthernAfrica.Sacu(to))
                     push += .26 * (world.Countries.First(c => c.Id == from).Progress?.FarmDisruption ?? 0);
@@ -325,7 +349,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             available[group.Key] = Math.Min(available[group.Key], AvailableForOrdinaryMoves(group.Key) +
                 group.Sum(c => (long)camps[(c.Origin, c.Shelter)].Returned));
         var estimates = SettlePooledMigration(month, date, events, regional, immigration, emigration,
-            available, housing, admission, Owner, networks, controls, world);
+            available, housing, admission, Owner, networks, controls, world, pressure);
         foreach (var flow in estimates) Record(flow);
         ImmutableArray<RefugeeGroup>? refugees = null;
         ImmutableDictionary<string, int>? returnLimits = null;
@@ -394,10 +418,10 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         Dictionary<string, long> available, Dictionary<string, long> housing,
         IReadOnlyDictionary<string, long> admissions, Func<string, string> owner,
         Dictionary<string, Dictionary<string, MigrationCommunity>> networks, Dictionary<string, AccessState> controls,
-        WorldState world)
+        WorldState world, Dictionary<string, MigrationPressure> balances)
     {
         var targets = scenario.Countries.Select(country =>
-                (country.Id, Net: NetTarget(country, month.Year), Observed: HasObservation(country, month.Year)))
+                (country.Id, Net: balances[country.Id].Forecast, balances[country.Id].Observed))
             .Where(item => item.Net.HasValue).OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
         if (targets.Length == 0) yield break;
         var estimated = !targets.Any(target => target.Observed);

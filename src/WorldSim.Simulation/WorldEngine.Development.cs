@@ -334,7 +334,12 @@ public sealed partial class WorldEngine
                 // Investment and education also improve capacity directly. Their additional
                 // contribution to productivity falls as accumulated capital deepens.
                 var investmentGap = installedShare - .20;
-                var dividend = .0105 + Math.Max(0, investmentGap) * .075 + (education - .5) * .012;
+                // Extraction has its own volume path. Only the rest of the
+                // economy earns the general productivity trend. Mature markets
+                // below already replace that trend with an investment return.
+                var producer = _scenario.GlobalCalibration ? ExporterProfile.For(country.Id) : null;
+                var dividend = .0105 * (1 - (producer?.MiningShare ?? 0)) +
+                    Math.Max(0, investmentGap) * .075 + (education - .5) * .012;
                 // Carry a funded expansion across the end of the opening demand series.
                 // Its contribution tapers over two decades, and drops with weak investment or missing inputs.
                 var years = (date.Year - _scenario.Start.Year - 5) + (date.Month - 1) / 12d;
@@ -377,7 +382,16 @@ public sealed partial class WorldEngine
                     // Resource rents do not employ the same share of new workers
                     // as manufacturing or a domestic services economy.
                     var catchUp = Math.Clamp(1 - realIncome / 3000, 0, 1);
-                    if (ExporterProfile.For(country.Id) != null) catchUp *= .20;
+                    if (producer is { } exporter)
+                    {
+                        catchUp *= .20;
+                        if (basisMonths.Length >= 12 && basisMonths[^12].EmployedPeople > 0 && employed > 0 && openingJobs > 0)
+                        {
+                            dividend += DevelopmentModel.ExporterProductivity(exporter, 12e6 * weights / openingJobs,
+                                12e6 * output / employed, installedShare, learning, coverage * energy,
+                                employed / basisMonths[^12].EmployedPeople - 1);
+                        }
+                    }
                     dividend += Math.Max(0, adoption * (.65 + .52 * catchUp) - .4 * carry);
                     // A growing working population can use existing low-capital
                     // production methods before firms reach the deepening threshold.

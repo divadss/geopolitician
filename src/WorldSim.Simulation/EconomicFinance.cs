@@ -255,6 +255,54 @@ internal static class EconomicFinance
         };
     }
 
+    // The two CFA central banks pool FX separately. One decision per
+    // currency after national settlement, with no change to the parity.
+    internal static void SettleReservePool(CountryState[] countries, int[] members)
+    {
+        if (members.Length < 2) return;
+        static double Turnover(CountryState country)
+        {
+            var year = country.Progress?.Review?.Annual;
+            return year is { Months: 12, Imports: > 0 } ? year.Imports / 12 : country.EconomyReport!.External.ImportsUsd;
+        }
+        double imports = 0, stock = 0, receipts = 0, net = 0;
+        foreach (var i in members)
+        {
+            var a = countries[i].EconomyReport!.External;
+            imports += Turnover(countries[i]);
+            stock += a.ReservesUsd;
+            receipts += a.ExportsUsd + a.InvestmentInUsd + Math.Max(0, a.TransfersUsd);
+            net += a.TradeUsd + a.TransfersUsd + a.InvestmentInUsd - a.InvestmentOutUsd;
+        }
+        // Only a fraction of settled proceeds is converted. Use excess
+        // cover to smooth a shortfall before drawing on working balances.
+        var gap = 3 * imports - stock;
+        var purchase = Math.Min(Math.Max(0, gap) / 36, Math.Min(.05 * receipts, Math.Max(0, net + .035 * receipts)));
+        var sale = Math.Min(Math.Max(0, -net - .035 * receipts), Math.Max(0, stock - 2 * imports) / 24);
+        if (purchase + sale <= 0) return;
+        foreach (var i in members)
+        {
+            var report = countries[i].EconomyReport!;
+            var a = report.External;
+            // Allocate purchases by payment needs, sales by the outstanding
+            // claim on the pool. Members cannot sell more than their share.
+            var change = (imports > 0 ? purchase * Turnover(countries[i]) / imports : 0) -
+                (stock > 0 ? sale * a.ReservesUsd / stock : 0);
+            countries[i] = countries[i] with
+            {
+                EconomyReport = report with
+                {
+                    External = a with
+                    {
+                        ReservesUsd = a.ReservesUsd + change,
+                        PortfolioUsd = a.PortfolioUsd + change,
+                        InterventionUsd = a.InterventionUsd - change
+                    }
+                }
+            };
+        }
+    }
+
     // The maturity ledger does not separate denominations. Apply the
     // share due within one year to the outstanding dollar principal.
     internal static double AnnualDollarRedemptions(TreasuryReport? treasury, BondMaturities? maturities)
@@ -352,6 +400,17 @@ internal static class EconomicFinance
             ? integration * Math.Min(3, AnnualDollarRedemptions(country.EconomyReport?.Treasury, country.Maturities) / procurement)
             : 0;
         monthsOfCover += refinancing;
+        // Seasonal export earnings must also finance imports between
+        // harvests. Use recorded farm employment as the exposure.
+        var seasonal = EconomicPeers.Group(country.Id) == "agrarian" && !commonCurrency && !euroMember
+            ? Math.Clamp((RuralProfile.For(country.Id)?.Farm ?? 0) * 1.5, 0, 1) : 0;
+        // Below half the import bill, sustained export earnings leave
+        // little room to carry additional liquid assets across years.
+        // Look through individual harvest months when a full year exists.
+        var exportFunding = settled is { Months: 12, Imports: > 0 } ? settled.Exports / settled.Imports :
+            exports / Math.Max(.001, procurement);
+        var seasonalCover = 2 * seasonal * integration * Math.Clamp(2 * exportFunding - 1, 0, 1);
+        monthsOfCover += seasonalCover;
         var reserveGoal = procurement * monthsOfCover;
         var gap = Math.Max(0, reserveGoal - stock);
         var shortage = Math.Clamp(gap / Math.Max(.001, reserveGoal), 0, 1);
@@ -371,7 +430,11 @@ internal static class EconomicFinance
         {
             // Credit covers part of an import deficit. Keep the principal in
             // the financial account, separate from the current trade balance.
-            var credit = Math.Min(Math.Max(0, -balance), Math.Min(.25 * imports, .5 * receipts));
+            // Seasonal credit can bridge a lean season once the financial
+            // market is established. The extension requires receipts and
+            // expires as cover recovers. Stress also reduces actual access.
+            var bridge = seasonal * integration * .25 * Math.Clamp((4 - collateral) / 2, 0, 1);
+            var credit = Math.Min(Math.Max(0, -balance), Math.Min((.25 + bridge) * imports, (.5 + bridge) * receipts));
             desired += conversion + .68 * access * confidenceFactor * credit;
         }
         var flow = balance + desired;
@@ -456,10 +519,14 @@ internal static class EconomicFinance
         // strategic holdings. Preserve full access during a run or hard peg.
         if (buildBuffer && !peg && !band && flow < 0 && risk < .025 && flight < .35)
             available *= 1 - .85 * access;
+        // Ordinary deficits should not exhaust the buffer before the next
+        // harvest. Preserve emergency access during a run or banking crisis.
+        if (seasonal > 0 && !peg && !band && flow < 0 && risk < .025 && flight < .35 && stock < 2 * procurement)
+            available *= 1 - seasonal * .85;
         // Less diversified importers also need liquidity for equipment and
         // fuel when trade has fallen faster than domestic production.
-        var liquidMonths = peg || band ? 6 + refinancing : advanced != null ? .65 + 14 * advanced.Intervention + refinancing :
-            Math.Min(6 + precaution * 2 * reliance + refinancing, monthsOfCover);
+        var liquidMonths = peg || band ? 6 + refinancing + seasonalCover : advanced != null ? .65 + 14 * advanced.Intervention + refinancing :
+            Math.Min(6 + precaution * 2 * reliance + refinancing + seasonalCover, monthsOfCover);
         if (!peg && !band && flow > 0 && procurement > 0 && integration > 0)
         {
             // Reserve issuers can meet more external obligations in their own

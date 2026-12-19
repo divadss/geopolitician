@@ -645,6 +645,14 @@ public sealed partial class WorldEngine
             void Publish(string kind, string title, string detail) =>
                 (notices[index] ??= []).Add(new($"{world.Date:yyyyMMdd}-{kind}-{country.Id}", kind, world.Date, country.Id, null, title, detail, null));
         });
+        foreach (var currency in shared)
+        {
+            if (world.Currencies[currency].Id is not ("XAF" or "XOF")) continue;
+            var members = Enumerable.Range(0, countries.Length)
+                .Where(i => _countryCurrencies[i] == currency && countries[i].EconomyReport != null)
+                .OrderBy(i => countries[i].Id, StringComparer.Ordinal).ToArray();
+            EconomicFinance.SettleReservePool(countries, members);
+        }
         var events = world.Events.ToBuilder();
         foreach (var group in notices) if (group != null) events.AddRange(group);
         return world with { Countries = [.. countries], Regions = [.. regions], Events = events.ToImmutable(), Commodities = exchange };
