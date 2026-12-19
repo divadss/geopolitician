@@ -101,7 +101,7 @@ public sealed partial class WorldEngine
                 countries[index] = country with { Development = null };
                 continue;
             }
-            double industry = 0, adopted = 0, technology = 0, openingJobs = 0;
+            double industry = 0, adopted = 0, technology = 0, openingJobs = 0, employed = 0;
             var knowledge = result.Technology?.Countries[index].Knowledge;
             long pop = 0, births = 0, deaths = 0, migration = 0;
             double localNominal = 0, installedInvestment = 0;
@@ -142,6 +142,8 @@ public sealed partial class WorldEngine
                     adopted += residents;
                 var workers = region.Accounts?.LaborForce ?? residents;
                 jobs += region.Employment * workers;
+                if (region.Accounts is { } ledger)
+                    employed += ledger.EmployedPeople;
                 var openingLabour = _regions[i].Opening ?? _scenario.Countries[_regionCountries[i]].Opening ?? OpeningStatistics.Default;
                 openingJobs += _regions[i].Population * openingLabour.LaborForceShare * openingLabour.Employment;
                 workforce += workers;
@@ -321,7 +323,9 @@ public sealed partial class WorldEngine
                     : openingDemand;
                 var catchUp = DevelopmentModel.InvestmentCatchUp(pace,
                     weights > 0 ? technology / weights : 1, installedShare, 12d * (births - deaths) / basis);
-                trend *= Math.Pow(1 + .06 * gain + recoveryRate + catchUp * learning * energy * coverage, 1d / 12);
+                var overlap = DevelopmentModel.OpeningOverlap(EconomicPeers.Group(country.Id), history, output, employed,
+                    openingDemand.PotentialGrowth + .5 * openingDemand.OpeningCycle);
+                trend *= Math.Pow(1 + .06 * gain + recoveryRate + catchUp * learning * energy * coverage - overlap, 1d / 12);
             }
             else if (date > _scenario.Start.AddYears(5))
             {
@@ -362,7 +366,7 @@ public sealed partial class WorldEngine
                         installedShare, observation.Employment, coverage, energy, learning, ventureReturn);
                     var integration = DevelopmentModel.MarketIntegration(result.Europe, country.Id, date);
                     dividend += DevelopmentModel.ProductivityAdjustment(EconomicPeers.Group(country.Id), basisMonths, jobs, weights, openingJobs,
-                        installedShare, learning, coverage * energy, course.ImportStress, integration);
+                        installedShare, learning, coverage * energy, course.ImportStress, integration, years);
                     var adoption = DevelopmentModel.Diffusion(realIncome, installedShare, learning, energy, coverage,
                         country.Access?.Isolation ?? 0, course.ImportStress);
                     // Do not pay the same return twice during a funded expansion.

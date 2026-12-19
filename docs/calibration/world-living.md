@@ -1,5 +1,7 @@
 # Produktivita, příjmy a životní úroveň domácností
 
+Na tento rozbor navazuje [kalibrace devizových rezerv a produktivity práce](world-reserves-productivity.md).
+
 Tato kalibrace navazuje na [ceny a spotřebu](world-prices.md). Základ tvoří stejných 198 výchozích správ v letech 2000–2025. Srovnáváme vývoj každé země proti její vlastní hodnotě v roce 2000. Index 120 znamená růst o 20 %. Výsledky nelze použít jako žebříček úrovně mezd v různých měnách.
 
 ## Co měří roční audit

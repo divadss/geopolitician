@@ -109,6 +109,104 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(120, EconomicFinance.JoinCurrencyArea(old, null).ReservesUsd, 8);
     }
 
+    private static ExternalAccounts SettleReserves(string id, double stock, double exports = 100,
+        bool peg = false, bool shared = false, double integration = 0, double purchase = 0)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var report = country.EconomyReport!;
+        var book = EconomicFinance.External(country with
+        {
+            Banking = null,
+            Budget = null,
+            Progress = null,
+            EconomyReport = report with
+            {
+                Petroleum = null,
+                ExportCycle = null,
+                External = report.External with { ReservesUsd = stock, ImportsUsd = 100, Credibility = 1 }
+            }
+        }, 1000, exports, 100, 0, 0, 0, 0, .02, .02, peg, 1, commonCurrency: shared,
+            integration: integration, fundPurchaseUsd: purchase);
+        Assert.Equal(stock, book.ReservesUsd + book.InterventionUsd, 9);
+        Assert.Equal(exports - 100, book.CurrentUsd, 9);
+        Assert.Equal(0, book.CurrentUsd + book.PortfolioUsd + book.InterventionUsd, 9);
+        return book;
+    }
+
+    [Fact]
+    public void ReserveTargetUsesTheNextTwelveDollarMaturitiesWithoutTreatingThemAsCash()
+    {
+        var country = February.Value.Countries.Single(c => c.Id == "UGA");
+        var report = country.EconomyReport!;
+        var treasury = report.Treasury with
+        {
+            ShortBonds = 0,
+            MediumBonds = 2000,
+            LongBonds = 0,
+            ExternalPrincipal = new("USD", 600, 0, 2, 0)
+        };
+        var schedule = BondMaturities.Close(null, treasury, 1);
+        var due = schedule with { MediumTerm = [.. Enumerable.Range(1, 60).Select(i => i == 12 ? 2000d : 0)] };
+        var later = schedule with { MediumTerm = [.. Enumerable.Range(1, 60).Select(i => i == 13 ? 2000d : 0)] };
+        Assert.Equal(120, EconomicFinance.AnnualDollarRedemptions(treasury, null), 8);
+        Assert.Equal(600, EconomicFinance.AnnualDollarRedemptions(treasury, due), 8);
+        Assert.Equal(0, EconomicFinance.AnnualDollarRedemptions(treasury, later));
+        Assert.Equal(0, EconomicFinance.AnnualDollarRedemptions(treasury with { ExternalPrincipal = null }, due));
+        ExternalAccounts Settle(BondMaturities months, double integration) =>
+            EconomicFinance.External(country with
+            {
+                Maturities = months,
+                Progress = null,
+                EconomyReport = report with
+                {
+                    Treasury = treasury,
+                    External = report.External with { ImportsUsd = 100, ReservesUsd = 0 }
+                }
+            }, 1000, 0, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: integration);
+        Assert.Equal(Settle(later, 0), Settle(due, 0));
+        Assert.Equal(3, Settle(due, 1).BufferMonths - Settle(later, 1).BufferMonths, 8);
+        Assert.Equal(0, Settle(due, 1).ReservesUsd);
+    }
+
+    [Fact]
+    public void FloatingReserveBufferRespondsToSettledTradeAndCurrencyAreaMembership()
+    {
+        var settled = SettleReserves("AUS", 50, integration: 1);
+        Assert.True(settled.ReservesUsd > SettleReserves("AUS", 50).ReservesUsd);
+        Assert.Equal(50, SettleReserves("AUS", 50, integration: 1, shared: true).ReservesUsd);
+    }
+
+    [Fact]
+    public void TradeCreditNeedsCollateralAndCannotReplaceReceipts()
+    {
+        static double Purchase(double stock, double receipts = 100) =>
+            SettleReserves("UGA", stock, receipts).ReservesUsd - stock;
+        Assert.InRange(Purchase(50), 0, 12);
+        Assert.True(Purchase(300) > Purchase(50));
+        Assert.True(Purchase(300, 0) <= 0);
+    }
+
+    [Fact]
+    public void FundPurchasesAndSalesSettleOnceThroughTheFinancialAccount()
+    {
+        var unchanged = SettleReserves("UGA", 1000, peg: true);
+        var purchase = SettleReserves("UGA", 1000, peg: true, purchase: 20);
+        var sale = SettleReserves("UGA", 1000, peg: true, purchase: -20);
+        Assert.True(purchase.ReservesUsd < unchanged.ReservesUsd);
+        Assert.True(sale.ReservesUsd > unchanged.ReservesUsd);
+        Assert.Equal(1000, SettleReserves("UGA", 1000, peg: true, shared: true, purchase: 20).ReservesUsd);
+    }
+
+    [Fact]
+    public void AnExporterBuildsLiquidReservesBeforePlacingExcessReceiptsAbroad()
+    {
+        var shortfall = SettleReserves("QAT", 50, exports: 250, peg: true);
+        var funded = SettleReserves("QAT", 900, exports: 250, peg: true);
+        Assert.True(shortfall.ReservesUsd > 50);
+        Assert.InRange(funded.ReservesUsd, 900, 915);
+        Assert.True(funded.PortfolioUsd < shortfall.PortfolioUsd);
+    }
+
     [Fact]
     public void ReservePlanningUsesCompletedImportsButStillNeedsReceipts()
     {

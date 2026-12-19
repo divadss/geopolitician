@@ -28,6 +28,9 @@ public sealed class InvestmentCalibrationTests
         static double Rate(double technology, OpeningDemandCalibration demand) =>
             DevelopmentModel.InvestmentCatchUp(demand, technology, .25, 0);
 
+        Assert.True(Rate(.40, Demand) > Rate(.60, Demand));
+        Assert.Equal(0, DevelopmentModel.InvestmentCatchUp(Demand, .4, .17, .02));
+        Assert.Equal(0, Rate(.40, Demand with { PotentialGrowth = .065 }));
         Assert.True(Rate(.60, Demand) > Rate(.90, Demand));
         Assert.Equal(0, Rate(1, Demand));
         Assert.Equal(0, Rate(.60, Demand with { PotentialGrowth = .065 }));

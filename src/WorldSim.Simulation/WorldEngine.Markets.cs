@@ -299,7 +299,7 @@ public sealed partial class WorldEngine
             var creditShare = Math.Clamp((country.Banking?.Balance.Loans ?? 0) /
                 Math.Max(.001, observation.NominalOutputUsd * quote * 12), 0, 2);
             double available = 0, savings = 0, spending = 0, essential = 0, payroll = 0, workforce = 0, jobs = 0,
-                agri = 0, energy = 0, industry = 0, services = 0, tourism = 0, tech = 0, imports = 0,
+                employed = 0, agri = 0, energy = 0, industry = 0, services = 0, tourism = 0, tech = 0, imports = 0,
                 capital = 0, inventory = 0, investment = 0, realIndustry = 0, realServices = 0, harvest = 0,
                 realEnergy = 0, shortages = 0, surplus = 0, priorOutput = 0, nominal = 0, defense = 0;
             var taxes = new TaxReceipts(0, 0, 0, 0, 0, 0);
@@ -367,6 +367,7 @@ public sealed partial class WorldEngine
                 var workers = a.LaborForce ?? 0;
                 workforce += workers;
                 jobs += p.Industry.Jobs + p.Services.Jobs;
+                employed += a.EmployedPeople;
                 hours += p.Industry.AvailableHours + p.Services.AvailableHours;
                 worked += p.Industry.WorkedHours + p.Services.WorkedHours;
                 shortages += Math.Max(0, region.Employment - .95) * workers;
@@ -445,7 +446,7 @@ public sealed partial class WorldEngine
             var real = observation.RealOutputUsd;
             var point = new EconomicPoint(month, real, observation.PriceIndex, living.MedianWage / Math.Max(.001, observation.PriceIndex),
                 nominal, realIndustry, realServices, harvest, realEnergy, -imports)
-            { Employment = observation.Employment };
+            { Employment = observation.Employment, EmployedPeople = employed };
             var history = comparable.Add(point);
             if (history.Length > 13) history = history.RemoveAt(0);
             var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
@@ -464,7 +465,8 @@ public sealed partial class WorldEngine
                 _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,
                 _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
                 links?[index].BookedProfitUsd ?? 0,
-                pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board");
+                pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board",
+                (country.Budget?.ForeignFundPurchase ?? 0) / quote);
             if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
                 external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with

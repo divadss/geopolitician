@@ -1,5 +1,7 @@
 # Obchod a devizové rezervy ve World 2000
 
+Na tento rozbor navazuje [kalibrace devizových rezerv a produktivity práce](world-reserves-productivity.md).
+
 Tato kontrola navazuje na [kalibraci veřejných rozpočtů, růstu a rezerv](world-macro.md). Porovnává stejných 198 výchozích správ v letech 2000–2025. Podklad tvoří [historické řady](world-reference.csv), [doplňující údaje](world-supplement.csv) a [výchozí obchodní podíly](../../data/catalogs/commerce-2000.json). Simulace používá koeficienty společné pro ekonomické skupiny. Jde o odhady pro model. Země nedostávají předem zadaný výsledek ani datum měnové změny z kontrolního období.
 
 ## Obchodní příležitosti

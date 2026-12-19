@@ -255,10 +255,24 @@ internal static class EconomicFinance
         };
     }
 
+    // The maturity ledger does not separate denominations. Apply the
+    // share due within one year to the outstanding dollar principal.
+    internal static double AnnualDollarRedemptions(TreasuryReport? treasury, BondMaturities? maturities)
+    {
+        if (treasury?.ExternalPrincipal is not { Currency: "USD", Principal: > 0 } position) return 0;
+        var debt = treasury.ShortBonds + treasury.MediumBonds + treasury.LongBonds;
+        if (debt <= 0) return 0;
+        var schedule = BondMaturities.Reconcile(maturities, treasury)!;
+        var due = treasury.ShortBonds;
+        for (var i = 0; i < 12; i++)
+            due += schedule.MediumTerm[i] + schedule.LongTerm[i];
+        return position.Principal * Math.Clamp(due / debt, 0, 1);
+    }
+
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
-        bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false)
+        bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false, double fundPurchaseUsd = 0)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -273,7 +287,9 @@ internal static class EconomicFinance
         // but the matching private claim does not pass through the FX market.
         var cashIncome = income - bookedProfit;
         var balance = exports - imports + cashIncome + transfers + inward - outward + developmentFinance;
-        var desired = -.78 * balance * openness - output * risk * openness;
+        // Only settled Treasury purchases need currency. Reinvested returns
+        // stay offshore. The net purchase is part of portfolio flows below.
+        var desired = -.78 * balance * openness - output * risk * openness - fundPurchaseUsd;
         // For pegs the same rate pressure enters portfolio demand and reserve
         // intervention instead of moving the quote. Positive demand attracts funds.
         if (peg || band)
@@ -322,7 +338,7 @@ internal static class EconomicFinance
         // buffer. Smooth the target with the last completed calendar year.
         var settled = country.Progress?.Review?.Annual;
         var normal = settled is { Months: 12, Imports: > 0 } ? settled.Imports / 12 : demand;
-        var procurement = demand + .65 * integration * (normal - demand);
+        var procurement = demand + (.4 + .25 * integration) * (normal - demand);
         var reliance = Math.Clamp(1 - procurement / Math.Max(.001, .32 * output), 0, 1);
         var precaution = integration * (managed ? .15 : 1) * (1 - flight);
         monthsOfCover += precaution * (1 + 3 * reliance);
@@ -330,13 +346,22 @@ internal static class EconomicFinance
         // short-term trade credit is available, particularly in closed markets.
         if (managed && !peg && !band)
             monthsOfCover -= integration * Math.Max(0, monthsOfCover - 5);
+        // Keep some liquid assets for maturing dollar debt as access to
+        // external financing develops. This changes targets, never receipts.
+        var refinancing = integration > 0 && !commonCurrency && !euroMember && procurement > 0
+            ? integration * Math.Min(3, AnnualDollarRedemptions(country.EconomyReport?.Treasury, country.Maturities) / procurement)
+            : 0;
+        monthsOfCover += refinancing;
         var reserveGoal = procurement * monthsOfCover;
         var gap = Math.Max(0, reserveGoal - stock);
-        // Trade credit and access to foreign funding deepen with sustained
-        // integration. A low buffer encourages exporters to repatriate proceeds.
-        // No purchases without receipts, or when credit and confidence collapse.
         var shortage = Math.Clamp(gap / Math.Max(.001, reserveGoal), 0, 1);
-        var access = Math.Clamp(integration * shortage * (country.Access?.FinancialAccess ?? 1), 0, 1);
+        // Before financial integration, trade credit needs collateral above
+        // near-term bills. Managed programmes already attract capital above.
+        // Using normal turnover limits the benefit of postponing orders.
+        var collateral = stock / Math.Max(.001, Math.Max(normal, procurement));
+        var initialAccess = managed ? 0 : .85 * Math.Clamp((collateral - 2) / 1.5, 0, 1);
+        var access = Math.Clamp((initialAccess + (1 - initialAccess) * integration) * shortage *
+            (country.Access?.FinancialAccess ?? 1), 0, 1);
         var capacity = Math.Min((.12 + .25 * access) * receipts, (.045 + .09 * access) * output) * confidenceFactor;
         var conversion = Math.Min(capacity, gap / (18 - 12 * access) * (1 + .35 * margin));
         // Advanced floats already have a separate asset demand and intervention
@@ -346,7 +371,7 @@ internal static class EconomicFinance
         {
             // Credit covers part of an import deficit. Keep the principal in
             // the financial account, separate from the current trade balance.
-            var credit = Math.Min(Math.Max(0, -balance), .25 * imports);
+            var credit = Math.Min(Math.Max(0, -balance), Math.Min(.25 * imports, .5 * receipts));
             desired += conversion + .68 * access * confidenceFactor * credit;
         }
         var flow = balance + desired;
@@ -378,7 +403,19 @@ internal static class EconomicFinance
             var opening = EconomicHistory.Commerce(country.Id)?.Reserves ?? 0;
             // Under a float, routine operations use a fraction of the existing
             // buffer. A funding shock can still force larger sales.
-            available = Math.Min(stock, Math.Max(0, stock - opening * Math.Max(0, .8 - 10 * risk)) * .15);
+            // The initial dollar balance becomes a weaker guide as trade
+            // expands. An issuer whose own currency is widely held abroad
+            // can meet a larger share of payments without using reserves.
+            var operating = procurement * (2 * (1 - advanced.ReserveDemand) * integration + refinancing);
+            var protectedStock = Math.Max(opening, operating) * Math.Max(0, .8 - 10 * risk);
+            available = Math.Min(stock, Math.Max(0, stock - protectedStock) * .15);
+            if (!band && !commonCurrency && !euroMember && stock < operating)
+            {
+                var purchase = Math.Min(capacity, (operating - stock) / 18);
+                desired += purchase;
+                flow += purchase;
+                if (flow > 0) interventionShare = Math.Max(interventionShare, Math.Min(1, purchase / flow));
+            }
             ceiling = Math.Max(ceiling, 12 * imports);
         }
         if (band)
@@ -419,7 +456,10 @@ internal static class EconomicFinance
         // strategic holdings. Preserve full access during a run or hard peg.
         if (buildBuffer && !peg && !band && flow < 0 && risk < .025 && flight < .35)
             available *= 1 - .85 * access;
-        var liquidMonths = peg || band ? 6 : advanced != null ? .65 + 14 * advanced.Intervention : Math.Min(6, monthsOfCover);
+        // Less diversified importers also need liquidity for equipment and
+        // fuel when trade has fallen faster than domestic production.
+        var liquidMonths = peg || band ? 6 + refinancing : advanced != null ? .65 + 14 * advanced.Intervention + refinancing :
+            Math.Min(6 + precaution * 2 * reliance + refinancing, monthsOfCover);
         if (!peg && !band && flow > 0 && procurement > 0 && integration > 0)
         {
             // Reserve issuers can meet more external obligations in their own
@@ -431,6 +471,17 @@ internal static class EconomicFinance
         // Individual members cannot sell their attributed reserve stock
         // independently. Their net settlement stays on the financial account.
         if (euroMember || commonCurrency) interventionShare = 0;
+        // A hydrocarbon exporter with a large foreign workforce invests
+        // surplus proceeds abroad once it has enough liquid import cover.
+        // This is private portfolio demand, separate from budgeted fund saving.
+        if (flow > 0 && exports > imports && procurement > 0 && !commonCurrency && !euroMember &&
+            ExporterProfile.For(country.Id) is { ContractShare: > .30 })
+        {
+            var room = Math.Max(0, (4.5 + refinancing) * procurement - stock);
+            var retained = Math.Clamp(flow - room, 0, exports - imports) * .96;
+            flow -= retained;
+            desired -= retained;
+        }
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;

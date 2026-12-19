@@ -56,18 +56,27 @@ internal static class DevelopmentModel
         return Math.Clamp((months - 24) / 96d, 0, 1);
     }
 
-    // Estimate output per current job from a full year of production so a
+    // Estimate output per job from a full year of production so a
     // single harvest cannot look like sustained productivity growth.
     internal static double ProductivityAdjustment(string group, ImmutableArray<EconomicPoint> history, double jobs,
         double openingOutput, double openingJobs, double investment, double skills, double supply, double stress,
-        double integration = 0)
+        double integration = 0, double diffusionYears = 0)
     {
         if (history.Length < 12 || jobs <= 0 || openingOutput <= 0 || openingJobs <= 0) return 0;
+        // Older saves have only the current headcount. Replace the fallback
+        // one month at a time as the new observations become available.
         var annual = 0d;
-        for (var i = 1; i <= 12; i++) annual += history[^i].Real;
+        var workers = 0d;
+        for (var i = 1; i <= 12; i++)
+        {
+            var point = history[^i];
+            annual += point.Real;
+            workers += point.EmployedPeople > 0 ? point.EmployedPeople : jobs;
+        }
         if (annual <= 0) return 0;
-        var perJob = annual * 1e6 / jobs;
-        var relative = (annual / jobs) / (12 * openingOutput / openingJobs);
+        var averageJobs = workers / 12;
+        var perJob = annual * 1e6 / averageJobs;
+        var relative = (annual / averageJobs) / (12 * openingOutput / openingJobs);
         var mature = Math.Clamp((perJob - 4500) / 16000, 0, 1);
         var equipment = Math.Clamp((investment - .08) / .16, 0, 1);
         var adoption = equipment * supply * skills * Math.Clamp(1 - stress, 0, 1);
@@ -75,7 +84,10 @@ internal static class DevelopmentModel
         // return on working equipment, not another payment from regional funds.
         var access = integration * Math.Clamp((22500 - perJob) / 10000, 0, 1);
         var convergence = .036 * access * Math.Clamp((2 - relative) / .55, 0, 1);
-        var recovery = Math.Clamp((1.08 - relative) / .28, 0, 1);
+        // Even a return to the original output per job can leave a gap
+        // as equipment improves. The extra scope for adoption is finite.
+        var benchmark = 1 + .01 * Math.Clamp(diffusionYears, 0, 20) * (1 - mature);
+        var recovery = Math.Clamp((1.08 - relative / benchmark) / .28, 0, 1);
         var saturation = Math.Clamp((relative - 1.1) / .58, 0, 1);
         var frontier = Math.Clamp((investment - .24) / .12, 0, 1);
         var replacement = group is "mixed" or "resources" ? .038 : .015;
@@ -111,7 +123,25 @@ internal static class DevelopmentModel
         var pace = demand.PotentialGrowth + .5 * demand.OpeningCycle;
         var room = Math.Clamp((.06 - pace) / .025, 0, 1);
         var momentum = Math.Clamp(pace / .02, 0, 1);
-        return .022 * gap * room * momentum * Math.Clamp(surplus / .09, 0, 1);
+        // Basic mechanisation has higher returns where output per worker
+        // is still very low. Only delivered capital above replacement and
+        // population needs qualifies, subject to the same adoption limits.
+        var mechanisation = .009 * Math.Clamp((.60 - technology) / .20, 0, 1);
+        return (.022 + mechanisation) * gap * room * momentum * Math.Clamp(surplus / .09, 0, 1);
+    }
+
+    // Where there is no separate sector calibration of overlap, the
+    // opening GDP trend already includes some of the gains from upgrading
+    // equipment and processes. Compare output per worker in the same month
+    // a year apart. Hiring alone must never trigger this deduction.
+    internal static double OpeningOverlap(string group, ImmutableArray<EconomicPoint> history,
+        double currentOutput, double employed, double trend)
+    {
+        if (group is not ("mixed" or "agrarian") || history.Length < 12 || employed <= 0 ||
+            history[^12] is not { EmployedPeople: > 0, Real: > 0 } previous) return 0;
+        // A smaller workforce alone does not demonstrate a capacity gain.
+        var gain = currentOutput / previous.Real * Math.Min(1, previous.EmployedPeople / employed) - 1;
+        return Math.Min(Math.Clamp(trend, 0, .025), .48 * Math.Max(0, gain - .01));
     }
 
     internal static double CapacityRecovery(ImmutableArray<EconomicPoint> history, double current, double opening,

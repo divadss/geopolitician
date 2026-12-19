@@ -64,6 +64,9 @@ public sealed record MonthlyAccounts(
     public double ServiceEqualization { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CapitalPipeline? PendingCapital { get; init; }
+    // The two production ledgers already include all civilian branches.
+    [JsonIgnore]
+    public double EmployedPeople => Production.Industry.Jobs + Production.Services.Jobs + DefensePersonnel;
     // Installation value at this month's prices is a capacity signal only.
     [JsonIgnore]
     public double? InstalledInvestment { get; init; }

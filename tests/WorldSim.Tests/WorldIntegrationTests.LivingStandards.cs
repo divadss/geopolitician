@@ -91,6 +91,23 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ProductivityHistoryRecordsTheRegionalPayrollIncludingDefenseExactlyOnce()
+    {
+        var regions = February.Value.Regions.ToDictionary(r => r.Id);
+        var countries = February.Value.Countries.ToDictionary(c => c.Id);
+        foreach (var country in Scenario.Countries)
+        {
+            if (countries[country.Id].EconomyReport is not { } report) continue;
+            var workers = country.Regions.Sum(r =>
+            {
+                var accounts = regions[r.Id].Accounts!;
+                return accounts.Production.Industry.Jobs + accounts.Production.Services.Jobs + accounts.DefensePersonnel;
+            });
+            Assert.Equal(workers, report.History[^1].EmployedPeople, 5);
+        }
+    }
+
+    [Fact]
     public void ProductivityUsesTwelveClosesAndDoesNotExtrapolateASeasonalPeak()
     {
         static double Growth(double jobs, double inputs, params double[] output)
@@ -104,6 +121,55 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(Growth(100, 1, stable), Growth(100, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12), 10);
         Assert.True(Growth(120, 1, stable) > Growth(120, 0, stable));
         Assert.True(Growth(50, 1, stable) < 0);
+    }
+
+    [Fact]
+    public void ProductivityAveragesJobsOverTheSameYearAndCanReadOlderMonthlyAccounts()
+    {
+        static EconomicPoint Point(double workers) => new(default, 1, 1, 1, 1, 1, 1, 1, 1, 1) { EmployedPeople = workers };
+        static double Return(ImmutableArray<EconomicPoint> year, double currentJobs) =>
+            DevelopmentModel.ProductivityAdjustment("advanced", year, currentJobs, 1, 100, .21, 1, 1, 0);
+        var steady = Enumerable.Repeat(Point(100), 12).ToImmutableArray();
+        var seasonal = Enumerable.Range(0, 12).Select(i => Point(i < 6 ? 60 : 140)).ToImmutableArray();
+        var legacy = Enumerable.Repeat(Point(0), 12).ToImmutableArray();
+        Assert.Equal(Return(steady, 100), Return(seasonal, 140), 10);
+        Assert.Equal(Return(steady, 100), Return(legacy, 100), 10);
+        Assert.Equal(Return(steady, 100), Return(seasonal.Insert(0, Point(10000)), 140), 10);
+    }
+
+    [Fact]
+    public void ProductivityCatchUpHasAFiniteHorizonAndRequiresFunctionalEquipment()
+    {
+        var point = new EconomicPoint(default, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+        var history = Enumerable.Repeat(point, 12).ToImmutableArray();
+        double Return(double years, double jobs = 4000, double investment = .24, double inputs = 1) =>
+            DevelopmentModel.ProductivityAdjustment("mixed", history, jobs, 1, jobs, investment, 1,
+                inputs, 0, diffusionYears: years);
+        Assert.True(Return(20) > Return(10));
+        Assert.True(Return(10) > Return(0));
+        Assert.Equal(Return(20), Return(60));
+        Assert.Equal(Return(0, jobs: 100), Return(20, jobs: 100));
+        Assert.Equal(0, Return(20, investment: .08));
+        Assert.Equal(0, Return(20, inputs: 0));
+    }
+
+    [Fact]
+    public void OpeningOverlapRequiresAnActualPerWorkerGainAndAnExistingDemandTrend()
+    {
+        var month = new EconomicPoint(default, 100, 1, 1, 1, 1, 1, 1, 1, 1) { EmployedPeople = 20 };
+        var year = Enumerable.Repeat(month, 12).ToImmutableArray();
+        double Adjustment(double output, double jobs, double trend = .04, string group = "mixed") =>
+            DevelopmentModel.OpeningOverlap(group, year, output, jobs, trend);
+        Assert.Equal(0, Adjustment(110, 22));
+        Assert.Equal(0, Adjustment(90, 20));
+        Assert.Equal(0, Adjustment(100, 15));
+        Assert.Equal(0, Adjustment(90, 15));
+        Assert.Equal(0, Adjustment(110, 20, 0));
+        Assert.Equal(0, Adjustment(110, 20, group: "advanced"));
+        Assert.Equal(0, DevelopmentModel.OpeningOverlap("mixed", year[1..], 110, 20, .04));
+        Assert.Equal(0, DevelopmentModel.OpeningOverlap("mixed", year.SetItem(0, month with { EmployedPeople = 0 }), 110, 20, .04));
+        Assert.InRange(Adjustment(110, 20, .01), .001, .01);
+        Assert.InRange(Adjustment(110, 20, group: "agrarian"), .001, .025);
     }
 
     [Fact]
@@ -157,6 +223,8 @@ public sealed partial class WorldIntegrationTests
         {
             var report = world.Countries.Single(c => c.Id == id).EconomyReport!;
             var rows = Scenario.Countries.Single(c => c.Id == id).Regions.Select(r => regions[r.Id].Accounts!).ToArray();
+            var jobs = rows.Sum(r => r.Production.Industry.Jobs + r.Production.Services.Jobs + r.DefensePersonnel);
+            Assert.Equal(jobs, report.History[^1].EmployedPeople, 6);
             var hours = rows.Sum(r => r.Production.Industry.WorkedHours + r.Production.Services.WorkedHours);
             Assert.InRange(Math.Abs(report.Industries.Sum(b => b.WorkedHours) / hours - 1), 0, 1e-8);
             Assert.All(report.Industries, b => Assert.True(b.WorkedHours >= 0 && double.IsFinite(b.RealValuePerHour)));

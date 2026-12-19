@@ -56,6 +56,8 @@ public sealed record EconomicPoint(DateOnly Month, double Real, double Prices, d
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Employment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double EmployedPeople { get; init; }
 }
 public sealed record GrowthContribution(string Name, double Points);
 public sealed record IndustryBranch(string Name, double ValueAdded, double Payroll, double Workers, double Capital,

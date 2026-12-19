@@ -278,7 +278,7 @@ internal static class SimulationAudit
                 var totals = households.GetValueOrDefault(owner);
                 totals.Consumption += ledger.Expenditure.HouseholdConsumption / region.PriceIndex / openingRates[region.Id];
                 totals.Income += ledger.HouseholdIncome / region.PriceIndex / openingRates[region.Id];
-                totals.Jobs += ledger.Production.Industry.Jobs + ledger.Production.Services.Jobs + ledger.DefensePersonnel;
+                totals.Jobs += ledger.EmployedPeople;
                 households[owner] = totals;
             }
             var visitors = (world.Tourism?.Flows ?? []).Where(f => owners[f.FromRegionId] != owners[f.ToRegionId])
