@@ -10,6 +10,9 @@ public interface IRunStore
     RunState? Checkpoint(Guid branchId, DateOnly checkpointDate);
     IReadOnlyList<DateOnly> CheckpointDates(Guid branchId);
     IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null, long maxRevision = long.MaxValue);
+    // A changed visible set of events on this day must change its version.
+    // Stores without a cheaper stamp can always use the requested revision.
+    long EventDayVersion(Guid branchId, DateOnly day, long maxRevision) => maxRevision;
     IReadOnlyList<WorldEvent> ReadCountryEvents(Guid branchId, DateOnly first, DateOnly through,
         long revision, IReadOnlyCollection<string> members) =>
         ReadEvents(branchId, through, int.MaxValue, first, revision).Where(e => members.Contains(e.CountryId) ||

@@ -239,6 +239,23 @@ public sealed class WorldTests : IDisposable
     }
 
     [Fact]
+    public void EventDayVersionTracksOnlyVisibleReportsOnTheRequestedBranchAndDate()
+    {
+        using var store = Store();
+        var run = new WorldRunner(Scenario(), store, new ManualClock()).Current;
+        var day = run.World.Date;
+        WorldEvent Report(string id, DateOnly date) => new(id, "test", date, "CZ", null, id, id, null);
+
+        store.Commit(run, [], [Report("first", day), Report("tomorrow", day.AddDays(1)), Report("late", day)],
+            eventRevisions: [1, 2, 3]);
+        Assert.Equal(-1, store.EventDayVersion(run.BranchId, day, 0));
+        Assert.Equal(1, store.EventDayVersion(run.BranchId, day, 2));
+        Assert.Equal(3, store.EventDayVersion(run.BranchId, day, 3));
+        Assert.Equal(2, store.EventDayVersion(run.BranchId, day.AddDays(1), 3));
+        Assert.Equal(-1, store.EventDayVersion(Guid.NewGuid(), day, 3));
+    }
+
+    [Fact]
     public void SchemaSevenDailySnapshotAndCountryJournalSurviveMigration()
     {
         var scenario = Scenario();

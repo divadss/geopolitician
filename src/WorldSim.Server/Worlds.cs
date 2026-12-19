@@ -632,7 +632,7 @@ internal static class WorldViews
 
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
         string? territoryId, bool regionalMetrics, Layers layers = Layers.All, string? metric = null,
-        bool localFood = false, bool localTransport = false, string? site = null)
+        bool localFood = false, bool localTransport = false, string? site = null, bool regionalForcesOnly = false)
     {
         var projection = Projections.GetValue(run.World, _ => new(() => Prepare(runner, run))).Value;
         var common = regionalMetrics ? projection.Regional.Value : projection.Summary;
@@ -651,7 +651,10 @@ internal static class WorldViews
             CivilTransport = !layers.HasFlag(Layers.Transport) ? null :
                 localTransport ? LocalTransport(projection, run.World, territoryId, view, site) :
                 TransportFor(projection, run.World, territoryId, view),
-            MilitaryMarkers = layers.HasFlag(Layers.Forces) ? projection.Forces.Value : [],
+            MilitaryMarkers = !layers.HasFlag(Layers.Forces) ? [] :
+                regionalForcesOnly && !projection.Forces.IsValueCreated
+                    ? SecurityViews.RegionalMarkers(projection.Data.Scenario, run.World.Security, projection.Data.Atlas.Territories)
+                    : projection.Forces.Value,
             RegionValues = metric == null ? null : projection.Values(metric)
         };
     }

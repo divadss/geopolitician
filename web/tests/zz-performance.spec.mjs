@@ -112,6 +112,9 @@ test('daily patches reproduce the whole view and do not cross layer or territory
   expect((await request.get(conditional)).status()).toBe(304)
   expect((await request.get(url + '&since=' + randomUUID())).headers()['x-view-full']).toBe('missing')
   await command('step')
+  // Request the unselected overview before the zoomed view can populate its
+  // detailed force cache. Check the anchor, ordering and total for every badge.
+  const overview = await (await request.get(url + '&overview=true')).json()
   const reply = await request.get(conditional)
   const patch = await reply.json()
   expect(patch.patch).toBe(token)
@@ -119,6 +122,15 @@ test('daily patches reproduce the whole view and do not cross layer or territory
   expect((await reply.body()).length).toBeLessThan((await full.body()).length)
   const restored = mergeView(basis, patch)
   expect(restored).toEqual(await full.json())
+  const summaries = new Map()
+  for (const marker of restored.militaryMarkers
+    .filter(m => !m.national && !m.approximateSite && m.personnel > 0)
+    .sort((a, b) => b.personnel - a.personnel)) {
+    const current = summaries.get(marker.countryId)
+    if (current) current.personnel += marker.personnel
+    else summaries.set(marker.countryId, { ...marker, service: 'Summary' })
+  }
+  expect(overview).toEqual({ ...restored, militaryMarkers: [...summaries.values()] })
   const compact = await request.get(conditional, { headers: { 'X-Country-Fields': '1' } })
   expect(mergeView(basis, await compact.json())).toEqual(restored)
   const spans = await request.get(conditional, { headers: { 'X-Country-Fields': '1', 'X-Marker-Spans': '1' } })
@@ -345,21 +357,34 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
   await page.addInitScript(() => localStorage.setItem('worldsim.showAdministration', 'false'))
   const paths = []
   page.on('request', r => paths.push(new URL(r.url()).pathname))
+  const initial = page.waitForResponse(response => new URL(response.url()).pathname === path && response.status() === 200)
   await page.goto('/')
+  const world = await (await initial).json()
+  // Other tests advance this shared world. Sovereignty changes are part of
+  // the base political map even with the optional control overlay disabled.
+  const changedBorders = world.constitution?.states.some(s => s.regions.length) ||
+    world.constitution?.federations.some(f => f.members.length) ||
+    world.administration?.some(a => a.sovereign && a.sovereign !== a.recognizedTerritory)
+  const regionalTiles = () => paths.filter(p => p.startsWith('/maps/tiles/regions/'))
   const badges = page.locator('.national-summary svg use')
   await expect(badges.first()).toBeAttached()
   await expect.poll(() => badges.first().evaluate(el => el.getBBox().width)).toBeGreaterThan(0)
   expect(paths.some(p => p.startsWith('/flags/catalog/'))).toBe(true)
   expect(paths.filter(p => p.endsWith('/rankings'))).toEqual([])
   expect(paths.filter(p => p === path + '/atlas')).toHaveLength(1)
-  expect(paths.filter(p => p === '/flags/catalog.svg' || p === '/maps/relief.jpg' || p.startsWith('/maps/tiles/regions/'))).toEqual([])
+  expect(paths.filter(p => p === '/flags/catalog.svg' || p === '/maps/relief.jpg')).toEqual([])
+  if (changedBorders) await expect.poll(regionalTiles).not.toHaveLength(0)
+  else expect(regionalTiles()).toEqual([])
   const menu = page.locator('summary').filter({ hasText: 'Map layers' })
   await menu.click()
   const control = page.getByRole('checkbox', { name: 'Territorial control and administration' })
   // On January 1 there may be no disputed territories yet.
   if (await control.count()) {
+    await expect(control).not.toBeChecked()
     await control.check()
-    await expect.poll(() => paths.some(p => p.startsWith('/maps/tiles/regions/'))).toBe(true)
+    if (world.administration?.some(a => a.administrator !== a.recognizedTerritory) ||
+        world.occupations?.length || world.contestedControl?.length || world.oppositionRegions?.length)
+      await expect.poll(regionalTiles).not.toHaveLength(0)
   }
   await menu.click()
   await page.locator('.country-picker').selectOption('CZE')
@@ -372,6 +397,24 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
   await expect(table).toBeVisible()
   expect(await table.locator('tbody tr').count()).toBeLessThan(45)
   expect(paths.filter(p => p.endsWith('/rankings'))).toHaveLength(1)
+})
+
+test('a change of sovereignty needs regional tiles even when the administration overlay is hidden', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('worldsim.showAdministration', 'false'))
+  await page.route(url => url.pathname === path, async route => {
+    const response = await route.fetch()
+    if (response.status() !== 200) return route.fulfill({ response })
+    const world = await response.json()
+    if (!world.patch) {
+      world.administration = [{ regionId: 'CZ-10', recognizedTerritory: 'CZE', administrator: 'CZE', sovereign: 'SVK' }]
+    }
+    await route.fulfill({ response, json: world })
+  })
+  const geometry = page.waitForResponse(r => r.ok() && new URL(r.url()).pathname.startsWith('/maps/tiles/regions/'))
+  await page.goto('/')
+  await geometry
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Territorial control and administration' })).not.toBeChecked()
 })
 
 test('dense traffic stays out of the marker DOM and routes remain keyboard accessible', async ({ page, request }) => {

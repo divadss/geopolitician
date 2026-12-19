@@ -57,6 +57,30 @@ Each cell is the median of three independent runs. The 100 observers received Fe
 
 The public overview still uses the same payload. All notifications arrived exactly once and unchanged HTTP reads had empty bodies. The 500-client HTTP median increased by 149 ms. The two slower runs spent 614 and 583 ms in the HTTP response wave itself. Both ranges overlap and the third updated run completed in 373 ms. This setup runs clients and server on the same pair of CPUs. It cannot separate client contention from server latency. The measurements do not support extending push to other views or claiming a general speedup.
 
+### Latency follow-up for 500 observers
+
+The previous comparison had one wave of 500 observers in each run, on February 3. Repeating that wave on the same pair of CPUs gave 565 ms for `b5df211` and 608 ms for `a4343ae`, down from a gap of 149 ms to 43 ms. The HTTP phase alone was 491 and 488 ms respectively. The earlier gap varied with load. Both versions performed the same expensive work before any client could receive the new view.
+
+* The oldest day of the 50 recent reports often includes the entire monthly settlement. The server repeatedly fetched, decoded and sorted that day's reports. It now reuses a single cutoff edition per runner, validated against the branch, date and latest visible event revision. It retains the first 50 groups and all reports that can merge with newer groups. Rendering still uses the scenario at the viewed date.
+* The unselected overview now computes regional personnel markers directly. This avoids assembling station, fleet and equipment details that the overview discards. Selected-country and zoomed views retain those details.
+* A late concurrent request rechecks the patch cache inside the shared computation. The benchmark checks for exactly one projection and one patch per step.
+
+An independent diagnostic build timed February 3 with local probes around each stage. The journal fell from 216.5 to 21.9 ms and marker preparation from 113.3 to 2.7 ms. Total projection time fell from 372.9 to 57.3 ms. Allocations recorded on the projection thread fell from 52.7 to 5.5 MiB. Patch generation and gzip together took about 2 ms on each build. These single diagnostic samples locate the costs. The repeated tests below used uninstrumented server binaries.
+
+Three fresh runs per build, two logical CPUs shared by server and clients, .NET 11 Release, Node 24, loopback and gzip. Each run advanced to February 1, 2000, used 100 observers on February 2, then kept 500 connected for February 3–7. Each wave also checked for empty HTTP 304 responses. The figures are medians of per-wave P95s in milliseconds. Each phase has its own median. Delivery starts at the command and includes the simulated step, notification and transport. HTTP requests start once all observers have received the notification. Repeated waves in one process share warm caches.
+
+| 500 observers | Before (`a4343ae`) | Updated |
+| --- | ---: | ---: |
+| February 3 HTTP delivery, three runs | 608 (483–626) | 298 (236–321) |
+| February 3 HTTP response wave alone | 488 | 187 |
+| February 3–7 HTTP delivery, 15 waves | 462 (240–690) | 228 (130–321) |
+| February 3–7 HTTP response wave alone | 410 | 152 |
+| February 3–7 SignalR delivery, 15 waves | 325 (127–473) | 158 (65–311) |
+
+A separate equivalence check compared the parsed public views against `a4343ae` on February 1–6 and March 1. All 21 views matched, including journal order and marker anchors. Each date covered the unselected overview, USA overview and zoomed map. Only run and branch IDs, speed measurements and fractional clock progress were excluded.
+
+The median February 3 HTTP payload was 3.046 MB before and 3.044 MB after across 500 observers. The 100-observer HTTP delivery median fell from 880 to 596 ms. Run `taskset -c 0,1 node tests/bench-observers.mjs --repeat-500` in `web` with `DOTNET_PROCESSOR_COUNT=2`, then repeat with `--push`. Set `WORLDSIM_TEST_SERVER` to the baseline DLL for comparison. These timings describe this workload on a shared host. Performance varies with the simulation date and connected views.
+
 ## World 2000 measurements
 
 This comparison uses commit `89398aa` as the baseline, the historical scenario (198 countries, 3,470 regions), Linux, .NET 11 Release, three .NET logical processors and a temporary SQLite database. It measures the same calendar dates on each build. Wall times are indicative on a shared machine. Byte counts are more repeatable.

@@ -93,7 +93,8 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     private Frame Project(WorldRunner runner, RunState run, double achieved, Key key) => Get(key, () =>
     {
         var s = key.Scope;
-        var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric, s.LocalFood, s.LocalTransport, s.Site);
+        var view = WorldViews.Create(runner, run, s.Archive != null, achieved, s.Territory, false, s.Layers, s.Metric,
+            s.LocalFood, s.LocalTransport, s.Site, regionalForcesOnly: s.Overview && s.Territory == null);
         return s.Overview && s.Layers.HasFlag(Layers.Forces) ? Overview(view, s.Territory) : view;
     });
 
@@ -168,6 +169,9 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         if (_cache.TryGetValue(pair, out byte[]? diff)) return diff!;
         var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
         {
+            // Another request may have finished and removed its pending
+            // entry between the first cache check and GetOrAdd.
+            if (_cache.TryGetValue(pair, out byte[]? ready)) return ready!;
             var bytes = Diff(old, current, countryFields, spans);
             return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
                 .SetSlidingExpiration(TimeSpan.FromSeconds(30)));

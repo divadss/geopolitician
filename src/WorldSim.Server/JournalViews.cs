@@ -166,6 +166,38 @@ internal static class JournalViews
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WorldState, EventView[]> Feeds = new();
 
+    private static IOrderedEnumerable<WorldEvent> HeadlineOrder(IEnumerable<WorldEvent> items) =>
+        items.OrderByDescending(e => e.Date).ThenByDescending(Significance).ThenByDescending(e => e.Id, StringComparer.Ordinal);
+
+    // A monthly settlement can still be the oldest day of the 50 recent
+    // reports for several ticks. Keep just one edition per runner. Cache raw
+    // events so titles and country names are resolved against the viewed date.
+    private sealed class CutoffEdition
+    {
+        private readonly Lock _gate = new();
+        private (Guid Branch, DateOnly Day, long Version)? _key;
+        private WorldEvent[] _reports = [];
+
+        public WorldEvent[] Read(WorldRunner runner, DateOnly day, long revision)
+        {
+            var key = (runner.Current.BranchId, day, runner.EventDayVersion(day, revision));
+            lock (_gate)
+            {
+                if (_key == key) return _reports;
+                var edition = runner.Edition(day, day, revision);
+                // Beyond the first 50 groups only reports that can join a
+                // newer group matter. Individual event IDs are branch-unique.
+                _reports = [.. HeadlineOrder(edition).GroupBy(GroupKey)
+                    .Where((g, i) => i < 50 || !g.Key.StartsWith("event/", StringComparison.Ordinal))
+                    .SelectMany(g => g)];
+                _key = key;
+                return _reports;
+            }
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WorldRunner, CutoffEdition> Cutoffs = new();
+
     public static EventView[] Recent(WorldRunner runner, Scenario scenario, WorldState world) =>
         Feeds.GetValue(world, _ =>
         {
@@ -173,14 +205,14 @@ internal static class JournalViews
             if (scenario.Id != "world-2000") return [.. items.Select(e => WorldViews.DescribeEvent(scenario, e))];
             // Complete the oldest day before choosing the headlines. Otherwise an
             // alphabetical SQL limit can hide major news during a monthly settlement.
-            IEnumerable<WorldEvent> source = items;
+            IEnumerable<WorldEvent> source = HeadlineOrder(items);
             if (items.Count == 50)
             {
                 var cutoff = items[^1].Date;
-                source = items.Where(e => e.Date > cutoff).Concat(runner.Edition(cutoff, cutoff, world.Revision));
+                var oldest = Cutoffs.GetOrCreateValue(runner).Read(runner, cutoff, world.Revision);
+                source = HeadlineOrder(items.Where(e => e.Date > cutoff)).Concat(oldest);
             }
-            return [.. Group(source.OrderByDescending(e => e.Date).ThenByDescending(Significance)
-                .ThenByDescending(e => e.Id, StringComparer.Ordinal)).Take(50).Select(g => Describe(scenario, g))];
+            return [.. Group(source).Take(50).Select(g => Describe(scenario, g))];
         });
 
     public static IResult Causes(string id, Worlds worlds, string eventId, DateOnly? date)

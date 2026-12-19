@@ -162,6 +162,8 @@ public sealed partial class WorldRunner
         : _store.ReadCountryEvents(Current.BranchId, from, through, maxRevision, members);
     public IReadOnlyList<WorldEvent> Events(DateOnly through, long maxRevision = long.MaxValue) =>
         _store.ReadEvents(Current.BranchId, through, 50, maxRevision: maxRevision);
+    public long EventDayVersion(DateOnly day, long maxRevision) =>
+        _store.EventDayVersion(Current.BranchId, day, maxRevision);
     public WorldEvent? Event(string id, long maxRevision = long.MaxValue) => _store.ReadEvent(Current.BranchId, id, maxRevision);
 
     public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty &&

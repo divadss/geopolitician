@@ -272,6 +272,20 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         return events;
     }
 
+    // Events are append-only within a running branch. A backdated report
+    // receives the revision that committed it, just like a same-day purchase.
+    public long EventDayVersion(Guid branchId, DateOnly day, long maxRevision)
+    {
+        using var connection = Open();
+        using var query = BranchQuery(connection, """
+            SELECT COALESCE(MAX(revision), -1) FROM events
+            WHERE branch = $branch AND day = $day AND revision <= $revision;
+            """, branchId);
+        query.Parameters.AddWithValue("$day", day.DayNumber);
+        query.Parameters.AddWithValue("$revision", maxRevision);
+        return (long)query.ExecuteScalar()!;
+    }
+
     public IReadOnlyList<WorldEvent> ReadCountryEvents(Guid branchId, DateOnly first, DateOnly through,
         long revision, IReadOnlyCollection<string> members)
     {

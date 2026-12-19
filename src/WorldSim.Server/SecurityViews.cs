@@ -67,15 +67,50 @@ internal static class SecurityViews
         return result;
     }
 
+    private static Dictionary<string, string> Administrators(Scenario scenario, SecurityState security)
+    {
+        var administrators = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
+            .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+        foreach (var item in security.Administration ?? []) administrators[item.RegionId] = item.Administrator;
+        foreach (var item in security.Occupations ?? []) administrators[item.RegionId] = item.Controller;
+        return administrators;
+    }
+
+    private static void AddRegionalMarkers(List<MilitaryMarkerView> result, Scenario scenario, DefenseState defense,
+        CountryDefinition country, IReadOnlyDictionary<string, RouteEndpoint> territories, Dictionary<string, string> administrators)
+    {
+        foreach (var group in ArmyFormations.RegionalPersonnel(defense).Where(item => item.Personnel > 0).GroupBy(item => item.RegionId))
+        {
+            var land = territories.GetValueOrDefault(group.Key);
+            var sea = land is null ? SeaRegionAt(scenario, group.Key) : null;
+            if (land is null && sea is null) continue;
+            var position = land ?? new RouteEndpoint(sea!.Id, sea.Name, sea.Longitude, sea.Latitude);
+            result.Add(new(country.Id, country.Name, country.Flag, position, sea is null ? "Regional" : "Navy",
+                group.Sum(item => item.Personnel), false, false, administrators.GetValueOrDefault(group.Key)));
+        }
+    }
+
+    // The unselected overview drops all station and national markers. Avoid
+    // building the naval inventory and site directory only to discard them.
+    public static IReadOnlyList<MilitaryMarkerView> RegionalMarkers(Scenario scenario, SecurityState? security,
+        IReadOnlyDictionary<string, RouteEndpoint> territories)
+    {
+        if (security is null || security.Defense.IsEmpty) return [];
+        var countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var administrators = Administrators(scenario, security);
+        var result = new List<MilitaryMarkerView>();
+        foreach (var defense in security.Defense)
+            if (defense.Composition != null)
+                AddRegionalMarkers(result, scenario, defense, countries[defense.CountryId], territories, administrators);
+        return result;
+    }
+
     public static IReadOnlyList<MilitaryMarkerView> Markers(Scenario scenario, SecurityState? security,
         IReadOnlyDictionary<string, RouteEndpoint> territories, DateOnly date)
     {
         if (security is null || security.Defense.IsEmpty) return [];
         var countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
-        var administrators = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
-            .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
-        foreach (var item in security.Administration ?? []) administrators[item.RegionId] = item.Administrator;
-        foreach (var item in security.Occupations ?? []) administrators[item.RegionId] = item.Controller;
+        var administrators = Administrators(scenario, security);
         var result = new List<MilitaryMarkerView>();
         var terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(item => item.RegionId, StringComparer.Ordinal);
         var seaMap = scenario.Id == "world-2000" ? new NavalGeography(scenario.Security?.FormationNetwork) : null;
@@ -115,15 +150,7 @@ internal static class SecurityViews
                         OffshoreEstimate: seaMap != null && !seaMap.IsWater(location.Key)));
                 }
             }
-            foreach (var group in ArmyFormations.RegionalPersonnel(defense).Where(item => item.Personnel > 0).GroupBy(item => item.RegionId))
-            {
-                var land = territories.GetValueOrDefault(group.Key);
-                var sea = land is null ? SeaRegionAt(scenario, group.Key) : null;
-                if (land is null && sea is null) continue;
-                var position = land ?? new RouteEndpoint(sea!.Id, sea.Name, sea.Longitude, sea.Latitude);
-                result.Add(new(country.Id, country.Name, country.Flag, position, sea is null ? "Regional" : "Navy",
-                    group.Sum(item => item.Personnel), false, false, administrators.GetValueOrDefault(group.Key)));
-            }
+            AddRegionalMarkers(result, scenario, defense, country, territories, administrators);
             result.AddRange(composition.Presence.Where(item => item.ApproximateSite && Visible(item.Branch, item.RegionId))
                 .Select(item =>
                 {

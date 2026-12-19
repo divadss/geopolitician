@@ -20,6 +20,10 @@ const push = process.argv.includes('--push')
 const url = baseURL + path + '?layers=16&overview=true'
 const agent = new Agent({ keepAlive: true, maxSockets: 1000, maxFreeSockets: 1000 })
 const subscribers = []
+// Keep the first two waves identical to --medium. Repeated waves advance
+// successive days on the same 500 connections, including a 304 check each day.
+const counts = process.argv.includes('--repeat-500') ? [100, 500, 500, 500, 500, 500]
+  : process.argv.includes('--small') ? [50] : process.argv.includes('--medium') ? [100, 500] : [100, 500, 1000]
 let admin
 
 async function connect(baseline) {
@@ -47,7 +51,7 @@ async function connect(baseline) {
   await hub.invoke(push ? 'WatchOverview' : 'Watch', scenario)
 }
 
-async function wave(token, status, commandStarted) {
+async function wave(token, status, commandStarted, commandFinished) {
   const start = performance.now()
   const responses = await Promise.all(subscribers.map(() => new Promise((resolve, reject) => {
     const req = get(url + '&since=' + token, { agent, headers: { 'Accept-Encoding': 'gzip', 'X-Country-Fields': '1' } }, res => {
@@ -69,7 +73,9 @@ async function wave(token, status, commandStarted) {
   const percentile = p => Math.round(responses[Math.ceil(n * p) - 1].ms)
   const bytes = responses.reduce((sum, r) => sum + r.bytes, 0)
   const commandToP95ms = commandStarted == null ? undefined : Math.round(start - commandStarted + percentile(.95))
-  console.log({ observers: n, status, p50ms: percentile(.5), p95ms: percentile(.95), commandToP95ms, bytes })
+  const commandMs = commandStarted == null ? undefined : Math.round(commandFinished - commandStarted)
+  const beforeWaveMs = commandStarted == null ? undefined : Math.round(start - commandStarted)
+  console.log({ observers: n, status, p50ms: percentile(.5), p95ms: percentile(.95), commandMs, beforeWaveMs, commandToP95ms, bytes })
   return next
 }
 
@@ -89,7 +95,7 @@ try {
   let token = first.headers()['x-view']
   let frame = { token, url, world: await first.json() }
   if (!token) throw new Error('No baseline')
-  for (const count of process.argv.includes('--small') ? [50] : process.argv.includes('--medium') ? [100, 500] : [100, 500, 1000]) {
+  for (const count of counts) {
     while (subscribers.length < count) await Promise.all(Array.from({ length: 50 }, () => connect(token)))
     if (push && token === first.headers()['x-view']) {
       const deadline = performance.now() + 15000
@@ -101,6 +107,7 @@ try {
     const before = await stats()
     const start = performance.now()
     await command('step')
+    const commandFinished = performance.now()
     const deadline = performance.now() + 10000
     while (subscribers.some(s => s.updates === 0) && performance.now() < deadline) await delay(10)
     if (subscribers.some(s => s.updates !== 1)) {
@@ -127,9 +134,13 @@ try {
       token = merged.token
       for (const s of subscribers) s.patch = undefined
     } else {
-      token = await wave(token, 200, start)
+      token = await wave(token, 200, start, commandFinished)
     }
     const after = await stats()
+    for (const phase of ['projection', 'patch']) {
+      const samples = stats => stats.timings.find(t => t.name === phase)?.count ?? 0
+      if (samples(after) - samples(before) !== 1) throw new Error('Expected one shared ' + phase)
+    }
     if (after.patches - before.patches !== (push ? 0 : count) || after.failures || after.connected !== count) throw new Error('Unexpected server counters')
   }
 } finally {
