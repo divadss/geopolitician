@@ -176,6 +176,33 @@ function fullView(route) {
   return route.fetch({ url: url.href })
 }
 
+test('territory overview follows the current state name and individual recognition', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const government = snapshot.countries.find(c => c.id === 'SRB')
+    government.name = 'Serbia and Montenegro'
+    snapshot.constitution = {
+      processes: [], states: [], federations: [],
+      order: { zones: [], movements: [], governments: [
+        { id: 'SRB', name: government.name, flag: 'rs-2000', status: 'Union', since: snapshot.date,
+          unitedNations: true, recognition: ['GBR'], lost: false },
+      ] },
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  await expect(countries.locator('option[value="SRB"]')).toHaveText('Serbia and Montenegro')
+  await countries.selectOption('SRB')
+  const panel = page.locator('section[aria-label="Statehood and borders"]')
+  await expect(panel).toContainText('United Nations')
+  await panel.getByText('Recognition by governments', { exact: false }).click()
+  await expect(panel.getByText('United Kingdom', { exact: true })).toBeVisible()
+  await expectNoDataSources(panel)
+})
+
 test('opens regional aggregate food accounts in the main game', async ({ page }) => {
   await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=CZE/, async route => {
     const response = await fullView(route)

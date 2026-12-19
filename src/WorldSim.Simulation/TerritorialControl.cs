@@ -18,6 +18,25 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         var occupations = (state.Occupations ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var administration = (state.Administration ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var offers = state.TerritorialOffers?.ToBuilder();
+        // Match reciprocal concessions atomically, before mutating either side.
+        var exchange = new HashSet<string>();
+        foreach (var peace in state.Disputes.Where(d => d.PeaceOn == date && d.DomesticOpposition == null))
+        {
+            var eligible = occupations.Values.Where(o => o.DisputeId == peace.Id && o.WarId == (peace.ActiveWarId ?? peace.Id)
+                && o.CessionOn == null && !o.Disrupted && o.Resistance < .4 && date.DayNumber - o.Since.DayNumber >= 180 &&
+                definitions[peace.Id].Fronts.Any(f => f.RegionId == o.RegionId && f.AllowCessionInPeace != false) &&
+                !(state.TerritorialOffers ?? []).Any(t => t.BattleId == o.BattleId && t.Accepted == true))
+                .OrderBy(o => o.RegionId, StringComparer.Ordinal).ToArray();
+            var a = eligible.Where(o => o.Sovereign == peace.SideA && o.Controller == peace.SideB);
+            var b = eligible.Where(o => o.Sovereign == peace.SideB && o.Controller == peace.SideA);
+            foreach (var pair in a.Zip(b))
+            {
+                exchange.Add(pair.First.RegionId);
+                exchange.Add(pair.Second.RegionId);
+                Publish(pair.First, date, events, "territorial_exchange", "Reciprocal concessions agreed",
+                    $"The peace settlement exchanges {pair.First.RegionId} and {pair.Second.RegionId}.", null);
+            }
+        }
         foreach (var occupation in occupations.Values.ToArray())
         {
             var region = occupation.RegionId;
@@ -37,7 +56,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 if (negotiated is not null)
                     offers![offers.IndexOf(negotiated)] = negotiated with { SettledOn = date };
                 var term = negotiated is { Accepted: true } ? negotiated.Term :
-                    (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
+                    exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
                         (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20)))
                         ? TerritorialTerm.Cede : TerritorialTerm.ReturnControl;
                 var cause = negotiated is { Accepted: true } ? negotiated.ResponseEventId : null;

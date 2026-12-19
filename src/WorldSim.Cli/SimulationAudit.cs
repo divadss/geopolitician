@@ -804,7 +804,7 @@ internal static class SimulationAudit
             days,
             months,
             countries = world.Countries.Length,
-            sovereignStates = world.Countries.Length - (world.Constitution?.Federations.Sum(f => f.Members.Length - 1) ?? 0),
+            sovereignStates = TerritorialLaw.SovereignCount(scenario, world),
             regions = regions.Length,
             events = ids.Count,
             randomEvents,

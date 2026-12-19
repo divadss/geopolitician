@@ -1354,12 +1354,28 @@ export interface PopulationBalance {
     birthsPerThousand: number; deathsPerThousand: number }[]
 }
 
+export interface TerritorialOrder {
+  governments: {
+    id: string; name: string; flag: string; status: string; since: string; claimant?: string; guarantor?: string
+    recognition: string[]; unitedNations: boolean; host?: string; predecessor?: string; lost: boolean
+  }[]
+  movements: {
+    id: string; parent: string; name: string; region: string; identity: number; localLanguage: number; localCommunity: number
+    autonomy: number; support: number; dependency: number; phase: string; control: number; sponsor?: string
+    defectors: number; disarmed: number; resourceShare: number; transit: boolean; localRevenueUsd: number
+  }[]
+  zones: { region: string; sovereign: string; controller: string; share: number; since: string; status: string
+    claims: string[]; demilitarized: boolean; civilAuthority?: string }[]
+}
+
 export interface Constitution {
-  states: { id: string; name: string; parent: string; flag: string; regions: string[]; since: string }[]
+  order?: TerritorialOrder | null
+  states: { id: string; name: string; parent: string; flag: string; regions: string[]; since: string
+    terms?: { resourceShare: number; transitPartner?: string; hasPort: boolean } | null }[]
   federations: { id: string; name: string; flag: string; chair: string; members: string[]; since: string; cohesion: number; incomeTaxTarget: number }[]
   processes: {
     id: string; name: string; kind: string; stage: string; updated: string; members: string[]
-    regions: string[]; reason: string; eventId: string
+    regions: string[]; reason: string; eventId: string; observerMission?: string | null
     mandates: { member: string; support: number; turnout: number; consent: boolean }[]
   }[]
 }

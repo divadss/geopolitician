@@ -264,13 +264,19 @@ const inlineContext = computed(() => balance.value != null && !date.value ? inte
 provide(creditEditor, { available: computed(() => !!inlineContext.value), open: intervene })
 const atlasCountries = computed(() => {
   const states = world.value?.constitution?.states ?? []
-  const originals = states.length ? [...(atlas.value?.countries ?? [])] : atlas.value?.countries ?? []
+  const identities = new Map(world.value?.constitution?.order?.governments.map(g => [g.id, g]))
+  const opening = atlas.value?.countries ?? []
+  const originals = identities.size || states.length ? opening.map(country => {
+    const identity = identities.get(country.id)
+    return identity ? { ...country, name: identity.name, flag: identity.flag } : country
+  }) : opening
+  const areas = states.length ? new Map(opening.flatMap(c => c.regions.map(r => [r.id, r] as const))) : undefined
   for (const state of states) {
-    const owner = originals.find(c => c.id === state.parent)
-    const capital = owner?.regions.find(r => r.id === state.regions[0])
+    const capital = areas?.get(state.regions[0]!)
     const live = world.value?.countries.find(c => c.id === state.id)
     if (!capital || !live) continue
-    originals.push({ id: state.id, name: state.name, flag: state.flag, longitude: capital.longitude,
+    const identity = identities.get(state.id) ?? state
+    originals.push({ id: state.id, name: identity.name, flag: identity.flag, longitude: capital.longitude,
       latitude: capital.latitude, regions: [], areaKm2: live.areaKm2, population: live.presentPopulation,
       gdpPerCapita: live.gdpPerCapita })
   }
@@ -279,7 +285,7 @@ const atlasCountries = computed(() => {
   const transfers = new Map(states.flatMap(s => s.regions.map(r => [r, s.id] as const)))
   for (const item of cessions) if (item.sovereign) transfers.set(item.regionId, item.sovereign)
   const acquired = originals.flatMap(owner => owner.regions.filter(region => transfers.has(region.id)))
-  return originals.map(owner => ({
+  return originals.filter(owner => identities.get(owner.id)?.status !== 'Dissolved').map(owner => ({
     ...owner,
     regions: [...owner.regions.filter(region => !transfers.has(region.id)),
       ...acquired.filter(region => transfers.get(region.id) === owner.id)],

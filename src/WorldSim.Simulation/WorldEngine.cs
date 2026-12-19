@@ -1124,7 +1124,7 @@ public sealed partial class WorldEngine
         if (_scenario.Id == "world-2000") published = CloseNationalPlans(state, published);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");
-        return CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld));
+        return TerritorialSettlement.Close(_scenario, CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld)));
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),

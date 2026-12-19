@@ -143,7 +143,16 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 admission[country.Id] = (long)Math.Round(ceiling * effect.Admissions);
         var exposure = (security?.CivilianImpacts ?? world.Security?.CivilianImpacts ?? [])
             .ToDictionary(item => item.RegionId, item => item.LastExposure, StringComparer.Ordinal);
-        double Readiness(string origin) => CivilianReturns.Readiness(world.Regions[indexes[origin]], exposure.GetValueOrDefault(origin));
+        double Readiness(string origin)
+        {
+            var baseReadiness = CivilianReturns.Readiness(world.Regions[indexes[origin]], exposure.GetValueOrDefault(origin));
+            var zone = world.Constitution?.Order?.Zones.FirstOrDefault(z => z.Region == origin);
+            if (zone != null) return zone.Demilitarized ? .75 * baseReadiness : baseReadiness * (1 - zone.Share);
+            var restored = world.Security?.Administration?.Any(a => a.RegionId == origin &&
+                a.Administrator == (a.Sovereign ?? a.RecognizedTerritory)) == true ||
+                world.Constitution?.States.Any(s => s.Regions.Contains(origin)) == true;
+            return restored ? Math.Min(1, baseReadiness * 1.15) : baseReadiness;
+        }
         var networks = world.Countries.ToDictionary(c => c.Id, c => (c.Progress?.Diaspora ?? []).ToDictionary(x => x.Host));
         // Use the negative national migration estimate once across the available
         // corridors. At closed borders it describes actual departures, not permits.

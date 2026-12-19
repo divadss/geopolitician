@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Alternate history emblems. All symbols use the same presentation ratio as the atlas. -->
+  <symbol id="flag-sim-regional" viewBox="0 0 640 480">
+    <path fill="#28576a" d="M0 0h640v480H0z"/><path fill="#deb654" d="M0 0l272 240L0 480z"/><circle fill="#fff" cx="389" cy="240" r="87"/>
+  </symbol>
   <symbol id="flag-arvenia" viewBox="0 0 640 480">
     <path fill="#622798" d="M0 0h640v480H0z"/><path fill="#fff" d="M0 0l340 240L0 480z"/><path fill="#edb947" d="M0 120l170 120L0 360z"/>
   </symbol>

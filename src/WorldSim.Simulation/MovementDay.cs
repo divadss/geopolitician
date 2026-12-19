@@ -28,7 +28,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         // Preserve the region order of the original per-country scan.
         _controlled ??= owners.ToLookup(item => Controllers.GetValueOrDefault(item.Key, item.Value),
             item => item.Key, StringComparer.Ordinal);
-        return ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country]);
+        var allowed = ArmyFormations.Stationable(scenario, owners, Controllers, country, date, _controlled[country]);
+        if (state.BufferRegions is { Length: > 0 } buffers) allowed.ExceptWith(buffers);
+        return allowed;
     }
     public Dictionary<string, (double Share, string Cause)> Reservations { get; } = new();
 

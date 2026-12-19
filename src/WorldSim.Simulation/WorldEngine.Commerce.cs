@@ -110,7 +110,10 @@ public sealed partial class WorldEngine
         var wto = OrganizationPolicy.Roster(_scenario, world, "WTO");
         foreach (var (i, country) in world.Countries.Index())
         {
-            if (output[i] <= 0 || EconomicHistory.Commerce(country.Id) is not { } share) continue;
+            var source = country.Id;
+            while (EconomicHistory.Commerce(source) == null && world.Constitution?.States.FirstOrDefault(s => s.Id == source) is { } split)
+                source = split.Parent;
+            if (output[i] <= 0 || EconomicHistory.Commerce(source) is not { } share) continue;
             var prior = country.EconomyReport;
             // Only part of a previous positive inflow is renewable. The portfolio
             // residual cannot be treated as a guaranteed new loan.
@@ -195,7 +198,8 @@ public sealed partial class WorldEngine
             var oil = prior?.Petroleum;
             orders *= 1 - .22 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
             var structure = country.Progress?.Review?.Network;
-            orders *= 1 + parameters.ImportResponse * (structure?.ImportIntensity ?? 0);
+            var recognition = world.Constitution.MarketAccess(country.Id);
+            orders *= (1 + parameters.ImportResponse * (structure?.ImportIntensity ?? 0)) * recognition;
             components[i] = .32 * orders;
             machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
@@ -252,7 +256,7 @@ public sealed partial class WorldEngine
             feeShares[i] = AlpineEconomy.Fees(country.Id) *
                 Math.Clamp(1 - stress - 4 * (prior?.Finance.RunShare ?? 0), 0, 1);
             capacity[i] += feeShares[i] * output[i];
-            capacity[i] *= 1 + parameters.ExportResponse * (structure?.ExportQuality ?? 0);
+            capacity[i] *= (1 + parameters.ExportResponse * (structure?.ExportQuality ?? 0)) * recognition;
             supply[i] = capacity[i] * (1 - .45 * (1 - input));
         }
 
@@ -262,6 +266,9 @@ public sealed partial class WorldEngine
         if (total <= 0) return;
         var weights = new double[count, count];
         var requested = new double[count];
+        var status = world.Countries.Select(c => world.Constitution?.Order?.Status(c.Id)).ToArray();
+        var corridors = world.Constitution?.States.Where(s => s.Terms?.TransitPartner != null)
+            .ToDictionary(s => s.Id, s => s.Terms!.TransitPartner);
         var sellers = new double[count];
         var buyers = new double[count];
         var fill = Math.Min(1, total / Math.Max(.001, demand.Sum()));
@@ -279,6 +286,10 @@ public sealed partial class WorldEngine
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
                     ? 1 + ExportMarkets.Elasticity(seller.Id) * exports.Exposure * ExportMarkets.DemandWeight(buyer.Id) * exports.CommodityCycle : 1;
                 var repeat = contracts > 0 ? established!.GetValueOrDefault(seller.Id) / contracts : 0;
+                if (status[i] is { Claimant: not null } origin && !origin.Recognition.Contains(seller.Id)) preference *= .55;
+                if (status[j] is { Claimant: not null } exporter && !exporter.Recognition.Contains(buyer.Id)) preference *= .55;
+                if (corridors?.GetValueOrDefault(buyer.Id) == seller.Id ||
+                    corridors?.GetValueOrDefault(seller.Id) == buyer.Id) preference *= 1.3;
                 weights[i, j] = supply[j] * (1 + 4 * repeat) * preference * (1 + 3 * ties) *
                     TradeAccess.Fraction(seller.Id, buyer.Id, _scenario.Start, TradeSector.Industry);
             }

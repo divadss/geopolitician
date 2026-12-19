@@ -31,7 +31,10 @@ internal static class HistoricalViews
         var newNation = successor != null && successor.Id == territoryId;
         // A successor's code may also name an unrelated geographic feature in
         // the opening atlas (e.g. BRT). Retain historical data for its regions only.
-        var identity = newNation
+        var status = world.Constitution?.Order?.Status(territoryId);
+        var identity = status != null
+            ? new TerritoryIdentity(status.Status, null, null, status.Flag, "National flag", "simulation")
+            : newNation
             ? new TerritoryIdentity("Independent state", null, null, successor!.Flag, "Simulated national flag", "simulation")
             : history.Territories.GetValueOrDefault(territoryId);
         if (identity == null) return null;
@@ -43,14 +46,18 @@ internal static class HistoricalViews
             Administration = newNation ? null : successor?.Name ?? identity.Administration,
             FlagStatus = identity.FlagStatusAt(world.Date)
         };
-        var openingAdministration = newNation ? null : Administration(history.OpeningAdministration, territoryId, world.Date);
+        var openingAdministration = newNation || status != null ? null : Administration(history.OpeningAdministration, territoryId, world.Date);
         if (country is null) return new { identity = identityView, OpeningAdministration = openingAdministration };
 
         var governmentId = country.Id;
         // A split keeps the monetary area, without inheriting the predecessor's
         // international commitments or national demographic profile.
-        string MonetarySource(CountryDefinition member) =>
-            world.Constitution?.States.FirstOrDefault(s => s.Id == member.Id)?.Parent ?? member.Id;
+        string MonetarySource(CountryDefinition member)
+        {
+            var id = member.Id;
+            while (world.Constitution?.States.FirstOrDefault(s => s.Id == id) is { } split) id = split.Parent;
+            return id;
+        }
         var source = MonetarySource(country);
         var openingCurrency = history.Currencies[source];
         var datedConversion = EuropeanUnion.Conversion(history, world, source);
@@ -243,6 +250,8 @@ internal static class HistoricalViews
             if (!baseline.Contains(governmentId) && restriction is null && membership is null && !former) yield break;
 
             var count = baseline.Count() + (organization.OtherMembers?.Count ?? 0);
+            if (organization.Id == "UN" && organization.OtherMembers?.ContainsKey("Yugoslavia") == true &&
+                updates?.GetValueOrDefault("SRB")?.Status == MembershipStatus.Member) count--;
             count += updates?.Values.Sum(item => (item.Status is MembershipStatus.Member or MembershipStatus.Suspended ? 1 : 0) -
                 (baseline.Contains(item.CountryId) ? 1 : 0)) ?? 0;
             var councilSeat = organization.Id == "UN" ? scenario.Security?.VotingBodies?.FirstOrDefault(body => body.Id == "unsc")

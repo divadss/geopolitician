@@ -29,6 +29,9 @@ public sealed record EconomicReport(DateOnly Month, ImmutableArray<EconomicPoint
     public double RoyaltiesUsd { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LivelihoodReport? Livelihoods { get; init; }
+    // A continuing currency keeps its twelve-month price index across a boundary change.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<double>? PreviousPrices { get; init; }
 }
 
 // Workers are overlapping subsets of employment. Amounts are monthly USD millions.

@@ -95,6 +95,9 @@ if (args is ["institution-coverage", var scenarioPath])
     }
 }
 
+if (args is ["audit-territories", var territoryFile, var size] && int.TryParse(size, out var trials) && trials is >= 1 and <= 100000)
+    return TerritoryAudit.Run(ScenarioLoader.Load(territoryFile), trials);
+
 if (args is ["calibration-parameters"])
 {
     Console.WriteLine(JsonSerializer.Serialize(CalibrationParameters.Registry, ScenarioLoader.JsonOptions));

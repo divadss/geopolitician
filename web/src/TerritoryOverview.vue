@@ -57,10 +57,22 @@ const currentPopulation = computed(() => (!props.region && props.country.account
 const initiatives = computed(() => props.constitution?.processes.filter(p =>
   (p.members.includes(props.country.id) || p.id === props.country.id) &&
   (!props.region || !p.regions.length || p.regions.includes(props.region.id))) ?? [])
+const order = computed(() => props.constitution?.order)
+const status = computed(() => order.value?.governments.find(g => g.id === props.country.id))
+const terms = computed(() => props.constitution?.states.find(s => s.id === props.country.id)?.terms)
+const movements = computed(() => order.value?.movements.filter(m =>
+  m.parent === props.country.id && (!props.region || props.region.id === m.region)) ?? [])
+const zones = computed(() => order.value?.zones.filter(z => props.region
+  ? z.region === props.region.id : z.sovereign === props.country.id || z.controller === props.country.id) ?? [])
+const territorialName = (id: string) => {
+  const local = order.value?.movements.find(m => m.id === id)
+  return local ? displayCountry(local) : memberName(id)
+}
 const federation = computed(() => props.constitution?.federations.find(f => f.members.includes(props.country.id)))
 function memberName(id: string) {
   const member = props.world?.countries.find(c => c.id === id)
-  return member ? displayCountry(member) : t(id === 'NIR' ? 'Northern Ireland' : id === 'IRL' ? 'Ireland' : id)
+  const proposal = props.constitution?.processes.find(p => p.id === id)
+  return member ? displayCountry(member) : proposal ? displayCountry(proposal) : t(id === 'NIR' ? 'Northern Ireland' : id === 'IRL' ? 'Ireland' : id)
 }
 const migration = computed(() => territory.value.migration)
 const accounts = computed(() => props.region ? null : props.country.accounting)
@@ -139,8 +151,45 @@ const indicators = computed(() => {
     </section>
 
     <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
-    <section v-if="initiatives.length" class="overview-section" aria-label="Statehood and borders">
+    <section v-if="initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
       <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
+      <div v-if="status" class="overview-subsection">
+        <h4>{{ t(status.status) }} · {{ displayDate(status.since) }}</h4>
+        <dl class="overview-facts">
+          <div v-if="status.claimant"><dt>{{ t('Claimed by') }}</dt><dd>{{ memberName(status.claimant) }}</dd></div>
+          <div v-if="status.guarantor"><dt>{{ t('Guarantor') }}</dt><dd>{{ memberName(status.guarantor) }}</dd></div>
+          <div v-if="status.host"><dt>{{ t('Host government') }}</dt><dd>{{ memberName(status.host) }}</dd></div>
+          <div v-if="terms"><dt>{{ t('Local resource entitlement') }}</dt><dd>{{ percentage.format(terms.resourceShare) }}</dd></div>
+          <div v-if="terms?.transitPartner"><dt>{{ t('Port transit agreement') }}</dt><dd>{{ memberName(terms.transitPartner) }}</dd></div>
+          <div v-if="status.unitedNations"><dt>{{ t('International membership') }}</dt><dd>{{ t('United Nations') }}</dd></div>
+        </dl>
+        <details v-if="status.recognition.length" class="overview-disclosure">
+          <summary>{{ t('Recognition by governments') }} · {{ status.recognition.length }}</summary>
+          <p>{{ status.recognition.map(memberName).sort().join(' · ') }}</p>
+        </details>
+      </div>
+      <details v-for="zone in zones" :key="zone.region" class="overview-disclosure">
+        <summary>{{ localPlace(country.regions.find(r => r.id === zone.region)?.name ?? zone.region) }} · {{ t(zone.status) }}</summary>
+        <dl class="overview-facts">
+          <div><dt>{{ t('Sovereignty') }}</dt><dd>{{ memberName(zone.sovereign) }}</dd></div>
+          <div><dt>{{ t('Effective control') }}</dt><dd>{{ territorialName(zone.controller) }} · {{ percentage.format(zone.share) }}</dd></div>
+          <div v-if="zone.civilAuthority"><dt>{{ t('Civil administration') }}</dt><dd>{{ t(memberName(zone.civilAuthority)) }}</dd></div>
+          <div><dt>{{ t('Territorial claims') }}</dt><dd>{{ zone.claims.map(territorialName).join(' · ') }}</dd></div>
+        </dl>
+      </details>
+      <details v-for="m in movements" :key="m.region + '-movement'" class="overview-disclosure">
+        <summary>{{ displayCountry(m) }} · {{ t(m.phase) }}</summary>
+        <dl class="overview-facts">
+          <div><dt>{{ t('Local support') }}</dt><dd>{{ percentage.format(m.support / 100) }}</dd></div>
+          <div><dt>{{ t('Regional autonomy') }}</dt><dd>{{ percentage.format(m.autonomy) }}</dd></div>
+          <div><dt>{{ t('Local community share') }}</dt><dd>{{ percentage.format(m.localCommunity) }}</dd></div>
+          <div><dt>{{ t('Local language speakers') }}</dt><dd>{{ percentage.format(m.localLanguage) }}</dd></div>
+          <div><dt>{{ t('Transfer dependence') }}</dt><dd>{{ percentage.format(m.dependency) }}</dd></div>
+          <div v-if="m.sponsor"><dt>{{ t('External support') }}</dt><dd>{{ memberName(m.sponsor) }}</dd></div>
+          <div v-if="m.defectors"><dt>{{ t('Defectors') }}</dt><dd>{{ population.format(m.defectors) }}</dd></div>
+          <div v-if="m.disarmed"><dt>{{ t('Disarmed') }}</dt><dd>{{ population.format(m.disarmed) }}</dd></div>
+        </dl>
+      </details>
       <div v-if="federation" class="overview-subsection">
         <h4>{{ displayCountry(federation) }}</h4>
         <p>Member state since {{ displayDate(federation.since) }} · Federal presidency {{ memberName(federation.chair) }}</p>
@@ -148,10 +197,11 @@ const indicators = computed(() => {
         <p>Cohesion {{ number.format(federation.cohesion) }}/100 · Common income tax target {{ percentage.format(federation.incomeTaxTarget) }}</p>
       </div>
       <details v-for="p in initiatives" :key="p.id" class="overview-disclosure">
-        <summary>{{ displayCountry(p) }} · {{ p.stage }}</summary>
-        <p>{{ p.kind }} · {{ displayDate(p.updated) }}</p>
-        <p>{{ p.reason }}</p>
+        <summary>{{ displayCountry(p) }} · {{ t(p.stage) }}</summary>
+        <p>{{ t(p.kind) }} · {{ displayDate(p.updated) }}</p>
+        <p>{{ t(p.reason) }}</p>
         <dl class="overview-facts">
+          <div v-if="p.observerMission"><dt>{{ t('International observers') }}</dt><dd>{{ t(p.observerMission) }}</dd></div>
           <div v-for="m in p.mandates" :key="m.member">
             <dt>{{ memberName(m.member) }} · {{ m.consent ? 'Consent' : 'No consent' }}</dt>
             <dd>Support {{ percentage.format(m.support / 100) }} · {{ t('Turnout') }} {{ percentage.format(m.turnout / 100) }}</dd>
@@ -160,7 +210,7 @@ const indicators = computed(() => {
         <p v-if="p.kind === 'Status referendum'">Support measures independence. The other options are US statehood and the current territorial status.</p>
         <p v-if="p.kind === 'Reunification'">Only Northern Ireland would change jurisdiction. Both parts of the island vote separately.</p>
         <p v-if="p.kind === 'Recognition'">Recognition depends on diplomatic support after ratification.</p>
-        <p>Ratification requires 55% support and 50% turnout in each vote.</p>
+        <p v-if="!['Mandate handover', 'Unilateral declaration', 'Peace referendum', 'Consultative referendum'].includes(p.kind)">Ratification requires 55% support and 50% turnout in each vote.</p>
         <button v-if="p.eventId" class="overview-link" @click="emit('cause', p.eventId)">View decision →</button>
       </details>
     </section>

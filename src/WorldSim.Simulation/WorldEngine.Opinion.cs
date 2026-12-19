@@ -47,6 +47,7 @@ public sealed partial class WorldEngine
     internal static WorldState BeginCrisis(WorldState world, string a, string b, string? cause)
     {
         var security = world.Security!;
+        if (world.Constitution?.Order is { } order && (order.Status(a)?.Lost == true || order.Status(b)?.Lost == true)) return world;
         var pending = security.OpinionCrises ?? [];
         if (pending.Any(c => c.Country == a && c.Partner == b)) return world;
         var id = FormattableString.Invariant($"opinion-crisis-{a}-{b}-{world.Date:yyyyMMdd}-{world.Revision}");
@@ -69,7 +70,7 @@ public sealed partial class WorldEngine
             var dispute = Pair(_scenario, state, a, b);
             if (state.Disputes.Any(d => d.Opposes(a, b))) continue;
             var attitude = BilateralDiplomacy.Score(a, b, null, dispute, state.DiplomaticRelations).FromFirst;
-            if (attitude > -100 || world.Countries.Count(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState != false) != 2 ||
+            if (attitude > -100 || world.Constitution?.Order is { } order && (order.Status(a)?.Lost == true || order.Status(b)?.Lost == true) || world.Countries.Count(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState != false) != 2 ||
                 world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true)
             {
                 world = world with

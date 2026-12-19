@@ -6,12 +6,22 @@ namespace WorldSim.Core;
 public sealed record Mandate(string Member, double Support, double Turnout, bool Consent);
 public sealed record ConstitutionalProcess(string Id, string Name, string Kind, ImmutableArray<string> Members,
     ImmutableArray<string> Regions, string Stage, int Years, DateOnly Updated, ImmutableArray<Mandate> Mandates,
-    string Reason, string EventId);
-public sealed record Independence(string Id, string Name, string Flag, string Parent, ImmutableArray<string> Regions, DateOnly Since);
+    string Reason, string EventId)
+{
+    public string? ObserverMission { get; init; }
+}
+public sealed record SettlementTerms(double ResourceShare, string? TransitPartner, bool HasPort);
+public sealed record Independence(string Id, string Name, string Flag, string Parent, ImmutableArray<string> Regions, DateOnly Since)
+{
+    public SettlementTerms? Terms { get; init; }
+}
 public sealed record Federation(string Id, string Name, string Flag, ImmutableArray<string> Members, DateOnly Since,
     string Chair, double Cohesion, double IncomeTaxTarget);
 public sealed record ConstitutionalState(ImmutableArray<ConstitutionalProcess> Processes,
-    ImmutableArray<Independence> States, ImmutableArray<Federation> Federations);
+    ImmutableArray<Independence> States, ImmutableArray<Federation> Federations)
+{
+    public TerritorialOrder? Order { get; init; }
+}
 
 public static class ConstitutionalMap
 {
@@ -43,6 +53,22 @@ public static class ConstitutionalMap
         }
         foreach (var state in world.Constitution?.States ?? [])
             if (!scenario.Countries.Any(c => c.Id == state.Id)) scenario = Separate(scenario, state);
+        if (world.Constitution?.Order is { Governments.Length: > 0 } order)
+        {
+            var identities = order.Governments.ToDictionary(g => g.Id);
+            var revised = scenario.Countries.ToBuilder();
+            bool changed = false;
+            for (int i = 0; i < revised.Count; i++)
+            {
+                var country = revised[i];
+                if (!identities.TryGetValue(country.Id, out var identity)) continue;
+                var regime = country.Regime == "International administration" ? "Republic" : country.Regime;
+                if (country.Name == identity.Name && country.Flag == identity.Flag && country.Regime == regime) continue;
+                revised[i] = country with { Name = identity.Name, Flag = identity.Flag, Regime = regime };
+                changed = true;
+            }
+            if (changed) scenario = scenario with { Countries = revised.ToImmutable() };
+        }
         return scenario;
     }
 
@@ -113,6 +139,13 @@ public static class ConstitutionalMap
             origins[parent.Id] = energy.Portion(1 - share);
             origins[child.Id] = energy.Portion(share);
         }
-        return scenario with { Countries = countries.Replace(parent, remaining).Add(child), Pensions = pensions, Banking = banking, EnergyOrigins = origins };
+        return scenario with
+        {
+            Countries = countries.Replace(parent, remaining).Add(child),
+            Pensions = pensions,
+            Banking = banking,
+            EnergyOrigins = origins,
+            Security = scenario.Security is { } rules ? ForcePartition.From(parent, state, rules).Divide(rules, state) : null
+        };
     }
 }

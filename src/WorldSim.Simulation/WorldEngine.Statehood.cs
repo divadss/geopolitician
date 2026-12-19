@@ -1,0 +1,170 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private static readonly string[] PermanentCouncil = ["CHN", "FRA", "GBR", "RUS", "USA"];
+
+    private WorldState ReviewStatehood(WorldState world)
+    {
+        if (world.Constitution is not { } constitution || world.Security == null) return world;
+        var date = world.Date;
+        var previous = constitution.Order ?? TerritorialOrder.Empty;
+        var governments = previous.Governments.ToDictionary(g => g.Id);
+        var processes = constitution.Processes.ToDictionary(p => p.Id);
+        var states = constitution.States.ToBuilder();
+        var events = world.Events.ToBuilder();
+        var busy = states.Where(s => s.Since == date).Select(s => s.Parent).ToHashSet();
+        var blocked = (world.Security.Administration ?? []).Select(a => a.RegionId)
+            .Concat((world.Security.Occupations ?? []).Select(a => a.RegionId))
+            .Concat((world.Security.ContestedControl ?? []).Select(a => a.RegionId)).ToHashSet();
+        var memberCountries = constitution.Federations.SelectMany(f => f.Members).ToHashSet();
+        void Register(string id, string name, string flag, string status, string? claimant, string? predecessor)
+        {
+            governments[id] = new(id, name, flag, status, date, claimant, null, [], Predecessor: predecessor);
+        }
+        foreach (var s in states.Where(s => !governments.ContainsKey(s.Id)))
+            Register(s.Id, s.Name, s.Flag, "Independent", null, s.Parent);
+        foreach (var path in StatusPath.All)
+        {
+            if (!_countryIndex.TryGetValue(path.Parent, out var pi) || path.Split && _countryIndex.ContainsKey(path.Id)) continue;
+            var prior = processes.GetValueOrDefault(path.Id);
+            var parent = world.Countries[pi];
+            var regions = _scenario.Countries[pi].Regions.Where(r => path.Id switch
+            {
+                "SDS" => r.Id.StartsWith("SS-", StringComparison.Ordinal),
+                "MNE" => r.Id.StartsWith("ME-", StringComparison.Ordinal),
+                "BOU" => r.Id == "PG-NSB",
+                _ => true
+            }).Select(r => r.Id).ToImmutableArray();
+            if (regions.IsEmpty || prior?.Stage is "Declared" or "Transferred" or "Independent") continue;
+            if (path.Id == "MNE" && date.Year >= 2003 && !governments.ContainsKey("SRB") && parent.Institutions?.HasState == true)
+                Register("SRB", "Serbia and Montenegro", "rs-2000", "Union", null, null);
+            var conflict = regions.Any(blocked.Contains) || world.Security!.Disputes.Any(d =>
+                d.PeaceOn == null && d.WarSince != null && d.Involves(parent.Id) &&
+                d.Battles.Any(b => b.ClosedOn == null && regions.Contains(b.RegionId)));
+            var live = regions.Select(r => world.Regions[_regionIndex[r]]).ToArray();
+            double pressure = Math.Clamp((50 - live.Average(r => r.Satisfaction)) * .045, -2, 2);
+            var capacity = Math.Clamp(((parent.Politics?.Power.Stability ?? 50) - 50) / 5, -10, 10);
+            var viable = previous.Status(path.Parent)?.Lost != true && parent.Institutions?.HasState == true && parent.Development != null &&
+                !busy.Contains(parent.Id) && !memberCountries.Contains(parent.Id) && live.Sum(r => r.NominalOutput) > 0;
+            // Observers have to come from functioning administrations outside the conflict.
+            var observers = path.Observer is not { } body || OrganizationPolicy.Roster(_scenario, world, body)
+                .Where(id => id != parent.Id && _countryIndex.TryGetValue(id, out var i) &&
+                    world.Countries[i].Institutions?.HasState == true && previous.Status(id)?.Lost != true &&
+                    !world.Security!.Disputes.Any(d => d.Opposes(id, parent.Id)))
+                .Take(3).Count() == 3;
+            var p = path.Step(_scenario.EventSeed, date, regions, prior, pressure, capacity, conflict, viable, observers);
+            if (p.Stage != prior?.Stage && p.Stage != "Monitoring")
+            {
+                var cause = string.IsNullOrEmpty(prior?.EventId) ? null : prior.EventId;
+                p = p with { EventId = $"{date:yyyyMMdd}/status/{p.Id}" };
+                events.Add(new(p.EventId, "constitutional_change", date, path.Parent, regions[0],
+                    p.Name + " · " + p.Stage, p.Reason, cause, PartnerCountryId: p.Stage == "Independent" ? p.Id : null));
+            }
+            processes[p.Id] = p;
+            if (p.Stage is not ("Independent" or "Transferred" or "Declared")) continue;
+            if (path.Split)
+            {
+                var state = Settlement(world, new(path.Id, path.Name, path.Flag, path.Parent, regions, date));
+                states.Add(state);
+                busy.Add(path.Parent);
+                world = Separate(world, state);
+            }
+            Register(path.Id, path.Name, path.Flag, p.Stage == "Declared" ? "Partial recognition" : "Independent",
+                path.Id == "KOS" ? "SRB" : null, path.Split ? path.Parent : null);
+            if (path.Id == "MNE") Register("SRB", "Serbia", "rs", "Independent", null, "SRB");
+        }
+
+        world = world with
+        {
+            Events = events.ToImmutable(),
+            Constitution = constitution with
+            {
+                Processes = [.. processes.Values],
+                States = states.ToImmutable(),
+                Order = previous with { Governments = [.. governments.Values] }
+            }
+        };
+        world = ReviewMovements(world, busy, blocked);
+        return ReviewRecognition(world);
+    }
+
+    private WorldState ReviewRecognition(WorldState world)
+    {
+        var order = world.Constitution!.Order!;
+        var security = world.Security!;
+        var date = world.Date;
+        var memberships = (security.Memberships ?? []).ToBuilder();
+        var un = OrganizationPolicy.Roster(_scenario, world, "UN");
+        var events = world.Events.ToBuilder();
+        var governments = order.Governments.ToBuilder();
+        var pacts = (security.DefensePacts ?? []).ToBuilder();
+        for (var i = 0; i < governments.Count; i++)
+        {
+            var g = governments[i];
+            if (g.Lost) continue;
+            if ((g.Status == "Union" || g.Predecessor == g.Id) && un.Contains(g.Id))
+            {
+                governments[i] = g with { UnitedNations = true };
+                continue;
+            }
+            bool disputed = g.Claimant != null && !g.UnitedNations;
+            var peers = world.Countries.Where(c => c.Id != g.Id && c.Institutions?.HasState == true &&
+                order.Status(c.Id)?.Lost != true).ToArray();
+            var supporters = new List<string>();
+            foreach (var c in peers)
+            {
+                if (disputed && c.Id == g.Claimant && !(CivilRelations.Link(c, g.Id)?.Recognized == true &&
+                    AccessModel.Affinity(_scenario, world, c.Id, g.Id) > 40)) continue;
+                var affinity = AccessModel.Affinity(_scenario, world, c.Id, g.Id);
+                var alignment = disputed ? AccessModel.Affinity(_scenario, world, c.Id, g.Claimant!) : 0;
+                var threshold = (disputed ? g.Id == "KOS" ? .49 : .003 : .97) + .0025 * (affinity - alignment) +
+                    (g.Recognition.Contains(c.Id) ? .06 : 0);
+                if (c.Id == g.Guarantor || !disputed && PermanentCouncil.Contains(c.Id) && affinity > -65 ||
+                    RandomEventCalendar.Sample(_scenario.EventSeed, g.Since, "recognition/" + g.Id, c.Id) < threshold)
+                    supporters.Add(c.Id);
+            }
+            var sponsor = g.Guarantor;
+            if (disputed && sponsor == null)
+                sponsor = PermanentCouncil.Where(supporters.Contains)
+                    .OrderByDescending(id => AccessModel.Affinity(_scenario, world, id, g.Id)).FirstOrDefault();
+            if (sponsor != null && disputed && !pacts.Any(p => p.Id == "guarantee-" + g.Id))
+                pacts.Add(new("guarantee-" + g.Id, g.Name + " · Security guarantee", date, false, [g.Id, sponsor], 65, []));
+            bool admitted = un.Contains(g.Id);
+            if (!admitted && un.Count > 0 && supporters.Count(un.Contains) * 3 >= 2 * un.Count &&
+                PermanentCouncil.All(supporters.Contains) && (!disputed || supporters.Contains(g.Claimant!)))
+            {
+                Admit("UN", g.Id);
+                admitted = true;
+            }
+            if (admitted && date.Year >= g.Since.Year + 2 && !memberships.Any(m => m.CountryId == g.Id && m.BodyId == "IMF") &&
+                world.Countries.First(c => c.Id == g.Id).Budget is { PaymentArrears: <= 0 })
+                Admit("IMF", g.Id);
+            governments[i] = g with
+            {
+                Recognition = [.. supporters],
+                UnitedNations = admitted,
+                Claimant = admitted ? null : g.Claimant,
+                Guarantor = sponsor,
+                Status = admitted ? g.Status == "Union" ? "Union" : "Independent" : disputed ? supporters.Count < 3 ? "Unrecognized" : "Partial recognition" : g.Status
+            };
+        }
+        return world with
+        {
+            Constitution = world.Constitution with { Order = order with { Governments = governments.ToImmutable() } },
+            Security = security with { Memberships = memberships.ToImmutable(), DefensePacts = pacts.ToImmutable() },
+            Events = events.ToImmutable()
+        };
+
+        void Admit(string body, string id)
+        {
+            string key = $"{date:yyyyMMdd}/admission/{body}/{id}";
+            memberships.Add(new(key, body, id, date, MembershipStatus.Member, date, "Membership approved", "simulation", false));
+            events.Add(new(key, "organization_membership", date, id, null, body + " · Membership approved",
+                "The government was admitted following international consultations.", null));
+        }
+    }
+}

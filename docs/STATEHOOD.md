@@ -2,9 +2,15 @@
 
 V přehledu dotčené země nebo regionu se po první únorové uzávěrce objeví **Statehood and borders**. Přehled zachycuje poslední posouzení, podporu, účast, stanovisko vlády a rozhodnutí. Události se zobrazují v kronice. Hráč sleduje proces bez možnosti ho vyvolat.
 
-World 2000 obsahuje **75 návrhů**. Z toho 58 může vést ke vzniku samostatného státu, 16 ke vzniku federace a jeden k připojení Severního Irska k Irsku. [Rozšíření o 65 návrhů](STATEHOOD-CATALOG.md) uvádí výchozí preference, dodatečné podmínky a omezení mapy.
+Základní katalog World 2000 obsahuje **75 návrhů**. Z toho 58 může vést ke vzniku samostatného státu, 16 ke vzniku federace a jeden k připojení Severního Irska k Irsku. [Rozšíření o 65 návrhů](STATEHOOD-CATALOG.md) uvádí výchozí preference, dodatečné podmínky a omezení mapy.
 
-## Rozhodování
+## Změny mimo katalog
+
+[Kalibrace a ověření do roku 2026](calibration/world-territories.md) popisují přechodnou správu Východního Timoru a Kosova, vývoj svazku Srbska a Černé Hory, mírovou dohodu pro Jižní Súdán a zvláštní pravidla pro Bougainville. V těchto případech se liší potřebná většina, účast, délka jednání a úloha parlamentu.
+
+V libovolné další oblasti může vzniknout hnutí za autonomii, oddělení nebo připojení k sousednímu státu. Při rozpadu ústřední moci vzniká i několik nástupců najednou. Poslední část přebírá právní kontinuitu původního státu. Ztráta kontroly nad celým územím může vyvolat odchod vlády do exilu. Po postoupení posledního regionu stát zaniká. V archivu zůstávají jeho účty pro historii a případné obnovení.
+
+## Rozhodování v běžném katalogu
 
 Model jednou za rok 2. února vyhodnotí právě uzavřené údaje. Víceletá nálada se mění s náhodným semenem hry. Jednotlivé vlády posuzují svou situaci samostatně. Region potřebuje dostatek obyvatel a ekonomického výkonu. Podporu ovlivňují místní spokojenost, rozdíly v produkci na obyvatele, regionální samospráva, stranické postoje a stabilita. Uzavřený režim může jednání zablokovat. Při mimořádně nízké stabilitě a legitimitě může připustit jednání i bez politické liberalizace. Federální projekt vyžaduje souhlas všech vlád a zohledňuje vzájemnou důvěru, obchod a integrační programy stran.
 
@@ -32,6 +38,8 @@ Výběr území a členství vychází z [mapy scénáře](../data/scenarios/00-
 
 Sjednocení Česka a Slovenska vyžaduje zvláštní politickou příležitost i v období příznivých vztahů. Při nepřetržité způsobilosti k jednání po 25 let vychází pravděpodobnost alespoň jedné příležitosti jako 1 − (1 − 0,0002)²⁵ ≈ 0,499 %. Pro 100 000 semen 0–99 999 a roky 2000–2024 nastala v 473 případech. Tento test izoluje losování při splněných podmínkách. Skutečné sjednocení navíc vyžaduje úspěch hlasování a převzetí pravomocí. Není stanoveno žádné datum změny.
 
+### Historie ladění před změnou pravidel
+
 První pilot rozšířeného katalogu vedl v obou bězích k osamostatnění Grónska i Bougainville. Při nepřetržité způsobilosti k jednání po 25 let by při původní roční sazbě 19 % dostal Bougainville příležitost jednat s pravděpodobností 99,5 %. Roční odhad jsme proto snížili na 6 % a u Grónska z 8 % na 2 %.
 
 Po úpravě prošly obě simulace se semeny 2000 a 2001 ekonomickými a demografickými kontrolami. Každá zahrnovala 9 132 dní, 300 měsíčních uzávěrek, 75 návrhů a 3 470 regionů. Do 1. ledna 2025 se v první osamostatnil Bougainville a ve druhé také Grónsko. Vzniklo tak 199 a 200 vykazujících vlád. Kontrola počtu vlád nově přičítá jen doložená osamostatnění. Žádná federace nevznikla. Dva běhy samy o sobě nestačí k určení četnosti vzácných změn. [Řízené testy](../tests/WorldSim.Tests/ConstitutionTests.cs) proto ověřují také vznik nových států, ratifikaci federace, zamítnutí hlasování a obnovení hry.
@@ -44,4 +52,4 @@ Po úpravě prošly obě simulace se semeny 2000 a 2001 ekonomickými a demograf
 
 **Připojení regionu.** Samotné dobytí zakládá okupaci. Mír může vrátit region původní zemi, předat civilní správu nebo území trvale postoupit. Účinnost postoupení připadá na první den měsíce. Mapa, fiskální příslušnost, populace a průmyslový trh sledují změnu. Místní ceny a zásoby zůstávají ve své původní účetní jednotce. Časové řady v žebříčku začínají po změně hranic, aby změna území nezkreslovala meziroční růst.
 
-Výchozí vlajky pocházejí z atlasu. Nové státy používají [simulované symboly](../web/public/flags/successors.svg) nebo již dostupné regionální a historické symboly. Systém zatím zahrnuje jen uvedené návrhy. Postoupení po míru funguje i mimo tento seznam.
+Výchozí vlajky pocházejí z atlasu. Nové státy používají [simulované symboly](../web/public/flags/successors.svg) nebo již dostupné regionální a historické symboly. Nové státy vzniklé mimo katalog mají společný regionální symbol a vlastní název podle oblasti.

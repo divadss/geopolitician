@@ -23,7 +23,7 @@ public sealed partial class WorldEngine
     // order-of-magnitude assumptions, never an unconditional probability of statehood.
     internal IEnumerable<Initiative> Initiatives()
     {
-        yield return new("CAT", "Catalonia", "cat", 39, .06, ["ESP"], ["ES-B", "ES-GI", "ES-L", "ES-T"]);
+        yield return new("CAT", "Catalonia", "cat", 40, .06, ["ESP"], ["ES-B", "ES-GI", "ES-L", "ES-T"]);
         yield return new("TIB", "Tibet", "tib", 43, .012, ["CHN"], ["CN-XZ"]);
         yield return new("QUE", "Quebec", "ca-qc", 48, .12, ["CAN"], ["CA-QC"]);
         yield return new("BAS", "Basque Country", "bas", 34, .04, ["ESP"], ["ES-VI", "ES-SS", "ES-BI"]);
@@ -40,8 +40,9 @@ public sealed partial class WorldEngine
     internal static bool ConstitutionalOpening(int seed, DateOnly date, string id, double annualOpening) =>
         RandomEventCalendar.Sample(seed, date, "constitutional-opening", id) < annualOpening;
 
-    internal WorldState ReviewConstitution(WorldState world)
+    internal WorldState ReviewConstitution(WorldState world, int? probeSeed = null, Initiative[]? probes = null)
     {
+        int seed = probeSeed ?? _scenario.EventSeed;
         var date = world.Date;
         var old = world.Constitution ?? new([], [], []);
         var processes = old.Processes.ToDictionary(p => p.Id);
@@ -53,8 +54,9 @@ public sealed partial class WorldEngine
         var countries = world.Countries.ToDictionary(c => c.Id);
         var settled = new HashSet<string>();
         var year = date.Year;
-        foreach (var proposal in Initiatives())
+        foreach (var proposal in probes ?? Initiatives())
         {
+            if (proposal.Id == "BOU") continue; // consultative ballot under the peace agreement
             var plan = proposal;
             var prior = processes.GetValueOrDefault(plan.Id);
             if (prior?.Stage is "Reunified" or "Independent" || prior?.Updated >= date || prior?.Stage == "Rejected" && year - prior.Updated.Year < 5) continue;
@@ -80,14 +82,14 @@ public sealed partial class WorldEngine
                     _regionCountries[i] != _countryIndex[plan.Members[0]])) continue;
             var years = 0;
             var members = plan.Members.Select(m => countries[m]).ToArray();
-            bool Unsettled(string id) => (world.Security?.Disputes ?? []).Any(d => d.Involves(id));
+            bool Unsettled(string id) => (world.Security?.Disputes ?? []).Any(d => d.Involves(id) && d.WarSince != null && d.PeaceOn == null);
             var conflict = members.Any(c => Unsettled(c.Id)) ||
                 (world.Security?.Occupations ?? []).Any(o => plan.Regions.Contains(o.RegionId)) ||
                 (world.Security?.Administration ?? []).Any(a => plan.Regions.Contains(a.RegionId)) ||
                 (world.Security?.ContestedControl ?? []).Any(a => plan.Regions.Contains(a.RegionId));
             var blocked = plan.Regions.Length >= _scenario.Countries[_countryIndex[plan.Members[0]]].Regions.Length ||
                 plan.Requirement == Condition.Transfer && world.Security == null ||
-                members.Any(c => c.Institutions?.HasState != true || c.Development == null || c.Politics == null) ||
+                members.Any(c => old.Order?.Status(c.Id)?.Lost == true || c.Institutions?.HasState != true || c.Development == null || c.Politics == null) ||
                 plan.Members.Any(m => settled.Contains(m) || federations.Any(f => f.Id != plan.Id && f.Members.Contains(m)));
             if (blocked || conflict)
             {
@@ -98,7 +100,7 @@ public sealed partial class WorldEngine
             }
             // A multi-year public mood is independent of the annual ballot and reacts gradually.
             var period = new DateOnly(Math.Max(1, year - year % 6), 1, 1);
-            var swing = 32 * (RandomEventCalendar.Sample(_scenario.EventSeed, period, "constitutional-mood", plan.Id) - .5);
+            var swing = 32 * (RandomEventCalendar.Sample(seed, period, "constitutional-mood", plan.Id) - .5);
             var votesByArea = ImmutableArray.CreateBuilder<Mandate>();
             string? obstacle = null;
             foreach (var c in members)
@@ -236,7 +238,7 @@ public sealed partial class WorldEngine
                 {
                     var ballots = mandates.Select(v => v with
                     {
-                        Support = Math.Clamp(v.Support + 6 * (RandomEventCalendar.Sample(_scenario.EventSeed, date,
+                        Support = Math.Clamp(v.Support + 6 * (RandomEventCalendar.Sample(seed, date,
                             "constitutional-vote", plan.Id + v.Member) - .5), 0, 100)
                     }).ToImmutableArray();
                     if (ballots.All(v => v.Support >= 55 && v.Turnout >= 50))
@@ -283,13 +285,14 @@ public sealed partial class WorldEngine
                     else
                     {
                         var state = new Independence(plan.Id, plan.Name, plan.Flag, plan.Members[0], [.. plan.Regions], date);
+                        if (probes == null) state = Settlement(world, state);
                         decisions.Add(state);
                         states.Add(state);
                         Publish("Independent", "The agreed border took effect. Residents and local production stay in place. The new state assumes its share of debt and keeps the existing currency.", prior.Mandates);
                     }
                 }
             }
-            else if (years >= (plan.Requirement == Condition.Mandate ? 3 : 2) && approved && ConstitutionalOpening(_scenario.EventSeed, date, plan.Id, plan.AnnualOpening))
+            else if (years >= (plan.Requirement == Condition.Mandate ? 3 : 2) && approved && ConstitutionalOpening(seed, date, plan.Id, plan.AnnualOpening))
                 Publish("Negotiations", "A sustained majority and government consent opened negotiations on a constitutional settlement.", mandates);
             else
                 Publish("Monitoring", !approved ? obstacle ?? "Institutional consent or economic viability is missing." :
@@ -311,9 +314,12 @@ public sealed partial class WorldEngine
                     [.. plan.Members], [.. plan.Regions], stage, stage == "Rejected" ? 0 : years, date, votes, reason, id);
             }
         }
-        var result = world with { Constitution = new([.. processes.Values], states.ToImmutable(), federations.ToImmutable()), Events = events.ToImmutable() };
+        var result = world with { Constitution = new([.. processes.Values], states.ToImmutable(), federations.ToImmutable()) { Order = old.Order }, Events = events.ToImmutable() };
+        // Conditional sensitivity experiments hold the February economy fixed and
+        // reproduce the electoral stages without reassigning stocks.
+        if (probes != null) return result;
         foreach (var decision in decisions) result = Separate(result, decision);
-        return result;
+        return ReviewStatehood(result);
 
         double Trust(CountryState c, string partner)
         {

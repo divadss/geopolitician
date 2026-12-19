@@ -280,6 +280,11 @@ function applyShades(view: MapLibreMap, source: keyof typeof applied, next: Map<
   applied[source] = next
 }
 
+const controlPatterns = computed(() => [
+  ...props.occupations.map(o => ({ ...o, width: 4 })),
+  ...(props.constitution?.order?.zones ?? []).filter(z => z.share > 0 && !props.occupations.some(o => o.regionId === z.region))
+    .map(z => ({ regionId: z.region, sovereign: z.sovereign, controller: z.controller, width: Math.min(7, Math.max(1, Math.round(8 * z.share))) })),
+])
 const countryPalette = new Map<string, string>([
   ['CAT', '#bf8747'], ['TIB', '#ce9874'], ['QUE', '#6791ba'], ['BAS', '#3e926d'],
   ['COR', '#95739e'], ['FLA', '#c4aa43'], ['ACE', '#b86d67'], ['KRD', '#75a582'],
@@ -296,10 +301,10 @@ function styleTerritorialControl() {
     countryPalette.set(entity.id, 'hsl(' + hue + ', 39%, 56%)')
   }
   const occupationIds: string[] = []
-  for (const item of props.occupations) {
-    const pattern = 'occupation-' + item.sovereign + '-' + item.controller
+  for (const item of controlPatterns.value) {
+    const pattern = 'occupation-' + item.sovereign + '-' + item.controller + '-' + item.width
     const sovereign = countryPalette.get(item.sovereign)
-    const controller = countryPalette.get(item.controller)
+    const controller = countryPalette.get(item.controller) ?? '#b77d42'
     if (!sovereign || !controller) continue
     if (!active.hasImage(pattern)) {
       const size = 16
@@ -309,7 +314,7 @@ function styleTerritorialControl() {
       if (!context) continue
       for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
-          context.fillStyle = (x + y) % 8 < 4 ? sovereign : controller
+          context.fillStyle = (x + y) % 8 < item.width ? controller : sovereign
           context.fillRect(x, y, 1, 1)
         }
       }
@@ -404,10 +409,10 @@ function styleMap() {
   const regionSelected = !!owner && owner !== props.selected
   for (const [layer, show] of [
     ['administration-fill', props.administrationRegions.length], ['administration-outline', props.administrationRegions.length],
-    ['occupation-fill', props.occupations.length], ['cession-fill', props.cessions.length],
+    ['occupation-fill', controlPatterns.value.length], ['cession-fill', props.cessions.length],
     ['contested-outline', props.contestedRegions.length], ['opposition-outline', props.oppositionRegions.length], ['regions-selected', regionSelected],
   ] as const) layout(layer, 'visibility', show ? 'visible' : 'none')
-  if ((regionVisible || regionSelected || props.administrationRegions.length || props.occupations.length || props.cessions.length || props.contestedRegions.length || props.oppositionRegions.length) && !regionsRequested) {
+  if ((regionVisible || regionSelected || props.administrationRegions.length || controlPatterns.value.length || props.cessions.length || props.contestedRegions.length || props.oppositionRegions.length) && !regionsRequested) {
     regionsRequested = true
     if (!useTiles) map.getSource<GeoJSONSource>('regions')?.setData(mapPath('regions.geojson'))
   }
@@ -500,7 +505,8 @@ function styleMap() {
   if (placesVisible) filterLayer('places', ['<=', ['get', 'zoom'], zoom.value])
   paintLabelOpacity()
   const pixelsPerWorldPixel = 2 ** zoom.value
-  const members = props.constitution?.federations.flatMap(f => f.members) ?? []
+  const identities = props.constitution?.order?.governments ?? []
+  const members = [...props.constitution?.federations.flatMap(f => f.members) ?? [], ...identities.map(g => g.id)]
   layout('sovereign-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
   if (props.politicalNames) {
     if (regionVisible) filterLayer('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
@@ -512,7 +518,9 @@ function styleMap() {
     filterLayer('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
   }
   const labels = [
-    ...(props.constitution?.states ?? []).map(s => ({ id: s.id, name: s.name, size: 0.95 })),
+    ...(props.constitution?.states ?? []).filter(s => !members.includes(s.id)).map(s => ({ id: s.id, name: displayCountry(s), size: 0.95 })),
+    ...identities.filter(g => !g.lost && !props.constitution?.federations.some(f => f.members.includes(g.id)))
+      .map(g => ({ id: g.id, name: displayCountry(g), size: 0.95 })),
     ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15 })),
   ]
   const source = map.getSource<GeoJSONSource>('sovereign-labels')
@@ -1858,7 +1866,7 @@ watch([
   () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
   () => props.politicalNames,
   () => props.administrationRegions.join(','),
-  () => JSON.stringify([props.occupations, props.cessions, props.contestedRegions, props.oppositionRegions]),
+  () => JSON.stringify([controlPatterns.value, props.cessions, props.contestedRegions, props.oppositionRegions]),
   countryShades, regionShades,
 ], styleMap)
 watch([() => props.powerRoutes, () => prefs.language], drawPowerRoutes)

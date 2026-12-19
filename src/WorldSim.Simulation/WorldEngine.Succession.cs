@@ -5,6 +5,27 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    private Independence Settlement(WorldState world, Independence state, RegionalMovement? movement = null)
+    {
+        var network = _scenario.Security?.FormationNetwork;
+        var ids = state.Regions.ToHashSet();
+        bool port = network?.Ports?.Any(ids.Contains) == true;
+        var adjacent = (network?.Links ?? []).Where(l => !l.SeaCrossing && ids.Contains(l.From) != ids.Contains(l.To))
+            .Select(l => ids.Contains(l.From) ? l.To : l.From).Where(_regionIndex.ContainsKey)
+            .Select(id => _scenario.Countries[_regionCountries[_regionIndex[id]]].Id).ToHashSet();
+        // Continuing access to a port is negotiated with a bordering government.
+        bool Coastal(string id) => _scenario.Countries[_countryIndex[id]].Regions
+            .Any(r => !ids.Contains(r.Id) && network?.Ports?.Contains(r.Id) == true);
+        var partner = port ? null : adjacent.Where(Coastal).Where(id =>
+            !world.Security!.Disputes.Any(d => d.Opposes(id, state.Parent)) &&
+            (id == state.Parent ? movement?.Phase != "Insurgency" : AccessModel.Affinity(_scenario, world, id, state.Parent) >= 0))
+            .OrderByDescending(id => id == movement?.Partner).ThenByDescending(id => id == state.Parent)
+            .ThenBy(id => id, StringComparer.Ordinal).FirstOrDefault();
+        var endowment = state.Regions.Average(id => world.Regions[_regionIndex[id]].Community?.Resources ?? .5);
+        var local = movement?.ResourceShare ?? Math.Clamp(.4 + .4 * endowment, .25, .85);
+        return state with { Terms = new(local, partner, port) };
+    }
+
     // Effective after the monthly close. Historical flows stay with the government
     // that reported them. Only opening stocks are divided between the two successors.
     private WorldState Separate(WorldState world, Independence state)
@@ -18,6 +39,9 @@ public sealed partial class WorldEngine
         var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var people = regions.Sum(r => Math.Max(0, _regions[_regionIndex[r.Id]].Population + presence.GetValueOrDefault(r.Id)));
         var share = (double)people / observed.Population;
+        // The resource fund follows the negotiated entitlement. Other assets follow residence.
+        var entitlement = state.Terms?.ResourceShare ?? .5;
+        var fundShare = share * entitlement / Math.Max(1e-9, share * entitlement + (1 - share) * (1 - entitlement));
         var currency = _countryCurrencies[index];
         var output = regions.Sum(r => r.NominalOutput) / world.Currencies[currency].UnitsPerDollar;
         var real = regions.Sum(r => r.RealOutput) / _scenario.Currencies[currency].UnitsPerDollar;
@@ -54,6 +78,7 @@ public sealed partial class WorldEngine
                     Seniors = seniors,
                     WorkingAge = pop - children - seniors,
                     Bands = ages.Bands is { } bands ? [.. bands.Select(b => b * f)] : null,
+                    YearCohorts = ages.YearCohorts is { } cohorts ? [.. cohorts.Select(b => b * f)] : null,
                     ChildRemainder = ages.ChildRemainder * f,
                     SeniorRemainder = ages.SeniorRemainder * f
                 },
@@ -67,13 +92,13 @@ public sealed partial class WorldEngine
             if (!child) return b with
             {
                 Cash = b.Cash * (1 - share),
-                StabilizationFund = b.StabilizationFund * (1 - share),
+                StabilizationFund = b.StabilizationFund * (1 - fundShare),
                 ForeignFundUsd = b.ForeignFundUsd * (1 - share),
                 PaymentArrears = b.PaymentArrears * (1 - share)
             };
             return new(0, 0, 0, 0, 0, 0, b.Cash * share, DebtCoupon: b.DebtCoupon, PaymentArrears: b.PaymentArrears * share)
             {
-                StabilizationFund = b.StabilizationFund * share,
+                StabilizationFund = b.StabilizationFund * fundShare,
                 ForeignFundUsd = b.ForeignFundUsd * share
             };
         }
@@ -107,6 +132,7 @@ public sealed partial class WorldEngine
             EconomyReport = parent.EconomyReport is { } e ? e with
             {
                 External = e.External with { ReservesUsd = e.External.ReservesUsd - reserve },
+                PreviousPrices = e.PreviousPrices ?? [.. e.History.TakeLast(12).Select(p => p.Prices)],
                 History = [e.History[^1]],
                 Treasury = e.Treasury with
                 {
@@ -116,7 +142,7 @@ public sealed partial class WorldEngine
                     ShortBonds = e.Treasury.ShortBonds * (1 - share),
                     MediumBonds = e.Treasury.MediumBonds * (1 - share),
                     LongBonds = e.Treasury.LongBonds * (1 - share),
-                    FundBalance = e.Treasury.FundBalance * (1 - share)
+                    FundBalance = e.Treasury.FundBalance * (1 - fundShare)
                 }
             } : null
         };
@@ -142,6 +168,18 @@ public sealed partial class WorldEngine
             };
         }
         var security = world.Security;
+        if (security != null && _scenario.Security is { } rules)
+        {
+            var definition = _scenario.Countries[index];
+            if (world.Countries.Length > _scenario.Countries.Length)
+            {
+                var transferred = world.Constitution?.States.Where(s => s.Parent == parent.Id && s.Since == world.Date && s.Id != state.Id &&
+                    world.Countries.Any(c => c.Id == s.Id)).SelectMany(s => s.Regions).ToHashSet();
+                if (transferred?.Count > 0) definition = definition with { Regions = [.. definition.Regions.Where(r => !transferred.Contains(r.Id))] };
+            }
+            security = MilitarySuccession.Divide(security, rules, definition, state, share,
+                world.Constitution?.Order?.Movements.FirstOrDefault(m => m.Id == state.Id)?.Defectors ?? 0);
+        }
         if (security?.NuclearAffairs is { } diplomacy)
         {
             // A successor starts without the predecessor's treaty commitments.

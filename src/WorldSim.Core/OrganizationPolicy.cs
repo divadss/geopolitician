@@ -14,9 +14,15 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
     public static HashSet<string> Roster(Scenario scenario, WorldState world, string body)
     {
         if (!Active(body)) return [];
+        HashSet<string> ExcludeDissolved(HashSet<string> roster)
+        {
+            foreach (var government in world.Constitution?.Order?.Governments ?? [])
+                if (government.Status == "Dissolved") roster.Remove(government.Id);
+            return roster;
+        }
         var votes = scenario.Security?.VotingBodies?.FirstOrDefault(b => b.Id == body);
         if (votes != null)
-            return [.. votes.EligibleSeats(world.Date, world.Security?.Memberships ?? []).Select(s => s.CountryId)];
+            return ExcludeDissolved([.. votes.EligibleSeats(world.Date, world.Security?.Memberships ?? []).Select(s => s.CountryId)]);
         var catalog = scenario.History?.Organizations.FirstOrDefault(o => o.Id == body);
         if (catalog == null || catalog.EffectiveSince > world.Date) return [];
         var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
@@ -32,7 +38,7 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
             }
         foreach (var action in world.Organizations?.Suspensions ?? [])
             if (action.Body == body) members.Remove(action.Country);
-        return members;
+        return ExcludeDissolved(members);
     }
 
     public static double AseanReduction(DateOnly start, DateOnly month) =>

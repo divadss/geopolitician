@@ -39,7 +39,8 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     if (!w) return ''
     const extra = w.revision - Date.parse(w.date) / 86400000
     return [w.branchId, w.date.slice(0, 7), extra, w.constitution?.states.length,
-      w.constitution?.federations.length, w.administration?.length].join('/')
+      w.constitution?.federations.length, w.constitution?.order?.governments.map(g => g.id + g.status).join(','),
+      w.administration?.length].join('/')
   })
   watch([scenario, date, period, retry, details], async (current, previous, clean) => {
     const changed = current.slice(0, 4).some((value, i) => value !== previous[i])

@@ -1,0 +1,113 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class MilitarySuccession
+{
+    internal static SecurityState Divide(SecurityState security, SecurityDefinition rules, CountryDefinition parent,
+        Independence state, double budgetShare, int defectors)
+    {
+        var force = security.Defense.FirstOrDefault(d => d.CountryId == state.Parent);
+        if (force?.Composition is not { } roster) return security;
+        var ids = state.Regions.ToHashSet();
+        var split = ForcePartition.From(parent, state, rules);
+        var original = ArmyFormations.For(roster);
+        var baseRegion = parent.Regions.Where(r => ids.Contains(r.Id)).MaxBy(r => r.Population)!.Id;
+        var fallback = parent.Regions.Where(r => !ids.Contains(r.Id)).MaxBy(r => r.Population)!.Id;
+        var originalPorts = rules.FormationNetwork?.Ports ?? [];
+        var bases = parent.Regions.Where(r => originalPorts.Contains(r.Id)).Select(r => r.Id).ToArray();
+        var departing = new List<ArmyFormation>();
+        var retained = new List<ArmyFormation>();
+        var left = defectors;
+        foreach (var group in original)
+        {
+            bool local = ids.Contains(group.Home);
+            bool ship = group.Branch == MilitaryBranch.Navy;
+            int n = ship ? local ? group.Personnel : 0 : split.Part(group.Personnel, true);
+            if (!ship && group.Branch == MilitaryBranch.Land && left > 0)
+            {
+                int extra = Math.Min(left, group.Personnel - n);
+                n += extra;
+                left -= extra;
+            }
+            if (group.EquipmentPurchaseId.HasValue) n = local ? group.Personnel : 0;
+            if (n > 0)
+            {
+                string home = local ? group.Home : baseRegion;
+                departing.Add(group with
+                {
+                    Id = state.Id + "-" + group.Id,
+                    Personnel = n,
+                    HomeRegionId = home,
+                    RegionId = home,
+                    Movement = null,
+                    Mission = null,
+                    DetachmentOf = null
+                });
+            }
+            if (n == group.Personnel) continue;
+            var back = ship ? bases.FirstOrDefault(id => !ids.Contains(id)) ?? fallback : fallback;
+            retained.Add(local ? group with
+            {
+                Personnel = group.Personnel - n,
+                HomeRegionId = back,
+                RegionId = back,
+                Movement = null,
+                Mission = null,
+                DetachmentOf = null
+            } :
+                group with { Personnel = group.Personnel - n });
+        }
+        DefenseState Portion(bool child)
+        {
+            var groups = child ? departing : retained;
+            var f = child ? budgetShare : 1 - budgetShare;
+            var branches = roster.Services.Select(s =>
+            {
+                var branch = s.Plan.Branch;
+                int assigned = original.Where(g => g.Branch == branch).Sum(g => g.Personnel);
+                int pool = Math.Max(0, (s.Plan.Personnel ?? 0) - assigned);
+                int unassigned = branch == MilitaryBranch.Unallocated ? child ? 0 : pool : split.Part(pool, child);
+                int n = groups.Where(g => g.Branch == branch).Sum(g => g.Personnel) + unassigned;
+                var plan = split.Plan(s.Plan, child) with { Personnel = n };
+                return new ServiceAccounts(plan, s.Approved * f);
+            }).ToImmutableArray();
+            int active = branches.Sum(s => s.Plan.Personnel ?? 0);
+            var composition = ArmyFormations.Apply(roster with
+            {
+                Services = branches,
+                Presence = [],
+                CarrierAirGroups = child ? null : roster.CarrierAirGroups,
+                UnassignedPersonnel = active - groups.Sum(g => g.Personnel)
+            }, groups, state.Since);
+            var result = child ? new DefenseState(state.Id, 0, 0, 0, force.Readiness * .85,
+                ServiceSystem: force.ServiceSystem, CommitmentMonths: force.CommitmentMonths) : force;
+            return result with
+            {
+                ActivePersonnel = active,
+                Reserves = branches.Sum(s => s.Plan.Reserves ?? 0),
+                ApprovedMonthlyBudget = force.ApprovedMonthlyBudget * f,
+                Composition = composition,
+                StandingPayroll = force.StandingPayroll * f,
+                Service = null,
+                RegionalStaff = null,
+                EquipmentPurchases = force.EquipmentPurchases is { } orders ?
+                    [.. orders.Where(p => ids.Contains(p.RegionId) == child)] : null
+            };
+        }
+        var stations = security.Stations;
+        if (stations != null)
+            stations = stations with
+            {
+                Sites = [.. stations.Sites.Select(s => !ids.Contains(s.Region) ? s : s with
+                {
+                    Country = s.Country == state.Parent ? state.Id : s.Country, Host = state.Id,
+                    Permanent = s.Country == state.Parent ? departing.Where(g => g.Home == s.Region && g.Branch == s.Branch).Sum(g => g.Personnel) : s.Permanent
+                })],
+                Agreements = [.. stations.Agreements.Select(a => a.Host == state.Parent && ids.Contains(a.Region)
+                    ? a with { Ended = state.Since, Reason = "Change of sovereignty" } : a)]
+            };
+        return security with { Defense = security.Defense.Replace(force, Portion(false)).Add(Portion(true)), Stations = stations };
+    }
+}

@@ -51,6 +51,7 @@ internal static class RankingViews
         for (var index = 0; index < world.Countries.Length; index++)
         {
             var c = world.Countries[index];
+            if (world.Constitution?.Order?.Status(c.Id)?.Lost == true) continue;
             var def = scenario.Countries[index];
             var federation = membership.GetValueOrDefault(c.Id);
             if (federation != null && federation.Chair != c.Id) continue;

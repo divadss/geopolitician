@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue'
-import { prefs, displayCountry, czechName } from './preferences'
+import { prefs, displayCountry } from './preferences'
 
 import { czechPlaces, czechRegions } from './place-labels'
 export { czechPlaces } from './place-labels'
@@ -11,7 +11,8 @@ export function indexCountryNames(countries: { id: string; name: string }[]) {
   countryIds.value = new Map(countries.map(country => [country.name, country.id]))
 }
 export function localCountry(name: string) {
-  return prefs.language === 'cs' ? czechName(countryIds.value.get(name)) ?? name : name
+  const id = countryIds.value.get(name)
+  return id ? displayCountry({ id, name }) : name
 }
 
 export function localPlace(name:string): string {

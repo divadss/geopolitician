@@ -52,7 +52,11 @@ export function concerns(e: WorldEvent, ids: string[]) {
     !!e.reports?.some(r => ids.includes(r.countryId) || !!r.partnerCountryId && ids.includes(r.partnerCountryId))
 }
 export function displayCountry(c:{id:string;name:string;flag?:string|null}) {
-  return prefs.language==='cs' ? czechName(c.id) ?? c.name : c.name
+  if (prefs.language !== 'cs') return c.name
+  if (c.flag === 'sim-regional') return c.name
+  if (c.id === 'SRB' && c.name === 'Serbia') return 'Srbsko'
+  if (c.id === 'SRB' && c.name === 'Serbia and Montenegro') return 'Srbsko a Černá Hora'
+  return czechName(c.id) ?? c.name
 }
 export const compact = (value: number) => new Intl.NumberFormat(prefs.language, { notation: 'compact', maximumFractionDigits: 2 }).format(value)
 export function currency(usd: number, rates: { currency: string; unitsPerDollar: number }[]) {

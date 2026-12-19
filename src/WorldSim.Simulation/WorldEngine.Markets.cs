@@ -444,7 +444,13 @@ public sealed partial class WorldEngine
             { Employment = observation.Employment, EmployedPeople = employed };
             var history = comparable.Add(point);
             if (history.Length > 13) history = history.RemoveAt(0);
-            var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) : null;
+            // The producer and labour series restart when borders move. For CPI
+            // retain the actual lagged price indices of the continuing administration.
+            var prices = old?.PreviousPrices;
+            if (comparable.Length == 0 && prices == null && old?.History.Length > 0)
+                prices = [.. old.History.TakeLast(12).Select(p => p.Prices)];
+            var inflation = history.Length >= 13 ? MarketDynamics.Growth(point.Prices, history[^13].Prices) :
+                prices is { Length: 12 } earlier ? MarketDynamics.Growth(point.Prices, earlier[0]) : null;
             var wageGrowth = history.Length >= 13 ? MarketDynamics.Growth(point.RealWage, history[^13].RealWage) : null;
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var anchor = _currencyAnchors[currency];
@@ -549,6 +555,8 @@ public sealed partial class WorldEngine
                     IndustrialDutyUsd = contracts[index].Sum(c => c.DeliveredUsd * c.Tariff),
                     RedirectedUsd = contracts[index].Sum(c => c.RedirectedUsd)
                 });
+            if (history.Length < 13 && prices is { } past)
+                report = report with { PreviousPrices = [.. past.TakeLast(11), point.Prices] };
             if (MatureEconomy.Applies(country.Id))
             {
                 var sheet = MatureEconomy.Close(country, report, opening.Currencies[currency].PolicyRate, quote,

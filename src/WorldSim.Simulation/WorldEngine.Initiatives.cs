@@ -12,10 +12,10 @@ public sealed partial class WorldEngine
     // Keep identifiers stable for saved games, the map and seeded draws.
     private static readonly Initiative[] AdditionalInitiatives =
     [
-        new("SCO", "Scotland", "sim-sco", 40, .09, ["GBR"], ["GB-ABD", "GB-ANS", "GB-AGB", "GB-DGY", "GB-EAY", "GB-FIF", "GB-HLD", "GB-MRY", "GB-ELS", "GB-PKN", "GB-SCB", "GB-ZET", "GB-SAY", "GB-SLK", "GB-STG", "GB-ABE", "GB-CLK", "GB-DND", "GB-ELN", "GB-NLK", "GB-ORK"], Condition.Mandate),
+        new("SCO", "Scotland", "sim-sco", 43, .09, ["GBR"], ["GB-ABD", "GB-ANS", "GB-AGB", "GB-DGY", "GB-EAY", "GB-FIF", "GB-HLD", "GB-MRY", "GB-ELS", "GB-PKN", "GB-SCB", "GB-ZET", "GB-SAY", "GB-SLK", "GB-STG", "GB-ABE", "GB-CLK", "GB-DND", "GB-ELN", "GB-NLK", "GB-ORK"], Condition.Mandate),
         new("WLS", "Wales", "sim-wls", 25, .018, ["GBR"], ["GB-CMN", "GB-CGN", "GB-CWY", "GB-DEN", "GB-GWN", "GB-MON", "GB-PEM", "GB-POW", "GB-AGY", "GB-RCT", "GB-FLN", "GB-WRX"], Condition.Services),
         new("CRN", "Cornwall", "sim-crn", 14, .0004, ["GBR"], ["GB-CON"], Condition.Crisis),
-        new("XGL", "Greenland", "gl", 53, .02, ["DNK"], ["GRL"], Condition.Revenue),
+        new("XGL", "Greenland", "gl", 53, .009, ["DNK"], ["GRL"], Condition.Revenue),
         new("XFO", "Faroe Islands", "fo", 45, .08, ["DNK"], ["FRO"], Condition.Revenue),
         new("XAL", "Åland", "ax", 19, .0004, ["FIN"], ["ALD"], Condition.Autonomy),
         new("GAL", "Galicia", "sim-gal", 23, .011, ["ESP"], ["ES-C", "ES-LU", "ES-OR", "ES-PO"], Condition.Fiscal),

@@ -51,7 +51,8 @@ internal sealed class CollectiveDefense(Scenario scenario)
             {
                 var pact = pacts[i];
                 if (pact.DissolvedOn != null || !pact.Members.Contains(defender) || pact.Since > d.WarSince ||
-                    pact.Id == "japanTreaty" && defender != "JPN") continue;
+                    pact.Id == "japanTreaty" && defender != "JPN" ||
+                    pact.Id.StartsWith("guarantee-", StringComparison.Ordinal) && defender != pact.Members[0]) continue;
                 var external = !signatories.Overlaps(pact.Members);
                 var session = $"{date:yyyyMMdd}/council/{episode}/{pact.Id}";
                 var prior = consulted.FirstOrDefault(c => c.Treaty == pact.Name);

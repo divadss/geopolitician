@@ -6,10 +6,10 @@ Scénáře vycházejí ze schváleného seznamu hypotetických změn. Třída A 
 
 | # | Návrh | ID | Dotčené země | Třída | Základ | Jednání | Podmínka |
 | ---: | --- | --- | --- | --- | ---: | ---: | --- |
-| 1 | Skotsko | SCO | GBR | A | 40 | 9 % | Mandate |
+| 1 | Skotsko | SCO | GBR | A | 43 | 9 % | Mandate |
 | 2 | Wales | WLS | GBR | B | 25 | 1,8 % | Services |
 | 3 | Cornwall | CRN | GBR | C | 14 | 0,04 % | Crisis |
-| 4 | Grónsko | XGL | DNK | A | 53 | 2 % | Revenue |
+| 4 | Grónsko | XGL | DNK | A | 53 | 0,9 % | Revenue |
 | 5 | Faerské ostrovy | XFO | DNK | A | 45 | 8 % | Revenue |
 | 6 | Ålandy | XAL | FIN | C | 19 | 0,04 % | Autonomy |
 | 7 | Galicie | GAL | ESP | B | 23 | 1,1 % | Fiscal |
@@ -42,7 +42,7 @@ Scénáře vycházejí ze schváleného seznamu hypotetických změn. Třída A 
 | 34 | Ásám | ASS | IND | C | 21 | 0,07 % | Crisis |
 | 35 | Šanský stát | XSH | MMR | B | 32 | 1,8 % | Autonomy |
 | 36 | Kačjinský stát | KAC | MMR | B | 35 | 2,1 % | Fiscal |
-| 37 | Bougainville | BOU | PNG | A | 65 | 6 % | Mandate |
+| 37 | Bougainville | BOU | PNG | A | 86 | od roku 2019 | [Poradní referendum a ratifikace](calibration/world-territories.md) |
 | 38 | Nová Kaledonie | XNC | FRA | A | 41 | 11 % | Mandate |
 | 39 | Francouzská Polynésie | XPF | FRA | B | 33 | 2,7 % | Revenue |
 | 40 | Západní Austrálie | WAU | AUS | C | 17 | 0,05 % | Crisis |
@@ -90,4 +90,4 @@ Scénáře vycházejí ze schváleného seznamu hypotetických změn. Třída A 
 
 Hranice Skotska, Walesu a Severního Irska odpovídají dostupným oblastem mapy. Biafra pokrývá pět jihovýchodních států Nigérie. Ålandy mají v mapě pouze 679 obyvatel, takže jejich ekonomická váha je podhodnocená. Pro Ålandy a Faerské ostrovy místo minima 50 000 obyvatel platí kladná populace, pokrytí služeb alespoň 50 % a běžný test ekonomického výkonu.
 
-Jedna země může dokončit nejvýše jednu změnu v témže ročním hodnocení. V případě souběhu má přednost dřívější položka katalogu. Další federace zahrne jen zbývající území členů. Samostatný stát nepřejímá hlas bývalého správce. Již existující federace brání souběžnému členství v jiné federaci i samostatnému vystoupení regionu.
+V běžném ústavním procesu může země dokončit nejvýše jednu změnu v témže ročním hodnocení. Při rozpadu ústřední vlády může odpadnout několik oblastí současně. V případě souběhu má přednost dřívější položka katalogu. Další federace zahrne jen zbývající území členů. Samostatný stát nepřejímá hlas bývalého správce. Již existující federace brání souběžnému členství v jiné federaci i samostatnému vystoupení regionu.
