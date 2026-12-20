@@ -59,7 +59,9 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private readonly EconomicReport economy = state.EconomyReport!;
     private readonly Development society = state.Development!;
     private readonly List<PoliticalRecord> records = [];
-    private readonly PoliticalSystem system = PoliticalBallots.Law(
+    private readonly PoliticalSystem system = state.Institutions?.Government is { NewConstitution: true } charter
+        ? new(charter.Suspended || charter.Level == RegimeState.Closed ? "Internal appointment" : "Largest remainder", 0, 0, false)
+        : PoliticalBallots.Law(
         PoliticalBallots.Rules(country, state.Institutions!.Practice.Axes.Competition), country.Id,
         country.Id == "ITA" && state.Assembly is { } chamber ? chamber.Election : date);
     private double Draw(string key) => RandomEventCalendar.Sample(seed, date, key, country.Id);
@@ -151,10 +153,12 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             };
         }
         var parties = Organize(power, memory, issue);
-        var snapshot = country.Id == "USA" ? regions.ToArray() : null;
+        var suspended = state.Institutions?.Government?.Suspended == true;
+        var originalCharter = state.Institutions?.Government?.NewConstitution != true;
+        var snapshot = country.Id == "USA" && originalCharter ? regions.ToArray() : null;
         var electorate = Survey(snapshot ?? regions, parties, power, memory);
         var polls = Polls(parties, electorate.Regions, power);
-        if (country.Id == "JPN" && state.Assembly is { Cabinet.Count: > 0, Pending: null } diet &&
+        if (originalCharter && country.Id == "JPN" && state.Assembly is { Cabinet.Count: > 0, Pending: null } diet &&
             polls.FirstOrDefault(p => p.Id == diet.Cabinet[0]) is { } governing &&
             prior?.Parties.FirstOrDefault(p => p.Id == governing.Id) is { } former &&
             governing.Leader.Name != former.Leader.Name && diet.Cabinet.Sum(id => diet.Seats.GetValueOrDefault(id)) > diet.Seats.Values.Sum() / 2)
@@ -163,7 +167,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             succession = true;
             Record("Cabinet", governing.Name, true);
         }
-        presidential = Negotiate(polls, power);
+        presidential = originalCharter ? Negotiate(polls, power) : null;
         if (presidential != null)
         {
             var drag = presidential.Crisis ? 3 : presidential.MinorityMonths > 0 ? .55 : -.22;
@@ -172,7 +176,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
                 Record("Cabinet", "Presidential coalition crisis", true);
         }
         var cabinet = Ministers(polls, power);
-        if (date.Month == 10 && power.Competition >= 38 && polls.Any(p => p.Admitted) && date.Year % 2 == 0)
+        if (!suspended && date.Month == 10 && power.Competition >= 38 && polls.Any(p => p.Admitted) && date.Year % 2 == 0)
             Record(date.Year % 4 == 0 ? "Regional election" : "Municipal election",
                 $"Results recorded for {electorate.Regions.Length} regions.");
         var trust = Adjust(prior?.Trust ?? 60, .4 * memory + .35 * cabinet.Average(m => m.Integrity)
@@ -185,13 +189,13 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             if (congress.Appropriations != (prior?.Congress?.Appropriations ?? "Funded"))
                 Record("Federal budget", congress.Appropriations, true);
         }
-        var senate = congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
+        var senate = !originalCharter ? null : congress?.Senators.CountBy(s => s.Party).ToDictionary() ?? RenewUpper(polls);
         Programme(polls, issue);
         var laws = Legislate(polls, cabinet, senate, power, issue, trust, congress, electorate.Regions);
-        var assembly = Floor(ref polls);
+        var assembly = !originalCharter ? state.Assembly : Floor(ref polls);
         // Where there is no competitive election calendar a closed legislature
         // confirms its slate. No fictitious votes or opposition seats are added.
-        if (system.Method == "Non-competitive selection" && assembly is { } chamber &&
+        if (!suspended && system.Method == "Non-competitive selection" && assembly is { } chamber &&
             country.Access != null && country.Assembly?.Opening is { } opening && date.Month == opening.Date.Month &&
             date.Year > opening.Date.Year && (date.Year - opening.Date.Year) % 5 == 0)
         {
@@ -214,7 +218,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             assembly?.Caretaker == true ? "Caretaker" : assembly?.Pending is not null ? "Negotiations" :
             partners.Count == 0 ? power.Pillar : assembly?.Confidence != null ? "Confidence and supply" :
             !majority ? "Minority cabinet" : partners.Count > 1 ? "Majority coalition" : "Single-party majority";
-        if (country.Id == "CHE")
+        if (originalCharter && country.Id == "CHE")
         {
             agreement = "Federal Council";
             var chair = SwissInstitutions.Chair(cabinet, date.Year);
@@ -229,7 +233,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             Record("Legislative election", state.LegislativeWinner?.Party ?? "Individual candidates");
         var institutions = EconomicReform(laws.Institutions, power, polls);
         var adopted = false;
-        if (country.Id == "BTN" && power.Pillar == "Royal court" && assembly != null)
+        if (originalCharter && country.Id == "BTN" && power.Pillar == "Royal court" && assembly != null)
         {
             var previous = power.CharterMonths;
             (power, institutions) = RoyalReform.Advance(power, institutions, date);
@@ -255,7 +259,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             ElectionCycle = callEarly ? state.ElectionCycle! with { EarlyElectionCalledOn = date } : state.ElectionCycle,
             NextElection = callEarly ? date.AddDays(60) : state.NextElection
         };
-        if (country.Id == "CHE")
+        if (originalCharter && country.Id == "CHE")
             result = result with { NationalOffice = new(null, new DateOnly(date.Year, 1, 1), power.Leader.Name) };
         else if (succession)
         {

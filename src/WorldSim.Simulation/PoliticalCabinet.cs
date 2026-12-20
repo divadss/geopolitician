@@ -76,7 +76,7 @@ internal sealed partial class PoliticalMonth
         var welfare = partner.Length == 0 ? lead.Program.Welfare : partner.Average(p => p.Program.Welfare);
         // A temporary vacancy is not the permanent council of a system without
         // a legislature. Already enacted measures can continue to take effect.
-        var mandate = (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
+        var mandate = state.Institutions?.Government?.Suspended != true && (country.Assembly == null || assembly != null) && assembly?.Provisional != true &&
             state.ElectionCycle is not ({ SuspendedOn: not null } or { ReviewOn: not null } or { RerunOrderedOn: not null });
         var council = assembly is null || !assembly.Seats.Keys.Any(id => parties.Any(p => p.Id == id));
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;

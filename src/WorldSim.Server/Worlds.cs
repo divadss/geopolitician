@@ -372,6 +372,10 @@ internal static class WorldViews
 
     private static OfficeView? DescribeLeader(CountryDefinition definition, CountryState state)
     {
+        if (state.Institutions?.Government is { NewConstitution: true } order)
+            return order.Suspended || order.GoverningParty == null ? null :
+                new(order.System == RegimeState.Presidential ? "President" : "Prime Minister",
+                    PoliticalViews.OfficeParty(state, definition), state.NationalOffice?.InOfficeSince ?? order.Since);
         if (definition.Leadership is not { } leadership ||
             (!leadership.SeparateOffice && (state.ExecutiveCycle is not null || state.ParliamentaryOffices is not null)))
         {
@@ -428,6 +432,8 @@ internal static class WorldViews
         var termYears = cycle.CurrentTermYears ?? law.TermYears;
         var pending = cycle.PendingTransition;
         var rules = law.RulesFor(date, cycle.NextElection);
+        if (state.Institutions?.Government?.UnlimitedTerms == true)
+            rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
         var nextTermYears = pending?.TermYears ?? rules.TermYears;
         var holder = cycle.Officeholder;
         var openingAffiliation = holder.Name == law.OpeningOfficeholder.Name ? definition.Affiliations?.Executive : null;
@@ -916,7 +922,12 @@ internal static class WorldViews
                         .Where(f => f.Supplier == definition.Id).Select(f => new PowerSale(pair.Key, f))).ToArray() : null),
                 regions, selected && isState ? state.Budget : null, nationalTourism,
                 nationalServices,
-                isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
+                isState && government?.Government is { NewConstitution: true } replacement
+                    ? replacement.Suspended || state.NextElection == DateOnly.MaxValue ? null :
+                        new ElectionView(replacement.System == RegimeState.Presidential ? "Presidential election" : "National Assembly",
+                            4, state.NextElection, false, false, false, false,
+                            false, replacement.System == RegimeState.Parliamentary, null, null, false)
+                    : isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
                     ? new ElectionView(definition.Assembly?.Chamber ?? law.Chamber, cycle.TermYears,
                         state.NextElection == DateOnly.MaxValue ? null : state.NextElection,
                         law.IsObservedPoll(cycle.LastElection, state.NextElection), cycle.EarlyElectionCalledOn.HasValue, law.TermIsMaximum,
@@ -928,8 +939,10 @@ internal static class WorldViews
                 isState ? DescribeExecutive(definition, state, world.Date, selected) : null,
                 isState && definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? DescribeParliamentary(definition, state, profile, offices)
-                    : null, isState ? DescribeLeader(definition, state) : null, selected && isState ? DescribeAssembly(definition, state.Assembly, world.Date) : null,
-                selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
+                    : null, isState ? DescribeLeader(definition, state) : null, selected && isState &&
+                    government?.Government is not ({ Suspended: true } or { NewConstitution: true, PartyTerms: 0 })
+                    ? DescribeAssembly(definition, state.Assembly, world.Date) : null,
+                government?.Government?.NewConstitution == true ? null : selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
                 selected && isState && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
                 safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety,

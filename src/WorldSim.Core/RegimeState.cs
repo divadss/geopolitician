@@ -1,0 +1,71 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+// The franchise, the constitution and the current holder of power are separate facts.
+// Never persist individual names in the constitutional record.
+public sealed record RegimeChange(DateOnly Date, string Reason, string Level, string Form, string Authority);
+public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level, string Form, string System,
+    string Authority, double Offset, double ArmyLoyalty, double OfficerAmbition, double Resilience)
+{
+    public const string Closed = "Closed autocracy";
+    public const string Restricted = "Electoral autocracy";
+    public const string Electoral = "Electoral democracy";
+    public const string Liberal = "Liberal democracy";
+    public const string Junta = "Military junta";
+    public const string Interim = "Provisional government";
+    public const string Occupation = "Occupation administration";
+    public const string Collapse = "Fragmented authority";
+    public const string Civil = "Civil administration";
+    public const string Parliamentary = "Parliamentary system";
+    public const string Presidential = "Presidential system";
+
+    public int PriorYears { get; init; }
+    public int PriorChanges { get; init; }
+    public double SecurityLoyalty { get; init; } = 60;
+    public double Protest { get; init; }
+    public double Organization { get; init; }
+    public int StrikeMonths { get; init; }
+    public int MobilizedMonths { get; init; }
+    public int CalmMonths { get; init; }
+    public double RivalControl { get; init; }
+    public double Recognition { get; init; }
+    public string? Rival { get; init; }
+    public string? SponsoredParty { get; init; }
+    public string? Sponsor { get; init; }
+    public string? Exile { get; init; }
+    public string? FormerAuthority { get; init; }
+    public string? FormerLevel { get; init; }
+    public string? ExileHost { get; init; }
+    public string? SuppressedParty { get; init; }
+    public bool UnlimitedTerms { get; init; }
+    public double ElectoralBias { get; init; }
+    public int EmergencyMonths { get; init; }
+    public int Cooldown { get; init; }
+    public string? Candidate { get; init; }
+    public int CandidateMonths { get; init; }
+    public int ReformMonths { get; init; }
+    public string? Programme { get; init; }
+    public int PartyTerms { get; init; }
+    public string? GoverningParty { get; init; }
+    public bool NewConstitution { get; init; }
+    public DateOnly? LastRevolt { get; init; }
+    public DateOnly? LastCoup { get; init; }
+    public DateOnly? LastFraud { get; init; }
+    public DateOnly? LastConvention { get; init; }
+    public ImmutableArray<RegimeChange> History { get; init; } = [];
+    public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
+    public bool Military => Authority is Junta or "Military government";
+    public bool Democracy => Level is Electoral or Liberal;
+    public bool Monarchy => Form is "Monarchy" or "Constitutional monarchy" or "Principality" or "Co-principality" or "Elective monarchy";
+    public static double Index(PoliticalAxes a) => .50 * a.Competition + .28 * a.CivilLiberties + .22 * a.ExecutiveChecks;
+
+    public static string Classification(CountryDefinition country, InstitutionState? state)
+    {
+        if (state == null) return country.Regime;
+        if (!state.HasState) return state.Arrangement ?? "Stateless administration";
+        if (state.Government is { } current) return current.Level;
+        // Pre-migration saves keep their historical class until the first review.
+        return country.Regime;
+    }
+}

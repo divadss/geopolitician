@@ -1,0 +1,578 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using static WorldSim.Core.RegimeState;
+
+namespace WorldSim.Simulation;
+
+internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, bool Rebellion = false,
+    double RebelProgress = 0, bool RebelsWon = false, string? Invader = null, double Occupied = 0,
+    bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
+    string? Refuge = null, CivilConflict? Conflict = null);
+
+internal static class RegimeCalendar
+{
+    internal static double WorkCapacity(CountryState c) => c.Institutions?.Government switch
+    {
+        { Authority: Collapse } => .82,
+        { StrikeMonths: > 0 } g => 1 - Math.Min(.085, .025 + .01 * g.StrikeMonths),
+        _ => 1
+    };
+
+    internal static RegimeState Opening(CountryDefinition country, CountryState c, DateOnly date)
+    {
+        var baseline = InstitutionProfiles.Opening(country);
+        var a = baseline.Practice.Axes;
+        var level = country.Regime;
+        var form = baseline.Form;
+        var authority = PoliticalMonth.Profile(country).Regime;
+        if (authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase)) form = authority == "Constitutional monarchy" ? authority : "Monarchy";
+        var system = country.ExecutiveElectionLaw != null ? Presidential :
+            country.ElectionLaw?.FormsGovernment == true ? Parliamentary : baseline.Succession;
+        var index = Index(a);
+        // Keep the historical category at the origin. Crossing a boundary always
+        // requires a change in the corresponding direction, even for outliers.
+        var anchor = level switch
+        {
+            Closed => Math.Clamp(index, 6, 19), Restricted => Math.Clamp(index, 31, 44),
+            Electoral => Math.Clamp(index, 56, 69), Liberal => Math.Clamp(index, 81, 94), _ => index
+        };
+        var (years, changes) = RegimeLegacy.Before2000(country.Id);
+        var strength = .38 * a.ExecutiveChecks + .28 * a.CivilianControl + .19 * a.CivilLiberties +
+            15 * Math.Clamp(baseline.Capacity, 0, 1) + .4 * years - 2 * changes;
+        return new(date.AddDays(-1), date, level, form, system, authority, anchor - index,
+            35 + .45 * a.CivilianControl, 75 - .52 * a.CivilianControl, Math.Clamp(strength, 0, 100)) { PriorYears = years, PriorChanges = changes };
+    }
+
+    internal static RegimeState Classify(RegimeState g, PoliticalAxes axes, DateOnly date)
+    {
+        if (g.Suspended || g.Level is not (Closed or Restricted or Electoral or Liberal)) return g;
+        var value = Index(axes) + g.Offset;
+        var target = g.Level switch
+        {
+            Closed when value >= 27 => Restricted,
+            Restricted when value <= 23 => Closed,
+            Restricted when value >= 52 => Electoral,
+            Electoral when value <= 48 => Restricted,
+            Electoral when value >= 77 => Liberal,
+            Liberal when value <= 73 => Electoral,
+            _ => g.Level
+        };
+        if (target == g.Level) return g with { Candidate = null, CandidateMonths = 0 };
+        var months = target == g.Candidate ? g.CandidateMonths + 1 : 1;
+        if (months < 4 || date.DayNumber - g.Since.DayNumber < 180)
+            return g with { Candidate = target, CandidateMonths = months };
+        return g with { Level = target, Since = date, Candidate = null, CandidateMonths = 0 };
+    }
+
+    internal static CountryState Review(CountryDefinition def, CountryState c, PoliticalSignals signals,
+        DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (c.Institutions is not { HasState: true } institutions || c.Politics == null ||
+            institutions.Government?.Reviewed >= date) return c;
+        return new ReviewMonth(def, c, signals, date, seed, events).Run();
+    }
+
+    private sealed class ReviewMonth(CountryDefinition def, CountryState country, PoliticalSignals input,
+        DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events)
+    {
+        private RegimeState g = country.Institutions!.Government ?? Opening(def, country, date);
+        private readonly PowerBalance power = country.Politics!.Power;
+        private InstitutionState institutions = country.Institutions!;
+        private PoliticalAxes Axes => institutions.Practice.Axes;
+        private CountryState result = null!;
+        private bool replaced;
+        private bool decision;
+        private double strain;
+        private double Draw(string key) => RandomEventCalendar.Sample(seed, date, "constitution/" + key, country.Id);
+        private static double Clamp(double x) => Math.Clamp(x, 0, 100);
+        private static double Move(double x, double y, double rate) => Clamp(x + rate * (y - x));
+
+        private void Record(string reason, string type = "political_crisis")
+        {
+            var change = new RegimeChange(date, reason, g.Level, g.Form, g.Authority);
+            var history = g.History.Add(change);
+            if (history.Length > 120) history = history.RemoveAt(0);
+            g = g with { History = history };
+            events.Add(new($"{date:yyyyMMdd}/constitution/{country.Id}/{type}/{reason}", type, date,
+                country.Id, null, reason, g.Level, null));
+        }
+
+        // Political measures must not be erased by a concurrent fiscal or
+        // decentralisation reform. Preserve its other targets and elapsed time.
+        private void Amend(Func<PoliticalAxes, PoliticalAxes> adjust)
+        {
+            InstitutionRules Apply(InstitutionRules r) => r with { Axes = adjust(r.Axes) };
+            institutions = institutions with
+            {
+                Practice = Apply(institutions.Practice), Laws = Apply(institutions.Laws),
+                Transition = institutions.Transition is { } t ? t with
+                {
+                    StartingPractice = Apply(t.StartingPractice), Target = Apply(t.Target),
+                    PracticeTarget = t.PracticeTarget == null ? null : Apply(t.PracticeTarget)
+                } : null
+            };
+        }
+
+        private void Shift(double contest, double rights, double checks, double civilian = 0)
+        {
+            Amend(a => a with { Competition = Clamp(a.Competition + contest),
+                CivilLiberties = Clamp(a.CivilLiberties + rights), ExecutiveChecks = Clamp(a.ExecutiveChecks + checks),
+                CivilianControl = Clamp(a.CivilianControl + civilian) });
+        }
+
+        public CountryState Run()
+        {
+            result = country;
+            var original = g;
+            var first = country.Institutions!.Government == null;
+            g = g with { Reviewed = date, Cooldown = Math.Max(0, g.Cooldown - 1),
+                EmergencyMonths = g.Suspended ? g.EmergencyMonths + 1 : 0 };
+            UpdatePressures();
+            var charter = power.CharterAdopted;
+            if (charter == date && def.Id == "BTN")
+            {
+                g = g with { Authority = "Constitutional monarchy", Form = "Constitutional monarchy",
+                    System = Parliamentary, Level = Electoral, Since = date, Offset = 64 - Index(Axes) };
+                Record("Royal charter enacted", "constitutional_change");
+            }
+            else if (!first)
+            {
+                CivilAuthority();
+                if (!decision) Military();
+                if (!decision) Streets();
+                if (!decision && g.Suspended) Transition();
+                if (!decision && !g.Suspended && (def.Id != "BTN" || charter != null || g.NewConstitution)) Institutions();
+            }
+            if (!decision && (def.Id != "BTN" || charter != null || g.NewConstitution))
+            {
+                var old = g.Level;
+                g = Classify(g, Axes, date);
+                if (old != g.Level)
+                {
+                    if (g.Democracy && g.Monarchy)
+                    {
+                        if (g.Form != "Constitutional monarchy" && g.Authority.Contains("monarchy", StringComparison.OrdinalIgnoreCase))
+                            g = g with { Form = "Constitutional monarchy", Authority = "Constitutional monarchy", System = Parliamentary };
+                        if (result.NextElection == DateOnly.MaxValue && result.ExecutiveCycle == null) LaunchElections();
+                        g = g with { SuppressedParty = null };
+                    }
+                    else if (g.Democracy)
+                    {
+                        if (g.Military || result.NextElection == DateOnly.MaxValue && result.ExecutiveCycle == null)
+                            LaunchElections();
+                        g = g with { Authority = Civil, SuppressedParty = null };
+                    }
+                    else if (!g.Democracy && g.Authority is Liberal or Electoral or Civil or Restricted)
+                        g = g with { Authority = g.Level == Closed ? "Personalist rule" : Restricted };
+                    if (old == Closed && g.Level == Restricted && result.NextElection == DateOnly.MaxValue &&
+                        result.ExecutiveCycle == null) LaunchElections();
+                    if (g.Level == Closed && g.NewConstitution)
+                        result = result with { NextElection = DateOnly.MaxValue, ElectionCycle = null };
+                    Record("Change in political rights", "regime_transition");
+                }
+            }
+            var life = result.Politics!;
+            var balance = life.Power;
+            var authority = g.Authority;
+            if (authority is Liberal or Electoral or Restricted && g.Level is Liberal or Electoral or Restricted)
+                authority = g.Level;
+            g = g with { Authority = authority };
+            var changed = original.Authority != authority || replaced;
+            var pillar = changed ? authority switch
+            {
+                Junta => "Officer council", Interim => CivilTransition.Interim, Civil => Civil,
+                Liberal or Electoral => "Elected government", _ => authority
+            } : balance.Pillar;
+            balance = balance with { Regime = authority, Pillar = pillar, Competition = Axes.Competition,
+                MediaControl = Math.Max(balance.MediaControl, g.ElectoralBias * 2),
+                Contest = changed ? null : balance.Contest };
+            if (g.StrikeMonths > 0) result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 1.5) };
+            return result with { Institutions = institutions with { Government = g },
+                Politics = life with { Power = balance, Agreement = g.Suspended ? authority : life.Agreement } };
+        }
+
+        private void UpdatePressures()
+        {
+            var a = Axes;
+            var fiscal = Math.Clamp((country.Budget?.PaymentArrears ?? 0) / Math.Max(1, country.Budget?.Revenue ?? 0), 0, 1);
+            var distress = Math.Clamp(country.Development?.Pressure?.Severity ?? 0, 0, 1);
+            var risk = Math.Clamp(country.Society?.Civic?.Risk ?? 0, 0, 1);
+            var discontent = Math.Max(0, 55 - country.GovernmentSupport);
+            var backsliding = Math.Max(0, power.MediaControl - 50);
+            var election = country.ElectionCycle?.LastElection >= date.AddMonths(-2) ||
+                country.ExecutiveCycle?.LastElection >= date.AddMonths(-2) || country.Assembly?.Election >= date.AddMonths(-2);
+            if (election && (g.LastFraud == null || g.LastFraud < date.AddMonths(-4)))
+            {
+                if (g.ElectoralBias >= 8 || country.ElectionCycle?.RerunOrderedOn != null ||
+                    Draw("fraud") < Math.Max(0, 60 - a.ExecutiveChecks) * .0015)
+                {
+                    g = g with { LastFraud = date };
+                    Record("Disputed election");
+                }
+            }
+            strain = Clamp(.52 * discontent + 19 * distress + 20 * risk + 17 * fiscal + 6 * input.Contagion +
+                (input.Rebellion ? 15 : 0) + (g.LastFraud >= date.AddMonths(-5) ? 27 : 0) +
+                Math.Min(18, 2 * power.CrisisMonths) + 22 * input.Occupied + Math.Min(8, input.Funding * 12));
+            var officer = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers");
+            var police = power.Blocs.FirstOrDefault(b => b.Name == "Security services");
+            var age = Math.Clamp((date.DayNumber - g.Since.DayNumber) / 7300d +
+                (g.Since.Year == 2000 ? g.PriorYears / 20d : 0), 0, 1);
+            var legacy = g.LastCoup >= date.AddYears(-10) ? 15 : 0;
+            var resilience = Move(g.Resilience, .32 * a.ExecutiveChecks + .31 * a.CivilianControl +
+                .22 * (country.Society?.Administration ?? 50) + 15 * age - legacy - 2 * g.PriorChanges * Math.Clamp((2020 - date.Year) / 20d, 0, 1), .025);
+            var army = Move(g.ArmyLoyalty, 16 + .34 * (officer?.Loyalty ?? power.Loyalty) +
+                .38 * a.CivilianControl + .18 * power.Legitimacy - .47 * strain - 12 * fiscal, .16);
+            var security = Move(g.SecurityLoyalty, 22 + .48 * (police?.Loyalty ?? power.Loyalty) +
+                .27 * power.Legitimacy + .12 * backsliding - .55 * strain, .18);
+            var ambition = Move(g.OfficerAmbition, 57 - .48 * a.CivilianControl + .3 * (officer?.Ambition ?? 45)
+                + .25 * strain + legacy, .12);
+            var civic = Move(g.Organization, .25 * a.CivilLiberties + .14 * a.Competition + .6 * strain +
+                4 * input.Contagion + .18 * g.Protest + 5 * risk, .14);
+            var protest = Move(g.Protest, strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, .23);
+            var mass = protest >= 51 && civic >= 36;
+            var strike = mass && (g.StrikeMonths > 0 || Draw("general strike") < .18 + .003 * protest);
+            if (mass && g.MobilizedMonths == 0) Record("Organized demonstrations");
+            if (strike && g.StrikeMonths == 0) Record("General strike");
+            g = g with { Protest = protest, Organization = civic, StrikeMonths = strike ? g.StrikeMonths + 1 : 0,
+                MobilizedMonths = mass ? g.MobilizedMonths + 1 : 0, ArmyLoyalty = army,
+                SecurityLoyalty = security, OfficerAmbition = ambition, Resilience = resilience };
+        }
+
+        private void Replace(string authority, string level, string reason, bool exile, bool transferred = false)
+        {
+            var former = g.Authority;
+            if (exile && !g.Suspended)
+                g = g with { FormerAuthority = former, FormerLevel = g.Level, ExileHost = input.Refuge,
+                    Exile = PoliticalMonth.IncumbentId(country) ?? former };
+            var junta = authority == Junta;
+            var vacant = authority == Collapse;
+            var interim = authority == Interim || authority == Occupation;
+            var election = !junta && !vacant && !interim;
+            var target = junta ? 12 : vacant ? 4 : interim ? 35 : level == Liberal ? 86 : level == Electoral ? 64 : level == Closed ? 16 : 39;
+            Amend(a => a with
+            {
+                Competition = target, CivilLiberties = Move(a.CivilLiberties, target, .72),
+                ExecutiveChecks = Move(a.ExecutiveChecks, target, .75),
+                CivilianControl = junta ? 12 : vacant ? 4 : election ? Math.Max(55, a.CivilianControl) : 38
+            });
+            g = g with { Authority = authority, Level = level, Offset = target - Index(Axes), Since = date, PriorYears = 0,
+                NewConstitution = true, EmergencyMonths = 0, Candidate = null, CandidateMonths = 0,
+                Programme = null, ReformMonths = 0, Cooldown = 10, PartyTerms = 0, GoverningParty = null,
+                SecurityLoyalty = junta ? 69 : 48, ArmyLoyalty = junta ? 68 : 46,
+                SuppressedParty = null, UnlimitedTerms = junta, ElectoralBias = junta ? 24 : 0,
+                RivalControl = g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
+                Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0, CalmMonths = 0,
+                Protest = g.Protest * .55, MobilizedMonths = 0, StrikeMonths = 0 };
+            decision = replaced = true;
+            var life = country.Politics!;
+            result = country with
+            {
+                GovernmentTerm = country.GovernmentTerm + (transferred ? 0 : 1),
+                GovernmentSupport = Clamp(40 + .18 * power.Legitimacy - (vacant ? 20 : 0)),
+                NationalOffice = transferred ? country.NationalOffice : new(null, date, authority),
+                ExecutiveCycle = null, ParliamentaryOffices = null, LegislativeWinner = null,
+                NextElection = DateOnly.MaxValue, ElectionCycle = null,
+                Assembly = country.Assembly is { } chamber ? chamber with { Cabinet = [], Pending = null,
+                    Confidence = null, ConfidenceLostOn = null, Caretaker = true, Ballots = null } : null,
+                Politics = life with { Agreement = authority, PresidentialPact = null,
+                    Power = power with { Leader = power.Leader with { Name = authority, Age = 50, Health = 80 },
+                        CrisisMonths = 0, Legitimacy = junta ? 36 : 52 } }
+            };
+            if (election && level != Closed) LaunchElections();
+            Record(reason, "regime_transition");
+        }
+
+        private void LaunchElections()
+        {
+            g = g with { NewConstitution = true, SuppressedParty = null,
+                System = g.System is Presidential or Parliamentary ? g.System : Parliamentary };
+            result = result with { NextElection = date.AddMonths(3), ElectionCycle = new(date, 4),
+                ExecutiveCycle = null, ParliamentaryOffices = null };
+        }
+
+        private void CivilAuthority()
+        {
+            var war = input.Conflict;
+            if (war?.TransferOn == date)
+            {
+                Replace(Interim, Restricted, "Interim administration", true, true);
+                return;
+            }
+            if (war?.RestorationOn == date)
+            {
+                Restore(true);
+                return;
+            }
+            if (war?.ResolvedOn == date && country.NationalOffice?.Affiliation == CivilTransition.Civilian)
+            {
+                g = g with { Authority = Civil, EmergencyMonths = 0, Since = date };
+                LaunchElections();
+                Record("Civil authority restored", "regime_transition");
+                decision = true;
+                return;
+            }
+            var control = input.Rebellion ? Math.Max(input.RebelProgress,
+                Move(g.RivalControl, 25 + strain * .6 + Math.Min(12, input.Funding * 8), .28)) :
+                Math.Max(0, g.RivalControl - (input.Invader != null ? 1 : 4));
+            if (war is { ResolvedOn: null, Regions.Length: > 0 })
+                control = Math.Max(control, war.Regions.Average(r => r.Opposition));
+            var rival = control >= 20 ? input.Challenger ?? g.Rival ?? "Regional opposition" : null;
+            var recognition = Move(g.Recognition, rival == null ? (g.ExileHost != null ? 38 : 0) : .72 * control +
+                (input.Sponsor != null ? 18 : 0) + (100 - power.Legitimacy) * .17, .24);
+            g = g with { Rival = rival, RivalControl = control, Recognition = recognition,
+                SponsoredParty = input.Funding > 0 && !input.Rebellion ? input.Challenger : null,
+                Sponsor = input.Funding > 0 || input.Occupied > 0 ? input.Sponsor ?? input.Invader : null };
+            if (rival != null && country.Institutions!.Government?.Rival == null)
+                Record("Rival administration formed");
+            if (g.Cooldown > 0 && !input.RebelsWon && input.Occupied < .7) return;
+            if (input.Occupied >= .45 && input.Invader != null && g.Authority != Occupation &&
+                (input.Occupied >= .7 || power.Stability < 45 || input.Fighting))
+            {
+                Replace(Occupation, Closed, "Foreign occupation", true);
+                return;
+            }
+            if ((input.RebelsWon || input.Rebellion && control >= 72 && (recognition >= 43 || power.Stability < 34)) &&
+                (g.Authority != Interim || g.GoverningParty != input.Challenger))
+            {
+                if (g.Exile != null && input.Invader == null && g.FormerAuthority != null && g.Authority != Collapse &&
+                    (input.Challenger == g.Exile || g.Rival == g.Exile))
+                    Restore(false);
+                else
+                {
+                    Replace(Interim, Restricted, "Insurgent victory", true);
+                    g = g with { GoverningParty = input.Challenger, Rival = g.Exile };
+                }
+            }
+            else if (g.Authority != Collapse && (input.Rebellion || input.Fighting) &&
+                control + input.Occupied * 100 >= 42 && power.Stability < 31 &&
+                (country.Society?.Administration ?? 50) < 40 && strain > 33)
+                Replace(Collapse, Closed, "Central authority collapsed", true);
+        }
+
+        private void Restore(bool transferred)
+        {
+            var former = g.FormerAuthority ?? PoliticalMonth.Profile(def).Regime;
+            var party = g.Exile;
+            Replace(former, g.FormerLevel ?? def.Regime, "Government returned from exile", false, transferred);
+            g = g with { Exile = null, ExileHost = null, FormerAuthority = null, FormerLevel = null,
+                GoverningParty = party, RivalControl = 10, Rival = null };
+        }
+
+        private void Military()
+        {
+            if (!input.Army || g.Cooldown > 0 || g.Authority is Collapse or Occupation) return;
+            var contest = power.Contest;
+            var internalVictory = contest is { Winner: "Senior officers" or "Security services" } &&
+                contest.Challenger == contest.Winner && country.Politics!.History.Any(h => h.Date == date && h.Kind == "Succession");
+            var vulnerability = Math.Clamp((g.OfficerAmbition + 75 - g.ArmyLoyalty - .75 * g.Resilience) / 85, 0, 1.4);
+            var past = CoupHistory.PriorCoups(country.Id);
+            var priorRisk = .00055 * Math.Min(3, past.Attempts) * Math.Clamp(1 - (date.Year - past.Year) / 18d, 0, 1);
+            var chance = vulnerability * (.0021 + strain * .00015 + priorRisk + (g.Military ? .003 : 0) +
+                (g.LastCoup >= date.AddYears(-6) ? .003 : 0));
+            if (!internalVictory && Draw("putsch") >= chance) return;
+            var success = .435 + .005 * (g.OfficerAmbition - g.SecurityLoyalty) +
+                .004 * (50 - g.Resilience) + .002 * strain;
+            g = g with { Cooldown = 6 };
+            if (!internalVictory && Draw("garrison") >= success)
+            {
+                g = g with { ArmyLoyalty = Clamp(g.ArmyLoyalty + 12), OfficerAmbition = Clamp(g.OfficerAmbition - 10) };
+                Shift(-2, -3, -2, 4);
+                Record("Coup attempt defeated", "failed_coup");
+                return;
+            }
+            var repeat = g.Military;
+            Replace(Junta, Closed, repeat ? "Rival officers seized power" : "Military coup", true);
+            g = g with { LastCoup = date };
+        }
+
+        private void Streets()
+        {
+            if (g.MobilizedMonths < 3 || g.Cooldown > 0 || g.Authority is Occupation or Collapse or Interim) return;
+            var repression = (100 - Axes.CivilLiberties) * g.SecurityLoyalty / 9200;
+            if (Draw("police") < repression)
+            {
+                g = g with { Protest = Clamp(g.Protest - 16), Organization = Clamp(g.Organization - 7) };
+                Shift(0, -1.5, -.8);
+                Record("Demonstrations suppressed");
+                return;
+            }
+            var defection = input.Army && g.ArmyLoyalty < 46 && Draw("defection") < (60 - g.ArmyLoyalty) / 530;
+            if (defection)
+            {
+                g = g with { SecurityLoyalty = Clamp(g.SecurityLoyalty - 20), RivalControl = Clamp(g.RivalControl + 12) };
+                Record("Military defections");
+            }
+            if (g.Democracy && g.Resilience > 58 && !defection && result.ElectionCycle != null)
+            {
+                if (result.NextElection > date.AddMonths(3) && g.StrikeMonths >= 2)
+                {
+                    result = result with { NextElection = date.AddMonths(3) };
+                    g = g with { Cooldown = 9 };
+                    Record("Early elections after protests");
+                }
+                return;
+            }
+            var pressure = (g.Protest + g.Organization + 8 * Math.Min(3, g.StrikeMonths) -
+                g.SecurityLoyalty - .62 * g.ArmyLoyalty - .48 * g.Resilience) / 1200;
+            if (!defection && Draw("resignation") >= Math.Clamp(pressure, 0, .7)) return;
+            var flight = defection || g.SecurityLoyalty < 34;
+            Replace(Interim, Restricted, flight ? "Government fled" : "Government resigned", flight);
+            g = g with { LastRevolt = date, GoverningParty = input.Challenger };
+            Record("Revolutionary government formed", "revolution");
+        }
+
+        private void Transition()
+        {
+            var quiet = input.Occupied < .1 && !input.Fighting && (!input.Rebellion || g.RivalControl < 35) && g.Protest < 50;
+            g = g with { CalmMonths = quiet ? g.CalmMonths + 1 : 0 };
+            if (g.Authority == Collapse)
+            {
+                if (g.CalmMonths >= 6 && (country.Society?.Administration ?? 50) >= 25)
+                    Replace(Interim, Restricted, "Central administration restored", false);
+                return;
+            }
+            if (g.Authority == Occupation)
+            {
+                if (input.Occupied > .15 || input.Fighting) return;
+                if (g.Exile != null && Draw("restoration") < .15 + g.Recognition / 200)
+                    Restore(false);
+                else Replace(Interim, Restricted, "Occupation ended", false);
+                return;
+            }
+            if (input.Conflict is { TransferOn: not null, ResolvedOn: null, RestorationOn: null } && g.EmergencyMonths < 36)
+                return;
+            if (g.Authority == Junta)
+            {
+                // Civilian pressure shortens military rule. A divided officer corps
+                // can instead displace the council, restarting the transition.
+                if (g.EmergencyMonths >= 9 && Draw("barracks") < .012 + .00045 * g.Protest +
+                    .00018 * g.Resilience + .0003 * Math.Min(72, g.EmergencyMonths))
+                    Replace(Interim, Restricted, "Army relinquished power", false);
+                return;
+            }
+            if (g.Cooldown > 0 || g.CalmMonths < 4 || g.EmergencyMonths < 6 || Draw("convention") >= .20) return;
+            Convention();
+        }
+
+        private void Convention()
+        {
+            var a = Axes;
+            var royal = g.Monarchy;
+            var referendum = a.DirectParticipation > 45 || Draw("ratification") < .45;
+            var support = .40 * power.ReformPressure + .24 * g.Organization + .22 * g.Resilience +
+                .14 * country.GovernmentSupport + 28 * (Draw("charter support") - .5) + (g.Suspended ? 19 + Math.Min(8, g.EmergencyMonths / 4) : 0);
+            g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
+            if (support < (referendum ? 49 : 45))
+            {
+                Record("Draft constitution rejected");
+                return;
+            }
+            var religious = a.Secularity < 25 && a.CivilLiberties < 42 &&
+                Draw("clerical") < .22 && !royal;
+            var abolish = royal && (g.LastRevolt != null || power.Legitimacy < 38 || Draw("crown") < .18);
+            var form = religious ? "Theocracy" : royal && !abolish ? "Constitutional monarchy" : "Republic";
+            var system = form == "Constitutional monarchy" ? Parliamentary : religious ? "Clerical council" :
+                Draw("division of powers") < (g.System == Presidential ? .65 : .4) ? Parliamentary : Presidential;
+            var democratic = !religious && (support >= 54 || g.Democracy || royal);
+            g = g with { Form = form, System = system };
+            Replace(religious ? "Theocracy" : form == "Constitutional monarchy" ? form : Civil,
+                religious ? Closed : g.Level == Liberal ? Liberal : democratic ? Electoral : Restricted,
+                "Constitution adopted", false);
+            g = g with { Exile = null, ExileHost = null, FormerLevel = null, FormerAuthority = null, LastConvention = date };
+            Record(referendum ? "Constitutional referendum passed" : "Constituent assembly ratified charter",
+                "constitutional_change");
+            if (abolish) Record("Monarchy abolished");
+        }
+
+        private void Institutions()
+        {
+            if (institutions.Transition != null || g.Cooldown > 0) return;
+            if (g.Military && Draw("civilian talks") < .006 + power.ReformPressure * .00012)
+            {
+                Replace(Interim, Restricted, "Negotiated civilian transition", false);
+                return;
+            }
+            if (g.Programme == null)
+            {
+                var royal = g.Monarchy && g.Form != "Elective monarchy";
+                if ((g.LastConvention == null || g.LastConvention < date.AddYears(-6)) &&
+                    (power.CrisisMonths >= 4 || royal && !g.Democracy ||
+                        power.ReformPressure > 55 && (!g.Democracy || g.MobilizedMonths >= 3)) &&
+                    Draw("convention") < (royal ? .0025 : .00065))
+                {
+                    Convention();
+                    return;
+                }
+                // Recently changed, competitive systems are most exposed to counter-reforms.
+                var contested = 1 + .14 * Math.Min(3, g.PriorChanges) * Math.Clamp((2020 - date.Year) / 20d, 0, 1)
+                    + (g.Since.Year > 2000 && g.Since >= date.AddYears(-6) ? .48 : 0);
+                var open = (g.Level == Closed ? .0013 : g.Level == Restricted ? .0055 * contested : .0018) *
+                    (.32 + power.ReformPressure / 60 + g.Protest / 55 + .35 * input.Contagion);
+                var leader = country.Politics!.Parties.MaxBy(p => p.Support);
+                var dominance = leader?.Support ?? 0;
+                var erosion = (g.Level == Electoral ? .0064 * contested : .003) *
+                    Math.Clamp((102 - g.Resilience) / 55, .05, 1.6) *
+                    (.5 + dominance / 80 + strain / 65 + Math.Max(0, 50 - (leader?.Program.Liberties ?? 50)) / 65);
+                var roll = Draw("constitutional programme");
+                if (g.Level != Liberal && roll < open && Axes.Competition < 95)
+                {
+                    g = g with { Programme = "Political opening", ReformMonths = 0 };
+                    Record("Political opening");
+                }
+                else if (g.Level != Closed && roll >= open && roll < open + erosion)
+                {
+                    g = g with { Programme = "Executive consolidation", ReformMonths = 0 };
+                    Record("Executive consolidation");
+                }
+                else return;
+            }
+            var month = g.ReformMonths + 1;
+            var opening = g.Programme == "Political opening";
+            if (month >= 5 && Draw("reform veto") < .008 + (opening ? g.OfficerAmbition : g.Resilience) / 3700)
+            {
+                g = g with { Programme = null, ReformMonths = 0, Cooldown = 6 };
+                Record("Institutional changes halted");
+                return;
+            }
+            if (opening)
+            {
+                Shift(1.16, 1, 1.1, .6);
+                g = g with { ElectoralBias = Math.Max(0, g.ElectoralBias - 1.5),
+                    UnlimitedTerms = month < 10 && g.UnlimitedTerms, SuppressedParty = null };
+                if (month == 12 && !g.Democracy && (power.ReformPressure > 45 || g.Protest > 25) &&
+                    Draw("negotiated exit") < .35)
+                {
+                    Replace(Interim, Restricted, "Negotiated transfer to opposition", false);
+                    g = g with { GoverningParty = input.Challenger };
+                    return;
+                }
+            }
+            else
+            {
+                Shift(-1.04, -1.1, -1.35, -.36);
+                if (month == 3) Record("Judicial independence weakened");
+                if (month == 6) Record("Media restrictions");
+                if (month >= 6) g = g with { ElectoralBias = Math.Min(32, g.ElectoralBias + 1) };
+                if (month == 10 && g.System == Presidential && Axes.ExecutiveChecks < 55 && !g.UnlimitedTerms)
+                {
+                    g = g with { UnlimitedTerms = true };
+                    Record("Presidential term limits lifted");
+                }
+                if (month == 13 && Axes.CivilLiberties < 48 && g.SuppressedParty == null &&
+                    country.Politics!.Parties.Count(p => p.Admitted) >= 3)
+                {
+                    var opponent = country.Politics.Parties.Where(p => p.Admitted &&
+                        p.Id != PoliticalMonth.IncumbentId(country) && country.Assembly?.Cabinet?.Contains(p.Id) != true)
+                        .MaxBy(p => p.Support);
+                    if (opponent != null)
+                    {
+                        g = g with { SuppressedParty = opponent.Id };
+                        Record("Opposition party banned");
+                    }
+                }
+            }
+            g = month >= 19 ? g with { Programme = null, ReformMonths = 0, Cooldown = 18 }
+                : g with { ReformMonths = month };
+        }
+    }
+}

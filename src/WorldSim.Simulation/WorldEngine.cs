@@ -596,7 +596,7 @@ public sealed partial class WorldEngine
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, foodAid?[index] ?? default,
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], RegimeCalendar.WorkCapacity(previousCountry) * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
                         previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
                         previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry, fiscal[countryIndex].ExtraTransfers);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
@@ -1126,7 +1126,7 @@ public sealed partial class WorldEngine
         if (_scenario.Id == "world-2000") published = CloseNationalPlans(state, published);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");
-        return CloseRegionalIncidents(TerritorialSettlement.Close(_scenario, CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld))));
+        return CloseGovernments(CloseRegionalIncidents(TerritorialSettlement.Close(_scenario, CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld)))));
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),

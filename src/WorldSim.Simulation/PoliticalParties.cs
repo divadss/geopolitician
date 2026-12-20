@@ -8,6 +8,7 @@ internal sealed partial class PoliticalMonth
 {
     private string? Incumbent => IncumbentId(state);
     internal static string? IncumbentId(CountryState government) =>
+        government.Institutions?.Government?.GoverningParty is { } elected ? elected :
         government.Id == "VEN" && government.ExecutiveCycle?.Officeholder.Name == "Hugo Chávez" ? "VE8" :
         government.Assembly?.Cabinet is { Count: > 0 } cabinet ? cabinet[0] :
             government.ExecutiveCycle?.Officeholder.PartyId ?? government.LegislativeWinner?.PartyId;
@@ -194,6 +195,12 @@ internal sealed partial class PoliticalMonth
             if (!government && p != lead && economy.Petroleum is { Polarization: > .7, StrikeMonths: > 0 }
                 && p.Program.Market > 55 && list.Count(x => x.Admitted && x.Id != p.Id) >= 2)
                 admitted = false;
+            if (state.Institutions?.Government is { } order)
+            {
+                if (order.NewConstitution && !order.Suspended && order.Level != RegimeState.Closed)
+                    admitted = order.Democracy || p == lead || p.Program.Liberties < axes.CivilLiberties + 24;
+                if (order.SuppressedParty == p.Id) admitted = false;
+            }
             list[i] = p with
             {
                 Program = program,
@@ -223,6 +230,11 @@ internal sealed partial class PoliticalMonth
         foreach (var region in regions)
             for (int i = 0; i < votes.Length; i++)
                 votes[i] += region.Support[i] * Math.Max(1, region.Eligible) * region.Turnout;
+        if (state.Institutions?.Government?.SponsoredParty is { } beneficiary)
+        {
+            var target = parties.FindIndex(p => p.Id == beneficiary);
+            if (target >= 0) votes[target] *= 1.035;
+        }
         Normalize(votes);
         return BallotWeights(state, parties, votes, power, system, id => Draw("poll" + id));
     }
@@ -239,7 +251,8 @@ internal sealed partial class PoliticalMonth
             lead = Enumerable.Range(0, parties.Count).MaxBy(i => parties[i].Admitted ? votes[i] : -1);
         var official = new double[votes.Length];
         var polls = new double[votes.Length];
-        var bias = power.MediaControl * (100 - power.Competition) / 10000;
+        var bias = Math.Min(1, power.MediaControl * (100 - power.Competition) / 10000 +
+            (government.Institutions?.Government?.ElectoralBias ?? 0) / 100);
         for (int i = 0; i < votes.Length; i++)
         {
             polls[i] = draw == null ? parties[i].Poll :

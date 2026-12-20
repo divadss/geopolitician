@@ -1,0 +1,93 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    // Use the same settled snapshot for all governments. Political contagion takes
+    // at least one month and cannot depend on the ordering of countries.
+    private WorldState CloseGovernments(WorldState world)
+    {
+        if (_scenario.Id != "world-2000" || world.Security is not { } security || world.Date.Day != 1) return world;
+        var date = world.Date;
+        var changed = world.Countries.ToBuilder();
+        var events = world.Events.ToBuilder();
+        var defense = security.Defense.ToDictionary(f => f.CountryId);
+        var occupations = (security.Occupations ?? []).Where(o => !o.Disrupted).ToLookup(o => o.Sovereign);
+        var civil = (security.CivilConflicts ?? []).ToDictionary(c => c.CountryId);
+        var unrest = security.Disputes.Where(d => d.DomesticOpposition != null && d.WarSince != null &&
+            (d.PeaceOn == null || d.PeaceOn >= date.AddMonths(-1))).ToLookup(d => d.SideA);
+        var foreign = security.Disputes.Where(d => d.Initiator != null && d.DomesticOpposition == null &&
+            d.WarSince != null && d.PeaceOn == null && d.Chronicle?.FirstContact != null)
+            .ToLookup(d => d.Initiator == d.SideA ? d.SideB : d.SideA);
+        var relations = BilateralDiplomacy.IndexDisputes(security.Disputes,
+            _scenario.Security!.Disputes.Where(d => d.Modeled).Select(d => d.Id).ToHashSet());
+        var policies = security.Geopolitics?.Policies.ToDictionary(p => p.Country);
+        var groups = (security.Geopolitics?.Organizations ?? []).ToLookup(g => g.Host);
+        var movements = (world.Constitution?.Order?.Movements ?? []).ToLookup(m => m.Parent);
+        string Owner(string region) => world.Countries[_regionCountries[_regionIndex[region]]].Id;
+        var neighbours = (_scenario.Security!.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
+            .Select(l => (A: Owner(l.From), B: Owner(l.To))).Where(p => p.A != p.B)
+            .SelectMany(d => new[] { (d.A, d.B), (d.B, d.A) }).Distinct().ToLookup(x => x.Item1, x => x.Item2);
+        var grants = new Dictionary<string, double>();
+        foreach (var (index, c) in world.Countries.Index())
+        {
+            if (c.Politics == null || c.Institutions?.HasState != true || c.Institutions.Government?.Reviewed == date) continue;
+            var def = _scenario.Countries[index];
+            var prior = c.Institutions.Government;
+            var localWar = unrest[c.Id].MaxBy(d => d.Chronicle?.Days ?? 0);
+            var invasion = foreign[c.Id].MaxBy(d => d.Chronicle?.Days ?? 0);
+            var control = occupations[c.Id].GroupBy(o => o.Controller)
+                .Select(g => (Id: g.Key, Share: g.Sum(o => (double)_regions[_regionIndex[o.RegionId]].Population) /
+                    Math.Max(1, def.Regions.Sum(r => (double)r.Population))))
+                .DefaultIfEmpty().MaxBy(x => x.Share);
+            var armed = groups[c.Id].Where(g => g.Rival == c.Id).MaxBy(g => g.Strength);
+            var movement = movements[c.Id].Where(m => m.Phase == "Insurgency").MaxBy(m => m.Control);
+            var insurgents = localWar?.Battles.Where(b => b.ActiveDays > 0).Select(b => -b.Score)
+                .DefaultIfEmpty().Max() ?? 0;
+            var defeated = localWar?.Battles.Any(b => b.ActiveDays > 0 && b.Score <= -99 &&
+                b.ClosedOn >= date.AddMonths(-1)) == true;
+            var challenger = c.Politics.Parties.Where(p => p.Id != PoliticalMonth.IncumbentId(c))
+                .MaxBy(p => p.Support)?.Id;
+            var sponsor = movement?.Sponsor ?? armed?.Patron;
+            var funds = (movement?.FundingUsd ?? 0) + (armed?.FundingUsd ?? 0);
+            var exposure = 0d;
+            string? refuge = null;
+            foreach (var id in neighbours[c.Id])
+            {
+                if (!_countryIndex.TryGetValue(id, out var other)) continue;
+                var neighbour = world.Countries[other];
+                if (neighbour.Institutions?.Government?.LastRevolt is { } revolt && revolt < date && revolt >= date.AddMonths(-12))
+                    exposure += 1 - (date.DayNumber - revolt.DayNumber) / 400d;
+                if (neighbour.Institutions?.HasState != true || neighbour.Institutions.Government?.Suspended == true) continue;
+                var relation = relations.GetValueOrDefault(BilateralDiplomacy.Key(id, c.Id));
+                var opinion = relation?.SideA == id ? relation.AttitudeA : relation?.AttitudeB ?? 0;
+                if (opinion >= 15) refuge ??= id;
+                if (sponsor != null || prior is not { Protest: >= 38 } || challenger == null || opinion > -35 ||
+                    neighbour.Budget is not { Cash: > 0 } budget || policies?.GetValueOrDefault(id)?.Revisionism < 45 ||
+                    RandomEventCalendar.Sample(_scenario.EventSeed, date, "political-grant", id + "/" + c.Id) > .14) continue;
+                var quote = world.Currencies[_countryCurrencies[other]].UnitsPerDollar;
+                var grant = Math.Min(.5, Math.Max(0, .0001 * budget.Cash - grants.GetValueOrDefault(id)) / quote);
+                if (grant <= 0) continue;
+                grants[id] = grants.GetValueOrDefault(id) + grant * quote;
+                sponsor = id;
+                funds += grant;
+            }
+            var backing = new PoliticalSignals(defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
+                Math.Min(2, exposure), localWar != null || movement != null,
+                Math.Max(insurgents, movement?.Control ?? 0), defeated, control.Id ?? invasion?.Initiator,
+                Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
+                sponsor, funds, movement?.Id ?? armed?.Id ?? challenger, refuge, civil.GetValueOrDefault(c.Id));
+            changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
+        }
+        foreach (var (donor, amount) in grants)
+        {
+            var index = _countryIndex[donor];
+            var c = changed[index];
+            var budget = c.Budget!;
+            changed[index] = c with { Budget = budget with { Cash = budget.Cash - amount } };
+        }
+        return world with { Countries = changed.ToImmutable(), Events = events.ToImmutable() };
+    }
+}

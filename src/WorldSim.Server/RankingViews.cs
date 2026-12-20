@@ -284,7 +284,7 @@ internal static class RankingViews
                 c.Id,
                 def.Name,
                 def.Flag,
-                Regime = support?.Regime ?? InstitutionViews.Regime(def, c.Institutions),
+                Regime = InstitutionViews.Regime(def, c.Institutions),
                 Population = people,
                 StatisticalPopulation = statisticalPopulation,
                 PopulationGrowth = Change(people, prior?.Population),

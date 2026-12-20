@@ -112,6 +112,8 @@ internal static class ExecutiveCalendar
         }
 
         var rules = law.RulesFor(date, date);
+        if (state.Institutions?.Government?.UnlimitedTerms == true)
+            rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
         var canRun = !cycle.Officeholder.Acting && rules.CanStand(cycle, cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
@@ -243,6 +245,8 @@ internal static class ExecutiveCalendar
             {
                 var cycle = state.ExecutiveCycle!;
                 var rules = definition.ExecutiveElectionLaw!.RulesFor(date, date);
+                if (state.Institutions?.Government?.UnlimitedTerms == true)
+                    rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
                 var name = cycle.Officeholder.PartyId == p.Id ? cycle.Officeholder.Name : p.Leader.Name;
                 var nominee = politics.Congress?.Primaries?.Where(n => n.Year == date.Year && n.Party == p.Id)
                     .OrderByDescending(n => n.Delegates).ThenByDescending(n => n.States)

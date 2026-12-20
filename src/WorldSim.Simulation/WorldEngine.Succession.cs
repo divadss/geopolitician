@@ -149,7 +149,7 @@ public sealed partial class WorldEngine
         var child = new CountryState(state.Id, parent.GovernmentSupport, parent.IncomeTaxRate, parent.IncomeBaseRatio,
             0, 0, 0, debt, parent.Institutions!.Practice.Axes.Competition >= 40 ? state.Since.AddYears(1) : DateOnly.MaxValue,
             1, Budget(true), Safety: Safety(true), Banking: Bank(share), Development: Partition(true),
-            Institutions: parent.Institutions with { Since = state.Since, Transition = null, LastChangeId = null },
+            Institutions: parent.Institutions with { Government = null, Since = state.Since, Transition = null, LastChangeId = null },
             InheritedReservesUsd: reserve, ForeignPrincipal: parent.ForeignPrincipal?.Scale(share));
         var technology = world.Technology;
         if (technology != null)

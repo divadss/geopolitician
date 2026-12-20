@@ -57,13 +57,18 @@ internal sealed partial class PoliticalMonth
         var interim = state.NationalOffice?.Affiliation == CivilTransition.Interim ||
             state.ParliamentaryOffices?.HeadOfGovernment.Affiliation == CivilTransition.Interim ||
             state.ExecutiveCycle?.Officeholder.Acting == true && old?.Pillar == CivilTransition.Interim;
-        var royal = country.Id == "BTN" && state.NationalOffice?.Affiliation != CivilTransition.Civilian && !interim;
+        var royal = country.Id == "BTN" && state.Institutions?.Government?.NewConstitution != true && state.NationalOffice?.Affiliation != CivilTransition.Civilian && !interim;
         if (royal) regime = old?.CharterAdopted == null ? opening : "Constitutional monarchy";
         if (interim) regime = "Transitional government";
-        if (old is not null && regime != old.Regime) Record("Regime transition", $"{old.Regime} → {regime}", true);
+
         if (regime != opening) pillar = competition >= 60 ? "Elected government" : "Executive circle";
         if (royal) pillar = "Royal court";
         if (interim) pillar = CivilTransition.Interim;
+        if (state.Institutions?.Government is { } order && !interim && !royal)
+        {
+            regime = order.Authority;
+            if (order.NewConstitution || regime != opening) pillar = old?.Pillar ?? regime;
+        }
         var stress = society.Pressure?.Severity ?? 0;
         var capture = economy.Industries.Average(b => b.Concentration) * 100;
         var patronage = Adjust(old?.Patronage ?? 85 - .7 * axes.ExecutiveChecks,
@@ -182,6 +187,8 @@ internal sealed partial class PoliticalMonth
         var holder = state.NationalOffice?.Name ?? (country.Leadership?.SeparateOffice == true ? country.Leadership.Opening.Holder :
             state.ParliamentaryOffices?.HeadOfGovernment.Name ?? state.ExecutiveCycle?.Officeholder.Name ?? country.Leadership?.Opening.Holder);
         if (country.Id == "CHE") holder = state.NationalOffice?.Affiliation ?? country.Affiliations?.Leader ?? "Federal Council";
+        if (state.Institutions?.Government is { NewConstitution: true })
+            holder = state.NationalOffice?.Name ?? state.NationalOffice?.Affiliation;
         if (royal) holder = state.ParliamentaryOffices?.HeadOfState.Name ?? state.NationalOffice?.Name ?? country.Leadership?.Opening.Holder;
         var leader = old is null || holder != null && holder != old.Leader.Name
             ? Person(pillar, holder) : Age(old.Leader);
@@ -205,6 +212,7 @@ internal sealed partial class PoliticalMonth
             succession = internalOffice && leader.Health < 23;
         if (royal) succession = leader.Health < 23 || leader.Age >= 65 ||
             leader.Name == RoyalReform.King && leader.Age >= 51 && old?.CharterMonths >= 54 && stability >= 40;
+        if (state.Institutions?.Government is { NewConstitution: true }) succession = false;
         var contest = old?.Contest;
         if (contest?.Winner != null && date.DayNumber - contest.Opened.DayNumber > 365) contest = null;
         if (!royal && internalOffice && competition < 55 && (succession || contest is { Winner: null }))

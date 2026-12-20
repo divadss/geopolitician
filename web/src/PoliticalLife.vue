@@ -11,6 +11,7 @@ import type { Country, PoliticalReport } from './api'
 
 const props = defineProps<{ life: PoliticalReport; assembly: Country['assembly']; regionId?: string }>()
 const closed = computed(() => ['Non-competitive selection', 'Internal appointment', 'Appointed commission'].includes(props.life.system.method))
+const order = computed(() => props.life.order)
 const power = computed(() => props.life.power)
 const bySupport = computed(() => [...props.life.parties].sort((a, b) => b.support - a.support))
 const focus = ref('')
@@ -50,7 +51,9 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
 <template>
   <section class="life" aria-label="Political life">
     <small>{{ life.asOf }}</small>
-    <h3>{{ power.regime }}</h3>
+    <h3>{{ t(order?.authority ?? power.regime) }}</h3>
+    <p v-if="order && order.authority !== order.level">{{ t(order.level) }}</p>
+    <p v-if="order?.suspended" class="warning">{{ t('Constitution and elections suspended') }}</p>
     <div class="metrics">
       <div v-for="[title, value] in [['Stability', power.stability], ['Legitimacy', power.legitimacy], ['Trust', life.trust]] as const" :key="title">
         <small>{{ title }}</small><strong>{{ n(value) }}<CreditButton v-if="title !== 'Trust'" :metric="title === 'Stability' ? 'stability' : 'legitimacy'" /></strong>
@@ -78,6 +81,31 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <div><dt>Private approval</dt><dd>{{ pct(power.approval) }}</dd></div>
       <div><dt>Declared approval</dt><dd>{{ pct(power.declared) }}</dd></div>
     </dl>
+    <details v-if="order" class="assembly">
+      <summary>{{ t('Government and constitution') }}</summary>
+      <dl>
+        <div><dt>{{ t('State form') }}</dt><dd>{{ t(order.form) }}</dd></div>
+        <div v-if="!order.suspended"><dt>{{ t('System of government') }}</dt><dd>{{ t(order.system) }}</dd></div>
+        <div
+          v-for="[title, value] in [['Institutional resilience', order.resilience],
+                                    ['Army loyalty', order.armyLoyalty], ['Officer ambition', order.officerAmbition],
+                                    ['Police loyalty', order.securityLoyalty], ['Protest intensity', order.protest],
+                                    ['Opposition organization', order.organization], ['Electoral bias', order.electoralBias]] as const" :key="title"
+        >
+          <dt>{{ t(title) }}</dt><dd>{{ n(value) }} / 100</dd>
+        </div>
+        <div v-if="order.strikeMonths"><dt>{{ t('General strike') }}</dt><dd>{{ durationLabel(order.strikeMonths, 'month') }}</dd></div>
+        <div v-if="order.rivalControl >= 20"><dt>{{ t('Rival administration') }}</dt><dd>{{ n(order.rivalControl) }} / 100</dd></div>
+        <div v-if="order.rivalControl >= 20 || order.exile"><dt>{{ t('Recognition of challengers') }}</dt><dd>{{ n(order.recognition) }} / 100</dd></div>
+        <div v-if="order.suppressedParty"><dt>{{ t('Banned party') }}</dt><dd>{{ order.suppressedParty }}</dd></div>
+      </dl>
+      <p v-if="order.exile">{{ t('Government in exile') }}</p>
+      <p v-if="order.unlimitedTerms && !order.suspended">{{ t('Presidential term limits lifted') }}</p>
+      <article v-for="(change, i) of [...order.history].reverse()" :key="i">
+        <small>{{ change.date }} · {{ t(change.level) }}</small>
+        <div>{{ t(change.reason) }}</div>
+      </article>
+    </details>
     <FederalResults v-if="life.congress" :life="life" :congress="life.congress" :region-id="regionId" />
     <details class="assembly">
       <summary>{{ closed ? 'Representation and opinion blocs' : 'Parties, seats and polls' }}</summary>
@@ -182,7 +210,7 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
           </article>
         </details>
       </template>
-      <table aria-label="Cabinet ministers">
+      <table v-if="life.ministers.length" aria-label="Cabinet ministers">
         <thead><tr><th>Portfolio</th><th>Skill</th><th>Integrity</th></tr></thead>
         <tbody><tr v-for="m of life.ministers" :key="m.office">
           <th scope="row">{{ m.office }}<small>{{ m.party }}</small></th>

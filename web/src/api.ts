@@ -868,6 +868,28 @@ export interface PartySystem {
 }
 
 export interface PoliticalReport {
+  order?: {
+    level: string
+    form: string
+    system: string
+    authority: string
+    suspended: boolean
+    since: string
+    armyLoyalty: number
+    officerAmbition: number
+    securityLoyalty: number
+    resilience: number
+    protest: number
+    organization: number
+    strikeMonths: number
+    rivalControl: number
+    recognition: number
+    exile: boolean
+    suppressedParty?: string | null
+    unlimitedTerms: boolean
+    electoralBias: number
+    history: { date: string; reason: string; level: string; form: string; authority: string }[]
+  } | null
   officeParty: string
   defenseMandate: boolean | null
   congress?: {

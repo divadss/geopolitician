@@ -12,12 +12,19 @@ internal sealed record RegionalOpinion(string Id, string Name, long Eligible, do
 
 internal sealed record GroupReport(string Name, double Share, double Approval, string Preference, double Undecided);
 
+internal sealed record GovernmentReport(string Level, string Form, string System, string Authority, bool Suspended,
+    DateOnly Since, double ArmyLoyalty, double OfficerAmbition, double SecurityLoyalty, double Resilience,
+    double Protest, double Organization, int StrikeMonths, double RivalControl, double Recognition, bool Exile,
+    string? SuppressedParty, bool UnlimitedTerms, double ElectoralBias, IReadOnlyList<RegimeChange> History);
+
 internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? DefenseMandate, PoliticalSystem System, PowerBalance Power,
     PartyReport[] Parties, RegionalOpinion[] Regions, GroupReport[] Groups, IReadOnlyList<Minister> Ministers,
     IReadOnlyList<Bill> Bills, IReadOnlyList<PoliticalRecord> History, IReadOnlyDictionary<string, int>? Senate,
     double Memory, double Trust, double Services, double Transfers, double Payroll, PresidentialPact? PresidentialPact, string Agreement, string Issue,
     DateOnly? PollDate, double? Turnout, PartySystem? PartiesDetail, FederalCongress? Congress, PresidentialResult? PresidentialElection)
 {
+    public GovernmentReport? Order { get; init; }
+
     internal static PoliticalReport? Describe(CountryState country, CountryDefinition? definition = null)
     {
         if (country.Politics is not { } life) return null;
@@ -46,9 +53,15 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
         {
             Candidates = election.Candidates.Keys.ToDictionary(id => id, Party)
         };
-        var power = life.Power with { Leader = life.Power.Leader with { Name = PoliticalViews.OfficeParty(country, definition) } };
+        var order = country.Institutions?.Government;
+        var power = life.Power with
+        {
+            Regime = order?.Level ?? life.Power.Regime,
+            Leader = life.Power.Leader with { Name = PoliticalViews.OfficeParty(country, definition) }
+        };
+        var system = order?.Suspended == true ? new PoliticalSystem("Internal appointment", 0, 0, false) : life.System;
         return new(life.AsOf, power.Leader.Name, country.Id is "CHE" or "AUT" or "IRL" ? life.DefenseMandate : null,
-            life.System, power, [.. life.Parties.Select(p =>
+            system, power, [.. life.Parties.Select(p =>
             new PartyReport(p.Id, PoliticalViews.PartyLabel(p.Name), p.Program, p.Leader with { Name = Party(p.Id) }, p.Support, p.Poll,
                 p.Campaign, p.Credibility, p.Cohesion, p.ReformWing, p.Loyalty, p.Admitted,
                 ballots?.Sum(b => b.Votes.GetValueOrDefault(p.Id)), Organization(p)))],
@@ -56,10 +69,16 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
                 r.Council == null ? null : PoliticalViews.PartyLabel(r.Council), r.Mayor == null ? null : PoliticalViews.PartyLabel(r.Mayor), r.Undecided,
                 r.Branches, results?.GetValueOrDefault(r.Id)?.Votes, results?.GetValueOrDefault(r.Id)?.Seats))],
             [.. life.Groups.Select(g => new GroupReport(g.Name, g.Share, g.Approval, g.Preference, g.Undecided))],
-            [.. life.Ministers.Select(m => m with { Name = "", Party = PoliticalViews.PartyLabel(m.Party) })], life.Bills,
-            [.. life.History.Select(r => r with { Detail = PoliticalViews.Detail(r.Kind, r.Detail) })], life.Senate, life.Memory, life.Trust,
+            order?.Suspended == true ? [] : [.. life.Ministers.Select(m => m with { Name = "", Party = PoliticalViews.PartyLabel(m.Party) })], life.Bills,
+            [.. life.History.Select(r => r with { Detail = PoliticalViews.Detail(r.Kind, r.Detail) })], order?.NewConstitution == true ? null : life.Senate, life.Memory, life.Trust,
             life.Services, life.Transfers, life.Payroll, life.PresidentialPact, life.Agreement, life.Issue,
             ballots is null ? null : country.Assembly?.Election,
-            eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, detail, federal, presidential);
+            eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, detail, order?.NewConstitution == true ? null : federal, presidential)
+        {
+            Order = order is { } g ? new(g.Level, g.Form, g.System, g.Authority, g.Suspended, g.Since,
+                g.ArmyLoyalty, g.OfficerAmbition, g.SecurityLoyalty, g.Resilience, g.Protest, g.Organization,
+                g.StrikeMonths, g.RivalControl, g.Recognition, g.Exile != null,
+                g.SuppressedParty is { } id ? Party(id) : null, g.UnlimitedTerms, g.ElectoralBias, g.History) : null
+        };
     }
 }

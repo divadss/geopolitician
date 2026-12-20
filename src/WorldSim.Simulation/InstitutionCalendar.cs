@@ -14,7 +14,7 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
     public InstitutionState Restore(InstitutionState? saved, DateOnly start)
     {
         if (saved is null) return Open(start);
-        if (evidence is null || saved.LastChangeId is not null || saved.Transition is not null || !saved.HasState) return saved;
+        if (saved.Government != null || evidence is null || saved.LastChangeId is not null || saved.Transition is not null || !saved.HasState) return saved;
         var axes = evidence.Apply(saved.Practice.Axes);
         return axes == saved.Practice.Axes ? saved : saved with { Practice = saved.Practice with { Axes = axes } };
     }
@@ -51,7 +51,7 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         }
 
         var proposal = _votes.GetValueOrDefault(date) ?? ModelProposal(country, state, date);
-        if (proposal is not null)
+        if (proposal is not null && state.Government?.Suspended != true)
         {
             var failure = ApprovalFailure(country, state, proposal);
             var id = Add(events, date, failure is null ? "institutional_reform_approved" : "institutional_reform_rejected",

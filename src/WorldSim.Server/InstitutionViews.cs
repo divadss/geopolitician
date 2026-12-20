@@ -26,6 +26,7 @@ internal static class InstitutionViews
 
     public static string Regime(CountryDefinition country, InstitutionState? state)
     {
+        if (state?.Government != null && state.HasState) return RegimeState.Classification(country, state);
         if (state is null) return country.Regime;
         if (!state.HasState) return state.Arrangement ?? "Stateless administration";
         if (country.Regime is "International administration" or "Disputed administration") return country.Regime;
@@ -56,14 +57,17 @@ internal static class InstitutionViews
         }).ToArray();
         var total = government.Sum(id => state.Assembly?.Seats.GetValueOrDefault(id) ?? 0);
         PartyPlatform? compromise = null;
-        if (government.Count > 1 && groups is not null && total > 0)
+        if (government.Count > 1 && groups is not null && government.All(groups.ContainsKey) && total > 0)
         {
             var goals = government.Select(id => (Seats: state.Assembly!.Seats.GetValueOrDefault(id),
                 Platform: PartyPlatform.ForParty(groups[id], date))).ToArray();
             compromise = new(goals.Sum(goal => goal.Seats * goal.Platform.EconomicFreedom) / total,
                 goals.Sum(goal => goal.Seats * goal.Platform.SocialProgress) / total);
         }
-        return new(opening.Form, opening.Succession, opening.Legislature, opening.Executive, true, opening.Capacity,
+        var order = current?.Government;
+        return new(order?.Form ?? opening.Form, order is { NewConstitution: true } ? order.System : opening.Succession,
+            order?.Suspended == true ? "Suspended" : order?.NewConstitution == true ? "National Assembly" : opening.Legislature,
+            order?.NewConstitution == true ? order.Authority : opening.Executive, true, opening.Capacity,
             current?.Laws ?? opening.Laws, current?.Practice ?? opening.Practice,
             current?.Since ?? default, current?.Arrangement, opening.Preferences, parties,
             current?.Transition?.EffectiveOn, current?.Transition?.Progress, current?.LastChangeId, compromise,
