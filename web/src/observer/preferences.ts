@@ -1,4 +1,4 @@
-import { language } from '../format'
+import { language, numberFormat } from '../format'
 import { czechName } from './region-codes'
 export { czechName } from './region-codes'
 import { reactive, watch, watchEffect } from 'vue'
@@ -13,9 +13,9 @@ export function slowConnection() {
 const constrained = slowConnection() || (device.deviceMemory ?? Infinity) <= 2 ||
   (device.hardwareConcurrency > 0 && device.hardwareConcurrency <= 2)
 export const defaults = {
-  language: 'en', theme: 'dark', density: 'comfortable', scale: 100, currency: 'USD',
+  language: 'en', theme: 'light', density: 'comfortable', scale: 100, currency: 'USD',
   saver: constrained, reduced: false, contrast: false, panel: 40, collapsed: window.matchMedia('(max-width: 760px), (max-height: 580px)').matches, ticker: true, alerts: true,
-  stars: [] as string[], tourDone: false,
+  stars: [] as string[], tourDone: false, briefOverview: false,
 }
 export const prefs = reactive({ ...defaults })
 try {
@@ -58,7 +58,7 @@ export function displayCountry(c:{id:string;name:string;flag?:string|null}) {
   if (c.id === 'SRB' && c.name === 'Serbia and Montenegro') return 'Srbsko a Černá Hora'
   return czechName(c.id) ?? c.name
 }
-export const compact = (value: number) => new Intl.NumberFormat(prefs.language, { notation: 'compact', maximumFractionDigits: 2 }).format(value)
+export const compact = numberFormat({ notation: 'compact', maximumFractionDigits: 2 }).format
 export function currency(usd: number, rates: { currency: string; unitsPerDollar: number }[]) {
   const code = prefs.currency
   const factor = code === 'USD' ? 1 : rates.find(r => r.currency === code)?.unitsPerDollar

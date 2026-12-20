@@ -23,7 +23,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     private readonly ConcurrentDictionary<Key, Lazy<Frame>> _building = new();
     private sealed record Scope(Guid Branch, DateOnly? Archive, string? Territory, Layers Layers, string? Metric, bool Overview, bool LocalFood = false, bool LocalTransport = false, string? Site = null);
     private sealed record Key(Scope Scope, long Revision, bool Paused, int Speed);
-    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool), Lazy<byte[]>> _patches = new();
+    private readonly ConcurrentDictionary<(Guid, Guid, bool, bool, bool), Lazy<byte[]>> _patches = new();
     private sealed record Frame(Guid Token, WorldView View)
     {
         public Lazy<byte[]> Body { get; } = new(() => JsonSerializer.SerializeToUtf8Bytes(View, JsonSerializerOptions.Web));
@@ -107,7 +107,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         if (current.Token == previous || !_cache.TryGetValue(previous, out Key? old) || old!.Scope != scope ||
             !_cache.TryGetValue(old, out Frame? basis) || basis!.Token != previous)
             return (current.Token, null);
-        return (current.Token, Patch(basis, current, countryFields: true));
+        return (current.Token, Patch(basis, current, countryFields: true, journeys: true));
     }
 
     public IResult Read(HttpResponse response, WorldRunner runner, RunState run, DateOnly? archive, double achieved,
@@ -150,7 +150,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         {
             var headers = response.HttpContext.Request.Headers;
             var diff = Patch(old, current, headers["X-Country-Fields"] == "1",
-                !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1");
+                !overview && layers.HasFlag(Layers.Forces) && headers["X-Marker-Spans"] == "1", headers["X-Journey-Fields"] == "1");
             reason = "size";
             if (!current.Body.IsValueCreated || diff.Length < current.Body.Value.Length)
             {
@@ -163,21 +163,21 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return Json(response, current.Body.Value);
     }
 
-    private byte[] Patch(Frame old, Frame current, bool countryFields, bool spans = false)
+    private byte[] Patch(Frame old, Frame current, bool countryFields, bool spans = false, bool journeys = false)
     {
-        var pair = (old.Token, current.Token, countryFields, spans);
+        var pair = (old.Token, current.Token, countryFields, spans, journeys);
         if (_cache.TryGetValue(pair, out byte[]? diff)) return diff!;
         var pending = _patches.GetOrAdd(pair, _ => new Lazy<byte[]>(() =>
         {
             // Another request may have finished and removed its pending
             // entry between the first cache check and GetOrAdd.
             if (_cache.TryGetValue(pair, out byte[]? ready)) return ready!;
-            var bytes = Diff(old, current, countryFields, spans);
+            var bytes = Diff(old, current, countryFields, spans, journeys);
             return _cache.Set(pair, bytes, new MemoryCacheEntryOptions().SetSize(bytes.Length + 256)
                 .SetSlidingExpiration(TimeSpan.FromSeconds(30)));
         }));
         try { return pending.Value; }
-        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool), Lazy<byte[]>>(pair, pending)); }
+        finally { _patches.TryRemove(new KeyValuePair<(Guid, Guid, bool, bool, bool), Lazy<byte[]>>(pair, pending)); }
     }
 
     private static WorldView Overview(WorldView view, string? territory)
@@ -193,16 +193,20 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         return view with { MilitaryMarkers = [.. totals, .. detail] };
     }
 
-    private sealed record CountryDelta(Dictionary<string, object?> Set,
+    private sealed record RowDelta(Dictionary<string, object?> Set,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Remove);
     private sealed record Rows(int Length, int Tail, Dictionary<int, object> Items,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<int, CountryDelta>? Fields = null,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<int[]>? Spans = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<int, RowDelta>? Fields = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<int[]>? Spans = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int[]? Order = null);
     private static readonly JsonSerializerOptions Web = JsonSerializerOptions.Web;
     private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] Fields =
-        [.. Web.GetTypeInfo<WorldView>().Properties.Where(p => p.Get != null && p.Name is not ("countries" or "militaryMarkers"))];
+        [.. Web.GetTypeInfo<WorldView>().Properties.Where(p => p.Get != null && p.Name is not ("countries" or "militaryMarkers" or "journeys"))];
     private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] CountryFields =
         [.. Web.GetTypeInfo<CountryView>().Properties.Where(p => p.Get != null)];
+
+    private static readonly System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] JourneyFields =
+        [.. Web.GetTypeInfo<JourneyView>().Properties.Where(p => p.Get != null)];
 
     // Compare the public projection directly. Records with the same nested
     // references take the fast path. Rebuilt collections compare by value.
@@ -249,27 +253,60 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
     {
         if (ReferenceEquals(old, rows)) return null;
         if (old.Count != rows.Count) return ChangedRows(old, rows);
-        Dictionary<int, CountryDelta>? fields = null;
+        Dictionary<int, RowDelta>? fields = null;
         for (var i = 0; i < rows.Count; i++)
         {
             var before = old[i];
             var after = rows[i];
             if (before.Id != after.Id) return ChangedRows(old, rows);
             if (before == after) continue;
-            Dictionary<string, object?>? set = null;
-            List<string>? remove = null;
-            foreach (var field in CountryFields)
-            {
-                var value = field.Get!(after);
-                if (Same(field.Get(before), value)) continue;
-                // An omitted property must disappear when leaving a detailed view.
-                // Explicit nulls, on the other hand, are part of the JSON contract.
-                if (field.ShouldSerialize?.Invoke(after, value) == false) (remove ??= []).Add(field.Name);
-                else (set ??= new())[field.Name] = value;
-            }
-            if (set != null || remove != null) (fields ??= new())[i] = new(set ?? new(), remove);
+            if (ChangedFields(before, after, CountryFields) is { } delta) (fields ??= new())[i] = delta;
         }
         return fields == null ? null : new(rows.Count, 0, new(), fields);
+    }
+
+    private static RowDelta? ChangedFields(object before, object after,
+        System.Text.Json.Serialization.Metadata.JsonPropertyInfo[] properties)
+    {
+        Dictionary<string, object?>? set = null;
+        List<string>? remove = null;
+        foreach (var field in properties)
+        {
+            var value = field.Get!(after);
+            if (Same(field.Get(before), value)) continue;
+            // An omitted property must disappear when leaving a detailed view.
+            // Explicit nulls, on the other hand, are part of the JSON contract.
+            if (field.ShouldSerialize?.Invoke(after, value) == false) (remove ??= []).Add(field.Name);
+            else (set ??= new())[field.Name] = value;
+        }
+        return set == null && remove == null ? null : new(set ?? new(), remove);
+    }
+
+    // Most days only progress, fatigue, costs and elapsed days change. Keep
+    // paths and endpoints on the client across arrivals and new departures.
+    private static Rows? ChangedJourneys(IReadOnlyList<JourneyView> old, IReadOnlyList<JourneyView> rows)
+    {
+        if (ReferenceEquals(old, rows)) return null;
+        var positions = new Dictionary<(string, string, string), int>(old.Count);
+        for (var i = 0; i < old.Count; i++)
+            positions[(old[i].CountryId, old[i].FormationId, old[i].Id)] = i;
+        var items = new Dictionary<int, object>();
+        Dictionary<int, RowDelta>? fields = null;
+        int[]? order = null;
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var next = rows[i];
+            if (!positions.TryGetValue((next.CountryId, next.FormationId, next.Id), out var prior))
+            {
+                items.Add(i, next);
+                prior = -1;
+            }
+            else if (old[prior] != next && ChangedFields(old[prior], next, JourneyFields) is { } delta)
+                (fields ??= new())[i] = delta;
+            if (prior != i) (order ??= Enumerable.Range(0, rows.Count).ToArray())[i] = prior;
+        }
+        return fields == null && order == null && old.Count == rows.Count
+            ? null : new(rows.Count, 0, items, fields, Order: order);
     }
 
     // Each span is [destination, source, count]. Record equality includes the endpoint
@@ -297,7 +334,7 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
             ? new(after.Count, 0, items, Spans: spans) : edits;
     }
 
-    private static byte[] Diff(Frame previous, Frame current, bool countryFields, bool spans)
+    private static byte[] Diff(Frame previous, Frame current, bool countryFields, bool spans, bool journeys)
     {
         using var sample = BackendMetrics.Time("patch");
         var before = previous.View;
@@ -308,6 +345,11 @@ internal sealed class LiveViews(IResponseCompressionProvider compression, IConfi
         if (countries != null) rows.Add("countries", countries);
         if (ChangedRows(before.MilitaryMarkers, after.MilitaryMarkers) is { } markers)
             rows.Add("militaryMarkers", spans ? MarkerSpans(before.MilitaryMarkers, after.MilitaryMarkers, markers) : markers);
+        if (journeys)
+        {
+            if (ChangedJourneys(before.Journeys, after.Journeys) is { } movements) rows.Add("journeys", movements);
+        }
+        else if (!Same(before.Journeys, after.Journeys)) changes.Add("journeys", after.Journeys);
         foreach (var field in Fields)
         {
             var value = field.Get!(after);

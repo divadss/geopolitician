@@ -1389,6 +1389,7 @@ export interface World {
   populationBalance?: PopulationBalance | null
   displacementRoutes?: { id: string; from: string; to: string; away: number; displaced: number; returned: number }[]
   civicMarkers: CivicMarker[]
+  impacts: { territoryId: string; on: string; kind: 'air' | 'sea' | 'missile' | 'nuclear' }[]
   battleMarkers: BattleMarker[]
   migrationRoutes: { id: string; from: string; to: string; requested: number; moved: number; causeId: string | null }[]
   militaryMarkers: MilitaryMarker[]

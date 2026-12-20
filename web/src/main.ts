@@ -4,6 +4,7 @@ import App from './App.vue'
 import './styles.css'
 import './observer/atlas.css'
 import './territory.css'
+import './edition.css'
 
 const app = createApp(App)
 app.config.globalProperties.$t = (v:unknown) => typeof v === 'string' ? t(v) : v

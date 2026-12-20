@@ -5,7 +5,7 @@ import TerritoryIcon from './TerritoryIcon.vue'
 import { budgetTotals } from './budget'
 import { computed, onMounted, ref } from 'vue'
 import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, EuropeanProfile, InfrastructureRecovery, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
-import { formatMoney } from './money'
+import { shortMoney, formatMoney } from './money'
 
 const props = defineProps<{
   europe?: EuropeanProfile | null
@@ -24,6 +24,7 @@ const props = defineProps<{
   publicProjects: PublicProject[] | null
   publicMaintenance?: PublicMaintenance[]
   regional: boolean
+  fullFigures?: boolean
   nationalOutput: number
   technology: TechnologyProgress | null
 }>()
@@ -38,6 +39,9 @@ const months = dateFormat({ year: 'numeric', month: 'long', timeZone: 'UTC' })
 const projectUnits: Record<PublicProject['kind'], string> = {
   Education: 'school places', Healthcare: 'treatments per month', Passengers: 'passenger trips per month',
   Energy: 'energy units per month', Food: 'food units per month',
+}
+function headline(value: number) {
+  return props.fullFigures ? money(value) : shortMoney(value, props.currency)
 }
 function money(value: number, rate = props.unitsPerDollar) {
   return formatMoney(value, props.currency, rate)
@@ -98,7 +102,7 @@ const fiscal = computed(() => {
 
 <template>
   <dl v-if="!regional" aria-label="National economic output">
-    <div><dt>Monthly GDP</dt><dd>{{ money(nationalOutput) }}</dd></div>
+    <div><dt>Monthly GDP</dt><dd>{{ headline(nationalOutput) }}</dd></div>
     <div v-if="damageShare">
       <dt>Unrepaired war damage (% of capital)</dt><dd>{{ damagePercent.format(damageShare) }}</dd>
     </div>
@@ -249,18 +253,18 @@ const fiscal = computed(() => {
     <h3><TerritoryIcon name="politics" />Banking sector</h3>
     <dl>
       <div><dt>Balance dated</dt><dd>{{ banking.balanceOn }}</dd></div>
-      <div><dt>Total assets</dt><dd>{{ money(banking.balance.assets) }}</dd></div>
-      <div><dt>Loans outstanding</dt><dd>{{ money(banking.balance.loans) }}</dd></div>
-      <div><dt>Nonperforming loans</dt><dd>{{ money(banking.balance.nonperformingLoans) }} · {{ percent.format(banking.balance.nonperformingShare) }} of loans</dd></div>
-      <div><dt>Liquid assets</dt><dd>{{ money(banking.balance.liquidAssets) }}</dd></div>
-      <div><dt>Other assets</dt><dd>{{ money(banking.balance.otherAssets) }}</dd></div>
-      <div><dt>Deposits</dt><dd>{{ money(banking.balance.deposits) }}</dd></div>
-      <div><dt>Other funding</dt><dd>{{ money(banking.balance.otherFunding) }}</dd></div>
-      <div v-if="banking.balance.centralBankBorrowing > 0"><dt>Central bank loans outstanding</dt><dd>{{ money(banking.balance.centralBankBorrowing) }}</dd></div>
+      <div><dt>Total assets</dt><dd>{{ headline(banking.balance.assets) }}</dd></div>
+      <div><dt>Loans outstanding</dt><dd>{{ headline(banking.balance.loans) }}</dd></div>
+      <div><dt>Nonperforming loans</dt><dd>{{ headline(banking.balance.nonperformingLoans) }} · {{ percent.format(banking.balance.nonperformingShare) }} of loans</dd></div>
+      <div><dt>Liquid assets</dt><dd>{{ headline(banking.balance.liquidAssets) }}</dd></div>
+      <div><dt>Other assets</dt><dd>{{ headline(banking.balance.otherAssets) }}</dd></div>
+      <div><dt>Deposits</dt><dd>{{ headline(banking.balance.deposits) }}</dd></div>
+      <div><dt>Other funding</dt><dd>{{ headline(banking.balance.otherFunding) }}</dd></div>
+      <div v-if="banking.balance.centralBankBorrowing > 0"><dt>Central bank loans outstanding</dt><dd>{{ headline(banking.balance.centralBankBorrowing) }}</dd></div>
       <div v-if="banking.balance.centralBankInterestPayable > 0">
-        <dt>Facility interest awaiting payment</dt><dd>{{ money(banking.balance.centralBankInterestPayable) }}</dd>
+        <dt>Facility interest awaiting payment</dt><dd>{{ headline(banking.balance.centralBankInterestPayable) }}</dd>
       </div>
-      <div><dt>Equity</dt><dd>{{ money(banking.balance.equity) }}</dd></div>
+      <div><dt>Equity</dt><dd>{{ headline(banking.balance.equity) }}</dd></div>
       <div><dt>Rate on new loans</dt><dd>{{ percent.format(banking.newLoanRate) }}<CreditButton metric="loanPremium" /></dd></div>
       <div><dt>Average rate on performing loans</dt><dd>{{ percent.format(banking.portfolioRate) }}</dd></div>
       <div><dt>Deposit rate</dt><dd>{{ percent.format(banking.depositRate) }}</dd></div>

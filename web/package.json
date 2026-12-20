@@ -9,6 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "bench:traffic": "node tests/bench-traffic.mjs",
     "bench:observers": "node tests/bench-observers.mjs",
+    "bench:frontend": "node tests/bench-frontend.mjs",
     "test:ci": "playwright test"
   },
   "dependencies": {

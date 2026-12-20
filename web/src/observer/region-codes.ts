@@ -45,8 +45,14 @@ const historicalNames: Record<string,string> = {
   TLS:'Východní Timor', SRB:'Svazová republika Jugoslávie', KOS:'Kosovo',
   MKD:'Republika Makedonie', SWZ:'Svazijsko', PSX:'Palestina',
 }
+const translated = new Map<string, string>()
 export function czechName(id?:string) {
   if (id && Object.hasOwn(historicalNames,id)) return historicalNames[id]
   const code = id && regionCodes[id]
-  return code ? cs.of(code) : undefined
+  if (!code) return undefined
+  const cached = translated.get(code)
+  if (cached) return cached
+  const name = cs.of(code)
+  if (name) translated.set(code, name)
+  return name
 }

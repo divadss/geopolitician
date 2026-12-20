@@ -33,7 +33,10 @@ async function once(i) {
     async function load(label, path, prev) {
       const suffix = prev?.token ? '&' + (prev.path === path ? 'since' : 'fromView') + '=' + prev.token : ''
       const headers = { 'Accept-Encoding': 'br', 'X-Country-Fields': '1' }
-      if (!legacy) headers['X-Marker-Spans'] = '1'
+      if (!legacy) {
+        headers['X-Marker-Spans'] = '1'
+        headers['X-Journey-Fields'] = '1'
+      }
       if (!legacy && prev?.etag) headers['If-None-Match'] = prev.etag
       const start = performance.now()
       const { raw, code, h } = await new Promise((ok, fail) => {

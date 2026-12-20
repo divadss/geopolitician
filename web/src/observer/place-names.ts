@@ -27,14 +27,29 @@ export function localPlace(name:string): string {
   return name
 }
 
+// Key by the immutable region object, so a new atlas or renamed region cannot
+// inherit the label of an earlier scenario with the same ID.
+const regionNames = new WeakMap<object, string>()
 export function localRegion(region: {id: string; name: string}) {
-  return prefs.language === 'cs' ? czechRegions[region.id] ?? localPlace(region.name) : region.name
+  if (prefs.language !== 'cs') return region.name
+  const cached = regionNames.get(region)
+  if (cached) return cached
+  const name = czechRegions[region.id] ?? localPlace(region.name)
+  regionNames.set(region, name)
+  return name
 }
 
-export function localLocation(label: string, countries: {id:string; name:string}[]) {
+type NamedCountry = { id: string; name: string; flag?: string | null }
+const locations = new WeakMap<NamedCountry[], Map<string, string>>()
+export function localLocation(label: string, countries: NamedCountry[]) {
   if (prefs.language !== 'cs') return label
-  return label.split(', ').map(part => {
-    const country = countries.find(c => c.name === part)
-    return country ? displayCountry(country) : localPlace(part)
-  }).join(', ')
+  let names = locations.get(countries)
+  if (!names) {
+    names = new Map()
+    for (const country of countries) {
+      if (!names.has(country.name)) names.set(country.name, displayCountry(country))
+    }
+    locations.set(countries, names)
+  }
+  return label.split(', ').map(part => names.get(part) ?? localPlace(part)).join(', ')
 }

@@ -1,5 +1,30 @@
 # Performance baseline
 
+## Current load target
+
+Size World 2000 for **20 simultaneous observers**. This is a performance target. The application does not cap admission at 20. Prioritize a shared world overview and 20 separate country details on a two-core server. Keep larger loads as optional stress tests. Keep the 192 MiB view cache unless measurements at this concurrency justify changing it.
+
+From `web` after a Release build, run each check separately on an available CPU pair.
+
+```bash
+export DOTNET_PROCESSOR_COUNT=2
+taskset -c 0,1 npm run bench:observers
+taskset -c 0,1 npm run bench:observers -- --push
+taskset -c 0,1 npm run bench:observers -- --countries
+```
+
+The first two runs use the same overview via conditional HTTP and SignalR respectively. The third uses 20 separate selections over HTTP, each with its own view token. The fixture starts a disposable world, advances to February 1, 2000 and connects 20 observers. It checks five daily steps and a monthly close, including unchanged HTTP reads before each command. Every client must receive exactly one update per command. The benchmark checks the number of distinct views, projections and patches and rejects unexpected full downloads. Report the monthly close separately from daily steps. Timings cover local transport and exclude browser rendering.
+
+One local run of each mode on two logical CPUs, .NET 11 Release, Node 24, gzip and the default cache gave the following command-to-delivery timings. Each daily figure is the median of five wave P95s. Monthly figures are single readings, including simulation and persistence.
+
+| 20 observers | Daily P95 | Monthly close P95 |
+| --- | ---: | ---: |
+| Shared overview, HTTP | 127 ms | 2,564 ms |
+| Shared overview, SignalR | 99 ms | 2,978 ms |
+| Separate countries, HTTP | 299 ms | 2,625 ms |
+
+For the separate countries, the same test against `f6736ae` gave 355 ms daily and 2,642 ms at the monthly close. The map now filters the naval inventory to submarines and aircraft carriers before regional distribution. A separate comparison of 21 views on seven dates found the same data after excluding run IDs, branch IDs and live clock readings. These local samples do not establish production latency guarantees.
+
 ## World 2000 network traffic
 
 The baseline is `b5df211`. The updated client opts into scoped food and transport, marker spans, profile validation and a single-country comparison. Both builds use JSON. We ran three fresh SQLite worlds per version on the same pair of logical CPUs (Linux, .NET 11 Release, Node 24, loopback). The table gives median compressed HTTP response bodies in decimal kB, excluding headers, commands, assets and verification copies. The client requests Brotli. Branch and view identifiers vary between runs.
@@ -41,6 +66,7 @@ The traffic script emits JSON Lines. Each call records label, status or patch, b
 
 * `localFood=true` filters food routes by either endpoint in the selected territory. `localTransport=true` selects terminal activity, movements, counterpart terminals and maritime ledgers. `site` selects an infrastructure detail. These are part of the view scope.
 * `X-Marker-Spans: 1` permits a zoomed HTTP patch to copy runs of equal markers by destination index, source index and count. The client verifies the baseline, coverage and bounds and retries once without a token on failure.
+* `X-Journey-Fields: 1` negotiates per-field HTTP updates for movements. The server matches country, formation and order. The optional `order` array maps new positions to old rows, with -1 for a new departure in `items`. After reordering, `fields` applies by destination index. A client without this header continues to receive the full changed list. Shared live patches use version 2. Older subscribers receive invalidations and can still refresh over HTTP.
 * `/pulse` returns the selected ranking row and comparison counts from the full edition. The entire table is still available for rankings, thematic maps and observer tools. The profile endpoint validates the serialized content and branch with a weak ETag. The browser separates scenario, branch, selection and archive date.
 * `X-View-Full` distinguishes initial loads, missing baselines, incompatible scopes and size fallbacks. Each cache entry is charged for its projected rows. The budget can be set with `LiveViews__CacheMiB` between 16 and 1,024 MiB. It applies to the shared view cache only.
 
@@ -120,6 +146,76 @@ The national and regional flags and alternate emblems load as separate SVG files
 A second run counted MapLibre calls to `setFilter`, `setPaintProperty`, `setLayoutProperty` and `queryRenderedFeatures` during changes to the national indicator. Turning on GDP went from 104 calls to 9. Switching from GDP to unemployment went from 104 to 1. During three seconds with no new world revision the country selector went from 5,940 option writes to zero. Reopening the ranking table for the same edition went from 121,535 B to zero.
 
 At world scale the client opts into `overview=true` to obtain totals for distant badges. The selected country keeps its detail. Zooming in, opening an individual detail or using sea regions restores the full layer. Regional metrics follow the regional map level. Power saving starts enabled on devices reporting at most two logical processors, at most 2 GB of memory, a 2G connection or data saver. The saved user choice takes precedence.
+
+### Browser startup and country details
+
+A local Chromium sample used SwiftShader at 1,366 × 768 with reduced motion and a fresh browser context for each of six opening visits, alternating Czech and English. The same Release server served both clients. The baseline was the frontend at `f6736ae`. Figures below are medians. Startup ended when the first national badge appeared in the DOM. The overview request count includes cancelled requests.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Initial overview requests per visit | 2 | 1 |
+| First national badge | 894.5 ms | 800.5 ms |
+| First atlas character, Czech | 67.6 ms | 1.2 ms |
+| First atlas character, English | 19.3 ms | 1.5 ms |
+| Change event to indicator DOM, 24 selections | 73 ms | 51 ms |
+| Change event through two subsequent animation frames | 110 ms | 113 ms |
+
+The search measurement dispatched `p` 150 ms after the directory and places were available and ended after Vue's microtask. Typing before the idle callback can still incur indexing work. Each visit selected Czechia, USA, China and Czechia after closing search. The header appears immediately and the body waits for the selected projection. The old panel could show aggregate data first. The first selection through two frames rose from 154 to 165 ms and later selections fell from 107 to 101 ms. Frame timing varied substantially, with outliers over two seconds in both builds. These results do not establish an overall rendering speedup.
+
+### Repeatable browser workload
+
+Build the Release server and production web assets first. Run these commands separately from `web`. Keep the old JSON when rebuilding the client and pass it to the same workload with `--compare`.
+
+```bash
+npm run bench:frontend -- --seconds 30 --output /tmp/atlas.json
+npm run bench:frontend -- --seconds 180 --war --output /tmp/atlas-war.json
+npm run bench:frontend -- --seconds 30 --compare /tmp/atlas.json
+npm run bench:frontend -- --seconds 180 --war --compare /tmp/atlas-war.json
+npm run bench:frontend -- --seconds 180 --war --advance --output /tmp/atlas-days.json
+```
+
+Each run opens a fresh local World 2000, searches for Praha and cycles through Czechia, the USA, China, Uganda and Palau. It warms up once per country, then measures at least 15 switches. The timer starts with the selector change. `sync` includes the first microtask, `dom` ends when the overview indicators are replaced and `frames` waits another two animation frames. These callbacks include scheduling delays and do not measure screen presentation directly. The report also includes time to the first badge, search time, long tasks and two garbage-collected JavaScript heap samples.
+
+The optional war workload replaces the map overlays in full browser responses with 240 moving units and 60 battle sites. By default it exercises the rendering path without issuing game commands. It includes local interception and JSON processing and cannot measure server combat throughput. Compare only runs with the same mode, browser version and comparable hardware. The comparison fails for a slowdown exceeding 30% plus 15 ms in any median or in the 95th percentile of DOM time. The same change in the 95th percentile over two frames produces a warning because software rendering varies considerably.
+
+Version 2 preserves the view token, mirrors the simulated clock in the browser and verifies one replay request per switch. The first journey marker indicates readiness during war, since the national labels may all be displaced. Every full cycle records an uncollected JS heap sample in MiB. The optional `--advance` mode steps the disposable world by one day every five selections and waits for the displayed date to change. Its elapsed time includes the server's simulation steps. The war overlay still represents generated activity.
+
+The `pacing` section measures browser animation callbacks throughout the workload, including pauses between selections. It reports mean callback rate, 95th percentile and maximum interval, and counts of intervals over 50 and 100 ms. Software compositing and browser scheduling affect all of these numbers. Compare like-for-like modes and benchmark versions.
+
+#### Incremental map updates
+
+Each journey segment has a stable key built from the movement, leg and completion state. The map retains unchanged geometry when a unit moves along a leg. Only the two pieces touching its current position change. Power and passenger links use the same path for coordinate and style edits. Food, energy and passenger symbols in the shared traffic source use point updates. When every geometry changes, the client can replace the source in one operation without checking individual tile bounds. Camera labels, military markers and battle groups use a grid in CSS pixels and still check their precise shapes before deciding where to draw.
+
+The browser suite compares partial movement replies with independent full reads and checks the unnegotiated format, movement reordering, parallel links, the date line, removal of stale segments and collisions near grid boundaries.
+
+In a ten-day replay starting just after the first step of the fictional conflict scenario, three updates changed journeys. Re-encoding just those movement fields as JSON with gzip level 1 took 1,007 bytes with full lists and 525 bytes with row edits. All ten compressed JSON patches together went from 16,392 to 16,084 bytes. Both representations reconstructed the same independently fetched view on every date. These are payload estimates for this scenario, excluding HTTP framing.
+
+A 101-second Chromium 159 SwiftShader run with `--war --advance` recorded 59 selections and 11 confirmed simulation days, with exactly 70 view requests. The JS heap after forced garbage collection went from 18.1 to 21.2 MiB. Two endpoints do not establish a leak or long-term stability.
+
+Two paired 40-second runs with `--war` on the same software renderer gave mixed results. The first pair exceeded the median two-frame regression threshold. The repeat passed but the 95th percentile still increased. These runs do not establish a frame-time improvement when all 240 units move at once.
+
+| Measurement | Before 1 | After 1 | Before 2 | After 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Country switches | 32 | 26 | 26 | 24 |
+| Indicator DOM P50 (ms) | 77.3 | 73.0 | 72.6 | 85.3 |
+| Through two frames P50 (ms) | 710.8 | 948.1 | 958.0 | 838.6 |
+| Through two frames P95 (ms) | 1,791.1 | 2,608.6 | 2,035.0 | 2,299.8 |
+
+#### Earlier country switching sample (version 1)
+
+A local Chromium 159 run at 1,366 × 768 with SwiftShader compared the client from the preceding startup work with the subsequent rendering and loading changes. Both used the same browser and Release server build. The main JavaScript chunk fell from 504.68 to 479.28 kB before compression. The separate MapLibre chunk remained above 1 MB. The sample below used the same time budget per pair and the selector, so the results exclude hover prefetching.
+
+| Measurement | Ordinary before | Ordinary after | War before | War after |
+| --- | ---: | ---: | ---: | ---: |
+| Budget in seconds | 20 | 20 | 35 | 35 |
+| Country switches | 16 | 19 | 28 | 23 |
+| Synchronous work P50 (ms) | 8.5 | 4.3 | 8.5 | 3.0 |
+| Indicator DOM P50 (ms) | 24.7 | 17.0 | 88.3 | 67.0 |
+| Indicator DOM P95 (ms) | 53.2 | 36.9 | 147.6 | 90.6 |
+| Through two frames P50 (ms) | 713.9 | 602.7 | 752.1 | 875.4 |
+| Through two frames P95 (ms) | 2,201.7 | 1,399.5 | 1,310.1 | 2,611.9 |
+
+The panel updated sooner in both modes. The war run completed fewer switches and triggered the frame-time warning. Short runs have few tail observations. An intermediate build also completed 134 switches in a three-minute war run with 73.1 ms median DOM time and 1,992.2 ms P95 through two frames. Check frame pacing on hardware graphics before drawing conclusions about gameplay on players' devices.
 
 ### Comparing the storage formats
 
@@ -222,7 +318,7 @@ MapLibre has its own content-hashed bundle. The entry and its map dependency mea
 
 Infrastructure uses a MapLibre symbol layer and one HTML button for the last focused site. Multiple civic events use clustered points and an accessible event picker. The camera updates visible counts without rebuilding those markers. The browser test exercises 101 civic events with zero individual HTML map markers. It checks click selection and keyboard access. Hardware frame times still require a device benchmark.
 
-The live public overview with `layers=16&overview=true` and no selected territory or metric can subscribe through `WatchOverview` on `/live?fields=1`. SignalR MessagePack carries a single gzip-compressed JSON patch for the group. The browser checks the old token before merging. A missing baseline, changed branch or decoding failure falls back to HTTP. Archive views, details, power saving and unsupported browsers use the existing conditional HTTP path. The server coalesces updates while the clock runs and suspends the publisher when its last observer leaves.
+The live public overview with `layers=16&overview=true` and no selected territory or metric can subscribe through `WatchOverview` on `/live?fields=2`. SignalR MessagePack carries a single gzip-compressed JSON patch for the group. The browser checks the old token before merging. A missing baseline, changed branch or decoding failure falls back to HTTP. Archive views, details, power saving and unsupported browsers use the existing conditional HTTP path. The server coalesces updates while the clock runs and suspends the publisher when its last observer leaves.
 
 The browser sends `X-Country-Fields: 1` on HTTP reads. A patch can update individual fields of a country at the same index and ID. The client shallow-copies that row, applies `set` (including explicit nulls), then deletes keys in `remove`. Changes to country ordering or membership use whole rows. Clients without the capability receive whole rows over HTTP and ordinary SignalR notifications.
 
@@ -237,13 +333,13 @@ The national summary accumulates regional totals in scenario order. Regional obj
 
 A separate Release comparison alternated two simulation engines on the same scenario for 187 days. The serialized world hashes matched at opening, at all six monthly boundaries and on 6 July 2000. Across the 181 ordinary days, the local median fell from 38.3 to 12.3 ms and cumulative allocations from 1,178 to 490 MB (decimal). The six monthly closes are excluded from those figures. Timings depend on machine load.
 
-In `web`, compare `npm run bench:observers -- --small` with `npm run bench:observers -- --small --push` for 50 subscribers. Omit `--small` for waves of 100, 500 and 1,000. The push run verifies the merged result against a full HTTP view and checks that no per-observer HTTP patches were requested. The command-to-P95 interval includes the server command, update scheduling and message delivery. The earlier HTTP measurements below used a different projection.
+In `web`, compare `npm run bench:observers -- --small` with `npm run bench:observers -- --small --push` for 50 subscribers. Use `--large` for waves of 100, 500 and 1,000. The push run verifies the merged result against a full HTTP view and checks that no per-observer HTTP patches were requested. The command-to-P95 interval includes the server command, update scheduling and message delivery. The earlier HTTP measurements below used a different projection.
 
 ### Storage and diagnostics
 
 * Before upgrading, make a consistent backup of the entire SQLite database. Schema 8 reads earlier standalone and schema 7 daily snapshots. Earlier executables reject schema 8. The live manifest references checksummed blocks shared with the last recovery point. Unchanged rows reuse their pages. A clock change replaces only the manifest. Annual archives remain standalone. A paid change, its recovery point and the debit share one transaction.
 * The administrator can open **Account → Server performance** to see connections, memory, full and partial responses, failed ticks and phase durations. The dashboard polls `/api/v1/admin/performance` while open and visible. Counts cover process lifetime. Median and P95 use the latest 128 samples per operation. Step timings include persistence, so the timings overlap.
-* After building the server in Release and the web client, run `npm run bench:observers` in `web`. It starts a disposable test world on loopback and signs in a test administrator. Waves of 100, 500 and 1,000 SignalR clients subscribe to the same scenario. Each wave checks unchanged requests, receipt of a single update and compressed HTTP patches. Reported latencies cover the request burst after notification. This measures a shared view on one machine and excludes rendering, WAN latency and simulation time. In the 1,000-client sample all clients received exactly one notification. The 95th percentile was 280 ms for unchanged views and 1,197 ms for patches. The patch wave transferred 44.01 MB of compressed bodies in total.
+* After building the server in Release and the web client, run `npm run bench:observers -- --large` in `web` to reproduce the earlier stress test. It starts a disposable test world on loopback and signs in a test administrator. Waves of 100, 500 and 1,000 SignalR clients subscribe to the same scenario. Each wave checks unchanged requests, receipt of a single update and compressed HTTP patches. Reported latencies cover the request burst after notification. This measures a shared view on one machine and excludes rendering, WAN latency and simulation time. In the 1,000-client sample all clients received exactly one notification. The 95th percentile was 280 ms for unchanged views and 1,197 ms for patches. The patch wave transferred 44.01 MB of compressed bodies in total.
 * The disposable `scenario-cache` beside the database is invalidated by input and assembly changes. The first launch rebuilds it. A missing, damaged or unwritable cache falls back to the scenario loader.
 * A listener on the `WorldSim.Simulation` meter can record the `worldsim.month.phase` histogram in milliseconds. Use the `phase` tag to separate opening work, services and food, tourism, trade and power, regional accounts, development, markets, society and politics.
 * Unparameterized world requests keep the original response. The client opts into a layer mask and one regional metric. `X-View` identifies the public response. A matching `since` gets HTTP 304. With `since`, changes are relative to a cached response in the same branch, archive date, territory, layers, metric and overview mode. A panel switch can use `fromView` instead to change the projection within the same branch and archive scope. The browser revalidates up to five recent lightweight views. An evicted or unrelated token gets a complete view. The clock uses `X-Clock` independently. The configurable server cache (192 MiB by default) keeps a valid baseline for the duration of a request and retries admission once under pressure. Account information and receipts stay outside the cache.

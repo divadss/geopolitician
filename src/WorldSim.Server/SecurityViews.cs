@@ -133,7 +133,11 @@ internal static class SecurityViews
                 Visible(p.Branch, p.RegionId)).GroupBy(p => p.RegionId).ToArray();
             if (naval.Length > 0 && scenario.Security is { } rules)
             {
-                var inventory = EquipmentRoster.DetailedAt(rules, country.Id, date, defense);
+                // Only these two categories are displayed on naval markers.
+                // Apportioning the full roster at every port also repeats the
+                // regional breakdown of unrelated land and air units.
+                var inventory = EquipmentRoster.DetailedAt(rules, country.Id, date, defense)
+                    .Where(e => e.Category is EquipmentCategory.Submarines or EquipmentCategory.AircraftCarriers).ToArray();
                 foreach (var location in naval)
                 {
                     var anchor = territories.GetValueOrDefault(location.Key);

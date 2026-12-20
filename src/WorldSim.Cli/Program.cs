@@ -10,6 +10,8 @@ using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
 
+if (args is ["horizon", ..]) return HorizonAudit.Run(args);
+
 if (args.Length > 0 && args[0] == "verify-scenarios")
 {
     if (args.Length is not (3 or 5) || args[1] != "--file" || args.Length == 5 && args[3] != "--id")

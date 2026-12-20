@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { numberFormat } from './format'
+import { numberFormat, dateFormat } from './format'
 import { defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { accountSession, signOut } from './api'
 import type { AccountSession } from './api'
 const BackendPanel = defineAsyncComponent(() => import('./BackendPanel.vue'))
 const AccountDirectory = defineAsyncComponent(() => import('./AccountDirectory.vue'))
-import { prefs } from './observer/preferences'
 import { creditUnit, t } from './observer/locale'
+const resetTime = dateFormat({ dateStyle: 'short', timeStyle: 'short' }, 'en')
 
 const props = defineProps<{ world?:string; country?:string; archive?:boolean; revision?:number; scenarios?:{id:string; name:string}[] }>()
 const Tools = defineAsyncComponent(() => import('./InterventionPanel.vue'))
@@ -98,7 +98,7 @@ onUnmounted(() => {
 
 <template>
   <button type="button" class="account-trigger" :aria-label="t(session?.account ? 'Account and credits' : 'Sign in')" :title="t(session?.account ? 'Account and credits' : 'Sign in')" @click="open">
-    <svg v-if="session?.account" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4 22v-3a8 7 0 0 1 16 0v3" /></svg>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4 22v-3a8 7 0 0 1 16 0v3" /></svg>
     {{ session?.account ? numbers.format(session.account.credits) + ' ' + creditUnit(session.account.credits) : 'Sign in' }}
   </button>
   <dialog
@@ -120,7 +120,7 @@ onUnmounted(() => {
     <template v-else-if="session?.account">
       <div class="account-balance"><strong>{{ numbers.format(session.account.credits) }}</strong> {{ creditUnit(session.account.credits) }}</div>
       <p class="account-caption">Earn {{ session.dailyCredits }} credits each day you visit while signed in. Day resets at midnight in {{ session.creditTimeZone }}.</p>
-      <p class="account-caption">Next credit reset · {{ new Date(session.nextCreditAt).toLocaleString(prefs.language, {dateStyle:'short',timeStyle:'short'}) }} · {{ t('Local time') }}</p>
+      <p class="account-caption">Next credit reset · {{ resetTime.format(new Date(session.nextCreditAt)) }} · {{ t('Local time') }}</p>
       <dl class="account-profile">
         <div><dt>Account</dt><dd>{{ session.account.name }}</dd></div>
         <div><dt>Sign-in provider</dt><dd>{{ session.account.provider }}</dd></div>

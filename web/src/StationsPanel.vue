@@ -2,7 +2,6 @@
 import { numberFormat, periodLabel } from './format'
 import {computed,ref} from 'vue'
 import type {ConflictEpisode, SecurityProfile} from './api'
-import {prefs} from './observer/preferences'
 import {formatMoney} from './money'
 import WarCoalitions from './WarCoalitions.vue'
 
@@ -24,7 +23,7 @@ function inspect(episode: string, id: string, region: string) {
   emit('inspect', id, region, { scope: scope.value, status: status.value, category: filter.value,
     basesOpen: !!bases.value?.open, episode })
 }
-const num=(n:number)=>n.toLocaleString(prefs.language,{maximumFractionDigits:1})
+const num = numberFormat({ maximumFractionDigits: 1 }).format
 const usd=(n:number)=>formatMoney(n,'USD',1)
 const pct=numberFormat({style:'percent', maximumFractionDigits:1}).format
 function monthlyMaximum(date:string) {

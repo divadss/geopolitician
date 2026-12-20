@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 import { computed, ref } from 'vue'
 import type { ArmyEquipment, RegionalAirDefense } from './api'
 import EquipmentIcon from './EquipmentIcon.vue'
 import { equipmentNames, equipmentTypeNames } from './equipment'
 import { t } from './observer/locale'
-import { prefs } from './observer/preferences'
 
 const props = defineProps<{ equipment: ArmyEquipment[]; airDefense?: RegionalAirDefense | null; byGroup?: boolean }>()
 
-const number = computed(() => new Intl.NumberFormat(prefs.language))
+const number = numberFormat()
 type InventoryRow = ArmyEquipment & { readyCount?: number | null; span?: number }
 // Fleet totals are already in the summary. A category's rating can differ
 // from the tech power of the groups actually present in this area.

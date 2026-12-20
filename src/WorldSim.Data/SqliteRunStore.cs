@@ -223,12 +223,30 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
         return new(restored, null);
     }
 
+    // The audit CLI can continue from a closed sample without acquiring
+    // a writer, migrating an existing store or triggering recovery.
+    public static RunState? ReadLastCheckpoint(string path)
+    {
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.GetFullPath(path), Mode = SqliteOpenMode.ReadOnly, Pooling = false
+        }.ToString());
+        connection.Open();
+        using var query = Create(connection, "SELECT payload, digest FROM checkpoints ORDER BY day DESC LIMIT 1;");
+        return ReadCheckpoint(query);
+    }
+
     public RunState? Checkpoint(Guid branchId, DateOnly checkpointDate)
     {
         using var connection = Open();
         using var query = BranchQuery(connection,
             "SELECT payload, digest FROM checkpoints WHERE branch = $branch AND day = $day;", branchId);
         query.Parameters.AddWithValue("$day", checkpointDate.DayNumber);
+        return ReadCheckpoint(query);
+    }
+
+    private static RunState? ReadCheckpoint(SqliteCommand query)
+    {
         try
         {
             return ReadPayload(query) is { } payload ? Deserialize<RunState>(payload) : null;

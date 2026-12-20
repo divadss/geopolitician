@@ -1,0 +1,124 @@
+import type { Feature, LineString, MultiLineString, Point } from 'geojson'
+import type { GeoJSONFeatureDiff, GeoJSONSource, GeoJSONSourceDiff } from 'maplibre-gl'
+
+type Position = { longitude: number; latitude: number }
+type Properties = Record<string, string | number | boolean | undefined>
+type Entry = { from: Position; to?: Position; properties: Properties }
+
+function samePoint(a: Position, b: Position) {
+  return a.longitude === b.longitude && a.latitude === b.latitude
+}
+
+function geometry({ from, to }: Entry): LineString | MultiLineString | Point {
+  return to ? routeLine(from, to) : { type: 'Point', coordinates: [from.longitude, from.latitude] }
+}
+
+// MapLibre retains the geometry. Only keep the inputs for the last published
+// batch here. An unrelated change (e.g. fatigue) never rebuilds the line.
+export class RouteSource {
+  private current = new Map<string, Entry>()
+  private next = new Map<string, Entry>()
+  private occurrences = new Map<string, number>()
+
+  put(key: string, from: Position, to: Position | undefined, properties: Properties) {
+    // Parallel services between the same endpoints can share the logical key.
+    const n = this.occurrences.get(key) ?? 0
+    this.occurrences.set(key, n + 1)
+    this.next.set(n + ':' + key, { from, to, properties })
+  }
+
+  // Only the current leg depends on the interpolated position. A finished
+  // or future leg retains its endpoints, id and cached MapLibre geometry.
+  journey(id: string, path: Position[], leg: number, position: Position, style: Properties) {
+    const segment = (index: number, from: Position, to: Position, completed: boolean) => {
+      if (!samePoint(from, to)) this.put(id + '/' + index + '/' + Number(completed), from, to, { ...style, completed })
+    }
+    for (let i = 0; i + 1 < path.length; i++) {
+      if (i !== leg) segment(i, path[i]!, path[i + 1]!, i < leg)
+      else {
+        segment(i, path[i]!, position, true)
+        segment(i, position, path[i + 1]!, false)
+      }
+    }
+  }
+
+  get size() { return this.next.size }
+
+  publish(source: Pick<GeoJSONSource, 'updateData' | 'setData'>) {
+    const diff: GeoJSONSourceDiff = {}
+    if (this.current.size && this.next.size && !this.hasRetainedGeometry()) {
+      // Every geometry moved. Per-feature invalidation would test all the
+      // previous and next bounds against every visible tile for no benefit.
+      const features: Feature[] = []
+      for (const [id, entry] of this.next)
+        features.push({ type: 'Feature', id, properties: entry.properties, geometry: geometry(entry) })
+      source.setData({ type: 'FeatureCollection', features })
+    } else {
+      this.changes(diff)
+      if (diff.add || diff.update || diff.remove) source.updateData(diff)
+    }
+    this.current = this.next
+    this.next = new Map()
+    this.occurrences.clear()
+  }
+
+  private hasRetainedGeometry() {
+    for (const [id, entry] of this.next) {
+      const old = this.current.get(id)
+      if (old && sameGeometry(old, entry)) return true
+    }
+    return false
+  }
+
+  private changes(diff: GeoJSONSourceDiff) {
+    for (const id of this.current.keys()) {
+      if (!this.next.has(id)) (diff.remove ??= []).push(id)
+    }
+    for (const [id, entry] of this.next) {
+      const old = this.current.get(id)
+      if (!old) {
+        const feature: Feature = { type: 'Feature', id, properties: entry.properties, geometry: geometry(entry) }
+        ;(diff.add ??= []).push(feature)
+        continue
+      }
+      const update: GeoJSONFeatureDiff = { id }
+      if (!sameGeometry(old, entry)) update.newGeometry = geometry(entry)
+      for (const key in entry.properties) {
+        const value = entry.properties[key]
+        if (value !== old.properties[key] && value !== undefined)
+          (update.addOrUpdateProperties ??= []).push({ key, value })
+      }
+      for (const key in old.properties) {
+        if (old.properties[key] !== undefined && entry.properties[key] === undefined)
+          (update.removeProperties ??= []).push(key)
+      }
+      if (update.newGeometry || update.addOrUpdateProperties || update.removeProperties)
+        (diff.update ??= []).push(update)
+    }
+  }
+}
+
+function sameGeometry(old: Entry, entry: Entry) {
+  return samePoint(old.from, entry.from) && (old.to && entry.to ? samePoint(old.to, entry.to) : old.to === entry.to)
+}
+
+export function routePosition(from: Position, to: Position, fraction: number): [number, number] {
+  const difference = to.longitude - from.longitude
+  const longitude = Math.abs(difference) > 180 ? difference - Math.sign(difference) * 360 : difference
+  return [from.longitude + fraction * longitude, from.latitude + fraction * (to.latitude - from.latitude)]
+}
+
+function routeLine(from: Position, to: Position): LineString | MultiLineString {
+  const start = routePosition(from, to, 0)
+  const end = routePosition(from, to, 1)
+  if (Math.abs(end[0]) <= 180) return { type: 'LineString', coordinates: [start, end] }
+
+  const edge = Math.sign(end[0]) * 180
+  const fraction = (edge - start[0]) / (end[0] - start[0])
+  const latitude = routePosition(from, to, fraction)[1]
+  const segments: [[number, number], [number, number]][] = [
+    [start, [edge, latitude]],
+    [[-edge, latitude], [to.longitude, to.latitude]],
+  ]
+  return { type: 'MultiLineString', coordinates: segments.filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]) }
+}

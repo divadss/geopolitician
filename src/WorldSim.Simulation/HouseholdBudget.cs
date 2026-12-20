@@ -12,7 +12,7 @@ internal sealed class HouseholdBudget
     // Use the last settled income and deposit distribution. Basic bills
     // and tickets have already cleared before discretionary orders open.
     internal static HouseholdBudget? Plan(LivingStandards? previous, double income, double deposits,
-        double committed, double retail, double employment, double stress, double propensity)
+        double committed, double retail, double employment, double stress, double propensity, double renewal = 0)
     {
         if (previous is not { Groups.Length: 5 } || income < 0) return null;
         var groups = previous.Groups;
@@ -43,6 +43,17 @@ internal sealed class HouseholdBudget
             var buffer = pay > 0 ? Math.Clamp((funds / pay - 6) / 12, 0, 1) : 0;
             extra += .14 * unspent * buffer * pay * (1 - stress);
             orders[i] = retail * (.10 / 5 + .90 * share) + propensity * extra;
+            // Where liquid wealth has persisted far beyond a precautionary
+            // buffer, update the opening basket from each group's own budget.
+            // These are orders only. Undelivered purchases stay on deposit.
+            if (renewal > 0 && pay > 0 && funds > 12 * pay)
+            {
+                var reserve = (12 + 6 * stress) * pay;
+                var draw = Math.Clamp((funds - reserve) / 120, 0, .15 * pay);
+                var desired = (.92 - .10 * (1 - employment)) * pay + draw - bills;
+                var weight = renewal * Math.Clamp((funds / pay - 12) / 18, 0, 1) * (1 - stress);
+                orders[i] += weight * Math.Max(0, desired - orders[i]);
+            }
         }
         // Balance previously paid bills against remaining cash. Unfunded new
         // orders are dropped, never reassigned to a richer group.

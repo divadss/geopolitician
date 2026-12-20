@@ -387,7 +387,18 @@ public sealed partial class WorldRunner
         List<BattleDay>? battleDays = null;
         for (var index = 0; index < days && next.World.Date < DateOnly.MaxValue; index++)
         {
-            next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
+            try
+            {
+                next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
+            }
+            catch (InvalidDataException) when (!_current.Paused)
+            {
+                // Keep the last confirmed state. Retrying the same invalid
+                // monthly close every clock tick would also block recovery.
+                _current = _current with { Paused = true };
+                _store.Commit(_current, [], []);
+                throw;
+            }
             foreach (var item in next.World.Events)
             {
                 events.Add(item);

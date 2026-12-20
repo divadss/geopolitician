@@ -1,0 +1,92 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// Only accounting impossibilities abort a step. Unusual but possible outcomes
+// (hyperinflation, sovereign default, population shocks) belong in the audit.
+public static class WorldHealth
+{
+    public static void Validate(WorldState world)
+    {
+        void Nonnegative(double v, string id, string field)
+        {
+            if (!double.IsFinite(v) || v < -1e-8)
+                throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {id} {field}={v:R}");
+        }
+        void Range(double v, double upper, string id, string field)
+        {
+            Nonnegative(v, id, field);
+            if (v > upper + 1e-8) throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {id} {field}={v:R}");
+        }
+        void Balance(double supply, double use, string id, string field)
+        {
+            if (!double.IsFinite(supply) || !double.IsFinite(use) ||
+                Math.Abs(supply - use) > 1e-8 * Math.Max(1, Math.Max(Math.Abs(supply), Math.Abs(use))))
+                throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {id} {field} {supply:R} != {use:R}");
+        }
+        // Only migration is zero-sum. Player changes and natural population
+        // change have separate ledgers and must not enter this balance.
+        long net = 0;
+        foreach (var m in world.Migration?.Regions ?? [])
+        {
+            Nonnegative(m.TotalArrivals, m.RegionId, nameof(m.TotalArrivals));
+            Nonnegative(m.TotalDepartures, m.RegionId, nameof(m.TotalDepartures));
+            net = checked(net + m.TotalArrivals - m.TotalDepartures);
+        }
+        if (net != 0) throw new InvalidDataException($"{world.Date:yyyy-MM-dd} world net migration {net}");
+        foreach (var v in world.Security?.VitalBalances ?? [])
+        {
+            Nonnegative(v.TotalBirths, v.RegionId, nameof(v.TotalBirths));
+            Nonnegative(v.TotalOrdinaryDeaths, v.RegionId, nameof(v.TotalOrdinaryDeaths));
+        }
+        if (world.Power is { } power)
+        {
+            foreach (var (id, book) in power.Countries)
+            {
+                foreach (var fuel in book.Fuels)
+                {
+                    Nonnegative(fuel.Closing, id, nameof(fuel.Closing));
+                    Balance(fuel.Opening + fuel.Production + fuel.Imports,
+                        fuel.Used + fuel.Exports + fuel.Closing, id, "fuel");
+                }
+                Balance(book.Generation + book.Imports + book.Storage.Sum(s => s.Discharge),
+                    book.Used + book.Lost + book.Spill + book.Exports + book.Storage.Sum(s => s.Charge), id, "power");
+            }
+        }
+        foreach (var r in world.Regions)
+        {
+            Nonnegative(r.RealOutput, r.Id, nameof(r.RealOutput));
+            Nonnegative(r.NominalOutput, r.Id, nameof(r.NominalOutput));
+            Range(r.Employment, 1, r.Id, nameof(r.Employment));
+            Range(r.Satisfaction, 100, r.Id, nameof(r.Satisfaction));
+            if (!double.IsFinite(r.PriceIndex) || r.PriceIndex <= 0)
+                throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {r.Id} PriceIndex={r.PriceIndex:R}");
+        }
+        foreach (var c in world.Countries)
+        {
+            Range(c.GovernmentSupport, 100, c.Id, nameof(c.GovernmentSupport));
+            Nonnegative(c.Debt, c.Id, nameof(c.Debt));
+            if (c.Development?.Observation is { } o)
+            {
+                Nonnegative(o.Population, c.Id, nameof(o.Population));
+                Nonnegative(o.Births, c.Id, nameof(o.Births));
+                Nonnegative(o.Deaths, c.Id, nameof(o.Deaths));
+            }
+            if (c.EconomyReport is not { } r) continue;
+            Nonnegative(r.Treasury.DebtRatio, c.Id, nameof(r.Treasury.DebtRatio));
+            foreach (var group in r.Households.Groups)
+            {
+                Nonnegative(group.Savings, c.Id, nameof(group.Savings));
+                Nonnegative(group.Debt, c.Id, nameof(group.Debt));
+            }
+        }
+        foreach (var t in world.Technology?.Countries ?? [])
+        {
+            Nonnegative(t.Knowledge.Industry, t.CountryId, "industrial knowledge");
+            Nonnegative(t.Knowledge.Services, t.CountryId, "services knowledge");
+        }
+        foreach (var c in world.Currencies)
+            if (!double.IsFinite(c.UnitsPerDollar) || c.UnitsPerDollar <= 0)
+                throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {c.Id} UnitsPerDollar={c.UnitsPerDollar:R}");
+    }
+}

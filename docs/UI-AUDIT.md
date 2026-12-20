@@ -14,6 +14,14 @@
 | Události a srovnání | Události sdružují rychlé zprávy a filtry. Odtud lze přejít na vydání novin. Deník dál nabízí kroniku a srovnávání. Trvalé sledování na zařízení lze využít při výběru zemí pro srovnání. |
 | Vzhled a účet | Světlé a tmavé plochy používají společné proměnné. [Formátování](../web/src/format.ts) reaguje na jazyk. Účet nabízí historii útrat i oprávněnou správu. Při pauze lze číst historii zásahů. |
 
+### Politický atlas a čtení údajů
+
+- **Vrstvy mapy → Předvolba mapy → Politický atlas** zapne sídla, zeměpisnou síť, řeky a jezera. Skryje značky armád i dopravy. Přepínače se ukládají pro každý scénář zvlášť. Dvojitý kroužek označuje [sídla vlád ve výchozím roce](../web/src/capital-places.ts), která obsahuje vrstva sídel. Značka nesleduje pozdější přesun vlády.
+- **Přehled** umožňuje přepnout mezi stručným a podrobným výpisem. V části **Vývoj a světové pořadí** se změny vztahují k předchozímu měsíci a ke stejnému měsíci minulého roku. Chybí-li srovnatelná kladná základna, procentní změna se nezobrazí.
+- **Ekonomika** uvádí hlavní částky ve zkráceném tvaru. Volba **Podrobné částky a přepočet na USD** vrátí číselný rozpis a pro jiné měny dolarový ekvivalent. **Žebříčky** mají jednotky v záhlaví. Kontinent, organizace a režim se vybírají přes **Další filtry**.
+- Na počítači lze mezi uloženými stavy přecházet také posuvníkem. Na telefonu zůstává výběr data ve spodní liště. Prohlížení historie nemění hodiny světa. Pozastavit simulaci smí jen správce.
+- Nový návštěvník začíná ve světlém motivu. Uložený tmavý motiv má přednost. Na telefonu se panel země otevře jen přes část mapy. Tažením za horní okraj lze panel zvětšit nebo zmenšit.
+
 ### Opakovatelná kontrola
 
 [Regresní testy rozhraní](../web/tests/ui-audit.spec.mjs) spouštějí v oddělené testovací databázi mobilní průchod Prahou a kontrolu českého rozpočtu po uzávěrce. V adresáři `web` je po sestavení serveru a webu lze spustit příkazem `npx playwright test ui-audit.spec.mjs`. Pokrývají také různé kombinace příspěvků a grantů a navigaci podle dostupnosti sekcí. Širší průchody jsou v testech [atlasu](../web/tests/atlas-tools.spec.mjs), [pozorovatele](../web/tests/observer.spec.mjs) a [hráče](../web/tests/player.spec.mjs).
@@ -207,3 +215,13 @@ V kódu jsem prošel všech 53 komponent Vue a související styly, formátován
 | Účet a správci | `AccountPanel`, `AccountDirectory`, `BackendPanel`, `InterventionPanel` | Rozlišit osobní a společná nastavení, roli návštěvníka, oprávnění a stav světa. |
 
 </details>
+
+## Čitelnost mapy při pohybu
+
+- Popisky států a regionů zkoušejí sousední polohy a ustupují důležitějším názvům. Značky armád hledají místo mimo zobrazené názvy. Údaj za celý stát má kotvu na jeho území.
+- Při oddálení se blízké skryté souhrny mohou spojit pod tlačítkem s počtem položek. Enter otevře seznam jednotlivých armád s vlastními počty lidí. Výběr slouží k prohlížení, pohyb jednotek dál řídí simulace.
+- Linie kontaktu vzniká ze společných úseků hranic regionů s rozdílnou kontrolou. U boje v jediném regionu může značka uvést podíl kontroly. Šrafování zachycuje stav správy. Diagram neurčuje polohu uvnitř regionu.
+- Bojové značky odlišují aktivní boje a zásahy z posledních tří herních dnů. U hlášení bez určení regionu se zobrazí stát. Pohyb respektuje pauzu, omezení animací v systému, úsporný režim a nastavení hry.
+- Vrstvy dopravy a energetiky používají šířku podle skutečně přepraveného množství. Každý druh toku má vlastní maximum a odmocninovou stupnici. Modré čárkované spojnice ukazují vytíženost průmyslových zásilek u vybraných přístavů. Čára vyjadřuje vztah mezi koncovými body, průběh plavby po moři z ní nelze vyčíst.
+
+Scénář v [map-overlays.spec.mjs](../web/tests/map-overlays.spec.mjs) vkládá do odpovědi testovací konflikt. Ověřuje navigaci klávesnicí, geometrii předanou rendereru, procentní údaj i vypínání vrstev.

@@ -125,7 +125,7 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
     </template>
     <div v-if="ungrouped.length" class="dispatch-list">
       <button
-        v-for="entry in ungrouped" :key="entry.id" type="button"
+        v-for="entry in ungrouped" :key="entry.id" :data-priority="priority(entry)" type="button"
         :aria-expanded="entry.countryId ? undefined : worldEvent?.id === entry.id" @click="openDispatch(entry)"
       >
         <time :datetime="entry.date">{{ formatDate(entry.date) }}</time><strong>{{ entry.title }}</strong>

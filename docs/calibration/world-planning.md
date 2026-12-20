@@ -20,6 +20,8 @@ Váhy, prahy, velikost zásob a rychlost přizpůsobení jsou parametry modelu. 
 
 ## Srovnání a dlouhé běhy (65, 66, 69)
 
+[Kontrola po 25, 50 a 100 letech](horizons.md) doplňuje opakování se stejným seedem, výstupy pro všechny země, pohyby území a měření SQLite.
+
 [Referenční panel](world-reference.csv) má 200 katalogových kódů pro roky 2000–2025. Srovnává se 198 výchozích správ. Černá Hora a Jižní Súdán jsou v úvodním světě zahrnuté pod jinou správou. Kontroly uvnitř enginu se vztahují i na nově vzniklé země. Jednotlivé časové řady nemají stejné pokrytí. Chybějící hodnoty se nedoplňují nulami.
 
 - [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators) poskytují SP.POP.TOTL, NY.GDP.MKTP.KD, SL.UEM.TOTL.ZS, FP.CPI.TOTL.ZG, NE.IMP.GNFS.CD, NE.EXP.GNFS.CD, FI.RES.XGLD.CD a PA.NUS.FCRF. [OWID Energy](https://github.com/owid/energy-data) poskytuje výrobu elektřiny v TWh. Převod kódů zahrnuje XKX, PSE a SSD. Pro obnovu souboru slouží `python scripts/world-reference.py energie.csv slozka-zip`. Soubory hromadného exportu WDI mají ve vstupní složce názvy podle kódu ukazatele s příponou .zip.

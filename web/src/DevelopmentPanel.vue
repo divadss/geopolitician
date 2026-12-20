@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import ReviewPanel from './ReviewPanel.vue'
 import { computed } from 'vue'
-import { dateFormat, percentLabel as pct } from './format'
+import { numberFormat, dateFormat, percentLabel as pct } from './format'
 import type { Country, CountryProgress, Region } from './api'
-import { displayCountry, prefs } from './observer/preferences'
+import { displayCountry } from './observer/preferences'
 import { formatMoney } from './money'
 
 const props = defineProps<{ country:Country; report:CountryProgress; countries:Country[]; region?:Region }>()
@@ -12,10 +12,12 @@ const insurance = computed(() => props.region?.district?.insurance)
 const domestic = (value: number) => formatMoney(value, props.country.currency, props.country.unitsPerDollar)
 const area = computed(()=>props.region?.district ?? props.report)
 const money = (x:number)=>formatMoney(x,'USD',1)
-const num = (x:number,digits=1)=>x.toLocaleString(prefs.language,{maximumFractionDigits:digits})
+const precisions: ReturnType<typeof numberFormat>[] = []
+const num = (x: number, digits = 1) => (precisions[digits] ??= numberFormat({ maximumFractionDigits: digits })).format(x)
 const date = dateFormat({dateStyle:'medium',timeZone:'UTC'})
 const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy'] }>()
-const tonnes = (x:number)=>x.toLocaleString(prefs.language,{maximumSignificantDigits:5})+' t'
+const weight = numberFormat({ maximumSignificantDigits: 5 })
+const tonnes = (x:number) => weight.format(x) + ' t'
 const ages = computed(() => {
   const values = props.country.ageBands ?? []
   const max = Math.max(1,...values)
@@ -26,7 +28,7 @@ const project = computed(()=>props.report.industry)
 const course = computed(() => props.region ? undefined : props.report.course)
 const change = computed(() => course.value?.changes)
 const partyName = (id: string) => props.country.politics?.parties.find(p => p.id === id)?.name ?? id
-const points = (v: number) => v.toLocaleString(prefs.language, {signDisplay:'exceptZero', maximumFractionDigits:2})
+const points = numberFormat({ signDisplay: 'exceptZero', maximumFractionDigits: 2 }).format
 const recovery = computed(()=>props.report.reconstruction)
 </script>
 

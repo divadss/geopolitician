@@ -65,7 +65,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock, hiringAdjustment);
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
         var potential = Potential(month) * trend;
-        var payroll = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) * NorthSeaEconomy.Bargaining(authority, old) * potential + defense.Payroll + PublicPayroll(old, publicFinancing);
+        var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
+            NorthSeaEconomy.Bargaining(authority, old) * potential;
+        var payroll = privatePay * PayrollAdjustment(old.Accounts, privatePay, Renewal(month)) + defense.Payroll + PublicPayroll(old, publicFinancing);
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
             authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) *
@@ -160,6 +162,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var priceLevel = crisis?.PriceMultiplier ?? 1;
         var nominalBase = PriceLevel(month, false) * priceLevel;
         var wageScale = WageScale(old, nominalBase) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old);
+        var renewal = Renewal(month);
+        wageScale *= PayrollAdjustment(old.Accounts, (industry.WageBase + services.WageBase) * wageScale, renewal);
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
         var publicWages = usesMoney ? PublicPayroll(old, publicFinancing) : 0;
@@ -326,7 +330,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var basketCost = (retailIndustry + retailServices) * (1 + effectiveSalesTax);
             groupPlan = HouseholdBudget.Plan(authority?.EconomyReport?.Households, disposableIncome, openingSavings,
                 householdEnergyBill + foodBill + travelSpending, basketCost * demand, old.Employment,
-                authority?.EconomyReport?.Funding?.Stress ?? 0, maturity * maturity * (1 - .70 * windfall));
+                authority?.EconomyReport?.Funding?.Stress ?? 0, maturity * maturity * (1 - .70 * windfall), renewal);
             if (groupPlan != null && basketCost > 0) demand = groupPlan.Orders / basketCost;
         }
         var goodsOrders = retailIndustry * demand / prices.Industry;
@@ -428,14 +432,21 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industrialEnergy = energyCapacity > 0 ? energy.IndustrialUse * (manufactured / energyCapacity) : 0;
         var closingEnergy = energy.ClosingStock + (energy.IndustrialUse - industrialEnergy);
         var industryAvailable = openingInventory - industrialTrade.ExportUnits + manufactured;
-        var retailGoods = Math.Min(goodsOrders, industryAvailable);
+        // Signed capital orders compete for scarce deliveries. A larger
+        // household basket must not crowd out every replacement machine.
+        var goodsReserve = CommittedCapacity(industryAvailable, constructionOrders + investmentOrders,
+            demandCalibration?.InvestmentShare ?? 0, renewal);
+        var retailGoods = Math.Min(goodsOrders, industryAvailable - goodsReserve);
         var constructionGoods = Math.Min(constructionOrders, Math.Max(0, industryAvailable - retailGoods));
         var capitalGoods = Math.Min(investmentOrders, Math.Max(0, industryAvailable - retailGoods - constructionGoods));
         var industryInventory = industryAvailable - retailGoods - constructionGoods - capitalGoods;
         var publicInvestment = Math.Min(publicConstructionBudget, constructionGoods * prices.Industry);
         var serviceCapacity = ServiceCapacity(old, services, shortage) * (1 - productionLoss) * potential;
         var travelServices = (visitors?.VisitorServiceUnits ?? 0) + (visitors?.PassengerServiceUnits ?? 0);
-        var residentServices = Math.Min(serviceOrders, Math.Max(0, serviceCapacity - travelServices));
+        var domesticCapacity = Math.Max(0, serviceCapacity - travelServices);
+        var serviceReserve = CommittedCapacity(domesticCapacity, investmentServiceOrders,
+            demandCalibration?.InvestmentShare ?? 0, renewal);
+        var residentServices = Math.Min(serviceOrders, domesticCapacity - serviceReserve);
         var capitalServices = Math.Min(investmentServiceOrders, Math.Max(0, serviceCapacity - travelServices - residentServices));
         var providedServices = residentServices + travelServices + capitalServices;
         var investment = capitalGoods * prices.Industry + capitalServices * prices.Services;
@@ -536,7 +547,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             Math.Max(.001, (manufactured + providedServices) * prices.Industry);
         // Currency depreciation already includes the inflation differential.
         // Blend landed dollar prices and local costs instead of applying inflation twice.
-        var dollarPrices = Math.Pow(1.02, Math.Clamp((month.Year - start.Year) * 12 + month.Month - start.Month, 0, 360) / 12d);
+        var dollarPrices = MarketDynamics.DollarPrices((month.Year - start.Year) * 12 + month.Month - start.Month);
         // Only a fraction of imported inputs is bought outside the official market.
         var parallelCost = 1 + .5 * (authority?.EconomyReport?.Petroleum?.Informal ?? 0) + .15 * Math.Min(3, crisis?.ParallelPremium ?? 0);
         // Local price indices follow the currency board. Consolidated invoices stay
@@ -734,13 +745,34 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         staple is { } supplied ? supplied.UnitPriceUsd * exchangeRate * (old.Community?.Autonomy?.CostIndex ?? 1)
             : region.MonthlyOutputMillions * HarvestPrice * (old.Accounts?.NextPrices.Food ?? old.PriceIndex);
 
+    internal static double CommittedCapacity(double available, double orders, double share, double renewal) =>
+        Math.Min(Math.Max(0, orders), Math.Max(0, available) * Math.Clamp(share, 0, .35) * renewal);
+
+    private double Renewal(DateOnly month) => calibratedMarket
+        ? Math.Clamp(((month.Year - start.Year - 25) * 12 + month.Month - start.Month) / 144d, 0, 1) : 0;
+
+    // Persistent losses cannot finance the same wage offers indefinitely.
+    // In regions with surplus deposits, renegotiate from realised private
+    // value added, limiting the cut in existing contracts to 1.5% a month.
+    internal static double PayrollAdjustment(MonthlyAccounts? accounts, double proposed, double renewal)
+    {
+        if (accounts is null || proposed <= 0 || renewal <= 0 || accounts.HouseholdSavings <= 12 * proposed) return 1;
+        var sectors = accounts.Production;
+        var previous = sectors.Industry.Wages + sectors.Services.Wages;
+        var proceeds = sectors.Industry.ValueAdded + sectors.Services.ValueAdded + sectors.FoodDistribution;
+        if (previous <= 0 || previous <= proceeds) return 1;
+        var feasible = Math.Max(.985 * previous, .9 * proceeds);
+        var liquid = Math.Clamp((accounts.HouseholdSavings / proposed - 12) / 24, 0, 1);
+        return 1 - renewal * liquid * Math.Clamp(1 - feasible / proposed, 0, .95);
+    }
+
     private double WageScale(RegionState old, double nominalBase) => Math.Sqrt(old.Technology / (old.TechnologyReference ?? 1)) *
         (calibratedMarket ? nominalBase * Math.Pow(old.PriceIndex / nominalBase, 0.4) : Math.Pow(old.PriceIndex, 0.4)) * 0.71 * _wageMultiplier;
 
     private double PriceLevel(DateOnly month, bool throughClose)
     {
         if (!calibratedMarket) return 1;
-        var elapsed = Math.Clamp((month.Year - start.Year) * 12 + month.Month - start.Month + (throughClose ? 1 : 0), 0, 360);
+        var elapsed = Math.Max(0, (month.Year - start.Year) * 12 + month.Month - start.Month + (throughClose ? 1 : 0));
         var level = 1d;
         for (var year = start.Year; elapsed > 0 && year <= start.Year + 5; year++)
         {

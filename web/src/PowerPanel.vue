@@ -4,7 +4,6 @@ import { computed } from 'vue'
 import { durationLabel, numberFormat, periodLabel } from './format'
 import type { Country } from './api'
 import { t } from './observer/locale'
-import { prefs } from './observer/preferences'
 import { indicators, type Indicator } from './rankings'
 import Spark from './observer/AtlasSpark.vue'
 const props = defineProps<{ energy:Country['energy'];region?:string;countryName:string;location:(id:string)=>string }>()
@@ -27,7 +26,9 @@ const series = ['price','generation','demand'] as const
 const deals = computed(() => [...(p.value?.purchases ?? []).map(f=>({f,id:f.supplier,sign:'←'})),
   ...(props.energy.sales ?? []).map(s=>({f:s.flow,id:s.buyer,sign:'→'}))]
   .filter(x=>carrier.value === null || carrier.value < 0 || x.f.carrier === carrier.value).sort((a,b)=>b.f.volume-a.f.volume))
-const num = (x:number) => x.toLocaleString(prefs.language==='cs'?'cs':'en',{maximumFractionDigits:Math.abs(x)<.1?5:3})
+const smallAmount = numberFormat({ maximumFractionDigits: 5 })
+const amount = numberFormat({ maximumFractionDigits: 3 })
+const num = (x:number) => (Math.abs(x) < .1 ? smallAmount : amount).format(x)
 const pct = numberFormat({style:'percent', maximumFractionDigits:1}).format
 const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(last.value.month) : t('Opening year 2000'))
 </script>

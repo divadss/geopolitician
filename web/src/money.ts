@@ -14,6 +14,19 @@ function amount(value: number, currency: string, units: 'millions' | 'units') {
   return formatter.format(displayed) + (inMillions ? 'm ' : ' ') + currency
 }
 
+// The snapshot stores millions of the original units. Apply redenomination
+// before choosing a display magnitude and retain precision for small economies.
+export function shortMoney(value: number, currency: string) {
+  const display = currencyUnits.value[currency]
+  const local = value / (display?.divisor ?? 1)
+  const code = display?.code ?? currency
+  if (Math.abs(local) < 1000) return amount(local, code, 'millions')
+  const cs = language.value === 'cs'
+  const trillion = Math.abs(local) >= 1e6
+  const unit = trillion ? (cs ? ' bil. ' : 'T ') : (cs ? ' mld. ' : 'B ')
+  return number.format(local / (trillion ? 1e6 : 1000)) + unit + (cs && code === 'CZK' ? 'Kč' : code)
+}
+
 export function formatMoney(value: number, currency: string, unitsPerDollar: number, units: 'millions' | 'units' = 'millions') {
   const display = currencyUnits.value[currency]
   const local = amount(value / (display?.divisor ?? 1), display?.code ?? currency, units)

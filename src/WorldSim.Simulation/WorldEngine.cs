@@ -358,7 +358,9 @@ public sealed partial class WorldEngine
         var effective = For(state);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
-        return effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
+        var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
+        if (result.Date.Day == 1 && effective._scenario.Id == "world-2000") WorldHealth.Validate(result);
+        return result;
     }
 
     private WorldState AdvanceDay(WorldState state, bool shockEnabled, bool harvestShortfallEnabled,

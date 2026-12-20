@@ -1,3 +1,4 @@
+import type { RouteSource } from './map-routes'
 import type { FeatureCollection, Point } from 'geojson'
 import type { GeoJSONSource, LayerSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import { infrastructureIcon, siteSize } from './infrastructure-icons'
@@ -72,19 +73,22 @@ function icon(view: MapLibreMap, item: Badge) {
   return key
 }
 
-export function badgeBatch(view: MapLibreMap, layer: BadgeLayer) {
+export function badgeBatch(view: MapLibreMap, layer: BadgeLayer, points?: RouteSource) {
   const data: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] }
   return {
-    add(item: Badge, lng: number, lat: number) {
-      data.features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] },
-        properties: { kind: item.kind, id: item.id, name: item.name, title: item.title,
-          regionId: item.regionId, icon: icon(view, item) } })
+    add(item: Badge, lng: number, lat: number, route = '') {
+      const properties = { kind: item.kind, id: item.id, name: item.name, title: item.title,
+        regionId: item.regionId, icon: icon(view, item) }
+      if (points) points.put(item.kind + '/' + item.id + '/' + route, { longitude: lng, latitude: lat }, undefined, properties)
+      else data.features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties })
     },
     publish() {
       // An empty but visible GeoJSON source still schedules tile work on every pan.
-      const visibility = data.features.length ? 'visible' : 'none'
+      const visibility = (points?.size ?? data.features.length) ? 'visible' : 'none'
       if (view.getLayoutProperty(layer, 'visibility') !== visibility) view.setLayoutProperty(layer, 'visibility', visibility)
-      view.getSource<GeoJSONSource>(layer)?.setData(data)
+      const source = view.getSource<GeoJSONSource>(layer)!
+      if (points) points.publish(source)
+      else source.setData(data)
     },
   }
 }

@@ -3,7 +3,7 @@ import { reportText } from './observer/reports'
 import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
 import { chartMetric, federalMetric, metrics, type Metric } from './observer/trend-metrics'
-import { displayCountry, prefs } from './observer/preferences'
+import { displayCountry, prefs, priority, importance } from './observer/preferences'
 import MigrationReports from './observer/MigrationReports.vue'
 import Spark from './observer/AtlasSpark.vue'
 import { rankingKey } from './observer/atlas'
@@ -12,7 +12,6 @@ import { request, type Country, type WorldRecord, type WorldEvent } from './api'
 
 import type { Indicator } from './rankings'
 import type { Society } from './SocietyPanel.vue'
-import { preload, cancelPreload } from './preload'
 const loadRankings = () => import('./CountryRankings.vue')
 const CountryRankings = defineAsyncComponent(loadRankings)
 const WorldChronicle = defineAsyncComponent(() => import('./WorldChronicle.vue'))
@@ -255,10 +254,8 @@ function format(n?: number) {
 </script>
 
 <template>
-  <button aria-haspopup="dialog" @click="show('news')">Journal</button>
-  <button aria-haspopup="dialog" @pointerenter="preload(loadRankings)" @focus="preload(loadRankings)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="show('ranks')">Rankings</button>
   <Teleport to="body">
-    <dialog ref="dialog" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @close="active = !!dialog?.open">
+    <dialog ref="dialog" class="journal" :data-section="tab" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @close="active = !!dialog?.open">
       <template v-if="mounted">
         <header>
           <div><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small><h2 id="journal-title">World journal</h2></div>
@@ -324,15 +321,17 @@ function format(n?: number) {
                 <small>{{ s.name }} · {{ s.count }} · {{ name(s.lead.countryId) }}</small>{{ s.lead.title }}
               </button>
             </div>
-            <article v-for="story in edition.items" :key="story.id">
-              <small>{{ name(story.countryId) }} · {{ story.date }}</small>
-              <MigrationReports v-if="story.reports" :location-name="id=>countries.flatMap(c=>c.regions).find(r=>r.id===id)?.name ?? name(id)" :reports="story.reports" @story="openEntry" @trace="trace" />
-              <template v-else>
-                <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
-                <p>{{ reportText(story.explanation) }}</p>
-                <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
-              </template>
-            </article>
+            <div class="edition-stories">
+              <article v-for="story in edition.items" :key="story.id" class="report" :data-priority="priority(story)">
+                <small><b v-if="priority(story) >= 3">{{ importance[priority(story)] }} · </b>{{ name(story.countryId) }} · {{ story.date }}</small>
+                <MigrationReports v-if="story.reports" :location-name="id=>countries.flatMap(c=>c.regions).find(r=>r.id===id)?.name ?? name(id)" :reports="story.reports" @story="openEntry" @trace="trace" />
+                <template v-else>
+                  <h3><button @click="openEntry(story)">{{ story.title }}</button></h3>
+                  <p>{{ reportText(story.explanation) }}</p>
+                  <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
+                </template>
+              </article>
+            </div>
             <div v-if="edition.total > edition.pageSize" class="controls">
               <button :disabled="page === 0" @click="page--; dialog?.scrollTo(0, 0)">Previous</button>
               {{ page + 1 }} / {{ Math.ceil(edition.total / edition.pageSize) }}

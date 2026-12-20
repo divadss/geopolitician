@@ -84,6 +84,9 @@ internal static class MarketDynamics
         return (1 - stress) * Math.Min(.06 * income, .0025 * available);
     }
 
+    // The trade, foreign exchange and production models use one dollar basket.
+    internal static double DollarPrices(int months) => Math.Pow(1.02, Math.Max(0, months) / 12d);
+
     internal static double Indexation(double trend, int months)
     {
         // Stagger contract renewal after the opening window. Integrate the
@@ -91,6 +94,9 @@ internal static class MarketDynamics
         var years = months / 12d;
         var renewal = Math.Min(9, years);
         var domestic = renewal * renewal / 18 + (years - renewal);
+        // Do not extrapolate the opening inflation premium forever. After
+        // 25 indexed years its contribution decays with a ten-year time scale.
+        if (years > 25) domestic += 10 * (1 - Math.Exp(-(years - 25) / 10)) - (years - 25);
         return Math.Pow(1.02, years - domestic) * Math.Pow(1 + trend, domestic);
     }
 
@@ -122,7 +128,7 @@ internal static class MarketDynamics
     internal static double ExchangeCorrection(double relativeQuote, double domesticPrices, int months)
     {
         if (relativeQuote <= 0 || domesticPrices <= 0) return 0;
-        var foreignPrices = Math.Pow(1.02, Math.Clamp(months, 0, 360) / 12d);
+        var foreignPrices = DollarPrices(months);
         var gap = Math.Log(relativeQuote * foreignPrices / domesticPrices);
         var band = Math.Log(1.16);
         return Math.Clamp(.04 * (Math.Clamp(gap, -band, band) - gap), -.04, .04);

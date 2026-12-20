@@ -96,7 +96,12 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var balance = (last.Balance - last.PaymentArrears) / output;
         var change = .12 * Math.Clamp(balance + deficit, -.06, .045);
         var ceiling = Math.Min(.21, (.6 + scale) * last.Revenue / output) * Math.Clamp((years - 5) / 4, 0, 1);
-        var share = Math.Clamp(last.SupplementaryShare + change, 0, Math.Max(0, ceiling));
+        // A low-debt treasury can gradually spend accumulated unrestricted
+        // cash. Protect the stabilization fund and a quarter of public receipts.
+        var surplus = Math.Max(0, last.Cash - last.StabilizationFund - 3 * last.Revenue);
+        var release = Math.Min(.12, surplus / (60 * output)) * headroom *
+            Math.Clamp((years - 25) / 5, 0, 1) * (1 - stress);
+        var share = Math.Clamp(last.SupplementaryShare + change + .12 * release, 0, Math.Max(0, ceiling + release));
         if (last.PaymentArrears > 0 || access < .25 || stress > .5)
             share = Math.Min(share, .90 * last.SupplementaryShare);
         var unit = Economy.PublicServiceBudget(opening, Math.Max(.01, report.History[^1].Prices));

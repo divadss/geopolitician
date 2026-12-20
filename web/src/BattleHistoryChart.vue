@@ -11,6 +11,12 @@ const dayLength = 86_400_000
 const margin = { left: 36, right: 12, top: 10, bottom: 23 }
 const dateLabel = dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' })
 let observer: ResizeObserver | undefined
+let bounds: DOMRectReadOnly | undefined
+let frame = 0
+function scheduleDraw() {
+  if (frame) return
+  frame = requestAnimationFrame(() => { frame = 0; draw() })
+}
 
 function range() {
   const first = days.value[0]
@@ -23,20 +29,23 @@ function range() {
 function draw() {
   const element = canvas.value
   const period = range()
-  if (!element || !period) return
-  const width = element.clientWidth
-  const height = element.clientHeight
+  if (!element || !period || !bounds) return
+  const { width, height } = bounds
   if (width <= margin.left + margin.right || height <= margin.top + margin.bottom) return
   const scale = window.devicePixelRatio || 1
-  element.width = Math.round(width * scale)
-  element.height = Math.round(height * scale)
+  const pixels = Math.round(width * scale), rows = Math.round(height * scale)
+  if (element.width !== pixels) element.width = pixels
+  if (element.height !== rows) element.height = rows
   const context = element.getContext('2d')
   if (!context) return
-  context.scale(scale, scale)
+  context.setTransform(scale, 0, 0, scale, 0, 0)
+  context.clearRect(0, 0, width, height)
   const x = (date: string) => margin.left + (Date.parse(date) - period.start) / period.length * (width - margin.left - margin.right)
   const bottom = height - margin.bottom
   const y = (score: number) => margin.top + (100 - score) / 200 * (bottom - margin.top)
   const halfDay = (width - margin.left - margin.right) * dayLength / period.length / 2
+  context.lineWidth = 1
+  context.textAlign = 'start'
   context.font = '11px system-ui'
   context.textBaseline = 'middle'
   context.fillStyle = '#294958'
@@ -79,8 +88,8 @@ function draw() {
 
 function showNearest(event: MouseEvent) {
   const period = range()
-  if (!canvas.value || !period) return
-  const width = canvas.value.clientWidth - margin.left - margin.right
+  if (!bounds || !period) return
+  const width = bounds.width - margin.left - margin.right
   const target = period.start + (event.offsetX - margin.left) / Math.max(1, width) * period.length
   const nearest = days.value.reduce((closest, day) =>
     Math.abs(Date.parse(day.date) - target) < Math.abs(Date.parse(closest.date) - target) ? day : closest, period.first)
@@ -89,12 +98,17 @@ function showNearest(event: MouseEvent) {
 
 onMounted(() => {
   if (!canvas.value) return
-  observer = new ResizeObserver(draw)
+  observer = new ResizeObserver(([entry]) => {
+    bounds = entry?.contentRect
+    scheduleDraw()
+  })
   observer.observe(canvas.value)
-  draw()
 })
-watch([() => props.days, () => props.selected], draw)
-onBeforeUnmount(() => observer?.disconnect())
+watch([() => props.days, () => props.selected], scheduleDraw)
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frame)
+  observer?.disconnect()
+})
 </script>
 
 <template>

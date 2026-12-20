@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 import { localRegion } from './observer/place-names'
 import CreditButton from './CreditButton.vue'
 import { computed, ref } from 'vue'
 import type { Country, Region, RegionalTransport } from './api'
 import { formatMoney } from './money'
-import { prefs } from './observer/preferences'
+import { compact } from './observer/preferences'
 
 const props = defineProps<{ country: Country; region?: Region }>()
 const focus = ref('')
@@ -26,8 +27,7 @@ const volume = (key:'carKm' | 'roadTonneKm' | 'railTonneKm' | 'riverTonneKm' | '
 const month = computed(() => rows.value[0]?.data.activity?.month)
 const rivers = computed(() => rows.value.filter(r => r.data.river))
 const works = computed(() => rows.value.flatMap(r => r.data.project ? [{name:r.name, id:r.id, ...r.data.project}] : []))
-const number = (v:number) => v.toLocaleString(prefs.language,{maximumFractionDigits:1})
-const compact = (v:number) => v.toLocaleString(prefs.language,{notation:'compact',maximumFractionDigits:2})
+const number = numberFormat({ maximumFractionDigits: 1 }).format
 const percent = (v:number) => number(100*v)+'%'
 const money = (v:number) => formatMoney(v,'USD',1)
 const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open to navigation'

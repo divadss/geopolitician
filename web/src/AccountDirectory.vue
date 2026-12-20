@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { accountHistory, ApiError, listAccounts } from './api'
 import type { AccountHistory, AccountSummary, AccountsPage } from './api'
+import { numberFormat, dateFormat } from './format'
 import { creditUnit } from './observer/locale'
 import { czechName, prefs } from './observer/preferences'
 import { regionCodes } from './observer/region-codes'
@@ -19,10 +20,10 @@ const loading = ref(false)
 const error = ref('')
 let pending: AbortController | undefined
 
-const numbers = computed(() => new Intl.NumberFormat(prefs.language, { maximumSignificantDigits: 12 }))
-const dates = computed(() => new Intl.DateTimeFormat(prefs.language === 'cs' ? 'cs-CZ' : 'en-GB', {
+const numbers = numberFormat({ maximumSignificantDigits: 12 })
+const dates = dateFormat({
   timeZone: 'Europe/Prague', dateStyle: 'medium', timeStyle: 'medium',
-}))
+})
 const english = new Intl.DisplayNames(['en'], { type: 'region' })
 function country(id: string) {
   const code = regionCodes[id]
@@ -30,7 +31,7 @@ function country(id: string) {
   return name ? name + ' (' + id + ')' : id
 }
 function value(n: number, unit: string) {
-  return unit === 'share' ? numbers.value.format(n * 100) + ' %' : numbers.value.format(n) + ' ' + unit
+  return unit === 'share' ? numbers.format(n * 100) + ' %' : numbers.format(n) + ' ' + unit
 }
 
 async function load() {

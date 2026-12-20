@@ -122,7 +122,12 @@ const indicators = computed(() => {
     </section>
 
     <section aria-labelledby="territory-indicators">
-      <h3 id="territory-indicators" class="overview-heading">Key indicators</h3>
+      <div class="overview-section-header">
+        <h3 id="territory-indicators" class="overview-heading">Key indicators</h3>
+        <button class="overview-link" type="button" @click="prefs.briefOverview = !prefs.briefOverview">
+          {{ prefs.briefOverview ? 'Detailed overview' : 'Basic overview' }}
+        </button>
+      </div>
       <dl class="overview-indicators">
         <div v-for="item in indicators" :key="item.name" :data-indicator="item.icon" :class="{ editing: editing && editing.metric === item.stat?.metric }">
           <dt>
@@ -152,7 +157,7 @@ const indicators = computed(() => {
       </button>
     </section>
 
-    <CountryPulse v-if="!region && world && rows.length" :country="country" :world="world" :rows="rows" :comparisons="comparisons" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
+    <CountryPulse v-if="!prefs.briefOverview && !region && world && rows.length" :country="country" :world="world" :rows="rows" :comparisons="comparisons" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
     <section v-if="initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
       <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>
       <div v-if="status" class="overview-subsection">
@@ -218,7 +223,7 @@ const indicators = computed(() => {
     </section>
     <TerritoryGovernmentSummary v-if="!region" :country="country" @politics="emit('select', 'politics')" />
 
-    <section class="overview-section" aria-labelledby="territory-economy-summary">
+    <section v-if="!prefs.briefOverview" class="overview-section" aria-labelledby="territory-economy-summary">
       <div class="overview-section-header">
         <h3 id="territory-economy-summary"><TerritoryIcon name="economy" />Economy and resources</h3>
         <button type="button" class="overview-link" @click="emit('select', 'economy')">
@@ -244,7 +249,7 @@ const indicators = computed(() => {
       </dl>
     </section>
 
-    <details v-if="council" class="overview-disclosure">
+    <details v-if="!prefs.briefOverview && council" class="overview-disclosure">
       <summary><TerritoryIcon name="development" />Five-year plan · {{ council.startYear }}–{{ council.startYear + 4 }}</summary>
       <dl class="overview-facts">
         <div><dt>Annual growth target</dt><dd>{{ percentage.format(council.targetGrowth) }}</dd></div>
@@ -256,7 +261,7 @@ const indicators = computed(() => {
       </dl>
     </details>
 
-    <details v-if="!region && country.rural" class="overview-disclosure living-conditions">
+    <details v-if="!prefs.briefOverview && !region && country.rural" class="overview-disclosure living-conditions">
       <summary><TerritoryIcon name="food" />Basic services and food</summary>
       <dl class="overview-facts">
         <div v-if="country.rural.electricity != null"><dt>Access to electricity</dt><dd>{{ percentage.format(country.rural.electricity) }}</dd></div>
@@ -276,8 +281,8 @@ const indicators = computed(() => {
       </dl>
     </details>
     <section
-      v-if="(!region && country.separatePopulation) || currentPopulation !== territory.population || migration || migrationRoutes.length ||
-        openingRates.length || populationBalance?.month || populationBalance?.playerPopulation || populationBalance?.militaryDeaths || displacementRoutes.length"
+      v-if="!prefs.briefOverview && ((!region && country.separatePopulation) || currentPopulation !== territory.population || migration || migrationRoutes.length ||
+        openingRates.length || populationBalance?.month || populationBalance?.playerPopulation || populationBalance?.militaryDeaths || displacementRoutes.length)"
       class="overview-section" aria-labelledby="territory-population-change"
     >
       <div class="overview-section-header">
@@ -359,7 +364,7 @@ const indicators = computed(() => {
       </section>
     </section>
 
-    <details v-if="region?.community" class="overview-disclosure">
+    <details v-if="!prefs.briefOverview && region?.community" class="overview-disclosure">
       <summary><TerritoryIcon name="development" />Local government and environment</summary>
       <dl class="overview-facts">
         <div v-if="region.specialization"><dt>Economic specialization</dt><dd>{{ region.specialization }}</dd></div>

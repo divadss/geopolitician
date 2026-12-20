@@ -4,16 +4,33 @@ import { ref } from 'vue'
 // when formatting, including when a component passes .format as a callback.
 export const language = ref('en')
 
-export function numberFormat(options: Intl.NumberFormatOptions = {}) {
-  const en = new Intl.NumberFormat('en', options)
-  const cs = new Intl.NumberFormat('cs-CZ', options)
-  return { format: (value: number | bigint) => (language.value === 'cs' ? cs : en).format(value) }
+// A panel can be mounted hundreds of times. Share its formatter by option
+// values, and construct each locale only when it is actually used.
+function sharedFormat<Options extends object, Value>(
+  create: (locale: string, options: Options) => { format(value: Value): string },
+) {
+  const formats = new Map<string, { format(value: Value): string }>()
+  return (options: Options, english: string) => {
+    const key = english + JSON.stringify(options, Object.keys(options).sort())
+    let shared = formats.get(key)
+    if (!shared) {
+      let cs: ReturnType<typeof create> | undefined
+      let en: ReturnType<typeof create> | undefined
+      shared = { format: (value: Value) => language.value === 'cs'
+        ? (cs ??= create('cs-CZ', options)).format(value)
+        : (en ??= create(english, options)).format(value) }
+      formats.set(key, shared)
+    }
+    return shared
+  }
 }
-
-export function dateFormat(options: Intl.DateTimeFormatOptions) {
-  const en = new Intl.DateTimeFormat('en-GB', options)
-  const cs = new Intl.DateTimeFormat('cs-CZ', options)
-  return { format: (date: Date | number) => (language.value === 'cs' ? cs : en).format(date) }
+const numbers = sharedFormat<Intl.NumberFormatOptions, number | bigint>((locale, options) => new Intl.NumberFormat(locale, options))
+const dates = sharedFormat<Intl.DateTimeFormatOptions, Date | number>((locale, options) => new Intl.DateTimeFormat(locale, options))
+export function numberFormat(options: Intl.NumberFormatOptions = {}) {
+  return numbers(options, 'en')
+}
+export function dateFormat(options: Intl.DateTimeFormatOptions, english = 'en-GB') {
+  return dates(options, english)
 }
 
 const months = dateFormat({ month:'long', year:'numeric', timeZone:'UTC' })

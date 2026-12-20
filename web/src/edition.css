@@ -1,0 +1,395 @@
+/* A single atlas frame. Map overlays float only where they need a geographic anchor. */
+:root {
+  --serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --ink: #142d37;
+  --ivory: #faf8f1;
+  --brass: #ecc780;
+  --round: 3px;
+  --shadow: 0 2px 6px #101f2729;
+  --panel: #192d35;
+  --raised: #243b44;
+  --line: #405760;
+  --muted: #becacb;
+  --text: #f3efe4;
+  --hover: #334b51;
+  --mint: #f0bf89;
+  --gold: var(--brass);
+  --ok: #94d4b8;
+  --bad: #ffa58f;
+  --glass: var(--panel);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme=light] {
+  --panel: var(--ivory);
+  --raised: #f1efe6;
+  --text: #1c3038;
+  --muted: #495c60;
+  --line: #d3d4c9;
+  --hover: #ece6d8;
+  --mint: #913918;
+  --gold: #894a16;
+  --bad: #ab351e;
+  --ok: #22624f;
+  --glass: var(--panel);
+}
+:root :is(input,textarea,select,button:not(.maplibregl-marker),dialog,.map-layers summary,.map-layer-options,.rail,.legend,.country-peek,.ticker,.dispatches,.desk) {
+  border-radius: var(--round);
+}
+:root :is(dialog,.desk,.dispatches,.country-peek,.rail,.ticker,.inspector,.clock,.masthead,.timeline),
+:root dialog::backdrop { backdrop-filter:none }
+:root :is(dialog,.desk)::backdrop { background:#091b23a8 }
+:root :is(dialog,.desk) { background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 6px 24px #0e1e2833 }
+:root :is(dialog,.inspector,.desk) :is(h2,h3) { font-family:var(--serif);letter-spacing:-.02em;line-height:1.2 }
+:root :is(dialog,.inspector) h3 { font-size:calc(18px * var(--reading-scale)) }
+:root :is(button,select,input,summary):focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+:root button.primary {background:var(--mint);color:var(--panel);border-color:transparent}
+:root[data-theme=light] button.primary {background:#8c381b;color:white}
+:root .shell .top-controls {
+  inset:0 0 auto; align-items:center; flex-direction:row; background:var(--ink);
+  padding:0 clamp(8px,1.3vw,24px); gap:12px; min-height:58px; pointer-events:auto;
+}
+:root .shell .top-controls :is(.masthead,.clock),:root .shell .timeline {
+  border:0;box-shadow:none;background:var(--ink);color:var(--ivory);border-radius:0;padding:5px 0;
+}
+:root .identity h1 { font:700 23px/1 var(--serif);letter-spacing:-.8px }
+:root .identity .brand-mark {border:none;background:none;width:32px;height:32px}
+:root .shell :is(.top-controls,.timeline) :is(select,button):not(dialog *, .primary) {
+  color-scheme:dark;background:transparent;color:var(--ivory);border:1px solid transparent;
+}
+:root .shell :is(.top-controls,.timeline) select:not(dialog *) {border-left-color:#51656b;border-radius:0}
+:root .shell :is(.top-controls,.timeline) select:not(dialog *) option,
+:root .shell :is(.top-controls,.timeline) select:not(dialog *) optgroup {background:var(--ink);color:var(--ivory)}
+:root .shell :is(.top-controls,.timeline) :is(select,button):not(dialog *):is(:hover,:focus-visible,[aria-expanded=true]) {
+  color:var(--brass);background:#29434d;outline-color:var(--brass)
+}
+:root .shell .clock-actions .primary {background:var(--brass);color:var(--ink)}
+:root .shell .clock :is(.clock-secondary,.eyebrow,.pause-level) {color:#ced9d7}
+:root .shell .clock-date strong {font:600 18px/1.1 var(--serif)}
+:root .shell .clock-actions :is(select,button) {font-size:12px;padding-inline:6px}
+:root .shell .lower {left:0;bottom:0;width:100%;max-width:100%;gap:0;pointer-events:none}
+:root .shell .lower > * {pointer-events:auto}
+:root .shell .timeline {width:100%;padding:5px 14px;min-height:44px;gap:6px}
+.shell .timeline label {margin-left:auto}
+.shell .timeline label span {color:#c6d1d1}
+.shell .timeline select {max-width:180px}
+.shell .timeline .time-track {flex:1;min-width:60px;margin:0 12px;accent-color:var(--brass);cursor:pointer}
+.shell .lower .dispatches {width:min(540px,100%);box-shadow:none}
+.shell.inspector-open:not(.inspector-modal,.immersive) .lower .dispatches {max-width:max(320px,calc(100vw - var(--inspector-width)))}
+.shell .maplibregl-ctrl-bottom-right {bottom:var(--lower-height,52px)}
+.shell .map-tools {bottom:calc(var(--lower-height,52px) + 90px)}
+:root .maplibregl-ctrl-group {background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:3px}
+:root .maplibregl-ctrl-group button {background:var(--panel);border-color:var(--line)}
+:root[data-theme=dark] .maplibregl-ctrl-icon {filter:invert(1)}
+:root .maplibregl-ctrl-group button:hover {background:var(--hover)}
+:root .map-toolbar :is(.segmented,select,summary),:root .rail {box-shadow:var(--shadow)}
+:root .map-toolbar :is(.segmented button,select,.map-layers summary), :root .map-layer-options {
+  background:var(--panel);border-color:var(--line);color:var(--text);border-radius:2px
+}
+:root .map-toolbar .segmented button[aria-pressed=true], :root .map-toolbar .map-layers[open] summary {
+  color:var(--mint);font-weight:bold;box-shadow:inset 0 -2px var(--mint);background:var(--panel);
+}
+:root .map-toolbar .segmented button:hover,:root .rail button:hover {background:var(--hover)}
+:root .rail button {background:transparent;border-color:transparent}
+.map-toolbar .map-options {display:none}
+.map-layer-options .layer-title {margin:14px 0 6px;padding:6px 0;border-top:1px solid var(--text);font:600 17px var(--serif)}
+.map-layer-options .layer-preset,.map-layer-options .infrastructure-picker {max-width:100%}
+:root .shell button.military-marker {
+  --unit-color:var(--brass);background:#112e39;color:#fff9e6;border:1px solid #fff3d4;border-radius:2px;
+  box-shadow:0 1px 2px #12233055;font:600 11px/1 "Segoe UI",Arial,sans-serif;letter-spacing:0;
+}
+:root .shell button.naval-summary {--unit-color:#b9e6fa;border-color:#b9e6fa}
+:root .shell button.military-marker:hover {background:#294956}
+:root .shell:not(.inspector-modal) .inspector {
+  inset:calc(var(--toolbar-top) - 8px) 0 calc(var(--timeline-height,52px) - 8px) auto;
+  border:none;border-left:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--panel);animation:none
+}
+:root .inspector .inspector-header {background:var(--panel);border-bottom-color:var(--line)}
+:root .inspector .territory-header {gap:8px;padding-block:14px 8px;border-bottom:none}
+:root .inspector .territory-title h2 {font:700 clamp(25px,6cqi,38px)/1.15 var(--serif);letter-spacing:-.035em}
+:root .inspector .territory-header .flag {border-radius:0;box-shadow:0 0 0 1px #1f31362b}
+:root .inspector .territory-action,:root .inspector .overview-link,:root .inspector .text-button {background:transparent;border-color:transparent}
+:root .inspector .territory-action:hover,:root .inspector .overview-link:hover {background:var(--hover)}
+:root .territory-header .territory-picker select {border:1px solid var(--line);background:var(--panel);font-weight:500}
+:root .territory-navigation :is(.territory-tab,summary.territory-tab) {
+  min-height:42px;padding:7px 2px;color:var(--muted);background:none;border:none;border-radius:0;
+  font-size:clamp(12px,2.4cqi,14px);font-weight:500;line-height:1.15
+}
+:root .territory-navigation .territory-tab:is([aria-pressed=true],.has-active-view),
+:root .territory-navigation .territory-menu[open] summary.territory-tab {
+  color:var(--mint);font-weight:700;box-shadow:inset 0 -3px currentColor
+}
+:root .territory-navigation .territory-tab:hover {background:var(--hover)}
+.territory-navigation .territory-tab svg,.overview-indicators dt > svg,.territory-body h3 > .territory-icon,.overview-disclosure summary > svg {display:none}
+:root .territory-overview .overview-section, :root .territory-body .overview-disclosure {
+  padding:0;border:none;border-radius:0;background:none;box-shadow:none
+}
+:root .territory-overview .overview-heading,
+:root .economic-edition h3 {font-size:calc(20px * var(--reading-scale));margin:0;padding:0 0 7px;border-bottom:2px solid var(--text)}
+:root .territory-overview .overview-section-header {align-items:baseline;border-bottom:2px solid var(--text);padding-bottom:5px}
+:root .overview-section-header .overview-heading {border:none;padding:0}
+:root .territory-overview .overview-disclosure {border-bottom:1px solid var(--line)}
+:root .territory-overview .overview-disclosure > summary {color:var(--mint);padding-block:6px}
+:root .territory-overview .overview-indicators {display:block}
+:root .territory-overview .overview-indicators > div {
+  padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;
+  gap:10px;border:none;border-bottom:1px solid var(--line);border-radius:0;background:none
+}
+:root .overview-indicators > div.editing {grid-template-columns:1fr}
+:root .overview-indicators dt {display:flex;min-height:28px;font-size:calc(14px * var(--reading-scale));font-weight:400}
+:root .overview-indicators dd {text-align:right;font:normal calc(22px * var(--reading-scale))/1.25 var(--serif);letter-spacing:0}
+:root .overview-indicators [data-indicator=population] dd {font-size:calc(26px * var(--reading-scale));font-weight:bold}
+:root .overview-indicators dd small {font:14px Arial,sans-serif}
+.overview-indicators .indicator-track {display:none}
+:root .territory-body .pulse .tile-grid {display:block}
+:root .territory-body .pulse .data-tile {
+  display:grid;grid-template-columns:1fr minmax(65px,25%);width:100%;text-align:left;background:none;
+  padding:10px 0;border:none;border-bottom:1px solid var(--line);border-radius:0
+}
+.pulse .data-tile .spark {grid-column:2;grid-row:1/3;align-self:center}
+.pulse .data-tile .movement {font-size:12px;color:var(--muted);grid-column:1/-1}
+.figure-switch {display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding-bottom:9px}
+.economic-edition > dl:first-of-type dd {font:600 calc(19px * var(--reading-scale))/1.25 var(--serif)}
+.economic-edition > section {margin-top:20px}
+:root .inspector :is(td,th,dd),:root dialog :is(td,th,dd) {font-variant-numeric:tabular-nums}
+:root .inspector :is(dt,dd) {overflow-wrap:anywhere;min-width:0}
+:root .inspector .territory-body dl:not(.overview-indicators) > div {border-color:var(--line)}
+:root .inspector .territory-body table th {background:var(--raised);color:var(--text)}
+:root .inspector .territory-body table :is(td,th) {border-color:var(--line)}
+
+
+/* Journal and statistical yearbook */
+:root dialog.journal {padding:0 22px 18px;font-size:14px}
+:root .journal header {padding:12px 0;border-bottom:3px double var(--text);background:var(--panel)}
+:root .journal header h2 {font-size:clamp(23px,3vw,34px);letter-spacing:-.03em}
+:root .journal :is(p,small,dt),:root .ranking :is(.topline span,label,.context,.pinned span) {color:var(--muted)}
+:root .journal header small {letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+:root .journal .controls {gap:6px;margin:6px 0;align-items:center}
+:root .journal header + .controls {border-bottom:1px solid var(--line);margin:0 0 10px}
+:root .journal header + .controls button {background:none;border:none;border-radius:0;font-size:14px}
+:root .journal header + .controls button[aria-pressed=true] {color:var(--mint);box-shadow:inset 0 -3px currentColor;font-weight:600}
+:root .journal .headlines {gap:0;border-block:1px solid var(--text)}
+:root .journal .headlines button {font:600 16px/1.26 var(--serif);background:none;border:0;border-inline-end:1px solid var(--line);border-radius:0}
+:root .journal .headlines small {font:600 12px Arial,sans-serif;color:var(--mint)}
+:root .journal .report h3 button {background:none;color:var(--text);font:inherit;text-align:left}
+:root .journal .report h3 button:hover,:root .journal .headlines button:hover {color:var(--mint);text-decoration:underline}
+:root .journal .report p {line-height:1.55;max-width:76ch}
+:root .journal .report h3 {font-size:19px;margin:4px 0}
+:root .journal .report[data-priority="3"] h3 {font-size:23px}
+:root .journal .report:first-of-type h3,:root .journal .report[data-priority="4"] h3 {font-size:clamp(23px,2.4vw,32px)}
+.journal .report small b,.dispatch-list [data-priority="4"] strong {color:var(--bad)}
+:root .dispatch-list button {background:var(--panel);border:0;border-bottom:1px solid var(--line);text-align:left;border-radius:0}
+:root .dispatch-list [data-priority="3"] strong,:root .dispatch-list [data-priority="4"] strong {font:700 17px/1.2 var(--serif)}
+:root .journal .ranking {font-size:13px}
+:root .journal .ranking .topline {margin:5px 0 8px}
+:root .journal .ranking .topline > div {display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+:root .journal .ranking .topline h3 {font-size:21px}
+:root .journal .ranking .row-tools {flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:6px 0}
+:root .journal .ranking .row-tools small {margin:0 0 0 auto}
+:root .journal .ranking .row-tools select {max-width:100%}
+:root .journal .ranking :is(.context,.pinned) {display:inline-flex;gap:8px;margin:2px 15px 7px 0}
+:root .journal .ranking .grid {border-radius:0;border-inline:none;border-top:2px solid var(--text);max-height:60dvh;scrollbar-color:var(--muted) var(--raised)}
+:root .journal .ranking table thead th {background:var(--raised);border-bottom-color:var(--muted)}
+:root .journal .ranking thead button,:root .journal .ranking .country button {background:transparent}
+:root .journal .ranking thead small {margin:2px 0 0}
+:root .journal .ranking tbody tr:is(:hover,.pinnedRow) {background:var(--hover)}
+:root .journal .ranking .track {background:var(--line);height:2px}
+:root .journal .ranking .track i {background:var(--mint)}
+:root .journal .ranking .track .negative {background:var(--bad)}
+:root .journal :is(.chart,input[type=search]) {background:var(--raised);border-color:var(--line)}
+:root .journal .ranking .country button:hover {text-decoration:underline}
+:root .journal .ranking :is(th,td) {font-size:calc(13px * var(--reading-scale))}
+:root .shell .top-controls .clock .account-trigger svg {vertical-align:middle}
+@media(min-width:961px) {
+  .shell .masthead .scenario-picker {flex:0 1 152px}
+  .shell .masthead .country-picker {max-width:230px}
+}
+@media(max-width:1100px) {
+  :root .shell .top-controls {gap:4px;padding-inline:8px}
+  .shell .masthead {flex:1;min-width:0}
+  .shell .masthead .identity h1 {position:absolute;clip-path:inset(50%)}
+  .shell .clock {flex-shrink:0;gap:4px}
+  .shell .clock-date {min-width:0}
+  :root .shell .clock-date strong {font-size:15px}
+  .shell .masthead select {padding-inline:3px}
+  .shell .timeline label span {display:none}
+}
+@media(max-width:960px) {
+  :root .shell .top-controls {display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:50px}
+  .shell .masthead,.shell .clock {width:auto;gap:4px}
+  .shell .clock-actions {gap:3px}
+  .shell .clock .account-trigger {max-width:90px}
+  .shell .masthead .identity .brand-mark {width:23px;height:23px}
+  .shell .timeline .time-track {margin:0;min-width:30px}
+}
+@media(max-width:790px) {
+  .shell .clock-date .eyebrow {font-size:9px;letter-spacing:.03em;display:block}
+  :root .shell .clock-date strong {font-size:14px;margin:0}
+  .shell .clock:has(.clock-actions) {display:contents}
+  :root .shell .top-controls:has(.clock-actions) {grid-template-columns:minmax(0,1fr) auto auto}
+  .shell .clock .clock-actions {grid-area:2/1/3/-1;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);padding-bottom:4px}
+  .clock .clock-actions > *,.shell .top-controls .clock-date {pointer-events:auto}
+  .shell .clock .account-trigger {grid-area:1/3}
+  .shell .clock:not(:has(.clock-actions)) {display:flex}
+  .shell .top-controls .masthead {overflow:hidden;gap:2px}
+  .shell .masthead .scenario-picker {flex:1 1 35%}
+  .shell .masthead .country-picker {flex:1 1 65%}
+  .shell .clock .account-trigger {font-size:0;width:38px;min-height:40px;padding:0}
+  .shell .clock .account-trigger svg {width:20px;height:20px;margin:0}
+  .shell .top-controls select {font-size:13px;min-height:40px}
+  :root .shell .timeline {padding:2px 6px;gap:2px;font-size:12px}
+  .shell .timeline button,.shell .timeline select {min-height:42px;padding:4px 6px}
+  .shell .timeline select {max-width:106px}
+  .shell .timeline .time-track {display:none}
+  .shell .maplibregl-ctrl-group button,.shell .map-tools button {min-width:42px;min-height:42px}
+  .shell .map-tools {bottom:calc(var(--lower-height,52px) + 103px)}
+  :root .shell .map-toolbar {top:var(--toolbar-top);gap:4px}
+  .shell .map-toolbar :is(select,button,summary) {min-height:40px}
+  .shell .map-toolbar .map-layers summary {display:flex;align-items:center}
+  .shell .map-layer-options {max-height:calc(100dvh - var(--toolbar-top) - 60px)}
+  .shell .map-layer-options label {min-height:42px}
+  .shell .map-toolbar .map-options {display:block}
+  .shell .map-toolbar:not(.options-open) > :is(.segmented,select) {display:none}
+  .shell .map-toolbar.options-open .segmented {grid-column:1/-1}
+  :root .shell .map-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto;left:auto;right:8px;width:min(315px,calc(100vw - 120px))}
+  :root .shell .map-toolbar.options-open {width:calc(100vw - 16px)}
+  .shell .map-toolbar.options-open > select {max-width:100%;width:100%}
+  .shell .map-toolbar .map-layers {grid-area:1/2}
+  .shell .map-toolbar .map-options,.shell .map-toolbar .map-layers summary {font-size:12px;justify-content:center;padding:4px 6px}
+  .shell .rail.collapsed {top:var(--toolbar-top);padding:0;gap:0}
+  .shell .rail.collapsed button {min-height:40px}
+  .shell .rail:not(.collapsed) {top:calc(var(--toolbar-top) + 46px);background:var(--panel)}
+  .shell:has(.map-toolbar.options-open) .rail {visibility:hidden}
+  :root .shell.inspector-modal .inspector[data-sheet] {border-radius:0;transition:none}
+  :root .inspector .territory-header {padding-block:15px 4px;gap:4px}
+  :root .inspector .territory-title h2 {font-size:24px}
+  :root .territory-header .flag {width:36px;height:27px}
+  .territory-header .inspector-meta:has(>span:only-child) {display:none}
+  .shell.inspector-modal:has([data-sheet="1"]) :is(.map-toolbar,.rail,.ticker,.map-footer,.map-tools,.maplibregl-control-container) {visibility:hidden}
+  :root .shell .territory-body {padding-block-start:12px}
+  :root .overview-indicators dd {font-size:calc(18px * var(--reading-scale))}
+  :root .overview-indicators [data-indicator=population] dd {font-size:calc(21px * var(--reading-scale))}
+  :root .overview-indicators dt {font-size:calc(13px * var(--reading-scale))}
+  :root .territory-overview .overview-indicators>div {padding:5px 0}
+  :root dialog.journal {padding-inline:12px}
+  :root .journal .ranking .topline > div {gap:5px;flex-basis:100%}
+  :root .journal .ranking .country button {min-height:42px;white-space:normal;line-height:1.15}
+  :root .journal .ranking tbody th {max-width:155px}
+  :root .journal .ranking :is(th,td) {font-size:12px}
+  :root .journal header + .controls {overflow-x:auto;flex-wrap:nowrap}
+  .journal header + .controls button {flex:none;min-height:42px}
+}
+@container(max-width:470px) {
+  :root .territory-navigation {grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;padding-inline:4px}
+  :root .territory-navigation .territory-tab {font-size:13px;min-height:42px}
+  :root .territory-overview .overview-heading,:root .economic-edition h3 {font-size:calc(17px * var(--reading-scale))}
+  :root .inspector .overview-indicators:not(.editing) > div {grid-template-columns:minmax(0,1fr) minmax(0,max-content)}
+  :root .inspector .overview-indicators > div.editing {grid-template-columns:1fr}
+  .territory-body dl:not(.overview-indicators) > div:has(dd small),
+  .territory-body .economic-edition:has(.figure-switch input:checked) dl > div {grid-template-columns:1fr;gap:4px}
+}
+@media(max-height:500px){
+  :root .shell .territory-header {gap:2px;padding-block:4px}
+  :root .territory-navigation .territory-tab {min-height:32px}
+}
+
+
+.shell .ticker {bottom:calc(var(--lower-height,52px) + 10px);min-height:40px}
+:root[data-theme] .shell .timeline .time-track {appearance:none;height:26px;padding:0;border:0;background:linear-gradient(#8a999b,#8a999b) center/100% 1px no-repeat}
+.time-track::-webkit-slider-thumb {appearance:none;width:11px;height:11px;background:var(--brass);border-radius:50%}
+.time-track::-moz-range-thumb {width:11px;height:11px;background:var(--brass);border:none;border-radius:50%}
+:root[data-theme] .shell .inspector :is(.territory-action,.overview-link,.text-button):not(:hover) {background:transparent}
+:root[data-theme] .shell .inspector .territory-tab:not(:hover) {background:transparent}
+@media(max-width:790px) {
+  .shell .masthead .scenario-picker {flex:0 1 92px}
+  .shell .masthead .country-picker {flex:1 1 110px}
+  .shell .masthead .country-picker,.shell .masthead select {text-overflow:ellipsis}
+  .shell.inspector-modal:has([data-sheet="1"]) .clock-actions {display:none}
+  .shell.inspector-modal:has([data-sheet="1"]) .top-controls {pointer-events:none}
+  .shell .clock-actions button,.shell .clock-actions select {min-height:40px}
+}
+
+
+/* Crop only the map content. Floating MapLibre controls stay anchored to the viewport. */
+.shell .map-canvas .maplibregl-canvas-container {height:100%}
+:root[data-theme=light] .map-canvas {background:#aac9d1}
+:root[data-theme=dark] .map-canvas {background:#18333e}
+:root .territory-overview .overview-section-header {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+:root .territory-overview .overview-section-header button {font-size:13px;font-weight:600;min-height:32px;color:var(--mint)}
+:root .territory-overview .overview-section-header h3 {line-height:1.15}
+:root .territory-overview .overview-section-header .overview-heading {border:none}
+:root .inspector .territory-header .flag {flex:none}
+:root .journal .edition-stories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px}
+:root .journal .edition-stories .report {padding:16px 0}
+:root .journal .edition-stories .report:first-child {grid-column:1/-1}
+:root .journal[data-section=news] header h2 {font-size:clamp(28px,4vw,40px)}
+:root .journal .report[data-priority="4"] {border-top:2px solid var(--bad)}
+:root .journal .headlines button {overflow-wrap:anywhere}
+:root .journal .report:has(.migration-reports) {grid-column:1/-1}
+@media(max-width:680px) {
+  :root .journal .edition-stories {display:block}
+  :root .territory-overview .overview-section-header button {min-height:40px;padding-inline:0}
+}
+
+
+@media(max-width:480px) {
+  /* The globe is the scenario picker. Keep the native menu and accessible label. */
+  .shell .top-controls .masthead {position:relative;gap:4px}
+  .shell .masthead .identity {flex:0 0 42px;justify-content:center}
+  .shell .masthead .scenario-picker {position:absolute;inset:0 auto 0 0;width:42px}
+  .shell .masthead .scenario-picker select {opacity:0;height:100%;cursor:pointer}
+  .shell .masthead:has(.scenario-picker select:focus-visible) .identity {outline:2px solid var(--brass)}
+  .shell .masthead .scenario-picker span {display:none}
+  .shell .masthead .country-picker {flex:1}
+}
+:root .shell .top-controls .clock .account-trigger {color:var(--brass)}
+:root .shell .top-controls .clock-actions .primary:hover {background:#ffe3a2;color:#132933}
+:root .shell .top-controls .clock .account-dialog {color:var(--text)}
+:root .shell .timeline .time-track:focus-visible {outline-color:var(--brass)}
+:root .shell .map-toolbar .map-layers[open] summary {border-color:var(--mint)}
+:root .shell .map-layer-options {box-shadow:var(--shadow);border-color:var(--line)}
+:root .shell .map-layer-options select {background:var(--raised);box-shadow:none}
+:root .shell .map-toolbar .map-layer-options fieldset {border-color:var(--line);border-radius:0}
+:root .shell .map-toolbar .map-layer-options .overlay-presets {margin-top:8px}
+:root .shell .map-toolbar .map-layer-options .layer-title:first-of-type {border-top:0;margin-top:8px}
+:root .shell .map-toolbar .map-layer-options > button:last-child {width:100%}
+:root .shell button.trade-marker {color:var(--brass);border-color:var(--brass)}
+:root .shell .map-keyboard {background:var(--panel);color:var(--text)}
+:root .shell .desk :is(.story,.data-tile,.modes button) {background:var(--panel);border-radius:0;border:none;border-top:1px solid var(--line);padding:10px 0}
+:root .shell .desk :is(.story,.data-tile,.modes button):hover {background:var(--hover)}
+:root .shell .desk :is(.data-tile,.modes button) strong {font-family:var(--serif)}
+:root .shell .desk .story {border-top-color:var(--tone,var(--line))}
+
+.shell.inspector-open:not(.inspector-modal,.immersive) .map-canvas {--dock-half:calc(var(--inspector-width) / 2)}
+
+/* Conflict symbols follow the simulation clock and respect motion preferences. */
+:root .shell .army-cluster,:root .shell .impact-marker {
+  display:grid;place-items:center;min-height:0;width:28px;height:28px;padding:0;
+  border-radius:50%;border:1px solid #fff4d6;background:#203d49;color:#fff4d6;
+  font:700 12px/1 "Segoe UI",sans-serif;box-shadow:0 1px 2px #12233055;z-index:2
+}
+:root .shell .army-cluster:hover {background:#81502d}
+:root .shell .impact-marker {background:#9c301a;color:#ffe299;font-size:20px;z-index:4;width:24px;height:24px}
+:root .shell .impact-marker[data-kind=nuclear] {background:#322b23;color:#f8da60}
+:root .shell .front-share {
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#8c291a;color:#fff9e6;
+  border:1px solid #fff3d4;border-radius:2px;font:700 11px/1.2 "Segoe UI",sans-serif;padding:1px 3px
+}
+:root .shell .unit-group {width:min(360px,92vw);max-height:70dvh;padding:0 16px 12px;overscroll-behavior:contain}
+.unit-group header,.unit-group > button {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.unit-group header {position:sticky;top:0;background:var(--panel);padding:12px 0;border-bottom:2px solid currentColor}
+.unit-group h2 {margin:0;font:700 20px/1.2 var(--serif)}
+:root[data-theme] .shell .unit-group > button {width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);min-height:42px}
+:root[data-theme] .shell .unit-group > button:hover {background:var(--hover)}
+.unit-group small {display:block;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference) {
+  .combat-motion:not(.moving) .battle-marker[data-status=Active] img {
+    animation:battle-breath 3s ease-in-out infinite
+  }
+  .combat-motion:not(.moving) .impact-marker::after {
+    content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #b7381b;
+    animation:impact-ring 2.4s ease-out infinite;pointer-events:none
+  }
+}
+@keyframes battle-breath {50% {filter:drop-shadow(0 0 3px #be441f);opacity:.74}}
+@keyframes impact-ring {from {transform:scale(.8);opacity:.85} 75%,to {transform:scale(1.9);opacity:0}}

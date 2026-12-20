@@ -6,7 +6,7 @@ export type AtlasSummary = { wars:number|null; unemployment:number|null; recessi
 export type Lens = Indicator | 'relations' | 'borders'
 export type Mode = keyof typeof modes
 export const modes = {
-  political: 'Country borders', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
+  atlas: 'Political atlas', political: 'Country borders', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
   conflicts: 'Conflicts', energy: 'Energy', government: 'Political regimes', science: 'Technology',
   trade: 'Transport hubs', climate: 'Environment', borders: 'Territorial changes',
 }

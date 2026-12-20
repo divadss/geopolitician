@@ -13,27 +13,38 @@ import startServer from './start-server.mjs'
 
 const baseURL = 'http://127.0.0.1:5098'
 const storageState = join(tmpdir(), 'observers-' + randomUUID() + '.json')
-const stop = await startServer({ projects: [{ use: { baseURL, storageState } }] })
 const scenario = 'world-2000'
 const path = '/api/v1/worlds/' + scenario
 const push = process.argv.includes('--push')
 const url = baseURL + path + '?layers=16&overview=true'
 const agent = new Agent({ keepAlive: true, maxSockets: 1000, maxFreeSockets: 1000 })
 const subscribers = []
-// Keep the first two waves identical to --medium. Repeated waves advance
-// successive days on the same 500 connections, including a 304 check each day.
-const counts = process.argv.includes('--repeat-500') ? [100, 500, 500, 500, 500, 500]
-  : process.argv.includes('--small') ? [50] : process.argv.includes('--medium') ? [100, 500] : [100, 500, 1000]
+// The current target is twenty active observers. Keep larger loads opt-in.
+const countries = ['CZE', 'USA', 'CHN', 'IND', 'BRA', 'RUS', 'JPN', 'UGA', 'PLW', 'DEU',
+  'FRA', 'IDN', 'MEX', 'CAN', 'AUS', 'ITA', 'ZAF', 'NGA', 'EGY', 'GBR']
+const details = process.argv.includes('--countries')
+const stress = process.argv.includes('--repeat-500') ? [100, 500, 500, 500, 500, 500]
+  : process.argv.includes('--small') ? [50] : process.argv.includes('--medium') ? [100, 500]
+    : process.argv.includes('--large') ? [100, 500, 1000] : null
+if (details && (push || stress)) throw new Error('--countries uses 20 individually selected HTTP views')
+const counts = stress ?? Array(6).fill(countries.length)
+const stop = await startServer({ projects: [{ use: { baseURL, storageState } }] })
 let admin
 
-async function connect(baseline) {
+async function connect(baseline, country) {
   const builder = new HubConnectionBuilder()
-    .withUrl(baseURL + '/live?fields=1', { skipNegotiation: true, transport: HttpTransportType.WebSockets })
+    .withUrl(baseURL + '/live?fields=2', { skipNegotiation: true, transport: HttpTransportType.WebSockets })
     .configureLogging(LogLevel.Error)
   if (push) builder.withHubProtocol(new MessagePackHubProtocol())
   const hub = builder.build()
-  const observer = { hub, updates: 0, ready: false }
+  const observer = { hub, updates: 0, ready: false, url: country ? url + '&territory=' + country : url }
   subscribers.push(observer)
+  if (country) {
+    const initial = await admin.get(observer.url)
+    observer.token = initial.headers()['x-view']
+    if (!initial.ok() || !observer.token) throw new Error('No baseline for ' + country)
+    await initial.dispose()
+  }
   hub.on('updated', (id, token) => {
     if (id !== scenario) return
     // The initial token can reach different sockets on different event-loop turns.
@@ -51,16 +62,21 @@ async function connect(baseline) {
   await hub.invoke(push ? 'WatchOverview' : 'Watch', scenario)
 }
 
-async function wave(token, status, commandStarted, commandFinished) {
+async function wave(token, status, commandStarted, commandFinished, kind) {
   const start = performance.now()
-  const responses = await Promise.all(subscribers.map(() => new Promise((resolve, reject) => {
-    const req = get(url + '&since=' + token, { agent, headers: { 'Accept-Encoding': 'gzip', 'X-Country-Fields': '1' } }, res => {
+  const responses = await Promise.all(subscribers.map(observer => new Promise((resolve, reject) => {
+    const previous = observer.token ?? token
+    const req = get(observer.url + '&since=' + previous, { agent, headers: { 'Accept-Encoding': 'gzip', 'X-Country-Fields': '1', 'X-Journey-Fields': '1' } }, res => {
       let bytes = 0
       res.on('data', chunk => { bytes += chunk.length })
       res.on('error', reject)
       res.on('end', () => {
         if (res.statusCode !== status || !res.headers['x-view']) return reject(new Error('Unexpected HTTP ' + res.statusCode))
-        resolve({ ms: performance.now() - start, bytes, token: res.headers['x-view'] })
+        const next = res.headers['x-view']
+        if ((status === 304) !== (previous === next)) return reject(new Error('Invalid view token'))
+        if (res.headers['x-view-full']) return reject(new Error('Full reload: ' + res.headers['x-view-full']))
+        if (details) observer.token = next
+        resolve({ ms: performance.now() - start, bytes, token: next })
       })
     })
     req.setTimeout(30000, () => req.destroy(new Error('Observer timed out')))
@@ -68,14 +84,15 @@ async function wave(token, status, commandStarted, commandFinished) {
   })))
   const n = responses.length
   const next = responses[0].token
-  if (responses.some(row => row.token !== next) || (status === 304) !== (next === token)) throw new Error('Divergent views')
+  const distinct = new Set(responses.map(row => row.token)).size
+  if (distinct !== (details ? n : 1)) throw new Error('Unexpected number of distinct views')
   responses.sort((a, b) => a.ms - b.ms)
   const percentile = p => Math.round(responses[Math.ceil(n * p) - 1].ms)
   const bytes = responses.reduce((sum, r) => sum + r.bytes, 0)
   const commandToP95ms = commandStarted == null ? undefined : Math.round(start - commandStarted + percentile(.95))
   const commandMs = commandStarted == null ? undefined : Math.round(commandFinished - commandStarted)
   const beforeWaveMs = commandStarted == null ? undefined : Math.round(start - commandStarted)
-  console.log({ observers: n, status, p50ms: percentile(.5), p95ms: percentile(.95), commandMs, beforeWaveMs, commandToP95ms, bytes })
+  console.log({ observers: n, distinct, kind, status, p50ms: percentile(.5), p95ms: percentile(.95), commandMs, beforeWaveMs, commandToP95ms, bytes })
   return next
 }
 
@@ -95,8 +112,13 @@ try {
   let token = first.headers()['x-view']
   let frame = { token, url, world: await first.json() }
   if (!token) throw new Error('No baseline')
-  for (const count of counts) {
-    while (subscribers.length < count) await Promise.all(Array.from({ length: 50 }, () => connect(token)))
+  for (const [index, count] of counts.entries()) {
+    const kind = !stress && index === counts.length - 1 ? 'month' : 'step'
+    while (subscribers.length < count) {
+      const offset = subscribers.length
+      const length = Math.min(50, count - offset)
+      await Promise.all(Array.from({ length }, (_, i) => connect(token, details ? countries[offset + i] : undefined)))
+    }
     if (push && token === first.headers()['x-view']) {
       const deadline = performance.now() + 15000
       while (!subscribers.some(s => s.ready) && performance.now() < deadline) await delay(10)
@@ -106,7 +128,7 @@ try {
     await wave(token, 304)
     const before = await stats()
     const start = performance.now()
-    await command('step')
+    await command(kind)
     const commandFinished = performance.now()
     const deadline = performance.now() + 10000
     while (subscribers.some(s => s.updates === 0) && performance.now() < deadline) await delay(10)
@@ -123,7 +145,7 @@ try {
       }
       const times = subscribers.map(s => s.received - start).sort((a, b) => a - b)
       const bytes = subscribers.reduce((sum, s) => sum + s.patch.bytes.length, 0)
-      console.log({ observers: count, push: true, commandToP95ms: Math.round(times[Math.ceil(count * .95) - 1]), bytes })
+      console.log({ observers: count, kind, push: true, commandToP95ms: Math.round(times[Math.ceil(count * .95) - 1]), bytes })
       const merged = await readOverview(frame, patch)
       const full = await admin.get(url)
       if (!merged || full.headers()['x-view'] !== merged.token) throw new Error('Stale overview token')
@@ -134,12 +156,12 @@ try {
       token = merged.token
       for (const s of subscribers) s.patch = undefined
     } else {
-      token = await wave(token, 200, start, commandFinished)
+      token = await wave(token, 200, start, commandFinished, kind)
     }
     const after = await stats()
     for (const phase of ['projection', 'patch']) {
       const samples = stats => stats.timings.find(t => t.name === phase)?.count ?? 0
-      if (samples(after) - samples(before) !== 1) throw new Error('Expected one shared ' + phase)
+      if (samples(after) - samples(before) !== (details ? count : 1)) throw new Error('Unexpected count for ' + phase)
     }
     if (after.patches - before.patches !== (push ? 0 : count) || after.failures || after.connected !== count) throw new Error('Unexpected server counters')
   }

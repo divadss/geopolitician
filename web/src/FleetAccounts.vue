@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 import type { MilitaryService, NavyLedger, NavalPosition } from './api'
 import { formatMoney } from './money'
-import { prefs } from './observer/preferences'
 const props = defineProps<{ service: MilitaryService; ledger: NavyLedger; positions?: NavalPosition[]; currency: string; rate: number }>()
 const cost = (v: number | null) => v == null ? '—' : formatMoney(v, props.currency, props.rate)
-const n = (v: number) => v.toLocaleString(prefs.language, { maximumFractionDigits: 1 })
+const n = numberFormat({ maximumFractionDigits: 1 }).format
 </script>
 <template>
   <section class="books" aria-label="Fleet accounts">

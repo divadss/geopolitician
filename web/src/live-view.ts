@@ -2,13 +2,14 @@ import type { World } from './api'
 
 type Rows<T> = {
   length: number; tail: number; items: Record<number, T>
+  order?: number[]
   spans?: [number, number, number][]
   fields?: Record<number, { set: Partial<T>; remove?: (keyof T)[] }>
 }
 type Patch = {
   patch: string
   changes: Partial<World>
-  rows: { [K in 'countries' | 'militaryMarkers']?: Rows<World[K][number]> }
+  rows: { [K in 'countries' | 'militaryMarkers' | 'journeys']?: Rows<World[K][number]> }
 }
 export interface Frame { token: string; url: string; world: World }
 export interface OverviewUpdate {
@@ -56,10 +57,19 @@ function copySpans<T>(old: T[], edits: Rows<T>) {
 function updateRows<T>(old: T[], edits?: Rows<T>) {
   if (!edits) return old
   if (edits.spans !== undefined) return copySpans(old, edits)
+  if (edits.order) {
+    if (edits.order.length !== edits.length || edits.tail !== 0) throw Error('Invalid journey order')
+    old = edits.order.map((source, i) => {
+      if (source === -1 && Object.hasOwn(edits.items, i)) return edits.items[i]!
+      if (!Number.isSafeInteger(source) || source < 0 || source >= old.length) throw Error('Invalid journey reference')
+      return old[source]!
+    })
+  }
   const head = old.slice(0, Math.min(old.length, edits.length) - edits.tail)
   const updated = Object.assign(head, edits.items)
   if (edits.fields) {
     for (const [index, edit] of Object.entries(edits.fields)) {
+      if (!old[+index] || +index >= edits.length) throw Error('Missing source row')
       const row = { ...old[+index]!, ...edit.set }
       if (edit.remove) for (const key of edit.remove) delete row[key]
       updated[+index] = row
@@ -73,6 +83,7 @@ export function mergeView(base: World, patch: Patch): World {
   const world = {
     ...base,
     ...patch.changes,
+    journeys: patch.rows.journeys ? updateRows(base.journeys, patch.rows.journeys) : patch.changes?.journeys ?? base.journeys,
     countries: updateRows(base.countries, patch.rows.countries),
     militaryMarkers: updateRows(base.militaryMarkers, patch.rows.militaryMarkers),
   }
@@ -84,7 +95,7 @@ export async function readView(url: string, previous: Frame | undefined, signal:
   const base = previous
   const parameter = base?.url === url ? '&since=' : '&fromView='
   const response = await fetch('/api/v1/worlds' + url + (base?.token ? parameter + base.token : ''), {
-    signal, headers: { 'X-Country-Fields': '1', 'X-Marker-Spans': '1' },
+    signal, headers: { 'X-Country-Fields': '1', 'X-Marker-Spans': '1', 'X-Journey-Fields': '1' },
   })
   const [progress, speed] = response.headers.get('X-Clock')?.split(',').map(Number) ?? []
   if (response.status === 304 && base) {

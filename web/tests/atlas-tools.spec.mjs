@@ -37,6 +37,7 @@ test('observer tools link countries, charts, rankings and archived data without 
   await page.locator('.map-layers > summary').click()
   await expect(page.getByLabel('Map indicator',{exact:true})).toHaveValue('thematic')
   await button('Rankings').click()
+  await button('More filters').click()
   await page.getByLabel('Continent',{exact:true}).selectOption('Europe')
   await page.getByLabel('Opening membership',{exact:true}).selectOption('EU')
   await expect(page.getByRole('table',{name:'Country rankings'}).locator('tbody tr')).toHaveCount(15)

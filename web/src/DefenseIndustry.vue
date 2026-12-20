@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { numberFormat } from './format'
 import { computed } from 'vue'
 import type { DefenseIndustryMonth } from './api'
 import { formatMoney } from './money'
 import { t } from './observer/locale'
-import { prefs } from './observer/preferences'
 
 const props = defineProps<{book:DefenseIndustryMonth;country:string;location:(id:string)=>string;currency:string;rate:number}>()
 const review = computed(()=>props.book.review)
@@ -15,8 +15,8 @@ const indices = computed(()=>[
   ['Cabinet preference',review.value.cabinetPreference],['Public support for orders',review.value.publicSupport],
   ['Business pressure',review.value.businessPressure],['Union pressure',review.value.unionPressure],
 ] as const)
-const num = (x:number)=>x.toLocaleString(prefs.language,{maximumFractionDigits:2})
-const pct = (x:number)=>x.toLocaleString(prefs.language,{style:'percent',maximumFractionDigits:3})
+const num = numberFormat({ maximumFractionDigits: 2 }).format
+const pct = numberFormat({ style: 'percent', maximumFractionDigits: 3 }).format
 const usd = (x:number)=>formatMoney(x,'USD',1)
 const local = (x:number)=>formatMoney(x,props.currency,props.rate)
 </script>

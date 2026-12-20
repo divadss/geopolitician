@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { formatMoney } from '../src/money.ts'
+import { currencyUnits, formatMoney, shortMoney } from '../src/money.ts'
+import { capitalPlaces } from '../src/capital-places.ts'
 import { budgetTotals } from '../src/budget.ts'
 import { mainTab, adjacentTab, groups, primary, territoryTabLabels } from '../src/territory-tabs.ts'
 import { useBasemapOnly } from './map-fixture.mjs'
@@ -56,8 +57,13 @@ test('mobile Czech map, search and light territory inspector retain the active s
   await search.getByText('Region · Česko').click()
   await expect(page.locator('.territory-title h2')).toContainText('Praha')
   const navigation = page.locator('.territory-navigation')
-  await expect(navigation.locator('.territory-tab > svg')).toHaveCount(6)
-  await expect(page.locator('.overview-indicators dt > svg')).toHaveCount(4)
+  await expect(navigation.locator('.territory-tab')).toHaveCount(6)
+  await expect(page.locator('.overview-indicators > div')).toHaveCount(4)
+  const sheet = page.locator('.inspector[data-sheet]')
+  await expect(sheet).toHaveAttribute('data-sheet', '1')
+  expect((await sheet.boundingBox()).y).toBeGreaterThan(170)
+  await page.getByRole('button', { name: 'Změnit výšku panelu' }).click()
+  await expect(sheet).toHaveAttribute('data-sheet', '2')
   await navigation.getByRole('button', { name: 'Ekonomika' }).click()
   await navigation.getByLabel('Další sekce').click()
   for (const name of ['Území a obyvatelstvo', 'Veřejné finance a daně', 'Terminály']) {
@@ -68,7 +74,7 @@ test('mobile Czech map, search and light territory inspector retain the active s
   await expect(page.locator('.territory-body')).toBeVisible()
   await expect.poll(() => page.locator('.territory-body').evaluate(el => el.clientHeight)).toBeGreaterThan(500)
   await expect.poll(() => header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-  await expect(header).toHaveCSS('color', 'rgb(18, 47, 65)')
+  await expect(header).toHaveCSS('color', 'rgb(28, 48, 56)')
   await page.screenshot({ path: testInfo.outputPath('mobile-light.png') })
   await header.evaluate(el => {
     for (const [name, x] of [['touchstart', 300], ['touchend', 90]]) {
@@ -212,4 +218,92 @@ test('dense civic events use map symbols and remain accessible by keyboard', asy
   await picker.selectOption('event-0')
   await expect(page.locator('.territory-title')).toContainText('Prague')
   await page.unrouteAll({ behavior:'wait' })
+})
+
+test('atlas edition keeps geographic options, snapshot navigation and financial precision', async ({ page }) => {
+  test.setTimeout(90000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1',
+    JSON.stringify({ language: 'cs', theme: 'light', reduced: true, tourDone: true })))
+  await page.goto('/')
+  const layers = page.locator('.map-layers > summary')
+  await layers.click()
+  await page.getByLabel('Zeměpisná síť').check()
+  await layers.click()
+  await page.reload()
+  await layers.click()
+  await expect(page.getByLabel('Zeměpisná síť')).toBeChecked()
+  await layers.click()
+  const history = page.locator('.time-track')
+  await history.focus()
+  await history.press('Home')
+  await expect(page.locator('.timeline select')).toHaveValue('2000-01-01')
+  await page.locator('.country-picker').selectOption('CZE')
+  const panel = page.locator('.territory-body')
+  await panel.getByRole('button', { name: 'Stručný přehled' }).click()
+  await expect(panel.locator('#territory-economy-summary')).toHaveCount(0)
+  await expect(panel.locator('.overview-indicators')).toBeVisible()
+  await panel.getByRole('button', { name: 'Podrobný přehled' }).click()
+  await expect(panel.locator('#territory-economy-summary')).toBeVisible()
+  await page.locator('.territory-navigation').getByRole('button', { name: 'Ekonomika' }).click()
+  const output = page.locator('.economic-edition > dl').first().locator('dd').first()
+  await expect(output).toContainText('mld. Kč')
+  await expect(output).not.toContainText('USD')
+  await page.getByLabel('Podrobné částky a přepočet na USD').check()
+  await expect(output).toContainText('mil. Kč')
+  await expect(output).toContainText('USD')
+  await expect(panel.getByText('31. prosince 1999', { exact: true }).first()).toBeVisible()
+  await page.locator('.panel-close').first().click()
+  await page.getByRole('button', { name: 'Žebříčky', exact: true }).click()
+  const table = page.locator('.ranking-table')
+  await expect(table.locator('thead')).toContainText('mil. USD')
+  await expect(table.locator('tbody tr[aria-rowindex="2"]')).not.toContainText('mil. USD')
+  await expect(page.locator('.ranking .topline')).toContainText('1. ledna 2000')
+  await expect(page.locator('.ranking .topline')).not.toContainText('monthly rate')
+  expect(errors).toEqual([])
+})
+
+test('political atlas keeps cities clear and dispatches beside the inspector', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const layers = page.locator('.map-layers > summary')
+  await layers.click()
+  await page.locator('.layer-preset select').selectOption('atlas')
+  await expect(page.getByLabel('Settlements', { exact: true })).toBeChecked()
+  await expect(page.getByLabel('Latitude and longitude')).toBeChecked()
+  await expect(page.getByLabel('Military', { exact: true })).not.toBeChecked()
+  await layers.click()
+  await page.locator('.country-picker').selectOption('CZE')
+  const inspector = page.locator('.inspector')
+  await expect(inspector.locator('.overview-indicators')).toBeVisible()
+  await expect(page.locator('.military-marker')).toHaveCount(0)
+  const before = await inspector.boundingBox()
+  await page.locator('.timeline [aria-controls="world-dispatches"]').click()
+  const events = page.locator('#world-dispatches')
+  await expect(events).toBeVisible()
+  const box = await events.boundingBox()
+  expect(box.x + box.width).toBeLessThanOrEqual(before.x + 1)
+  await expect.poll(() => inspector.boundingBox()).toEqual(before)
+})
+
+test('short amounts respect currency reforms before choosing the display scale', () => {
+  const prior = currencyUnits.value
+  try {
+    currencyUnits.value = { TJR: { code: 'TJS', divisor: 1000 } }
+    expect(shortMoney(2500, 'TJR')).toBe('2.5m TJS')
+    expect(shortMoney(2_500_000, 'TJR')).toBe('2.5B TJS')
+    expect(shortMoney(-2_500_000, 'USD')).toBe('-2.5T USD')
+    expect(shortMoney(0.00005, 'USD')).toBe('50 USD')
+  } finally {
+    currencyUnits.value = prior
+  }
+})
+
+test('opening capital symbols reference unique settlements in the atlas', async ({ request }) => {
+  const { features } = await (await request.get('/maps/places.geojson')).json()
+  const keys = features.map(({ properties }) => properties.id + '|' + properties.name)
+  expect(new Set(capitalPlaces).size).toBe(capitalPlaces.length)
+  expect(capitalPlaces).toContain('CZ-10|Prague')
+  expect(capitalPlaces.filter(id => keys.indexOf(id) < 0 || keys.indexOf(id) !== keys.lastIndexOf(id))).toEqual([])
 })

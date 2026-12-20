@@ -1,3 +1,4 @@
+import { dateFormat } from '../format'
 import { prefs } from './preferences'
 import { shallowRef, watch } from 'vue'
 
@@ -15,8 +16,14 @@ export function creditUnit(amount: number) {
   return amount === 1 ? 'credit' : 'credits'
 }
 
+const calendar = dateFormat({ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
 export function t(text:string) {
   if (prefs.language !== 'cs') return text
+  if (text.length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const day = Date.parse(text + 'T00:00:00Z')
+    if (Number.isFinite(day)) return calendar.format(day)
+  }
   const key = text.replace(/\s+/g,' ')
   return Object.hasOwn(labels.value,key) ? labels.value[key]! : text
 }

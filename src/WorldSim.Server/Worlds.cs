@@ -33,7 +33,7 @@ internal sealed class WorldHub(Worlds worlds, SharedOverviews overviews) : Hub
 
     public Task Watch(string? id) => Join(id, false);
     // Older clients can still follow the live clock via invalidation and HTTP.
-    public Task WatchOverview(string id) => Join(id, Context.GetHttpContext()?.Request.Query["fields"].ToString() == "1");
+    public Task WatchOverview(string id) => Join(id, Context.GetHttpContext()?.Request.Query["fields"].ToString() == "2");
 
     private async Task Join(string? id, bool overview)
     {
@@ -188,6 +188,7 @@ internal sealed record RouteEndpoint(string Id, string Name, double Longitude, d
     string? PortId = null);
 internal sealed record CivicMarkerView(string Id, RouteEndpoint Territory, string Kind, string Status);
 internal sealed record NuclearReserveView(RouteEndpoint Territory, int Available);
+internal sealed record ImpactMarker(string TerritoryId, DateOnly On, string Kind);
 internal sealed record BattleMarkerEntry(string Id, string War, string Status);
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
 internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
@@ -213,7 +214,7 @@ internal sealed record WorldView(
     double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<EventView> Events,
     IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
-    IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers, IReadOnlyList<JourneyView> Journeys,
+    IReadOnlyList<ImpactMarker> Impacts, IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers, IReadOnlyList<JourneyView> Journeys,
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
     IReadOnlyList<RegionalControlDispute> ContestedControl, IReadOnlyList<string> OppositionRegions,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
@@ -223,6 +224,30 @@ internal sealed record WorldView(
 
 internal static class WorldViews
 {
+    internal static ImpactMarker[] RecentImpacts(WorldState world)
+    {
+        if (world.Security is not { } security) return [];
+        bool Recent(DateOnly day) => world.Date.DayNumber - day.DayNumber is >= 0 and < 3;
+        var results = new HashSet<ImpactMarker>();
+        foreach (var record in security.StrategicHistory ?? [])
+        {
+            var incident = record.Incident;
+            if (!Recent(incident.On) || record.AirRaid is { Reached: <= 0 } || record.MissileFlight is { Reached: <= 0 }) continue;
+            results.Add(new(incident.RegionId, incident.On, incident.Kind == StrategicIncidentKind.NuclearUse ? "nuclear" :
+                incident.Flight != null ? "missile" : "air"));
+        }
+        // Bulletins retain the reporting scope and survive monthly settlement.
+        // National reports would otherwise appear once per regional ledger.
+        foreach (var item in security.CivilBulletins ?? [])
+        {
+            var report = item.Report;
+            if (Recent(report.On) && report.Source is "air" or "sea")
+                results.Add(new(item.RegionId ?? item.CountryId, report.On, report.Source));
+        }
+        return [.. results.OrderByDescending(i => i.On).ThenBy(i => i.TerritoryId, StringComparer.Ordinal)
+            .ThenBy(i => i.Kind, StringComparer.Ordinal)];
+    }
+
     // Scenario.At may create a new scenario after a territorial change. Never
     // reuse indexes across those instances or keep retired scenarios alive.
     private static readonly ConditionalWeakTable<Scenario, AtlasIndex> Indexes = new();
@@ -1007,7 +1032,7 @@ internal static class WorldViews
         return new(run.RunId, run.BranchId, world.Date, world.Revision, false, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, 0, countries,
             common?.Events ?? JournalViews.Recent(runner, scenario, world), routes, null,
-            [], [], null, civicMarkers, battleMarkers, [], common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
+            [], [], null, civicMarkers, common?.Impacts ?? RecentImpacts(world), battleMarkers, [], common?.Journeys ?? SecurityViews.Journeys(scenario, world, territories), administration,
             world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [],
             (world.Security?.CivilConflicts ?? []).Where(c => c.AsOf <= world.Date && c.ResolvedOn == null)
                 .SelectMany(c => c.Regions).Where(r => r.Opposition > 50).Select(r => r.RegionId).ToArray(),

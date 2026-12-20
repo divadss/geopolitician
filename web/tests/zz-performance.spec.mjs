@@ -1,10 +1,28 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { dateFormat, language, numberFormat } from '../src/format.ts'
+import { RouteSource } from '../src/map-routes.ts'
+import { ScreenIndex } from '../src/screen-index.ts'
 import { mergeView, readView } from '../src/live-view.ts'
 import { metrics, nationalMetric } from '../src/map-metrics.ts'
 import { useBasemapOnly } from './map-fixture.mjs'
 
 const path = '/api/v1/worlds/world-2000'
+
+test('shares formatters across panels and updates existing callbacks on language changes', () => {
+  const number = numberFormat({ maximumFractionDigits: 2, style: 'percent' })
+  const day = dateFormat({ month: 'long', timeZone: 'UTC' }).format
+  expect(number).toBe(numberFormat({ style: 'percent', maximumFractionDigits: 2 }))
+  const initial = language.value
+  try {
+    language.value = 'en'
+    expect(day(0)).toBe('January')
+    expect(number.format(0.125)).toBe('12.5%')
+    language.value = 'cs'
+    expect(day(0)).toBe('leden')
+    expect(number.format(0.125)).toMatch(/^12,5\s%$/)
+  } finally { language.value = initial }
+})
 
 test('switches indicators without reloading borders or changing the basemap', async ({ page }) => {
   test.setTimeout(60_000)
@@ -29,6 +47,11 @@ test('switches indicators without reloading borders or changing the basemap', as
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   }
   await expect(page.getByRole('button', { name: 'Political', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  for (const id of ['CZE', 'USA', 'CHN']) {
+    await page.locator('.country-picker').selectOption(id)
+    await expect(page.locator('.overview-indicators')).toBeVisible()
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  }
   expect(relief).toEqual([])
   expect(await page.evaluate(() => window.countryTiles)).toBe(initial)
 })
@@ -149,6 +172,82 @@ test('daily patches reproduce the whole view and do not cross layer or territory
     if (alternate.includes('layers=0')) expect(data.militaryMarkers).toEqual([])
   }
   expect((await request.get(path + '?layers=32')).status()).toBe(400)
+})
+
+test('journey deltas handle arrivals, departures, reordered units and corrupt references', () => {
+  const first = { id: 'a', path: ['a','b'], legProgress: 0 }
+  const second = { id: 'b', path: ['d','e'], legProgress: 0 }
+  const third = { id: 'c', path: ['c','a'], legProgress: 0 }
+  const base = { journeys: [first, second] }
+  const apply = order => mergeView(base, { changes: {}, rows: { journeys: {
+    length: 2, order, tail: 0, items: { 1: third }, fields: { 0: { set: { legProgress: .75 } } },
+  } } }).journeys
+  const next = apply([1, -1])
+  expect(next).toEqual([{ ...second, legProgress: .75 }, third])
+  expect(next[0].path).toBe(second.path)
+  expect(second.legProgress).toBe(0)
+  for (const order of [[4,-1],[-1,-1],[0]]) expect(() => apply(order)).toThrow()
+})
+
+test('only changed segments reach MapLibre and parallel links keep separate IDs', () => {
+  const changes = []
+  const source = { updateData: diff => changes.push(diff) }
+  const layer = new RouteSource()
+  const a = { longitude: 178, latitude: 10 }
+  const b = { longitude: -178, latitude: 20 }
+  const draw = (progress, usage) => {
+    layer.put('power', a, b, { usage })
+    layer.put('power', a, b, { usage: 1 })
+    layer.put('unit', a, { longitude: 178 + progress, latitude: 10 }, { completed: true })
+    layer.publish(source)
+  }
+  draw(.1, .6)
+  expect(new Set(changes[0].add.map(f => f.id)).size).toBe(3)
+  expect(changes[0].add[0].geometry.coordinates).toEqual([[[178,10],[180,15]],[[-180,15],[-178,20]]])
+  draw(.1, .6)
+  expect(changes).toHaveLength(1)
+  draw(.2, .6)
+  expect(changes[1].update).toHaveLength(1)
+  expect(changes[1].update[0].id).toBe(changes[0].add[2].id)
+  expect(changes[1].update[0].newGeometry.coordinates[1][0]).toBe(178.2)
+  draw(.2, .7)
+  expect(changes[2].update).toEqual([{ id: changes[0].add[0].id, addOrUpdateProperties: [{ key: 'usage', value: .7 }] }])
+  layer.publish(source)
+  expect(changes[3].remove).toHaveLength(3)
+  layer.publish(source)
+  expect(changes).toHaveLength(4)
+})
+
+test('moving an active leg retains adjacent geometry and a complete reroute uses one batch', () => {
+  const changes = [], batches = []
+  const source = { updateData: diff => changes.push(diff), setData: data => batches.push(data) }
+  const lines = new RouteSource()
+  const at = longitude => ({ longitude, latitude: 0 })
+  const path = [0, 10, 20, 30].map(at)
+  for (const progress of [11, 12, 12]) {
+    lines.journey('j', path, 1, at(progress), { color: 'blue' })
+    lines.publish(source)
+  }
+  expect(changes).toHaveLength(2)
+  expect(changes[0].add).toHaveLength(4)
+  expect(changes[1].update.map(edit => edit.newGeometry.coordinates)).toEqual([
+    [[10, 0], [12, 0]], [[12, 0], [20, 0]],
+  ])
+  lines.journey('j', [2, 8, 22, 33].map(at), 1, at(14), { color: 'blue' })
+  lines.publish(source)
+  expect(batches).toHaveLength(1)
+  expect(batches[0].features).toHaveLength(4)
+  expect(changes).toHaveLength(2)
+})
+
+test('screen index matches exhaustive collision checks at cell boundaries', () => {
+  const index = new ScreenIndex()
+  const items = Array.from({ length: 160 }, (_, i) => ({ x: (i * 197 % 720) - 200, y: (i * 73 % 910) - 350, w: i % 38, h: i % 19 }))
+  for (const p of items) index.add(p, p.w, p.h)
+  for (let x = -256; x <= 640; x += 16) for (let y = -512; y <= 576; y += 16) {
+    const overlaps = p => Math.abs(x - p.x) < 14 + p.w && Math.abs(y - p.y) < 9 + p.h
+    if (index.some(x, y, 14, 9, overlaps) !== items.some(overlaps)) throw Error('Mismatch at ' + [x, y])
+  }
 })
 
 test('moves, duplicates and replaces markers while rejecting corrupt spans', () => {
@@ -370,6 +469,7 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
   await expect(badges.first()).toBeAttached()
   await expect.poll(() => badges.first().evaluate(el => el.getBBox().width)).toBeGreaterThan(0)
   expect(paths.some(p => p.startsWith('/flags/catalog/'))).toBe(true)
+  expect(paths.some(p => p.includes('/JournalPanel-'))).toBe(false)
   expect(paths.filter(p => p.endsWith('/rankings'))).toEqual([])
   expect(paths.filter(p => p === path + '/atlas')).toHaveLength(1)
   expect(paths.filter(p => p === '/flags/catalog.svg' || p === '/maps/relief.jpg')).toEqual([])
@@ -387,16 +487,111 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
       await expect.poll(regionalTiles).not.toHaveLength(0)
   }
   await menu.click()
+  const comparison = page.waitForResponse(r => r.ok() && new URL(r.url()).pathname === path + '/pulse')
   await page.locator('.country-picker').selectOption('CZE')
-  await expect(page.locator('.pulse .data-tile').first()).toBeAttached()
+  const pulse = await (await comparison).json()
+  const trends = page.getByText('Trends and global ranks', { exact: true })
+  await expect(trends).toBeVisible()
+  const tiles = page.locator('.pulse .data-tile')
+  await expect(tiles).toHaveCount(0)
+  await trends.click()
+  await expect(tiles.first().locator('small')).toHaveText('GDP · #' + (pulse.comparisons.gdp.higher + 1))
+  await trends.click()
+  await expect(tiles).toHaveCount(0)
   expect(paths.filter(p => p.endsWith('/pulse'))).toHaveLength(1)
   expect(paths.filter(p => p.endsWith('/rankings'))).toEqual([])
   await page.getByRole('button', { name: 'Close details' }).click()
   await page.getByRole('button', { name: 'Rankings', exact: true }).click()
   const table = page.getByRole('table', { name: 'Country rankings' })
   await expect(table).toBeVisible()
+  expect(paths.some(p => p.includes('/JournalPanel-'))).toBe(true)
   expect(await table.locator('tbody tr').count()).toBeLessThan(45)
   expect(paths.filter(p => p.endsWith('/rankings'))).toHaveLength(1)
+})
+
+test('a confirmed country view updates army counts in place and refreshes transferred regions', async ({ page }) => {
+  const { promise: waiting, resolve: requested } = Promise.withResolvers()
+  const { promise: blocked, resolve: release } = Promise.withResolvers()
+  await page.route(url => url.pathname === path, async route => {
+    const url = new URL(route.request().url())
+    const id = url.searchParams.get('territory')
+    if (id !== 'SVK' && id !== 'CZE') return route.continue()
+    if (id === 'SVK') {
+      requested()
+      await blocked
+    }
+    url.searchParams.delete('fromView')
+    url.searchParams.delete('since')
+    const response = await route.fetch({ url: url.href })
+    const snapshot = await response.json()
+    if (id === 'SVK') {
+      snapshot.administration = [{ regionId: 'CZ-10', sovereign: 'SVK', administrator: 'SVK', recognizedTerritory: 'CZE' }]
+      const army = snapshot.militaryMarkers.find(m => m.countryId === 'USA' && m.service === 'Summary')
+      army.personnel = 1_512_345
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  const badge = page.locator('.national-summary').filter({ has: page.locator('use[href$="#flag-us"]') })
+  await expect(badge).toBeAttached()
+  const picker = page.locator('.country-picker')
+  const original = await badge.elementHandle()
+  try {
+    await picker.selectOption('SVK')
+    await waiting
+    await expect(page.locator('.territory-header h2')).toHaveText('Slovakia')
+    await expect(page.locator('.overview-indicators')).toHaveCount(0)
+    await badge.focus()
+  } finally {
+    release()
+  }
+  await expect(badge).toHaveAccessibleName(/1,512,345 personnel$/)
+  await expect(badge).toBeFocused()
+  expect(await original.evaluate(element => element.isConnected)).toBe(true)
+  const prague = page.locator('.territory-picker option[value="CZ-10"]')
+  await expect(prague).toHaveText('Prague')
+  await expect(page.locator('.overview-indicators')).toBeVisible()
+  await picker.selectOption('CZE')
+  await expect(page.locator('.overview-indicators')).toBeVisible()
+  await expect(prague).toHaveText('Prague')
+  await expect(badge).not.toHaveAccessibleName(/1,512,345 personnel$/)
+})
+
+test('hidden control zones load regional tiles only when enabled', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('worldsim.showAdministration', 'false'))
+  await page.route(url => url.pathname === path, async route => {
+    const url = new URL(route.request().url())
+    url.searchParams.delete('fromView')
+    url.searchParams.delete('since')
+    const response = await route.fetch({ url: url.href })
+    const world = await response.json()
+    world.administration = []
+    world.occupations = []
+    world.contestedControl = []
+    world.oppositionRegions = []
+    world.constitution = {
+      ...world.constitution, states: [], federations: [],
+      order: {
+        governments: [], movements: [],
+        zones: [{ region: 'CZ-10', sovereign: 'CZE', controller: 'SVK', share: 0.5,
+          since: world.date, status: 'Contested', claims: [], demilitarized: false }],
+      },
+    }
+    await route.fulfill({ response, json: world })
+  })
+  const regional = []
+  page.on('request', request => {
+    const pathname = new URL(request.url()).pathname
+    if (pathname.startsWith('/maps/tiles/regions/')) regional.push(pathname)
+  })
+  await page.goto('/')
+  await expect(page.locator('.national-summary').first()).toBeAttached()
+  await page.locator('.map-layers summary').first().click()
+  const toggle = page.getByRole('checkbox', { name: 'Territorial control and administration' })
+  await expect(toggle).not.toBeChecked()
+  expect(regional).toEqual([])
+  await toggle.check()
+  await expect.poll(() => regional.length).toBeGreaterThan(0)
 })
 
 test('a change of sovereignty needs regional tiles even when the administration overlay is hidden', async ({ page }) => {
@@ -529,7 +724,8 @@ test('a live overview receives the confirmed day without a separate world reques
   await expect(clock).toHaveText(/\d{4}/)
   await expect.poll(() => ready, { timeout: 30000 }).toBe(true)
   const initial = await clock.textContent()
-  expect(views.some(url => url.includes('overview=true'))).toBe(true)
+  expect(views).toHaveLength(1)
+  expect(views[0]).toContain('overview=true')
   views.length = 0
   await command('step')
   await expect(clock).not.toHaveText(initial, { timeout: 30000 })

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
+import { mergeView } from '../src/live-view.ts'
 import { territoryAnchors } from '../territory-anchors.mjs'
 
 const tileResponse = name => response => response.ok() && new URL(response.url()).pathname.startsWith('/maps/tiles/' + name + '/')
@@ -528,6 +529,7 @@ test('distinguishes historical monetary authority, currency and banknote issuanc
     expect(country.unitsPerDollar).toBe(openingCurrency.unitsPerDollar)
     await page.getByRole('combobox', { name: 'Explore country' }).selectOption(id)
     await chooseAdditionalSection(page, 'Economy')
+    await page.getByLabel('Detailed amounts and USD equivalents').check()
     const output = page.getByLabel('National economic output').getByRole('definition')
     const equivalent = country.currency === 'USD' ? '' : ' (' + number.format(country.nominalOutput / openingCurrency.unitsPerDollar) + 'm USD)'
     await expect(output).toHaveText(number.format(country.nominalOutput) + 'm ' + country.currency + equivalent)
@@ -766,7 +768,9 @@ test('army forms can be cancelled without closing the panel or sending a command
 test('follows automatic journeys without offering movement orders', async ({ page, request }) => {
   const url = '/api/v1/worlds/m4-laboratory'
   for (const kind of ['pause', 'step']) expect((await postCommand(request, url, { id: randomUUID(), kind })).ok()).toBeTruthy()
-  const state = await (await request.get(url)).json()
+  const projection = url + '?layers=16'
+  const opening = await request.get(projection)
+  const state = await opening.json()
   const trip = state.journeys.find(item => item.countryId === 'ARV' && item.branch === 'Land')
   expect(trip).toMatchObject({ legIndex: 0, legProgress: 0, elapsedDays: 0, purpose: 'Deployment' })
   expect(trip).not.toHaveProperty('arrivesOn')
@@ -786,6 +790,17 @@ test('follows automatic journeys without offering movement orders', async ({ pag
   await expect(tracked).toHaveCount(1)
   await page.getByRole('region', { name: 'Simulation clock' }).getByRole('button', { name: '+1 day' }).click()
   await expect(panel.getByRole('progressbar').first()).not.toHaveAttribute('value', '0')
+  const conditional = projection + '&since=' + opening.headers()['x-view']
+  const update = await (await request.get(conditional, { headers: { 'X-Journey-Fields': '1' } })).json()
+  const legacy = await (await request.get(conditional)).json()
+  const full = await (await request.get(projection)).json()
+  expect(legacy.changes.journeys).toEqual(full.journeys)
+  expect(update.changes.journeys).toBeUndefined()
+  const index = full.journeys.findIndex(j => j.id === trip.id)
+  expect(update.rows.journeys.fields[index].set).not.toHaveProperty('path')
+  const restored = mergeView(state, update)
+  expect(restored).toEqual(full)
+  expect(restored.journeys[index].path).toBe(trip.path)
   await panel.getByText('Route and costs', { exact: false }).first().click()
   await expect(panel.getByText('Allowances', { exact: true }).first()).toBeVisible()
 })
@@ -1349,6 +1364,52 @@ test('explores historical transport infrastructure from the live atlas and the a
   expect((await request.get('/api/v1/worlds/demo')).status()).toBe(404)
 })
 
+test('warms a country on hover but validates its version before displaying it', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ saver: false, reduced: true, tourDone: true }))
+  })
+  await page.goto('/')
+  await expect(page.locator('.national-summary').first()).toBeAttached()
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  const { x, y } = projectWorldPoint([-64, -35], bounds)
+  const argentina = response => {
+    const url = new URL(response.url())
+    return url.pathname === '/api/v1/worlds/world-2000' && url.searchParams.get('territory') === 'ARG'
+  }
+  const warm = page.waitForResponse(argentina)
+  await page.mouse.move(x, y)
+  await expect(page.locator('.country-peek')).toContainText('Argentina')
+  const token = (await warm).headers()['x-view']
+  expect(token).toBeTruthy()
+  await expect(page.locator('.country-picker')).toHaveValue('')
+  const validated = page.waitForResponse(argentina)
+  await page.mouse.click(x, y)
+  const response = await validated
+  expect(new URL(response.url()).searchParams.get('since')).toBe(token)
+  expect(response.status()).toBe(304)
+  await expect(page.getByRole('heading', { name: 'Argentina', exact: true })).toBeVisible()
+})
+
+test('power saving keeps hover previews local', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ saver: true, tourDone: true }))
+  })
+  const requests = []
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (url.pathname === '/api/v1/worlds/world-2000' && url.searchParams.has('territory')) requests.push(url)
+  })
+  await page.goto('/')
+  await expect(page.locator('.national-summary').first()).toBeAttached()
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  const { x, y } = projectWorldPoint([-64, -35], bounds)
+  await page.mouse.move(x, y)
+  await expect(page.locator('.country-peek')).toContainText('Argentina')
+  await page.waitForTimeout(600)
+  expect(requests).toEqual([])
+})
+
 test('places map names inside territories and keeps the text selectable', async ({ page }) => {
   await useBasemapOnly(page)
   test.setTimeout(60_000)
@@ -1436,9 +1497,10 @@ test('withholds old map labels while coarser tiles load after rapid zoom out', a
       const pixels = canvas.getImageData(0, 0, image.width, image.height).data
       let total = 0
       for (let index = 0; index < pixels.length; index += 4) {
-        // Small glyphs blend #fff2d6 with the dark halo, even at full text opacity.
+        // Dark ink (#223136) blended with the ivory halo (#f5efdd).
         const r = pixels[index], g = pixels[index + 1], b = pixels[index + 2]
-        if (r >= 215 && Math.abs(g - r * 242 / 255) <= 5 && Math.abs(b - r * 214 / 255) <= 6) total++
+        const blend = (r - 34) / 211
+        if (r >= 32 && r < 100 && Math.abs(g - 49 - 190 * blend) <= 1 && Math.abs(b - 54 - 167 * blend) <= 1) total++
       }
       return total
     }, png.toString('base64'))
@@ -1844,6 +1906,7 @@ test('keeps the clock, territory picker and map controls reachable at narrow wid
   await page.keyboard.press('Escape')
   await expect(layers).toBeFocused()
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Map settings', exact: true }).click()
   await page.getByLabel('Map indicator').selectOption('gdp')
   await expect(page.getByRole('button', { name: 'Political', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Combined', exact: true }).click()
@@ -2152,7 +2215,7 @@ test('map markers leave space for Indian place names and rotated labels across t
     ].filter(f => layers.includes(f.layer.id)),
   }
   const covers = visibleNames(view, name => name)
-  expect(covers(0, 0, 42, 9)).toBe(false)
+  expect(covers(0, 0, 42, 9)).toBe(true)
   expect(covers(0, 45, 42, 9)).toBe(false)
   expect(covers(-161, 115, 10, 9)).toBe(true)
   expect(covers(-126, 115, 10, 9)).toBe(true)

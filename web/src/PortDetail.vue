@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { percentLabel, periodLabel } from './format'
+import { numberFormat, percentLabel, periodLabel } from './format'
 import type { MaritimeMonth } from './api'
-import { prefs } from './observer/preferences'
 import { t } from './observer/locale'
 import { formatMoney } from './money'
 
 const props = defineProps<{ id:string; month:MaritimeMonth; names:Map<string,string> }>()
-const n = (v:number) => v.toLocaleString(prefs.language,{ maximumFractionDigits:2 })
+const n = numberFormat({ maximumFractionDigits: 2 }).format
 const cash = (v:number) => formatMoney(v,'USD',1)
 const port = computed(()=>props.month.ports.find(p=>p.terminalId===props.id))
 const lines = computed(()=>props.month.shipments.filter(s=>s.from===props.id || s.to===props.id)

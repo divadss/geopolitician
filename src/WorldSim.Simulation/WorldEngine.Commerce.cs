@@ -242,7 +242,7 @@ public sealed partial class WorldEngine
                 var currency = _countryCurrencies[i];
                 var relative = world.Currencies[currency].UnitsPerDollar / _scenario.Currencies[currency].UnitsPerDollar;
                 var prices = prior.History[^1].Prices;
-                var competitiveness = Math.Clamp(relative * Math.Pow(1.02, Math.Clamp((month.Year - _scenario.Start.Year) + (month.Month - _scenario.Start.Month) / 12d, 0, 30)) /
+                var competitiveness = Math.Clamp(relative * MarketDynamics.DollarPrices((month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month) /
                     Math.Max(.1, prices), .65, 1.45);
                 var regions = _scenario.Countries[i].Regions;
                 var sensitivity = regions.Sum(r => r.MonthlyOutputMillions * AlpineEconomy.Elasticity(RegionalProfile.Specialization(r.Id))) /
