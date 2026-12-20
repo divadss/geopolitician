@@ -18,7 +18,7 @@ internal sealed partial class SecuritySimulation
         {
             if (war.PeaceOn != null || war.DomesticOpposition != null || war.WarSince == null ||
                 war.Chronicle is not { Days: >= 3, QuietDays: < 30 } || !war.Members().Any() ||
-                ConflictEvolution.Approved(war.Chronicle)) continue;
+                OverseasCalendar.IsMaritime(war) || ConflictEvolution.Approved(war.Chronicle)) continue;
             var members = war.Members().ToDictionary(p => p.CountryId, p => p.Ally);
             members[war.SideA] = war.SideA;
             members[war.SideB] = war.SideB;
@@ -33,7 +33,7 @@ internal sealed partial class SecuritySimulation
                     !members.TryGetValue(pair.SideA, out var a) || !members.TryGetValue(pair.SideB, out var b) || a == b ||
                     prior.Contains(BilateralDiplomacy.Key(pair.SideA, pair.SideB))) continue;
                 var source = _disputes[pair.Id];
-                if (!source.Modeled || source.Fronts.IsEmpty || !Authorized(pair.SideA) || !Authorized(pair.SideB)) continue;
+                if (!source.Modeled || OverseasCalendar.IsMaritime(pair) || source.Fronts.IsEmpty || !Authorized(pair.SideA) || !Authorized(pair.SideB)) continue;
                 var region = source.Fronts[0].RegionId;
                 if (used.Contains(region) || planned.Contains(region)) continue;
                 var tension = Math.Max(0, -Math.Min(pair.AttitudeA, pair.AttitudeB));

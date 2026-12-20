@@ -1,0 +1,301 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// Monthly, after pact decisions. Only actual neighbours, disputes and overseas interests
+// are eligible for coercion. Any country can become an influential partner.
+internal sealed class GeopoliticalCalendar
+{
+    private readonly Scenario _scenario;
+    private readonly RegionalConflictCalendar _regional;
+    private readonly IReadOnlyDictionary<string, string> _owners;
+    private readonly HashSet<(string, string)> _borders = [];
+    private readonly HashSet<(string, string)> _frontier = [];
+    private readonly Dictionary<string, RegionDefinition> _hubs;
+    private readonly HashSet<string> _ports;
+    private readonly Dictionary<string, double> _openingOutput;
+    private readonly HashSet<string> _modeled;
+    private readonly Dictionary<(string, string), BilateralRelationship> _opening = [];
+
+    internal GeopoliticalCalendar(Scenario scenario, SecurityDefinition security)
+    {
+        _scenario = scenario;
+        _regional = new(scenario);
+        _owners = ArmyFormations.RegionOwners(scenario);
+        _hubs = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!);
+        var rates = scenario.Currencies.ToDictionary(u => u.Id, u => u.UnitsPerDollar);
+        _openingOutput = scenario.Countries.ToDictionary(c => c.Id,
+            c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
+        _modeled = security.Disputes.Where(d => d.Modeled).Select(d => d.Id).ToHashSet();
+        _ports = (scenario.CivilTransport?.Terminals ?? []).Where(t => t.Mode == "port" && !t.SmallLanding)
+            .Select(t => t.RegionId).ToHashSet();
+        foreach (var link in security.FormationNetwork?.Links ?? [])
+            if (!link.SeaCrossing && _owners.TryGetValue(link.From, out var a) &&
+                _owners.TryGetValue(link.To, out var b) && a != b)
+            {
+                _borders.Add((a, b));
+                _borders.Add((b, a));
+                _frontier.Add((a, link.To));
+                _frontier.Add((b, link.From));
+            }
+        if (security.OpeningRelationships != null)
+            foreach (var (id, rows) in security.OpeningRelationships)
+                foreach (var row in rows) _opening[(id, row.PartnerId)] = row;
+    }
+
+    // Great-circle distance between the principal population centres. Military access
+    // and treaties can offset distance, even for small islands on another continent.
+    private double Remoteness(string a, string b)
+    {
+        const double rad = Math.PI / 180;
+        var x = _hubs[a];
+        var y = _hubs[b];
+        var cosine = Math.Sin(x.Latitude * rad) * Math.Sin(y.Latitude * rad) +
+            Math.Cos(x.Latitude * rad) * Math.Cos(y.Latitude * rad) * Math.Cos((x.Longitude - y.Longitude) * rad);
+        var km = 6371 * Math.Acos(Math.Clamp(cosine, -1, 1));
+        return Math.Clamp((km - 2500) / 550, -4, 17);
+    }
+
+    internal static (double Orientation, double Revisionism) Doctrine(CountryState country, bool lostLand)
+    {
+        var axes = country.Institutions?.Practice.Axes;
+        var parties = country.Politics?.Parties ?? [];
+        var government = parties.Where(p => country.Assembly?.Cabinet?.Contains(p.Id) == true).ToArray();
+        if (government.Length == 0 && parties.Length > 0) government = [parties.MaxBy(p => p.Support)!];
+        double Policy(Func<Manifesto, double> score) => government.Length == 0 ? 50 :
+            government.Sum(p => score(p.Program) * Math.Max(1, p.Support)) / government.Sum(p => Math.Max(1, p.Support));
+        var orientation = .35 * (axes?.InternationalOpenness ?? 50) +
+            .35 * Policy(p => p.Integration) + .30 * Policy(p => p.Openness);
+        var revision = .32 * Policy(p => p.Defence) + .23 * (100 - orientation) +
+            .24 * (100 - (axes?.ExecutiveChecks ?? 50)) + .21 * (100 - (axes?.CivilianControl ?? 50));
+        return (orientation, Math.Clamp(revision + (lostLand ? 14 : 0), 0, 100));
+    }
+
+    internal GeopoliticalState Review(SecurityState security, Dictionary<string, CountryState> countries,
+        Dictionary<string, DefenseState> forces, DateOnly date, ConstitutionalState? constitution,
+        RegionState[]? regions, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (security.Geopolitics is { } current && current.ReviewedOn >= date) return current;
+        var old = (security.Geopolitics?.Policies ?? []).ToDictionary(p => p.Country);
+        var prior = (security.Geopolitics?.Rivalries ?? []).ToDictionary(r => (r.Actor, r.Target));
+        var order = constitution?.Order ?? TerritorialOrder.Empty;
+        var absent = order.Governments.Where(g => g.Lost).Select(g => g.Id).ToHashSet();
+        var active = countries.Values.Where(c => c.Institutions?.HasState != false && !absent.Contains(c.Id))
+            .OrderBy(c => c.Id, StringComparer.Ordinal).ToArray();
+        var disputes = BilateralDiplomacy.IndexDisputes(security.Disputes, _modeled);
+        double Opinion(string a, string b)
+        {
+            var key = BilateralDiplomacy.Key(a, b);
+            return BilateralDiplomacy.Score(a, b, _opening.GetValueOrDefault((a, b)),
+                disputes.GetValueOrDefault(key), security.DiplomaticRelations, key).FromFirst;
+        }
+
+        var pacts = (security.DefensePacts ?? []).Where(p => p.Since <= date && p.DissolvedOn == null)
+            .SelectMany(p => p.Members.Select(m => (m, p))).ToLookup(x => x.m, x => x.p);
+        var allies = pacts.ToDictionary(g => g.Key, g => g.SelectMany(p => p.Members).ToHashSet());
+        bool Allied(string a, string b) => allies.GetValueOrDefault(a)?.Contains(b) == true ||
+            constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true;
+        var bases = BaseValues(security, date);
+        var hosts = bases.ToLookup(k => k.Key.Host);
+        var administration = (security.Administration ?? []).ToDictionary(a => a.RegionId);
+        // A voluntary accession or a jointly agreed civil administration is not a grievance.
+        var losses = administration.Values.Where(a => a.Administrator != a.RecognizedTerritory &&
+            (a.Unilateral ||
+             a.Basis == RegionalAdministration.CessionBasis && date.Year - a.EffectiveOn.Year < 15))
+            .ToArray();
+        var lost = losses.Select(a => a.RecognizedTerritory).ToHashSet();
+        var doctrine = active.ToDictionary(c => c.Id, c => Doctrine(c, lost.Contains(c.Id)));
+        var output = active.ToDictionary(c => c.Id, c => Math.Max(0, c.Development?.Observation.NominalOutputUsd ?? _openingOutput[c.Id]));
+        var globalOutput = Math.Max(1, output.Values.Sum());
+        var personnel = Math.Max(1d, forces.Values.Sum(f => (double)(f.ActivePersonnel ?? 0)));
+        var power = active.ToDictionary(c => c.Id, c => .7 * output[c.Id] / globalOutput +
+            .3 * (forces.GetValueOrDefault(c.Id)?.ActivePersonnel ?? 0) / personnel);
+        var majors = power.Where(k => k.Value >= .018).OrderByDescending(k => k.Value).Take(12)
+            .Select(k => k.Key).ToHashSet();
+        var neighbours = _borders.ToLookup(k => k.Item1, k => k.Item2);
+        var policies = new Dictionary<string, ForeignPolicy>();
+        foreach (var c in active)
+        {
+            var id = c.Id;
+            var last = old.GetValueOrDefault(id);
+            var (orientation, revisionism) = doctrine[id];
+            if (last != null) revisionism = .8 * last.Revisionism + .2 * revisionism;
+            string? partner = null;
+            double influence = 0;
+            foreach (var other in majors.Concat(neighbours[id]).Concat(hosts[id].Select(x => x.Key.Guest)).Distinct()
+                .Order(StringComparer.Ordinal))
+            {
+                if (other == id || !power.TryGetValue(other, out var weight) || weight <= power[id]) continue;
+                var affinity = Opinion(id, other);
+                if (affinity < 0) continue;
+                var ally = Allied(id, other);
+                var hosting = bases.GetValueOrDefault((other, id));
+                var proximity = _borders.Contains((id, other)) ? 20 :
+                    hosting > 0 ? 0 : -Remoteness(id, other) * (ally ? .25 : 1);
+                var score = Math.Min(25, 70 * Math.Sqrt(weight)) + .33 * affinity +
+                    (ally ? 22 : 0) + proximity +
+                    .14 * hosting + (last?.Partner == other ? 4 : 0) -
+                    .14 * Math.Abs(orientation - doctrine[other].Orientation);
+                if (score < 35 || score <= influence) continue;
+                influence = Math.Min(100, score);
+                partner = other;
+            }
+            policies[id] = new(id, revisionism, orientation, majors.Contains(id), partner, influence);
+        }
+
+        var movements = order.Movements.Where(m => m.Phase is not ("Self-government" or "Accession" or "Reintegrated"))
+            .ToLookup(m => m.Parent);
+        var local = regions?.ToDictionary(r => r.Id);
+        var interests = HistoricalInterest.World2000.Where(h => _owners.ContainsKey(h.Region) &&
+            !administration.ContainsKey(h.Region) && constitution?.States.Any(s => s.Regions.Contains(h.Region)) != true)
+            .ToLookup(h => (h.Actor, _owners[h.Region]));
+        var claims = losses
+            .ToLookup(a => (a.RecognizedTerritory, a.Administrator));
+        var disputed = order.Governments.Where(g => g.Claimant != null && !g.UnitedNations)
+            .Select(g => (g.Claimant!, g.Id)).ToHashSet();
+        var intelligence = (security.Intelligence ?? []).ToDictionary(s => s.CountryId, s => s.Quality);
+        var pairs = _borders.Concat(disputes.Values.SelectMany(d => new[] { (d.SideA, d.SideB), (d.SideB, d.SideA) }))
+            .Concat(prior.Keys).Concat(bases.Keys).Concat(claims.Select(g => g.Key)).Concat(disputed)
+            .Concat(interests.Select(g => g.Key)).Distinct().OrderBy(k => k.Item1, StringComparer.Ordinal)
+            .ThenBy(k => k.Item2, StringComparer.Ordinal);
+        var result = ImmutableArray.CreateBuilder<RegionalRivalry>();
+        foreach (var (a, b) in pairs)
+        {
+            if (a == b || !policies.TryGetValue(a, out var actor) || !policies.TryGetValue(b, out var target)) continue;
+            var pair = (a, b);
+            var previous = prior.GetValueOrDefault(pair);
+            var neighbour = _borders.Contains(pair);
+            var allied = Allied(a, b);
+            var war = disputes.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { WarSince: not null, PeaceOn: null };
+            var hostility = Math.Max(0, -Opinion(a, b));
+            var value = bases.GetValueOrDefault(pair);
+            var loss = Math.Max(.91 * (previous?.AccessLoss ?? 0), (previous?.BaseValue ?? 0) - value);
+            if (loss < 1) loss = 0;
+            var expansion = neighbour && !allied ? Expansion(a, b, date, pacts[b], Opinion) : 0;
+            var pivot = .91 * (previous?.Realignment ?? 0);
+            if (neighbour && !allied && (actor.MajorPower || power[a] > 2 * power[b]) &&
+                old.TryGetValue(b, out var last) && old.TryGetValue(a, out var former))
+            {
+                var shift = Math.Abs(actor.Orientation - target.Orientation) - Math.Abs(former.Orientation - last.Orientation);
+                var rival = target.Partner is { } p && p != a && Opinion(a, p) < -15;
+                if (last.Partner == a && target.Partner != a) pivot = Math.Max(pivot, last.Influence * .75);
+                if (rival && last.Partner != target.Partner) pivot = Math.Max(pivot, target.Influence);
+                if (shift > 9 && (last.Partner == a || rival || hostility > 15))
+                    pivot = Math.Max(pivot, Math.Min(100, 2 * shift));
+            }
+            if (pivot < 1 || allied) pivot = 0;
+            var deployment = neighbour ? hosts[b].Where(k => k.Key.Guest != a && Opinion(a, k.Key.Guest) < -25)
+                .Select(k => k.Value).DefaultIfEmpty().Max() : 0;
+            var returnClaim = claims[pair].FirstOrDefault();
+            var claim = returnClaim == null ? disputed.Contains(pair) ? 85d : 0 :
+                returnClaim.Unilateral ? 100 : 35;
+            string? region = returnClaim?.RegionId;
+            double grievance = 0;
+            var rights = countries[b].Institutions?.Practice.Axes;
+            var exclusion = Math.Clamp(1 - .006 * (rights?.CivilLiberties ?? 50) -
+                .006 * (rights?.Decentralization ?? 50), 0, 1);
+            foreach (var h in interests[pair])
+            {
+                var dissatisfaction = Math.Max(0, 55 - (local?.GetValueOrDefault(h.Region)?.Satisfaction ?? 55));
+                var stress = Math.Min(100, (.6 * h.Community + .4 * h.Language) * exclusion * 3 * dissatisfaction);
+                var salience = 100 * h.Claim;
+                if (stress + salience > grievance + claim) region = h.Region;
+                grievance = Math.Max(grievance, stress);
+                claim = Math.Max(claim, salience);
+            }
+            var movement = neighbour || value > 0 ? movements[b].Where(m => m.Support >= 45 &&
+                m.Phase is "Insurgency" or "Frozen" or "Petition" or "Autonomy" &&
+                (m.Sponsor == null || m.Sponsor == a) &&
+                (_frontier.Contains((a, m.Region)) || interests[pair].Any(h => h.Region == m.Region) ||
+                    value > 0 && security.Stations!.Agreements.Any(t => t.Guest == a && t.Host == b &&
+                        t.Region == m.Region && t.Ended == null))).MaxBy(m => m.Support + m.Control +
+                    (interests[pair].Any(h => h.Region == m.Region) ? 60 : 0)) : null;
+            if (movement != null)
+            {
+                region = movement.Region;
+                grievance = Math.Max(grievance, Math.Min(100, movement.Support * exclusion *
+                    (.6 * movement.LocalCommunity + .4 * movement.LocalLanguage) + .4 * movement.Control));
+            }
+            if (region == null && value > 0)
+                region = security.Stations!.Agreements.FirstOrDefault(t => t.Guest == a && t.Host == b && t.Ended == null)?.Region;
+            if (claim + grievance + expansion + pivot + value + loss + deployment <= 0 && previous?.HybridMonths is not > 0) continue;
+            var motive = Math.Clamp((actor.Revisionism - 25) / 55, .1, 1.3);
+            var stakes = .20 * claim + .19 * grievance + .27 * expansion + .32 * pivot +
+                .30 * loss + .12 * deployment + .0015 * value * (pivot + expansion);
+            var pressure = allied ? 0 : Math.Min(65, stakes * motive * (.65 + Math.Min(.6, hostility / 100)));
+            var priorMonths = region == previous?.Region ? previous?.HybridMonths ?? 0 : 0;
+            var capability = intelligence.GetValueOrDefault(a, 35);
+            var counter = intelligence.GetValueOrDefault(b, 35);
+            double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, date, key, a + "/" + b);
+            bool coercion = date > _scenario.Start && !allied && !war && actor.Revisionism >= 48 &&
+                forces.GetValueOrDefault(a)?.ActivePersonnel > 0 && countries[a].Budget?.Cash > 0 &&
+                (hostility >= 18 || expansion >= 35 || pivot >= 30 || loss >= 30) &&
+                pressure >= (priorMonths > 0 ? 8 : 13);
+            var months = coercion && (priorMonths > 0 || Draw("hybrid-campaign") < Math.Min(.30, pressure / 240))
+                ? priorMonths + 1 : 0;
+            var exposed = months > 0 && (priorMonths > 0 && previous?.Exposed == true ||
+                Draw("hybrid-detection") < Math.Clamp(.13 + (counter - capability) * .003, .03, .45));
+            var sponsoring = months > 0 && movement is { Support: >= 50 } && (neighbour || value >= 30);
+            if (months > 0)
+                pressure += Math.Min(20, months * 2) * Math.Clamp(1 + .006 * (capability - counter), .45, 1.4);
+            if (exposed && (previous?.Exposed != true || priorMonths == 0))
+                events.Add(new($"{date:yyyyMMdd}/hybrid/{a}/{b}", "hybrid_exposed", date, b, region,
+                    "Foreign interference exposed", "Intelligence services attributed a covert influence campaign.",
+                    null, PartnerCountryId: a));
+            if (months == 0 && previous?.Exposed == true)
+                events.Add(new($"{date:yyyyMMdd}/hybrid-end/{a}/{b}", "hybrid_ended", date, b, previous.Region,
+                    "Foreign interference subsides", "The previously identified campaign has ended.", null, PartnerCountryId: a));
+            result.Add(new(a, b, region, claim, grievance, value, loss, expansion, pivot,
+                Math.Min(85, pressure), months, exposed, sponsoring));
+        }
+        // A movement has a single funding ledger. Resolve simultaneous offers before spending.
+        var winners = result.Where(r => r.Sponsoring).GroupBy(r => r.Region)
+            .Select(g => g.MaxBy(r => r.Pressure)!).ToHashSet();
+        var reviewed = new GeopoliticalState(date, [.. policies.Values], [.. result.Select(r => r.Sponsoring && !winners.Contains(r)
+            ? r with { Sponsoring = false } : r)]);
+        return _regional.Review(reviewed, security, countries, forces, date, order, local, disputes, Opinion, Allied, events);
+    }
+
+    private double Expansion(string actor, string target, DateOnly date, IEnumerable<DefensePact> pacts,
+        Func<string, string, double> opinion)
+    {
+        double maximum = 0;
+        foreach (var pact in pacts)
+        {
+            foreach (var member in pact.Members)
+            {
+                if (member == actor || member == target) continue;
+                var joined = pact.Changes.Where(c => c.Joined && c.On <= date &&
+                    (c.CountryId == target || c.CountryId == member)).Select(c => c.On).Append(pact.Since).Max();
+                if (joined <= _scenario.Start) continue;
+                var hostility = Math.Max(0, -opinion(actor, member) - 15);
+                var elapsed = date.DayNumber - joined.DayNumber;
+                maximum = Math.Max(maximum, hostility * (1 - Math.Clamp(elapsed / 1826d, 0, 1)) *
+                    (.5 + pact.Credibility / 200));
+            }
+        }
+        return maximum;
+    }
+
+    private Dictionary<(string Guest, string Host), double> BaseValues(SecurityState security, DateOnly date)
+    {
+        var bases = new Dictionary<(string, string), double>();
+        if (security.Stations is not { } register) return bases;
+        var sites = register.Sites.Where(s => s.Host != s.Country && s.Status is "Active" or "Temporary")
+            .ToLookup(s => (s.Country, s.Host, s.Region));
+        foreach (var agreement in register.Agreements.Where(a => a.Ended == null && a.From <= date && a.Until >= date))
+        {
+            var key = (agreement.Guest, agreement.Host);
+            foreach (var site in sites[(agreement.Guest, agreement.Host, agreement.Region)])
+            {
+                var personnel = site.Permanent + site.Temporary;
+                if (personnel <= 0) continue;
+                var value = (18 + Math.Min(52, 1.7 * Math.Sqrt(personnel)) + (_ports.Contains(site.Region) ? 25 : 0)) *
+                    Math.Clamp(site.Condition, 0, 1);
+                bases[key] = Math.Min(100, bases.GetValueOrDefault(key) + value);
+            }
+        }
+        return bases;
+    }
+}

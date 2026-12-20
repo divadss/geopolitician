@@ -20,7 +20,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         var offers = state.TerritorialOffers?.ToBuilder();
         // Match reciprocal concessions atomically, before mutating either side.
         var exchange = new HashSet<string>();
-        foreach (var peace in state.Disputes.Where(d => d.PeaceOn == date && d.DomesticOpposition == null))
+        foreach (var peace in state.Disputes.Where(d => d.PeaceOn == date && d.DomesticOpposition == null &&
+            d.Decision != SecuritySimulation.ExpiredMandate))
         {
             var eligible = occupations.Values.Where(o => o.DisputeId == peace.Id && o.WarId == (peace.ActiveWarId ?? peace.Id)
                 && o.CessionOn == null && !o.Disrupted && o.Resistance < .4 && date.DayNumber - o.Since.DayNumber >= 180 &&
@@ -55,7 +56,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     item.Accepted is not false);
                 if (negotiated is not null)
                     offers![offers.IndexOf(negotiated)] = negotiated with { SettledOn = date };
-                var term = negotiated is { Accepted: true } ? negotiated.Term :
+                var term = current.Decision == SecuritySimulation.ExpiredMandate ? TerritorialTerm.ReturnControl :
+                    negotiated is { Accepted: true } ? negotiated.Term :
                     exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
                         (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20)))
                         ? TerritorialTerm.Cede : TerritorialTerm.ReturnControl;
@@ -79,6 +81,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                         administration[region] = previous with
                         {
                             Administrator = occupation.Sovereign,
+                            AccountingAuthority = previous.Unilateral
+                                ? occupation.Sovereign : previous.AccountingAuthority,
                             AgreementId = negotiated?.EventId ?? occupation.WarId,
                             EffectiveOn = date,
                             Basis = "Control restored under the peace agreement."
@@ -98,7 +102,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             if (decision.CessionOn is not { } cession || cession > date) continue;
             occupations.Remove(region);
             administration[region] = new(region, openingOwners[region], occupation.Controller, occupation.Controller,
-                occupation.WarId, date, "Ratified territorial clause of the peace agreement.", occupation.Controller);
+                occupation.WarId, date, RegionalAdministration.CessionBasis, occupation.Controller);
             Publish(occupation, date, events, "territorial_cession_effective", "Region transferred under the peace agreement",
                 "The new sovereignty and fiscal authority take effect.", decision.SettlementEventId);
         }
@@ -147,6 +151,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             }
 
             var (dispute, battle, winner) = candidates[0];
+            if (ConflictArea.ByPair[BilateralDiplomacy.Key(dispute.SideA, dispute.SideB)]
+                .Any(a => a.Region == region && a.Share < 1 && a.Kind != "Water")) continue;
             if (occupations.ContainsKey(region) || winner == sovereign || dispute.PeaceOn is not null) continue;
             var occupation = new RegionalOccupation(region, sovereign, winner, dispute.Id, dispute.ActiveWarId ?? dispute.Id, battle.Id, date);
             occupations.Add(region, occupation);

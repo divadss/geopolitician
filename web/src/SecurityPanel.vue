@@ -748,6 +748,70 @@ async function showDay(date: string) {
     <template v-else>
       <IntelligencePanel v-if="national && profile.intelligence" :service="profile.intelligence" :country="profile.countryId" />
       <slot name="treaties" />
+      <details v-if="national && profile.geopolitics" class="security-relation">
+        <summary>{{ t('Influence and regional tensions') }} · {{ profile.geopolitics.reviewedOn }}</summary>
+        <dl>
+          <div v-if="profile.geopolitics.majorPower"><dt>International standing</dt><dd>Major power</dd></div>
+          <div><dt>Openness to integration</dt><dd>{{ numbers.format(profile.geopolitics.orientation) }} / 100</dd></div>
+          <div><dt>Revisionism</dt><dd>{{ numbers.format(profile.geopolitics.revisionism) }} / 100</dd></div>
+          <div v-if="profile.geopolitics.partner"><dt>Most influential partner</dt>
+            <dd>{{ localCountry(profile.geopolitics.partner) }} · {{ numbers.format(profile.geopolitics.influence) }} / 100</dd>
+          </div>
+          <div v-if="profile.geopolitics.partners.length"><dt>Sphere of influence</dt>
+            <dd>{{ profile.geopolitics.partners.map(localCountry).join(', ') }}</dd>
+          </div>
+        </dl>
+        <section v-for="crisis in profile.geopolitics.protection" :key="crisis.region">
+          <h4>{{ t(crisis.stage) }} · {{ localPlace(crisis.region) }}</h4>
+          <p>{{ crisis.since }} <span v-if="crisis.intervention">· {{ t('Humanitarian intervention') }} · {{ localCountry(crisis.intervention) }}</span></p>
+          <p v-if="crisis.reliefUsd > 0">{{ t('Emergency care funding') }} · {{ numbers.format(crisis.reliefUsd) }} mil. USD</p>
+        </section>
+        <template v-if="profile.geopolitics.areas?.length">
+          <h4>Regional flashpoints</h4>
+          <dl>
+            <div v-for="area in profile.geopolitics.areas" :key="area.name + area.partner">
+              <dt>{{ t(area.name) }} · {{ localCountry(area.partner) }}</dt>
+              <dd>{{ t('Tension') }} {{ numbers.format(area.tension) }} / 100
+                <small v-if="area.kind === 'EEZ'"> · {{ t('Maritime influence') }} {{ numbers.format(area.control) }} %</small>
+                <small v-else-if="area.share < 1 && area.kind !== 'Water'"> · {{ t('Control of disputed area') }} {{ numbers.format(area.control) }} %</small>
+              </dd>
+            </div>
+          </dl>
+        </template>
+        <template v-if="profile.geopolitics.groups?.length">
+          <h4>Armed organizations</h4>
+          <dl>
+            <div v-for="group in profile.geopolitics.groups" :key="group.name + group.region">
+              <dt>{{ t(group.name) }} · {{ localPlace(group.region) }}</dt>
+              <dd>{{ t('Strength') }} {{ numbers.format(group.strength) }} / 100 · {{ t('Local support') }} {{ numbers.format(group.support) }} / 100</dd>
+            </div>
+          </dl>
+        </template>
+        <template v-if="profile.geopolitics.incidents?.length">
+          <h4>Recent incidents</h4>
+          <ol class="conflict-timeline">
+            <li v-for="event in profile.geopolitics.incidents" :key="event.on + event.cause + event.region + event.partner">
+              {{ event.on }} · {{ t(event.cause) }} · {{ localCountry(event.partner) }} · {{ localPlace(event.region) }}
+              <span v-if="event.organization"> · {{ t(event.organization) }}</span>
+            </li>
+          </ol>
+        </template>
+        <p v-for="issue in profile.geopolitics.issues" :key="issue.actor + '/' + issue.target">
+          <strong>{{ localCountry(issue.actor) }} → {{ localCountry(issue.target) }}</strong>
+          <template v-if="issue.region"> · {{ localPlace(issue.region) }}</template>
+          <br>
+          {{ [
+            issue.claim && t('Territorial claim'),
+            issue.baseValue && t('Foreign base'),
+            issue.accessLoss && t('Loss of foreign basing rights'),
+            issue.alliancePressure && t('Expansion of a rival alliance'),
+            issue.realignment && t('Regional political realignment'),
+            issue.minorityGrievance >= 10 && t('Minority grievances'),
+            issue.exposed && t('Foreign interference exposed'),
+            issue.sponsoring && t('Support for a regional movement'),
+          ].filter(Boolean).join(' · ') }}
+        </p>
+      </details>
       <template v-if="national && profile.defensePacts?.length">
         <h3>Defense pacts</h3>
         <details
@@ -823,6 +887,14 @@ async function showDay(date: string) {
           <div><dt>Toward partner</dt><dd>{{ numbers.format(relation.towardPartner) }}</dd></div>
           <div><dt>From partner</dt><dd>{{ numbers.format(relation.fromPartner) }}</dd></div>
           <div><dt>Government decision</dt><dd>{{ reportText(relation.decision) }}</dd></div>
+          <template v-if="relation.campaign?.operation">
+            <div><dt>Campaign type</dt><dd>{{ t(relation.campaign.operation) }}</dd></div>
+            <div v-if="relation.campaign.destination"><dt>Destination</dt><dd>{{ localPlace(relation.campaign.destination) }}</dd></div>
+            <div v-if="relation.campaign.stagingCountry"><dt>Transit country</dt><dd>{{ localCountry(relation.campaign.stagingCountry) }}</dd></div>
+            <div v-if="relation.campaign.landingDays"><dt>Expeditionary combat days</dt><dd>{{ relation.campaign.landingDays }}</dd></div>
+            <div v-if="relation.campaign.airDays"><dt>Air engagement days</dt><dd>{{ relation.campaign.airDays }}</dd></div>
+            <div v-if="relation.campaign.maritimeDays"><dt>Naval engagement days</dt><dd>{{ relation.campaign.maritimeDays }}</dd></div>
+          </template>
           <template v-if="relation.noFront">
             <div><dt>Conflict phase</dt><dd>{{ relation.phase ?? (relation.peaceOn ? 'Diplomatic resolution' : 'Diplomatic standoff') }}</dd></div>
             <template v-if="relation.campaign">
@@ -831,7 +903,7 @@ async function showDay(date: string) {
                 <dt>Defense coalition</dt><dd>{{ relation.campaign.allies.map(localCountry).join(' · ') }}</dd>
               </div>
               <div><dt>Overseas engagement days</dt><dd>{{ relation.campaign.contactDays }}</dd></div>
-              <div><dt>Of which supported by sea transport</dt><dd>{{ relation.campaign.maritimeDays }}</dd></div>
+              <div v-if="!relation.campaign.operation"><dt>Of which supported by sea transport</dt><dd>{{ relation.campaign.maritimeDays }}</dd></div>
             </template>
             <div><dt>Days without fighting</dt><dd>{{ relation.quietDays }}</dd></div>
             <div><dt>Negotiating rounds</dt><dd>{{ relation.rounds }}</dd></div>

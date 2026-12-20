@@ -22,7 +22,7 @@ internal sealed class StationCalendar(Scenario scenario)
         ("USA","DEU","NATO"), ("USA","ITA","NATO"), ("USA","GBR","NATO"),
         ("USA","JPN","Bilateral"), ("USA","KOR","Bilateral"),
         ("USA","MHL","Compact of Free Association"), ("USA","FSM","Compact of Free Association"),
-        ("USA","PLW","Compact of Free Association")
+        ("USA","PLW","Compact of Free Association"), ("RUS","UKR","Black Sea Fleet agreement")
     ];
 
     public SecurityState Open(SecurityState state, Dictionary<string, CountryState> countries)
@@ -66,7 +66,11 @@ internal sealed class StationCalendar(Scenario scenario)
                 if (!countries.TryGetValue(host, out var local)) continue;
                 var source = formation.Where(g => g.Branch == MilitaryBranch.Land && _owners[g.RegionId] == guest).MaxBy(g => g.Personnel);
                 if (source is not { Personnel: > 100 }) continue;
-                var region = _countries[host].Regions.MaxBy(r => r.Population)!;
+                // The shore detachment is drawn from existing personnel just like other host agreements.
+                var region = basis == "Black Sea Fleet agreement"
+                    ? _countries[host].Regions.FirstOrDefault(r => r.Id == "UA-40")
+                    : _countries[host].Regions.MaxBy(r => r.Population);
+                if (region == null) continue;
                 var size = (int)Math.Min(source.Personnel / 20, Math.Max(5, Math.Min(3500, region.Population / 2000)));
                 formation[formation.IndexOf(source)] = source with { Personnel = source.Personnel - size };
                 formation.Add(new($"exchange-{host}", region.Id, MilitaryBranch.Land, size, HomeRegionId: region.Id));

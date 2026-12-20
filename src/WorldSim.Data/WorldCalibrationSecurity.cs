@@ -191,6 +191,14 @@ internal sealed partial class WorldCalibration
             .Select(link => (Pair: Ordered(_owners[link.From].Id, _owners[link.To].Id), Region: link.From))
             .GroupBy(item => item.Pair).Select(group => (group.Key, Region: group.OrderByDescending(row => _regionById[row.Region].Population)
                 .ThenBy(row => row.Region, StringComparer.Ordinal).First().Region)).ToList();
+        // Include disputed islands and non-contiguous interests even at cordial opening relations.
+        foreach (var interest in HistoricalInterest.World2000)
+            if (_owners.TryGetValue(interest.Region, out var owner) && owner.Id != interest.Actor &&
+                relationships.ContainsKey(interest.Actor))
+                boundaries.Add((Ordered(interest.Actor, owner.Id), interest.Region));
+        foreach (var area in ConflictArea.World2000)
+            if (relationships.ContainsKey(area.First) && relationships.ContainsKey(area.Second) &&
+                _owners.ContainsKey(area.Region)) boundaries.Add((Ordered(area.First, area.Second), area.Region));
         var covered = boundaries.SelectMany(item => new[] { item.Key.Item1, item.Key.Item2 })
             .Concat(known.SelectMany(item => new[] { item.Item1, item.Item2 })).ToHashSet(StringComparer.Ordinal);
         foreach (var nation in _nations.Where(nation => !covered.Contains(nation.Id)))
@@ -220,12 +228,19 @@ internal sealed partial class WorldCalibration
         {
             var (first, second) = item.Key;
             var opening = relationships[first].First(row => row.PartnerId == second);
-            var other = _owners[item.Region].Id == first ? second : first;
+            var areas = ConflictArea.ByPair[BilateralDiplomacy.Key(first, second)]
+                .Where(a => _owners.ContainsKey(a.Region)).ToArray();
+            var preferred = areas.FirstOrDefault();
+            var region = preferred?.Region ?? item.Region;
+            var other = _owners[region].Id == first ? second : first;
+            var fronts = areas.Where(a => !a.Maritime).Select(a => a.Region)
+                .Append(item.Region).Append(hubs[other]).Distinct().Take(3)
+                .Select((r, i) => new FrontDefinition(r, i == 0 ? .18 : .10, i == 0 ? .18 : .10,
+                    OpeningIntensity: BattleIntensity.Low, IncludesNavalEquipment: _owners[r].Port?.Id == r,
+                    AllowCessionInPeace: areas.Any(a => a.Region == r && a.Share < 1) ? false : null)).ToImmutableArray();
             return new DisputeDefinition("relations-" + first + "-" + second, "Regional relations",
                 first, second, "Negotiate a regional settlement", "Preserve regional authority", opening.TowardPartner, opening.FromPartner, null,
-                [new(item.Region, 0.18, 0.18, OpeningIntensity: BattleIntensity.Low,
-                    IncludesNavalEquipment: _owners[item.Region].Port?.Id == item.Region),
-                    new(hubs[other], 0.10, 0.10, OpeningIntensity: BattleIntensity.Low)], Modeled: true);
+                fronts, Modeled: true);
         }), .. domestic];
 
         static (string, string) Ordered(string a, string b) => string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);

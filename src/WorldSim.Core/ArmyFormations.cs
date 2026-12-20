@@ -29,6 +29,7 @@ public sealed record FormationMission(string BattleId, string RegionId, bool Def
 public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int Loaded, int Remaining,
     bool Returning = false)
 {
+    public string? LandingBattle { get; init; }
     [JsonIgnore] public bool Arrived => !Returning && Remaining == 0;
 }
 

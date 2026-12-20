@@ -124,7 +124,8 @@ internal sealed class ConflictEvolution(Scenario scenario)
             if (atSea && old.LastSeaContact != date.AddDays(-1))
                 events.Add(new($"{date:yyyyMMdd}/sea-contact-{d.Id}", "maritime_encounter", date, d.SideA, null,
                     "Maritime encounter", "Both countries have a presence in the same sea sector.", null, PartnerCountryId: d.SideB));
-            var phase = d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
+            var expired = d.Decision == SecuritySimulation.ExpiredMandate;
+            var phase = expired ? SecuritySimulation.ExpiredMandate : d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
                 !overseas.IsEmpty ? "Overseas engagement" :
                 atSea ? "Maritime encounter" :
                 d.Battles.IsEmpty && old.FirstContact == null ? (old.Rounds > 0 ? "Peace talks" : "Diplomatic standoff") :
@@ -141,7 +142,7 @@ internal sealed class ConflictEvolution(Scenario scenario)
             series = series.SetItem(series.Length - 1, new(month, point.Days + (active ? 1 : 0), point.FrontDays + days.Length,
                 point.Intensity + intensity, phase, point.CostUsd + cost));
             var agreement = old.Agreement;
-            if (d.PeaceOn == date)
+            if (d.PeaceOn == date && !expired)
             {
                 var autonomy = d.DomesticOpposition != null && totalDays > 0 && old.ConsentB > 50;
                 var observer = totalDays > 0 && (d.MediationOfferedOn != null || old.Grievance > 40);

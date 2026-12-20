@@ -7,6 +7,15 @@ namespace WorldSim.Simulation;
 // a territorial claim, a synthetic map location or a player movement order.
 internal sealed class OverseasCalendar(Scenario scenario)
 {
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    private readonly HashSet<string> _coast = (scenario.Security?.FormationNetwork?.OceanPorts() ?? [])
+        .Concat((scenario.Security?.FormationNetwork?.Links ?? []).Where(l => l.SeaCrossing && l.FleetOnly)
+            .SelectMany(l => new[] { l.From, l.To })).ToHashSet();
+    private readonly FormationRoutes? _routes = scenario.Security?.FormationNetwork is { } net ? new(scenario, net) : null;
+    private readonly ILookup<string, string> _links = (scenario.Security?.FormationNetwork?.Links ?? [])
+        .Where(l => !l.SeaCrossing).SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) })
+        .ToLookup(x => x.Item1, x => x.Item2);
+
     private readonly Dictionary<string, CivilTerminal> _terminals =
         (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id);
     private readonly ILookup<string, CivilTerminal> _ports = Terminals(scenario);
@@ -30,6 +39,14 @@ internal sealed class OverseasCalendar(Scenario scenario)
     public ImmutableArray<DisputeState> Link(ImmutableArray<DisputeState> disputes, SecurityState security,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
+        // A named front can also be unreachable. Keep its territorial identity and
+        // supply it from a separate transport mission once normal deployment stalls.
+        if (disputes.Any(d => d.WarSince != null && d.PeaceOn == null && !d.Battles.IsEmpty &&
+            d.DomesticOpposition == null && d.Initiator != null))
+        {
+            var controllers = ArmyFormations.Controllers(security);
+            disputes = [.. disputes.Select(d => Expedition(d, security, controllers, date, events))];
+        }
         if (!disputes.Any(NeedsRoster)) return disputes;
         var result = disputes.ToBuilder();
         // Rebuild shared membership after an exit, keeping any independent mandate in the same campaign.
@@ -60,9 +77,9 @@ internal sealed class OverseasCalendar(Scenario scenario)
             var defender = attacker == d.SideA ? d.SideB : d.SideA;
             var members = d.Members().ToArray();
             var attacking = members.Where(m => m.Ally == attacker).Select(m => m.CountryId).Prepend(attacker).ToArray();
-            var existing = result[index].Campaign ?? result.FirstOrDefault(other => Eligible(other) && other.Campaign is { } c &&
+            var existing = result[index].Campaign ?? (IsMaritime(d) ? null : result.FirstOrDefault(other => Eligible(other) && other.Campaign is { Destination: null, Operation: null } c &&
                 c.Defender == defender && attacking.All(id => !c.Allies.Contains(id) && c.Initiators.All(a => Compatible(a, id))) &&
-                !members.Any(m => m.Ally == defender && c.Initiators.Contains(m.CountryId)))?.Campaign;
+                !members.Any(m => m.Ally == defender && c.Initiators.Contains(m.CountryId)))?.Campaign);
             var id = existing?.Id ?? d.ActiveWarId ?? d.Id;
             var joined = (existing?.Initiators ?? []).Union(attacking).ToImmutableArray();
             var allies = (existing?.Allies ?? []).Concat(members.Where(m => m.Ally == defender).Select(m => m.CountryId))
@@ -76,7 +93,7 @@ internal sealed class OverseasCalendar(Scenario scenario)
                     events.Add(new($"{date:yyyyMMdd}/joined/{id}/{attacker}", "campaign_joined", date, attacker, null,
                         "Joined an existing conflict", string.Join(" + ", joined), null, PartnerCountryId: defender));
             }
-            if (d.Campaign == null) result[index] = d with { Campaign = new(id, defender, joined, allies, []) };
+            if (d.Campaign == null) result[index] = d with { Campaign = new(id, defender, joined, allies, []) { Operation = IsMaritime(d) ? "Maritime" : null } };
         }
         return result.ToImmutable();
 
@@ -86,11 +103,46 @@ internal sealed class OverseasCalendar(Scenario scenario)
             d.DomesticOpposition == null && d.SideA != d.SideB && (d.Initiator == d.SideA || d.Initiator == d.SideB);
     }
 
+    private DisputeState Expedition(DisputeState d, SecurityState security, Dictionary<string, string> controllers,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (d.Initiator is not { } attacker || d.WarSince is not { } since || d.PeaceOn != null ||
+            d.DomesticOpposition != null || d.Battles.IsEmpty || date.DayNumber - since.DayNumber < 14) return d;
+        var defender = attacker == d.SideA ? d.SideB : d.SideA;
+        var battle = d.Battles.FirstOrDefault(b => b.LocalParties == null && b.ClosedOn == null &&
+            b.CeasefireUntil == null && controllers.GetValueOrDefault(b.RegionId, _owners[b.RegionId]) == defender);
+        if (battle == null)
+            return d.Campaign?.Destination != null ? d with { Campaign = null } : d;
+        if (d.Campaign == null && (!battle.Suspended || battle.ActiveDays > 0 && d.Chronicle is not { QuietDays: >= 14 })) return d;
+        var staging = (security.Stations?.Agreements ?? []).Where(p => p.Guest == attacker && p.Host != defender &&
+            p.From <= date && p.Until >= date && p.Ended == null && controllers.GetValueOrDefault(p.Region, p.Host) == p.Host &&
+            _links[battle.RegionId].Any(r => _owners.GetValueOrDefault(r) == p.Host) &&
+            !security.Disputes.Any(w => w.Opposes(p.Host, attacker))).OrderByDescending(p => p.Support).FirstOrDefault();
+        var landing = _coast.Contains(battle.RegionId) && _ports[attacker].Any(t => t.Mode == "port") &&
+            security.Defense.FirstOrDefault(f => f.CountryId == attacker)?.Composition?.Services
+                .Any(s => s.Plan.Branch == MilitaryBranch.Navy && s.Plan.SurfaceFleet > 0) == true;
+        var mode = staging != null ? "Transit" : landing ? "Amphibious" : "Air and naval";
+        if (d.Campaign is { } old && old.Destination == battle.RegionId && old.StagingCountry == staging?.Host &&
+            old.Operation == mode) return d;
+        var members = d.Members().ToArray();
+        var campaign = new OverseasCampaign((d.ActiveWarId ?? d.Id) + "/expedition/" + battle.Id + "/" + mode,
+            defender, [attacker, .. members.Where(m => m.Ally == attacker).Select(m => m.CountryId)],
+            [.. members.Where(m => m.Ally == defender).Select(m => m.CountryId)], [])
+        {
+            LandingBattle = landing || staging != null ? battle.Id : null, Destination = battle.RegionId,
+            StagingCountry = staging?.Host, Operation = mode
+        };
+        events.Add(new($"{date:yyyyMMdd}/expedition/{battle.Id}", "expedition", date, attacker, battle.RegionId,
+            "Expedition authorized", mode, null, PartnerCountryId: defender));
+        return d with { Campaign = campaign };
+    }
+
     public DefenseState Move(DefenseState force, IEnumerable<OverseasCampaign> commitments, MovementDay day,
         DeploymentLogisticsPolicy? policy, bool authorized, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         if (force.Composition is not { } composition) return force;
-        var requested = commitments.ToArray();
+        var requested = commitments.Where(c => c.Destination == null && c.Operation != "Maritime" ||
+            c.LandingBattle != null && c.Initiators.Contains(force.CountryId)).ToArray();
         if (requested.Length == 0 && composition.Formations?.Any(g => g.Mission?.Lift != null) != true) return force;
         var groups = ArmyFormations.For(composition).ToBuilder();
         var id = force.CountryId;
@@ -104,7 +156,9 @@ internal sealed class OverseasCalendar(Scenario scenario)
             var group = groups[i];
             if (group.Mission is not { Lift: { } lift } mission) continue;
             var keep = authorized && requested.Any(c => c.Id == mission.BattleId) &&
-                DeploymentLogistics.CanDeploy(force, group.Home, date) && limit > 0;
+                DeploymentLogistics.CanDeploy(force, group.Home, date) && limit > 0 &&
+                requested.Any(c => c.Id == mission.BattleId && (c.StagingCountry == null ||
+                    day.Permission(id, c.StagingCountry, false, null) != null));
             if (!keep && !lift.Returning)
             {
                 // Charge once on departure. A cancelled, partially loaded journey
@@ -151,6 +205,9 @@ internal sealed class OverseasCalendar(Scenario scenario)
             foreach (var c in requested)
                 foreach (var site in _ports[id].Where(day.Open).DistinctBy(t => t.Mode))
                 {
+                    if (c.StagingCountry != null && day.Permission(id, c.StagingCountry, false, null) == null) continue;
+                    if (c.Operation == "Amphibious" && (site.Mode != "port" ||
+                        !composition.Services.Any(s => s.Plan.Branch == MilitaryBranch.Navy && s.Plan.SurfaceFleet > 0))) continue;
                     if (groups.Any(g => g.Mission?.BattleId == c.Id && g.Mission.Lift?.Mode == site.Mode)) continue;
                     var home = groups.Where(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home &&
                         g.Mission == null && g.Movement == null && g.DetachmentOf == null && g.EquipmentPurchaseId == null &&
@@ -160,7 +217,8 @@ internal sealed class OverseasCalendar(Scenario scenario)
                     var count = (int)Math.Min(Math.Min(free, home.Personnel / 5), limit / (2 * requested.Length));
                     if (count < 1) continue;
                     var cargo = Math.Max(1, count / (home.Mobility == GroundMobility.Mechanized ? 2 : 4));
-                    var lift = new OverseasLift(site.Mode, site.Id, cargo, 0, Duration(site.Mode));
+                    var lift = new OverseasLift(site.Mode, site.Id, cargo, 0, Duration(site.Mode))
+                    { LandingBattle = c.LandingBattle };
                     groups[groups.IndexOf(home)] = home with { Personnel = home.Personnel - count };
                     groups.Add(home with
                     {
@@ -168,7 +226,7 @@ internal sealed class OverseasCalendar(Scenario scenario)
                         DetachmentOf = home.Id,
                         Personnel = count,
                         HomeRegionId = home.Home,
-                        Mission = new(c.Id, home.Home, !c.Initiators.Contains(id), lift)
+                        Mission = new(c.Id, c.Destination ?? home.Home, !c.Initiators.Contains(id), lift)
                     });
                     free -= count;
                     changed = true;
@@ -185,6 +243,9 @@ internal sealed class OverseasCalendar(Scenario scenario)
         static int Duration(string mode) => mode == "airport" ? 3 : 12;
     }
 
+    internal static bool IsMaritime(DisputeState d) => ConflictArea.ByPair[BilateralDiplomacy.Key(d.SideA, d.SideB)]
+        .Any(a => a.Maritime);
+
     public ImmutableArray<DisputeState> Contact(ImmutableArray<DisputeState> disputes,
         Dictionary<string, DefenseState> forces, DateOnly date, HashSet<string> active,
         ImmutableArray<WorldEvent>.Builder events)
@@ -196,6 +257,43 @@ internal sealed class OverseasCalendar(Scenario scenario)
             (x.Item.PeaceOn == null || x.Item.PeaceOn == date)).GroupBy(x => x.Item.Campaign!.Id))
         {
             var c = group.First().Item.Campaign!;
+            if (c.Destination != null || group.Any(x => IsMaritime(x.Item)))
+            {
+                foreach (var (index, d) in group)
+                {
+                    if (d.PeaceOn != null) { result[index] = d with { Campaign = d.Campaign! with { Engaged = [] } }; continue; }
+                    var landed = d.Battles.Any(b => b.Id == c.LandingBattle && !b.Suspended && b.ActiveDays > 0 &&
+                        b.ClosedOn == null && b.CeasefireUntil == null) &&
+                        c.Initiators.Any(id => forces[id].Composition is { } roster && ArmyFormations.For(roster)
+                            .Any(g => g.Mission?.Lift is { Arrived: true } lift && lift.LandingBattle == c.LandingBattle));
+                    var actor = d.Initiator!;
+                    bool Ready(string id, MilitaryBranch branch) => !occupied.Contains(id) &&
+                        forces[id].Governance?.CanContinue != false && forces[id].Composition is { } pool &&
+                        ArmyFormations.For(pool).Any(g => g.Branch == branch && g.Movement == null && g.Personnel > 0 &&
+                            (g.Mission == null || d.Battles.Any(b => b.Id == g.Mission.BattleId)));
+                    bool sea = !landed && (c.Destination == null || _coast.Contains(c.Destination)) && Ready(actor, MilitaryBranch.Navy) && Ready(c.Defender, MilitaryBranch.Navy);
+                    bool air = !landed && c.Destination != null && !IsMaritime(d) && Ready(actor, MilitaryBranch.Air) &&
+                        ArmyFormations.For(forces[actor].Composition!).Any(g => g.Branch == MilitaryBranch.Air &&
+                            g.Personnel > 0 && g.Movement == null && _routes?.Distance(g.RegionId, c.Destination) <= 2400) &&
+                        (Ready(c.Defender, MilitaryBranch.Air) || Ready(c.Defender, MilitaryBranch.Land));
+                    var engagement = RandomEventCalendar.Sample(scenario.EventSeed, date, "remote-engagement", c.Id);
+                    var seaDay = sea && engagement < .09;
+                    var airDay = air && !seaDay && engagement > .88;
+                    ImmutableArray<string> engaged = seaDay || airDay ? [actor, c.Defender] : [];
+                    if (landed && c.LandingDays == 0 || airDay && c.AirDays == 0 || seaDay && c.MaritimeDays == 0)
+                        events.Add(new($"{date:yyyyMMdd}/contact/{c.Id}", "expedition_contact", date, actor, c.Destination,
+                            landed ? "Expedition joined the front" : seaDay ? "Maritime encounter" : "Air engagement",
+                            d.Name, null, PartnerCountryId: c.Defender));
+                    active.UnionWith(engaged);
+                    occupied.UnionWith(engaged);
+                    result[index] = d with { Campaign = d.Campaign! with
+                    {
+                        Engaged = engaged, MaritimeDays = c.MaritimeDays + (seaDay ? 1 : 0),
+                        AirDays = c.AirDays + (airDay ? 1 : 0), LandingDays = c.LandingDays + (landed ? 1 : 0)
+                    } };
+                }
+                continue;
+            }
             var available = new Dictionary<string, bool>();
             foreach (var id in c.Initiators.Concat(c.Allies).Append(c.Defender))
             {

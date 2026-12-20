@@ -1,0 +1,224 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// Cross-border issues are reviewed before the monthly crisis ballot. The state stores
+// incidents that have already happened, not scheduled wars or future interventions.
+internal sealed class RegionalConflictCalendar(Scenario scenario)
+{
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    private readonly Dictionary<string, string> _centres = scenario.Countries.ToDictionary(c => c.Id,
+        c => c.Regions.MaxBy(r => r.Population)!.Id);
+    private static readonly ArmedOrganization[] Opening =
+    [
+        new("hezbollah", "Hezbollah", "LBN", "LB-JA", "ISR", 58, 45, "IRN", 0, 0, null),
+        new("hamas", "Hamas", "PSX", "PS-GZZ", "ISR", 42, 33, "IRN", 0, 0, null),
+        new("al-qaeda", "Al-Qaeda", "AFG", "AF-KAN", "USA", 53, 12, null, 0, 0, null),
+        new("ltte", "Tamil Tigers", "LKA", "LK-41", "LKA", 64, 46, null, 0, 0, null),
+        new("pkk", "PKK", "TUR", "TR-21", "TUR", 38, 29, null, 0, 0, null),
+        new("polisario", "Polisario Front", "SAH", "SAH", "MAR", 55, 60, "DZA", 0, 0, null)
+    ];
+
+    internal GeopoliticalState Review(GeopoliticalState current, SecurityState state,
+        Dictionary<string, CountryState> countries, Dictionary<string, DefenseState> forces, DateOnly date,
+        TerritorialOrder order, Dictionary<string, RegionState>? local, Dictionary<string, DisputeState> disputes,
+        Func<string, string, double> opinion, Func<string, string, bool> allied,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        var old = state.Geopolitics;
+        var policies = current.Policies.ToDictionary(p => p.Country);
+        var incidents = (old?.Incidents ?? []).Where(i => date.DayNumber - i.On.DayNumber < 365 && i.Pressure > 2)
+            .Select(i => i with { Pressure = .84 * i.Pressure }).ToList();
+        var areas = ImmutableArray.CreateBuilder<LocalDispute>();
+        var indexed = (old?.Areas ?? []).ToDictionary(a => (a.First, a.Second, a.Region));
+        double Draw(string key, string area) => RandomEventCalendar.Sample(scenario.EventSeed, date, key, area);
+        bool Live(string a, string b) => policies.ContainsKey(a) && policies.ContainsKey(b);
+        void Record(string a, string b, string region, string cause, double pressure, string? organization = null)
+        {
+            if (incidents.Any(i => i.First == a && i.Second == b && i.Cause == cause && i.Region == region &&
+                date.DayNumber - i.On.DayNumber < 90)) return;
+            incidents.Add(new(a, b, region, cause, date, pressure, organization));
+            events.Add(new($"{date:yyyyMMdd}/incident/{a}/{b}/{region}/{cause}", "regional_incident", date,
+                a, region, cause, organization ?? "Diplomatic consultations opened", null, PartnerCountryId: b));
+        }
+
+        foreach (var area in ConflictArea.World2000)
+        {
+            var a = area.First;
+            var b = area.Second;
+            if (!Live(a, b) || !_owners.TryGetValue(area.Region, out var owner) || owner != a && owner != b ||
+                (state.Administration ?? []).Any(t => t.RegionId == area.Region && t.Sovereign == t.Administrator)) continue;
+            var prior = indexed.GetValueOrDefault((a, b, area.Region));
+            var d = disputes.GetValueOrDefault(area.Pair);
+            var active = d is { WarSince: not null, PeaceOn: null };
+            var hostility = Math.Max(0, -Math.Min(opinion(a, b), opinion(b, a)));
+            var exclusion = Exclusion(countries[owner], local?.GetValueOrDefault(area.Region));
+            var religious = area.Kind == "Community" ? ReligiousRightsPressure(countries[owner],
+                owner == a ? b : a, exclusion) : 0;
+            var demand = area.Kind switch
+            {
+                "Water" => Math.Max(WaterStress(a), WaterStress(b)),
+                "Resources" or "EEZ" => Math.Clamp(1 - Math.Min(countries[a].Development?.Observation.EnergyCoverage ?? 1,
+                    countries[b].Development?.Observation.EnergyCoverage ?? 1), 0, 1),
+                "Community" => Math.Min(1, exclusion + religious),
+                _ => 0
+            };
+            var level = allied(a, b) ? 0 : Math.Clamp(.45 * hostility + .3 * area.Salience + 65 * demand, 0, 100);
+            var tension = prior == null ? level : .75 * prior.Tension + .25 * level;
+            var baseline = area.OpeningControl ?? (area.Maritime ? 50 : owner == a ? 100 : 0);
+            var control = prior?.FirstControl ?? baseline;
+            if (active && area.Share < 1)
+            {
+                var battle = d!.Battles.FirstOrDefault(x => x.RegionId == area.Region);
+                if (battle != null && battle.ActiveDays > 0)
+                    control = Math.Clamp(baseline + (d.SideA == a ? 1 : -1) * battle.Score, 0, 100);
+                if (area.Maritime && d.Campaign is { MaritimeDays: > 0 } c)
+                {
+                    var balance = Naval(a) - Naval(b);
+                    control = Math.Clamp(50 + Math.Sign(balance) * Math.Min(45, c.MaritimeDays * .4), 5, 95);
+                }
+            }
+            areas.Add(new(a, b, area.Name, area.Region, area.Kind, area.Share, control, tension, date));
+            if (active || date == scenario.Start || allied(a,b) || tension < 24 ||
+                Draw("regional-incident", area.Pair + area.Region) >= .00045 * tension) continue;
+            var cause = area.Kind switch
+            {
+                "Water" => "Shared river dispute", "Resources" => "Resource dispute",
+                "EEZ" => "Maritime boundary incident",
+                "Access" => "Regional security dispute",
+                "Community" when religious > 0 && Draw("minority-rights", area.Pair + area.Region) < religious / demand
+                    => "Religious minority rights",
+                "Community" => "Cross-border community tensions",
+                _ => "Border incident"
+            };
+            Record(a, b, area.Region, cause, 8 + .34 * tension);
+        }
+        foreach (var d in disputes.Values)
+        {
+            if (d.WarSince != null && d.PeaceOn == null || !Live(d.SideA, d.SideB) || allied(d.SideA, d.SideB) ||
+                date == scenario.Start || Math.Min(d.AttitudeA, d.AttitudeB) > -15 ||
+                d.Id.StartsWith("opinion-", StringComparison.Ordinal) || !d.Id.StartsWith("relations-", StringComparison.Ordinal) ||
+                Draw("border-incident", d.Id) >= .004) continue;
+            var region = _borders.GetValueOrDefault(BilateralDiplomacy.Key(d.SideA, d.SideB));
+            if (region != null) Record(d.SideA, d.SideB, region, "Border incident", 18);
+        }
+
+        var groups = (old?.Organizations ?? []).ToDictionary(g => g.Id);
+        if (old == null || old.Organizations.IsDefaultOrEmpty && old.ReviewedOn == scenario.Start)
+            foreach (var starting in Opening) groups.TryAdd(starting.Id, starting);
+        foreach (var m in order.Movements.Where(m => m.Phase == "Insurgency"))
+            groups.TryAdd("local-" + m.Region, new("local-" + m.Region, m.Name, m.Parent, m.Region,
+                m.Parent, m.Control, m.Support, null, 0, 0, null));
+        var actors = ImmutableArray.CreateBuilder<ArmedOrganization>();
+        foreach (var g in groups.Values.OrderBy(g => g.Id, StringComparer.Ordinal))
+        {
+            if (!Live(g.Host, g.Rival) || _owners.GetValueOrDefault(g.Region) != g.Host ||
+                (state.Administration ?? []).Any(t => t.RegionId == g.Region && t.Administrator != g.Host)) continue;
+            var host = countries[g.Host];
+            var exclusion = Exclusion(host, local?.GetValueOrDefault(g.Region));
+            var peace = order.Movements.Any(m => m.Region == g.Region &&
+                m.Phase is "Peace agreement" or "Disarming" or "Reintegrated");
+            var safety = host.Safety?.SenseOfSafety ?? 50;
+            var support = Math.Clamp(g.Support + (exclusion - .25) * .8 - (peace ? 3 : 0), 0, 100);
+            var strength = date == scenario.Start ? g.Strength : Math.Clamp(g.Strength +
+                .016 * (support - safety) + Math.Min(.85, g.FundingUsd * 2) - (peace ? 4 : 0), 0, 100);
+            if (strength < 3 && g.QuietMonths > 12) continue;
+            // A missing opening budget or a temporary deficit suspends payments,
+            // not the political relationship. A new patron must be able to pay.
+            bool Eligible(string id) => id != g.Rival && id != g.Host && Live(id, g.Host) && !allied(id, g.Rival);
+            var sponsor = peace ? null : g.Patron != null && Eligible(g.Patron) && opinion(g.Patron, g.Rival) < 25
+                ? g.Patron : policies.Values.Where(p => p.MajorPower && p.Revisionism > 50 && Eligible(p.Country) &&
+                    opinion(p.Country, g.Rival) < -35 && countries[p.Country].Budget?.Cash > 0 &&
+                    opinion(p.Country, g.Host) >= 0).OrderBy(p => opinion(p.Country, g.Rival)).FirstOrDefault()?.Country;
+            var attack = date > scenario.Start && strength > 20 && !peace && g.QuietMonths >= 2 &&
+                Draw("armed-incident", g.Id) < .00042 * strength * Math.Clamp((120 - safety) / 70, .4, 1.5);
+            if (attack)
+            {
+                Record(g.Rival, g.Host, g.Region, "Terrorist incident", 18 + .4 * strength, g.Name);
+                if (g.FundingUsd > 0 && g.Patron is { } payer && Live(g.Rival, payer))
+                    Record(g.Rival, payer, g.Region, "Proxy conflict", 12 + .25 * strength, g.Name);
+            }
+            actors.Add(g with { Strength = strength, Support = support, Patron = sponsor, FundingUsd = 0,
+                QuietMonths = attack ? 0 : g.QuietMonths + 1, LastIncident = attack ? date : g.LastIncident });
+        }
+
+        var protection = ImmutableArray.CreateBuilder<ProtectionCrisis>();
+        foreach (var d in state.Disputes.Where(d => d.DomesticOpposition != null && d.WarSince != null &&
+            d.PeaceOn == null && d.Chronicle is { CivilDeaths: >= 50, Days: >= 30 }))
+        {
+            var id = d.SideA;
+            if (!policies.ContainsKey(id)) continue;
+            var region = d.Battles.MaxBy(b => b.ActiveDays)?.RegionId;
+            if (region == null) continue;
+            var prior = old?.Protection.FirstOrDefault(p => p.Country == id && p.Region == region);
+            var deaths = d.Chronicle!.CivilDeaths;
+            if (deaths <= (prior?.CivilianDeaths ?? 0) && d.Chronicle.QuietDays >= 60) continue;
+            var months = (prior?.Months ?? 0) + 1;
+            var targeted = order.Movements.Any(m => m.Region == region && m.Identity >= .50) &&
+                countries[id].Institutions?.Practice.Axes.CivilLiberties < 20;
+            // Civilian losses alone cannot establish targeted intent. This separate,
+            // fictional policy event requires prolonged persecution and fresh harm.
+            var deliberate = prior?.Stage == "Genocidal campaign" ||
+                targeted && months >= 6 && deaths > (prior?.CivilianDeaths ?? 0) && deaths >= 500 &&
+                Draw("persecution-policy", region) < .025;
+            var stage = deliberate ? "Genocidal campaign" : targeted ? "Targeted persecution" : "Civilian protection crisis";
+            var responder = prior?.Intervening;
+            if (months >= 3 && responder == null && (deliberate || deaths >= 250))
+                responder = policies.Values.Where(p => p.MajorPower && p.Country != id && !allied(id, p.Country) &&
+                    p.Orientation >= 45 && countries[p.Country].GovernmentSupport >= 50 &&
+                    forces.GetValueOrDefault(p.Country)?.Governance?.CanAuthorize != false)
+                    .OrderByDescending(p => p.Orientation).FirstOrDefault()?.Country;
+            if (stage != prior?.Stage)
+                events.Add(new($"{date:yyyyMMdd}/protection/{region}", "protection_crisis", date, id,
+                    region, stage, "Civilian protection review", null));
+            if (responder != null) Record(responder, id, region, "Humanitarian intervention", deliberate ? 65 : 35);
+            protection.Add(new(id, region, months, stage, responder, prior?.Since ?? date, deaths));
+        }
+        return current with { Areas = areas.ToImmutable(), Incidents = [.. incidents],
+            Organizations = actors.ToImmutable(), Protection = protection.ToImmutable() };
+
+        double Naval(string id) => forces.GetValueOrDefault(id)?.Composition?.Services
+            .FirstOrDefault(s => s.Plan.Branch == MilitaryBranch.Navy)?.Plan.SurfaceFleet ?? 0;
+        double WaterStress(string id)
+        {
+            var region = local?.GetValueOrDefault(_centres[id]);
+            var shortage = 1 - (region?.Accounts?.StapleCoverage ?? 1);
+            var lost = region?.Accounts?.Food?.LastHarvestLoss ?? 0;
+            return Math.Clamp((DrylandProfile.For(id)?.FarmWater ?? .5) *
+                (2 * shortage + lost / Math.Max(1, region?.Accounts?.Food?.Demand ?? 1)), 0, 1);
+        }
+    }
+
+    // Shared faith alone is neutral. Only exclusion under restricted civil rights
+    // can mobilize a community with a substantial constituency across the border.
+    internal double ReligiousRightsPressure(CountryState host, string other, double exclusion)
+    {
+        if (exclusion <= 0 || host.Institutions?.Practice.Axes is not { CivilLiberties: < 40 } axes ||
+            scenario.History?.Religions is not { } profiles || !profiles.TryGetValue(host.Id, out var home) ||
+            !profiles.TryGetValue(other, out var neighbour)) return 0;
+        var link = home.Shares.Where(x => x.Key is not ("Unaffiliated" or "Traditional and other religions") &&
+            x.Value is >= .01 and < .5 && neighbour.Shares.GetValueOrDefault(x.Key) >= .15)
+            .Sum(x => Math.Min(x.Value, neighbour.Shares[x.Key]));
+        return Math.Min(.25, 2 * link) * exclusion * (1 - axes.CivilLiberties / 40);
+    }
+
+    private static double Exclusion(CountryState host, RegionState? region)
+    {
+        var rules = host.Institutions?.Practice.Axes;
+        var deprivation = Math.Max(0, 60 - (region?.Satisfaction ?? 60));
+        return Math.Clamp((deprivation + .4 * Math.Max(0, 50 - (rules?.CivilLiberties ?? 50))) *
+            (1 - (rules?.Decentralization ?? 50) / 120) / 50, 0, 1);
+    }
+
+    private readonly Dictionary<string, string> _borders = Borders(scenario);
+    private static Dictionary<string, string> Borders(Scenario scenario)
+    {
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var output = new Dictionary<string, string>();
+        foreach (var link in scenario.Security?.FormationNetwork?.Links ?? [])
+            if (!link.SeaCrossing && owners.TryGetValue(link.From, out var a) && owners.TryGetValue(link.To, out var b) && a != b)
+                output.TryAdd(BilateralDiplomacy.Key(a, b), link.From);
+        return output;
+    }
+}

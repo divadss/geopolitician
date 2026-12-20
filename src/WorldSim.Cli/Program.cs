@@ -10,6 +10,8 @@ using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
 
+if (args is ["conflict-audit", ..]) return ConflictAudit.Run(args);
+
 if (args is ["horizon", ..]) return HorizonAudit.Run(args);
 
 if (args.Length > 0 && args[0] == "verify-scenarios")

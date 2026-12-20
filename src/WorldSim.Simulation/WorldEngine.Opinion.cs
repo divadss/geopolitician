@@ -133,7 +133,7 @@ public sealed partial class WorldEngine
             previous = previous.Add(new(dispute.ActiveWarId ?? dispute.Id, start, dispute.WarStartKnown, end,
                 dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
-        var opened = _security!.Declaration(dispute.Id, world.Date, episode);
+        var opened = _security!.Declaration(dispute.Id, world.Date, episode, a);
         var reason = $"{a} → {b} · −100";
         var war = dispute with
         {

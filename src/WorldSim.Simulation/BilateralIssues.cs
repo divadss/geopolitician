@@ -6,8 +6,32 @@ internal sealed class BilateralIssues
 {
     private readonly Dictionary<(string Country, string Counterpart), double> _pressure = [];
 
+    private readonly Dictionary<string, RegionalRivalry> _rivalries = [];
+
+    public RegionalRivalry? Rivalry(string a, string b) =>
+        _rivalries.Count == 0 ? null : _rivalries.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
+
+    private readonly Dictionary<string, RegionalIncident> _incidents = [];
+    public RegionalIncident? Incident(string a, string b) => _incidents.GetValueOrDefault(BilateralDiplomacy.Key(a, b));
+    public string? Focus(string a, string b) => Incident(a, b)?.Region ?? Rivalry(a, b)?.Region;
+
     public BilateralIssues(SecurityDefinition definition, SecurityState state, DateOnly date)
     {
+        foreach (var i in state.Geopolitics?.Incidents ?? [])
+        {
+            var key = BilateralDiplomacy.Key(i.First, i.Second);
+            if (i.Pressure > (_incidents.GetValueOrDefault(key)?.Pressure ?? 0)) _incidents[key] = i;
+            Add(i.First, i.Second, i.Pressure);
+            if (i.First != i.Second) Add(i.Second, i.First, i.Pressure * .45);
+        }
+        foreach (var r in state.Geopolitics?.Rivalries ?? [])
+        {
+            if (r.Pressure <= 0) continue;
+            Add(r.Actor, r.Target, r.Pressure);
+            if (r.Exposed) Add(r.Target, r.Actor, Math.Min(30, 8 + .5 * r.Pressure));
+            var pair = BilateralDiplomacy.Key(r.Actor, r.Target);
+            if (r.Pressure > (_rivalries.GetValueOrDefault(pair)?.Pressure ?? 0)) _rivalries[pair] = r;
+        }
         foreach (var cut in state.EnergyExportCuts ?? []) Add(cut.Importer, cut.Exporter, cut.Pressure);
 
         var activeRestrictions = (state.Sanctions ?? []).Where(item => item.ImplementedOn <= date && item.EndedOn is null)

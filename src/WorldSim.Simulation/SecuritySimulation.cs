@@ -21,6 +21,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         ? new(scenario) : null;
     private readonly FormationDeployments? _deployments = definition.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly CollectiveDefense? _pacts = scenario.GlobalCalibration && scenario.History != null ? new(scenario) : null;
+    private readonly GeopoliticalCalendar? _geopolitics = scenario.GlobalCalibration && scenario.Id == "world-2000"
+        ? new(scenario, definition) : null;
     private readonly ConflictCalendar? _calendar = scenario.GlobalCalibration ? new(scenario, definition) : null;
     private readonly NuclearDiplomacy? _nuclear = scenario.History is not null || definition.NuclearReserves is { Length: > 0 }
         ? new(scenario, definition) : null;
@@ -100,6 +102,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (_aid is not null) state = _aid.Pledge(state, scenario.Start);
         if (_sanctions is not null) state = _sanctions.Advance(state, scenario.Start, null, null);
         if (_intelligence != null) state = _intelligence.Advance(state, governments, scenario.Start, null);
+        if (_geopolitics != null)
+            state = state with { Geopolitics = _geopolitics.Review(state, governments, defense, scenario.Start,
+                null, null, ImmutableArray.CreateBuilder<WorldEvent>()) };
         return _carriers.Update(_transport?.Advance(state, governments, scenario.Start) ?? state, scenario.Start);
     }
 
@@ -549,6 +554,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             state = _pacts.Review(state with { Disputes = disputes }, governments, defense, date, events, constitution);
             disputes = state.Disputes;
         }
+        if (date.Day == 1 && _geopolitics != null)
+            state = state with { Geopolitics = _geopolitics.Review(state with { Disputes = disputes },
+                governments, defense, date, constitution, regions, events) };
         var review = (date.DayNumber - scenario.Start.DayNumber) % 7 == 0;
         var bilateralIssues = scenario.GlobalCalibration && (date.Day == 1 || review) ? new BilateralIssues(definition, state, date) : null;
         if (_calendar is not null && date.Day == 1)
@@ -586,7 +594,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         foreach (var group in plans.Index().Where(x => x.Item.State is { Campaign: not null, PeaceOn: null })
             .GroupBy(x => x.Item.State.Campaign!.Id))
             if (group.Any(x => !x.Item.Peace))
-                foreach (var (index, plan) in group) plans[index] = plan with { Peace = false };
+                foreach (var (index, plan) in group.Where(x => !x.Item.Lapsed)) plans[index] = plan with { Peace = false };
         var assignments = plans.Where(p => !p.Peace && p.State is { Campaign: not null, PeaceOn: null })
             .Select(p => p.State.Campaign!).DistinctBy(c => c.Id)
             .SelectMany(c => c.Initiators.Concat(c.Allies).Append(c.Defender).Select(id => (id, campaign: c)))
@@ -662,8 +670,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     }
 
     private sealed record BattlePlan(BattleState Battle, FrontDefinition Front, bool Active, string? Reason);
+    internal const string ExpiredMandate = "War mandate expired after prolonged inactivity";
+
     private sealed record DisputePlan(DisputeState State, ImmutableArray<BattlePlan> Battles, bool Peace = false,
-        bool Ceasefire = false);
+        bool Ceasefire = false, bool Lapsed = false);
 
     private DisputePlan PlanDispute(DisputeDefinition input, DisputeState dispute, Dictionary<string, CountryState> countries,
         Dictionary<string, DefenseState> defense, double trustA, double trustB, bool review, DateOnly date,
@@ -720,6 +730,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var initiator = ConflictCalendar.Initiator(dispute, countries, defense, affairs);
             if (initiator is null && input.Modeled)
             {
+                // Incident pressure must pass the full crisis review, including deterrence and talks.
+                if (bilateralIssues?.Incident(dispute.SideA, dispute.SideB) != null || dispute.DomesticOpposition != null)
+                    return new(dispute, []);
                 var mandateA = Escalates(issueA, dispute.AttitudeA + trustA, costA, sideA, forceA);
                 var mandateB = Escalates(issueB, dispute.AttitudeB + trustB, costB, sideB, forceB);
                 if (!mandateA && !mandateB) return new(dispute, []);
@@ -735,7 +748,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             {
                 WarSince = date,
                 Initiator = dispute.DomesticOpposition == null ? initiator : null,
-                Battles = OpenFronts(input, date),
+                Battles = OpenFronts(input, date, actor: initiator, focus: bilateralIssues?.Focus(dispute.SideA, dispute.SideB)),
                 Decision = decision,
                 Politics = dispute.Politics is { } crisis ? ConflictCalendar.Mark(crisis, date, decision) : null
             };
@@ -749,12 +762,28 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     initiator == dispute.SideA ? dispute.SideB : dispute.SideA));
         }
 
+        if (input.Modeled && dispute.Initiator != null && dispute.DomesticOpposition == null &&
+            dispute.Chronicle is { QuietDays: >= 35, FirstContact: null } && date.Day == 1 &&
+            dispute.Battles.Any(b => b.Suspended && b.ClosedOn == null && b.CeasefireUntil == null))
+        {
+            var nextSite = OpenFronts(input, date, dispute.ActiveWarId, expand: true)
+                .FirstOrDefault(b => b.Administrator != dispute.Initiator &&
+                    !dispute.Battles.Any(old => old.RegionId == b.RegionId) &&
+                    (_landAccess.Contains((dispute.Initiator, b.RegionId)) || _coastal.Contains(b.RegionId)));
+            if (nextSite != null)
+            {
+                dispute = dispute with { Battles = [.. dispute.Battles.Select(b => b.Suspended && b.ActiveDays == 0
+                    ? b with { ClosedOn = date, Outcome = "Deployment redirected" } : b), nextSite], Campaign = null };
+                Publish(events, dispute, date, "front_redirected", "Deployment redirected",
+                    "The original front remained inaccessible.", nextSite);
+            }
+        }
         if (_calendar is not null && input.Modeled && date.Day == 1 && dispute.Battles.Count(b => b.LocalParties == null) < input.Fronts.Length &&
             date.DayNumber - dispute.WarSince!.Value.DayNumber >= 45 && dispute.Battles.Any(battle =>
                 battle.ActiveDays >= 21 && !FinishedOrPaused(battle)) && dispute.Politics is { } politics &&
             politics.GoalA != "Seek a settlement" && politics.GoalB != "Seek a settlement" && politics.Pressure >= 72)
         {
-            var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true)[dispute.Battles.Count(b => b.LocalParties == null)];
+            var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true).First(b => !dispute.Battles.Any(old => old.LocalParties == null && old.RegionId == b.RegionId));
             const string expanded = "Unresolved crisis spreads to a second region";
             dispute = dispute with
             {
@@ -782,7 +811,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     process!.QuietDays >= (input.Modeled ? ConflictEvolution.QuietPeriod : 30) &&
                     (wantsPeace || process.QuietDays >= 150));
         }
-        wantsPeace = wantsPeace && CoalitionSettlement.Approved(dispute);
+        // Cancel an unexecuted mandate after six months, or stand down an inactive front
+        // after a year. Never terminate a historical war or an ongoing engagement this way.
+        var lapse = !wantsPeace && input.Modeled && review && process != null &&
+            process.QuietDays >= (process.FirstContact == null ? 180 : 365);
+        wantsPeace = lapse || wantsPeace && CoalitionSettlement.Approved(dispute);
         var battles = ImmutableArray.CreateBuilder<BattlePlan>(dispute.Battles.Length);
         var agreed = false;
         for (var index = 0; index < dispute.Battles.Length; index++)
@@ -822,8 +855,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 (ConflictEvolution.Approved(process!) ? .012 : .12);
             if (wantsPeace)
             {
-                battles.Add(new(battle with { ClosedOn = date, Outcome = "Peace agreement", CeasefireUntil = null, Suspended = false },
-                    front, false, "Both governments ratified the peace agreement"));
+                battles.Add(new(battle with { ClosedOn = date, Outcome = lapse ? ExpiredMandate : "Peace agreement",
+                    CeasefireUntil = null, Suspended = false }, front, false,
+                    lapse ? ExpiredMandate : "Both governments ratified the peace agreement"));
             }
             else if (!resume && battle.CeasefireUntil is { } expiry && (date < expiry || !review || !authority || !authorized || (_calendar is null ? offerA || offerB : offerA && offerB)))
             {
@@ -863,7 +897,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 battles.Add(new(activeBattle, front, true, "Both mandates permit participation"));
             }
         }
-        return new(dispute, battles.MoveToImmutable(), wantsPeace, agreed);
+        return new(dispute, battles.MoveToImmutable(), wantsPeace, agreed, lapse);
     }
 
     private static bool Escalates(double issue, double attitude, double cost, CountryState side, DefenseState? force) =>
@@ -935,7 +969,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         }).ToImmutableArray();
         var quietSince = results.All(FinishedOrPaused)
             ? dispute.AllQuietSince ?? date : (DateOnly?)null;
-        if (plan.Peace)
+        if (plan.Lapsed)
+            Publish(events, dispute, date, "war_mandate_expired", ExpiredMandate, "Hostilities ended without a peace treaty");
+        else if (plan.Peace)
             Publish(events, dispute, date, "peace_agreement", "Peace agreement takes effect", "Both parties accepted an end to the war; the dispute remains on record");
         return dispute with
         {
@@ -944,11 +980,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             PeaceOn = plan.Peace ? date : null,
             Politics = dispute.Politics is { } politics && (plan.Peace || plan.Ceasefire || resumed)
                 ? ConflictCalendar.Mark(plan.Peace ? politics with { Pressure = 0, Months = 0 } : politics, date,
-                    plan.Peace ? "Peace agreement" : plan.Ceasefire ? "Regional ceasefire" : "Participation resumed")
+                    plan.Lapsed ? ExpiredMandate : plan.Peace ? "Peace agreement" : plan.Ceasefire ? "Regional ceasefire" : "Participation resumed")
                 : dispute.Politics,
             AttitudeA = Attitude(dispute.AttitudeA, review, quietSince is not null, plan.Peace),
             AttitudeB = Attitude(dispute.AttitudeB, review, quietSince is not null, plan.Peace),
-            Decision = plan.Peace ? "Mutual peace agreement" : plan.Ceasefire ? "Regional ceasefire accepted" :
+            Decision = plan.Lapsed ? ExpiredMandate : plan.Peace ? "Mutual peace agreement" : plan.Ceasefire ? "Regional ceasefire accepted" :
                 resumed ? "Both parties confirmed renewed participation" : dispute.Decision
         };
     }
@@ -985,7 +1021,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var prior = new PreviousConflictEpisode(dispute.ActiveWarId ?? dispute.Id, opened, dispute.WarStartKnown,
             peace, dynamicReview ? "Mutual peace agreement" : dispute.Decision, dispute.Battles, dispute.Chronicle,
             dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms);
-        var battles = OpenFronts(input, date, id).Select(battle =>
+        var battles = OpenFronts(input, date, id, actor: initiator).Select(battle =>
         {
             var predecessor = dispute.Battles.FirstOrDefault(item => item.RegionId == battle.RegionId);
             var elapsed = date.DayNumber - peace.DayNumber;
@@ -1106,11 +1142,35 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         return result;
     }
 
-    private ImmutableArray<BattleState> OpenFronts(DisputeDefinition input, DateOnly opened, string? warId = null, bool expand = false) =>
-        [.. input.Fronts.Take(_calendar is not null && input.Modeled && !expand ? 1 : input.Fronts.Length).Select(front => new BattleState($"{warId ?? input.Id}-{front.RegionId}", front.RegionId,
+    private readonly HashSet<string> _coastal = (definition.FormationNetwork?.OceanPorts() ?? []).ToHashSet();
+    private readonly HashSet<(string, string)> _landAccess = BorderAccess(scenario, definition);
+    private static HashSet<(string, string)> BorderAccess(Scenario scenario, SecurityDefinition definition)
+    {
+        var owners = ArmyFormations.RegionOwners(scenario);
+        return (definition.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
+            .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).Where(l => owners.ContainsKey(l.Item1) && owners.GetValueOrDefault(l.Item2) != owners[l.Item1])
+            .Select(l => (owners[l.Item1], l.Item2)).ToHashSet();
+    }
+
+    private ImmutableArray<BattleState> OpenFronts(DisputeDefinition input, DateOnly opened, string? warId = null,
+        bool expand = false, string? actor = null, string? focus = null)
+    {
+        IEnumerable<FrontDefinition> choices = input.Fronts;
+        if (_geopolitics != null && input.Modeled && input.DomesticOpposition == null && !expand)
+        {
+            var areas = ConflictArea.ByPair[BilateralDiplomacy.Key(input.SideA, input.SideB)];
+            if (areas.Any(a => a.Maritime)) return [];
+            choices = choices.OrderByDescending(f =>
+                (focus == f.RegionId ? 100 : 0) + (areas.Any(a => a.Region == f.RegionId) ? 70 : 0) +
+                (actor != null && _administrators[f.RegionId] != actor ? 32 : 0) +
+                (actor != null && _landAccess.Contains((actor, f.RegionId)) ? 35 : 0) +
+                (_coastal.Contains(f.RegionId) ? 6 : 0));
+        }
+        return [.. choices.Take(_calendar is not null && input.Modeled && !expand ? 1 : input.Fronts.Length).Select(front => new BattleState($"{warId ?? input.Id}-{front.RegionId}", front.RegionId,
             _administrators[front.RegionId], opened, 0, 0, front.ExhaustionA, front.ExhaustionB, [0],
             CeasefireUntil: warId is null ? front.Ceasefire?.ReviewOn : null, MandatedIntensity: front.OpeningIntensity,
             MoraleA: front.MoraleA, MoraleB: front.MoraleB, OpeningAgreement: warId is null ? front.Ceasefire : null))];
+    }
 
     private SecurityState RestoreRelationships(SecurityState saved, DateOnly date)
     {
@@ -1134,8 +1194,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         };
     }
 
-    internal ImmutableArray<BattleState> Declaration(string id, DateOnly date, string episode) =>
-        _disputes.TryGetValue(id, out var input) ? OpenFronts(input, date, episode) : [];
+    internal ImmutableArray<BattleState> Declaration(string id, DateOnly date, string episode, string? actor = null) =>
+        _disputes.TryGetValue(id, out var input) ? OpenFronts(input, date, episode, actor: actor) : [];
 
     private DisputeState OpenDispute(DisputeDefinition input, DateOnly opened)
     {

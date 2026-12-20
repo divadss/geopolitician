@@ -308,7 +308,9 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     ImmutableArray<CivilConflict>? CivilConflicts = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    ImmutableArray<string>? BufferRegions = null);
+    ImmutableArray<string>? BufferRegions = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    GeopoliticalState? Geopolitics = null);
 
 public sealed record OpinionCrisis(string Country, string Partner, DateOnly Since, string EventId)
 {

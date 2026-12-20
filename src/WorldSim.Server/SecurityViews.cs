@@ -371,7 +371,9 @@ internal static class SecurityViews
                     campaign.Id,
                     campaign.Initiators,
                     campaign.Allies,
-                    campaign.MaritimeDays,
+                    campaign.MaritimeDays, campaign.AirDays, campaign.LandingDays, campaign.Operation,
+                    Destination = campaign.Destination is { } dest ? regionNames.GetValueOrDefault(dest) : null,
+                    StagingCountry = campaign.StagingCountry is { } host ? names.GetValueOrDefault(host) : null,
                     ContactDays = dispute.Chronicle?.Days ?? 0
                 } : null,
                 WarId = dispute.ActiveWarId ?? dispute.Id,
@@ -853,6 +855,44 @@ internal static class SecurityViews
                         member.LeftOn,
                         member.Reason
                     }))),
+            Geopolitics = national && security.Geopolitics is { } geo &&
+                geo.Policies.FirstOrDefault(p => p.Country == country.Id) is { } posture ? new
+            {
+                geo.ReviewedOn, posture.MajorPower, posture.Revisionism, posture.Orientation, posture.Influence,
+                Partner = posture.Partner is { } partner ? names.GetValueOrDefault(partner) : null,
+                Partners = geo.Policies.Where(p => p.Partner == country.Id).OrderByDescending(p => p.Influence)
+                    .Select(p => names.GetValueOrDefault(p.Country, p.Country)),
+                Areas = geo.Areas.Where(a => a.First == country.Id || a.Second == country.Id)
+                    .OrderByDescending(a => a.Tension).Select(a => new
+                    {
+                        a.Name, a.Kind, a.Share, a.Tension,
+                        Control = a.First == country.Id ? a.FirstControl : 100 - a.FirstControl,
+                        Partner = names.GetValueOrDefault(a.First == country.Id ? a.Second : a.First)
+                    }),
+                Incidents = geo.Incidents.Where(i => i.First == country.Id || i.Second == country.Id)
+                    .OrderByDescending(i => i.On).Select(i => new
+                    {
+                        i.On, i.Cause, i.Organization, Region = regionNames.GetValueOrDefault(i.Region),
+                        Partner = names.GetValueOrDefault(i.First == country.Id ? i.Second : i.First)
+                    }),
+                Groups = geo.Organizations.Where(g => g.Host == country.Id || g.Rival == country.Id)
+                    .Select(g => new { g.Name, Region = regionNames.GetValueOrDefault(g.Region),
+                        g.Strength, g.Support, g.LastIncident }),
+                Protection = geo.Protection.Where(p => p.Country == country.Id || p.Intervening == country.Id)
+                    .Select(p => new { p.Stage, p.Since, p.ReliefUsd, Region = regionNames.GetValueOrDefault(p.Region),
+                        Intervention = p.Intervening is { } responder ? names.GetValueOrDefault(responder) : null }),
+                Issues = geo.Rivalries.Where(r => (r.Actor == country.Id || r.Target == country.Id) &&
+                        (r.Claim > 0 || r.Exposed || r.BaseValue > 0 || r.AccessLoss > 0 || r.AlliancePressure > 0 ||
+                         r.Realignment > 0 || r.MinorityGrievance >= 10))
+                    .OrderByDescending(r => r.Exposed).ThenByDescending(r => r.Pressure).Select(r => new
+                    {
+                        Actor = names.GetValueOrDefault(r.Actor, r.Actor),
+                        Target = names.GetValueOrDefault(r.Target, r.Target),
+                        Region = r.Region == null ? null : regionNames.GetValueOrDefault(r.Region),
+                        r.Claim, r.BaseValue, r.AccessLoss, r.MinorityGrievance, r.AlliancePressure, r.Realignment,
+                        r.Exposed, Sponsoring = r.Exposed && r.Sponsoring
+                    })
+            } : null,
             Relationships = relationships,
             Relations = relations
         });

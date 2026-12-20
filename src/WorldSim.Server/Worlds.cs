@@ -224,6 +224,22 @@ internal sealed record WorldView(
 
 internal static class WorldViews
 {
+    private static ConstitutionalState? PublicConstitution(WorldState world)
+    {
+        if (world.Constitution?.Order is not { } order || world.Security?.Geopolitics is not { } geo ||
+            !order.Movements.Any(m => m.Sponsor != null || m.FundingUsd > 0)) return world.Constitution;
+        var disclosed = geo.Rivalries.Where(r => r.Exposed && r.Sponsoring)
+            .Select(r => (r.Actor, r.Target, r.Region)).ToHashSet();
+        return world.Constitution with
+        {
+            Order = order with
+            {
+                Movements = [.. order.Movements.Select(m => m.Sponsor != null &&
+                    disclosed.Contains((m.Sponsor, m.Parent, m.Region)) ? m : m with { Sponsor = null, FundingUsd = 0 })]
+            }
+        };
+    }
+
     internal static ImpactMarker[] RecentImpacts(WorldState world)
     {
         if (world.Security is not { } security) return [];
@@ -1047,7 +1063,7 @@ internal static class WorldViews
                     territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
-                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), world.Constitution, world.Records,
+                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), PublicConstitution(world), world.Records,
             CurrencyUnits: common?.CurrencyUnits ?? world.Currencies.Select(c => (c.Id, Unit: CurrencyScale.On(c.Id, world.Date)))
                 .Where(x => x.Unit != null).ToDictionary(x => x.Id, x => x.Unit!));
     }

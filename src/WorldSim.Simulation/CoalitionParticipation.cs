@@ -69,8 +69,9 @@ internal static class ParticipationCalendar
             var composition = force?.Composition;
             var roster = composition is null ? [] : ArmyFormations.For(composition);
             var stationary = roster.Where(item => item.Movement is null).ToLookup(item => item.RegionId, StringComparer.Ordinal);
-            var assigned = roster.Where(item => item.Movement is null && item.Mission is not null)
-                .ToLookup(item => item.Mission!.BattleId, StringComparer.Ordinal);
+            var assigned = roster.Where(item => item.Movement is null && item.Mission is not null &&
+                    (item.Mission.Lift == null || item.Mission.Lift is { Arrived: true, LandingBattle: not null }))
+                .ToLookup(item => item.Mission!.Lift?.LandingBattle ?? item.Mission!.BattleId, StringComparer.Ordinal);
             var regional = country.GroupBy(item => item.RegionId, StringComparer.Ordinal).SelectMany(group =>
             {
                 var ready = stationary[group.Key].Where(item => item.Mission is null)

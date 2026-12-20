@@ -42,7 +42,9 @@ public sealed partial class WorldEngine
         var links = (_scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
             .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).ToLookup(p => p.Item1, p => p.Item2);
         var settledRegions = states.SelectMany(s => s.Regions).ToHashSet();
-        var partners = new Dictionary<string, string?>();
+        var interests = HistoricalInterest.World2000.Where(h => h.Community > 0).ToDictionary(h => h.Region);
+        var pressures = (security.Geopolitics?.Rivalries ?? []).Where(r => r.Region != null)
+            .ToLookup(r => r.Region);
         double Draw(string code, string key) => RandomEventCalendar.Sample(_scenario.EventSeed, date, key, code);
         foreach (var country in _scenario.Countries)
         {
@@ -68,9 +70,14 @@ public sealed partial class WorldEngine
                 bool enclaved = r.Id is "SOL" or "GE-AB" or "CYN";
                 var dissent = Math.Max(0, 55 - row.Satisfaction);
                 var rebel = opposition?.Opposition ?? 0;
-                if (former == null && !enclaved && rebel < 25 && party < 2 &&
+                var pressure = pressures[r.Id].Where(x => x.Target == id).MaxBy(x => x.MinorityGrievance);
+                var localPetition = pressure is { MinorityGrievance: >= 20 } && dissent >= 12 &&
+                    Draw(r.Id, "minority-petition") < .002 * pressure.MinorityGrievance;
+                if (former == null && !localPetition && !enclaved && rebel < 25 && party < 2 &&
                     (!crisis || dissent < 19 || Draw(r.Id, "local-petition") > .04)) continue;
                 var (ethnic, language, memory) = Identity(r.Id, Math.Min(1, .01 * (existing?.Base ?? 15) + .006 * party));
+                if (interests.TryGetValue(r.Id, out var tie))
+                    (ethnic, language, memory) = (tie.Community, tie.Language, tie.Memory);
                 var identity = .4 * ethnic + .25 * language + .35 * memory;
                 string code = existing?.Regions.Length == 1 ? existing.Id : "REG-" + r.Id;
                 var m = former ?? new RegionalMovement(code, id, r.Id, existing?.Name ?? r.Name, identity, language,
@@ -87,24 +94,15 @@ public sealed partial class WorldEngine
                 var centralization = Math.Max(0, m.Autonomy - autonomy);
                 var local = Math.Clamp(m.Autonomy + Math.Clamp(autonomy - m.Autonomy, -.09, .05) +
                     (m.Support > 50 && !crisis && politics.Power.Competition > 45 ? .06 : 0), 0, 1);
-                var target = 16 + 35 * identity + .72 * dissent + Math.Min(14, party) + 19 * centralization
+                var outside = Math.Min(5, m.FundingUsd / Math.Max(.01, m.LocalRevenueUsd));
+                var target = 16 + 35 * identity + .1 * (pressure?.MinorityGrievance ?? 0) + outside + .72 * dissent + Math.Min(14, party) + 19 * centralization
                     - 16 * dependence - 11 * local + .33 * Math.Max(rebel, m.Control) + (crisis ? 11 : 0);
                 var support = Math.Clamp(.67 * m.Support + .33 * target + 5 * (Draw(r.Id, "local-vote") - .5), 0, 100);
                 bool uprising = rebel >= 35 || crisis && support > 59 && m.Years >= 2 && centralization > .08;
-                var sponsor = m.Sponsor;
-                if (uprising && sponsor == null)
-                {
-                    if (!partners.TryGetValue(id, out sponsor))
-                    {
-                        sponsor = world.Countries.Where(p => p.Id != id && p.Budget?.Cash > 0 &&
-                            AccessModel.Affinity(_scenario, world, p.Id, id) < -40)
-                            .MaxBy(p => p.Development?.Observation.NominalOutputUsd ?? 0)?.Id;
-                        partners[id] = sponsor;
-                    }
-                }
+                var sponsor = pressures[r.Id].FirstOrDefault(x => x.Target == id && x.Sponsoring)?.Actor;
                 bool freeze = m.Phase == "Frozen" && !uprising && m.Control > 45;
                 double control = Math.Clamp(Math.Max(rebel, m.Control + (uprising ?
-                    7 + 7 * Draw(r.Id, "defection") + Math.Min(5, m.FundingUsd / Math.Max(.01, m.LocalRevenueUsd)) : freeze ? 0 : -14)), 0, 100);
+                    7 + 7 * Draw(r.Id, "defection") + outside : freeze ? 0 : -14)), 0, 100);
                 if (freeze && TerritorialSettlement.Reintegration(_scenario.EventSeed, date, r.Id, local, support))
                 {
                     freeze = false;

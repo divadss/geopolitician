@@ -8,6 +8,28 @@ namespace WorldSim.Simulation;
 internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rules)
 {
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    private readonly HashSet<string> _nuclear = (rules.NuclearReserves ?? []).Where(r => r.GameUnits > 0)
+        .Select(r => r.CountryId).Concat((scenario.History?.NuclearPolicies ?? new Dictionary<string, NuclearPolicy>())
+            .Where(p => p.Value.PublicStatus is "Declared nuclear-weapon state" or "Publicly demonstrated nuclear capability")
+            .Select(p => p.Key)).ToHashSet();
+    private readonly Dictionary<string, double> _trade = TradeExposure(scenario);
+
+    private static Dictionary<string, double> TradeExposure(Scenario scenario)
+    {
+        var owners = ArmyFormations.RegionOwners(scenario);
+        var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        var economies = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
+        var weights = new Dictionary<string, double>();
+        foreach (var link in scenario.IndustrialTrade)
+        {
+            if (!owners.TryGetValue(link.FromRegionId, out var a) || !owners.TryGetValue(link.ToRegionId, out var b) || a == b) continue;
+            var pair = BilateralDiplomacy.Key(a,b);
+            var mutual = link.MonthlyValueUsdMillions / Math.Max(1, Math.Sqrt(economies[a] * economies[b]));
+            weights[pair] = Math.Min(1, weights.GetValueOrDefault(pair) + 35 * mutual);
+        }
+        return weights;
+    }
+
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
     private readonly Dictionary<string, DisputeDefinition> _definitions = rules.Disputes.ToDictionary(d => d.Id);
     private readonly ILookup<string, FoodAidOffer> _aid = (rules.FoodAid ?? []).Where(a => a.ActiveDisputeId != null)
@@ -69,8 +91,32 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var divided = local >= 12 && a.GovernmentSupport < 55;
         var fragile = domestic && (safety < 50 && a.GovernmentSupport < 48 || unrest && a.GovernmentSupport < 45);
         var recurrent = dispute.PeaceOn.HasValue;
-        var tension = domestic ? fragile || divided : grievance >= 12 || hostility >= (recurrent ? 40 : 35);
-        var chance = recurrent ? 0.012 / (1 + (dispute.EarlierWars?.Length ?? 0)) : domestic ? 0.007 : 0.022;
+        var regional = issues.Incident(a.Id, b.Id);
+        var localThreat = regional?.Pressure >= 12;
+        var unstable = a.Politics?.Power is { Stability: < 38 } or { Legitimacy: < 32 };
+        var tension = domestic ? (fragile || divided) && (unstable || unrest || divided && safety < 45 || localThreat) :
+            localThreat || hostility >= (recurrent ? 48 : 40) || grievance >= 22 && hostility >= 20;
+        var chance = recurrent ? .004 / (1 + (dispute.EarlierWars?.Length ?? 0)) : domestic ? .0025 : .0065;
+        if (localThreat) chance += Math.Min(.15, regional!.Pressure * .0017);
+        var mutualDeterrent = !domestic && _nuclear.Contains(a.Id) && _nuclear.Contains(b.Id);
+        var dependence = domestic ? 0 : _trade.GetValueOrDefault(BilateralDiplomacy.Key(a.Id, b.Id));
+        if (mutualDeterrent) chance *= .35;
+        chance *= 1 - .6 * dependence;
+        if (dispute.PeaceOn is { } pastPeace)
+        {
+            var years = (date.DayNumber - pastPeace.DayNumber) / 365.25;
+            var memory = Math.Exp(-years / 8);
+            var burden = Math.Min(1, (dispute.Chronicle?.Days ?? 0) / 90d);
+            chance *= 1 - .65 * memory * burden;
+            if (dispute.Chronicle?.Agreement is { Recognition: < 50 }) chance *= 1 + .4 * memory;
+        }
+        var rivalry = domestic ? null : issues.Rivalry(a.Id, b.Id);
+        if (rivalry is { HybridMonths: >= 3, Pressure: >= 12 })
+        {
+            // An ongoing campaign can rupture relations before the official score turns hostile.
+            tension = true;
+            chance *= 1 + Math.Min(2, rivalry.HybridMonths / 6d);
+        }
         var incident = !active && !dormant && tension &&
             forces.GetValueOrDefault(a.Id)?.ActivePersonnel > 0 && forces.GetValueOrDefault(b.Id)?.ActivePersonnel > 0 &&
             Draw(dispute.Id, date, "crisis") < chance;
@@ -79,16 +125,25 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         if (incident && previous <= 0)
             cause = (divided, domestic, grievance, recurrent) switch
             {
+                (_, _, _, _) when localThreat => regional!.Cause,
                 (true, _, _, _) => "Regional disparities prompt demands for autonomy",
                 (_, true, _, _) => "Domestic dispute amid weak public confidence",
+                (_, _, _, _) when rivalry is { Pressure: >= 12 } => rivalry switch
+                {
+                    { Exposed: true } => "Foreign interference exposed",
+                    { AlliancePressure: >= 25 } => "Expansion of a rival alliance",
+                    { AccessLoss: >= 25 } => "Loss of foreign basing rights",
+                    { Realignment: >= 20 } => "Regional political realignment",
+                    _ => "Dispute over regional influence and territory"
+                },
                 (_, _, >= 12, _) => "Unresolved economic restrictions",
                 (_, _, _, true) => "Disputed terms of the previous settlement",
                 _ => "Diplomatic rupture over regional authority"
             };
         var concessions = (a.Institutions?.Practice.Axes.Decentralization ?? 50) / 100;
-        var talks = domestic ? 0.18 + 0.2 * concessions : 0.26;
+        var talks = domestic ? .22 + .24 * concessions : .28 + .15 * dependence + (mutualDeterrent ? .16 : 0);
         var pressure = active ? previous : dormant ? 0 : incident ? Math.Min(100, previous + 45)
-            : Math.Clamp(previous + (tension ? 12 : -16) -
+            : Math.Clamp(previous + (tension ? 12 - 3 * dependence - (mutualDeterrent ? 3 : 0) : -16) -
                 (Draw(dispute.Id, date, "talks") < talks ? 30 : 0), 0, 100);
         var age = pressure > 0 ? (old?.Months ?? 0) + 1 : 0;
         var politics = new ConflictPolitics(cause, pressure, age, dispute.ObjectiveA, dispute.ObjectiveB,

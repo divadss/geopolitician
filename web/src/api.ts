@@ -1740,6 +1740,17 @@ export interface SecurityProfile {
   periodEvidence: { kind: string; on: string; title: string; source: string }[]
   coalitionInvolvement: { battleId: string; war: string; regionId: string; region: string; status: string; ally: string;
     joinedOn: string; leftOn: string | null; reason: string }[]
+  geopolitics?: {
+    reviewedOn: string; majorPower: boolean; revisionism: number; orientation: number; influence: number
+    partner: string | null; partners: string[]
+    areas?: { name: string; kind: string; share: number; tension: number; control: number; partner: string }[]
+    incidents?: { on: string; cause: string; organization: string | null; region: string; partner: string }[]
+    groups?: { name: string; region: string; strength: number; support: number; lastIncident: string | null }[]
+    protection?: { stage: string; since: string; reliefUsd: number; region: string; intervention: string | null }[]
+    issues: { actor: string; target: string; region: string | null; claim: number; baseValue: number
+      accessLoss: number; minorityGrievance: number; alliancePressure: number; realignment: number
+      exposed: boolean; sponsoring: boolean }[]
+  } | null
   relationships?: { countryId: string; country: string; towardPartner: number; fromPartner: number }[]
   relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number; modeled?: boolean;
     objective: string; counterpartObjective: string
@@ -1750,7 +1761,9 @@ export interface SecurityProfile {
       timeline: { on: string; decision: string }[]
       responses: { countryId: string; decision: string; basis: string; on: string }[] }
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
-    campaign?: { id: string; initiators: string[]; allies: string[]; maritimeDays: number; contactDays: number } | null
+    campaign?: { id: string; initiators: string[]; allies: string[]; maritimeDays: number; contactDays: number
+      operation?: string | null; destination?: string | null; stagingCountry?: string | null
+      airDays?: number; landingDays?: number } | null
     noFront?: boolean; phase?: string; quietDays?: number; rounds?: number; seaContactDays?: number
     lastConsultation: string | null; openingSource: string | null;
     escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]

@@ -6,7 +6,12 @@ public sealed record AdministrationAgreement(string Id, string RegionId, string 
     DateOnly EffectiveOn, string Basis, string? DisputeId = null, bool TransferAccounts = true);
 
 public sealed record RegionalAdministration(string RegionId, string RecognizedTerritory, string Administrator,
-    string AccountingAuthority, string AgreementId, DateOnly EffectiveOn, string Basis, string? Sovereign = null);
+    string AccountingAuthority, string AgreementId, DateOnly EffectiveOn, string Basis, string? Sovereign = null)
+{
+    public const string CessionBasis = "Ratified territorial clause of the peace agreement.";
+    [global::System.Text.Json.Serialization.JsonIgnore]
+    public bool Unilateral => AgreementId.StartsWith("unilateral-", StringComparison.Ordinal);
+}
 
 public sealed record RegionalOccupation(string RegionId, string Sovereign, string Controller, string DisputeId,
     string WarId, string BattleId, DateOnly Since, DateOnly? CessionOn = null, string? SettlementEventId = null)

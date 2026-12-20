@@ -10,6 +10,42 @@ internal static class TerritorialSettlement
         RandomEventCalendar.Sample(seed, date, "autonomy-settlement", area) <
             Math.Clamp(.006 + (autonomy - .88) * .006 + (72 - support) * .0002, .001, .04);
 
+    private static bool CanAnnex(Scenario scenario, WorldState world, RegionalMovement m, RegionalRivalry offer)
+    {
+        if (m.Phase is not ("Frozen" or "Insurgency") || m.Support < 65 || m.Control < 75 || m.Years < 2 ||
+            offer.HybridMonths < 6 || offer.Pressure < 25 || offer.Actor == m.Parent) return false;
+        var security = world.Security!;
+        var actor = offer.Actor;
+        var order = world.Constitution!.Order!;
+        var parent = world.Countries.First(c => c.Id == m.Parent);
+        var home = scenario.Countries.First(c => c.Id == m.Parent);
+        var claimant = world.Countries.First(c => c.Id == actor);
+        if (parent.Politics?.Power is not ({ Stability: < 34 } or { Legitimacy: < 28 }) ||
+            claimant.GovernmentSupport < 45 || claimant.Budget?.Cash is not > 0 ||
+            security.Geopolitics!.Policies.FirstOrDefault(p => p.Country == actor)?.Revisionism is not >= 60 ||
+            security.Defense.FirstOrDefault(f => f.CountryId == actor) is not { ActivePersonnel: > 0 } or
+                { Governance.CanAuthorize: false } ||
+            order.Status(actor)?.Lost == true || order.Status(m.Parent)?.Lost == true ||
+            world.Constitution.Federations.Any(f => f.Members.Contains(actor) || f.Members.Contains(m.Parent)) ||
+            (security.DefensePacts ?? []).Any(p => p.DissolvedOn == null && p.Members.Contains(actor) && p.Members.Contains(m.Parent)) ||
+            security.Disputes.Any(d => d.WarSince != null && d.PeaceOn == null &&
+                (d.Involves(actor) || d.Involves(m.Parent))) ||
+            !home.Regions.Any(r => r.Id == m.Region) || home.Regions.MaxBy(r => r.Population)?.Id == m.Region ||
+            !home.Regions.Any(r => r.Id != m.Region && !(security.Administration ?? []).Any(a => a.RegionId == r.Id) &&
+                !(security.Occupations ?? []).Any(o => o.RegionId == r.Id) &&
+                !world.Constitution.States.Any(s => s.Regions.Contains(r.Id)))) return false;
+        var tie = HistoricalInterest.World2000.Any(h => h.Actor == actor && h.Region == m.Region &&
+            (h.Claim > 0 || h.Memory >= .5));
+        if (!tie && m.Partner != actor && (m.FundingUsd <= 0 || m.Memory < .5)) return false;
+        var land = scenario.Countries.First(c => c.Id == actor).Regions.Select(r => r.Id).ToHashSet();
+        var adjacent = (scenario.Security?.FormationNetwork?.Links ?? []).Any(l => !l.SeaCrossing &&
+            (l.From == m.Region && land.Contains(l.To) || l.To == m.Region && land.Contains(l.From)));
+        var nearby = security.Stations?.Agreements.Any(a => a.Guest == actor && a.Host == m.Parent &&
+            a.Region == m.Region && a.Ended == null && a.From <= world.Date && a.Until >= world.Date) == true;
+        return (adjacent || nearby && offer.BaseValue > 0) &&
+            RandomEventCalendar.Sample(scenario.EventSeed, world.Date, "unilateral-annexation", m.Region) < .02;
+    }
+
     internal static WorldState Close(Scenario scenario, WorldState world)
     {
         if (world.Security is not { } security || world.Constitution?.Order is not { } order) return world;
@@ -46,10 +82,36 @@ internal static class TerritorialSettlement
         var previousBuffers = security.BufferRegions ?? [];
         var movements = order.Movements.ToBuilder();
         var countries = world.Countries.ToBuilder();
+        var offers = (security.Geopolitics?.Rivalries ?? []).Where(r => r.Sponsoring && r.Region != null)
+            .ToDictionary(r => (r.Target, r.Region!));
+        var transferred = new HashSet<string>();
         for (int i = 0; i < movements.Count; i++)
         {
             var m = movements[i];
-            if (m.Phase == "Insurgency" && m.Sponsor != null)
+            var offer = offers.GetValueOrDefault((m.Parent, m.Region));
+            if (security.Geopolitics != null)
+            {
+                if (m.Phase is not ("Insurgency" or "Frozen" or "Petition" or "Autonomy") ||
+                    administrators.ContainsKey(m.Region) || occupied.ContainsKey(m.Region) ||
+                    (security.ContestedControl ?? []).Any(c => c.RegionId == m.Region) ||
+                    previousBuffers.Contains(m.Region) || previous.GetValueOrDefault(m.Region)?.Demilitarized == true ||
+                    world.Constitution.States.Any(s => s.Regions.Contains(m.Region))) offer = null;
+                movements[i] = m = m with { Sponsor = offer?.Actor };
+            }
+            if (offer != null && !transferred.Contains(m.Parent) && CanAnnex(scenario, world, m, offer))
+            {
+                // Civil accounts change hands once. International title remains with the parent.
+                administrators[m.Region] = new(m.Region, m.Parent, offer.Actor, offer.Actor,
+                    "unilateral-" + m.Region, date, "Unilateral territorial claim", m.Parent);
+                security = security with { Administration = [.. administrators.Values] };
+                transferred.Add(m.Parent);
+                movements.RemoveAt(i--);
+                events.Add(new($"{date:yyyyMMdd}/annex/{m.Region}", "annexation_claim", date, offer.Actor, m.Region,
+                    "Unilateral territorial claim", "Regional control changed without a declaration of war. Sovereignty remains disputed.",
+                    null, PartnerCountryId: m.Parent));
+                continue;
+            }
+            if ((offer != null || m.Phase == "Insurgency") && m.Sponsor != null)
             {
                 var country = countries.FirstOrDefault(c => c.Id == m.Sponsor);
                 if (country?.Budget is { Cash: > 0 } budget)
@@ -93,8 +155,12 @@ internal static class TerritorialSettlement
         }
         foreach (var a in administrators.Values.Where(a => a.Administrator != (a.Sovereign ?? a.RecognizedTerritory) &&
             !occupied.ContainsKey(a.RegionId)))
-            Zone(a.RegionId, a.Sovereign ?? a.RecognizedTerritory, a.Administrator, 1, "Civil administration",
-                a.Administrator, date.DayNumber - a.EffectiveOn.DayNumber < 365, [a.RecognizedTerritory, a.Administrator]);
+        {
+            var unilateral = a.Unilateral;
+            Zone(a.RegionId, a.Sovereign ?? a.RecognizedTerritory, a.Administrator, 1,
+                unilateral ? "Annexation claimed" : "Civil administration", a.Administrator,
+                !unilateral && date.DayNumber - a.EffectiveOn.DayNumber < 365, [a.RecognizedTerritory, a.Administrator]);
+        }
         foreach (var contest in security.ContestedControl ?? [])
         {
             var claims = contest.Claimants.ToImmutableArray();

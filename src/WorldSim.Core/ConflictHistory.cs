@@ -18,7 +18,15 @@ public sealed record PoliticalFaction(string Name, double Support, double Consen
 public sealed record Settlement(string Terms, bool Autonomy, bool Observers, double Recognition,
     string? Payer, double ReparationsUsd, double PaidUsd = 0);
 public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray<string> Initiators,
-    ImmutableArray<string> Allies, ImmutableArray<string> Engaged, int MaritimeDays = 0);
+    ImmutableArray<string> Allies, ImmutableArray<string> Engaged, int MaritimeDays = 0)
+{
+    public string? LandingBattle { get; init; }
+    public string? Destination { get; init; }
+    public string? StagingCountry { get; init; }
+    public string? Operation { get; init; }
+    public int AirDays { get; init; }
+    public int LandingDays { get; init; }
+}
 public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,
     ImmutableArray<PoliticalFaction> Factions, ImmutableArray<ConflictMonth> Timeline,

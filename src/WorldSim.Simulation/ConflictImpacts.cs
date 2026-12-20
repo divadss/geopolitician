@@ -115,7 +115,9 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 if (war.PeaceOn != null || war.Campaign is not { Engaged.IsEmpty: false } campaign ||
                     !campaign.Engaged.Contains(campaign.Defender) || !_countries.TryGetValue(campaign.Defender, out var host)) continue;
                 var previous = previousDay.Disputes.FirstOrDefault(d => d.Id == war.Id)?.Campaign;
-                if (campaign.MaritimeDays > (previous?.MaritimeDays ?? 0)) continue;
+                if (campaign.Operation == "Maritime" || campaign.MaritimeDays > (previous?.MaritimeDays ?? 0)) continue;
+                // Mapped land combat is already accounted for by battle reports.
+                if (campaign.Destination != null && campaign.AirDays <= (previous?.AirDays ?? 0)) continue;
                 var situation = state.CivilConflicts?.FirstOrDefault(c => c.CountryId == host.Id && c.ResolvedOn == null);
                 var local = situation?.Regions.ToDictionary(r => r.RegionId);
                 var areas = host.Regions.Select(r => r.Id);
@@ -124,6 +126,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     areas = areas.Except(administration.Where(a => a.Sovereign != null && a.Sovereign != host.Id)
                         .Select(a => a.RegionId)).Union(administration.Where(a => a.Sovereign == host.Id).Select(a => a.RegionId));
                 }
+                if (campaign.Destination != null) areas = areas.Where(id => id == campaign.Destination);
                 foreach (var id in areas)
                 {
                     var area = local?.GetValueOrDefault(id);
@@ -184,10 +187,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             weights[region] = weight;
         }
         // Credit continuity only on affected days after the civil response began.
-        if (state.Intelligence != null)
+        if (state.Intelligence != null || state.Geopolitics is { Protection.Length: > 0 })
             foreach (var (region, intensity) in weights)
             {
                 var continuity = relief.GetValueOrDefault(region).Rate;
+                var aid = state.Geopolitics?.Protection.FirstOrDefault(p => p.Region == region)?.ReliefUsd ?? 0;
+                // Emergency care complements local capacity, capped at the unmet fraction.
+                continuity += (1 - continuity) * Math.Min(.25, aid * .1);
                 if (continuity <= 0) continue;
                 var entry = records[region];
                 records[region] = entry with { ProtectedCareDays = entry.ProtectedCareDays + intensity * continuity };

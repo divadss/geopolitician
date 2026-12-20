@@ -12,7 +12,7 @@ public sealed partial class WorldEngine
             return world;
         var date = world.Date;
         var previous = prior.CivilConflicts ?? [];
-        var hosts = prior.Disputes.Where(d => d.Campaign != null && d.Chronicle?.FirstContact != null &&
+        var hosts = prior.Disputes.Where(d => d.Campaign is { Operation: null } && d.Chronicle?.FirstContact != null &&
             (d.PeaceOn == null || d.PeaceOn >= date.AddMonths(-1))).ToLookup(d => d.Campaign!.Defender);
         if (hosts.Count == 0 && previous.All(c => c.ResolvedOn != null)) return world;
         var contacts = (prior.CivilianImpacts ?? []).Where(i => i.Reports != null)
