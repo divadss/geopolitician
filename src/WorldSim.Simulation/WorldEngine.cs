@@ -168,7 +168,7 @@ public sealed partial class WorldEngine
         _publicServices = sameMap?._publicServices ?? (scenario.PublicServices is { } services ? new PublicServiceModel(scenario, services, regionIndex) : null);
         _civilTransport = sameMap?._civilTransport ?? (scenario.CivilTransport is { } transport ? new CivilTransportNetwork(scenario, transport) : null);
         _publicInvestment = sameMap?._publicInvestment ?? (scenario.PublicInvestment is { } publicInvestment ? new(scenario, publicInvestment, regionIndex) : null);
-        _security = scenario.Security is { } security ? new SecuritySimulation(scenario, security) : null;
+        _security = scenario.Security is { } security ? new SecuritySimulation(scenario, security, Parameters) : null;
         _migration = sameMap?._migration ?? (scenario.Migration is { } migration ? new(scenario, migration, regionIndex) : null);
         _technology = sameMap?._technology ?? new(scenario);
         var banking = (scenario.Banking ?? []).ToDictionary(item => item.CountryId, StringComparer.Ordinal);
@@ -629,7 +629,7 @@ public sealed partial class WorldEngine
         var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping, mobility?.FreightFactors);
         var transportFuel = mobility?.Measure(industrialTrade, tourism?.State, food?.Market);
         var construction = new PowerConstruction();
-        var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel, customs, construction);
+        var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel, customs, construction, Parameters(month));
         if (customs != null && industrialTrade != null)
             SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market, power);
         var securityStateForApproval = (state.Security?.Defense ?? []).ToDictionary(f => f.CountryId, f => f.Burden);
@@ -991,7 +991,7 @@ public sealed partial class WorldEngine
                 {
                     Safety = civic.Settle(reviewed, month, people > 0 ? purchasingPower / people : 0,
                         publicServices - publicMaintenance + alternativeServices, civicCause, notices, people, authority,
-                        randomEvents?.Get("safety", index).Delta ?? 0, _scenario.GlobalCalibration ? realServices : null, previous),
+                        randomEvents?.Get("safety", index).Delta ?? 0, _scenario.GlobalCalibration ? realServices : null, previous, Parameters(month).CrimeResponse),
                 };
             }
             if (disruptionTransfers > 0)
@@ -1066,7 +1066,7 @@ public sealed partial class WorldEngine
         timer.Next("regional-accounts");
         ImmutableArray<CountryState> settledCountries = [.. countries];
         currencies = CloseMonetaryFacilities(currencies, settledCountries, date, conversions);
-        var migration = _migration?.Close(state, funded, month, date, events) ?? state.Migration;
+        var migration = _migration?.Close(state, funded, month, date, events, Parameters(month).MigrationScale) ?? state.Migration;
         if (funded?.Transport is { } transport)
             funded = funded with { Transport = transport with { Exposure = [] } };
         if (randomEvents is not null) funded = randomEvents.ApplyRelations(funded);

@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class ConflictEvolution(Scenario scenario)
+internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     internal const int QuietPeriod = 90;
 
@@ -45,7 +45,7 @@ internal sealed class ConflictEvolution(Scenario scenario)
         // Distant delegations still meet during contact. A sustained deadlock gradually loses support.
         var momentum = remote ? Math.Min(6, h.Rounds * .13) - (h.FirstContact != null ? 2 : 0) : 0;
         double Vote(double prior, double publicSupport, string party) => Math.Clamp(prior +
-            (round ? 3 + momentum + mediation * .45 + fatigue + (.5 - publicSupport / 100) * 5 + (h.QuietDays > 30 ? 4 : 0) - resistance : 0)
+            (round ? CalibrationParameters.AtClose(tuning, date, scenario.Start).PeaceMomentum + momentum + mediation * .45 + fatigue + (.5 - publicSupport / 100) * 5 + (h.QuietDays > 30 ? 4 : 0) - resistance : 0)
             + 12 * (Draw(d.Id, date, party) - .5), 0, 100);
         var consentA = Vote(h.ConsentA, a.GovernmentSupport, "delegation-a");
         var consentB = Vote(h.ConsentB, support, "delegation-b");

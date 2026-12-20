@@ -17,8 +17,8 @@ public sealed partial class WorldEngine
             if (g.FundingUsd > 0 || g.Patron is not { } patron || !_countryIndex.TryGetValue(patron, out var index) ||
                 countries[index].Budget is not { Cash: > 0 } budget) continue;
             var quote = world.Currencies[_countryCurrencies[index]].UnitsPerDollar;
-            var grant = Math.Min(.00005 * budget.Cash / quote, .002 * g.Strength + .1);
-            countries[index] = countries[index] with { Budget = budget with { Cash = budget.Cash - grant * quote } };
+            var grant = Math.Min(.00005 * budget.GrantCapacity / quote, .002 * g.Strength + .1);
+            countries[index] = countries[index] with { Budget = budget.PayGrant(grant * quote) };
             actors[i] = g with { FundingUsd = grant };
         }
         var crises = geo.Protection.ToBuilder();
@@ -28,8 +28,8 @@ public sealed partial class WorldEngine
             if (p.ReliefUsd > 0 || p.Intervening is not { } donor || !_countryIndex.TryGetValue(donor, out var index) ||
                 countries[index].Budget is not { Cash: > 0 } budget) continue;
             var quote = world.Currencies[_countryCurrencies[index]].UnitsPerDollar;
-            var grant = Math.Min(.0001 * budget.Cash / quote, Math.Min(2.5, .002 * p.CivilianDeaths));
-            countries[index] = countries[index] with { Budget = budget with { Cash = budget.Cash - grant * quote } };
+            var grant = Math.Min(.0001 * budget.GrantCapacity / quote, Math.Min(2.5, .002 * p.CivilianDeaths));
+            countries[index] = countries[index] with { Budget = budget.PayGrant(grant * quote) };
             crises[i] = p with { ReliefUsd = grant };
         }
         // An incident can put a previously peaceful, distant pair on the diplomatic

@@ -1,4 +1,4 @@
-"""Search bounded economic parameters in offline, paired World 2000 audits."""
+"""Search bounded simulation parameters in offline, paired World 2000 audits."""
 import argparse
 import contextlib
 import io
@@ -142,7 +142,13 @@ def search(a):
                 table.append([name, i, "", "accounting", *([""] * len(reference))])
                 write(a.out, "trials", "parameter trial loss flags " + " ".join(reference), table)
                 continue
-            paired(original, candidate)
+            try:
+                paired(original, candidate)
+            except ValueError as exc:
+                print(f"Trial {i} rejected: {exc}", flush=True)
+                table.append([name, i, "", "coverage", *([""] * len(reference))])
+                write(a.out, "trials", "parameter trial loss flags " + " ".join(reference), table)
+                continue
             result = scores(candidate, a.start, a.split)
             flags = limits(candidate) + guard(reference, result, a.tolerance)
             loss = mean(result.values())
@@ -162,7 +168,7 @@ def search(a):
             write(a.out, "sensitivity", "parameter trial perturbation metric delta slope", sensitivity)
         write(a.out, "frontier", "parameter trial loss flags " + " ".join(reference), frontier(table))
         if best is None:
-            raise TrialViolation("No candidate passed the accounting checks")
+            raise TrialViolation("No candidate passed the accounting and coverage checks")
         rank, params, flags, fitted = best
         # Freeze the candidate before advancing any simulation to the holdout.
         dump(a.out / "proposed.json", params)

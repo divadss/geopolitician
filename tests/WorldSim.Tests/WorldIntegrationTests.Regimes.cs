@@ -58,9 +58,12 @@ public sealed partial class WorldIntegrationTests
         var victory = attempts.First(seed => Draw(seed, "garrison") < .2);
         var failed = ReviewOrder(vulnerable, new(), defeat);
         Assert.Contains(failed.Institutions!.Government!.History, h => h.Reason == "Coup attempt defeated");
+        Assert.False(RegimeState.TookPower(failed, date));
         Assert.NotNull(failed.ExecutiveCycle);
         var result = ReviewOrder(vulnerable, new(), victory);
         var g = result.Institutions!.Government!;
+        Assert.True(RegimeState.TookPower(result, date));
+        Assert.False(RegimeState.TookPower(result, date.AddDays(1)));
         Assert.Equal(Junta, g.Authority);
         Assert.Equal(Closed, g.Level);
         Assert.Null(result.ExecutiveCycle);

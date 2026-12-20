@@ -54,6 +54,11 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public DateOnly? LastFraud { get; init; }
     public DateOnly? LastConvention { get; init; }
     public ImmutableArray<RegimeChange> History { get; init; } = [];
+    // The contest is cleared on transfer. Only a dated takeover counts, including
+    // a second coup inside a junta. Failed attempts never set LastCoup.
+    public static bool TookPower(CountryState country, DateOnly on) =>
+        country.Institutions?.Government?.LastCoup == on;
+
     public bool Suspended => Authority is Junta or Interim or Occupation or Collapse;
     public bool Military => Authority is Junta or "Military government";
     public bool Democracy => Level is Electoral or Liberal;

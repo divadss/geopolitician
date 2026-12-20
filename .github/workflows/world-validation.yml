@@ -5,6 +5,7 @@ on:
       - 'src/**'
       - 'data/**'
       - 'scripts/*world*.py'
+      - 'web/src/rankings.ts'
       - 'docs/calibration/world-*.csv'
       - '.github/workflows/world-validation.yml'
       - 'global.json'
@@ -43,6 +44,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - run: python scripts/test-world-domains.py
       - run: python scripts/test-world-validation.py
       - run: python scripts/test-world-ensemble.py
       - run: python scripts/test-world-optimizer.py
@@ -53,7 +55,11 @@ jobs:
           if (( YEARS >= 26 )); then baseline=docs/calibration/world-results-2025.csv; fi
           python scripts/world-validation.py --years "$YEARS" --out .local/validation --baseline "$baseline"
       - name: Verify the annual accounting decomposition
-        run: python scripts/world_metrics.py --reports .local/validation/audit.json --out .local/validation
+        run: |
+          python scripts/world_metrics.py --reports .local/validation/audit.json --out .local/validation
+          test -s .local/validation/domain-drift.csv
+          test -s .local/validation/country-quality.csv
+          dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll calibration-parameters > .local/validation/parameters.json
       - name: Compare three seeds over the first five years
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.years == '5')
         run: |
@@ -65,5 +71,7 @@ jobs:
         if: always()
         with:
           name: world-${{ env.YEARS }}-years
-          path: .local/validation/**/*.csv
+          path: |
+            .local/validation/**/*.csv
+            .local/validation/parameters.json
           if-no-files-found: warn

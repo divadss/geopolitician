@@ -105,12 +105,9 @@ internal static class HorizonAudit
                     if (s.Since > start) splits.Add(s.Id);
                 foreach (var f in world.Constitution?.Federations ?? [])
                     if (f.Since > start) unions.Add(f.Id);
-                var prior = before.Countries.ToDictionary(c => c.Id);
                 foreach (var c in world.Countries)
                 {
-                    if (c.Politics?.Power.Contest is { Winner: "Senior officers" or "Security services" } contest &&
-                        contest.Winner == contest.Challenger && prior.GetValueOrDefault(c.Id)?.Politics?.Power.Contest?.Winner == null)
-                        coups++;
+                    if (RegimeState.TookPower(c, world.Date)) coups++;
                     if (c.Development?.Observation is not { } o || o.Published != world.Date) continue;
                     var a = ledger.GetValueOrDefault(c.Id);
                     ledger[c.Id] = (a.Births + o.Births, a.Deaths + o.Deaths, a.Net + o.NetMigration, a.Months + 1);

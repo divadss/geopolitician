@@ -24,7 +24,7 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
 
     public SafetyState Settle(SafetyState state, DateOnly month, double purchasingPower, double publicSpending,
         WorldEvent? cause, ImmutableArray<WorldEvent>.Builder events, long population, string authority = "National government",
-        double safetyChange = 0, double? realPublicSpending = null, CountryState? prior = null)
+        double safetyChange = 0, double? realPublicSpending = null, CountryState? prior = null, double riskResponse = .25)
     {
         var closedOn = month.AddMonths(1);
         var initialPower = (country.Opening ?? OpeningStatistics.Default).PurchasingPower;
@@ -62,7 +62,7 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         for (var index = 0; index < Categories.Length; index++)
         {
             var random = new Random(unchecked(seed * 31 + index));
-            var risk = Economy.Adjust(previous?.Crime[index].Risk ?? 1, Math.Clamp(1 + deviations[index], 0.5, 2), 0.25);
+            var risk = Economy.Adjust(previous?.Crime[index].Risk ?? 1, Math.Clamp(1 + deviations[index], 0.5, 2), riskResponse);
             var occurs = Poisson(random, population * monthShare * rates[index] * risk / 100_000);
             var reports = Binomial(random, occurs, reporting);
             var recorded = Binomial(random, reports, recording);

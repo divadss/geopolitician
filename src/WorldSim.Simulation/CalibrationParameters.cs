@@ -7,6 +7,12 @@ namespace WorldSim.Simulation;
 internal sealed record CalibrationParameters
 {
     internal static readonly CalibrationParameters Default = new();
+
+    // An audit checkpoint at January 1 includes the last daily transition of
+    // December. A resumed probe must apply the same parameters as a full run.
+    internal static CalibrationParameters AtClose(Func<DateOnly, CalibrationParameters>? tuning, DateOnly date, DateOnly start) =>
+        tuning?.Invoke(date > start ? date.AddDays(-1) : date) ?? Default;
+
     public double ImportResponse { get; init; } = .14;
     public double ExportResponse { get; init; } = .12;
     public double LabourMobility { get; init; } = .045;
@@ -19,6 +25,31 @@ internal sealed record CalibrationParameters
     public double CreditShare { get; init; } = .12;
     public double FarmExpansion { get; init; } = .90;
     public double FarmRationing { get; init; } = .52;
+
+    public double BirthScale { get; init; } = 1;
+    public double MortalityScale { get; init; } = 1;
+    public double MigrationScale { get; init; } = 1;
+    public double UrbanizationScale { get; init; } = 1;
+    public double PowerEfficiencyGain { get; init; } = 0.00075;
+    public double ExtractionPriceResponse { get; init; } = 0.16;
+    public double CareImpact { get; init; } = 1;
+    public double EducationImpact { get; init; } = 1;
+    public double SkillRetention { get; init; } = 0.99;
+    public double HealthBurdenPersistence { get; init; } = 0.8;
+    public double CrimeResponse { get; init; } = 0.25;
+    public double CoupRisk { get; init; } = 1;
+    public double CoupSuccess { get; init; } = 0.435;
+    public double ReformRisk { get; init; } = 1;
+    public double ProtestResponse { get; init; } = 0.23;
+    public double UrbanFertilityGap { get; init; } = 0.24;
+    public double DefenseUtilization { get; init; } = 0.75;
+    public double FatalityScale { get; init; } = 1;
+    public double PeaceMomentum { get; init; } = 3;
+    public double NationalConflictPressure { get; init; } = .70;
+    public double RegionalIncidentRisk { get; init; } = 1;
+    public double HybridPressure { get; init; } = 1;
+    public double IntelligenceAdvantage { get; init; } = 0.003;
+    public double ElectionBias { get; init; } = 1;
 
     internal sealed record Range(double Minimum, double Maximum, double Initial);
     internal static readonly IReadOnlyDictionary<string, Range> Registry = new Dictionary<string, Range>
@@ -34,7 +65,31 @@ internal sealed record CalibrationParameters
         [nameof(CapitalWear)] = new(.002, .012, Default.CapitalWear),
         [nameof(CreditShare)] = new(0, .5, Default.CreditShare),
         [nameof(FarmExpansion)] = new(.3, 1.3, Default.FarmExpansion),
-        [nameof(FarmRationing)] = new(.1, .9, Default.FarmRationing)
+        [nameof(FarmRationing)] = new(.1, .9, Default.FarmRationing),
+        [nameof(BirthScale)] = new(0.9, 1.1, Default.BirthScale),
+        [nameof(MortalityScale)] = new(0.9, 1.1, Default.MortalityScale),
+        [nameof(MigrationScale)] = new(0.7, 1.3, Default.MigrationScale),
+        [nameof(UrbanizationScale)] = new(0.6, 1.4, Default.UrbanizationScale),
+        [nameof(PowerEfficiencyGain)] = new(0.0002, 0.0014, Default.PowerEfficiencyGain),
+        [nameof(ExtractionPriceResponse)] = new(0.06, 0.26, Default.ExtractionPriceResponse),
+        [nameof(CareImpact)] = new(0.6, 1.4, Default.CareImpact),
+        [nameof(EducationImpact)] = new(0.7, 1.3, Default.EducationImpact),
+        [nameof(SkillRetention)] = new(0.98, 0.999, Default.SkillRetention),
+        [nameof(HealthBurdenPersistence)] = new(0.65, 0.88, Default.HealthBurdenPersistence),
+        [nameof(CrimeResponse)] = new(0.1, 0.4, Default.CrimeResponse),
+        [nameof(CoupRisk)] = new(0.5, 1.5, Default.CoupRisk),
+        [nameof(CoupSuccess)] = new(0.32, 0.55, Default.CoupSuccess),
+        [nameof(ReformRisk)] = new(0.6, 1.4, Default.ReformRisk),
+        [nameof(ProtestResponse)] = new(0.13, 0.33, Default.ProtestResponse),
+        [nameof(UrbanFertilityGap)] = new(0.14, 0.34, Default.UrbanFertilityGap),
+        [nameof(DefenseUtilization)] = new(0.65, 0.85, Default.DefenseUtilization),
+        [nameof(FatalityScale)] = new(0.7, 1.3, Default.FatalityScale),
+        [nameof(PeaceMomentum)] = new(1, 5, Default.PeaceMomentum),
+        [nameof(NationalConflictPressure)] = new(.55, .90, Default.NationalConflictPressure),
+        [nameof(RegionalIncidentRisk)] = new(0.5, 1.5, Default.RegionalIncidentRisk),
+        [nameof(HybridPressure)] = new(0.6, 1.4, Default.HybridPressure),
+        [nameof(IntelligenceAdvantage)] = new(0.001, 0.005, Default.IntelligenceAdvantage),
+        [nameof(ElectionBias)] = new(0.5, 1.5, Default.ElectionBias)
     };
 
     internal static CalibrationParameters Read(string json)

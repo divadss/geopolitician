@@ -134,7 +134,20 @@ public sealed record BudgetAccounts(
     public double CustomsSettlement { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double SupplementaryShare { get; init; }
-    public double PrimaryBalance => Revenue + CustomsSettlement + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
+    // Grants to foreign non-state actors are paid after domestic settlement.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ExternalGrantsPaid { get; init; }
+    [JsonIgnore]
+    public double GrantCapacity => Math.Max(0, Cash - StabilizationFund);
+
+    public BudgetAccounts PayGrant(double amount)
+    {
+        if (!double.IsFinite(amount) || amount < 0 || amount > GrantCapacity)
+            throw new ArgumentOutOfRangeException(nameof(amount));
+        return this with { Cash = Cash - amount, ExternalGrantsPaid = ExternalGrantsPaid + amount };
+    }
+
+    public double PrimaryBalance => Revenue - ExternalGrantsPaid + CustomsSettlement + CompactNet + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }
 

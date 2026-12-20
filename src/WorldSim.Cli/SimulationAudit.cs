@@ -96,6 +96,7 @@ internal static class SimulationAudit
             regionRates = scenario.Countries.SelectMany(c => c.Regions.Select(_ => rates[c.CurrencyId])).ToArray();
             regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
         }
+        var domains = allCountries && scenario.Id == "world-2000" ? new DomainAudit(world.Security!) : null;
         while (world.Date < cutoff)
         {
             var previous = world;
@@ -132,14 +133,15 @@ internal static class SimulationAudit
                 if (item.Type == "war_opened")
                 {
                     episodes++;
-                    if (world.Security!.Disputes.Any(d => d.DomesticOpposition is not null && (d.Chronicle?.FirstContact ?? d.WarSince) == world.Date &&
-                        item.Id.EndsWith("-" + d.Id, StringComparison.Ordinal))) domestic++;
+                    if (DomainAudit.Domestic(world, item)) domestic++;
                 }
                 if (!item.Type.StartsWith("random_", StringComparison.Ordinal)) continue;
                 randomEvents++;
                 types.Add(item.Type);
             }
+            domains?.Day(world);
             if (world.Date.Day != 1) continue;
+            militaryTakeovers += world.Countries.Count(c => RegimeState.TookPower(c, world.Date));
             months++;
             if (world.Europe?.Settlement is { } eu)
                 Check(eu.Month == world.Date.AddMonths(-1) && eu.Paid <= eu.Ceiling + 1e-8 &&
@@ -178,6 +180,7 @@ internal static class SimulationAudit
                 }
             }
             var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+            domains?.Month(scenario, previous, world, presence);
             var population = openingPopulation + presence.Values.Sum();
             var births = (world.Security?.VitalBalances ?? []).Sum(item => item.TotalBirths);
             var ordinaryDeaths = (world.Security?.VitalBalances ?? []).Sum(item => item.TotalOrdinaryDeaths);
@@ -455,9 +458,6 @@ internal static class SimulationAudit
                         }
                     }
                     countryMonths++;
-                    if (country.Politics?.Power.Contest is { Winner: "Senior officers" or "Security services" } contest &&
-                        contest.Winner == contest.Challenger && prior.Politics?.Power.Contest?.Winner == null)
-                        militaryTakeovers++;
                     if (fiscal.Rating == "D")
                     {
                         if (prior.EconomyReport?.Treasury.Rating != "D") newDefaults++;
@@ -539,7 +539,7 @@ internal static class SimulationAudit
                 if (country.Budget is { } budget && prior.Institutions?.HasState != false)
                 {
                     var sources = (prior.Budget?.Cash ?? 0) + budget.Revenue + budget.CustomsSettlement + budget.CompactGrants + budget.CompactProjects + budget.EuropeanGrants + budget.NewBorrowing + budget.PaymentArrears;
-                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.CompactContribution + budget.EuropeanContribution + budget.Transfers + budget.Interest +
+                    var uses = budget.PublicConsumption + budget.PublicInvestment + budget.CompactContribution + budget.ExternalGrantsPaid + budget.EuropeanContribution + budget.Transfers + budget.Interest +
                         budget.BankEquityPurchase + budget.PrincipalRepaid + budget.ForeignFundPurchase + budget.Cash + (prior.Budget?.PaymentArrears ?? 0);
                     Check(budget.ForeignFundUsd >= 0 && budget.StabilizationFund >= 0 && budget.StabilizationFund <= budget.Cash, country.Id, "stabilization fund");
                     Check(Balanced(sources, uses) && Balanced(prior.Debt + budget.NewBorrowing +
@@ -621,6 +621,7 @@ internal static class SimulationAudit
                 samples.Add(new
                 {
                     world.Date,
+                    domains = world.Date.Month == 1 ? domains?.CloseYear() : null,
                     population,
                     energyTrade = world.Power?.Countries.Values is { } powerBooks ? new
                     {
@@ -663,7 +664,7 @@ internal static class SimulationAudit
                         turnout = world.Countries.Average(c => c.Politics?.Turnout),
                         stability = world.Countries.Average(c => c.Politics?.Power.Stability),
                         reforms = world.Countries.Count(c => c.Politics?.Bills.Any(b => b.Status == "In force") == true),
-                        regimes = world.Countries.Where(c => c.Politics != null).GroupBy(c => c.Politics!.Power.Regime)
+                        regimes = world.Countries.Where(c => c.Politics != null).GroupBy(c => c.Institutions?.Government?.Level ?? c.Politics!.Power.Regime)
                             .ToDictionary(g => g.Key, g => g.Count())
                     },
                     milestones = world.Countries.Sum(c => c.Development?.Milestones.Length ?? 0),
@@ -714,7 +715,7 @@ internal static class SimulationAudit
                             employment = year.Average(r => r.Employment),
                             support = year.Average(r => r.Support),
                             energyCoverage = year.Average(r => r.EnergyCoverage),
-                            regime = c.Politics?.Power.Regime,
+                            regime = c.Institutions?.Government?.Level ?? c.Politics?.Power.Regime,
                             stability = c.Politics?.Power.Stability,
                             yearEndGridShortfall = world.Power?.Countries.GetValueOrDefault(c.Id) is { Demand: > 0 } grid
                                 ? grid.Unserved / grid.Demand : (double?)null,

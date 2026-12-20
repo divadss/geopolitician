@@ -117,8 +117,8 @@ internal static class TerritorialSettlement
                 if (country?.Budget is { Cash: > 0 } budget)
                 {
                     var quote = world.Currencies.First(u => u.Id == scenario.Countries.First(c => c.Id == country.Id).CurrencyId).UnitsPerDollar;
-                    var grant = Math.Min(.0001 * budget.Cash / quote, 1 + .02 * m.LocalRevenueUsd);
-                    countries[countries.IndexOf(country)] = country with { Budget = budget with { Cash = budget.Cash - grant * quote } };
+                    var grant = Math.Min(.0001 * budget.GrantCapacity / quote, 1 + .02 * m.LocalRevenueUsd);
+                    countries[countries.IndexOf(country)] = country with { Budget = budget.PayGrant(grant * quote) };
                     movements[i] = m with { FundingUsd = m.FundingUsd + grant };
                 }
             }

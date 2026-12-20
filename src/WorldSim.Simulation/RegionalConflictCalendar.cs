@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 // Cross-border issues are reviewed before the monthly crisis ballot. The state stores
 // incidents that have already happened, not scheduled wars or future interventions.
-internal sealed class RegionalConflictCalendar(Scenario scenario)
+internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly Dictionary<string, string> _centres = scenario.Countries.ToDictionary(c => c.Id,
@@ -26,6 +26,7 @@ internal sealed class RegionalConflictCalendar(Scenario scenario)
         Func<string, string, double> opinion, Func<string, string, bool> allied,
         ImmutableArray<WorldEvent>.Builder events)
     {
+        var riskScale = CalibrationParameters.AtClose(tuning, date, scenario.Start).RegionalIncidentRisk;
         var old = state.Geopolitics;
         var policies = current.Policies.ToDictionary(p => p.Country);
         var incidents = (old?.Incidents ?? []).Where(i => date.DayNumber - i.On.DayNumber < 365 && i.Pressure > 2)
@@ -81,7 +82,7 @@ internal sealed class RegionalConflictCalendar(Scenario scenario)
             }
             areas.Add(new(a, b, area.Name, area.Region, area.Kind, area.Share, control, tension, date));
             if (active || date == scenario.Start || allied(a,b) || tension < 24 ||
-                Draw("regional-incident", area.Pair + area.Region) >= .00045 * tension) continue;
+                Draw("regional-incident", area.Pair + area.Region) >= .00045 * riskScale * tension) continue;
             var cause = area.Kind switch
             {
                 "Water" => "Shared river dispute", "Resources" => "Resource dispute",
@@ -99,7 +100,7 @@ internal sealed class RegionalConflictCalendar(Scenario scenario)
             if (d.WarSince != null && d.PeaceOn == null || !Live(d.SideA, d.SideB) || allied(d.SideA, d.SideB) ||
                 date == scenario.Start || Math.Min(d.AttitudeA, d.AttitudeB) > -15 ||
                 d.Id.StartsWith("opinion-", StringComparison.Ordinal) || !d.Id.StartsWith("relations-", StringComparison.Ordinal) ||
-                Draw("border-incident", d.Id) >= .004) continue;
+                Draw("border-incident", d.Id) >= .004 * riskScale) continue;
             var region = _borders.GetValueOrDefault(BilateralDiplomacy.Key(d.SideA, d.SideB));
             if (region != null) Record(d.SideA, d.SideB, region, "Border incident", 18);
         }
@@ -132,7 +133,7 @@ internal sealed class RegionalConflictCalendar(Scenario scenario)
                     opinion(p.Country, g.Rival) < -35 && countries[p.Country].Budget?.Cash > 0 &&
                     opinion(p.Country, g.Host) >= 0).OrderBy(p => opinion(p.Country, g.Rival)).FirstOrDefault()?.Country;
             var attack = date > scenario.Start && strength > 20 && !peace && g.QuietMonths >= 2 &&
-                Draw("armed-incident", g.Id) < .00042 * strength * Math.Clamp((120 - safety) / 70, .4, 1.5);
+                Draw("armed-incident", g.Id) < .00042 * riskScale * strength * Math.Clamp((120 - safety) / 70, .4, 1.5);
             if (attack)
             {
                 Record(g.Rival, g.Host, g.Region, "Terrorist incident", 18 + .4 * strength, g.Name);

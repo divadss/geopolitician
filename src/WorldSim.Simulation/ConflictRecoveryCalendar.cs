@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition)
+internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     private readonly RegionalServicePolicies _regional = new(scenario, definition);
     private readonly Dictionary<string, int> _home = scenario.Countries.SelectMany((country, index) =>
@@ -76,7 +76,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                 presence ??= DisplacementLedger.PresenceChanges(state, migration);
                 var residence = recovery.ResidentRegionId;
                 var residents = Math.Max(0, _population[residence] + presence.GetValueOrDefault(residence) - 1);
-                var expectedDeaths = recovery.EstimatedFatalShare is { } share ? lost * share + old.FatalRemainder : recovery.DeathsPerActiveDay;
+                var expectedDeaths = recovery.EstimatedFatalShare is { } share ? lost * Math.Min(1, share * CalibrationParameters.AtClose(tuning, date, scenario.Start).FatalityScale) + old.FatalRemainder : recovery.DeathsPerActiveDay;
                 var deaths = (int)Math.Min(residents, Math.Min(lost, Math.Floor(expectedDeaths)));
                 // Mutually exclusive cases. Existing saves have only medical cohorts.
                 var survivors = lost - deaths;
@@ -348,6 +348,9 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             }
             // Lost family income and uncertainty defer births even without local physical damage.
             var countryId = scenario.Countries[_home[rate.RegionId]].Id;
+            var calibration = tuning?.Invoke(month) ?? CalibrationParameters.Default;
+            birthRate *= calibration.BirthScale;
+            deathRate *= calibration.MortalityScale;
             var beforeConflict = deathRate;
             var burden = scenario.Id == "world-2000" ? Math.Clamp(exposure.GetValueOrDefault(rate.RegionId), 0, 1) : 0;
             birthRate *= 1 - Math.Max(disruptions.GetValueOrDefault(countryId), .14 * burden);

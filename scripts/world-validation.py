@@ -9,6 +9,8 @@ from datetime import date
 from pathlib import Path
 from statistics import median, quantiles
 
+import world_domains
+
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "docs/calibration/world-reference.csv"
 SCENARIO = ROOT / "data/scenarios/00-world.json"
@@ -241,10 +243,13 @@ def validate(report, destination, baseline=None):
             writer.writerow(["id", "metric", "absolute_error_2004"])
             for (code, key), error in sorted(country_errors.items()):
                 writer.writerow([code, key, round(error, 5)])
+    world_domains.export(annual, destination)
     if baseline:
         if report["eventSeed"] != 2000 or report["calibration"] != "historical":
             raise ValueError("Baseline requires historical mode and seed 2000")
         check_countries(baseline.with_name("world-country-errors-2004.csv"), country_errors)
+        if any(s.get("domains") for s in annual.values()):
+            world_domains.regressions(destination)
         with baseline.open() as file:
             for r in csv.DictReader(file):
                 year, key = int(r["year"]), r["metric"]

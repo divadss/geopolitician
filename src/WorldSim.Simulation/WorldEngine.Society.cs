@@ -41,7 +41,13 @@ public sealed partial class WorldEngine
             var basis = Math.Max(1, d.Observation.Population);
             var relations = CivilRelations.Close(_scenario, world, c, _countryIndex, events);
             var conflict = relations.Select(t => t.Dispute).DefaultIfEmpty().Max();
-            if ((world.Security?.Disputes ?? []).Any(x => x.Involves(c.Id))) conflict = 1;
+            // A foreign deployment or a quiet border war raises national tension.
+            // Only regions with actual fighting receive the full local shock.
+            var wars = (world.Security?.Disputes ?? []).Where(x => x.Involves(c.Id)).ToArray();
+            conflict = Math.Clamp(conflict, wars.Length > 0 ? .35 : 0, Parameters(date.AddMonths(-1)).NationalConflictPressure);
+            var fronts = wars.Length == 0 ? null : wars.SelectMany(w => w.Battles)
+                .Where(b => b.ActiveDays > 0 && !b.Suspended && b.ClosedOn == null && !(b.CeasefireUntil >= date))
+                .Select(b => b.RegionId).ToHashSet(StringComparer.Ordinal);
             double risk = 0, peak = 0, reefs = 0, reefWeight = 0;
             var grids = world.Power?.Countries.GetValueOrDefault(c.Id)?.Regions.ToDictionary(g => g.Region);
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
@@ -70,8 +76,9 @@ public sealed partial class WorldEngine
                 var gridCoverage = grid is { Demand: > 0 } ? Unit(1 - grid.Unserved / grid.Demand) : 1;
                 if (world.Power?.Countries.GetValueOrDefault(c.Id)?.Restrictions != null)
                     gridCoverage = 1 - (PowerRestrictions.Allocate(1 - gridCoverage)?.Essential ?? 0);
+                var front = fronts?.Contains(region.Id) == true;
                 var community = CloseCommunity(_regions[j], region, opening.Regions[j].Community, date, people,
-                    administration, axes.Decentralization, council, e, c, conflict, coastal.Contains(region.Id),
+                    administration, axes.Decentralization, council, e, c, front ? 1 : conflict, coastal.Contains(region.Id),
                     _scenario.Civil?.Networks(_scenario.Countries[_regionCountries[j]].Id, region.Id), gridCoverage,
                     needs > 0 ? pool * Need(j) / needs / Exchange(j) - Contribution(j) : 0, arrivals.GetValueOrDefault(region.Id));
                 var localRisk = community.Resilience!;
@@ -218,7 +225,7 @@ public sealed partial class WorldEngine
         var inflow = economy == null ? 0 : Math.Clamp(arrivals / Math.Max(1, residents), 0, .03);
         var pace = (economy?.Urbanization / 12 ?? .00089) * attractionRate + .35 * inflow;
         var urban = old is null ? def.OpeningUrban ?? Unit(.07 + .22 * density)
-            : Unit(old.Urban + pace * (1 - old.Urban));
+            : Unit(old.Urban + Parameters(date.AddMonths(-1)).UrbanizationScale * pace * (1 - old.Urban));
         var industry = Unit(a.Production.Industry.ValueAdded / Math.Max(.001, a.Production.Gdp));
         var extraction = Unit(a.Production.Energy / Math.Max(.001, a.Production.Gdp));
         var focus = RegionalProfile.For(r.Id)?.Sector ?? ExporterProfile.LocalSector(r.Id) ?? (extraction > .2 ? "Energy" : industry > .32 ? "Manufacturing" :

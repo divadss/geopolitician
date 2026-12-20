@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, bool Rebellion = false,
     double RebelProgress = 0, bool RebelsWon = false, string? Invader = null, double Occupied = 0,
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
-    string? Refuge = null, CivilConflict? Conflict = null);
+    string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null);
 
 internal static class RegimeCalendar
 {
@@ -76,6 +76,7 @@ internal static class RegimeCalendar
         DateOnly date, int seed, ImmutableArray<WorldEvent>.Builder events)
     {
         private RegimeState g = country.Institutions!.Government ?? Opening(def, country, date);
+        private readonly CalibrationParameters parameters = input.Calibration ?? CalibrationParameters.Default;
         private readonly PowerBalance power = country.Politics!.Power;
         private InstitutionState institutions = country.Institutions!;
         private PoliticalAxes Axes => institutions.Practice.Axes;
@@ -228,7 +229,7 @@ internal static class RegimeCalendar
                 + .25 * strain + legacy, .12);
             var civic = Move(g.Organization, .25 * a.CivilLiberties + .14 * a.Competition + .6 * strain +
                 4 * input.Contagion + .18 * g.Protest + 5 * risk, .14);
-            var protest = Move(g.Protest, strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, .23);
+            var protest = Move(g.Protest, strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
             var mass = protest >= 51 && civic >= 36;
             var strike = mass && (g.StrikeMonths > 0 || Draw("general strike") < .18 + .003 * protest);
             if (mass && g.MobilizedMonths == 0) Record("Organized demonstrations");
@@ -367,10 +368,10 @@ internal static class RegimeCalendar
             var vulnerability = Math.Clamp((g.OfficerAmbition + 75 - g.ArmyLoyalty - .75 * g.Resilience) / 85, 0, 1.4);
             var past = CoupHistory.PriorCoups(country.Id);
             var priorRisk = .00055 * Math.Min(3, past.Attempts) * Math.Clamp(1 - (date.Year - past.Year) / 18d, 0, 1);
-            var chance = vulnerability * (.0021 + strain * .00015 + priorRisk + (g.Military ? .003 : 0) +
+            var chance = parameters.CoupRisk * vulnerability * (.0021 + strain * .00015 + priorRisk + (g.Military ? .003 : 0) +
                 (g.LastCoup >= date.AddYears(-6) ? .003 : 0));
             if (!internalVictory && Draw("putsch") >= chance) return;
-            var success = .435 + .005 * (g.OfficerAmbition - g.SecurityLoyalty) +
+            var success = parameters.CoupSuccess + .005 * (g.OfficerAmbition - g.SecurityLoyalty) +
                 .004 * (50 - g.Resilience) + .002 * strain;
             g = g with { Cooldown = 6 };
             if (!internalVictory && Draw("garrison") >= success)
@@ -506,11 +507,11 @@ internal static class RegimeCalendar
                 // Recently changed, competitive systems are most exposed to counter-reforms.
                 var contested = 1 + .14 * Math.Min(3, g.PriorChanges) * Math.Clamp((2020 - date.Year) / 20d, 0, 1)
                     + (g.Since.Year > 2000 && g.Since >= date.AddYears(-6) ? .48 : 0);
-                var open = (g.Level == Closed ? .0013 : g.Level == Restricted ? .0055 * contested : .0018) *
+                var open = parameters.ReformRisk * (g.Level == Closed ? .0013 : g.Level == Restricted ? .0055 * contested : .0018) *
                     (.32 + power.ReformPressure / 60 + g.Protest / 55 + .35 * input.Contagion);
                 var leader = country.Politics!.Parties.MaxBy(p => p.Support);
                 var dominance = leader?.Support ?? 0;
-                var erosion = (g.Level == Electoral ? .0064 * contested : .003) *
+                var erosion = parameters.ReformRisk * (g.Level == Electoral ? .0064 * contested : .003) *
                     Math.Clamp((102 - g.Resilience) / 55, .05, 1.6) *
                     (.5 + dominance / 80 + strain / 65 + Math.Max(0, 50 - (leader?.Program.Liberties ?? 50)) / 65);
                 var roll = Draw("constitutional programme");
@@ -552,7 +553,7 @@ internal static class RegimeCalendar
                 Shift(-1.04, -1.1, -1.35, -.36);
                 if (month == 3) Record("Judicial independence weakened");
                 if (month == 6) Record("Media restrictions");
-                if (month >= 6) g = g with { ElectoralBias = Math.Min(32, g.ElectoralBias + 1) };
+                if (month >= 6) g = g with { ElectoralBias = Math.Min(32, g.ElectoralBias + parameters.ElectionBias) };
                 if (month == 10 && g.System == Presidential && Axes.ExecutiveChecks < 55 && !g.UnlimitedTerms)
                 {
                     g = g with { UnlimitedTerms = true };

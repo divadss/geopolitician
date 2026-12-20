@@ -68,7 +68,7 @@ public sealed partial class WorldEngine
                     neighbour.Budget is not { Cash: > 0 } budget || policies?.GetValueOrDefault(id)?.Revisionism < 45 ||
                     RandomEventCalendar.Sample(_scenario.EventSeed, date, "political-grant", id + "/" + c.Id) > .14) continue;
                 var quote = world.Currencies[_countryCurrencies[other]].UnitsPerDollar;
-                var grant = Math.Min(.5, Math.Max(0, .0001 * budget.Cash - grants.GetValueOrDefault(id)) / quote);
+                var grant = Math.Min(.5, Math.Max(0, .0001 * budget.GrantCapacity - grants.GetValueOrDefault(id)) / quote);
                 if (grant <= 0) continue;
                 grants[id] = grants.GetValueOrDefault(id) + grant * quote;
                 sponsor = id;
@@ -78,7 +78,7 @@ public sealed partial class WorldEngine
                 Math.Min(2, exposure), localWar != null || movement != null,
                 Math.Max(insurgents, movement?.Control ?? 0), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
-                sponsor, funds, movement?.Id ?? armed?.Id ?? challenger, refuge, civil.GetValueOrDefault(c.Id));
+                sponsor, funds, movement?.Id ?? armed?.Id ?? challenger, refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)));
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)
@@ -86,7 +86,7 @@ public sealed partial class WorldEngine
             var index = _countryIndex[donor];
             var c = changed[index];
             var budget = c.Budget!;
-            changed[index] = c with { Budget = budget with { Cash = budget.Cash - amount } };
+            changed[index] = c with { Budget = budget.PayGrant(amount) };
         }
         return world with { Countries = changed.ToImmutable(), Events = events.ToImmutable() };
     }

@@ -18,10 +18,12 @@ internal sealed class GeopoliticalCalendar
     private readonly HashSet<string> _modeled;
     private readonly Dictionary<(string, string), BilateralRelationship> _opening = [];
 
-    internal GeopoliticalCalendar(Scenario scenario, SecurityDefinition security)
+    private readonly Func<DateOnly, CalibrationParameters>? _tuning;
+    internal GeopoliticalCalendar(Scenario scenario, SecurityDefinition security, Func<DateOnly, CalibrationParameters>? tuning = null)
     {
         _scenario = scenario;
-        _regional = new(scenario);
+        _tuning = tuning;
+        _regional = new(scenario, tuning);
         _owners = ArmyFormations.RegionOwners(scenario);
         _hubs = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!);
         var rates = scenario.Currencies.ToDictionary(u => u.Id, u => u.UnitsPerDollar);
@@ -223,7 +225,8 @@ internal sealed class GeopoliticalCalendar
             var motive = Math.Clamp((actor.Revisionism - 25) / 55, .1, 1.3);
             var stakes = .20 * claim + .19 * grievance + .27 * expansion + .32 * pivot +
                 .30 * loss + .12 * deployment + .0015 * value * (pivot + expansion);
-            var pressure = allied ? 0 : Math.Min(65, stakes * motive * (.65 + Math.Min(.6, hostility / 100)));
+            var calibration = CalibrationParameters.AtClose(_tuning, date, _scenario.Start);
+            var pressure = allied ? 0 : Math.Min(65, calibration.HybridPressure * stakes * motive * (.65 + Math.Min(.6, hostility / 100)));
             var priorMonths = region == previous?.Region ? previous?.HybridMonths ?? 0 : 0;
             var capability = intelligence.GetValueOrDefault(a, 35);
             var counter = intelligence.GetValueOrDefault(b, 35);
@@ -235,7 +238,7 @@ internal sealed class GeopoliticalCalendar
             var months = coercion && (priorMonths > 0 || Draw("hybrid-campaign") < Math.Min(.30, pressure / 240))
                 ? priorMonths + 1 : 0;
             var exposed = months > 0 && (priorMonths > 0 && previous?.Exposed == true ||
-                Draw("hybrid-detection") < Math.Clamp(.13 + (counter - capability) * .003, .03, .45));
+                Draw("hybrid-detection") < Math.Clamp(.13 + (counter - capability) * calibration.IntelligenceAdvantage, .03, .45));
             var sponsoring = months > 0 && movement is { Support: >= 50 } && (neighbour || value >= 30);
             if (months > 0)
                 pressure += Math.Min(20, months * 2) * Math.Clamp(1 + .006 * (capability - counter), .45, 1.4);

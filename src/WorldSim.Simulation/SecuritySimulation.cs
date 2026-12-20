@@ -9,20 +9,20 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
     double RecoveringWorkers = 0, double VeteranBenefits = 0,
     double Imports = 0, double Exports = 0, double LaborShare = 0, double CapitalShare = 0, double JobShock = 0);
 
-internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefinition definition)
+internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     private readonly CarrierAviation _carriers = new(scenario, definition);
     private readonly IntelligenceCalendar? _intelligence = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly StationCalendar? _stations = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly OverseasCalendar? _overseas = scenario is { Id: "world-2000", GlobalCalibration: true } &&
         definition.FormationNetwork != null ? new(scenario) : null;
-    private readonly ConflictEvolution? _evolution = scenario.Id == "world-2000" ? new(scenario) : null;
+    private readonly ConflictEvolution? _evolution = scenario.Id == "world-2000" ? new(scenario, tuning) : null;
     private readonly DefenseIndustryMarket? _industry = scenario is { GlobalCalibration: true, Id: "world-2000" }
         ? new(scenario) : null;
     private readonly FormationDeployments? _deployments = definition.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly CollectiveDefense? _pacts = scenario.GlobalCalibration && scenario.History != null ? new(scenario) : null;
     private readonly GeopoliticalCalendar? _geopolitics = scenario.GlobalCalibration && scenario.Id == "world-2000"
-        ? new(scenario, definition) : null;
+        ? new(scenario, definition, tuning) : null;
     private readonly ConflictCalendar? _calendar = scenario.GlobalCalibration ? new(scenario, definition) : null;
     private readonly NuclearDiplomacy? _nuclear = scenario.History is not null || definition.NuclearReserves is { Length: > 0 }
         ? new(scenario, definition) : null;
@@ -49,7 +49,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     private readonly StrategicIncidentCalendar? _strategic = definition.StrategicIncidents is { IsEmpty: false }
         ? new(scenario, definition) : null;
     private readonly ConflictRecoveryCalendar? _recovery = definition.ServiceLosses is { IsEmpty: false } ||
-        definition.VitalRates is { IsEmpty: false } ? new(scenario, definition) : null;
+        definition.VitalRates is { IsEmpty: false } ? new(scenario, definition, tuning) : null;
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
     private readonly Dictionary<string, DefenseDefinition> _defense = definition.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
     private readonly Dictionary<string, DisputeDefinition> _disputes = definition.Disputes.ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -340,7 +340,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var defense = state.Defense.Select(item =>
         {
             var hasAuthority = activeGovernments.Contains(item.CountryId);
-            var spending = item.ApprovedMonthlyBudget * (0.75 + 0.25 * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
+            var utilization = tuning?.Invoke(month).DefenseUtilization ?? .75;
+            var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;
             var country = _countries[item.CountryId];
             IReadOnlyList<RegionDefinition> accountable = accountingRegions is null ? country.Regions : accountingRegions[item.CountryId];

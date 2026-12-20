@@ -1,6 +1,8 @@
 # Kalibrace World 2000
 
-[Výsledky automatické optimalizace všech 12 parametrů](world-optimizer-full.md) zahrnují porovnání 28 variant a samostatnou kontrolu za roky 2018–2025.
+[Současný registr a společný audit](world-domains.md) propojují 36 parametrů s měřením celého světa.
+
+[Výsledky původní optimalizace 12 ekonomických parametrů](world-optimizer-full.md) zahrnují porovnání 28 variant a samostatnou kontrolu za roky 2018–2025.
 
 Ve hře používá každá země údaje dostupné při poslední měsíční uzávěrce. Historické odchylky vyhodnocuje samostatný nástroj. Spuštěná hra nikdy nenačítá jeho výsledky. Starší uložené hry bez odvětvových pozic je sestaví při příští uzávěrce. Po skončení dostupných historických řad pokračuje stejný výpočet.
 
@@ -41,7 +43,7 @@ Každý experiment používá novou výstupní složku. Výchozí rozdělení za
 python scripts/world-optimizer.py --out .local/smoke-01 --start 2001 --split 2001 --end 2002 --parameters ImportResponse --trials 1
 ```
 
-Upravované koeficienty se uplatní od ledna roku `--start`. Do té doby používají všechny varianty společný výchozí průběh. Pokud zkoumáte změnu účinnou od začátku hry, ponechte rok 2000. Volbou `--parameters all` zahrnete všech 12 nově registrovaných parametrů. Starší konstanty jiných subsystémů zůstávají mimo tento registr.
+Upravované koeficienty se uplatní od ledna roku `--start`. Do té doby používají všechny varianty společný výchozí průběh. Pokud zkoumáte změnu účinnou od začátku hry, ponechte rok 2000. Volbou `--parameters all` zahrnete všech 36 registrovaných parametrů. Starší konstanty jiných subsystémů zůstávají mimo tento registr.
 
 Při opakovaném měření lze zpracovat uložené audity bez nového běhu. Pro srovnání potřebujete stejné období, původní země, skupiny, režim a sadu generátorů událostí včetně hodnoty 2000.
 
@@ -59,7 +61,7 @@ python scripts/world_metrics.py --reports "$after"/{2000,42}/audit.json --out .l
 | 17 | Měsíční účetní rozklad sleduje ztráty mezi objednáním, financováním, devizovým omezením, párováním a dodáním. Vedle toho kontroluje čisté finanční toky a rozklad změny výkonu na zaměstnanost a produktivitu. | `drivers.csv` s údaji o jednotlivých zemích včetně vývoje obyvatelstva, domácností, kurzů, energetiky, bezpečnosti a politiky |
 | 18–19 | Stejná varianta se ověří alespoň ve dvou samostatných bězích. Pro každou zemi hledáme odchylku stejného směru s mediánem přes jednu jednotku skóre alespoň za tři pozorované roky v každém běhu. Skupiny využívají dosavadní pravidla [víceběhového auditu](world-ensemble.md). | `country-bias.csv`, `persistent-bias.csv`, `peer-errors.csv`, `extremes.csv` |
 | 20 | Parametry se uloží před spuštěním kontrolních roků. Pozdější neúspěch nevede k výběru další varianty z téhož experimentu. | `proposed.json` obsahuje testovanou variantu, `accepted.json` vzniká pouze při splnění všech podmínek. |
-| 21 | Povinné jsou původní limity World 2000 a shodné reference. U žádného ze 13 sledovaných ukazatelů nesmí v žádném období vzrůst skóre přes toleranci. | `objectives.csv`, `countries-ranked.csv`, `paired-errors.csv`. Volba `--fail-on-regression` vrátí při překročení limitu chybu procesu. |
+| 21 | Povinné jsou původní limity World 2000 a shodné reference. U žádného ze sledovaných ukazatelů nesmí v žádném období vzrůst skóre přes toleranci. | `objectives.csv`, `countries-ranked.csv`, `paired-errors.csv`. Volba `--fail-on-regression` vrátí při překročení limitu chybu procesu. |
 | 22–23 | Každá posloupnost událostí má svůj mezistav k 1. lednu. Samostatné procesy mohou běžet souběžně. `--jobs` omezuje počet procesů, `DOTNET_PROCESSOR_COUNT` počet procesorů dostupných jednomu běhu. | `close.gz`, audit a protokol v adresářích s číslem běhu |
 | 24 | Přehled obou období obsahuje největší zhoršení, soustavné odchylky a hlavní omezení dodávek. | `report.md`, `decision.json`, `run.json` |
 

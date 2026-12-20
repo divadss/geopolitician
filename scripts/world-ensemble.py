@@ -7,9 +7,11 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
+from world_domains import BASE, DOMAIN, PROXY, SCALES, observations
+
 audit = runpy.run_path(str(Path(__file__).with_name("world-validation.py")))
 
-# Review bands per 100 country-years, not fitted targets. Coups use a proxy.
+# Review bands per 100 country-years, not fitted targets.
 BANDS = {"interstate": (.1, 1.5), "domestic": (.1, 2.5), "defaultEpisodes": (.1, 3),
          "currencyCrises": (.2, 6), "creditSqueezes": (.2, 8), "militaryTakeovers": (.05, 1.5)}
 # Changes in percent, or percentage points for levels below.
@@ -104,7 +106,9 @@ def review_bias(errors, seeds):
     # Require several years and at least five reference countries per year.
     flags = defaultdict(list)
     for (year, group, metric, unit), values in errors.items():
-        limit = 5 if unit == "pp" else 20
+        if metric in PROXY:
+            continue
+        limit = (5 if unit == "pp" else 20) if metric in BASE else SCALES.get(metric, 20)
         if len(values) != seeds or min(n for n, _, _ in values) < 5:
             continue
         signs = [s for _, _, s in values]
@@ -128,6 +132,8 @@ def paired_errors(before, after):
     def panel(rows):
         data = {}
         for row in rows:
+            if row["metric"] in DOMAIN and row["metric"] not in SCALES and row["metric"] not in PROXY:
+                continue
             key = row["year"], row["metric"], row["unit"], row["id"]
             if key in data:
                 raise ValueError(f"Duplicate observation: {key}")
@@ -161,9 +167,8 @@ def compare_runs(before, after, out):
     summarize(after, out)
     changes = []
     for seed, *_ in sorted(runs(after)):
-        file = Path(str(seed)) / "countries.csv"
-        with (out / "before" / file).open() as a, (out / file).open() as b:
-            changes.extend([seed, *row] for row in paired_errors(csv.DictReader(a), csv.DictReader(b)))
+        a, b = (observations(base / str(seed)) for base in (out / "before", out))
+        changes.extend([seed, *row] for row in paired_errors(a, b))
     write(out, "paired-errors", "seed year metric unit count before after change improved worsened", changes)
 
 
@@ -190,11 +195,10 @@ def summarize(reports, out):
                 distributions[year, event[0]].append(event[3])
         # Each seed gets equal weight. Missing references are never imputed as zero.
         by_group = defaultdict(list)
-        with (folder / "countries.csv").open() as file:
-            for row in csv.DictReader(file):
-                if not row["error"]:
-                    continue
-                by_group[row["year"], peers[row["id"]], row["metric"], row["unit"]].append(float(row["error"]))
+        for row in observations(folder):
+            if not row["error"] or row["id"] == "WLD":
+                continue
+            by_group[row["year"], peers[row["id"]], row["metric"], row["unit"]].append(float(row["error"]))
         for key, gaps in sorted(by_group.items()):
             error = median(map(abs, gaps))
             groups.append([seed, *key, len(gaps), median(gaps), error])

@@ -6,16 +6,13 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median, quantiles
 
+import world_domains
+from world_domains import SCALES, observations
+
 ensemble = runpy.run_path(str(Path(__file__).with_name("world-ensemble.py")))
 audit = ensemble["audit"]
 ROOT = audit["ROOT"]
 write = ensemble["write"]
-
-# One loss unit in percentage points for levels, percent otherwise.
-# Fixed before searching, so a difficult metric cannot change its own weight.
-SCALES = dict(population=3, growth=12, unemployment=4, inflation=4, debt=15,
-              imports=25, exports=25, reserves=45, quote=20, generation=15,
-              consumption=20, income=20, productivity=15)
 
 
 def rows(path):
@@ -50,7 +47,9 @@ def paired(before, after):
 def measure(folder, seeds):
     panel = {}
     for seed in seeds:
-        for r in rows(folder / str(seed) / "countries.csv"):
+        for r in observations(folder / str(seed)):
+            if r["metric"] in world_domains.DOMAIN and r["metric"] not in SCALES:
+                continue
             key = seed, int(r["year"]), r["id"], r["metric"], r["unit"], r["reference"]
             if key in panel or r["metric"] not in SCALES:
                 raise ValueError(f"Unknown or duplicate observation {key}")
@@ -89,6 +88,19 @@ def limits(panel):
         threshold = float(r["median_absolute_error"]) * 1.1 + (.25 if key[1] in audit["POINTS"] else .5)
         if len(values) < int(r["count"]) or median(values) > threshold:
             problems.append(f"{key[0]} {key[1]}")
+    if any(metric not in world_domains.BASE for _, metric in groups):
+        for r in rows(folder / "world-domains-baseline.csv"):
+            year, metric = int(r["year"]), r["metric"]
+            if year not in years or metric not in SCALES or not r["medianAbsolute"]:
+                continue
+            values = groups[year, metric]
+            if len(values) < int(r["compared"]):
+                problems.append(f"{year} {metric} coverage")
+                continue
+            tail = quantiles(values, n=10, method="inclusive")[8] if len(values) > 1 else values[0]
+            if (median(values) > world_domains.error_limit(metric, r["medianAbsolute"]) or
+                    tail > world_domains.error_limit(metric, r["p90Absolute"])):
+                problems.append(f"{year} {metric} distribution")
     return problems
 
 

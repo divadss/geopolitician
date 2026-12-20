@@ -176,7 +176,8 @@ public sealed partial class WorldEngine
                     + 2 * health / income, 0, 1);
                 var onset = RandomEventCalendar.Sample(_scenario.EventSeed, world.Date, "health-pressure", r.Id) <
                     .0004 + .0008 * (1 - capacity);
-                var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (.8 - .32 * capacity)
+                var calibration = Parameters(world.Date.AddMonths(-1));
+                var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (calibration.HealthBurdenPersistence - .32 * capacity)
                     + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (onset ? .32 : 0), 0, 1);
                 if (onset || loss > 0 || (priorDamage > 0 && damage <= 0))
                 {
@@ -227,9 +228,11 @@ public sealed partial class WorldEngine
                     life = Math.Clamp(care.Life + 3 * (capacity - d.Health) + 1.3 * gap
                         - 7 * o.Shortfall - 8 * burden - 4 * damage, 30, 90);
                 }
+                if (calibration.CareImpact != 1)
+                    life = Math.Clamp(life + (calibration.CareImpact - 1) * (4 * (capacity - .7) - 8 * burden), 30, 90);
                 var mix = strata is { Length: 3 } groups
                     ? Math.Clamp(Math.Log(ratio), -1, 1) * (groups[2].RelativeFertility - groups[0].RelativeFertility) * .5 : 0;
-                var fertility = Math.Clamp(1 + mix + .24 * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
+                var fertility = Math.Clamp(1 + mix + calibration.UrbanFertilityGap * (.56 - urban) + .20 * (.7 - r.EducationCoverage)
                     + .08 * (size - 3) - .24 * (rent - .23) - .06 * gap, .65, 1.4);
                 fertility *= DevelopmentPlanning.BirthWeight(r.Id, council?.ChildLimit, urban);
                 if (r.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(r.Id) is { Farm: not null } prefecture)
@@ -239,7 +242,7 @@ public sealed partial class WorldEngine
                         Math.Clamp(prefecture.AnnualPopulationTrend * 3, -.04, .04);
                 }
                 var assistance = Math.Clamp(.985 * (before?.Assistance ?? 0) + .25 * school / income, 0, .08);
-                var knowhow = Math.Clamp(.99 * (before?.Skills ?? 0) + skills[i] / people + assistance * .003 +
+                var knowhow = Math.Clamp(calibration.SkillRetention * (before?.Skills ?? 0) + skills[i] / people + assistance * .003 +
                     .08 * (eu?.Research ?? 0) / income * delivery, -.12, .12);
                 var output = Math.Clamp(1 + .15 * concentration - .10 * (strain?.Informality ?? 0) - .025 * (strain?.Trauma ?? 0) + .016 * gap + .022 * foreign + .22 * finance +
                     .2 * knowhow + .35 * works - .20 * burden - .55 * damage, .60, 1.09);

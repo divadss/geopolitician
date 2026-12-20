@@ -61,7 +61,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     internal static bool ReturnPriority(string host) => host is "ISR" or "DEU" or "GRC" or "ARM" or "IRL";
 
     public MigrationState Close(WorldState world, SecurityState? security, DateOnly month, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, double migrationScale = 1)
     {
         var change = DisplacementLedger.PresenceChanges(security, world.Migration);
         var guests = (security?.Displacement ?? []).ToLookup(item => item.HostRegionId);
@@ -87,7 +87,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     // A vacancy count is a snapshot. Repeated contract intakes
                     // taper as the host population grows relative to opening.
                     c.Id == "KWT" ? 1 + 4 * Math.Clamp(2.85 - economy.Population / population, 0, 1) : 1);
-            var net = (forecast ?? 0) / population -
+            var net = (forecast ?? 0) * migrationScale / population -
                 .0216 * (state?.EconomyReport?.Petroleum?.DeparturePressure ?? 0);
             // Hosts do not evict prior arrivals when inflows subside. Phase
             // out temporary sharing over three years as housing catches up.

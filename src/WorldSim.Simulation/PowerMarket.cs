@@ -171,7 +171,7 @@ internal sealed partial class PowerMarket
 
     internal PowerSystem Close(WorldState world, DateOnly month, double[] flows, MaritimeTrade? shipping,
         ImmutableArray<WorldEvent>.Builder events, TransportFuel[]? transport = null, CustomsMonth? customs = null,
-        PowerConstruction? pending = null)
+        PowerConstruction? pending = null, CalibrationParameters? parameters = null)
     {
         var construction = pending ?? new PowerConstruction();
         var before = world.Power?.Prices ?? [1, 1, 1, 1, 1];
@@ -186,7 +186,7 @@ internal sealed partial class PowerMarket
         {
             if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
             var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction);
-            Prepare(b, world, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default);
+            Prepare(b, world, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default, parameters ?? CalibrationParameters.Default);
             books.Add(b.Id, b);
         }
         var network = OpenNetwork(books, month);
@@ -238,7 +238,7 @@ internal sealed partial class PowerMarket
     }
 
     private void Prepare(Book b, WorldState world, CountryState state, DateOnly month, double[] prices, double quota,
-        ImmutableArray<WorldEvent>.Builder events, TransportFuel transport)
+        ImmutableArray<WorldEvent>.Builder events, TransportFuel transport, CalibrationParameters parameters)
     {
         var d = b.Country;
         var old = b.Old;
@@ -266,7 +266,7 @@ internal sealed partial class PowerMarket
         b.Finance = Math.Clamp((1 - (state.EconomyReport?.Funding?.Stress ?? 0) * .55) /
             (1 + Math.Max(0, state.Debt / Math.Max(.001, annual) - .6) * .5), .18, 1);
         var price = old?.Price ?? 1;
-        b.Efficiency = Math.Min(1.95, (old?.Efficiency ?? 1) * (1 + .00075 * b.Finance *
+        b.Efficiency = Math.Min(1.95, (old?.Efficiency ?? 1) * (1 + parameters.PowerEfficiencyGain * b.Finance *
             (.3 + b.Green + .4 * Math.Max(0, price - 1)) * Math.Sqrt(b.Technology)));
         double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, month, key, b.Id);
         var latitude = d.Regions.Sum(r => r.Latitude * r.Population) / population;
@@ -528,7 +528,7 @@ internal sealed partial class PowerMarket
                 (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion - fields.Decline));
             if (k == 0 && petroleum != null)
                 b.Capacity[k] *= 1 - .007 * (1 - petroleum.Maintenance);
-            var extraction = b.Capacity[k] * Math.Clamp(.92 + .16 * (prices[k] - 1), .65, 1);
+            var extraction = b.Capacity[k] * Math.Clamp(.92 + parameters.ExtractionPriceResponse * (prices[k] - 1), .65, 1);
             if (k == 0 && petroleum != null)
             {
                 var profitable = Math.Clamp(FuelValue(0, prices[k]) / Math.Max(.01, 1.2 * petroleum.UnitCost), .35, 1);
