@@ -69,7 +69,8 @@ public sealed partial class WorldEngine
                 var party = localParties[r.Id].Sum(p => p.Support);
                 bool enclaved = r.Id is "SOL" or "GE-AB" or "CYN";
                 var dissent = Math.Max(0, 55 - row.Satisfaction);
-                var rebel = opposition?.Opposition ?? 0;
+                var faction = world.International?.Factions.FirstOrDefault(f => f.Region == r.Id && f.Host == id);
+                var rebel = Math.Max(opposition?.Opposition ?? 0, 100 * (faction?.Control ?? 0));
                 var pressure = pressures[r.Id].Where(x => x.Target == id).MaxBy(x => x.MinorityGrievance);
                 var localPetition = pressure is { MinorityGrievance: >= 20 } && dissent >= 12 &&
                     Draw(r.Id, "minority-petition") < .002 * pressure.MinorityGrievance;

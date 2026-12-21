@@ -40,16 +40,24 @@ public sealed partial class WorldEngine
             var b = incident.Second;
             if (Pair(_scenario, security, a, b) != null) continue;
             var key = BilateralDiplomacy.Key(a, b);
-            var baseline = _scenario.Security!.OpeningRelationships?.GetValueOrDefault(a).FirstOrDefault(r => r.PartnerId == b);
+            var baseline = _scenario.Security!.OpeningRelationships?.TryGetValue(a, out var rows) == true
+                ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
             var score = BilateralDiplomacy.Score(a, b, baseline, null, security.DiplomaticRelations);
             var input = new DisputeDefinition("incident-" + key, "Regional relations", a, b,
                 "Diplomatic pressure", "Sovereignty", score.FromFirst, score.FromSecond, null, [], Modeled: true);
             var dispute = new DisputeState(input.Id, input.Name, a, b, input.ObjectiveA, input.ObjectiveB,
                 score.FromFirst, score.FromSecond, null, null, null, incident.Cause, []);
-            security = security with { AdditionalDisputes = (security.AdditionalDisputes ?? []).Add(input),
-                Disputes = security.Disputes.Add(dispute) };
+            security = security with
+            {
+                AdditionalDisputes = (security.AdditionalDisputes ?? []).Add(input),
+                Disputes = security.Disputes.Add(dispute)
+            };
         }
-        return world with { Countries = countries.ToImmutable(), Security = security with
-            { Geopolitics = geo with { Organizations = actors.ToImmutable(), Protection = crises.ToImmutable() } } };
+        return world with
+        {
+            Countries = countries.ToImmutable(),
+            Security = security with
+            { Geopolitics = geo with { Organizations = actors.ToImmutable(), Protection = crises.ToImmutable() } }
+        };
     }
 }

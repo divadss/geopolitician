@@ -36,7 +36,7 @@ public sealed partial class WorldEngine
             // subsequent change in financial access, including special zones.
             var access = target.Access is { } control && AccessState.Open(_scenario.Countries[buyer]) is { } initial ?
                 Math.Clamp(control.FinancialAccess / Math.Max(.05, initial.FinancialAccess), 0, 1.25) : 1;
-            projects[buyer] = target.Development.Observation.NominalOutputUsd * baseline.Investment * access *
+            projects[buyer] = target.Development.Observation.NominalOutputUsd * baseline.Investment * access * (1 - (target.Exposure?.PaymentBlock ?? 0)) *
                 (1 - .85 * (target.Progress?.FarmDisruption ?? 0)) * (1 - risk) * (.66 + Appeal(target)) * (1 - .55 * recovery(buyer));
             // Opening Bolivian investment includes the construction of
             // export pipelines. Operating fields need less external capital.
@@ -103,6 +103,7 @@ public sealed partial class WorldEngine
         var supply = new double[count];
         var demand = new double[count];
         var components = new double[count];
+        var substitutes = new double[count];
         var machinery = new double[count];
         var capacity = new double[count];
         var feeShares = new double[count];
@@ -125,12 +126,12 @@ public sealed partial class WorldEngine
                 Math.Min(.45 * prior.External.ImportsUsd, Math.Max(0, prior.External.PortfolioUsd + booked)) *
                 (.45 + .55 * advanced.ReserveDemand) * prior.External.Credibility * (1 - (prior.Funding?.Stress ?? 0));
             var liquidity = prior?.External is { ImportsUsd: > 0 } bank ?
-                Math.Clamp((bank.ReservesUsd / 3 + bank.ExportsUsd + bank.InvestmentInUsd + rollover) / bank.ImportsUsd, .55, 1) : 1;
+                Math.Clamp((bank.LiquidUsd / 3 + bank.ExportsUsd + bank.InvestmentInUsd + rollover) / bank.ImportsUsd, .55, 1) : 1;
             var stress = prior?.Funding?.Stress ?? 0;
             var investment = world.Power?.Countries.GetValueOrDefault(country.Id)?.InvestmentUsd ?? 0;
             var surplus = Math.Max(0, (prior?.External.TradeUsd ?? 0) - output[i] * .035);
             var reinvested = Math.Min(.06 * output[i], surplus * .36);
-            var funding = liquidity * (1 - .45 * stress);
+            var funding = liquidity * (1 - .45 * stress) * (1 - .5 * (country.Exposure?.PaymentBlock ?? 0));
             // Accession opens markets gradually. Importing components and
             // expanding plant capacity precede delivery of finished goods.
             var accession = country.Id == "CHN" && wto.Contains(country.Id) ?
@@ -175,7 +176,7 @@ public sealed partial class WorldEngine
                     // Equipment can be ordered before the full local
                     // processing chain matures. Keep the same ceiling.
                     farmInputs = EconomicFinance.FarmOrders(annual.Exports, annual.Imports,
-                        prior.External.ReservesUsd, share.Imports, links * (2 - maturity));
+                        prior.External.LiquidUsd, share.Imports, links * (2 - maturity));
                     // Firms with previously delivered inputs can also process
                     // goods locally for export. Offers still require a buyer.
                     network += 5 * farmInputs * (prior.External.Other?.InputCoverage ?? 0);
@@ -201,6 +202,17 @@ public sealed partial class WorldEngine
             var recognition = world.Constitution.MarketAccess(country.Id);
             orders *= (1 + parameters.ImportResponse * (structure?.ImportIntensity ?? 0)) * recognition;
             components[i] = .32 * orders;
+            // Manufacturers look for alternative components when a sustained
+            // shortage exhausts their safety stock. These are additional orders,
+            // still subject to the same financing, seller and transport limits.
+            if (country.Exposure is { TechnologyGap: > .05 } interruption)
+            {
+                var buffer = Math.Clamp(country.Development?.InputReserve ?? 0, 0, .5);
+                var replacement = components[i] * Math.Min(.25, .5 * (interruption.TechnologyGap - .05) * (1 - buffer));
+                substitutes[i] = replacement;
+                components[i] += replacement;
+                orders += replacement;
+            }
             machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
             var requestedValue = Math.Max(0, orders + machinery[i]);
@@ -213,7 +225,7 @@ public sealed partial class WorldEngine
                 // fraction of excess reserves to bridge a temporary shortfall.
                 var receipts = fx.ExportsUsd + (fx.IncomeUsd - booked) + fx.TransfersUsd +
                     accounts[i].Inward - accounts[i].Outward;
-                var buffer = fx.ReservesUsd - 3 * (accounts[i].Imports + demand[i]);
+                var buffer = fx.LiquidUsd - 3 * (accounts[i].Imports + demand[i]);
                 var available = receipts - accounts[i].Imports + buffer / (buffer > 0 ? 4 : 12);
                 demand[i] = Math.Min(demand[i], Math.Max(0, available));
             }
@@ -265,6 +277,8 @@ public sealed partial class WorldEngine
         var total = supply.Sum();
         if (total <= 0) return;
         var weights = new double[count, count];
+        var channels = world.International?.Channels.ToDictionary(c => BilateralDiplomacy.Key(c.A, c.B),
+            c => c.Stage switch { "severed" => .5, "talks" => .75, "restored" => 1.08, _ => .88 });
         var requested = new double[count];
         var status = world.Countries.Select(c => world.Constitution?.Order?.Status(c.Id)).ToArray();
         var corridors = world.Constitution?.States.Where(s => s.Terms?.TransitPartner != null)
@@ -276,6 +290,7 @@ public sealed partial class WorldEngine
         {
             if (demand[i] <= 0) continue;
             var buyer = world.Countries[i];
+            var area = world.International?.Areas.FirstOrDefault(a => a.Members.Contains(buyer.Id));
             var established = buyer.EconomyReport?.Suppliers.ToDictionary(s => s.Supplier, s => s.DeliveredUsd);
             var contracts = established?.Values.Sum() ?? 0;
             for (var j = 0; j < count; j++)
@@ -285,6 +300,8 @@ public sealed partial class WorldEngine
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
                     ? 1 + ExportMarkets.Elasticity(seller.Id) * exports.Exposure * ExportMarkets.DemandWeight(buyer.Id) * exports.CommodityCycle : 1;
+                if (channels is { Count: > 0 }) preference *= channels.GetValueOrDefault(BilateralDiplomacy.Key(buyer.Id, seller.Id), 1);
+                if (area != null && area.Members.Contains(seller.Id)) preference *= 1 + .35 * area.SettlementShare;
                 var repeat = contracts > 0 ? established!.GetValueOrDefault(seller.Id) / contracts : 0;
                 if (status[i] is { Claimant: not null } origin && !origin.Recognition.Contains(seller.Id)) preference *= .55;
                 if (status[j] is { Claimant: not null } exporter && !exporter.Recognition.Contains(buyer.Id)) preference *= .55;
@@ -333,7 +350,13 @@ public sealed partial class WorldEngine
             var rates = TradeAccess.Rates(buyer.Id, month, world.Currencies[_countryCurrencies[i]].UnitsPerDollar);
             var commercial = rates == null ? 1 : Math.Pow(rates.Statistical / rates.Commercial, .35);
             var priority = rates == null ? 1 : Math.Min(1.25, Math.Pow(rates.Statistical / rates.Official, .2));
-            var extra = machinery[i] / (machinery[i] + components[i] / .32);
+            var orderTotal = machinery[i] + (components[i] - substitutes[i]) / .32 + substitutes[i];
+            var extra = machinery[i] / orderTotal;
+            var substitute = substitutes[i] / orderTotal;
+            var ordinary = Math.Max(0, 1 - extra - substitute);
+            // The unavailable share of regular components cannot be invoiced as
+            // delivered. A substitute order can still find a different supplier.
+            var unavailable = Math.Max(0, (buyer.Exposure?.TechnologyGap ?? 0) - .05);
             double machines = 0, inputs = 0, goods = 0, services = 0, matched = 0;
             foreach (var (j, seller) in world.Countries.Index())
             {
@@ -351,10 +374,10 @@ public sealed partial class WorldEngine
                         value *= buyer.Development?.Rural?.TransitAvailability ?? 1;
                 }
                 var industrial = value * Access(TradeSector.Industry);
-                var equipment = (.26 + .74 * extra) * industrial * commercial;
-                var intermediate = .32 * (1 - extra) * industrial * priority;
-                var consumer = .24 * (1 - extra) * industrial * commercial;
-                var service = .18 * (1 - extra) * value * Access(TradeSector.Services) * commercial;
+                var equipment = (.26 + .74 * extra - .26 * substitute) * industrial * commercial;
+                var intermediate = (.32 * ordinary * (1 - unavailable) + substitute) * industrial * priority;
+                var consumer = .24 * ordinary * industrial * commercial;
+                var service = .18 * ordinary * value * Access(TradeSector.Services) * commercial;
                 var fees = Math.Min(.28, feeShares[j] * output[j] / Math.Max(.001, capacity[j]));
                 equipment *= 1 - fees;
                 intermediate *= 1 - fees;

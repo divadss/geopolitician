@@ -47,7 +47,7 @@ internal static class ExportMarkets
         var bank = report.External;
         var debt = Math.Clamp(report.Treasury.DebtRatio - .32, 0, .8);
         var deficit = Math.Clamp(-bank.CurrentUsd / Math.Max(1, output), 0, .25);
-        var scarce = Math.Clamp(1 - bank.ReservesUsd / Math.Max(1, 5 * bank.ImportsUsd), 0, 1);
+        var scarce = Math.Clamp(1 - bank.LiquidUsd / Math.Max(1, 5 * bank.ImportsUsd), 0, 1);
         var stress = report.Funding?.Stress ?? 0;
         var instability = Math.Clamp((60 - (country.Politics?.Power.Stability ?? 60)) / 60, 0, 1);
         double cycle = 0, orders = 0, sales = 0, contagion = 0;

@@ -1830,6 +1830,34 @@ test('European integration stays within diplomacy and settled national budgets',
   await expect(orgs).not.toContainText('požádat spojence o pomoc')
 })
 
+test('shows historical chip capacity only after the first international review', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  const url = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, url, '2000-02-01')
+  const profile = async (id, query = '') => {
+    const response = await request.get(url + '/security?territory=' + id + query)
+    expect(response.ok()).toBe(true)
+    return (await response.json()).geopolitics.international
+  }
+  expect(await profile('USA', '&date=2000-01-01') == null).toBe(true)
+  const usa = await profile('USA')
+  const taiwan = await profile('TWN')
+  expect(usa.date >= '2000-02-01').toBe(true)
+  expect(taiwan.date).toBe(usa.date)
+  expect(usa.chipShare).toBeGreaterThan(0)
+  expect(taiwan.chipShare).toBeGreaterThan(0)
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('USA')
+  await page.locator('.territory-navigation').getByRole('button', { name: 'Diplomacie' }).click()
+  const panel = page.locator('.territory-body')
+  await panel.getByText('Vliv a regionální napětí', { exact: false }).click()
+  const share = panel.getByText('Podíl na světové výrobní kapacitě čipů', { exact: true })
+  await expect(share).toBeVisible()
+  await expect(share.locator('..')).toContainText(/\d+[\s,0-9]*%/)
+})
+
 test('membership effects use the selected government and settled month', async ({ page, request }) => {
   test.setTimeout(90_000)
   await useBasemapOnly(page)

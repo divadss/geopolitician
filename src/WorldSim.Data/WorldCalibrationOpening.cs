@@ -111,6 +111,18 @@ internal sealed partial class WorldCalibration
                 cycle *= Math.Max(0, 1 - 1.22 * exportRecovery);
             }
         }
+        // A net oil exporter with strong inward investment can retain a small
+        // part of pre-opening growth above the trend cap. Only the opening cycle
+        // changes. Dedicated capacity plans already include this channel.
+        if (oilExpansion == 0 && ExporterProfile.For(country.Id) == null &&
+            national?.PreOpeningGrowth is > .05 and < .10 &&
+            EconomicHistory.Commerce(country.Id) is { Investment: > .05 } capital &&
+            _opening.EnergyOrigins.TryGetValue(country.Id, out var crude) && crude.Extraction[0] > crude.Use[0])
+        {
+            var financed = Math.Clamp((capital.Investment - .05) / .05, 0, 1);
+            var retained = Math.Min(.002, national.PreOpeningGrowth.Value - .05);
+            cycle += retained * financed * (1 - crude.Use[0] / crude.Extraction[0]);
+        }
         double openingGas = 0;
         if (ExporterProfile.For(country.Id) is { } exporter && _opening.EnergyOrigins.TryGetValue(country.Id, out var origin))
         {

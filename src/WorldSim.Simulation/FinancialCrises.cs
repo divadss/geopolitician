@@ -127,7 +127,7 @@ internal static class FinancialCrises
         }
         bank = bank < .02 ? 0 : Math.Min(1, bank);
 
-        var scarcity = external.ImportsUsd > 0 ? Math.Max(0, 1 - external.ReservesUsd / (2 * external.ImportsUsd)) : 0;
+        var scarcity = external.ImportsUsd > 0 ? Math.Max(0, 1 - external.LiquidUsd / (2 * external.ImportsUsd)) : 0;
         var pressure = .78 * (old?.CurrencyStress ?? 0);
         if (CurrencyShock(country.Id, date))
             pressure = Math.Max(pressure, .50 + .18 * scarcity + .22 * bank + .10 * (1 - external.Credibility));

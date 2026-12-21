@@ -178,7 +178,7 @@ public sealed partial class WorldEngine
                     .0004 + .0008 * (1 - capacity);
                 var calibration = Parameters(world.Date.AddMonths(-1));
                 var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (calibration.HealthBurdenPersistence - .32 * capacity)
-                    + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (onset ? .32 : 0), 0, 1);
+                    + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (onset ? .32 : 0) + .18 * (c.Exposure?.Illness ?? 0), 0, 1);
                 if (onset || loss > 0 || (priorDamage > 0 && damage <= 0))
                 {
                     var type = onset ? "health_crisis" : loss > 0 ? "disaster_damage" : "restoration_complete";

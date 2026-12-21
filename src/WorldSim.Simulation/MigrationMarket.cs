@@ -254,6 +254,13 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             }
             var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
             var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
+            if (from != to)
+            {
+                var agreement = world.International?.Borders.FirstOrDefault(d => d.Origin == from && d.Destination == to);
+                var factor = agreement == null ? 1 : agreement.Pressure ? 1.25 : .72;
+                factor *= 1 - .65 * Math.Max(states[from].Exposure?.Restrictions ?? 0, states[to].Exposure?.Restrictions ?? 0);
+                requested = (int)Math.Min(route.MonthlyCapacity, Math.Floor(requested * factor));
+            }
             var home = controls.GetValueOrDefault(from);
             var host = controls.GetValueOrDefault(to);
             if (home == null && host == null) return new Offer(route, from, to, requested, requested);

@@ -17,4 +17,6 @@ public sealed record PassageReport(string Id, double Capacity, double Available,
 public sealed record PortReport(string TerminalId, string CountryId, double Capacity, double Handled, double Waiting,
     double WaitDays, double ReceiptsUsd, int Jobs, Shipyard? Yard);
 public sealed record SeaFreight(string Traffic, string From, string To, double ValueUsd, double Slots,
-    ImmutableArray<string> Via, double Days, double FeesUsd, bool Rerouted, double HeldUsd);
+    ImmutableArray<string> Via, double Days, double FeesUsd, bool Rerouted, double HeldUsd,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    double InsuranceUsd = 0);

@@ -1,6 +1,8 @@
 # Společný audit World 2000
 
-[Registr měření](../../scripts/world_domains.py) pokrývá 160 ukazatelů včetně všech 52 položek žebříčku. Pro 31 ukazatelů počítá optimalizátor chybu vůči historickým datům. U dalších šesti zobrazuje srovnání s příbuznou veličinou. Ostatní mají fyzikální nebo účetní kontroly, statistiku četnosti či přehled vývoje. Podíl zdravotní péče nebo školství, který pokryl místní poptávku, nelze přímo srovnávat se školní docházkou nebo délkou života.
+[Registr měření](../../scripts/world_domains.py) pokrývá 183 ukazatelů včetně všech 52 položek žebříčku. Pro 31 ukazatelů počítá optimalizátor chybu vůči historickým datům. U dalších šesti zobrazuje srovnání s příbuznou veličinou. Ostatní mají fyzikální nebo účetní kontroly, statistiku četnosti či přehled vývoje. Podíl zdravotní péče nebo školství, který pokryl místní poptávku, nelze přímo srovnávat se školní docházkou nebo délkou života.
+
+[Mezinárodní krize](world-crises.md) popisují patnáct oblastí, četnosti událostí a změny světové kapacity výroby čipů.
 
 ## Spuštění
 
@@ -28,7 +30,7 @@ Společný příkaz používá stejnou validaci, účetní rozklad a porovnání
 
 ## Čtení výstupů
 
-V kořeni je `overview.csv`, účetní rozklad `drivers.csv` a při dostupném CLI i `parameters.json` s mezemi a výchozími hodnotami 39 parametrů. Každý seed má vlastní složku.
+V kořeni je `overview.csv`, účetní rozklad `drivers.csv` a při dostupném CLI i `parameters.json` s mezemi a výchozími hodnotami 41 parametrů. Každý seed má vlastní složku.
 
 | Soubor | Význam |
 | --- | --- |

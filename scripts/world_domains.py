@@ -31,8 +31,20 @@ GROUPS = {
     "risks": "disasters healthCrises currencyCrises creditSqueezes disruption trauma",
     "mobility": "internationalVisits incomingCommuters skilledBalance refugeesAbroad",
     "agriculture": "farmWorkers foodUnaffordable foodUnavailable foodHarvestShare foodNetImportShare foodStockMonths",
-    "technology": "technologyTransfer innovation milestones researchShare industryKnowledge servicesKnowledge",
+    "technology": "technologyTransfer innovation milestones chipCapacity researchShare industryKnowledge servicesKnowledge",
 }
+CRISIS_EVENTS = {
+    "diplomacy": "diplomatic_severed diplomatic_restored payment_area",
+    "economy": "assets_frozen payment_controls",
+    "technology": "chip_shortage",
+    "risks": "pandemic travel_controls digital_failure utility_failure cable_failure",
+    "defense": "mission_escort mission_peace mission_coalition foreign_withdrawal",
+    "conflict": "network_branch international_attack proclaimed_state sea_raid",
+    "mobility": "border_deal",
+    "agriculture": "water_treaty river_crisis",
+}
+for domain, names in CRISIS_EVENTS.items():
+    GROUPS[domain] += " " + names
 PARAMETERS = {
     "economy": "ImportResponse ExportResponse LabourMobility InputDependence ProductionResponse CashRetention "
                "InformalityResponse AdjustmentMonths CapitalWear CreditShare ManufacturingLearning",
@@ -42,9 +54,9 @@ PARAMETERS = {
     "energy": "PowerEfficiencyGain ExtractionPriceResponse FieldAppraisal GridPlanning",
     "defense": "DefenseUtilization IntelligenceAdvantage",
     "conflict": "FatalityScale PeaceMomentum NationalConflictPressure",
-    "diplomacy": "RegionalIncidentRisk HybridPressure",
+    "diplomacy": "RegionalIncidentRisk HybridPressure BranchRisk PandemicRisk",
     "regions": "LabourMobility MigrationScale CareImpact EducationImpact",
-    "risks": "CreditShare HealthBurdenPersistence",
+    "risks": "CreditShare HealthBurdenPersistence PandemicRisk",
     "mobility": "MigrationScale SkillRetention",
     "agriculture": "FarmExpansion FarmRationing",
     "technology": "EducationImpact SkillRetention",
@@ -72,6 +84,7 @@ REFERENCES = {**WDI, **ENERGY, "politicalRights": "V-Dem", **dict.fromkeys(WORLD
 COUNTERS = set("""elections warStarts civilStarts renewals tariffActions hybridExposed disasters healthCrises
     currencyCrises creditSqueezes completedWars treaties nuclearUse bombardments airCommitted airIntercepted
     coups failedCoups revolutions collapses juntaMonths interimMonths strikeMonths regimeChanges""".split())
+COUNTERS.update(" ".join(CRISIS_EVENTS.values()).split())
 EVENTS = sorted(k for k in COUNTERS if not k.endswith("Months") and k not in ("airCommitted", "airIntercepted"))
 UNITS = {}
 for unit, keys in {
@@ -84,7 +97,7 @@ for unit, keys in {
     "million opening USD": "annualRealConsumption annualRealHouseholdIncome",
     "million local": "paymentArrears", "months": "foodStockMonths strikeMonths interimMonths juntaMonths",
     "ratio": "foodHarvestShare foodNetImportShare",
-    "%": "researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
+    "%": "chipCapacity researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
     "fraction": "liquidityStress disruption trauma foodUnaffordable foodUnavailable pollution waterStress foodShortfall education health employment energy independence energyPoverty unserved",
     "score": "support stability administration legitimacy turnout livingStandard satisfaction corruption "
              "businessConfidence intelligence readiness",

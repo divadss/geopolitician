@@ -178,7 +178,7 @@ public sealed partial class InterventionMarket
                     EconomyReport = e with
                     {
                         External = e.External with
-                        { ReservesUsd = Change(e.External.ReservesUsd, double.MaxValue, unit: "mil. USD") }
+                        { ReservesUsd = Change(e.External.ReservesUsd, double.MaxValue, e.External.FrozenUsd ?? 0, unit: "mil. USD") }
                     }
                 };
                 break;

@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, bool Rebellion = false,
     double RebelProgress = 0, bool RebelsWon = false, string? Invader = null, double Occupied = 0,
     bool Fighting = false, string? Sponsor = null, double Funding = 0, string? Challenger = null,
-    string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null);
+    string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false);
 
 internal static class RegimeCalendar
 {
@@ -33,14 +33,18 @@ internal static class RegimeCalendar
         // requires a change in the corresponding direction, even for outliers.
         var anchor = level switch
         {
-            Closed => Math.Clamp(index, 6, 19), Restricted => Math.Clamp(index, 31, 44),
-            Electoral => Math.Clamp(index, 56, 69), Liberal => Math.Clamp(index, 81, 94), _ => index
+            Closed => Math.Clamp(index, 6, 19),
+            Restricted => Math.Clamp(index, 31, 44),
+            Electoral => Math.Clamp(index, 56, 69),
+            Liberal => Math.Clamp(index, 81, 94),
+            _ => index
         };
         var (years, changes) = RegimeLegacy.Before2000(country.Id);
         var strength = .38 * a.ExecutiveChecks + .28 * a.CivilianControl + .19 * a.CivilLiberties +
             15 * Math.Clamp(baseline.Capacity, 0, 1) + .4 * years - 2 * changes;
         return new(date.AddDays(-1), date, level, form, system, authority, anchor - index,
-            35 + .45 * a.CivilianControl, 75 - .52 * a.CivilianControl, Math.Clamp(strength, 0, 100)) { PriorYears = years, PriorChanges = changes };
+            35 + .45 * a.CivilianControl, 75 - .52 * a.CivilianControl, Math.Clamp(strength, 0, 100))
+        { PriorYears = years, PriorChanges = changes };
     }
 
     internal static RegimeState Classify(RegimeState g, PoliticalAxes axes, DateOnly date)
@@ -105,10 +109,12 @@ internal static class RegimeCalendar
             InstitutionRules Apply(InstitutionRules r) => r with { Axes = adjust(r.Axes) };
             institutions = institutions with
             {
-                Practice = Apply(institutions.Practice), Laws = Apply(institutions.Laws),
+                Practice = Apply(institutions.Practice),
+                Laws = Apply(institutions.Laws),
                 Transition = institutions.Transition is { } t ? t with
                 {
-                    StartingPractice = Apply(t.StartingPractice), Target = Apply(t.Target),
+                    StartingPractice = Apply(t.StartingPractice),
+                    Target = Apply(t.Target),
                     PracticeTarget = t.PracticeTarget == null ? null : Apply(t.PracticeTarget)
                 } : null
             };
@@ -116,9 +122,13 @@ internal static class RegimeCalendar
 
         private void Shift(double contest, double rights, double checks, double civilian = 0)
         {
-            Amend(a => a with { Competition = Clamp(a.Competition + contest),
-                CivilLiberties = Clamp(a.CivilLiberties + rights), ExecutiveChecks = Clamp(a.ExecutiveChecks + checks),
-                CivilianControl = Clamp(a.CivilianControl + civilian) });
+            Amend(a => a with
+            {
+                Competition = Clamp(a.Competition + contest),
+                CivilLiberties = Clamp(a.CivilLiberties + rights),
+                ExecutiveChecks = Clamp(a.ExecutiveChecks + checks),
+                CivilianControl = Clamp(a.CivilianControl + civilian)
+            });
         }
 
         public CountryState Run()
@@ -126,14 +136,25 @@ internal static class RegimeCalendar
             result = country;
             var original = g;
             var first = country.Institutions!.Government == null;
-            g = g with { Reviewed = date, Cooldown = Math.Max(0, g.Cooldown - 1),
-                EmergencyMonths = g.Suspended ? g.EmergencyMonths + 1 : 0 };
+            g = g with
+            {
+                Reviewed = date,
+                Cooldown = Math.Max(0, g.Cooldown - 1),
+                EmergencyMonths = g.Suspended ? g.EmergencyMonths + 1 : 0
+            };
             UpdatePressures();
             var charter = power.CharterAdopted;
             if (charter == date && def.Id == "BTN")
             {
-                g = g with { Authority = "Constitutional monarchy", Form = "Constitutional monarchy",
-                    System = Parliamentary, Level = Electoral, Since = date, Offset = 64 - Index(Axes) };
+                g = g with
+                {
+                    Authority = "Constitutional monarchy",
+                    Form = "Constitutional monarchy",
+                    System = Parliamentary,
+                    Level = Electoral,
+                    Since = date,
+                    Offset = 64 - Index(Axes)
+                };
                 Record("Royal charter enacted", "constitutional_change");
             }
             else if (!first)
@@ -181,15 +202,26 @@ internal static class RegimeCalendar
             var changed = original.Authority != authority || replaced;
             var pillar = changed ? authority switch
             {
-                Junta => "Officer council", Interim => CivilTransition.Interim, Civil => Civil,
-                Liberal or Electoral => "Elected government", _ => authority
+                Junta => "Officer council",
+                Interim => CivilTransition.Interim,
+                Civil => Civil,
+                Liberal or Electoral => "Elected government",
+                _ => authority
             } : balance.Pillar;
-            balance = balance with { Regime = authority, Pillar = pillar, Competition = Axes.Competition,
+            balance = balance with
+            {
+                Regime = authority,
+                Pillar = pillar,
+                Competition = Axes.Competition,
                 MediaControl = Math.Max(balance.MediaControl, g.ElectoralBias * 2),
-                Contest = changed ? null : balance.Contest };
+                Contest = changed ? null : balance.Contest
+            };
             if (g.StrikeMonths > 0) result = result with { GovernmentSupport = Clamp(result.GovernmentSupport - 1.5) };
-            return result with { Institutions = institutions with { Government = g },
-                Politics = life with { Power = balance, Agreement = g.Suspended ? authority : life.Agreement } };
+            return result with
+            {
+                Institutions = institutions with { Government = g },
+                Politics = life with { Power = balance, Agreement = g.Suspended ? authority : life.Agreement }
+            };
         }
 
         private void UpdatePressures()
@@ -211,7 +243,10 @@ internal static class RegimeCalendar
                     Record("Disputed election");
                 }
             }
-            strain = Clamp(.52 * discontent + 19 * distress + 20 * risk + 17 * fiscal + 6 * input.Contagion +
+            var exposure = country.Exposure;
+            strain = Clamp(.52 * discontent + (exposure?.ConfidenceLoss ?? 0) +
+                8 * (exposure?.MigrationPressure ?? 0) + 22 * (exposure?.Withdrawal ?? 0) -
+                (input.Rebellion ? 12 * (exposure?.ForeignShield ?? 0) : 0) + 19 * distress + 20 * risk + 17 * fiscal + 6 * input.Contagion +
                 (input.Rebellion ? 15 : 0) + (g.LastFraud >= date.AddMonths(-5) ? 27 : 0) +
                 Math.Min(18, 2 * power.CrisisMonths) + 22 * input.Occupied + Math.Min(8, input.Funding * 12));
             var officer = power.Blocs.FirstOrDefault(b => b.Name == "Senior officers");
@@ -222,7 +257,7 @@ internal static class RegimeCalendar
             var resilience = Move(g.Resilience, .32 * a.ExecutiveChecks + .31 * a.CivilianControl +
                 .22 * (country.Society?.Administration ?? 50) + 15 * age - legacy - 2 * g.PriorChanges * Math.Clamp((2020 - date.Year) / 20d, 0, 1), .025);
             var army = Move(g.ArmyLoyalty, 16 + .34 * (officer?.Loyalty ?? power.Loyalty) +
-                .38 * a.CivilianControl + .18 * power.Legitimacy - .47 * strain - 12 * fiscal, .16);
+                .38 * a.CivilianControl + .18 * power.Legitimacy - .47 * strain - 12 * fiscal - 22 * input.Defection, .16);
             var security = Move(g.SecurityLoyalty, 22 + .48 * (police?.Loyalty ?? power.Loyalty) +
                 .27 * power.Legitimacy + .12 * backsliding - .55 * strain, .18);
             var ambition = Move(g.OfficerAmbition, 57 - .48 * a.CivilianControl + .3 * (officer?.Ambition ?? 45)
@@ -234,17 +269,30 @@ internal static class RegimeCalendar
             var strike = mass && (g.StrikeMonths > 0 || Draw("general strike") < .18 + .003 * protest);
             if (mass && g.MobilizedMonths == 0) Record("Organized demonstrations");
             if (strike && g.StrikeMonths == 0) Record("General strike");
-            g = g with { Protest = protest, Organization = civic, StrikeMonths = strike ? g.StrikeMonths + 1 : 0,
-                MobilizedMonths = mass ? g.MobilizedMonths + 1 : 0, ArmyLoyalty = army,
-                SecurityLoyalty = security, OfficerAmbition = ambition, Resilience = resilience };
+            g = g with
+            {
+                Protest = protest,
+                Organization = civic,
+                StrikeMonths = strike ? g.StrikeMonths + 1 : 0,
+                MobilizedMonths = mass ? g.MobilizedMonths + 1 : 0,
+                ArmyLoyalty = army,
+                SecurityLoyalty = security,
+                OfficerAmbition = ambition,
+                Resilience = resilience
+            };
         }
 
         private void Replace(string authority, string level, string reason, bool exile, bool transferred = false)
         {
             var former = g.Authority;
             if (exile && !g.Suspended)
-                g = g with { FormerAuthority = former, FormerLevel = g.Level, ExileHost = input.Refuge,
-                    Exile = PoliticalMonth.IncumbentId(country) ?? former };
+                g = g with
+                {
+                    FormerAuthority = former,
+                    FormerLevel = g.Level,
+                    ExileHost = input.Refuge,
+                    Exile = PoliticalMonth.IncumbentId(country) ?? former
+                };
             var junta = authority == Junta;
             var vacant = authority == Collapse;
             var interim = authority == Interim || authority == Occupation;
@@ -252,18 +300,39 @@ internal static class RegimeCalendar
             var target = junta ? 12 : vacant ? 4 : interim ? 35 : level == Liberal ? 86 : level == Electoral ? 64 : level == Closed ? 16 : 39;
             Amend(a => a with
             {
-                Competition = target, CivilLiberties = Move(a.CivilLiberties, target, .72),
+                Competition = target,
+                CivilLiberties = Move(a.CivilLiberties, target, .72),
                 ExecutiveChecks = Move(a.ExecutiveChecks, target, .75),
                 CivilianControl = junta ? 12 : vacant ? 4 : election ? Math.Max(55, a.CivilianControl) : 38
             });
-            g = g with { Authority = authority, Level = level, Offset = target - Index(Axes), Since = date, PriorYears = 0,
-                NewConstitution = true, EmergencyMonths = 0, Candidate = null, CandidateMonths = 0,
-                Programme = null, ReformMonths = 0, Cooldown = 10, PartyTerms = 0, GoverningParty = null,
-                SecurityLoyalty = junta ? 69 : 48, ArmyLoyalty = junta ? 68 : 46,
-                SuppressedParty = null, UnlimitedTerms = junta, ElectoralBias = junta ? 24 : 0,
+            g = g with
+            {
+                Authority = authority,
+                Level = level,
+                Offset = target - Index(Axes),
+                Since = date,
+                PriorYears = 0,
+                NewConstitution = true,
+                EmergencyMonths = 0,
+                Candidate = null,
+                CandidateMonths = 0,
+                Programme = null,
+                ReformMonths = 0,
+                Cooldown = 10,
+                PartyTerms = 0,
+                GoverningParty = null,
+                SecurityLoyalty = junta ? 69 : 48,
+                ArmyLoyalty = junta ? 68 : 46,
+                SuppressedParty = null,
+                UnlimitedTerms = junta,
+                ElectoralBias = junta ? 24 : 0,
                 RivalControl = g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
-                Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0, CalmMonths = 0,
-                Protest = g.Protest * .55, MobilizedMonths = 0, StrikeMonths = 0 };
+                Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0,
+                CalmMonths = 0,
+                Protest = g.Protest * .55,
+                MobilizedMonths = 0,
+                StrikeMonths = 0
+            };
             decision = replaced = true;
             var life = country.Politics!;
             result = country with
@@ -271,13 +340,31 @@ internal static class RegimeCalendar
                 GovernmentTerm = country.GovernmentTerm + (transferred ? 0 : 1),
                 GovernmentSupport = Clamp(40 + .18 * power.Legitimacy - (vacant ? 20 : 0)),
                 NationalOffice = transferred ? country.NationalOffice : new(null, date, authority),
-                ExecutiveCycle = null, ParliamentaryOffices = null, LegislativeWinner = null,
-                NextElection = DateOnly.MaxValue, ElectionCycle = null,
-                Assembly = country.Assembly is { } chamber ? chamber with { Cabinet = [], Pending = null,
-                    Confidence = null, ConfidenceLostOn = null, Caretaker = true, Ballots = null } : null,
-                Politics = life with { Agreement = authority, PresidentialPact = null,
-                    Power = power with { Leader = power.Leader with { Name = authority, Age = 50, Health = 80 },
-                        CrisisMonths = 0, Legitimacy = junta ? 36 : 52 } }
+                ExecutiveCycle = null,
+                ParliamentaryOffices = null,
+                LegislativeWinner = null,
+                NextElection = DateOnly.MaxValue,
+                ElectionCycle = null,
+                Assembly = country.Assembly is { } chamber ? chamber with
+                {
+                    Cabinet = [],
+                    Pending = null,
+                    Confidence = null,
+                    ConfidenceLostOn = null,
+                    Caretaker = true,
+                    Ballots = null
+                } : null,
+                Politics = life with
+                {
+                    Agreement = authority,
+                    PresidentialPact = null,
+                    Power = power with
+                    {
+                        Leader = power.Leader with { Name = authority, Age = 50, Health = 80 },
+                        CrisisMonths = 0,
+                        Legitimacy = junta ? 36 : 52
+                    }
+                }
             };
             if (election && level != Closed) LaunchElections();
             Record(reason, "regime_transition");
@@ -285,10 +372,19 @@ internal static class RegimeCalendar
 
         private void LaunchElections()
         {
-            g = g with { NewConstitution = true, SuppressedParty = null,
-                System = g.System is Presidential or Parliamentary ? g.System : Parliamentary };
-            result = result with { NextElection = date.AddMonths(3), ElectionCycle = new(date, 4),
-                ExecutiveCycle = null, ParliamentaryOffices = null };
+            g = g with
+            {
+                NewConstitution = true,
+                SuppressedParty = null,
+                System = g.System is Presidential or Parliamentary ? g.System : Parliamentary
+            };
+            result = result with
+            {
+                NextElection = date.AddMonths(3),
+                ElectionCycle = new(date, 4),
+                ExecutiveCycle = null,
+                ParliamentaryOffices = null
+            };
         }
 
         private void CivilAuthority()
@@ -317,12 +413,19 @@ internal static class RegimeCalendar
                 Math.Max(0, g.RivalControl - (input.Invader != null ? 1 : 4));
             if (war is { ResolvedOn: null, Regions.Length: > 0 })
                 control = Math.Max(control, war.Regions.Average(r => r.Opposition));
+            if (input.Rebellion && country.Exposure is { } support)
+                control = Clamp(control + 25 * support.Withdrawal - 16 * support.ForeignShield);
             var rival = control >= 20 ? input.Challenger ?? g.Rival ?? "Regional opposition" : null;
             var recognition = Move(g.Recognition, rival == null ? (g.ExileHost != null ? 38 : 0) : .72 * control +
                 (input.Sponsor != null ? 18 : 0) + (100 - power.Legitimacy) * .17, .24);
-            g = g with { Rival = rival, RivalControl = control, Recognition = recognition,
+            g = g with
+            {
+                Rival = rival,
+                RivalControl = control,
+                Recognition = recognition,
                 SponsoredParty = input.Funding > 0 && !input.Rebellion ? input.Challenger : null,
-                Sponsor = input.Funding > 0 || input.Occupied > 0 ? input.Sponsor ?? input.Invader : null };
+                Sponsor = input.Funding > 0 || input.Occupied > 0 ? input.Sponsor ?? input.Invader : null
+            };
             if (rival != null && country.Institutions!.Government?.Rival == null)
                 Record("Rival administration formed");
             if (g.Cooldown > 0 && !input.RebelsWon && input.Occupied < .7) return;
@@ -332,7 +435,12 @@ internal static class RegimeCalendar
                 Replace(Occupation, Closed, "Foreign occupation", true);
                 return;
             }
-            if ((input.RebelsWon || input.Rebellion && control >= 72 && (recognition >= 43 || power.Stability < 34)) &&
+            if (input.Divided && control >= 60 && power.Stability < 38 && g.Authority != Collapse)
+            {
+                Replace(Collapse, Closed, "Rival administrations", true);
+                return;
+            }
+            if (!input.Divided && (input.RebelsWon || input.Rebellion && control >= 72 && (recognition >= 43 || power.Stability < 34)) &&
                 (g.Authority != Interim || g.GoverningParty != input.Challenger))
             {
                 if (g.Exile != null && input.Invader == null && g.FormerAuthority != null && g.Authority != Collapse &&
@@ -355,8 +463,16 @@ internal static class RegimeCalendar
             var former = g.FormerAuthority ?? PoliticalMonth.Profile(def).Regime;
             var party = g.Exile;
             Replace(former, g.FormerLevel ?? def.Regime, "Government returned from exile", false, transferred);
-            g = g with { Exile = null, ExileHost = null, FormerAuthority = null, FormerLevel = null,
-                GoverningParty = party, RivalControl = 10, Rival = null };
+            g = g with
+            {
+                Exile = null,
+                ExileHost = null,
+                FormerAuthority = null,
+                FormerLevel = null,
+                GoverningParty = party,
+                RivalControl = 10,
+                Rival = null
+            };
         }
 
         private void Military()
@@ -370,6 +486,8 @@ internal static class RegimeCalendar
             var priorRisk = .00055 * Math.Min(3, past.Attempts) * Math.Clamp(1 - (date.Year - past.Year) / 18d, 0, 1);
             var chance = parameters.CoupRisk * vulnerability * (.0021 + strain * .00015 + priorRisk + (g.Military ? .003 : 0) +
                 (g.LastCoup >= date.AddYears(-6) ? .003 : 0));
+            // Only a vulnerable officer corps responds to a nearby takeover.
+            chance *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
             if (!internalVictory && Draw("putsch") >= chance) return;
             var success = parameters.CoupSuccess + .005 * (g.OfficerAmbition - g.SecurityLoyalty) +
                 .004 * (50 - g.Resilience) + .002 * strain;
@@ -538,8 +656,12 @@ internal static class RegimeCalendar
             if (opening)
             {
                 Shift(1.16, 1, 1.1, .6);
-                g = g with { ElectoralBias = Math.Max(0, g.ElectoralBias - 1.5),
-                    UnlimitedTerms = month < 10 && g.UnlimitedTerms, SuppressedParty = null };
+                g = g with
+                {
+                    ElectoralBias = Math.Max(0, g.ElectoralBias - 1.5),
+                    UnlimitedTerms = month < 10 && g.UnlimitedTerms,
+                    SuppressedParty = null
+                };
                 if (month == 12 && !g.Democracy && (power.ReformPressure > 45 || g.Protest > 25) &&
                     Draw("negotiated exit") < .35)
                 {

@@ -156,6 +156,10 @@ public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, doub
     double ExchangePressure, bool FloatingAfterCrisis, double Electricity, string PriceRegime)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? FrozenUsd { get; init; }
+    [JsonIgnore]
+    public double LiquidUsd => Math.Max(0, ReservesUsd - (FrozenUsd ?? 0));
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ExchangeWindow? Rates { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OtherTrade? Other { get; init; }

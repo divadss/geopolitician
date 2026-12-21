@@ -48,7 +48,7 @@ internal static class PetroleumEconomy
         var yieldLoss = Share(1 - crude.Production * 12 / Math.Max(.01, origin.Extraction[0]));
         var shortage = product.Demand > 0 ? Share(1 - product.Used / product.Demand) : 0;
         var blackout = Share(power.Unserved / Math.Max(.01, power.Demand));
-        var scarcity = Share(1 - bank.ReservesUsd / Math.Max(1, 3 * bank.ImportsUsd));
+        var scarcity = Share(1 - bank.LiquidUsd / Math.Max(1, 3 * bank.ImportsUsd));
         var stress = .75 * (prior?.Stress ?? 0) + .25 * Share(1.34 * Math.Max(0, yieldLoss - .065) + .45 * scarcity +
             .45 * shortage + .22 * blackout + .26 * (report.Funding?.Stress ?? 0));
         var crisis = report.Crisis?.CurrencyStress ?? 0;

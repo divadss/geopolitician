@@ -28,7 +28,10 @@ internal sealed class SeaPassages
     private readonly double[] _available = new double[Links.Length];
     private readonly double[] _used = new double[Links.Length];
 
-    internal SeaPassages(DateOnly month, IReadOnlyDictionary<string, double>? restrictions = null, int seed = 2000)
+    private readonly double[] _premium = new double[Links.Length];
+
+    internal SeaPassages(DateOnly month, IReadOnlyDictionary<string, double>? restrictions = null, int seed = 2000,
+        InternationalMonth? international = null)
     {
         for (var i = 0; i < Links.Length; i++)
         {
@@ -39,6 +42,12 @@ internal sealed class SeaPassages
             draw = unchecked((draw ^ (draw >> 15)) * 0x846ca68bu);
             var lost = (draw % 10000) switch { < 4 => 1d, < 65 => .6, < 180 => .2, _ => 0 };
             if (restrictions != null) lost = Math.Clamp(restrictions.GetValueOrDefault(link.Name), 0, 1);
+            if (international?.Shipping.FirstOrDefault(s => s.Passage == link.Name) is { } crisis)
+            {
+                var risk = crisis.Threat * (1 - .65 * crisis.Protection);
+                lost = 1 - (1 - lost) * (1 - .6 * risk);
+                _premium[i] = .12 * risk;
+            }
             _available[i] = link.Capacity == 0 ? double.PositiveInfinity : link.Capacity * (1 - lost);
         }
     }
@@ -47,6 +56,7 @@ internal sealed class SeaPassages
     {
         source._available.CopyTo(_available, 0);
         source._used.CopyTo(_used, 0);
+        source._premium.CopyTo(_premium, 0);
     }
 
     private static Dictionary<(Basin, Basin), int[][]> BuildRoutes()
@@ -81,11 +91,11 @@ internal sealed class SeaPassages
         return 6 * Math.Pow(load, 4) + 10 * (1 - _available[i] / Links[i].Capacity);
     }
 
-    internal readonly record struct Booking(double Slots, double Days, double Fees, bool Rerouted, ImmutableArray<string> Via);
+    internal readonly record struct Booking(double Slots, double Days, double Fees, double Insurance, bool Rerouted, ImmutableArray<string> Via);
     internal IEnumerable<Booking> Book(Basin from, Basin to, double requested)
     {
         var paths = Routes[(from, to)];
-        foreach (var path in paths.OrderBy(p => p.Sum(i => Links[i].Days + Wait(i) + 10 * Links[i].Fee)))
+        foreach (var path in paths.OrderBy(p => p.Sum(i => Links[i].Days + Wait(i) + 10 * (Links[i].Fee + _premium[i]))))
         {
             if (requested <= 1e-12) yield break;
             var slots = requested;
@@ -94,6 +104,7 @@ internal sealed class SeaPassages
             foreach (var i in path) _used[i] += slots;
             requested -= slots;
             yield return new(slots, 2 + path.Sum(i => Links[i].Days + Wait(i)), slots * path.Sum(i => Links[i].Fee),
+                slots * path.Sum(i => _premium[i]),
                 path != paths[0], [.. path.Select(i => Links[i].Name)]);
         }
     }

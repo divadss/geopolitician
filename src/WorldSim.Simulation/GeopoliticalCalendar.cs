@@ -135,7 +135,8 @@ internal sealed class GeopoliticalCalendar
                 var hosting = bases.GetValueOrDefault((other, id));
                 var proximity = _borders.Contains((id, other)) ? 20 :
                     hosting > 0 ? 0 : -Remoteness(id, other) * (ally ? .25 : 1);
-                var score = Math.Min(25, 70 * Math.Sqrt(weight)) + .33 * affinity +
+                var credit = c.Exposure?.Creditor == other ? 16 * c.Exposure.CreditLeverage : 0;
+                var score = credit + Math.Min(25, 70 * Math.Sqrt(weight)) + .33 * affinity +
                     (ally ? 22 : 0) + proximity +
                     .14 * hosting + (last?.Partner == other ? 4 : 0) -
                     .14 * Math.Abs(orientation - doctrine[other].Orientation);

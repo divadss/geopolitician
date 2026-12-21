@@ -46,7 +46,7 @@ public sealed partial class WorldEngine
         var output = regions.Sum(r => r.NominalOutput) / world.Currencies[currency].UnitsPerDollar;
         var real = regions.Sum(r => r.RealOutput) / _scenario.Currencies[currency].UnitsPerDollar;
         var debt = parent.Debt * share;
-        var reserve = (parent.EconomyReport?.External.ReservesUsd ?? 0) * share;
+        var reserve = (parent.EconomyReport?.External.LiquidUsd ?? 0) * share;
         long Count(long n, bool child)
         {
             var part = (long)Math.Round(n * share);

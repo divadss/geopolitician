@@ -90,7 +90,7 @@ internal sealed partial class PowerMarket
                 // of hard currency. Sanctions and route limits still apply.
                 if (buyer.EconomyReport?.External is { ImportsUsd: > 0 } external)
                 {
-                    var liquidity = (external.ExportsUsd + external.ReservesUsd / 3) / external.ImportsUsd;
+                    var liquidity = (external.ExportsUsd + external.LiquidUsd / 3) / external.ImportsUsd;
                     var shortage = Math.Clamp(1 - liquidity, 0, 1);
                     access *= 1 - shortage * controls.Isolation * (preferred ? .35 : .9);
                 }

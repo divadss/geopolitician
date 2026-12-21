@@ -136,7 +136,8 @@ internal sealed partial class PoliticalMonth
                 var market = Score(local.EconomicFreedom + group switch { 2 => -21, 4 => -12, 6 => 22, 5 => 8, _ => -5 });
                 var social = Score(local.SocialProgress + (state.Society?.GenerationShift ?? 0) + group switch { 0 => 18, 1 => -17, 3 => -14, 5 => 12, _ => 0 });
                 var preference = new Manifesto(market, 100 - market, Score(100 - market + (group is 1 or 2 ? 18 : 0)),
-                    social, social, (market + social) / 2, (social + axes.InternationalOpenness) / 2,
+                    social, Score(social - 16 * (state.Exposure?.MigrationPressure ?? 0)),
+                    Score((market + social) / 2 + (state.Exposure?.Influence ?? 0)), (social + axes.InternationalOpenness) / 2,
                     Score(social + (group == 0 ? 18 : 0)), group == 3 ? 73 : axes.Decentralization,
                     Score(social + local.Disagreement * .4), (axes.Secularity + social) / 2, 100 - social);
                 var classApproval = state.Society?.Strata[group switch { 2 => 0, 6 => 2, _ => 1 }].Approval ?? satisfaction;

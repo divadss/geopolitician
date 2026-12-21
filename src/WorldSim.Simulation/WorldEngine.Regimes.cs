@@ -53,6 +53,7 @@ public sealed partial class WorldEngine
             var sponsor = movement?.Sponsor ?? armed?.Patron;
             var funds = (movement?.FundingUsd ?? 0) + (armed?.FundingUsd ?? 0);
             var exposure = 0d;
+            var coupWave = 0d;
             string? refuge = null;
             foreach (var id in neighbours[c.Id])
             {
@@ -60,6 +61,8 @@ public sealed partial class WorldEngine
                 var neighbour = world.Countries[other];
                 if (neighbour.Institutions?.Government?.LastRevolt is { } revolt && revolt < date && revolt >= date.AddMonths(-12))
                     exposure += 1 - (date.DayNumber - revolt.DayNumber) / 400d;
+                if (neighbour.Institutions?.Government?.LastCoup is { } coup && coup < date && coup >= date.AddMonths(-18))
+                    coupWave += 1 - (date.DayNumber - coup.DayNumber) / 550d;
                 if (neighbour.Institutions?.HasState != true || neighbour.Institutions.Government?.Suspended == true) continue;
                 var relation = relations.GetValueOrDefault(BilateralDiplomacy.Key(id, c.Id));
                 var opinion = relation?.SideA == id ? relation.AttitudeA : relation?.AttitudeB ?? 0;
@@ -74,11 +77,26 @@ public sealed partial class WorldEngine
                 sponsor = id;
                 funds += grant;
             }
+            // Established diaspora ties can also carry protest waves across sea borders.
+            foreach (var link in c.Progress?.Diaspora ?? [])
+            {
+                if (link.Residents < 1000 || neighbours[c.Id].Contains(link.Host) ||
+                    !_countryIndex.TryGetValue(link.Host, out var host)) continue;
+                if (world.Countries[host].Institutions?.Government?.LastRevolt is { } uprising &&
+                    uprising < date && uprising >= date.AddMonths(-12))
+                    exposure += Math.Min(.5, 12 * link.Residents / Math.Max(1d, c.Development?.Observation.Population ?? 1)) *
+                        (1 - (date.DayNumber - uprising.DayNumber) / 400d);
+            }
+            var factions = (world.International?.Factions ?? []).Where(f => f.Host == c.Id && f.Control >= .35).ToArray();
+            var strongest = factions.MaxBy(f => f.Control);
+            var divided = factions.Select(f => f.Network).Distinct().Skip(1).Any();
+            var defection = Math.Min(1, factions.Sum(f => f.Defection));
             var backing = new PoliticalSignals(defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
-                Math.Min(2, exposure), localWar != null || movement != null,
-                Math.Max(insurgents, movement?.Control ?? 0), defeated, control.Id ?? invasion?.Initiator,
+                Math.Min(2, exposure), localWar != null || movement != null || strongest != null,
+                Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,
-                sponsor, funds, movement?.Id ?? armed?.Id ?? challenger, refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)));
+                sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? armed?.Id ?? challenger,
+                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

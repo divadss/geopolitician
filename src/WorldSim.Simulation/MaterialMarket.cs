@@ -152,6 +152,9 @@ internal static class MaterialMarket
                 if (k == 2 || k == 6) demand *= 1 + .08 * (country.Development?.Milestones.Length ?? 0);
                 stocks[i] = (old?.Inventory ?? demand * 1.5) + extracted;
                 offer[i] = Math.Max(0, stocks[i] - demand * 1.2);
+                // Strategic export restrictions reduce the offer before clearing. Unsold material remains in inventory.
+                if (ore.Name is "Rare earths" or "Lithium" or "Nickel" && country.Exposure is { PaymentBlock: > .1 } sanctions)
+                    offer[i] *= 1 - .6 * sanctions.PaymentBlock;
                 if (country.Id == "ZAF") offer[i] = Math.Min(offer[i], 1.3 * capacity * corridor);
                 var access = Math.Clamp(country.Development?.InputCoverage ?? 0, 0, 1);
                 order[i] = Math.Max(0, demand * 1.2 - stocks[i]) * access;
@@ -206,6 +209,9 @@ internal static class MaterialMarket
             // of how much the contracted suppliers actually delivered.
             var parts = sector is "Electronics" or "Vehicles" or "Machinery" or "Textiles"
                 ? country.EconomyReport?.External.Other?.InputCoverage ?? 1 : 1;
+            if (sector is "Electronics" or "Vehicles" or "Machinery")
+                // The rest of the shortfall is already in paid input deliveries.
+                parts *= 1 - .55 * Math.Min(.05, country.Exposure?.TechnologyGap ?? 0);
             var domestic = (1 - imported) * Capacity(country);
             var suppliersCovered = domestic + imported * cross;
             var components = domestic + imported * (cross * parts);

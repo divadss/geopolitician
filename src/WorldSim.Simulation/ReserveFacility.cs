@@ -22,7 +22,7 @@ internal static class ReserveFacility
             borrower.EconomyReport?.External is not { ImportsUsd: > 0 } bank) return 0;
         var normal = borrower.Progress?.Review?.Annual is { Months: 12, Imports: > 0 } year
             ? year.Imports / 12 : bank.ImportsUsd;
-        return Math.Clamp(3 * normal - bank.ReservesUsd, 0, Drawn);
+        return Math.Clamp(3 * normal - bank.LiquidUsd, 0, Drawn);
     }
 
     internal static DevelopmentProgram? Settle(DateOnly month, DevelopmentProgram? prior, double offer, bool paused)

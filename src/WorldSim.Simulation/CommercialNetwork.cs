@@ -143,7 +143,7 @@ internal sealed class CommercialNetwork
             if (buyer.Access is { } access)
             {
                 var external = buyer.EconomyReport?.External;
-                var cover = external is { ImportsUsd: > 0 } ? Math.Min(1, external.ReservesUsd / (3 * external.ImportsUsd)) : 1;
+                var cover = external is { ImportsUsd: > 0 } ? Math.Min(1, external.LiquidUsd / (3 * external.ImportsUsd)) : 1;
                 financing *= (1 - .6 * access.Isolation) * (1 - .8 * access.Isolation * (1 - cover));
             }
             var target = Math.Max(0, volume[b] * (.035 + .020 * freedom / 100) * financing - committed[b]);

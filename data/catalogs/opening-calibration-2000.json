@@ -180,6 +180,10 @@
       }
     },
     "AND": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": 0.043744088,
       "historical": [
         {
@@ -2379,6 +2383,10 @@
       }
     },
     "COK": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "historical": [
         {
           "year": 2000,
@@ -3099,6 +3107,10 @@
       }
     },
     "DMA": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "privateCreditShare": 0.504332663,
       "cerealTonnes": 175.21,
       "inflation": 0.00856946805,
@@ -4072,6 +4084,10 @@
       ]
     },
     "FSM": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "privateCreditShare": 0.311802098,
       "cerealTonnes": 161.42,
       "inflation": 0.0215851811,
@@ -4752,6 +4768,10 @@
       ]
     },
     "GRD": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "privateCreditShare": 0.625581236,
       "cerealTonnes": 305.16,
       "inflation": 0.0218181818,
@@ -6266,6 +6286,10 @@
       }
     },
     "KIR": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": 0.0056254316,
       "historical": [
         {
@@ -6806,6 +6830,10 @@
       }
     },
     "LCA": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "privateCreditShare": 0.588438046,
       "inflation": 0.0371078609,
       "preOpeningGrowth": 0.027965957,
@@ -6865,6 +6893,10 @@
       }
     },
     "LIE": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": 0.074931988,
       "historical": [
         {
@@ -7672,6 +7704,10 @@
       }
     },
     "MHL": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": -0.038901986,
       "historical": [
         {
@@ -8662,6 +8698,10 @@
       }
     },
     "NIU": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "historical": [
         {
           "year": 2000,
@@ -8943,6 +8983,10 @@
       }
     },
     "NRU": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": -0.10370789,
       "historical": [
         {
@@ -9393,6 +9437,10 @@
       }
     },
     "PLW": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": 0.021499921,
       "historical": [
         {
@@ -10414,6 +10462,10 @@
       "researchOutputShare": 0.0181699
     },
     "SLB": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "investmentShare": 0.0762912029,
       "privateCreditShare": 0.165940803,
       "cerealTonnes": 4524,
@@ -11930,6 +11982,10 @@
       "annualDischarges": 5024271
     },
     "TUV": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "preOpeningGrowth": 0.04219716,
       "historical": [
         {
@@ -12418,6 +12474,10 @@
       }
     },
     "VCT": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "privateCreditShare": 0.512428748,
       "cerealTonnes": 600,
       "inflation": 0.00167679637,
@@ -12602,6 +12662,10 @@
       }
     },
     "VUT": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "consumptionShare": 0.713068561,
       "investmentShare": 0.191795091,
       "grossSavingShare": 0.0608819664,
@@ -12664,6 +12728,10 @@
       }
     },
     "WSM": {
+      "defense": {
+        "noStandingForce": true,
+        "source": "https://www.gutenberg.org/ebooks/27638"
+      },
       "inflation": 0.0096678235,
       "preOpeningGrowth": 0.02190162,
       "historical": [

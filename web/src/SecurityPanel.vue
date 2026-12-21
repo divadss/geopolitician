@@ -56,6 +56,7 @@ const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: st
   diplomat: [id: string, name: string]; military: [id: string, name: string];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
+const international = computed(() => profile.value?.geopolitics?.international)
 const national = computed(() => profile.value?.countryId === props.territoryId)
 const coalitionWars = computed(() => (profile.value?.episodes ?? []).filter(e => !e.end && (e.partners?.length || e.assistance?.length) &&
   (e.sideA === props.territoryId || e.sideB === props.territoryId || e.partners?.some(p => p.countryId === props.territoryId && !p.leftOn) || e.assistance?.some(p => p.countryId === props.territoryId))))
@@ -766,6 +767,45 @@ async function showDay(date: string) {
           <p>{{ crisis.since }} <span v-if="crisis.intervention">· {{ t('Humanitarian intervention') }} · {{ localCountry(crisis.intervention) }}</span></p>
           <p v-if="crisis.reliefUsd > 0">{{ t('Emergency care funding') }} · {{ numbers.format(crisis.reliefUsd) }} mil. USD</p>
         </section>
+        <dl v-if="international">
+          <div v-if="international.frozen">
+            <dt>{{ t('Frozen reserves') }}</dt>
+            <dd>{{ numbers.format(international.frozen) }} mil. USD
+              <small> · {{ t('Available reserves') }} {{ numbers.format(international.liquid ?? 0) }} mil. USD</small>
+            </dd>
+          </div>
+          <div v-if="international.payments && international.payments >= .01">
+            <dt>{{ t('Payment restrictions') }}</dt><dd>{{ percent.format(international.payments) }}</dd>
+          </div>
+          <div v-if="international.restrictions">
+            <dt>{{ t('Health restrictions') }}</dt><dd>{{ percent.format(international.restrictions) }}</dd>
+          </div>
+          <div v-if="international.chipShare">
+            <dt>{{ t('Share of world chip capacity') }}</dt><dd>{{ percent.format(international.chipShare) }}</dd>
+          </div>
+          <div v-if="international.components && international.components >= .01">
+            <dt>{{ t('Chip supply shortfall') }}</dt><dd>{{ percent.format(international.components) }}</dd>
+          </div>
+          <div v-if="international.union">
+            <dt>{{ t('Local currency settlement') }} · {{ percent.format(international.union.settlementShare) }}</dt>
+            <dd>{{ international.union.members.map(localCountry).join(', ') }}</dd>
+          </div>
+          <div v-for="c in international.channels" :key="c.partner">
+            <dt>{{ localCountry(c.partner) }}</dt><dd>{{ t(c.status) }}</dd>
+          </div>
+          <div v-for="f in international.factions" :key="f.region">
+            <dt>{{ localPlace(f.region) }} · {{ t(f.proclaimed ? 'Self-proclaimed state' : 'Faction control') }}</dt>
+            <dd>{{ percent.format(f.control) }}<small v-if="f.recognition"> · {{ t('Recognised by') }} {{ localCountry(f.recognition) }}</small></dd>
+          </div>
+          <div v-for="m in international.missions" :key="m.kind + m.host + m.contributor">
+            <dt>{{ t(m.kind) }} · {{ localCountry(m.contributor) }} → {{ localCountry(m.host) }}</dt>
+            <dd>{{ numbers.format(m.personnel) }} {{ t('personnel') }} · {{ numbers.format(m.costUsd) }} mil. USD</dd>
+          </div>
+          <div v-for="r in international.rivers" :key="r.partner">
+            <dt>{{ t('River flow shortfall') }} · {{ localCountry(r.partner) }}</dt>
+            <dd>{{ percent.format(r.shortfall) }}<small v-if="r.treaty"> · {{ t('Water agreement') }}</small></dd>
+          </div>
+        </dl>
         <template v-if="profile.geopolitics.areas?.length">
           <h4>Regional flashpoints</h4>
           <dl>

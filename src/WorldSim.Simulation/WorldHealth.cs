@@ -62,6 +62,22 @@ public static class WorldHealth
             if (!double.IsFinite(r.PriceIndex) || r.PriceIndex <= 0)
                 throw new InvalidDataException($"{world.Date:yyyy-MM-dd} {r.Id} PriceIndex={r.PriceIndex:R}");
         }
+        if (world.International is { } review)
+        {
+            var regions = new HashSet<string>();
+            foreach (var f in review.Factions)
+            {
+                if (!regions.Add(f.Region)) throw new InvalidDataException($"Duplicate faction claim in {f.Region}");
+                Range(f.Control, 1, f.Host, nameof(f.Control));
+                Range(f.Defection, 1, f.Host, nameof(f.Defection));
+            }
+            foreach (var mission in review.Missions)
+            {
+                Nonnegative(mission.Personnel, mission.Host, nameof(mission.Personnel));
+                Nonnegative(mission.CostUsd, mission.Host, nameof(mission.CostUsd));
+                Range(mission.OperationsUsd, mission.CostUsd, mission.Host, nameof(mission.OperationsUsd));
+            }
+        }
         foreach (var c in world.Countries)
         {
             Range(c.GovernmentSupport, 100, c.Id, nameof(c.GovernmentSupport));
@@ -73,6 +89,7 @@ public static class WorldHealth
                 Nonnegative(o.Deaths, c.Id, nameof(o.Deaths));
             }
             if (c.EconomyReport is not { } r) continue;
+            if (r.External.FrozenUsd is { } frozen) Range(frozen, r.External.ReservesUsd, c.Id, nameof(r.External.FrozenUsd));
             Nonnegative(r.Treasury.DebtRatio, c.Id, nameof(r.Treasury.DebtRatio));
             foreach (var group in r.Households.Groups)
             {

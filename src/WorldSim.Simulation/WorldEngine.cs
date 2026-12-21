@@ -552,6 +552,17 @@ public sealed partial class WorldEngine
                 seasonalLosses.Add(regionIndex, new(shortfall.LostShare, cause));
         }
         if (_harvestWeather is not null) seasonalLosses = _harvestWeather.Settle(month, date, seasonalLosses, events);
+        foreach (var (i, country) in state.Countries.Index())
+        {
+            if (country.Exposure is not { WaterLoss: > 0 } drought) continue;
+            seasonalLosses ??= [];
+            foreach (var j in _countryRegions[i].RegionIndexes)
+            {
+                var oldLoss = seasonalLosses.GetValueOrDefault(j);
+                seasonalLosses[j] = new(1 - (1 - oldLoss.LostShare) * (1 - .18 * drought.WaterLoss),
+                    oldLoss.CauseId ?? EventId(date, "river_crisis", country.Id));
+            }
+        }
         if (randomEvents is not null) seasonalLosses = randomEvents.AdjustHarvest(seasonalLosses, _regions.Length);
         aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
         var accountingOwners = CommercialNetwork.AccountingOwners(_regionCountries, movedRegions);
@@ -916,6 +927,9 @@ public sealed partial class WorldEngine
             var interest = previous.Debt * (Math.Pow(1 + existingRate, 1.0 / 12) - 1);
             var bankIntervention = bank?.Intervention;
             var equityPurchase = bankIntervention?.PublicEquityPurchase ?? 0;
+            // Temporary health spending is funded by the same budget and credit ceiling as other services.
+            if (previous.Exposure is { Illness: > 0 } emergency)
+                publicConsumption += .025 * nominal * emergency.Illness;
             var cleanRevenue = incomeTax + salesTax + payrollContributions + companyReceipts;
             var availableCash = (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0);
             var earmarkedCredit = bankIntervention?.TreasuryDebtIssued ?? 0;
@@ -1099,7 +1113,7 @@ public sealed partial class WorldEngine
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power,
-            Europe: europe);
+            Europe: europe, International: state.International);
         if (!_scenario.GlobalCalibration) return result;
         var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles));
@@ -1126,14 +1140,20 @@ public sealed partial class WorldEngine
         if (_scenario.Id == "world-2000") published = CloseNationalPlans(state, published);
         var reviewedWorld = _tradePolicy?.Review(published) ?? published;
         timer.Next("politics");
-        return CloseGovernments(CloseRegionalIncidents(TerritorialSettlement.Close(_scenario, CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld)))));
+        var organized = CloseOrganizations(state, CloseCivilConflicts(state, reviewedWorld));
+        var regional = TerritorialSettlement.Close(_scenario, organized);
+        return CloseGovernments(CloseRegionalIncidents(InternationalReview.Close(_scenario, regional, Parameters(month))));
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),
                 resistance?.GetValueOrDefault(state.Regions[index].Id) ?? 0), index);
 
         double ApplyShock(double loss, int index) =>
-            randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - loss) * effect.Factor : loss;
+            ApplyExposure(randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - loss) * effect.Factor : loss, index);
+
+        double ApplyExposure(double loss, int index) =>
+            state.Countries[_regionCountries[index]].Exposure is { ProductionLoss: > 0 } exposure
+                ? 1 - (1 - loss) * (1 - exposure.ProductionLoss) : loss;
     }
 
     private FiscalPolicy[] PlanFiscalPolicies(WorldState state, DateOnly month, int[][]? accountingRegions,
@@ -1464,7 +1484,7 @@ public sealed partial class WorldEngine
             {
                 // A failed peg must clear the unmet demand for currency. Avoid
                 // returning immediately to the old parity during a financing run.
-                var premium = MarketDynamics.CurrencyRun(external.ExchangePressure, external.ReservesUsd,
+                var premium = MarketDynamics.CurrencyRun(external.ExchangePressure, external.LiquidUsd,
                     external.ImportsUsd, correction);
                 change = Math.Max(change, Math.Min(.25, change + premium));
             }

@@ -163,6 +163,8 @@ internal sealed class TourismMarket
             var openBorder = from != to && !HomeRule.Applies(from, link.FromRegionId) &&
                 !HomeRule.Applies(to, link.ToRegionId) && world.Europe?.OpenBorder(from, to) == true;
             if (openBorder) demandFactor *= 1.04;
+            if (from != to)
+                demandFactor *= 1 - .95 * Math.Max(nations[from].Exposure?.Restrictions ?? 0, nations[to].Exposure?.Restrictions ?? 0);
             if (from != to && (controls.ContainsKey(from) || controls.ContainsKey(to)))
             {
                 var access = AccessModel.Permission(controls.GetValueOrDefault(from), controls.GetValueOrDefault(to),

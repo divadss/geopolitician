@@ -14,7 +14,7 @@ internal sealed record CalibrationParameters
         tuning?.Invoke(date > start ? date.AddDays(-1) : date) ?? Default;
 
     public double ImportResponse { get; init; } = .14;
-    public double ExportResponse { get; init; } = .12;
+    public double ExportResponse { get; init; } = .14;
     public double LabourMobility { get; init; } = .045;
     public double InputDependence { get; init; } = .35;
     public double ProductionResponse { get; init; } = .018;
@@ -56,6 +56,8 @@ internal sealed record CalibrationParameters
     public double ManufacturingLearning { get; init; }
     public double FieldAppraisal { get; init; }
     public double GridPlanning { get; init; }
+    public double PandemicRisk { get; init; } = .0035;
+    public double BranchRisk { get; init; } = .055;
 
     internal sealed record Range(double Minimum, double Maximum, double Initial);
     internal static readonly IReadOnlyDictionary<string, Range> Registry = new Dictionary<string, Range>
@@ -98,7 +100,9 @@ internal sealed record CalibrationParameters
         [nameof(ElectionBias)] = new(0.5, 1.5, Default.ElectionBias),
         [nameof(ManufacturingLearning)] = new(0, .05, Default.ManufacturingLearning),
         [nameof(FieldAppraisal)] = new(0, 1, Default.FieldAppraisal),
-        [nameof(GridPlanning)] = new(0, 1, Default.GridPlanning)
+        [nameof(GridPlanning)] = new(0, 1, Default.GridPlanning),
+        [nameof(PandemicRisk)] = new(0, .02, Default.PandemicRisk),
+        [nameof(BranchRisk)] = new(0, .2, Default.BranchRisk)
     };
 
     internal static CalibrationParameters Read(string json)

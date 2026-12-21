@@ -34,7 +34,7 @@ internal sealed class MaritimeTrade
         Func<string, double> availability, IReadOnlyDictionary<string, double>? restrictions = null)
     {
         _month = month;
-        _passages = new(month, restrictions, scenario.EventSeed);
+        _passages = new(month, restrictions, scenario.EventSeed, world.International);
         var rates = world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var regions = world.Regions.ToDictionary(r => r.Id);
         var owners = ArmyFormations.RegionOwners(scenario);
@@ -140,7 +140,7 @@ internal sealed class MaritimeTrade
         for (var i = start; i < _shipments.Count; i++)
         {
             var leg = _shipments[i];
-            cost += leg.FeesUsd + leg.ValueUsd * (.007 + .0005 * leg.Days);
+            cost += leg.FeesUsd + leg.InsuranceUsd + leg.ValueUsd * (.007 + .0005 * leg.Days);
         }
         if (remaining > 1e-9) Hold(origins[0], destinations[0], "industry", remaining);
         return (value - Math.Max(0, remaining), cost / value);
@@ -156,7 +156,7 @@ internal sealed class MaritimeTrade
             b.Used += booking.Slots;
             sent += booking.Slots * 10;
             _shipments.Add(new(traffic, a.Site.Id, b.Site.Id, booking.Slots * 10, booking.Slots,
-                booking.Via, booking.Days, booking.Fees, alternate || booking.Rerouted, 0));
+                booking.Via, booking.Days, booking.Fees, alternate || booking.Rerouted, 0, booking.Insurance));
         }
         if (recordHeld && value - sent > 1e-9) Hold(a, b, traffic, value - sent);
         return Math.Min(value, sent);

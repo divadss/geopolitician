@@ -43,6 +43,28 @@ internal sealed class DomainAudit(SecurityState opening)
                 "war_renewed" => "renewals",
                 "tariff_dispute" => "tariffActions",
                 "hybrid_exposed" => "hybridExposed",
+                "pandemic" => "pandemic",
+                "travel_controls" => "travel_controls",
+                "diplomatic_severed" => "diplomatic_severed",
+                "diplomatic_restored" => "diplomatic_restored",
+                "assets_frozen" => "assets_frozen",
+                "payment_controls" => "payment_controls",
+                "chip_shortage" => "chip_shortage",
+                "digital_failure" => "digital_failure",
+                "utility_failure" => "utility_failure",
+                "cable_failure" => "cable_failure",
+                "mission_escort" => "mission_escort",
+                "mission_peace" => "mission_peace",
+                "mission_coalition" => "mission_coalition",
+                "network_branch" => "network_branch",
+                "international_attack" => "international_attack",
+                "proclaimed_state" => "proclaimed_state",
+                "sea_raid" => "sea_raid",
+                "foreign_withdrawal" => "foreign_withdrawal",
+                "border_deal" => "border_deal",
+                "water_treaty" => "water_treaty",
+                "river_crisis" => "river_crisis",
+                "payment_area" => "payment_area",
                 "disaster_damage" => "disasters",
                 "health_crisis" => "healthCrises",
                 "currency_crisis" => "currencyCrises",
@@ -189,6 +211,8 @@ internal sealed class DomainAudit(SecurityState opening)
             r["education"] = d.Education;
             r["health"] = d.Health;
             r["innovation"] = d.Innovation;
+            if (world.International?.Chips is { } plants)
+                r["chipCapacity"] = 100 * (plants.FirstOrDefault(p => p.Country == c.Id)?.Share ?? 0);
             if (research?.GetValueOrDefault(c.Id) is { } technology)
             {
                 r["researchShare"] = 100 * technology.LastResearchShare;

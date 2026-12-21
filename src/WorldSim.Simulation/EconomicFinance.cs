@@ -228,7 +228,7 @@ internal static class EconomicFinance
     {
         var imports = prior is { Months: 12, Imports: > 0 } ? prior.Imports / 12 : accounts.ImportsUsd;
         if (imports <= 0) return accounts;
-        var sale = Math.Min(.70 * accounts.ReservesUsd, Math.Max(0, accounts.ReservesUsd - 1.5 * imports));
+        var sale = Math.Min(.70 * accounts.LiquidUsd, Math.Max(0, accounts.LiquidUsd - 1.5 * imports));
         return accounts with
         {
             ReservesUsd = accounts.ReservesUsd - sale,
@@ -303,7 +303,7 @@ internal static class EconomicFinance
         {
             var a = countries[i].EconomyReport!.External;
             imports += Turnover(countries[i]);
-            stock += a.ReservesUsd;
+            stock += a.LiquidUsd;
             receipts += a.ExportsUsd + a.InvestmentInUsd + Math.Max(0, a.TransfersUsd);
             net += a.TradeUsd + a.TransfersUsd + a.InvestmentInUsd - a.InvestmentOutUsd;
         }
@@ -320,7 +320,7 @@ internal static class EconomicFinance
             // Allocate purchases by payment needs, sales by the outstanding
             // claim on the pool. Members cannot sell more than their share.
             var change = (imports > 0 ? purchase * Turnover(countries[i]) / imports : 0) -
-                (stock > 0 ? sale * a.ReservesUsd / stock : 0);
+                (stock > 0 ? sale * a.LiquidUsd / stock : 0);
             countries[i] = countries[i] with
             {
                 EconomyReport = report with
@@ -496,6 +496,7 @@ internal static class EconomicFinance
                 drawn = Math.Min(Math.Max(0, receipts - tradePrincipal + repaid), parameters.CreditShare * financing);
         }
         desired -= repaid;
+        desired -= output * .012 * (country.Exposure?.PaymentBlock ?? 0);
         var flow = balance + desired;
         var interventionShare = Math.Max(peg ? .95 : managed && flow > 0 ? .85 : .35, 1 - (country.Access?.FinancialAccess ?? 1));
         var ceiling = peg ? 12 * output : managed ? Math.Clamp(12 * imports, 2 * output, 4 * output) : 2 * output;
@@ -625,6 +626,8 @@ internal static class EconomicFinance
             flow -= retained;
             desired -= retained;
         }
+        var frozen = Math.Clamp(previous?.FrozenUsd ?? 0, 0, Math.Max(0, stock - drawingRights));
+        available = Math.Min(available, stock - frozen);
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;
@@ -635,7 +638,7 @@ internal static class EconomicFinance
         if (integration > 0 && !commonCurrency && !euroMember && settled is { Months: 12, Imports: > 0 } &&
             risk < .025 && flight < .35)
         {
-            var transfer = .15 * integration * Math.Max(0, reserves - drawingRights - liquidMonths * Math.Max(normal, procurement));
+            var transfer = .15 * integration * Math.Max(0, reserves - frozen - drawingRights - liquidMonths * Math.Max(normal, procurement));
             reserves -= transfer;
             intervention += transfer;
             portfolio -= transfer;
@@ -670,7 +673,7 @@ internal static class EconomicFinance
         // Losing the peg also requires capital flight or a loss of confidence.
         var boardRun = !currencyBoard || flight > .35 || credibility < .5;
         var floating = previous?.FloatingAfterCrisis == true || (peg || band) && !euroMember && !commonCurrency &&
-            reserves < .01 * output && pressure > .05 && run && boardRun;
+            reserves - frozen < .01 * output && pressure > .05 && run && boardRun;
         var regime = inflation switch
         {
             null => "Building history",
@@ -684,6 +687,7 @@ internal static class EconomicFinance
         {
             BufferMonths = buildBuffer ? monthsOfCover : 0,
             DrawingRightsUsd = drawingRights,
+            FrozenUsd = frozen > 0 ? frozen : null,
             TradeCredit = drawn > 0 || tradePrincipal > 0 ? new(tradePrincipal - repaid + drawn, drawn, repaid) : null
         };
     }

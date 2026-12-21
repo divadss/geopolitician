@@ -1763,6 +1763,14 @@ export interface SecurityProfile {
   coalitionInvolvement: { battleId: string; war: string; regionId: string; region: string; status: string; ally: string;
     joinedOn: string; leftOn: string | null; reason: string }[]
   geopolitics?: {
+    international?: {
+      date: string; frozen: number | null; liquid: number | null; payments: number | null; restrictions: number | null; components: number | null; chipShare: number | null
+      channels: { partner: string; status: string }[]
+      missions: { host: string; contributor: string; kind: string; personnel: number; costUsd: number }[]
+      factions: { region: string; control: number; proclaimed: boolean; recognition: string | null }[]
+      union: { members: string[]; settlementShare: number } | null
+      rivers: { partner: string; shortfall: number; treaty: boolean }[]
+    } | null
     reviewedOn: string; majorPower: boolean; revisionism: number; orientation: number; influence: number
     partner: string | null; partners: string[]
     areas?: { name: string; kind: string; share: number; tension: number; control: number; partner: string }[]

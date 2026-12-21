@@ -36,7 +36,7 @@ internal static class AccessModel
         var informal = Adjust(last.InformalShare, planning * (.08 + .46 * shortage + .22 * isolation +
             .25 * malnutrition + .12 * outage), .14);
         var external = state.EconomyReport?.External;
-        var reserves = external is { ImportsUsd: > 0 } ? external.ReservesUsd / external.ImportsUsd : 4;
+        var reserves = external is { ImportsUsd: > 0 } ? external.LiquidUsd / external.ImportsUsd : 4;
         var scarcity = Math.Clamp(1 - reserves / 3, 0, 1);
         var exchange = 1 + isolation * isolation * (2 + 6 * informal + 5 * scarcity);
         var exit = Adjust(last.Exit, p.Exit / 100d - change + .05 * stress);

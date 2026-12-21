@@ -10,6 +10,15 @@ from world_metrics import measure, paired, scores
 
 
 class DomainTests(unittest.TestCase):
+    def test_international_events_are_counted_once_and_have_no_invented_targets(self):
+        names = " ".join(m.CRISIS_EVENTS.values()).split()
+        self.assertEqual(len(names), len(set(names)))
+        source = (ROOT / "src/WorldSim.Cli/DomainAudit.cs").read_text()
+        for name in names:
+            self.assertIn(name, m.EVENTS)
+            self.assertNotIn(name, m.SCALES)
+            self.assertEqual(source.count(f'"{name}" => "{name}"'), 1)
+
     def test_every_ranked_statistic_has_one_measurement_and_all_parameters_are_linked(self):
         rankings = (ROOT / "web/src/rankings.ts").read_text().split("} as const")[0]
         self.assertEqual(set(re.findall(r"^  (\w+):", rankings, re.M)), m.RANKING.keys())
