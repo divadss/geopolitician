@@ -43,7 +43,7 @@ function* edgeKeys(geometry) {
   }
 }
 
-export function neighborsOf(features) {
+export function neighborsOf(features, lengths) {
   const neighbors = new Map(features.map(feature => [feature.properties.id, new Set()]))
   const owners = new Map()
   for (const { properties: { id }, geometry } of features) {
@@ -52,6 +52,12 @@ export function neighborsOf(features) {
       if (other && other !== id) {
         neighbors.get(id).add(other)
         neighbors.get(other).add(id)
+        if (lengths) {
+          const key = [other, id].sort().join('/')
+          const [[x, y], [u, v]] = edge.split('/').map(p => p.split(',').map(d => Number(d) * Math.PI / 180))
+          const h = Math.sin((v - y) / 2) ** 2 + Math.cos(y) * Math.cos(v) * Math.sin((u - x) / 2) ** 2
+          lengths.set(key, (lengths.get(key) ?? 0) + 12742 * Math.asin(Math.sqrt(Math.min(1, h))))
+        }
       } else owners.set(edge, id)
     }
   }

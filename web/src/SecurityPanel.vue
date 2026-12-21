@@ -5,17 +5,18 @@ import { fold, prefs } from './observer/preferences'
 import CreditButton from './CreditButton.vue'
 import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
 import { InlineIntervention, type InlineStatistic, type InterventionContext } from './interventions'
 import StationsPanel, { type StationFilters } from './StationsPanel.vue'
 import IntelligencePanel from './IntelligencePanel.vue'
 import JourneyList from './JourneyList.vue'
 import CarrierAircraft from './CarrierAircraft.vue'
-import type { Journey, BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
+import type { Journey, BattleDay, BattleDetail, FieldInventory, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
 import { equipmentNames, equipmentTypeNames, hasAirDefense, visibleEquipment } from './equipment'
+import FieldReport from './FieldReport.vue'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
 import MembershipTable from './MembershipTable.vue'
@@ -56,6 +57,20 @@ const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: st
   diplomat: [id: string, name: string]; military: [id: string, name: string];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
+const fieldInventory = computed(() => {
+  const defense = profile.value?.defense
+  const totals = new Map<string, FieldInventory>()
+  const orders = defense?.equipmentPurchases?.flatMap(order => order.fieldLoss ? [order.fieldLoss] : []) ?? []
+  for (const row of [...(defense?.fieldInventory ?? []), ...orders]) {
+    const total = totals.get(row.category)
+    if (!total) totals.set(row.category, { ...row })
+    else {
+      for (const key of ['destroyed', 'abandoned', 'inRepair', 'repaired', 'replaced'] as const) total[key] += row[key]
+      total.salvaged = (total.salvaged ?? 0) + (row.salvaged ?? 0)
+    }
+  }
+  return [...totals.values()].filter(r => r.destroyed || r.abandoned || r.inRepair || r.repaired || r.salvaged)
+})
 const international = computed(() => profile.value?.geopolitics?.international)
 const national = computed(() => profile.value?.countryId === props.territoryId)
 const coalitionWars = computed(() => (profile.value?.episodes ?? []).filter(e => !e.end && (e.partners?.length || e.assistance?.length) &&
@@ -140,6 +155,17 @@ const replay = shallowRef<BattleDetail>()
 const comparison = computed(() => (replay.value ?? battle.value)?.battle.latest?.calculation?.equipment
   ?.filter(group => group.unitsA !== 0 || group.unitsB !== 0) ?? [])
 let replayRequest: AbortController | undefined
+const playing = ref(false)
+let playbackTimer: ReturnType<typeof setTimeout> | undefined
+function stopPlayback() {
+  playing.value = false
+  clearTimeout(playbackTimer)
+  playbackTimer = undefined
+}
+onUnmounted(() => {
+  stopPlayback()
+  replayRequest?.abort()
+})
 const hasOlder = ref(false)
 const loadingOlder = ref(false)
 const error = ref('')
@@ -157,7 +183,8 @@ const militaryAuthorities = {
   Civilian: 'Civilian authority', Caretaker: 'Caretaker authority', MilitaryAdministration: 'Temporary military administration',
   Transition: 'Transition to civilian authority', NoAuthority: 'No state authority',
 }
-const pageSize = 30
+const pageSize = 31
+const archiveSize = 90
 const voteRules: Record<string, string> = {
   Majority: 'Majority of votes cast', TwoThirds: 'Two-thirds of votes cast',
   CouncilProcedural: 'Nine votes in favour', CouncilSubstantive: 'Nine votes in favour and no permanent-member veto',
@@ -186,6 +213,7 @@ watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentD
       history.value = []
       replayDate.value = ''
       replay.value = undefined
+      stopPlayback()
       replayRequest?.abort()
       hasOlder.value = false
     }
@@ -251,11 +279,11 @@ async function olderDays() {
   loadingOlder.value = true
   try {
     const days = await request<BattleDay[]>(path('/battles/' + encodeURIComponent(id) + '/history', {
-      through: through.toISOString().slice(0, 10), limit: String(pageSize),
+      through: through.toISOString().slice(0, 10), limit: String(archiveSize),
     }))
     if (props.battleId !== id || props.archiveDate !== date) return
     history.value = [...history.value, ...days]
-    hasOlder.value = days.length === pageSize
+    hasOlder.value = days.length === archiveSize
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : String(reason)
   } finally {
@@ -272,10 +300,43 @@ function count(value: number | null, evidence?: string | null) {
   return evidence === 'NotSeparate' ? 'Included in service total' : 'Unknown'
 }
 
-async function showDay(date: string) {
+function pickDay(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (input.validity.valid) void showDay(input.value === battle.value?.date ? '' : input.value)
+}
+
+function showDay(date: string) {
+  stopPlayback()
+  return loadDay(date)
+}
+
+// Play only reports already available when the observer started playback.
+// Never advance the simulation clock or issue parallel requests for frames.
+function playReports() {
+  if (playing.value) {
+    stopPlayback()
+    return
+  }
+  const dates = history.value.map(row => row.date).reverse()
+  if (dates.length < 2) return
+  let i = dates.indexOf(replayDate.value)
+  if (i < 0 || i === dates.length - 1) i = 0
+  else i++
+  playing.value = true
+  async function next() {
+    const date = dates[i++]!
+    await loadDay(date, true)
+    if (!playing.value || replayDate.value !== date) return
+    if (i === dates.length || error.value) stopPlayback()
+    else playbackTimer = setTimeout(next, 1200)
+  }
+  void next()
+}
+
+async function loadDay(date: string, continuous = false) {
   replayRequest?.abort()
   replayDate.value = date
-  replay.value = undefined
+  if (!continuous) replay.value = undefined
   if (!date) return
   const controller = new AbortController()
   replayRequest = controller
@@ -299,13 +360,13 @@ async function showDay(date: string) {
       <template v-if="battle">
         <p v-if="replayDate && !replay" role="status">Loading {{ replayDate }}…</p>
         <button v-if="replayDate" type="button" class="text-button" @click="showDay('')">Return to {{ battle.date }}</button>
-        <h3>{{ localPlace(battle.region) }} · {{ battle.battle.status }}</h3>
+        <h3>{{ localPlace(battle.region) }} · {{ (replay ?? battle).battle.status }}</h3>
         <p>{{ battle.war }}</p>
         <p v-if="battle.openingAgreement">
           {{ battle.openingAgreement.name }} · {{ battle.openingAgreement.signedOn }}
         </p>
         <button v-if="battle.previousBattleId" type="button" class="text-button" @click="emit('battle', battle.previousBattleId)">Previous battle in this region</button>
-        <template v-for="view in [replay ?? battle]" :key="view.battle.id">
+        <template v-for="view in (replayDate && !replay ? [] : [replay ?? battle])" :key="view.battle.id">
           <p v-if="replay" role="status">{{ replay.date }} · {{ replay.battle.status }}</p>
           <div
             class="battle-balance" role="meter" aria-label="Battle balance"
@@ -359,6 +420,23 @@ async function showDay(date: string) {
               </tbody>
             </table>
           </details>
+          <details v-if="view.theatre && view.theatre.length > 1" class="security-relation" open>
+            <summary>{{ t('All fronts') }} · {{ view.date }}</summary>
+            <table>
+              <thead><tr><th>{{ t('Region') }}</th><th>{{ t('Status') }}</th><th>{{ t('Disputed') }}</th></tr></thead>
+              <tbody><tr v-for="front in view.theatre" :key="front.id">
+                <th scope="row">{{ localPlace(front.region) }}</th>
+                <td>{{ t(front.status) }}<template v-if="front.phase"> · {{ t(front.phase) }}</template>
+                  <small v-if="front.on && front.on !== view.date"> · {{ front.on }}</small>
+                  <small v-if="!front.closedOn && front.supply != null && front.supply < .2"> · {{ t('Critical shortage') }}</small></td>
+                <td>{{ front.disputed == null ? '–' : percent.format(front.disputed) }}</td>
+              </tr></tbody>
+            </table>
+          </details>
+          <FieldReport
+            v-if="view.battle.latest?.line" :line="view.battle.latest.line"
+            :a="localCountry(view.sideA)" :b="localCountry(view.sideB)" :history="history"
+          />
           <details v-if="view.battle.latest?.calculation" class="security-relation">
             <summary>Daily calculation</summary>
             <dl>
@@ -370,6 +448,8 @@ async function showDay(date: string) {
               <div v-if="comparison.length">
                 <dt>Equipment adjustment</dt><dd>{{ numbers.format(view.battle.latest.calculation.equipmentAdjustment) }}</dd>
               </div>
+              <div v-if="view.battle.latest.calculation.fieldAdjustment"><dt>Field conditions</dt>
+                <dd>{{ numbers.format(view.battle.latest.calculation.fieldAdjustment) }}</dd></div>
               <div><dt>Daily variation</dt><dd>{{ numbers.format(view.battle.latest.calculation.noise) }}</dd></div>
               <div><dt>Base change</dt><dd>{{ numbers.format(view.battle.latest.calculation.baseChange) }}</dd></div>
               <div><dt>Regional accessibility</dt><dd>{{ percent.format(view.battle.latest.calculation.availability) }}</dd></div>
@@ -430,6 +510,26 @@ async function showDay(date: string) {
             <button type="button" class="text-button" @click="emit('economy')">Regional economy and reconstruction</button>
           </details>
         </template>
+        <button v-if="history.length > 1" type="button" class="text-button" @click="playReports">
+          {{ t(playing ? 'Stop replay' : 'Play loaded reports') }}
+        </button>
+        <div v-if="history.length" class="field-replay">
+          <label for="front-date">{{ t('Fronts on date') }}</label>
+          <input
+            id="front-date" type="date" :min="battle.battle.openedOn" :max="battle.date"
+            :value="replayDate || battle.date"
+            @change="pickDay"
+          >
+        </div>
+        <div v-if="history.length > 1 && (!replayDate || history.some(day => day.date === replayDate))" class="field-replay">
+          <label for="field-day">{{ t('Review the battle') }} · {{ replayDate || history[0]!.date }}</label>
+          <input
+            id="field-day" type="range" min="0" :max="history.length - 1"
+            :value="history.length - 1 - Math.max(0, history.findIndex(d => d.date === replayDate))"
+            :aria-valuetext="replayDate || history[0]!.date"
+            @change="showDay(history[history.length - 1 - Number(($event.target as HTMLInputElement).value)]!.date)"
+          >
+        </div>
         <BattleHistoryChart v-if="history.length" :days="history" :selected="replayDate" @day="showDay" />
         <table v-if="history.length" aria-label="Battle history">
           <thead><tr><th>Date</th><th>Status</th><th>Balance</th><th>Decision</th></tr></thead>
@@ -489,6 +589,7 @@ async function showDay(date: string) {
           <section v-for="group in profile.overseas" :key="group.id" class="notice">
             <strong>{{ group.mode === 'airport' ? 'Airlift' : 'Sea transport' }}</strong> ·
             <span>{{ group.returning ? 'Returning home' : group.arrived ? 'Arrived' : 'In transit' }}</span>
+            <p v-if="group.arrived && !group.returning && group.equipped === false">Equipment in transit</p>
             <p v-if="group.campaign">{{ group.campaign.initiators.map(localCountry).join(' + ') }} · {{ localCountry(group.campaign.defender) }}</p>
             <dl>
               <div><dt>Personnel</dt><dd>{{ count(group.personnel) }}</dd></div>
@@ -570,6 +671,20 @@ async function showDay(date: string) {
               <dt>Investment available {{ investment.availableMonth.slice(0, 7) }}</dt><dd>{{ amount(investment.millions, profile) }}</dd>
             </div>
           </dl>
+        </section>
+        <section v-if="fieldInventory.length">
+          <h3>Equipment losses and repairs</h3>
+          <details v-for="row in fieldInventory" :key="row.category" class="security-relation">
+            <summary>{{ equipmentNames[row.category] }} · {{ numbers.format(row.destroyed + row.abandoned - row.replaced) }} {{ t('awaiting replacement') }}</summary>
+            <dl>
+              <div><dt>Destroyed</dt><dd>{{ numbers.format(row.destroyed) }}</dd></div>
+              <div><dt>Abandoned</dt><dd>{{ numbers.format(row.abandoned) }}</dd></div>
+              <div v-if="row.salvaged"><dt>{{ t('Captured for spare parts') }}</dt><dd>{{ numbers.format(row.salvaged) }}</dd></div>
+              <div><dt>In repair</dt><dd>{{ numbers.format(row.inRepair) }}</dd></div>
+              <div><dt>Repaired</dt><dd>{{ numbers.format(row.repaired) }}</dd></div>
+              <div><dt>Replacements</dt><dd>{{ numbers.format(row.replaced) }}</dd></div>
+            </dl>
+          </details>
         </section>
         <section v-if="profile.defense?.deploymentSupply" aria-label="Deployment logistics">
           <h3>Deployment logistics</h3>
@@ -654,6 +769,7 @@ async function showDay(date: string) {
                 {{ numbers.format(item.personnelUnavailable) }} removed from active duty · {{ item.lastRecordedOn }}
                 <template v-if="item.injuries != null">
                   <br>Deaths {{ count(item.deaths) }} · Injured {{ count(item.injuries) }} · In recovery {{ count(item.recovering) }}
+                  <template v-if="item.deserted"><br>{{ t('Desertions') }} {{ count(item.deserted) }}</template>
                   <template v-if="item.missing || item.captive || item.released || item.located">
                     <br><span>Missing / captive</span> {{ count(item.missing) }} / {{ count(item.captive) }}
                     <br><span>Located / released</span> {{ count(item.located) }} / {{ count(item.released) }}
@@ -699,14 +815,15 @@ async function showDay(date: string) {
         <h3>Strategic incidents</h3>
         <ul>
           <li v-for="item in profile.strategicHistory" :key="item.id">
-            {{ item.on }} · {{ item.missileFlight?.intercepted ? 'Intercontinental missile intercepted' :
+            {{ item.on }} · {{ item.navalMissile ? (item.missileFlight?.intercepted ? 'Naval missile intercepted' : 'Conventional naval strike') :
+              item.missileFlight?.intercepted ? 'Intercontinental missile intercepted' :
               item.kind === 'NuclearUse' ? 'Nuclear use' : item.airRaid ? 'Air raid' : 'Bombardment' }} ·
             {{ localCountry(item.country) }} · {{ localPlace(item.region) }}
             <template v-if="item.airRaid">
               · {{ item.airRaid.intercepted }} of {{ item.airRaid.committed }} aircraft {{ item.airRaid.engagements ? 'shot down' : 'intercepted' }}
               · {{ item.airRaid.reached }} reached the region
             </template>
-            <template v-if="item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
+            <template v-if="!item.navalMissile && item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
             <details v-if="(item.airRaid?.engagements ?? item.missileFlight?.engagements)?.length">
               <summary>Interception results</summary>
               <ul>
@@ -951,6 +1068,12 @@ async function showDay(date: string) {
           </template>
           <div v-if="relation.lastConsultation"><dt>Latest consultation</dt><dd>{{ relation.lastConsultation }}</dd></div>
           <div><dt>Status</dt><dd>{{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Dispute' }}</dd></div>
+          <div v-if="relation.surrender">
+            <dt>{{ t(relation.surrender.signedOn ? relation.surrender.kind : 'Surrender talks') }}</dt>
+            <dd>{{ relation.surrender.country }} · {{ relation.surrender.signedOn ?? relation.surrender.since }}
+              <br>{{ t('Territory lost') }} {{ percent.format(relation.surrender.territoryLost) }}
+              · {{ t('Population under occupation') }} {{ percent.format(relation.surrender.populationLost) }}</dd>
+          </div>
           <div v-if="relation.warSince"><dt>War began</dt><dd>{{ relation.warStartKnown ? relation.warSince : 'Underway at scenario opening · exact start unrecorded' }}</dd></div>
         </dl>
         <details v-if="relation.escalation.length">
@@ -1045,6 +1168,7 @@ async function showDay(date: string) {
               <span v-if="item.resistance != null"> <span>Resistance</span> {{ percent.format(item.resistance) }}</span>
               <strong v-if="item.disrupted">Production disrupted</strong>
               <span v-if="item.cessionOn"> Transfer by agreement on {{ item.cessionOn }}.</span>
+              <span v-else-if="item.withdrawalOn"> <span>Agreed withdrawal deadline</span> {{ item.withdrawalOn }}</span>
             </dd>
             <dd v-if="canControl && item.negotiable && !openOffer(item.regionId, item.battleId)">
               <fieldset class="formation-orders" :disabled="!paused || sendingPeace || profile.revision !== revision">
@@ -1248,3 +1372,8 @@ async function showDay(date: string) {
     </template>
   </section>
 </template>
+
+<style scoped>
+.field-replay { display: grid; gap: .35rem; margin-top: 1rem; }
+.field-replay input { width: 100%; margin: 0; cursor: ew-resize; }
+</style>

@@ -1,0 +1,202 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class ForcePlanning
+{
+    internal static string Key(DisputeState war) => war.Campaign?.Id ?? war.ActiveWarId ?? war.Id;
+
+    internal static (string Scale, double Low, double High) Band(WarStrategy? strategy, bool expedition, bool limited)
+    {
+        if (limited) return ("Incident", .001, .02);
+        var flags = strategy?.Character ?? WarCharacter.None;
+        if (strategy?.Scale == "Total war") return ("Total", .65, .90);
+        if (flags.HasFlag(WarCharacter.Existential)) return ("Existential", .50, .85);
+        if (flags.HasFlag(WarCharacter.Attrition)) return ("Attrition", .35, .70);
+        if (strategy?.Scale == "Major war") return ("Major", .25, .55);
+        if (strategy?.Scale == "Regional war") return ("Regional", .10, .30);
+        return expedition ? ("Expedition", .02, .12) : ("Border", .01, .08);
+    }
+
+    // One national pool. All requests are evaluated against the same morning roster.
+    internal static ForceBudget? Review(DefenseState force, DisputeState[] wars, FormationFront[] fronts,
+        IReadOnlyDictionary<string, DefenseState> forces, DateOnly date)
+    {
+        if (wars.Length == 0 || force.ActivePersonnel is not > 0 || force.Composition == null) return null;
+        var active = force.ActivePersonnel.Value;
+        var id = force.CountryId;
+        var roster = ArmyFormations.For(force.Composition);
+        var other = roster.Where(g => g.Mission is { } m && !FormationDeployments.Staged(g) &&
+            !wars.Any(w => w.Campaign?.Id == m.BattleId || w.Battles.Any(b => b.Id == m.BattleId)))
+            .Sum(g => g.Personnel);
+        var threat = 0d;
+        var shortage = 0d;
+        var intensity = 0d;
+        var needs = new List<(TheatreBudget Budget, double Priority, FormationFront[] Areas)>();
+        foreach (var group in wars.GroupBy(Key))
+        {
+            var war = group.FirstOrDefault(w => w.SideA == id || w.SideB == id) ?? group.First();
+            var strategy = war.Chronicle?.Strategy;
+            var member = strategy?.Members.FirstOrDefault(m => m.Country == id);
+            var areas = fronts.Where(f => group.Any(w => w.Battles.Any(b => b.Id == f.BattleId))).ToArray();
+            var micro = areas.Length > 0 && areas.All(f => f.Limited);
+            var limited = micro || war.Chronicle?.Strategy?.Scale == "Limited war" &&
+                war.Campaign == null && areas.Length == 1 && areas[0].Commitment <= .02;
+            var expedition = war.Campaign != null || member != null && member.Side != id;
+            var band = Band(strategy, expedition, limited);
+            var enemy = group.SelectMany(w => new[] { w.SideA, w.SideB }).Distinct()
+                .Where(e => group.Any(w => w.Opposes(e, id))).Sum(e => (double)(forces.GetValueOrDefault(e)?.ActivePersonnel ?? 0));
+            var danger = member?.Threat ?? 0;
+            var exhaustion = member?.Exhaustion ?? 0;
+            threat = Math.Max(threat, danger);
+            shortage = Math.Max(shortage, member?.OfficerShortage ?? 0);
+            intensity = Math.Max(intensity, WarEffort.Pressure(war));
+            var urgency = Math.Clamp(.35 * Math.Min(1, enemy / active) + .25 * danger +
+                .15 * Math.Min(1, areas.Length / 3d) + .15 * (member?.Primary.Priority ?? 50) / 100 +
+                .1 * Math.Clamp((date.DayNumber - war.WarSince!.Value.DayNumber) / 90d, 0, 1), 0, 1);
+            var share = (band.Low + (band.High - band.Low) * urgency) * (1 - .55 * exhaustion / 100);
+            if (member != null && member.Side != id && war.Campaign?.Initiators.Contains(id) != true)
+                share *= .35 + .35 * danger;
+            if (limited) share = Math.Min(share, areas.Sum(f => f.Commitment));
+            if (micro)
+            {
+                // In a city state the local guard has no distant garrisons to protect.
+                share = Math.Min(1, areas.Sum(f => f.Commitment));
+                if (share >= .5) intensity = 1;
+            }
+            else if (!expedition && areas.Length == 1 && strategy?.Scale != "Total war")
+            {
+                // A single border axis takes time to absorb a national call-up.
+                var ramp = Math.Clamp((date.DayNumber - war.WarSince!.Value.DayNumber) / 90d, 0, 1);
+                share = Math.Min(share, Math.Max(.01, areas[0].Commitment) * (1 + ramp));
+            }
+            // Preserve the established participation mandate of a war already
+            // under way at scenario opening, until it has its own strategy.
+            if (war.Initiator == null && strategy == null && areas.Length > 0)
+                share = Math.Min(1, areas.Sum(f => f.Commitment));
+            var wanted = (int)Math.Round(active * share);
+            var previous = force.Deployment?.Theatres.FirstOrDefault(t => t.War == group.Key);
+            var interruption = areas.Any(f => f.Condition is { Engaged: > 0 } && f.Contact > 0) ? null :
+                group.Any(w => w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil != null)) ? "Ceasefire" :
+                WarStrategyCalendar.Paused(war) ? "Operational pause" :
+                areas.Length > 0 ? "Awaiting contact" : war.Campaign != null ? "No beachhead" : "No open front";
+            var days = previous?.WithoutFront ?? 0;
+            needs.Add((new(group.Key, band.Scale, wanted, 0, exhaustion, [], days, interruption), 1 + urgency, areas));
+        }
+        var home = (int)(active * Math.Clamp(.26 + .1 * threat - .23 * intensity, .05, .36));
+        var reserve = (int)(active * (.12 - .07 * intensity));
+        var command = (int)(active * (1 - .6 * shortage));
+        var pool = force.Governance?.CanContinue == false ? 0 : Math.Max(0, Math.Min(command, active - home - reserve - other));
+        var weight = needs.Sum(n => n.Priority * n.Budget.Requested);
+        var budgets = ImmutableArray.CreateBuilder<TheatreBudget>();
+        foreach (var (budget, priority, areas) in needs.OrderByDescending(n => n.Priority))
+        {
+            var allocation = Math.Min(pool, Math.Min(budget.Requested, (int)Math.Floor(
+                pool * (priority * budget.Requested / Math.Max(1, weight)) + 1e-7)));
+            pool -= allocation;
+            weight -= priority * budget.Requested;
+            double Score(FormationFront f) => Math.Max(.001, f.Commitment) * (f.Objective ? 1.5 : 1) *
+                (1 + Math.Min(1, f.Contact / (active * .05))) * (f.Condition is { Isolation: > 0 } ? .5 : 1);
+            var total = areas.Sum(Score);
+            budgets.Add(budget with
+            {
+                Allocated = allocation,
+                Sectors = [.. areas.Select(f => new SectorBudget(f.BattleId, (int)Math.Floor(allocation * Score(f) / total + 1e-7)))]
+            });
+        }
+        return new(home, reserve, other, command, budgets.ToImmutable());
+    }
+
+    internal static DefenseState Account(DefenseState force, SecurityState state, DateOnly date, DeploymentLogisticsPolicy? policy, MovementDay? traffic = null)
+    {
+        if (force.Deployment is not { } plan || force.Composition == null) return force;
+        var roster = ArmyFormations.For(force.Composition);
+        // Depot growth and shortfalls affect the next day only.
+        var capacity = plan.MovementCapacity;
+        var used = Math.Max(plan.MovementUsed, DeploymentLogistics.Dispatched(roster, date));
+        var theatres = plan.Theatres.Select(t =>
+        {
+            var battles = state.Disputes.Where(w => Key(w) == t.War).SelectMany(w => w.Battles).Select(b => b.Id).ToHashSet();
+            var assigned = roster.Where(g => g.Mission is { } m && m.Lift?.Returning != true &&
+                (m.BattleId == t.War || battles.Contains(m.Lift?.LandingBattle ?? m.BattleId))).ToArray();
+            var total = assigned.Sum(g => g.Personnel);
+            var waiting = 0;
+            var travelling = 0;
+            var ground = 0;
+            foreach (var g in assigned)
+            {
+                if (g.Mission!.Lift is { Arrived: false } lift)
+                {
+                    var loaded = Math.Min(lift.Loaded, g.Personnel);
+                    waiting += g.Personnel - loaded;
+                    travelling += loaded;
+                }
+                else if (g.Movement?.WaitingDays > 0) waiting += g.Personnel;
+                else if (g.Movement != null) travelling += g.Personnel;
+                else if (g.Branch == MilitaryBranch.Land && battles.Contains(g.Mission.Lift?.LandingBattle ?? g.Mission.BattleId))
+                    ground += g.Personnel;
+            }
+            var contact = false;
+            var engaged = 0;
+            var support = 0;
+            foreach (var day in state.BattleUpdates.Where(b => battles.Contains(b.BattleId) && b.Line?.On == date))
+            {
+                var member = day.Participation?.FirstOrDefault(p => p.CountryId == force.CountryId);
+                if (member == null) continue;
+                contact |= day.Line!.Sectors.Any(s => s.Hours > 0);
+                var side = day.Line.Side(member.Side);
+                var fraction = (member.DeployedPersonnel ?? 0) / (double)Math.Max(1, side.Committed);
+                engaged += (int)(fraction * side.Engaged);
+                support += (int)(fraction * side.SupportPersonnel);
+            }
+            engaged = Math.Min(ground, engaged);
+            var local = Math.Max(0, ground - engaged - support);
+            var second = Echelon(local, engaged);
+            var rear = total - travelling - waiting - engaged - local;
+            var interruption = contact ? null : t.Interruption ?? "Unopposed or silent";
+            var order = force.Operations?.Orders.FirstOrDefault(o => t.Sectors.Any(s => s.Battle == o.Battle) && o.Main);
+            var reason = force.Governance?.CanContinue == false ? "No authority" :
+                waiting > 0 ? "Transport queue" : travelling > 0 ? "In transit" :
+                t.Interruption is "Ceasefire" or "Operational pause" ? t.Interruption :
+                total >= t.Requested ? null : total >= t.Allocated ? "National allocation" :
+                force.ApprovedMonthlyBudget is not > 0 ? "No budget" :
+                used >= capacity ? "Movement capacity" :
+                assigned.Any(g => !DeploymentLogistics.CanDeploy(force, g.Mission!.RegionId, date)) ? "Withdrawal" :
+                policy != null && DeploymentLogistics.FundedCapacity(force, policy, date, double.PositiveInfinity) <=
+                    roster.Where(DeploymentLogistics.IsAway).Sum(g => g.Personnel) ? "Supply budget" :
+                order?.Phase is "Withdraw" or "Resupply" ? order.Phase :
+                assigned.Any(g => g.Mission?.Lift is { Equipped: false }) ? "Equipment convoy" :
+                force.Governance?.CanAuthorize == false && total == 0 ? "New mandate required" :
+                !roster.Any(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home && g.Mission == null &&
+                    g.Movement == null && g.DetachmentOf == null && !(g.RestUntil > date)) ? "No ready formation" :
+                traffic?.Constraint(force.CountryId, t) ?? interruption ?? "Reinforcement review";
+            return t with
+            {
+                Assigned = total,
+                Waiting = waiting,
+                Travelling = travelling,
+                Front = engaged,
+                Second = second,
+                Reserve = local - second,
+                Rear = rear,
+                Constraint = reason,
+                Interruption = interruption,
+                WithoutFront = t.WithoutFront + (contact ? 0 : 1)
+            };
+        });
+        return force with { Deployment = plan with { Theatres = [.. theatres], MovementUsed = used, MovementCapacity = capacity } };
+    }
+
+    // Only the ready echelon can relieve the line immediately.
+    internal static int Echelon(int local, int engaged) => Math.Min(local * 2 / 3, engaged);
+
+    internal static double Share(DefenseState force, string battle, double fallback)
+    {
+        if (force.Deployment == null || force.ActivePersonnel is not > 0) return fallback;
+        foreach (var t in force.Deployment.Theatres)
+            foreach (var sector in t.Sectors)
+                if (sector.Battle == battle) return (double)sector.Personnel / force.ActivePersonnel.Value;
+        return fallback;
+    }
+}

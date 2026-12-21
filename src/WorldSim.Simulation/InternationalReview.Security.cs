@@ -9,6 +9,9 @@ internal sealed partial class InternationalReview
     private double Deploy(string kind, string host, string? enemy = null, bool naval = false)
     {
         var assigned = 0;
+        var target = 1600;
+        if (kind == "peace" && scenario.Countries.FirstOrDefault(c => c.Id == host) is { } country && Microstates.Includes(country))
+            target = Math.Clamp(country.Regions.Sum(Microstates.Capacity) / 10, 20, 1600);
         var top = policies.Values.Where(p => p.MajorPower && Live(p.Country) && p.Country != host &&
             p.Country != enemy && !War(p.Country, host) && Opinion(p.Country, host) >= -10 &&
             forces.GetValueOrDefault(p.Country) is { ActivePersonnel: > 0, Readiness: >= 35 } f &&
@@ -34,6 +37,7 @@ internal sealed partial class InternationalReview
             var operations = Math.Max(0, .0025 * (force.LastMonthlySpending ?? 0) - committed);
             var grant = budget.GrantCapacity * .01;
             var count = (int)Math.Min(Math.Min(800, left), (grant + operations) / unit);
+            if (target < 1600) count = Math.Min(count, target - assigned);
             if (count < 20) continue;
             var supplement = Math.Min(grant, count * unit);
             if (supplement > 0) countries[id] = donor with { Budget = budget.PayGrant(supplement) };
@@ -47,9 +51,9 @@ internal sealed partial class InternationalReview
                     _ => "Counterterrorism coalition"
                 },
                     "The sending country is paying the deployment costs.", host);
-            if (assigned >= 1600) break;
+            if (assigned >= target) break;
         }
-        return Unit(assigned / 1600d);
+        return Unit(assigned / (double)target);
     }
 
     private ImmutableArray<Faction> Networks()
@@ -63,7 +67,8 @@ internal sealed partial class InternationalReview
         var civil = (security.CivilConflicts ?? []).Where(c => c.ResolvedOn == null).ToLookup(c => c.CountryId);
         var unrest = security.Disputes.Where(d => d.DomesticOpposition != null && d.WarSince != null && d.PeaceOn == null)
             .Select(d => d.SideA).ToHashSet();
-        var monitored = (world.Organizations?.Actions ?? []).Where(a => a.Decision == "Peace monitoring mission")
+        var monitored = (world.Organizations?.Actions ?? []).Where(a => a.Decision == "Peace monitoring mission" &&
+            !security.Disputes.Any(d => d.Initiator == a.Country && (d.SideA == a.Partner || d.SideB == a.Partner) && Microstates.Invaded(d)))
             .Select(a => a.Country).Distinct().Order(StringComparer.Ordinal).ToArray();
         foreach (var id in monitored.Where(Live))
         {

@@ -1,0 +1,86 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class FieldOperations
+{
+    private readonly ILookup<string, (string Neighbour, double Km)> borders = network.Links
+        .Where(l => !l.SeaCrossing && l.BorderKm > 0)
+        .SelectMany(l => new[] { (l.From, l.To, l.BorderKm!.Value), (l.To, l.From, l.BorderKm.Value) })
+        .ToLookup(x => x.Item1, x => (x.Item2, x.Value));
+
+    internal static double Frontage(double width, double boundary, int days, double rough, double effort)
+    {
+        if (boundary <= 0) return width;
+        var maturity = Unit((days - 60) / 120d) * effort;
+        // A limited incursion uses only part of a long boundary. Deeper
+        // penetration can fan out beyond the original crossing.
+        var accessible = boundary * (1 - .55 * rough);
+        return Math.Clamp(width + (.2 + .55 * maturity) *
+            (Math.Clamp(accessible, width * .35, width * (1.35 + maturity)) - width), 1, 600);
+    }
+
+    internal static int ContactDays(FieldFront? previous, DateOnly date, ImmutableArray<ContactSector> sectors)
+    {
+        if (!sectors.Any(s => s.Hours > 0 && s.EngagedA > 0 && s.EngagedB > 0)) return 0;
+        return previous != null && previous.On.DayNumber + 1 == date.DayNumber
+            ? previous.ConsecutiveContactDays + 1 : 1;
+    }
+
+    // Geometry is reconstructed from adjacent positions on the previous line.
+    // A bend can lengthen the line, but cannot create extra troops.
+    internal static double ContactLength(FieldFront? previous, double width, double depth)
+    {
+        if (previous == null || previous.Sectors.Length < 2) return width;
+        var line = previous.Sectors;
+        var step = width / line.Length;
+        var length = step;
+        for (var i = 1; i < line.Length; i++)
+        {
+            var offset = depth * .5 * (line[i].A - line[i].B - line[i - 1].A + line[i - 1].B);
+            length += Math.Sqrt(step * step + offset * offset);
+        }
+        return Math.Min(width * 1.75, length);
+    }
+
+    internal static int[] Distribute(int troops, int count, int focus, int secondary, double concentration)
+    {
+        var weights = Enumerable.Range(0, count).Select(i =>
+            1 + (i == focus ? concentration : i == secondary ? .6 * concentration : 0)).ToArray();
+        var total = weights.Sum();
+        double cumulative = 0;
+        var previous = 0;
+        var result = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            cumulative += weights[i];
+            var end = i == count - 1 ? troops : (int)Math.Round(troops * cumulative / total);
+            result[i] = end - previous;
+            previous = end;
+        }
+        return result;
+    }
+
+    // Hours and intensity are distinct. Daily losses include a small persistent
+    // component during contact, with an additional risk for prolonged fighting.
+    internal static double ContactRisk(FieldFront line, ConflictSide side)
+    {
+        var forces = line.Side(side);
+        var risk = 0d;
+        var allocated = 0;
+        var mean = Math.Max(.001, line.Sectors.Average(x => x.Intensity));
+        foreach (var sector in line.Sectors)
+        {
+            var people = side == ConflictSide.A ? sector.EngagedA : sector.EngagedB;
+            allocated += people;
+            if (sector.Hours == 0 || people == 0) continue;
+            var pace = Math.Clamp(line.Intensity * sector.Intensity / mean, 0, 1);
+            var density = people * line.Sectors.Length / Math.Max(1d, forces.Engaged);
+            var retreat = (side == ConflictSide.A ? -sector.Momentum : sector.Momentum) > .05;
+            risk += people * (.055 + .945 * pace) * (.44 + .56 * sector.Hours / 16d) *
+                Math.Clamp(.8 + .2 * density, .8, 1.5) * (retreat ? 1.22 : 1);
+        }
+        return allocated == 0 ? line.Intensity : risk / allocated;
+    }
+}

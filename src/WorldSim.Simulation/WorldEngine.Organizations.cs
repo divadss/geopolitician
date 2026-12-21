@@ -175,8 +175,30 @@ public sealed partial class WorldEngine
         for (var k = 0; k < disputes.Length; k++)
         {
             var d = disputes[k];
-            if (d.PeaceOn != null || d.SideA == d.SideB || d.DomesticOpposition != null) continue;
-            if (nato != null)
+            if (d.SideA == d.SideB || d.DomesticOpposition != null) continue;
+            // Hear short wars at the first monthly session even if fighting has already ceased.
+            var emergency = false;
+            if (d.WarSince >= start && d.WarSince < date && d.Initiator is { } aggressor &&
+                (aggressor == d.SideA || aggressor == d.SideB))
+            {
+                var victim = aggressor == d.SideA ? d.SideB : d.SideA;
+                if (Microstates.Includes(_scenario.Countries[_countryIndex[victim]]) &&
+                    !Microstates.Includes(_scenario.Countries[_countryIndex[aggressor]]))
+                {
+                    emergency = true;
+                    Reputation(aggressor, -6);
+                    foreach (var seat in council.Where(s => s.CountryId != aggressor && s.CountryId != victim &&
+                        Get(s.CountryId).Institutions?.HasState != false))
+                        Shift(seat.CountryId, aggressor, -3);
+                    actions.Add(new("UN", aggressor, date, "Emergency consultations", Partner: victim));
+                    actions.Add(new("UN", victim, date, "Emergency consultations", Partner: aggressor));
+                    if (d.PeaceOn == null)
+                        disputes[k] = d = d with { MediationOfferedOn = date, LastConsultation = date };
+                }
+            }
+            var withdrawal = emergency && security.Occupations?.Any(o => o.DisputeId == d.Id && o.WithdrawalOn >= date) == true;
+            if (d.PeaceOn != null && !withdrawal) continue;
+            if (nato != null && d.PeaceOn == null)
             {
                 foreach (var session in d.Councils ?? [])
                     if (session.Treaty == nato.Name && Recent(session.On))
@@ -189,7 +211,7 @@ public sealed partial class WorldEngine
                         }
             }
             if (d.WarSince == null && Math.Min(d.AttitudeA, d.AttitudeB) > -60) continue;
-            if (d.MediationOfferedOn == null || d.MediationOfferedOn < date.AddMonths(-6))
+            if (d.PeaceOn == null && (d.MediationOfferedOn == null || d.MediationOfferedOn < date.AddMonths(-6)))
             {
                 var mediator = africa.Contains(d.SideA) && africa.Contains(d.SideB) ? "OAU" :
                     osce.Contains(d.SideA) && osce.Contains(d.SideB) ? "OSCE" :
@@ -202,9 +224,9 @@ public sealed partial class WorldEngine
                 }
             }
             // A separate modeled Council vote, never an extension of a historical resolution.
-            if (d.WarSince is not { } since || since > date.AddMonths(-6) || council.Length < 9) continue;
+            if (d.WarSince is not { } since || !emergency && since > date.AddMonths(-6) || council.Length < 9) continue;
             var target = d.Initiator;
-            var mission = d.AllQuietSince != null || d.Battles.Any(b => b.CeasefireUntil >= date);
+            var mission = withdrawal || d.AllQuietSince != null || d.Battles.Any(b => b.CeasefireUntil >= date);
             if (!mission && target != d.SideA && target != d.SideB) continue;
             VoteChoice Cast(OrganizationSeat seat)
             {

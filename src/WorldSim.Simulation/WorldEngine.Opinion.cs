@@ -151,6 +151,8 @@ public sealed partial class WorldEngine
             AllQuietSince = opened.IsEmpty ? world.Date : null,
             Chronicle = null,
             Terms = null,
+            Surrender = null,
+            MediationOfferedOn = null,
             Battles = opened,
             Decision = reason,
             Escalation = null
@@ -160,6 +162,9 @@ public sealed partial class WorldEngine
             war = new CoalitionDiplomacy(_scenario, state, world.Constitution, world.Countries.ToDictionary(c => c.Id),
                 state.Defense.ToDictionary(f => f.CountryId), world.Date, events).Negotiate(war, opening: true,
                     cause == null ? null : state.OpinionCrises?.FirstOrDefault(c => c.EventId == cause));
+        if (_scenario.Id == "world-2000")
+            war = new WarStrategyCalendar(_scenario).Review(war, state, world.Countries.ToDictionary(c => c.Id),
+                state.Defense.ToDictionary(f => f.CountryId), world.Date, events);
         var signatories = (war.Partners ?? []).Select(m => m.CountryId).Prepend(a);
         events.Add(new(episode, "war_opened", world.Date, a, null,
             war.Partners == null ? "Vyhlášení války" : "Joint declaration of war",

@@ -1149,6 +1149,8 @@
       "basis": "Local opening population estimate from grid cells in the modeled area"
     },
     "VAT+00?": {
+      "areaKm2": 0.44,
+      "areaBasis": "CIA World Factbook 1999, Holy See (Vatican City), Geography, Area",
       "population": 798,
       "source": "https://unstats.un.org/unsd/publications/statistical-yearbook/files/syb49/syb49.pdf#page=46",
       "basis": "UN Statistical Yearbook count on 1 July 2000"

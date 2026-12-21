@@ -71,9 +71,10 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
             var control = prior?.FirstControl ?? baseline;
             if (active && area.Share < 1)
             {
-                var battle = d!.Battles.FirstOrDefault(x => x.RegionId == area.Region);
+                var battle = d!.Battles.LastOrDefault(x => x.RegionId == area.Region);
                 if (battle != null && battle.ActiveDays > 0)
-                    control = Math.Clamp(baseline + (d.SideA == a ? 1 : -1) * battle.Score, 0, 100);
+                    control = battle.Line is { } line ? 100 * (d.SideA == a ? line.ControlA : line.ControlB) :
+                        Math.Clamp(baseline + (d.SideA == a ? 1 : -1) * battle.Score, 0, 100);
                 if (area.Maritime && d.Campaign is { MaritimeDays: > 0 } c)
                 {
                     var balance = Naval(a) - Naval(b);
@@ -81,11 +82,12 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
                 }
             }
             areas.Add(new(a, b, area.Name, area.Region, area.Kind, area.Share, control, tension, date));
-            if (active || date == scenario.Start || allied(a,b) || tension < 24 ||
+            if (active || date == scenario.Start || allied(a, b) || tension < 24 ||
                 Draw("regional-incident", area.Pair + area.Region) >= .00045 * riskScale * tension) continue;
             var cause = area.Kind switch
             {
-                "Water" => "Shared river dispute", "Resources" => "Resource dispute",
+                "Water" => "Shared river dispute",
+                "Resources" => "Resource dispute",
                 "EEZ" => "Maritime boundary incident",
                 "Access" => "Regional security dispute",
                 "Community" when religious > 0 && Draw("minority-rights", area.Pair + area.Region) < religious / demand
@@ -140,8 +142,15 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
                 if (g.FundingUsd > 0 && g.Patron is { } payer && Live(g.Rival, payer))
                     Record(g.Rival, payer, g.Region, "Proxy conflict", 12 + .25 * strength, g.Name);
             }
-            actors.Add(g with { Strength = strength, Support = support, Patron = sponsor, FundingUsd = 0,
-                QuietMonths = attack ? 0 : g.QuietMonths + 1, LastIncident = attack ? date : g.LastIncident });
+            actors.Add(g with
+            {
+                Strength = strength,
+                Support = support,
+                Patron = sponsor,
+                FundingUsd = 0,
+                QuietMonths = attack ? 0 : g.QuietMonths + 1,
+                LastIncident = attack ? date : g.LastIncident
+            });
         }
 
         var protection = ImmutableArray.CreateBuilder<ProtectionCrisis>();
@@ -176,8 +185,13 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
             if (responder != null) Record(responder, id, region, "Humanitarian intervention", deliberate ? 65 : 35);
             protection.Add(new(id, region, months, stage, responder, prior?.Since ?? date, deaths));
         }
-        return current with { Areas = areas.ToImmutable(), Incidents = [.. incidents],
-            Organizations = actors.ToImmutable(), Protection = protection.ToImmutable() };
+        return current with
+        {
+            Areas = areas.ToImmutable(),
+            Incidents = [.. incidents],
+            Organizations = actors.ToImmutable(),
+            Protection = protection.ToImmutable()
+        };
 
         double Naval(string id) => forces.GetValueOrDefault(id)?.Composition?.Services
             .FirstOrDefault(s => s.Plan.Branch == MilitaryBranch.Navy)?.Plan.SurfaceFleet ?? 0;

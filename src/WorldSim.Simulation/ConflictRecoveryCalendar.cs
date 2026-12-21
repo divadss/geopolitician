@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
+internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     private readonly RegionalServicePolicies _regional = new(scenario, definition);
     private readonly Dictionary<string, int> _home = scenario.Countries.SelectMany((country, index) =>
@@ -14,24 +14,97 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         .Where(country => country.Historical is { Count: > 0 }).SelectMany(country => country.Regions.Select(region => (region.Id, History: country.Historical!)))
         .ToDictionary(item => item.Id, item => item.History, StringComparer.Ordinal);
 
+    internal static double FieldFatalShare(double baseline, double aid, double collapse) =>
+        Math.Clamp(baseline * (1.3 - .6 * aid + .35 * collapse), 0, 1);
+
+    internal static double Exposure(FieldFront front, BattleParticipation member) =>
+        Exposure(front, member, out _);
+
+    private static double Exposure(FieldFront front, BattleParticipation member, out double shelling)
+    {
+        shelling = 0;
+        var self = front.Side(member.Side);
+        var other = member.Side == ConflictSide.A ? front.Right : front.Left;
+        if (other.Engaged == 0 || self.Engaged == 0 || front.Intensity <= 0 ||
+            front.Sectors.All(s => s.Hours == 0)) return 0;
+        var atRisk = self.Engaged * Math.Min(1, (member.DeployedPersonnel ?? self.Committed) / (double)self.Committed);
+        var works = front.Sectors.Average(s => member.Side == ConflictSide.A ? s.WorksA : s.WorksB);
+        var opposition = Math.Clamp(Math.Sqrt(other.Engaged / (double)self.Engaged), .25, 2);
+        var exposure = (.75 + .35 * other.Equipment + .3 * other.Air + .2 * other.Sea + .2 * other.Recon) *
+            (1 + self.Fatigue * .45 + self.Stress * .3) * (1 - .5 * works) * (1 - .25 * self.Experience);
+        var pressure = FieldOperations.Collapse(front, member.Side);
+        var intense = front.LimitedTheatre ? 0 : Math.Max(0, front.Intensity - .5) *
+            Math.Min(1, atRisk / 3000d) * (1 + self.Stress + self.Fatigue);
+        var posture = self.Posture switch
+        {
+            "Prepared offensive" => 1.24,
+            "Push forward" or "Break out" => 1.14,
+            "Entrench" => .92,
+            "Conserve" or "Offensive preparation" => .8,
+            _ => 1
+        };
+        var risk = front.LimitedTheatre ? front.Intensity * front.Intensity :
+            FieldOperations.ContactRisk(front, member.Side) * (self.Rest > 0 ? .65 : posture);
+        // The sustained-contact coefficient is calibrated separately from short
+        // incidents and microstates. Scale smoothly with the smaller force.
+        var scale = front.LimitedTheatre ? 0 : Math.Clamp((Math.Min(self.Engaged, other.Engaged) - 1000) / 9000d, 0, 1);
+        // Repeated exposure builds over three weeks of actual contact. A break
+        // resets the ramp, and lightly manned incidents retain the original rate.
+        var sustained = Math.Clamp((front.ConsecutiveContactDays - 1) / 21d, 0, 1);
+        var daily = atRisk * (.003 + (.0018 + .003 * sustained) * scale) * opposition * risk * exposure;
+        if (front.LimitedTheatre) return daily * (1 + pressure * 1.5);
+        var bombardment = Math.Min(1, other.Guns * 65d / Math.Max(1, self.Engaged)) * other.Ammunition;
+        var stalled = self.Posture == "Prepared offensive" && (other.Engaged >= self.Engaged ||
+            front.Sectors.Average(s => member.Side == ConflictSide.A ? s.Momentum : -s.Momentum) <= 0);
+        var urban = front.Urban * front.Disputed;
+        var attrition = atRisk * .00024 * bombardment * (1 - .55 * works);
+        var multiplier = 1 + intense + pressure * 2 + urban + .45 * bombardment +
+            .45 * Math.Max(0, other.Air - self.Air) + (stalled ? .85 : 0);
+        shelling = attrition * multiplier;
+        return daily * multiplier + shelling;
+    }
+
+    // Crew and march reports have their own physical limit. A fallback
+    // service policy's placeholder daily quota cannot create prisoners.
+    internal static int CapturedOnSurrender(int removed, int casualties, int surrendered) =>
+        Math.Clamp(removed - casualties, 0, surrendered);
+
     public SecurityState CountServiceLosses(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
-        MigrationState? migration, List<ServiceChange>? changes = null)
+        MigrationState? migration, List<ServiceChange> changes, SecurityState previousDay, IReadOnlyList<RegionState>? regions = null)
     {
         var rules = definition.ServiceLosses ?? [];
-        var overseas = state.Disputes.Where(d => d.PeaceOn == null && d.Campaign is { Engaged.Length: > 0 })
-            .SelectMany(d => d.Campaign!.Engaged.Select(id => (Country: id, Campaign: d.Campaign.Id)))
-            .ToDictionary(x => x.Country, x => x.Campaign);
-        if (state.BattleUpdates.IsDefaultOrEmpty && overseas.Count == 0) return state;
-        var additional = _regional.Additional(state).Concat(overseas.Keys.Select(country => _regional.Fallback(country, "")));
+        var claims = new List<CrewClaim>();
+        if (scenario.Id == "world-2000" && (!state.BattleUpdates.IsDefaultOrEmpty ||
+            date.DayNumber % 7 == 0 && (state.Occupations is { Length: > 0 } ||
+                state.Disputes.Any(w => WarEffort.Pressure(w) > 0)) ||
+            state.Disputes.Any(d => d.PeaceOn == null && d.Campaign is { Engaged.Length: > 0 }) ||
+            state.StrategicHistory?.Any(r => r.Incident.On == date && (r.AirRaid != null || r.MissileFlight != null)) == true))
+            state = ResolveCrewLosses(state, previousDay, date, claims, events);
+        if (state.BattleUpdates.IsDefaultOrEmpty && claims.Count == 0) return state;
+        // Landed troops already exposed in a field battle must not be charged again offshore.
+        var landed = state.BattleUpdates.Where(u => u.Calculation != null && u.Line != null)
+            .Select(u => u.BattleId).ToHashSet();
+        var additional = _regional.Additional(state);
+        var crewRisk = DestroyedCrews(state, previousDay);
         var defense = state.Defense.ToBuilder();
         var losses = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
         var cohorts = state.ServiceRecovery;
         var serviceDeaths = state.ServiceDeathsByResidence;
         Dictionary<string, long>? presence = null;
         var recorded = false;
-        foreach (var rule in rules.Concat(additional))
+        var careLoad = (cohorts ?? []).Where(c => c.Status is "recovery" or "minor" or "critical")
+            .GroupBy(c => c.CountryId).ToDictionary(g => g.Key, g => g.Sum(c => c.Personnel));
+        var ordinary = rules.Concat(additional).Select(r => (Rule: r, Claim: (CrewClaim?)null));
+        var combat = claims.Select(c => (Rule: _regional.Fallback(c.Country, "") with { Branch = c.Branch }, Claim: (CrewClaim?)c));
+        var sequence = 0;
+        foreach (var (rule, claim) in ordinary.Concat(combat))
         {
-            var remote = rule.RegionId.Length == 0;
+            var remote = claim != null;
+            if (claim != null)
+            {
+                sequence++;
+                changes.Add(new(claim.Country, null, null, 0, 0, claim.War, claim.Branch, claim.Sunk, claim.Damaged, claim.Aircraft));
+            }
             var participation = remote ? [] : state.BattleUpdates.Where(day => day.RegionId == rule.RegionId && day.Calculation is not null)
                 .SelectMany(day => day.Participation ?? []).Where(item => item.CountryId == rule.CountryId).ToArray();
             if (!remote && participation.Length == 0) continue;
@@ -39,25 +112,91 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             if (force?.Composition is not { } composition || force.ActivePersonnel is not { } active) continue;
             var groups = ArmyFormations.For(composition).ToBuilder();
             var limit = rule.PersonnelPerActiveDay;
-            if (remote)
+            var fields = state.BattleUpdates.Where(u => u.RegionId == rule.RegionId && u.Line != null && u.Calculation != null)
+                .SelectMany(u => (u.Participation ?? []).Where(p => p.CountryId == rule.CountryId)
+                    .Select(p => (Front: u.Line!, Member: p, u.BattleId))).ToArray();
+            var fronts = fields.Length > 0 ? fields.Select(x => x.BattleId).ToHashSet() : null;
+            var medical = rule.Recovery;
+            var collapse = 0d;
+            var surrender = 0;
+            var care = force.Readiness / 100;
+            double crew = 0, shelling = 0, expected = 0;
+            if (claim != null)
             {
-                var exposed = groups.Where(g => g.Mission?.BattleId == overseas[rule.CountryId] &&
-                    g.Mission.Lift?.Arrived == true).Sum(g => g.Personnel);
-                limit = (int)Math.Floor(Math.Sqrt(exposed / 2500d) + RandomEventCalendar.Sample(scenario.EventSeed,
-                    date, "overseas-recovery", rule.CountryId));
+                medical = medical! with { EstimatedFatalShare = claim.FatalShare };
             }
             else if (scenario.Id == "world-2000" && rule.Recovery?.EstimatedFatalShare != null)
             {
                 var intensity = state.BattleUpdates.Where(u => u.RegionId == rule.RegionId).Max(u => (int)(u.Intensity ?? BattleIntensity.Quiet));
                 var scale = Math.Clamp(Math.Sqrt(active / 25000d), .4, 6);
                 var estimate = scale * intensity * intensity * 1.6;
+                if (fields.Length != 0 && rule.Branch == MilitaryBranch.Land)
+                {
+                    crew = crewRisk.GetValueOrDefault((rule.CountryId, rule.RegionId));
+                    estimate = crew;
+                    foreach (var x in fields)
+                    {
+                        estimate += Exposure(x.Front, x.Member, out var artillery);
+                        shelling += artillery;
+                    }
+                    var coverage = regions?.FirstOrDefault(r => r.Id == rule.Recovery.ResidentRegionId)?.HealthCoverage;
+                    var aid = fields.Average(x => coverage.HasValue ?
+                        CareAccess(x.Front.Side(x.Member.Side), coverage.Value) : x.Front.Side(x.Member.Side).Aid);
+                    care = aid;
+                    collapse = fields.Max(x => FieldOperations.Collapse(x.Front, x.Member.Side));
+                    // A formation under sustained encirclement may disintegrate. Never apply
+                    // the one-off shock again on subsequent days of the same cutoff.
+                    foreach (var (front, member, _) in fields)
+                    {
+                        var captured = Surrendered(front, member);
+                        if (captured > 0 && scenario.GlobalCalibration) surrender += captured;
+                    }
+                    medical = rule.Recovery with
+                    {
+                        EstimatedFatalShare = FieldFatalShare(rule.Recovery.EstimatedFatalShare.Value, aid, collapse),
+                        RecoveryDays = Math.Max(1, (int)Math.Round(rule.Recovery.RecoveryDays * (1.3 - .6 * aid))),
+                        ReturnToServiceShare = Math.Clamp(rule.Recovery.ReturnToServiceShare + .2 * (aid - .5) - .1 * collapse, 0, 1)
+                    };
+                }
+                expected = estimate;
                 limit = (int)Math.Floor(estimate + RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, rule.CountryId));
             }
+            if (fields.Length != 0 && rule.Branch == MilitaryBranch.Land)
+            {
+                var exposed = fields.Sum(x => (x.Member.DeployedPersonnel ?? 0) * x.Front.Side(x.Member.Side).Desertion);
+                var deserting = (int)Math.Floor(exposed * .04 + RandomEventCalendar.Sample(scenario.EventSeed, date,
+                    rule.RegionId, rule.CountryId + "/desertion"));
+                if (deserting > 0)
+                {
+                    var left = RemovePersonnel(groups, rule.Branch, rule.RegionId, deserting, includeMoving: false,
+                        includeEquipmentCrews: false, fieldBattles: fronts,
+                        offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, rule.CountryId + "/desertion-share"));
+                    if (left > 0)
+                    {
+                        var forceIndex = defense.IndexOf(force);
+                        active -= left;
+                        composition = ChangeServicePersonnel(ArmyFormations.Apply(composition, groups, date), rule.Branch, -left);
+                        force = force with { ActivePersonnel = active, Composition = composition };
+                        defense[forceIndex] = force;
+                        var ledger = losses.GetValueOrDefault((rule.CountryId, rule.Branch)) ?? new(rule.CountryId, rule.Branch, 0, date);
+                        losses[(rule.CountryId, rule.Branch)] = ledger with
+                        {
+                            Deserted = ledger.Deserted + left,
+                            LastRecordedOn = date,
+                            PersonnelUnavailable = ledger.PersonnelUnavailable + left,
+                            ReturnedToCivilianLife = (ledger.ReturnedToCivilianLife ?? 0) + left
+                        };
+                        recorded = true;
+                        events.Add(new($"{date:yyyyMMdd}/desertion/{rule.CountryId}/{rule.RegionId}", "desertion", date,
+                            rule.CountryId, rule.RegionId, "Desertions", FormattableString.Invariant($"{left} left the ranks."), null));
+                    }
+                }
+            }
             var eligibleLosses = !remote && participation.All(item => item.DeployedPersonnel.HasValue)
-                ? Math.Min(limit, participation.Sum(item => item.DeployedPersonnel!.Value))
-                : limit;
-            var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false,
-                campaign: remote ? overseas[rule.CountryId] : null);
+                ? Math.Min(limit + surrender, participation.Sum(item => item.DeployedPersonnel!.Value))
+                : limit + surrender;
+            var lost = claim != null ? RemoveCrew(groups, claim) : RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false,
+                fieldBattles: fronts, offset: RandomEventCalendar.Sample(scenario.EventSeed, date, rule.RegionId, rule.CountryId + "/casualty-share"));
             if (lost == 0) continue;
             var stationed = ArmyFormations.Apply(composition, groups, date);
             defense[defense.IndexOf(force)] = force with
@@ -70,65 +209,111 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             var account = old with { PersonnelUnavailable = old.PersonnelUnavailable + lost, LastRecordedOn = date };
             const string type = "military_casualties_recorded";
             var id = FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{rule.CountryId}-{rule.RegionId}-{rule.Branch}");
+            if (claim != null) id += $"/{claim.War}/{sequence}";
             var explanation = FormattableString.Invariant($"{lost:N0} personnel became unavailable for active duty.");
-            if (rule.Recovery is { } recovery)
+            if (medical is { } recovery)
             {
                 presence ??= DisplacementLedger.PresenceChanges(state, migration);
                 var residence = recovery.ResidentRegionId;
                 var residents = Math.Max(0, _population[residence] + presence.GetValueOrDefault(residence) - 1);
-                var expectedDeaths = recovery.EstimatedFatalShare is { } share ? lost * Math.Min(1, share * CalibrationParameters.AtClose(tuning, date, scenario.Start).FatalityScale) + old.FatalRemainder : recovery.DeathsPerActiveDay;
-                var deaths = (int)Math.Min(residents, Math.Min(lost, Math.Floor(expectedDeaths)));
+                var episode = scenario.Id != "world-2000" ? null : state.Disputes.FirstOrDefault(w =>
+                    w.Chronicle?.Strategy != null && (claim != null ? w.Id == claim.War :
+                        w.PeaceOn == null && w.Involves(rule.CountryId) && w.Battles.Any(b =>
+                            b.RegionId == rule.RegionId && landed.Contains(b.Id))));
+                var battle = claim != null || fields.Length == 0 ? null : state.BattleUpdates.First(u =>
+                    u.Line == fields[0].Front && u.RegionId == rule.RegionId && u.Calculation != null).BattleId;
+                var strain = episode == null ? 0 : MedicalStrain(careLoad.GetValueOrDefault(rule.CountryId) + lost,
+                    active, care,
+                    force.Stores?.Availability ?? 1);
+                var combatLoss = lost - CapturedOnSurrender(lost, limit, surrender);
+                var expectedDeaths = recovery.EstimatedFatalShare is { } share ? combatLoss * Math.Min(1, share * (1 + .26 * strain) * CalibrationParameters.AtClose(tuning, date, scenario.Start).FatalityScale) + old.FatalRemainder : recovery.DeathsPerActiveDay;
+                var deaths = (int)Math.Min(residents, Math.Min(combatLoss, Math.Floor(expectedDeaths)));
                 // Mutually exclusive cases. Existing saves have only medical cohorts.
-                var survivors = lost - deaths;
+                var survivors = combatLoss - deaths;
                 var missing = 0;
-                var captive = 0;
+                var captive = lost - combatLoss;
+                if (captive > 0) events.Add(new($"{date:yyyyMMdd}/collapse/{rule.CountryId}/{rule.RegionId}",
+                    "field_collapse", date, rule.CountryId, rule.RegionId, "Encircled units surrender",
+                    FormattableString.Invariant($"{captive} troops laid down their arms."), null));
                 if (scenario.GlobalCalibration)
                 {
                     for (var n = 0; n < survivors; n++)
                     {
                         var status = RandomEventCalendar.Sample(scenario.EventSeed, date, "service-status", $"{id}/{n}");
-                        if (status < .025) missing++;
-                        else if (status < .045) captive++;
+                        if (status < .025 + .04 * collapse) missing++;
+                        else if (claim == null && status < .045 + .23 * collapse) captive++;
                     }
                     Register("missing", missing, 30);
                     Register("captive", captive, 180);
                 }
-                var injured = survivors - missing - captive;
+                var injured = lost - deaths - missing - captive;
                 void Register(string status, int count, int delay)
                 {
                     if (count == 0) return;
                     var due = date.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - date.DayNumber));
                     cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
-                        count, count, 0, 0, status));
+                        count, count, 0, 0, status, WarId: status == "captive" ? CapturingWar(state, rule) : null));
                 }
-                changes?.Add(new(rule.CountryId, rule.RegionId, remote ? overseas[rule.CountryId] : null, deaths, injured));
                 if (deaths > 0)
                 {
                     serviceDeaths ??= ImmutableDictionary<string, long>.Empty;
                     serviceDeaths = serviceDeaths.SetItem(residence, serviceDeaths.GetValueOrDefault(residence) + deaths);
                     presence[residence] = presence.GetValueOrDefault(residence) - deaths;
                 }
-                var returnCredit = injured * recovery.ReturnToServiceShare + old.ReturnRemainder;
+                careLoad[rule.CountryId] = careLoad.GetValueOrDefault(rule.CountryId) + injured;
+                // Keep critical cases in hospital until the outcome date. They must not
+                // also enter the return-to-service or disability queues.
+                var critical = episode == null || injured == 0 ? 0 : (int)Math.Floor(injured * LateMortality(strain, care) +
+                    RandomEventCalendar.Sample(scenario.EventSeed, date, "late mortality", id));
+                if (critical > 0)
+                    cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch,
+                        date.AddDays(Math.Min(7, DateOnly.MaxValue.DayNumber - date.DayNumber)), critical, 0, 0, 0,
+                        "critical", WarId: episode!.ActiveWarId ?? episode.Id, Origin: claim?.Cause,
+                        Battle: battle, InjuryMonth: battle == null ? null : new DateOnly(date.Year, date.Month, 1)));
+                var treated = injured - critical;
+                var minor = 0;
+                var criticalSurvivors = battle == null ? 0 : (int)Math.Floor(treated * (.08 + .08 * strain) +
+                    RandomEventCalendar.Sample(scenario.EventSeed, date, "critical care", id));
+                var returnCredit = treated * recovery.ReturnToServiceShare + old.ReturnRemainder;
                 var returnRemainder = old.ReturnRemainder;
-                if (injured > 0)
+                if (treated > 0)
                 {
                     var eligible = recovery.EstimatedFatalShare.HasValue
                         ? (int)Math.Floor(returnCredit)
                         : (int)Math.Round(returnCredit, MidpointRounding.AwayFromZero);
                     if (recovery.EstimatedFatalShare.HasValue) returnRemainder = returnCredit - eligible;
-                    var due = date.AddDays(Math.Min(recovery.RecoveryDays, DateOnly.MaxValue.DayNumber - date.DayNumber));
+                    var due = date.AddDays(Math.Min((int)Math.Ceiling(recovery.RecoveryDays * (1 + .4 * strain)), DateOnly.MaxValue.DayNumber - date.DayNumber));
                     var disability = 0;
                     if (scenario.GlobalCalibration)
                     {
                         var probability = Math.Clamp(.1 + recovery.RecoveryDays / 450d, .1, .6);
-                        for (var n = eligible; n < injured; n++)
+                        for (var n = eligible; n < treated; n++)
                             if (RandomEventCalendar.Sample(scenario.EventSeed, date, "service-disability", $"{id}/{n}") < probability)
                                 disability++;
                     }
+                    var light = fields.Length == 0 ? 0 : Math.Min(treated - criticalSurvivors, eligible / 3);
+                    minor = light;
+                    if (criticalSurvivors > 0)
+                        due = date.AddDays(Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber,
+                            due.DayNumber - date.DayNumber + (int)Math.Ceiling(30d * criticalSurvivors / treated)));
+                    if (light > 0)
+                    {
+                        var earlier = date.AddDays(Math.Max(0, (due.DayNumber - date.DayNumber) / 3));
+                        cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch,
+                            earlier, light, light, 0, 0, "minor"));
+                    }
                     cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
-                        injured, eligible, recovery.MonthlyVeteranBenefitMillions, recovery.VeteranBenefitMonths,
+                        treated - light, eligible - light, recovery.MonthlyVeteranBenefitMillions, recovery.VeteranBenefitMonths,
                         DisabilityCases: disability));
                 }
+                var crewCases = expected > 0 ? (int)Math.Round(combatLoss * crew / expected) : 0;
+                var crewDeaths = (int)Math.Round(crewCases * (double)deaths / Math.Max(1, combatLoss));
+                var artilleryDeaths = expected > 0 ? Math.Min(deaths - crewDeaths,
+                    (int)Math.Floor(deaths * shelling / expected + RandomEventCalendar.Sample(scenario.EventSeed, date, "shelling", id))) : 0;
+                changes.Add(new(rule.CountryId, rule.RegionId, null,
+                    deaths, injured, claim?.War ?? (battle != null ? episode?.Id : null), rule.Branch, Cause: claim?.Cause,
+                    Battle: battle, Minor: minor, Critical: critical + criticalSurvivors, Missing: missing, Captured: captive,
+                    CrewCases: crewCases, CrewDeaths: crewDeaths, ShellingDeaths: artilleryDeaths));
                 account = account with
                 {
                     Missing = old.Missing + missing,
@@ -161,7 +346,10 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
     public static SecurityState AdvanceServiceRecovery(SecurityState state, IReadOnlyDictionary<string, CountryState> countries,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
-        if (state.ServiceRecovery is not { IsEmpty: false } cohorts || !cohorts.Any(item => item.DueOn <= date)) return state;
+        if (state.ServiceRecovery is not { IsEmpty: false } cohorts) return state;
+        if (cohorts.Any(c => c.Status == "captive" && c.WarId != null))
+            cohorts = Exchange(state, cohorts, date, events);
+        if (!cohorts.Any(item => item.DueOn <= date)) return state;
         var forces = state.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var accounts = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
         var remaining = ImmutableArray.CreateBuilder<ServiceRecoveryCohort>();
@@ -171,6 +359,21 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             if (cohort.DueOn > date)
             {
                 remaining.Add(cohort);
+                continue;
+            }
+            if (cohort.Status == "critical")
+            {
+                var old = accounts[(cohort.CountryId, cohort.Branch)];
+                accounts[(cohort.CountryId, cohort.Branch)] = old with
+                {
+                    Deaths = (old.Deaths ?? 0) + cohort.Personnel,
+                    Injuries = old.Injuries - cohort.Personnel,
+                    Recovering = old.Recovering - cohort.Personnel,
+                    LastRecordedOn = date
+                };
+                state = RecordLateDeaths(state, cohort);
+                events.Add(new(cohort.CauseId + "-died", "military_hospital_deaths", date, cohort.CountryId,
+                    cohort.ResidentRegionId, "Died of wounds", cohort.Personnel.ToString(System.Globalization.CultureInfo.InvariantCulture), cohort.CauseId));
                 continue;
             }
             var force = forces[cohort.CountryId];
@@ -202,7 +405,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             var account = accounts[key];
             accounts[key] = account with
             {
-                Recovering = account.Recovering - (cohort.Status == "recovery" ? cohort.Personnel : 0),
+                Recovering = account.Recovering - (cohort.Status is "recovery" or "minor" ? cohort.Personnel : 0),
                 Missing = account.Missing - (cohort.Status == "missing" ? cohort.Personnel : 0),
                 Captive = account.Captive - (cohort.Status == "captive" ? cohort.Personnel : 0),
                 Released = account.Released + (cohort.Status == "captive" ? cohort.Personnel : 0),
@@ -213,6 +416,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             };
             var (suffix, type, title) = cohort.Status switch
             {
+                "minor" => ("-minor-recovered", "military_personnel_recovered", "Military medical recovery concludes"),
                 "missing" => ("-located", "personnel_located", "Missing personnel located"),
                 "captive" => ("-released", "personnel_released", "Captives released"),
                 _ => ("-recovered", "military_personnel_recovered", "Military medical recovery concludes")
@@ -251,14 +455,50 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         };
 
     internal static int RemovePersonnel(ImmutableArray<ArmyFormation>.Builder groups, MilitaryBranch branch, string region, int requested,
-        bool includeMoving = true, bool includeEquipmentCrews = true, string? campaign = null)
+        bool includeMoving = true, bool includeEquipmentCrews = true, string? campaign = null, HashSet<string>? fieldBattles = null, double offset = .5)
     {
+        if (requested <= 0) return 0;
+        if (branch == MilitaryBranch.Land && !includeMoving && campaign == null && fieldBattles != null)
+        {
+            // Damage is assessed for the whole participating contingent. Allocate
+            // integer losses proportionally, without always exhausting the latest arrivals.
+            bool Present(ArmyFormation g) => g.Branch == branch && g.Movement == null &&
+                (includeEquipmentCrews || g.EquipmentPurchaseId == null) &&
+                (g.Mission?.Lift is { } lift ? lift.Arrived && g.Mission.RegionId == region &&
+                    lift.LandingBattle != null && fieldBattles.Contains(lift.LandingBattle) :
+                    g.RegionId == region && (g.Mission == null || fieldBattles.Contains(g.Mission.BattleId)));
+            var total = groups.Where(Present).Sum(g => g.Personnel);
+            if (total == 0) return 0;
+            var target = Math.Min(requested, total);
+            long cumulative = 0;
+            var charged = 0;
+            for (int i = groups.Count - 1; i >= 0; i--)
+            {
+                var group = groups[i];
+                if (!Present(group)) continue;
+                cumulative += group.Personnel;
+                var due = cumulative == total ? target : (int)Math.Floor(cumulative * target / (double)total + offset);
+                var loss = due - charged;
+                if (loss == group.Personnel) groups.RemoveAt(i);
+                else if (loss > 0) groups[i] = group with { Personnel = group.Personnel - loss };
+                charged = due;
+            }
+            return charged;
+        }
         var remaining = requested;
         for (var index = groups.Count - 1; index >= 0 && remaining > 0; index--)
         {
             var group = groups[index];
-            if (campaign != null ? group.Mission?.BattleId != campaign || group.Mission.Lift?.Arrived != true :
-                group.RegionId != region || group.Mission?.Lift != null && !includeMoving) continue;
+            if (campaign != null)
+            {
+                if (group.Mission?.BattleId != campaign || group.Mission.Lift is not { Arrived: true, LandingBattle: null }) continue;
+            }
+            else if (!includeMoving && group.Mission?.Lift is { } lift)
+            {
+                if (!lift.Arrived || group.Mission.RegionId != region || lift.LandingBattle == null ||
+                    fieldBattles?.Contains(lift.LandingBattle) != true) continue;
+            }
+            else if (group.RegionId != region) continue;
             if (group.Branch != branch || !includeMoving && group.Movement is not null ||
                 !includeEquipmentCrews && group.EquipmentPurchaseId is not null) continue;
             var removed = Math.Min(remaining, group.Personnel);
@@ -269,16 +509,19 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         return requested - remaining;
     }
 
-    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null, IReadOnlyDictionary<string, DistrictProfile>? districts = null)
+    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null, IReadOnlyDictionary<string, DistrictProfile>? districts = null,
+        IReadOnlyList<RegionState>? localRegions = null)
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
-        var exposure = (state.CivilianImpacts ?? []).ToDictionary(x => x.RegionId, x => x.LastExposure);
+        var impacts = (state.CivilianImpacts ?? []).ToDictionary(x => x.RegionId);
+        var regions = impacts.Count == 0 ? null : localRegions?.Where(r => impacts.ContainsKey(r.Id)).ToDictionary(r => r.Id);
+        var charged = new Dictionary<string, long>();
         var disruptions = state.Disputes.Where(d => d.PeaceOn == null && d.Campaign != null && d.Chronicle?.FirstContact != null)
             .SelectMany(d => new[] { d.SideA, d.SideB }.Select(id => (id, d.Chronicle!.Days)))
             .GroupBy(x => x.id).ToDictionary(g => g.Key, g => Math.Min(.06, g.Sum(x => x.Days) * .001));
         var previous = (state.VitalBalances ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var changes = DisplacementLedger.PresenceChanges(state, migration);
-        return state with
+        var settled = state with
         {
             VitalBalances = [.. rates.Select(rate =>
         {
@@ -352,21 +595,42 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             birthRate *= calibration.BirthScale;
             deathRate *= calibration.MortalityScale;
             var beforeConflict = deathRate;
-            var burden = scenario.Id == "world-2000" ? Math.Clamp(exposure.GetValueOrDefault(rate.RegionId), 0, 1) : 0;
-            birthRate *= 1 - Math.Max(disruptions.GetValueOrDefault(countryId), .14 * burden);
-            deathRate *= 1 + .09 * burden;
+            var impact = scenario.Id == "world-2000" ? impacts.GetValueOrDefault(rate.RegionId) : null;
+            var region = regions?.GetValueOrDefault(rate.RegionId);
+            var food = region?.Accounts?.Food;
+            var unmet = food is { Demand: > 0 } ? food.UnmetDemand / food.Demand : 0;
+            var civil = CivilCrisis(impact, old, unmet, region?.HealthCoverage ?? 1);
+            var shock = Math.Max(disruptions.GetValueOrDefault(countryId), civil.FertilityLoss);
+            var gaps = old?.DeferredBirths;
+            if (gaps != null && month.Month == 1)
+            {
+                gaps = gaps.RemoveRange(gaps.Keys.Where(y => y < month.Year - 39));
+                if (gaps.Count == 0) gaps = null;
+            }
+            if (shock > 0)
+                gaps = (gaps ?? ImmutableDictionary<int, double>.Empty).SetItem(month.Year,
+                    (gaps?.GetValueOrDefault(month.Year) ?? 0) + shock / 12);
+            // Once fertility is derived from the simulated age bands they
+            // already contain the smaller generation, so taper this correction.
+            var anchored = 1 - PopulationDynamics.CohortWeight(month, born?.Year ?? scenario.Start.Year);
+            birthRate *= (1 - shock) * (1 - anchored * GenerationGap(gaps, month.Year));
+            deathRate *= 1 + civil.Mortality;
             var birthForecast = birthRate * population / 12 + (old?.BirthRemainder ?? 0);
             var deathForecast = deathRate * population / 12 + (old?.DeathRemainder ?? 0);
             var births = (long)Math.Floor(birthForecast);
             var deaths = Math.Min(population - 1, (long)Math.Floor(deathForecast));
+            var extra = Math.Max(0, deaths - (long)Math.Floor(beforeConflict * population / 12 + (old?.DeathRemainder ?? 0)));
+            if (extra > 0 && impact?.WarExposure is { Count: > 0 } contributions)
+                ShareIndirect(charged, contributions, extra);
             return new RegionalVitalBalance(rate.RegionId, (old?.TotalBirths ?? 0) + births,
                 (old?.TotalOrdinaryDeaths ?? 0) + deaths, births, deaths,
                 birthForecast - Math.Floor(birthForecast), deathForecast - Math.Floor(deathForecast), month,
                 scenario.GlobalCalibration ? AdvanceBirthCohorts(old, month, births, deaths, population, scenario.Start.Year,
                     rate.AnnualBirthRate > 0 ? birthRate / rate.AnnualBirthRate : 1) : null,
-                (old?.IndirectDeaths??0)+Math.Max(0,deaths-(long)Math.Floor(beforeConflict*population/12+(old?.DeathRemainder??0))));
+                (old?.IndirectDeaths ?? 0) + extra, civil.Hunger, civil.Outbreak, gaps);
         })]
         };
+        return AttributeIndirect(settled, charged);
     }
 
     private static double AdjustRate(double opening, double? anchor, double? observed) =>

@@ -5,6 +5,7 @@ namespace WorldSim.Simulation;
 
 internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
 {
+    private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
     private readonly ILookup<(string, string), CivilTerminal> _sites = (scenario.CivilTransport?.Terminals ?? [])
         .ToLookup(item => (item.RegionId, item.Mode));
 
@@ -28,14 +29,36 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
         var fatigue = group.Fatigue;
         var location = group.RegionId;
         var permitted = forward || routes.Accessible(group.Branch, destination, stations);
-        bool Open(string from, string to, string method) => day.Open(Terminal(from, method)) && day.Open(Terminal(to, method));
+        bool Open(string from, string to, string method) =>
+            (!FormationDeployments.Staged(group) || owners.GetValueOrDefault(to) == country &&
+                day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) && !day.Blocked(to) && day.Open(Terminal(from, method)) && day.Open(Terminal(to, method));
         var accessible = permitted && path.Length > index + 1 && path[^1] == destination;
         for (var i = index + 1; accessible && i < path.Length; i++)
             accessible = (i == path.Length - 1 || routes.Accessible(group.Branch, path[i], transit.Allowed)) &&
                 routes.Leg(group, path[i - 1], path[i], date) is { } stage && Open(path[i - 1], path[i], stage.Mode);
+        // Retry a saturated corridor from the last confirmed region. A detour
+        // is optional and must not discard partial progress or transit rights.
+        if (accessible && forward && day.Marches != null && group.Branch == MilitaryBranch.Land &&
+            movement is { Waiting: "Corridor at capacity", WaitingDays: >= 3 } &&
+            movement.WaitingDays % 3 == 0 && progress == 0 && index + 2 < path.Length)
+        {
+            var blocked = path[index + 1];
+            var detour = new MarchRouter(routes, owners, day, destination, transit.Allowed, true,
+                (a, b, method) => b != blocked && Open(a, b, method)).Coordinate(group, null);
+            if (detour is { Days: > 0 } && detour.Days <= Math.Max(1, movement.ArrivesOn.DayNumber - date.DayNumber)
+                    + Math.Min(14, movement.WaitingDays * 2))
+            {
+                path = [.. path.Take(index), .. detour.Regions];
+                log = log with { Reroutes = log.Reroutes + 1, LegArrivalDays = null };
+                Report("army_rerouted", "Journey rerouted", "A permitted bypass avoids a saturated corridor.");
+            }
+        }
         if (!accessible)
         {
-            var alternative = permitted ? routes.Find(group, destination, stations, transit.Allowed, forward, date, Open) : null;
+            var alternative = !permitted ? null : day.Marches != null && group.Branch == MilitaryBranch.Land &&
+                owners.ContainsKey(group.RegionId) && owners.ContainsKey(destination)
+                ? new MarchRouter(routes, owners, day, destination, transit.Allowed, forward, Open).Coordinate(group, null)
+                : routes.Find(group, destination, stations, transit.Allowed, forward, date, Open);
             if (alternative is not { Days: > 0 })
             {
                 var reason = permitted ? "No open route with transit permission" : "Destination access suspended";
@@ -75,6 +98,7 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
                 }
             };
 
+        var queued = false;
         var remaining = 1d;
         var cost = new MovementCosts();
         while (remaining > 1e-9 && index < path.Length - 1)
@@ -92,6 +116,15 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             mode = leg.Mode;
             var days = leg.Days / pace;
             var step = Math.Min(1 - progress, remaining / days);
+            if (day.Marches != null && group.Branch == MilitaryBranch.Land && group.Personnel > 0)
+            {
+                step = day.Marches.Passage(next, step * group.Personnel) / group.Personnel;
+                if (step <= 1e-9)
+                {
+                    queued = remaining > 1e-9;
+                    break;
+                }
+            }
             var elapsed = days * step;
             var shared = fromSite is not null || toSite is not null;
             var expense = new MovementCosts(rate * leg.Km * step / 100, elapsed * .25, elapsed * .15,
@@ -123,7 +156,8 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
                 LegProgress = progress,
                 DistanceKm = distance,
                 Mode = mode,
-                Waiting = null,
+                Waiting = queued ? "Corridor at capacity" : null,
+                WaitingDays = queued ? movement.WaitingDays + 1 : 0,
                 Transit = permits,
                 StartedOn = started,
                 Costs = (log.Costs ?? new()).Add(spent)

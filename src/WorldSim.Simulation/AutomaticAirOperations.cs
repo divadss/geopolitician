@@ -5,6 +5,9 @@ namespace WorldSim.Simulation;
 
 internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefinition rules)
 {
+    private readonly Dictionary<string, CivilTerminal> _terminals =
+        (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id);
+    private readonly FormationRoutes? _routes = rules.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly HashSet<string> _impactRegions = (rules.CivilianImpacts ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
     private readonly Dictionary<(string Country, string Region), RegionalAirDefense> _defenses =
@@ -13,43 +16,69 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
         var active = state.Disputes.Where(item => item.WarSince is not null && item.PeaceOn is null &&
-            item.DomesticOpposition is null && item.Battles.Any(CanBomb)).ToArray();
+            item.DomesticOpposition is null && !WarStrategyCalendar.Paused(item) && (item.Battles.Any(CanBomb) ||
+                item.Campaign is { Theatre: not null, Engaged.Length: > 0 } && item.Chronicle is { Days: >= 5 })).ToArray();
         if (active.Length == 0) return state;
         var controllers = ArmyFormations.Controllers(state);
         var forces = state.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var history = state.StrategicHistory ?? [];
         var raids = ImmutableArray.CreateBuilder<StrategicIncidentRecord>();
-        var recentAttackers = history.Reverse().TakeWhile(item => date.DayNumber - item.Incident.On.DayNumber < 7)
+        var modern = scenario.Id == "world-2000";
+        var recent = history.Reverse().TakeWhile(item => date.DayNumber - item.Incident.On.DayNumber < 7)
             .Where(item => item.Incident.Kind == StrategicIncidentKind.Bombardment)
-            .Select(item => item.Incident.CountryId).ToHashSet(StringComparer.Ordinal);
+            .GroupBy(item => item.Incident.CountryId).ToDictionary(g => g.Key, g => g.First().Incident.On);
+        var recentAttackers = new HashSet<string>();
+        bool Cooling(string id, DisputeState war)
+        {
+            if (recentAttackers.Contains(id)) return true;
+            if (!recent.TryGetValue(id, out var last)) return false;
+            var force = forces[id];
+            var readiness = force.Readiness / 100 * (force.Stores?.Availability ?? 1);
+            var tempo = (.45 + WarEffort.Pressure(war)) * readiness;
+            var interval = modern ? Math.Max(1, (int)Math.Ceiling(2.1 / (.08 + tempo))) : 7;
+            return date.DayNumber - last.DayNumber < interval;
+        }
 
         foreach (var dispute in active)
         {
-            foreach (var battle in dispute.Battles.Where(CanBomb))
+            if (dispute.Campaign is { Theatre: not null, Engaged.Length: > 0 } campaign && dispute.Chronicle is { Days: >= 5 })
+                Offshore(dispute, campaign);
+            var focus = dispute.Initiator == null ? null : WarStrategyCalendar.Target(dispute, dispute.Initiator);
+            foreach (var battle in dispute.Battles.Where(CanBomb).OrderByDescending(b => b.RegionId == focus))
             {
                 var defender = controllers.GetValueOrDefault(battle.RegionId, _owners[battle.RegionId]);
-                var attacker = defender == dispute.SideA ? dispute.SideB : dispute.SideA;
-                if (defender != dispute.SideA && defender != dispute.SideB ||
-                    recentAttackers.Contains(attacker) ||
+                var left = battle.LocalParties?.SideA ?? dispute.SideA;
+                var right = battle.LocalParties?.SideB ?? dispute.SideB;
+                var attacker = defender == left ? right : left;
+                if (battle.Line is { } front && (attacker == left ? front.ControlA : front.ControlB) >= .99 ||
+                    defender != left && defender != right ||
+                    Cooling(attacker, dispute) ||
                     !forces.TryGetValue(attacker, out var attackingForce) || attackingForce.Composition is not { } aviation ||
                     attackingForce.Governance?.CanContinue == false) continue;
                 var mission = ArmyFormations.For(aviation).FirstOrDefault(item =>
                     item is { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } && item.Mission?.BattleId == battle.Id);
                 if (mission is null || !ArmyFormations.Stationable(scenario, _owners, controllers, attacker, date).Contains(mission.RegionId))
                     continue;
-                var bombers = Aircraft(attackingForce, mission.RegionId, EquipmentType.Bombers)
-                    .OrderByDescending(item => item.TechPower).SelectMany(item => Enumerable.Repeat(item, Math.Min(4, item.Count)))
-                    .Take(4).ToArray();
+                var support = attacker == left ? battle.Line?.Left : battle.Line?.Right;
+                if (support is { Rest: > 0 } or { Fuel: < .15 } or { Ammunition: < .15 }) continue;
+                var capacity = modern ? StrikeOperations.Capacity(attackingForce, mission.RegionId, date,
+                    WarEffort.Pressure(dispute), support == null ? 40 : Math.Max(0, support.Aircraft - support.Sorties),
+                    (battle.Line?.Weather ?? 1) * Math.Min(1, (support?.Fuel ?? 1) * 2)) : 4;
+                var aircraft = Aircraft(attackingForce, mission.RegionId, EquipmentType.Bombers).OrderByDescending(g => g.TechPower);
+                var fighters = battle.Line != null ? Aircraft(attackingForce, mission.RegionId, EquipmentType.Fighters)
+                    .Where(g => g.Count >= 3).Select(g => g with { Count = g.Count / 3 }) : [];
+                var bombers = aircraft.Concat(fighters).SelectMany(item => Enumerable.Repeat(item, Math.Min(capacity, item.Count)))
+                    .Take(capacity).ToArray();
                 if (bombers.Length == 0) continue;
 
                 var id = FormattableString.Invariant($"air-raid-{battle.Id}-{attacker}-{date:yyyy-MM-dd}");
                 var (outcome, lost) = InterceptionModel.Resolve(id, bombers.Select(item => item.TechPower).ToArray(),
-                    Defenses(defender, battle.RegionId));
+                    Defenses(defender, battle.RegionId, defender == left ? battle.Line?.Left : battle.Line?.Right, support?.Jamming ?? 0));
                 if (outcome.Intercepted > 0)
                 {
                     var losses = (attackingForce.AircraftLosses ?? []).ToBuilder();
-                    foreach (var group in bombers.Where((_, index) => lost[index]).GroupBy(item => (item.TechPower, item.Model, item.Purchased)))
-                        losses.Add(new(date, mission.RegionId, EquipmentType.Bombers, group.Key.TechPower, group.Key.Model,
+                    foreach (var group in bombers.Where((_, index) => lost[index]).GroupBy(item => (item.Type, item.TechPower, item.Model, item.Purchased)))
+                        losses.Add(new(date, mission.RegionId, group.Key.Type, group.Key.TechPower, group.Key.Model,
                             group.Key.Purchased, group.Count()));
                     forces[attacker] = attackingForce with { AircraftLosses = losses.ToImmutable() };
                 }
@@ -60,6 +89,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 raids.Add(new(incident, id, outcome));
                 var type = scenario.Map == "fiction" ? "fictional_bombardment" : "air_raid";
                 events.Add(new(id, type, date, attacker, battle.RegionId, title, description, null));
+                if (modern) forces[attacker] = StrikeOperations.Spend(forces[attacker], date, outcome.Committed, false);
                 recentAttackers.Add(attacker);
             }
         }
@@ -70,18 +100,145 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             Defense = [.. state.Defense.Select(item => forces[item.CountryId])]
         };
 
-        bool CanBomb(BattleState battle) => battle is
-        { ActiveDays: >= 2, Suspended: false, ClosedOn: null, CeasefireUntil: null } && _impactRegions.Contains(battle.RegionId);
-
-        IEnumerable<InterceptionLayer> Defenses(string owner, string region)
+        void Offshore(DisputeState war, OverseasCampaign campaign)
         {
-            if (_defenses.GetValueOrDefault((owner, region)) is { Systems: > 0 } ground)
-                yield return new(region, InterceptionSource.AirDefense, ground.Level, ground.Systems);
+            if (_routes == null || !campaign.Engaged.Contains(campaign.Defender)) return;
+            var coast = campaign.Theatre!.Coast;
+            var effort = WarEffort.Pressure(war);
+            var attackers = campaign.Initiators.Where(campaign.Engaged.Contains).ToArray();
+            if (attackers.Length == 0) return;
+            EquipmentTechGroup[] Combatants(DefenseState navy) =>
+                EquipmentRoster.DetailedAt(rules, navy.CountryId, date, navy).Concat(EquipmentRoster.PurchasesAt(navy, date))
+                    .Where(e => e.Category == EquipmentCategory.SurfaceShips)
+                    .SelectMany(e => e.Groups ?? (e.Type == EquipmentType.SurfaceCombatants && e.Level != null ?
+                        new EquipmentTechGroup[] { new(e.Type.Value, e.Count ?? 0, e.Level.Value) } : []))
+                    .Where(g => g.Type == EquipmentType.SurfaceCombatants && g.TechPower >= 30 && (g.ReadyCount ?? g.Count) > 0).ToArray();
+
+            var screenUsed = new HashSet<string>();
+            IEnumerable<InterceptionLayer> Cover(string country, string region)
+            {
+                foreach (var layer in Defenses(country, region, null, 0)) yield return layer;
+                // Home airfields need not be located in the coastal region. Cover at sea
+                // requires an actual escort and can be committed only once per day.
+                var navy = forces[country];
+                if (screenUsed.Contains(country) || OverseasCalendar.Fleet(navy) <= 0 ||
+                    !ArmyFormations.For(navy.Composition!).Any(g => g.Mission?.BattleId == campaign.Id &&
+                        g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null })) yield break;
+                var escorts = Combatants(navy);
+                var count = escorts.Sum(g => g.ReadyCount ?? g.Count);
+                if (count < 4) yield break;
+                screenUsed.Add(country);
+                var level = (int)Math.Round(escorts.Sum(g => (g.ReadyCount ?? g.Count) * (double)g.TechPower) / count);
+                yield return new(region, InterceptionSource.AirDefense, level, Math.Min(3, count / 4));
+            }
+
+            foreach (var actor in attackers.Append(campaign.Defender))
+            {
+                var response = actor == campaign.Defender;
+                var force = forces[actor];
+                if (Cooling(actor, war) || force.Governance?.CanAuthorize == false ||
+                    force.Composition is not { } pool || force.Stores?.Availability < .25) continue;
+                double Draw(string key) => RandomEventCalendar.Sample(scenario.EventSeed, date, war.Id + "/" + actor, key);
+                if (Draw("raid") >= (.14 + force.Readiness / 450 + .35 * effort) * (response ? 1.25 : 1)) continue;
+                var opponent = response ? attackers[(int)(Draw("opponent") * attackers.Length)] : campaign.Defender;
+                // Counter-strikes are confined to the other end of an active transport route.
+                var region = !response ? coast : ArmyFormations.For(forces[opponent].Composition!)
+                    .Where(g => g.Mission?.BattleId == campaign.Id && g.Mission.Lift is { Arrived: true })
+                    .Select(g => _terminals.GetValueOrDefault(g.Mission!.Lift!.Terminal))
+                    .OfType<CivilTerminal>().OrderByDescending(t => t.Mode == "port")
+                    .ThenBy(t => t.Id, StringComparer.Ordinal).FirstOrDefault()?.RegionId;
+                if (region == null || !_impactRegions.Contains(region) || controllers.GetValueOrDefault(region, _owners[region]) != opponent ||
+                    (state.BufferRegions ?? []).Contains(region)) continue;
+                var roster = ArmyFormations.For(pool);
+                var id = FormattableString.Invariant($"campaign-raid-{war.Id}-{actor}-{date:yyyy-MM-dd}");
+                var incident = new StrategicIncident(id, date, war.Id, actor, region, StrategicIncidentKind.Bombardment);
+                var sea = roster.Any(g => g.Mission?.BattleId == campaign.Id &&
+                    g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null });
+                if (sea && OverseasCalendar.Fleet(force) > 0 && Draw("naval") < .44)
+                {
+                    // A limited conventional allowance based on ready surface combatants. Nuclear stocks are separate.
+                    var ships = Combatants(force);
+                    var salvo = StrikeOperations.Capacity(force, region, date, effort,
+                        ships.Sum(g => g.ReadyCount ?? g.Count), sea: true);
+                    if (salvo > 0)
+                    {
+                        forces[actor] = StrikeOperations.Spend(force, date, salvo, true);
+                        var level = ships.Max(g => g.TechPower);
+                        var layers = Cover(opponent, region).ToList();
+                        if (_defenses.GetValueOrDefault((opponent, region)) is { MissileDefenseSystems: > 0 } defence)
+                            layers.Add(new(region, InterceptionSource.MissileDefense, defence.MissileDefenseLevel, defence.MissileDefenseSystems));
+                        var outcome = InterceptionModel.Resolve(id, Enumerable.Repeat(level, salvo).ToArray(), layers).Outcome;
+                        raids.Add(new(incident, id, MissileFlight: outcome));
+                        events.Add(new(id, "naval_missile", date, actor, region, outcome.Reached == 0 ?
+                            "Naval missile intercepted" : "Conventional naval strike", war.Name, null, PartnerCountryId: opponent));
+                        recentAttackers.Add(actor);
+                        continue;
+                    }
+                }
+                var sites = roster.Where(g => g is { Branch: MilitaryBranch.Air, Movement: null, Mission: null, Personnel: > 0 } &&
+                    (controllers.GetValueOrDefault(g.RegionId) ?? _owners.GetValueOrDefault(g.RegionId)) == actor)
+                    .Select(g => g.RegionId).Distinct().Select(r => (Region: r, Distance: _routes.Distance(r, region)))
+                    .Where(x => x.Distance <= 8000).OrderBy(x => x.Distance);
+                // Assemble one wave from eligible bases. Preserve the actual origin,
+                // aircraft model and owner when resolving intercepted aircraft.
+                var wave = new List<(string Region, AircraftGroup Plane)>();
+                var stock = (int)StrikeOperations.Stock(force, date).Sorties;
+                foreach (var site in sites)
+                {
+                    if (wave.Count >= stock) break;
+                    var ready = Aircraft(force, site.Region, EquipmentType.Bombers)
+                        .Concat(site.Distance <= 1800 ? Aircraft(force, site.Region, EquipmentType.Fighters) : [])
+                        .OrderByDescending(g => g.TechPower).ToArray();
+                    var capacity = Math.Min(stock - wave.Count, StrikeOperations.Capacity(force, site.Region, date,
+                        effort, ready.Sum(g => g.Count), 1 - .6 * site.Distance / 8000));
+                    if (capacity <= 0) continue;
+                    wave.AddRange(ready.SelectMany(g => Enumerable.Repeat((site.Region, g), g.Count)).Take(capacity));
+                }
+                if (wave.Count == 0) continue;
+                var (flight, lost) = InterceptionModel.Resolve(id, wave.Select(a => a.Plane.TechPower).ToArray(),
+                    Cover(opponent, region));
+                if (flight.Intercepted > 0)
+                {
+                    var losses = (force.AircraftLosses ?? []).ToBuilder();
+                    foreach (var group in wave.Where((_, i) => lost[i]).GroupBy(x => (x.Region, x.Plane.Type,
+                        x.Plane.TechPower, x.Plane.Model, x.Plane.Purchased)))
+                        losses.Add(new(date, group.Key.Region, group.Key.Type, group.Key.TechPower, group.Key.Model,
+                            group.Key.Purchased, group.Count()));
+                    force = force with { AircraftLosses = losses.ToImmutable() };
+                }
+                forces[actor] = StrikeOperations.Spend(force, date, flight.Committed, false);
+                raids.Add(new(incident, id, flight));
+                events.Add(new(id, "air_raid", date, actor, region, flight.Reached == 0 ? "Air raid intercepted" : "Air raid",
+                    war.Name, null, PartnerCountryId: opponent));
+                recentAttackers.Add(actor);
+            }
+        }
+
+        bool CanBomb(BattleState battle) => battle is
+        { ActiveDays: >= 2, Suspended: false, ClosedOn: null, CeasefireUntil: null } && _impactRegions.Contains(battle.RegionId) &&
+            (battle.Line is not { } line || !line.Unopposed && line.Left.Engaged > 0 && line.Right.Engaged > 0 &&
+                (!line.LimitedTheatre || line.WidthKm >= 3));
+
+        IEnumerable<InterceptionLayer> Defenses(string owner, string region, FieldForce? line, double jamming)
+        {
+            var ground = _defenses.GetValueOrDefault((owner, region));
+            if (rules.AirDefenses == null && line is { AirDefenceSystems: > 0 })
+                ground = new(owner, region, line.AirDefenceSystems, line.AirDefenceLevel);
+            if (ground is { Systems: > 0 })
+            {
+                var available = (int)Math.Round(ground.Systems * (line?.AirDefence ?? 1) * (1 - .5 * jamming));
+                if (available > 0) yield return new(region, InterceptionSource.AirDefense, ground.Level, available);
+            }
             if (!forces.TryGetValue(owner, out var force) || force.Governance?.CanContinue == false ||
                 force.Composition is not { } composition || !ArmyFormations.For(composition).Any(item =>
                     item is { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } && item.RegionId == region)) yield break;
+            var committed = line?.Sorties ?? 0;
             foreach (var group in Aircraft(force, region, EquipmentType.Fighters).GroupBy(item => item.TechPower).OrderByDescending(item => item.Key))
-                yield return new(region, InterceptionSource.Fighters, group.Key, group.Sum(item => item.Count));
+            {
+                var available = (int)(group.Sum(item => item.Count) * StrikeOperations.Availability(force, region, date)) - committed;
+                committed = Math.Max(0, -available);
+                if (available > 0) yield return new(region, InterceptionSource.Fighters, group.Key, available);
+            }
         }
 
         IEnumerable<AircraftGroup> Aircraft(DefenseState force, string region, EquipmentType type)
@@ -93,12 +250,12 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             {
                 if (entry.Groups is { } groups)
                     foreach (var group in groups.Where(group => group.Type == type && (group.ReadyCount ?? group.Count) > 0))
-                        yield return new(group.ReadyCount ?? group.Count, group.TechPower, entry.Model, entry.Purchased);
+                        yield return new(Math.Min(group.Count, group.ReadyCount ?? group.Count), group.TechPower, entry.Model, entry.Purchased, type);
                 else if (entry.Type == type && entry is { Count: > 0, Level: { } level })
-                    yield return new(entry.Count.Value, level, entry.Model, entry.Purchased);
+                    yield return new(entry.Count.Value, level, entry.Model, entry.Purchased, type);
             }
         }
     }
 
-    private readonly record struct AircraftGroup(int Count, int TechPower, string? Model, bool Purchased);
+    private readonly record struct AircraftGroup(int Count, int TechPower, string? Model, bool Purchased, EquipmentType Type);
 }

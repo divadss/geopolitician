@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { contactLines, groupArmies, intensity } from '../src/map-overlays.ts'
+import { contactLines, fieldPaths, groupArmies, intensity, sectorLines } from '../src/map-overlays.ts'
 
 test('fronts follow only shared land edges between opposing administrations', () => {
   function box(id, x) {
@@ -85,4 +85,44 @@ test('the atlas opens a group by keyboard and hides combat overlays with their l
   await page.getByRole('checkbox', { name:'Active battles' }).uncheck()
   await expect(marker).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('sector lines clip to their own region and skip holes and fully held areas', () => {
+  const box = r => [[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]]
+  const area = { properties: { id: 'plain' }, geometry: { type: 'Polygon', coordinates: [box(1),box(.2)] } }
+  const lines = lanes => sectorLines([area], [{ territory: { id: 'plain', longitude: 0, latitude: 0 },
+    battles: [{ line: { lanes, bearing: 0, widthKm: 333, intensity: 80 } }] }])
+  expect(lines([0,0,0]).features).toHaveLength(0)
+  expect(lines([1,1,1]).features).toHaveLength(0)
+  const segments = lines([.5,.5,.5]).features[0].geometry.coordinates
+  expect(segments.length).toBeGreaterThan(1)
+  for (const [[x1,y1],[x2,y2]] of segments) {
+    expect(x1).toBe(0)
+    expect(x2).toBe(0)
+    expect(y1).toBeGreaterThanOrEqual(-1)
+    expect(y2).toBeLessThanOrEqual(1)
+    expect(y1 * y2).toBeGreaterThan(0)
+  }
+})
+
+test('sector lines preserve measured width, gaps in history and civilian exposure', () => {
+  const area = { properties: { id: 'plain' }, geometry: { type: 'Polygon',
+    coordinates: [[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]]] } }
+  const line = { bearing: 0, widthKm: 111, lanes: [.5,.5,.5], intensity: 30, exposure: 42,
+    weekLine: { widthKm: 55.5, lanes: [.3,.3,.3] } }
+  const rows = [{ territory: { id: 'plain', longitude: 0, latitude: 0 }, battles: [{ line }] }]
+  expect(sectorLines([area], rows, 'month').features).toEqual([])
+  expect(sectorLines([area], rows, 'week').features[0].geometry.coordinates[0][0][0]).toBeCloseTo(-.1)
+  expect(sectorLines([area], rows, 'civil').features[0].properties.exposure).toBe(42)
+  expect(fieldPaths(rows, 'operations')).toHaveLength(3)
+  line.weekLine.lanes = [.49,.5,.5]
+  expect(fieldPaths(rows, 'operations')).toEqual([])
+})
+
+test('sector lines only connect complete supply corridors across the date line', () => {
+  const routes = [{ territory: { id: 'dest', longitude: -178, latitude: 4 },
+    battles: [{ line: { routeA: ['depot', 'crossing'], routeB: ['dest'] } }] }]
+  const lookup = id => ({ longitude: id === 'depot' ? 178 : 179, latitude: 4 })
+  expect(fieldPaths(routes, 'supply', lookup)[0].geometry.coordinates).toEqual([[178,4],[179,4],[182,4]])
+  expect(fieldPaths(routes, 'supply', id => id === 'crossing' ? undefined : lookup(id))).toEqual([])
 })

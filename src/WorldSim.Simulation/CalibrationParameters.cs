@@ -14,7 +14,7 @@ internal sealed record CalibrationParameters
         tuning?.Invoke(date > start ? date.AddDays(-1) : date) ?? Default;
 
     public double ImportResponse { get; init; } = .14;
-    public double ExportResponse { get; init; } = .14;
+    public double ExportResponse { get; init; } = .18;
     public double LabourMobility { get; init; } = .045;
     public double InputDependence { get; init; } = .35;
     public double ProductionResponse { get; init; } = .018;

@@ -352,6 +352,7 @@ internal static class SecurityViews
                 TowardPartner = first ? dispute.AttitudeA : dispute.AttitudeB,
                 FromPartner = first ? dispute.AttitudeB : dispute.AttitudeA,
                 dispute.Decision,
+                dispute.Surrender,
                 dispute.Politics,
                 Initiator = dispute.Initiator == null ? null : names.GetValueOrDefault(dispute.Initiator),
                 Signatories = dispute.Initiator == null ? [] : (dispute.Partners ?? [])
@@ -375,7 +376,7 @@ internal static class SecurityViews
                     campaign.AirDays,
                     campaign.LandingDays,
                     campaign.Operation,
-                    Destination = campaign.Destination is { } dest ? regionNames.GetValueOrDefault(dest) : null,
+                    Destination = (campaign.Destination ?? campaign.Theatre?.Coast) is { } dest ? regionNames.GetValueOrDefault(dest) : null,
                     StagingCountry = campaign.StagingCountry is { } host ? names.GetValueOrDefault(host) : null,
                     ContactDays = dispute.Chronicle?.Days ?? 0
                 } : null,
@@ -452,6 +453,7 @@ internal static class SecurityViews
                     g.Personnel,
                     g.Mission!.Lift!.Mode,
                     g.Mission.Lift.Cargo,
+                    g.Mission.Lift.Equipped,
                     g.Mission.Lift.Arrived,
                     g.Mission.Lift.Returning,
                     g.Mission.Defending,
@@ -694,6 +696,7 @@ internal static class SecurityViews
                     item.BattleId,
                     item.Since,
                     item.CessionOn,
+                    item.WithdrawalOn,
                     item.Resistance,
                     item.Disrupted,
                     Negotiable = canNegotiate && item.CanNegotiate(security) &&
@@ -762,6 +765,7 @@ internal static class SecurityViews
                     Region = regionNames[item.Incident.RegionId],
                     Country = names[item.Incident.CountryId],
                     AirRaid = InterceptionView(item.AirRaid, regionNames),
+                    NavalMissile = item.MissileFlight != null && item.Incident.Flight == null,
                     MissileFlight = InterceptionView(item.MissileFlight, regionNames)
                 }),
             CivilianImpacts = (security.CivilianImpacts ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
@@ -1301,12 +1305,32 @@ internal static class SecurityViews
             if (battle is null) continue;
             var countries = runner.Scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
             var region = runner.Scenario.Countries.SelectMany(country => country.Regions).First(row => row.Id == battle.RegionId);
+            var selected = BattleAt(runner, run, battle, cutoff);
             var first = battle.LocalParties?.SideA ?? dispute.SideA;
             var second = battle.LocalParties?.SideB ?? dispute.SideB;
             return Results.Ok(new
             {
                 Date = cutoff,
-                Battle = BattleAt(runner, run, battle, cutoff),
+                Battle = selected,
+                Theatre = Battles(dispute).Where(x => x.WarId == warId && x.Battle.OpenedOn <= cutoff)
+                    .OrderBy(x => x.Battle.RegionId, StringComparer.Ordinal).ThenBy(x => x.Battle.OpenedOn)
+                    .Select(x =>
+                    {
+                        var summary = x.Battle.Id == selected.Id ? selected : BattleAt(runner, run, x.Battle, cutoff);
+                        var line = summary.Latest?.Line;
+                        return new
+                        {
+                            summary.Id,
+                            summary.Status,
+                            summary.Score,
+                            summary.ClosedOn,
+                            Region = countries.Values.SelectMany(c => c.Regions).First(r => r.Id == x.Battle.RegionId).Name,
+                            Phase = line?.Phase,
+                            On = line?.On,
+                            Disputed = line?.Disputed,
+                            Supply = line == null || line.Unopposed ? (double?)null : Math.Min(line.Left.Delivery, line.Right.Delivery)
+                        };
+                    }).ToArray(),
                 WarId = warId,
                 War = dispute.Name,
                 Region = region.Name,

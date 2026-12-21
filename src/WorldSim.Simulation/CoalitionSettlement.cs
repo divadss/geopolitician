@@ -22,13 +22,23 @@ internal static class CoalitionSettlement
             var principal = p.Ally == war.SideA ? talks?.ConsentA : talks?.ConsentB;
             var transition = war.Campaign != null && (war.Politics?.GoalA == CivilTransition.Stabilize ||
                 war.Politics?.GoalB == CivilTransition.Stabilize);
-            var consent = Math.Clamp(p.Consent + 2 + Math.Min(6, age / 90d) + fatigue / 18 +
+            // A sponsor leaving in an earlier round weakens voluntary commitments.
+            var isolated = !p.JointPeace && roster.Any(x => x.Ally == p.Ally && x.CountryId == p.Sponsor && x.LeftOn < date);
+            var consent = Math.Clamp(p.Consent + (isolated ? 14 : 2) + Math.Min(6, age / 90d) + fatigue / 18 +
                 (55 - government.GovernmentSupport) / 12 + (principal >= 55 ? 6 : 0) +
                 (transition && !p.JointPeace ? 6 : 0), 0, 100);
+            var mandate = talks?.Strategy?.Members.FirstOrDefault(m => m.Country == p.CountryId && m.Left == null);
+            if (war.Initiator != null && mandate != null && talks?.Strategy?.Bids.Length > 0 && p.Consent < 100)
+            {
+                consent = Math.Clamp(.55 * p.Consent + .45 * mandate.Willingness + (isolated ? 10 : 0) +
+                    (talks.Strategy.Accepted ? 9 : 0), 0, 100);
+                fatigue = Math.Max(fatigue, mandate.Exhaustion);
+            }
             var lostMandate = government.Institutions?.HasState == false || force?.Governance?.CanContinue == false;
             var separate = !p.JointPeace && age >= 90 && consent >= 65 && (fatigue >= 55 || government.GovernmentSupport < 40)
                 && (p.Ally == war.SideA ? talks?.ConsentB : talks?.ConsentA) >= 40;
-            var withdraw = lostMandate || age >= 60 && government.GovernmentSupport < 25;
+            var withdraw = lostMandate || isolated && age >= 60 && consent >= 70 &&
+                (fatigue >= 40 || government.GovernmentSupport < 45) || age >= 60 && government.GovernmentSupport < 25;
             roster[i] = p with { Consent = consent };
             if (!withdraw && !separate) continue;
             var reason = withdraw ? "Mandate withdrawn" : "Separate armistice";

@@ -229,7 +229,9 @@ public sealed partial class SqliteRunStore : IRunStore, IInterventionStore, IDis
     {
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
-            DataSource = Path.GetFullPath(path), Mode = SqliteOpenMode.ReadOnly, Pooling = false
+            DataSource = Path.GetFullPath(path),
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
         }.ToString());
         connection.Open();
         using var query = Create(connection, "SELECT payload, digest FROM checkpoints ORDER BY day DESC LIMIT 1;");

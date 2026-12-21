@@ -163,7 +163,7 @@ for (const country of world.countries) {
     territories[region.id] = identity(region.id, {
       status: regionFlag ? 'Dependent or autonomous territory' : 'First-level region',
       sovereign: federalOwners[country.id] ?? country.id,
-      source: regionNames[region.id] ? 'czRegions' : 'atlas',
+      source: region.id.startsWith('CZ-') && regionNames[region.id] ? 'czRegions' : 'atlas',
       ...(regionNames[region.id] && { name: regionNames[region.id] }),
       ...(region.id === 'PGA' && {
         status: 'Disputed territory', administration: 'Philippine administration (Kalayaan, Palawan)', source: 'lawak',

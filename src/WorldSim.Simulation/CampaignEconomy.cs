@@ -34,9 +34,17 @@ internal static class CampaignEconomy
     {
         var front = war.Battles.FirstOrDefault(battle => battle.LocalParties == null);
         var attacker = war.Initiator ?? (front?.Administrator == war.SideA ? war.SideB : war.SideA);
-        var score = war.Battles.Where(x => x.LocalParties == null).Select(x => x.Score).DefaultIfEmpty().Average();
-        var payer = Math.Abs(score) > 25 ? (score > 0 ? war.SideB : war.SideA) : null;
-        var observers = war.MediationOfferedOn != null || history.Grievance > 40;
+        double Position(BattleState battle)
+        {
+            if (battle.Line is not { } line) return battle.Score;
+            var home = war.Battles.First(x => x.RegionId == battle.RegionId && x.LocalParties == null).Administrator;
+            return 100 * (home == war.SideA ? -line.ControlB : line.ControlA);
+        }
+        var score = war.Battles.Where(x => x.LocalParties == null).GroupBy(x => x.RegionId)
+            .Select(g => Position(g.Last())).DefaultIfEmpty().Average();
+        var protectedSettlement = Microstates.Invaded(war);
+        var payer = !protectedSettlement && Math.Abs(score) > 25 ? (score > 0 ? war.SideB : war.SideA) : null;
+        var observers = protectedSettlement || war.MediationOfferedOn != null || history.Grievance > 40;
         var reparation = payer == null ? 0 : history.CostUsd * .12;
         CampaignAim Aim(CountryState country, double direction, CampaignAim? prior, string? policy)
         {
@@ -44,7 +52,7 @@ internal static class CampaignEconomy
             var target = prior?.Region ?? front?.RegionId;
             var goal = prior?.Goal ?? (war.Campaign != null ?
                 (offensive ? "Projection" : "Deterrence") : offensive ? "Control" : "Defence");
-            var position = direction * (war.Battles.FirstOrDefault(x => x.RegionId == target)?.Score ?? score);
+            var position = direction * (war.Battles.LastOrDefault(x => x.LocalParties == null && x.RegionId == target) is { } latest ? Position(latest) : score);
             var fulfilment = Math.Clamp(goal switch
             {
                 "Projection" => history.FirstContact == null ? 0 : .45 + position / 160,

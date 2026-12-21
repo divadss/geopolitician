@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 namespace WorldSim.Core;
 
@@ -12,11 +13,16 @@ public sealed record ServiceLossAccount(string CountryId, MilitaryBranch Branch,
     int? ReturnedToService = null, int? ReturnedToCivilianLife = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double FatalRemainder = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ReturnRemainder = 0,
-    int Missing = 0, int Captive = 0, int Disabled = 0, int Located = 0, int Released = 0);
+    int Missing = 0, int Captive = 0, int Disabled = 0, int Located = 0, int Released = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int Deserted = 0);
 
 public sealed record ServiceRecoveryCohort(string CauseId, string CountryId, string ResidentRegionId, MilitaryBranch Branch,
     DateOnly DueOn, int Personnel, int EligibleForService, double MonthlyBenefitMillions, int BenefitMonths,
-    string Status = "recovery", int DisabilityCases = 0);
+    string Status = "recovery", int DisabilityCases = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? WarId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Origin = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Battle = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? InjuryMonth = null);
 
 public sealed record VeteranBenefitCohort(string CountryId, DateOnly FirstMonth, DateOnly Until,
     int Recipients, double MonthlyBenefitMillions);
@@ -33,7 +39,10 @@ public sealed record BirthCohort(int Year, long Children,
 
 public sealed record RegionalVitalBalance(string RegionId, long TotalBirths, long TotalOrdinaryDeaths,
     long LastMonthBirths, long LastMonthDeaths, double BirthRemainder, double DeathRemainder, DateOnly Month,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<BirthCohort>? BirthCohorts = null, long IndirectDeaths = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<BirthCohort>? BirthCohorts = null, long IndirectDeaths = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Hunger = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Outbreak = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<int, double>? DeferredBirths = null)
 {
     public long ChildrenBelow(int age) => BirthCohorts?.Where(cohort => Month.Year - cohort.Year < age).Sum(cohort => cohort.Children) ?? 0;
 }

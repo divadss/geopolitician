@@ -23,16 +23,36 @@ public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray
     public string? LandingBattle { get; init; }
     public string? Destination { get; init; }
     public string? StagingCountry { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? StagingRegion { get; init; }
     public string? Operation { get; init; }
     public int AirDays { get; init; }
     public int LandingDays { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OverseasTheatre? Theatre { get; init; }
+}
+
+// The balance is signed from the initiating coalition's perspective.
+public sealed record OverseasTheatre(string Coast, double SeaBalance = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int PriorLandingDays { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AuthorizedBy { get; init; }
 }
 public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,
     ImmutableArray<PoliticalFaction> Factions, ImmutableArray<ConflictMonth> Timeline,
     long ServiceDeaths = 0, long CivilDeaths = 0, long Injured = 0, long Displaced = 0, double CostUsd = 0,
     Settlement? Agreement = null, int Pauses = 0, int Resumptions = 0, int QuietDays = 0, double CapitalLossUsd = 0,
-    int SeaContactDays = 0, DateOnly? LastSeaContact = null, ImmutableArray<string>? Participants = null);
+    int SeaContactDays = 0, DateOnly? LastSeaContact = null, ImmutableArray<string>? Participants = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public WarStrategy? Strategy { get; init; }
+    public long IndirectDeaths { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<FrontMonth>? FrontMonths { get; init; }
+}
 public sealed record SocialBurden(double Trauma, double Protests, double Informality, double Recovery,
     int Missing, int Captive, int Disabled, long IndirectDeaths, double AidUsd, double ReparationsUsd,
     double HostFeesUsd, double EmergencyDebtUsd);

@@ -110,6 +110,7 @@ const politicalNames = ref(true)
 const passengers = ref(false)
 const tab = ref<TerritoryTab>('overview')
 const showBattles = ref(true)
+const frontLayer = ref<import('./map-overlays').FrontLayer>('current')
 const showMilitary = ref(true)
 const showStations = ref(false)
 const showMilitaryPorts = ref(true)
@@ -1333,7 +1334,7 @@ onUnmounted(() => {
             :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="showPlaces"
             :political-borders="politicalBorders" :political-names="politicalNames" :animate-traffic="!prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="civicOnMap" :show-civic="showCivic"
-            :battle-markers="battlesOnMap" :show-battles="showBattles" :impacts="world?.impacts ?? emptyLayer"
+            :front-layer="frontLayer" :battle-markers="battlesOnMap" :show-battles="showBattles" :impacts="world?.impacts ?? emptyLayer"
             :journeys="journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="militaryOnMap"
             :show-stations="showStations" :show-military="showMilitary" :show-military-ports="showMilitaryPorts"
             :show-military-airfields="showMilitaryAirfields" :show-sea-regions="showSeaRegions"
@@ -1430,6 +1431,22 @@ onUnmounted(() => {
                 <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles
                   <span class="event-key"><img :src="eventImage('battle')" alt=""></span>
                 </label>
+                <template v-if="showBattles && battlesOnMap.some(b => b.battles.some(entry => entry.line))">
+                  <select v-model="frontLayer" class="infrastructure-picker" :aria-label="t('Front line')">
+                    <option value="current">{{ t('Current front lines') }}</option>
+                    <option value="week">{{ t('Lines seven days ago') }}</option>
+                    <option value="month">{{ t('Lines thirty days ago') }}</option>
+                    <option value="operations">{{ t('Weekly advance') }}</option>
+                    <option value="supply">{{ t('Main supply routes') }}</option>
+                    <option value="civil">{{ t('Civilian exposure') }}</option>
+                  </select>
+                  <p v-if="frontLayer !== 'current'" class="map-layer-hint">
+                    {{ t(frontLayer === 'civil' ? 'Darker areas indicate higher civilian exposure.' :
+                      frontLayer === 'supply' ? 'Dashes show supply corridors between regions.' :
+                      frontLayer === 'operations' ? 'Arrows show sector movements of at least two percentage points.' :
+                      'Only front lines with a report for that day are drawn. Markers stay current.') }}
+                  </p>
+                </template>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
                 <p v-if="showMilitary && world?.journeys.length" class="map-layer-hint">
                   {{ world.journeys.length }} journeys · Solid lines show travel so far. Dashes show the current route.

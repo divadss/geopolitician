@@ -396,7 +396,7 @@ public sealed partial class WorldEngine
             var security = state.Security;
             if (_security is not null && security is not null)
                 security = _security.Advance(security, dayCountries, date,
-                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration, civil: state.CivilTransport,
+                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration, state.Regions, state.CivilTransport,
                     currencies: state.Currencies, constitution: state.Constitution);
             var daily = state with
             {
@@ -439,6 +439,8 @@ public sealed partial class WorldEngine
             ? _security.Close(securityState, month, state, defenseRegions, presence, events, yards) : default;
         var resistance = defense.State?.Occupations?.ToDictionary(o => o.RegionId,
             o => .04 * o.Resistance + (o.Disrupted ? .09 : 0));
+        var collectionLoss = FieldOperations.CollectionLoss(defense.State);
+        var mines = defense.State?.Clearance?.ToDictionary(h => h.Region, h => .055 * h.Hazard);
         var reviews = defense.State?.Defense.ToDictionary(f => f.CountryId, f => f.Industry?.Review);
         var investment = _publicInvestment?.Plan(state, month, movedRegions, reviews);
         // Share the same settled market pressure with the actual and comparison accounts.
@@ -603,7 +605,7 @@ public sealed partial class WorldEngine
                     var pensions = pensionPerResident * retirementBase * localRate / pensionCurrency;
                     (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, month, allottedEnergy[index],
                         localRate,
-                        previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio,
+                        previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(previous.Id)),
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, foodAid?[index] ?? default,
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
@@ -729,7 +731,7 @@ public sealed partial class WorldEngine
                 pensionPopulation += pensionBasis;
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
-                    definition.IncomeTaxRate, ratio, salesTaxRate, staple, allottedEnergy?[regionIndex],
+                    definition.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(region.Id)), salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], civilFunding[regionIndex], hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, foodAid?[regionIndex] ?? default, investmentRisk,
                     ProductionLoss(pressure.ProductionLoss, regionIndex), workingAgeChange, pressure.CapitalDamageShare,
@@ -1064,7 +1066,7 @@ public sealed partial class WorldEngine
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = NuclearDiplomacy.DeliverRelief(funded, _scenario, state, date, events);
         if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration, state.Countries,
-            _transport == null ? null : state.Regions.Where(r => r.District != null).ToDictionary(r => r.Id, r => r.District!));
+            _transport == null ? null : state.Regions.Where(r => r.District != null).ToDictionary(r => r.Id, r => r.District!), regions);
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
         for (var index = 0; index < bankClosures.Length; index++)
         {
@@ -1146,7 +1148,8 @@ public sealed partial class WorldEngine
 
         double ProductionLoss(double existing, int index) =>
             ApplyShock(Math.Max(Math.Max(existing, InfrastructureLedger.Industry(state.Regions[index])),
-                resistance?.GetValueOrDefault(state.Regions[index].Id) ?? 0), index);
+                Math.Max(resistance?.GetValueOrDefault(state.Regions[index].Id) ?? 0,
+                    mines?.GetValueOrDefault(state.Regions[index].Id) ?? 0)), index);
 
         double ApplyShock(double loss, int index) =>
             ApplyExposure(randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - loss) * effect.Factor : loss, index);

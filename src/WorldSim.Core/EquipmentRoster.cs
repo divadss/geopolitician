@@ -33,9 +33,15 @@ public static class EquipmentRoster
             {
                 if (entry.Groups is { } groups)
                 {
-                    var local = groups.Select(group => group with
+                    var local = groups.Select(group =>
                     {
-                        Count = RegionalCount(group.Count, regions, service?.Personnel, regionId)
+                        var count = RegionalCount(group.Count, regions, service?.Personnel, regionId);
+                        return group with
+                        {
+                            Count = count,
+                            ReadyCount = group.ReadyCount is { } ready ? Math.Min(count,
+                                RegionalCount(ready, regions, service?.Personnel, regionId)) : null
+                        };
                     })
                         .Where(group => group.Count > 0).ToArray();
                     result.Add(entry with { Count = local.Sum(group => group.Count), Groups = local });
@@ -117,6 +123,10 @@ public static class EquipmentRoster
     public static IEnumerable<EquipmentInventoryEntry> PurchasesAt(DefenseState? force, DateOnly date, string? regionId = null)
     {
         if (force?.EquipmentPurchases is not { IsEmpty: false } purchases) yield break;
+        int Remaining(EquipmentPurchase p) => p.FieldLoss is { } row && row.On <= date
+            ? Math.Max(0, p.Quantity - row.Destroyed - row.Abandoned + row.Replaced) : p.Quantity;
+        int Available(EquipmentPurchase p) => Math.Max(0, Remaining(p) -
+            (p.FieldLoss is { } row && row.On <= date ? row.InRepair : 0));
         var crews = (force.Composition?.Formations ?? []).Where(item => item.EquipmentPurchaseId is not null)
             .ToLookup(item => item.EquipmentPurchaseId);
         foreach (var category in purchases.Where(item => item.Status == ProcurementStatus.Delivered && item.SettledOn <= date &&
@@ -126,7 +136,7 @@ public static class EquipmentRoster
         {
             var groups = category.GroupBy(item => (item.Type, item.TechPower)).OrderBy(group => group.Key.Type)
                 .ThenBy(group => group.Key.TechPower).Select(group => new EquipmentTechGroup(group.Key.Type,
-                    group.Sum(item => item.Quantity), group.Key.TechPower, group.Sum(item => Math.Min(item.Quantity,
+                    group.Sum(Remaining), group.Key.TechPower, group.Sum(item => Math.Min(Available(item),
                         crews[item.Id].Sum(crew => crew.Personnel) / item.CrewPerUnit)))).ToArray();
             var entry = new EquipmentInventoryEntry(category.Key, groups.Sum(group => group.Count), null, Groups: groups, Purchased: true);
             yield return DeductLosses(entry, force, date, regionId);
@@ -169,10 +179,13 @@ public static class EquipmentRoster
             }).ToArray();
         }
 
-        return entries.Select(item => item is { Model: null, Count: > 0 } &&
+        var inventory = entries.Select(item => item is { Model: null, Count: > 0 } &&
                 (estimate is not null || force?.Equipment is not null)
             ? item with { Groups = EquipmentBreakdown.Estimate(item, estimate) } : item)
             .Select(item => DeductLosses(item, forceState, date)).ToArray();
+        if (forceState?.FieldInventory is { } ledger)
+            foreach (var row in ledger.Where(r => r.On <= date)) row.Apply(inventory);
+        return inventory;
     }
 
     private static EquipmentInventoryEntry DeductLosses(EquipmentInventoryEntry entry, DefenseState? force, DateOnly date, string? regionId = null)

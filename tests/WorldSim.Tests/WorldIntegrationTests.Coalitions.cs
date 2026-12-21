@@ -246,6 +246,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Single(declared.Events, e => e.Type == "war_opened" && e.CountryId == "FJI");
         var episode = war.ActiveWarId;
         var activeRegions = new HashSet<string>();
+        var alliedDeployments = new HashSet<string>();
         var policies = new RegionalServicePolicies(Scenario, Scenario.Security!);
         var catalog = Scenario.Security!.ServiceLosses!.Value.Select(r => (r.CountryId, r.RegionId)).ToHashSet();
         for (var day = 0; day < 130; day++)
@@ -262,7 +263,17 @@ public sealed partial class WorldIntegrationTests
                 Assert.True(war.Opposes(pair.SideA, pair.SideB));
                 foreach (var p in b.Participation!.Value)
                 {
-                    Assert.Equal(p.Side == ConflictSide.A ? pair.SideA : pair.SideB, p.CountryId);
+                    var principal = p.Side == ConflictSide.A ? pair.SideA : pair.SideB;
+                    var opponent = p.Side == ConflictSide.A ? pair.SideB : pair.SideA;
+                    Assert.True(war.Opposes(p.CountryId, opponent));
+                    Assert.False(war.Opposes(p.CountryId, principal));
+                    if (p.CountryId != principal)
+                    {
+                        Assert.True(p.DeployedPersonnel > 0);
+                        Assert.Contains(local[b.BattleId].Coalition!.Value, c => c.CountryId == p.CountryId &&
+                            c.Side == p.Side && c.JoinedOn <= next.Date && c.LeftOn == null);
+                        alliedDeployments.Add(p.CountryId);
+                    }
                     Assert.True(catalog.Contains((p.CountryId, b.RegionId!)) || extra.Contains((p.CountryId, b.RegionId!)));
                 }
             }
@@ -277,6 +288,7 @@ public sealed partial class WorldIntegrationTests
             }
         }
         Assert.True(activeRegions.Count >= 2);
+        Assert.NotEmpty(alliedDeployments);
         Assert.True(engine.CanRestore(next));
     }
 

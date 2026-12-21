@@ -10,7 +10,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
     {
         var closingDate = date.AddDays(-1);
         var newResults = state.Disputes.Where(dispute => dispute.DomesticOpposition is null)
-            .SelectMany(dispute => dispute.Battles.Where(battle => battle.LocalParties == null && battle.ClosedOn == closingDate && Math.Abs(battle.Score) == 100)
+            .SelectMany(dispute => dispute.Battles.Where(battle => battle.LocalParties == null && battle.ClosedOn == closingDate && Math.Abs(battle.Score) == 100 &&
+                (battle.Line == null || (battle.Score > 0 ? battle.Line.ControlA : battle.Line.ControlB) >= .999))
                 .Select(battle => (Dispute: dispute, Battle: battle))).ToArray();
         if (newResults.Length == 0 && state.Occupations is not { IsEmpty: false } &&
             state.ContestedControl is not { IsEmpty: false }) return state;
@@ -24,7 +25,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             d.Decision != SecuritySimulation.ExpiredMandate))
         {
             var eligible = occupations.Values.Where(o => o.DisputeId == peace.Id && o.WarId == (peace.ActiveWarId ?? peace.Id)
-                && o.CessionOn == null && !o.Disrupted && o.Resistance < .4 && date.DayNumber - o.Since.DayNumber >= 180 &&
+                && o.CessionOn == null && !peace.Battles.Any(b => b.Id == o.BattleId && b.Line?.LimitedTheatre == true)
+                && !o.Disrupted && o.Resistance < .4 && date.DayNumber - o.Since.DayNumber >= 180 &&
                 definitions[peace.Id].Fronts.Any(f => f.RegionId == o.RegionId && f.AllowCessionInPeace != false) &&
                 !(state.TerritorialOffers ?? []).Any(t => t.BattleId == o.BattleId && t.Accepted == true))
                 .OrderBy(o => o.RegionId, StringComparer.Ordinal).ToArray();
@@ -42,11 +44,18 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         {
             var region = occupation.RegionId;
             var current = state.Disputes.First(item => item.Id == occupation.DisputeId);
+            if (occupation.WithdrawalOn is { } withdrawal && withdrawal <= date)
+            {
+                occupations.Remove(region);
+                Publish(occupation, date, events, "occupation_ended", "Peace restores regional control",
+                    "Monitored withdrawal completed", occupation.SettlementEventId);
+                continue;
+            }
             var decision = occupation;
             if (decision.CessionOn is null && current.PeaceOn == date &&
                 (current.ActiveWarId ?? current.Id) == occupation.WarId)
             {
-                var terms = definitions[current.Id].Fronts.Single(front => front.RegionId == region);
+                var terms = FieldOperations.Front(definitions[current.Id], region);
                 var battle = current.Battles.Single(item => item.Id == occupation.BattleId);
                 var defenderIsA = occupation.Sovereign == current.SideA;
                 var defenderExhaustion = defenderIsA ? battle.ExhaustionA : battle.ExhaustionB;
@@ -56,6 +65,19 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     item.Accepted is not false);
                 if (negotiated is not null)
                     offers![offers.IndexOf(negotiated)] = negotiated with { SettledOn = date };
+                if (battle.Line?.LimitedTheatre == true && current.Initiator == occupation.Controller &&
+                    negotiated is not { Accepted: true } && current.Decision != SecuritySimulation.ExpiredMandate)
+                {
+                    const string type = "withdrawal_agreed";
+                    occupations[region] = occupation with
+                    {
+                        WithdrawalOn = date.AddDays(30),
+                        SettlementEventId = EventId(occupation, date, type)
+                    };
+                    Publish(occupation, date, events, type, "Monitored withdrawal agreed",
+                        "The peace agreement preserves sovereignty and requires withdrawal within 30 days.", null);
+                    continue;
+                }
                 var term = current.Decision == SecuritySimulation.ExpiredMandate ? TerritorialTerm.ReturnControl :
                     negotiated is { Accepted: true } ? negotiated.Term :
                     exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
@@ -132,6 +154,14 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 .OrderBy(item => item.Battle.Id, StringComparer.Ordinal).ToArray();
             if (candidates.Length == 0) continue;
 
+            if (occupations.TryGetValue(region, out var lost) && candidates.Any(x =>
+                x.Winner == sovereign && x.Dispute.Id == lost.DisputeId && x.Battle.Line != null &&
+                x.Battle.Administrator == lost.Controller && x.Battle.OpenedOn >= lost.Since))
+            {
+                occupations.Remove(region);
+                Publish(lost, date, events, "region_liberated", "Regional control restored",
+                    "The sovereign regained control of the occupied region.", null);
+            }
             var previous = contested.GetValueOrDefault(region);
             var claims = candidates.Select(item => new RegionalControlClaim(item.Winner, item.Dispute.Id,
                     item.Dispute.ActiveWarId ?? item.Dispute.Id)).Concat(previous?.Claims ?? []);
@@ -176,5 +206,6 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
     private static void Publish(RegionalOccupation item, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
         string type, string title, string explanation, string? cause = null) =>
         events.Add(new(EventId(item, date, type), type, date, item.Controller,
-            item.RegionId, title, explanation, cause ?? FormattableString.Invariant($"{item.Since:yyyy-MM-dd}-battle_closed-{item.BattleId}")));
+            item.RegionId, title, explanation, cause ?? EventId(item, item.Since, "region_occupied"),
+            PartnerCountryId: item.Sovereign));
 }

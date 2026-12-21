@@ -200,7 +200,6 @@ internal sealed partial class WorldCalibration
                     ? new RegionalLaborBaseline(region.IndustrialShare, hours, 1, hours) : null);
                 return region with
                 {
-                    Name = region.Id == "DK-84" ? "Capital Region of Denmark" : region.Name,
                     OpeningUrban = Urban(region, offset),
                     Opening = local is null ? region.Opening : statistics with
                     {

@@ -124,11 +124,22 @@ internal static class HorizonAudit
                 double? Ratio(double? amount) => gdp > 0 ? amount / gdp : null;
                 return new
                 {
-                    id = c.Id, population = o?.Population, births = a.Births, deaths = a.Deaths, migration = a.Net, months = a.Months,
-                    real = o?.RealOutputUsd, debt = r?.Treasury.DebtRatio, cash = Ratio(c.Budget?.Cash),
-                    fund = Ratio(r?.Treasury.FundBalance), savings = Ratio(r?.Households.Groups.Sum(g => g.Savings)),
-                    privateDebt = Ratio(r?.Households.Groups.Sum(g => g.Debt)), reserves = r?.External.ReservesUsd,
-                    industry = t?.Knowledge.Industry, services = t?.Knowledge.Services, research = t?.LastResearchShare,
+                    id = c.Id,
+                    population = o?.Population,
+                    births = a.Births,
+                    deaths = a.Deaths,
+                    migration = a.Net,
+                    months = a.Months,
+                    real = o?.RealOutputUsd,
+                    debt = r?.Treasury.DebtRatio,
+                    cash = Ratio(c.Budget?.Cash),
+                    fund = Ratio(r?.Treasury.FundBalance),
+                    savings = Ratio(r?.Households.Groups.Sum(g => g.Savings)),
+                    privateDebt = Ratio(r?.Households.Groups.Sum(g => g.Debt)),
+                    reserves = r?.External.ReservesUsd,
+                    industry = t?.Knowledge.Industry,
+                    services = t?.Knowledge.Services,
+                    research = t?.LastResearchShare,
                     milestones = c.Development?.Milestones.Length
                 };
             }).ToArray();
@@ -143,11 +154,24 @@ internal static class HorizonAudit
             }
             Console.WriteLine(JsonSerializer.Serialize(new
             {
-                seed, year = start.Year, population = countries.Sum(r => r.population),
-                events, wars, renewals, coups, splits = splits.Order(StringComparer.Ordinal), unions = unions.Order(StringComparer.Ordinal),
-                countries, timing = new { monthMs = elapsed.Average(), maxMs = elapsed.Max(), readMs,
+                seed,
+                year = start.Year,
+                population = countries.Sum(r => r.population),
+                events,
+                wars,
+                renewals,
+                coups,
+                splits = splits.Order(StringComparer.Ordinal),
+                unions = unions.Order(StringComparer.Ordinal),
+                countries,
+                timing = new
+                {
+                    monthMs = elapsed.Average(),
+                    maxMs = elapsed.Max(),
+                    readMs,
                     bytes = store == null ? (long?)null : new[] { target, target + "-wal", target + "-shm" }.Where(File.Exists).Sum(p => new FileInfo(p).Length),
-                    workingSet = Environment.WorkingSet }
+                    workingSet = Environment.WorkingSet
+                }
             }));
             Console.Error.WriteLine($"Closed {start.Year}, {elapsed.Average():F0} ms/month, {countries.Length} countries");
         }

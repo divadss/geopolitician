@@ -23,7 +23,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         foreach (var link in scenario.IndustrialTrade)
         {
             if (!owners.TryGetValue(link.FromRegionId, out var a) || !owners.TryGetValue(link.ToRegionId, out var b) || a == b) continue;
-            var pair = BilateralDiplomacy.Key(a,b);
+            var pair = BilateralDiplomacy.Key(a, b);
             var mutual = link.MonthlyValueUsdMillions / Math.Max(1, Math.Sqrt(economies[a] * economies[b]));
             weights[pair] = Math.Min(1, weights.GetValueOrDefault(pair) + 35 * mutual);
         }

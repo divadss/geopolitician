@@ -274,6 +274,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
 
     public static WorldState ApplyPoliticalCosts(WorldState world)
     {
+        world = WarStrategyCalendar.PoliticalCosts(world);
         if (!world.Events.Any(e => e.Type == "allied_refusal")) return world;
         var refusals = world.Events.Where(e => e.Type == "allied_refusal").CountBy(e => e.CountryId).ToDictionary();
         return world with

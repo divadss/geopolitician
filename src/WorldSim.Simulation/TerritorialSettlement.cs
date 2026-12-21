@@ -24,7 +24,7 @@ internal static class TerritorialSettlement
             claimant.GovernmentSupport < 45 || claimant.Budget?.Cash is not > 0 ||
             security.Geopolitics!.Policies.FirstOrDefault(p => p.Country == actor)?.Revisionism is not >= 60 ||
             security.Defense.FirstOrDefault(f => f.CountryId == actor) is not { ActivePersonnel: > 0 } or
-                { Governance.CanAuthorize: false } ||
+            { Governance.CanAuthorize: false } ||
             order.Status(actor)?.Lost == true || order.Status(m.Parent)?.Lost == true ||
             world.Constitution.Federations.Any(f => f.Members.Contains(actor) || f.Members.Contains(m.Parent)) ||
             (security.DefensePacts ?? []).Any(p => p.DissolvedOn == null && p.Members.Contains(actor) && p.Members.Contains(m.Parent)) ||
@@ -127,13 +127,17 @@ internal static class TerritorialSettlement
         }
         foreach (var war in security.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null && d.DomesticOpposition == null))
         {
-            foreach (var battle in war.Battles.Where(b => b.ClosedOn == null && Math.Abs(b.Score) > 0))
+            foreach (var battle in war.Battles.Where(b => b.ClosedOn == null && (b.Line != null || Math.Abs(b.Score) > 0)))
             {
-                var winner = battle.Score > 0 ? war.SideA : war.SideB;
                 var home = administrators.GetValueOrDefault(battle.RegionId)?.Sovereign ?? battle.Administrator;
+                var winner = battle.Line != null ? (home == war.SideA ? war.SideB : war.SideA) :
+                    battle.Score > 0 ? war.SideA : war.SideB;
+                var control = battle.Line is { } line ? (home == war.SideA ? line.ControlB : line.ControlA) :
+                    Math.Abs(battle.Score) / 100;
+                if (control <= 0 || occupied.ContainsKey(battle.RegionId)) continue;
                 var buffer = battle.CeasefireUntil >= date;
                 if (winner == home && !buffer) continue;
-                Zone(battle.RegionId, home, winner, Math.Min(.99, Math.Abs(battle.Score) / 100),
+                Zone(battle.RegionId, home, winner, Math.Min(.99, control),
                     buffer ? "Buffer zone" : "Front", null, buffer, [war.SideA, war.SideB]);
             }
         }
@@ -141,12 +145,12 @@ internal static class TerritorialSettlement
         {
             var days = date.DayNumber - o.Since.DayNumber;
             var earlier = previous.GetValueOrDefault(o.RegionId);
-            var administration = days >= 365 && !o.Disrupted;
+            var administration = days >= 365 && !o.Disrupted && o.Resistance < .6;
             bool annex = earlier?.Status == "Annexation claimed" && earlier.Controller == o.Controller ||
                 days >= 730 && administration && date.Month == 1 && o.Resistance < .45 &&
                 RandomEventCalendar.Sample(scenario.EventSeed, date, "annexation", o.RegionId) < .14;
             Zone(o.RegionId, o.Sovereign, o.Controller, Math.Clamp(1 - .35 * o.Resistance, .50, 1),
-                annex ? "Annexation claimed" : administration ? "Local administration" : "Occupation",
+                annex ? "Annexation claimed" : administration ? "Local administration" : o.Disrupted || o.Resistance >= .6 ? "Contested" : "Occupation",
                 administration ? "Local council" : null, false, [o.Sovereign, o.Controller]);
             if (annex && earlier?.Status != "Annexation claimed")
                 events.Add(new($"{date:yyyyMMdd}/annex/{o.RegionId}", "annexation_claim", date, o.Controller, o.RegionId,

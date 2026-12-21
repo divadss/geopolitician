@@ -7,7 +7,7 @@ internal static class DefensePolitics
 {
     internal static DefenseReview Review(CountryState government, DefenseState force, DateOnly month,
         double education, double health, double infrastructure, double output, double exchange,
-        bool authorized, ImmutableArray<WorldEvent>.Builder events)
+        bool authorized, ImmutableArray<WorldEvent>.Builder events, double conversion = 0)
     {
         var old = force.Industry;
         var preference = DefenseIndustryMarket.Preference(government);
@@ -39,8 +39,10 @@ internal static class DefensePolitics
             month.Month % 3 != 0 || old is null || !(active || exposure > .12 || business > 35 || preference > 61))
             return report;
 
-        var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .035 * exposure +
-            .0002 * business + .00015 * union + (active ? .02 : 0), .01, .08);
+        var mobilisation = force.Deployment?.Theatres.Sum(t => t.Requested * (1 - t.Exhaustion / 100)) /
+            Math.Max(1, force.ActivePersonnel ?? 0) ?? 0;
+        var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .035 * exposure + .06 * Math.Min(1, mobilisation) +
+            .0002 * business + .00015 * union + (active ? .02 + .12 * conversion : 0), .01, .08 + .1 * conversion);
         var reason = active ? "Emergency appropriation" : exposure > .12 ? "Regional job losses" : "Industrial investment";
         var vote = Decide(government, report, request, debt, reason);
         events.Add(new($"industry-vote-{force.CountryId}-{month:yyyyMM}", "DefenseAppropriation", month.AddMonths(1),

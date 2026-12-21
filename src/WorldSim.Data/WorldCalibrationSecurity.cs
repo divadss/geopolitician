@@ -130,9 +130,9 @@ internal sealed partial class WorldCalibration
                 NationalExpenditure = composition.NationalExpenditure ?? (anyAllocation ? null : historical?.DefenseCosts)
             },
             ReadinessPolicy = known.ReadinessPolicy ?? (hasForce ? new(4) : null),
-            Governance = known.Governance ?? new(DefenseApprover.Executive, "Defense staff", AllowTemporaryAdministration: hasForce,
+            Governance = known.Governance ?? new(DefenseApprover.Executive, "Defense staff", AllowTemporaryAdministration: hasForce && !known.ProtectiveGuard,
                 MinimumGovernmentSupport: 35, CrisisCivilianControl: 15, RestoredCivilianControl: 45),
-            Logistics = known.Logistics ?? (hasForce && formationNetwork
+            Logistics = known.Logistics ?? (hasForce && !known.ProtectiveGuard && formationNetwork
                 ? new(Math.Max(100, active * 0.018), Math.Max(0.00005, nation.Currency.UnitsPerDollar * 0.0004),
                     0.2, 0.5, 14, 14) : null)
         };

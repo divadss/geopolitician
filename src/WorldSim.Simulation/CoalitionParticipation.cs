@@ -59,7 +59,7 @@ internal static class ParticipationCalendar
     }
 
     public static ILookup<string, BattleParticipation> Allocate(IEnumerable<ParticipationRequest> requests,
-        IReadOnlyDictionary<string, DefenseState> defense)
+        IReadOnlyDictionary<string, DefenseState> defense, bool landOnly = false)
     {
         return requests.Where(item => item.Commitment > 0).GroupBy(item => item.CountryId, StringComparer.Ordinal).SelectMany(country =>
         {
@@ -68,19 +68,23 @@ internal static class ParticipationCalendar
             var nationalCount = force?.ActivePersonnel;
             var composition = force?.Composition;
             var roster = composition is null ? [] : ArmyFormations.For(composition);
-            var stationary = roster.Where(item => item.Movement is null).ToLookup(item => item.RegionId, StringComparer.Ordinal);
-            var assigned = roster.Where(item => item.Movement is null && item.Mission is not null &&
+            var ground = roster.Where(g => !landOnly || g.Branch == MilitaryBranch.Land).ToArray();
+            // The field model accounts for fatigue and deliveries after allocating the people present.
+            double Personnel(ArmyFormation group) => landOnly ? group.Personnel : DeploymentLogistics.EffectivePersonnel(group, force);
+            var stationary = ground.Where(item => item.Movement is null).ToLookup(item => item.RegionId, StringComparer.Ordinal);
+            var assigned = ground.Where(item => item.Movement is null && item.Mission is not null &&
                     (item.Mission.Lift == null || item.Mission.Lift is { Arrived: true, LandingBattle: not null }))
                 .ToLookup(item => item.Mission!.Lift?.LandingBattle ?? item.Mission!.BattleId, StringComparer.Ordinal);
             var regional = country.GroupBy(item => item.RegionId, StringComparer.Ordinal).SelectMany(group =>
             {
                 var ready = stationary[group.Key].Where(item => item.Mission is null)
-                    .Sum(item => DeploymentLogistics.EffectivePersonnel(item, force));
+                    .Sum(Personnel);
                 var totalRequested = group.Sum(item => item.Commitment);
                 return group.Select(item =>
                 {
                     if (composition is null || nationalCount is null) return item;
-                    var deployed = assigned[item.BattleId].Sum(formation => DeploymentLogistics.EffectivePersonnel(formation, force));
+                    var deployed = assigned[item.BattleId].Where(g => !landOnly || g.Mission?.Lift != null ||
+                        g.RegionId == item.RegionId).Sum(Personnel);
                     var people = Math.Min(item.Commitment * nationalCount.Value, deployed + ready * item.Commitment / totalRequested);
                     return item with { Commitment = people / nationalCount.Value };
                 });

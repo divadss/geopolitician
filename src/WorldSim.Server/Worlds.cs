@@ -189,7 +189,31 @@ internal sealed record RouteEndpoint(string Id, string Name, double Longitude, d
 internal sealed record CivicMarkerView(string Id, RouteEndpoint Territory, string Kind, string Status);
 internal sealed record NuclearReserveView(RouteEndpoint Territory, int Available);
 internal sealed record ImpactMarker(string TerritoryId, DateOnly On, string Kind);
-internal sealed record BattleMarkerEntry(string Id, string War, string Status);
+internal sealed record BattleMarkerEntry(string Id, string War, string Status, ContactView? Line);
+internal sealed record PastContact(double WidthKm, double[] Lanes);
+internal sealed record ContactView(string Phase, double Bearing, double WidthKm, double[] Lanes,
+    int Intensity, int SupplyA, int SupplyB, double? Week, double? Month, PastContact? WeekLine, PastContact? MonthLine,
+    string[]? RouteA, string[]? RouteB, int Exposure)
+{
+    internal static ContactView? From(BattleState battle)
+    {
+        if (battle.Line is not { } f) return null;
+        double? Gain(int days) => battle.Track?.FirstOrDefault(s => s.On == f.On.AddDays(-days)) is { } past
+            ? Math.Round(100 * (f.ControlA - past.A), 1) : null;
+        PastContact? Position(int days)
+        {
+            var sample = battle.Track?.FirstOrDefault(s => s.On == f.On.AddDays(-days));
+            if (sample?.Positions == null || sample.Width <= 0) return null;
+            var lanes = sample.Positions.Split(',').Select(s => int.TryParse(s, out var value) ? value / 1000d : -1).ToArray();
+            return lanes.Length == f.Sectors.Length && lanes.All(v => v >= 0 && v <= 1) ? new(sample.Width, lanes) : null;
+        }
+        return new(f.Phase, Math.Round(f.Bearing), Math.Round(f.WidthKm),
+            f.Sectors.Select(s => Math.Round((1 + s.A - s.B) / 2, 3)).ToArray(),
+            (int)Math.Round(f.Intensity * 100), (int)Math.Round(f.Left.Delivery * 100),
+            (int)Math.Round(f.Right.Delivery * 100), Gain(7), Gain(30), Position(7), Position(30),
+            f.Left.SupplyRoute, f.Right.SupplyRoute, (int)Math.Round(f.CiviliansAtRisk * 100));
+    }
+}
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
 internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
     string Service, int Personnel, bool National, bool ApproximateSite, string? Administrator,
@@ -1008,7 +1032,7 @@ internal static class WorldViews
             .Select(group =>
             {
                 var battles = group.OrderBy(item => item.Battle.IsStalemate).ThenBy(item => item.Battle.Id, StringComparer.Ordinal)
-                    .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status)).ToArray();
+                    .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status, ContactView.From(item.Battle))).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
         var administration = world.Security?.Administration ?? [];

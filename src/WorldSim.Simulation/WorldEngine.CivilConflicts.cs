@@ -15,9 +15,11 @@ public sealed partial class WorldEngine
         var hosts = prior.Disputes.Where(d => d.Campaign is { Operation: null } && d.Chronicle?.FirstContact != null &&
             (d.PeaceOn == null || d.PeaceOn >= date.AddMonths(-1))).ToLookup(d => d.Campaign!.Defender);
         if (hosts.Count == 0 && previous.All(c => c.ResolvedOn != null)) return world;
+        // A confirmed raid can disrupt local administration even without a ground front.
+        // Match the war as well as the region and never count two reports on the same day twice.
         var contacts = (prior.CivilianImpacts ?? []).Where(i => i.Reports != null)
-            .ToDictionary(i => i.RegionId, i => i.Reports!.Value.Where(r => r.Source == "civil" &&
-                r.On >= date.AddMonths(-1) && r.On < date).Select(r => r.On).Distinct().Count());
+            .ToDictionary(i => i.RegionId, i => i.Reports!.Value.Where(r =>
+                r.On >= date.AddMonths(-1) && r.On < date && r.Source is "civil" or "air" or "sea").ToArray());
         var events = world.Events.ToBuilder();
         var countries = world.Countries.ToBuilder();
         var conflicts = previous.ToDictionary(c => c.CountryId);
@@ -37,7 +39,9 @@ public sealed partial class WorldEngine
                 (territory.GetValueOrDefault(r.Id)?.Sovereign ?? _scenario.Countries[_regionCountries[i]].Id) == id).ToArray();
             if (locals.Length == 0) continue;
             var people = locals.ToDictionary(r => r.Id, r => r.Population);
-            var intensity = locals.Max(r => contacts.GetValueOrDefault(r.Id));
+            int AffectedDays(string region) => contacts.TryGetValue(region, out var reports)
+                ? reports.Where(r => r.DisputeId == war?.Id).Select(r => r.On).Distinct().Count() : 0;
+            var intensity = locals.Max(r => AffectedDays(r.Id));
             if ((old == null || old.ResolvedOn != null) && (war == null || intensity == 0)) continue;
 
             var politics = host.Politics?.Power;
@@ -74,7 +78,7 @@ public sealed partial class WorldEngine
                 var last = former.GetValueOrDefault(r.Id);
                 var foreign = occupied.ContainsKey(r.Id) ||
                     territory.TryGetValue(r.Id, out var mandate) && mandate.Administrator != id ? 100d : 0;
-                var burden = contacts.GetValueOrDefault(r.Id);
+                var burden = AffectedDays(r.Id);
                 var confidence = Math.Clamp(.55 * host.GovernmentSupport + .45 * r.Satisfaction -
                     (last?.Intensity ?? 0) * .3, 0, 100);
                 var services = 100 * Math.Clamp(1 - (r.Infrastructure?.CapitalShare ?? 0), 0, 1);

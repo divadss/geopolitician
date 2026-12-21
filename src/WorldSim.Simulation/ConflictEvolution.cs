@@ -7,6 +7,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
 {
     internal const int QuietPeriod = 90;
 
+    private readonly IReadOnlyDictionary<string, string> owners = ArmyFormations.RegionOwners(scenario);
     private readonly HashSet<string> _sea = (scenario.Security?.FormationNetwork?.SeaRegions ?? [])
         .Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _currencies = scenario.Countries.ToDictionary(c => c.Id, c => c.CurrencyId);
@@ -15,11 +16,14 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
     private double Draw(string key, DateOnly date, string purpose) => RandomEventCalendar.Sample(scenario.EventSeed, date, key, purpose);
 
     public static bool Approved(ConflictHistory h) => h.Rounds >= 2 && h.ConsentA >= 55 && h.ConsentB >= 55 &&
-        h.Factions.All(f => f.Support < 15 || f.Consent >= 40);
+        h.Factions.All(f => f.Support < 15 || f.Consent >= 40) &&
+        (h.Strategy is not { Accepted: false } || h.ConsentA == 100 && h.ConsentB == 100);
 
     public DisputeState Negotiate(DisputeState d, DateOnly date, CountryState a, CountryState b)
     {
         if (d.Chronicle is not { } h || d.PeaceOn != null || d.WarSince == null) return d;
+        if (d.Initiator != null && h.FirstContact != null && h.Strategy is { } council)
+            return WarStrategyCalendar.Votes(d, h, council, a, b);
         var domestic = d.DomesticOpposition;
         var factions = h.Factions;
         var pressure = d.Politics?.RegionalStrain ?? 0;
@@ -44,6 +48,15 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
         var resistance = h.Grievance * .07 + (deadlock ? Math.Max(0, 13 - h.Rounds * .18) : 0);
         // Distant delegations still meet during contact. A sustained deadlock gradually loses support.
         var momentum = remote ? Math.Min(6, h.Rounds * .13) - (h.FirstContact != null ? 2 : 0) : 0;
+        if (d.Campaign?.Theatre is { } theatre && h.FirstContact != null)
+        {
+            // Escalation costs negotiating support. Exhaustion and a loss of sea access restore it.
+            var fronts = d.Battles.Count(x => x.ClosedOn == null && x.CeasefireUntil == null && !x.Suspended);
+            var coalition = Math.Min(3, d.Members().Count() / 4d);
+            var friction = 3 + coalition + Math.Min(4, fronts * 2) + Math.Min(3, h.Days / 50d);
+            momentum = Math.Min(9, h.Rounds * .26) + Math.Abs(theatre.SeaBalance) * 2 -
+                friction * Math.Clamp(1 - h.QuietDays / 30d, 0, 1);
+        }
         double Vote(double prior, double publicSupport, string party) => Math.Clamp(prior +
             (round ? CalibrationParameters.AtClose(tuning, date, scenario.Start).PeaceMomentum + momentum + mediation * .45 + fatigue + (.5 - publicSupport / 100) * 5 + (h.QuietDays > 30 ? 4 : 0) - resistance : 0)
             + 12 * (Draw(d.Id, date, party) - .5), 0, 100);
@@ -106,7 +119,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
         var updates = after.BattleUpdates.IsDefault ? [] : after.BattleUpdates.ToDictionary(x => x.BattleId);
         var forces = after.Defense.ToDictionary(f => f.CountryId);
         var quotes = currencies.IsDefault ? _quotes : currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
-        var charges = ConflictCharges.Allocate(before, after, date, updates, forces, id => quotes[_currencies[id]], changes);
+        var charges = ConflictCharges.Allocate(before, after, date, updates, forces, id => quotes[_currencies[id]], changes, owners);
         var disputes = after.Disputes.ToBuilder();
         foreach (var (index, d) in after.Disputes.Index())
         {
@@ -119,14 +132,16 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var quiet = active ? 0 : old.QuietDays + 1;
             var ceased = d.Battles.Any(b => b.CeasefireUntil != null);
             var totalDays = old.Days + (active ? 1 : 0);
-            var intensity = !overseas.IsEmpty ? 1 : active ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : 0;
-            var atSea = MeetAtSea(d, forces);
-            if (atSea && old.LastSeaContact != date.AddDays(-1))
+            var intensity = days.Length > 0 ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : active ? 1 : 0;
+            var offshore = d.Campaign is { } c && c.MaritimeDays > (before.Disputes.FirstOrDefault(x => x.Id == d.Id)?.Campaign?.MaritimeDays ?? 0);
+            var atSea = offshore || MeetAtSea(d, forces);
+            if (atSea && !offshore && old.LastSeaContact != date.AddDays(-1))
                 events.Add(new($"{date:yyyyMMdd}/sea-contact-{d.Id}", "maritime_encounter", date, d.SideA, null,
                     "Maritime encounter", "Both countries have a presence in the same sea sector.", null, PartnerCountryId: d.SideB));
             var expired = d.Decision == SecuritySimulation.ExpiredMandate;
             var phase = expired ? SecuritySimulation.ExpiredMandate : d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
-                !overseas.IsEmpty ? "Overseas engagement" :
+                old.Strategy?.FrozenSince != null ? "Frozen" :
+                !overseas.IsEmpty && days.Length == 0 ? "Overseas engagement" :
                 atSea ? "Maritime encounter" :
                 d.Battles.IsEmpty && old.FirstContact == null ? (old.Rounds > 0 ? "Peace talks" : "Diplomatic standoff") :
                 quiet >= 180 && old.FirstContact != null ? "Frozen" :
@@ -155,7 +170,20 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                     damages = reviewed.ReparationsUsd;
                     observer = reviewed.Observers;
                 }
-                agreement = new(totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" : "Mutual recognition",
+                if (d.Surrender is { SignedOn: not null } surrender)
+                {
+                    payer = surrender.Country;
+                    damages = old.CostUsd * (surrender.Kind == "Unconditional surrender" ? .16 : .08);
+                    observer = true;
+                }
+                if (Microstates.Invaded(d))
+                {
+                    observer = true;
+                    payer = null;
+                    damages = 0;
+                }
+                agreement = new(d.Surrender?.SignedOn != null ? d.Surrender.Kind : totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" :
+                    d.Campaign?.Theatre != null && observer ? "Monitored ceasefire" : "Mutual recognition",
                     autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, damages);
             }
             if (first && !overseas.IsEmpty)
@@ -168,6 +196,28 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             {
                 FirstContact = first ? date : old.FirstContact,
                 LastContact = active ? date : old.LastContact,
+                FrontMonths = FrontReports.Update(old.FrontMonths, month, days, changes),
+                Strategy = old.Strategy is not { } strategy ? null : strategy with
+                {
+                    Members = [.. strategy.Members.Select(m => m.Left != null || !entry.Participants.Contains(m.Country) && !entry.Residents.ContainsKey(m.Country)
+                        ? m : m with
+                        {
+                            Killed = m.Killed + entry.Deaths.GetValueOrDefault(m.Country),
+                            NavyDeaths = m.NavyDeaths + entry.NavyDeaths.GetValueOrDefault(m.Country),
+                            AirDeaths = m.AirDeaths + entry.AirDeaths.GetValueOrDefault(m.Country),
+                            TransportDeaths = m.TransportDeaths + entry.TransportDeaths.GetValueOrDefault(m.Country),
+                            OccupationDeaths = m.OccupationDeaths + entry.OccupationDeaths.GetValueOrDefault(m.Country),
+                            MarchDeaths = m.MarchDeaths + entry.MarchDeaths.GetValueOrDefault(m.Country),
+                            NonCombatDeaths = m.NonCombatDeaths + entry.NonCombatDeaths.GetValueOrDefault(m.Country),
+                            BaseDeaths = m.BaseDeaths + entry.BaseDeaths.GetValueOrDefault(m.Country),
+                            ShipsSunk = m.ShipsSunk + entry.Sunk.GetValueOrDefault(m.Country),
+                            ShipsDamaged = m.ShipsDamaged + entry.Damaged.GetValueOrDefault(m.Country),
+                            AircraftLost = m.AircraftLost + entry.Aircraft.GetValueOrDefault(m.Country),
+                            Wounded = m.Wounded + entry.Wounds.GetValueOrDefault(m.Country),
+                            CivilDeaths = m.CivilDeaths + entry.Residents.GetValueOrDefault(m.Country),
+                            CostUsd = m.CostUsd + entry.Expenses.GetValueOrDefault(m.Country)
+                        })]
+                },
                 Phase = phase,
                 Days = totalDays,
                 FrontDays = old.FrontDays + days.Length,
@@ -186,7 +236,16 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                 Pauses = old.Pauses + (phase == "Ceasefire" && old.Phase != phase ? 1 : 0),
                 Resumptions = old.Resumptions + (active && !first && old.QuietDays > 0 ? 1 : 0)
             };
-            disputes[index] = d with { Chronicle = report };
+            disputes[index] = d with
+            {
+                Chronicle = report,
+                Terms = agreement != null && d.Terms is { } proposal ? proposal with
+                {
+                    Observers = agreement.Observers,
+                    Payer = agreement.Payer,
+                    ReparationsUsd = agreement.ReparationsUsd
+                } : d.Terms
+            };
         }
         return after with { Disputes = disputes.ToImmutable() };
     }

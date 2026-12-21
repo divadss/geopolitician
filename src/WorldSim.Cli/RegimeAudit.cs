@@ -21,11 +21,18 @@ internal static class RegimeAudit
             .ToDictionary(r => r[0], r => r.Skip(1).Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray());
         if (original.Id != "world-2000" || rows.Count == 0 || rows.Values.Any(a => a.Length != 5) ||
             rows.Keys.Except(original.Countries.Select(c => c.Id)).Any()) return 2;
-        Console.WriteLine(JsonSerializer.Serialize(new { benchmark = "2000-2025", panel = rows.Count,
-            changes = rows.Values.Sum(a => a[0]), countries = rows.Values.Count(a => a[0] > 0),
-            openings = rows.Values.Sum(a => a[1]), closures = rows.Values.Sum(a => a[2]),
-            democratizations = rows.Values.Sum(a => a[3]), autocratizations = rows.Values.Sum(a => a[4]),
-            crossingCountries = rows.Values.Count(a => a[3] + a[4] > 0) }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            benchmark = "2000-2025",
+            panel = rows.Count,
+            changes = rows.Values.Sum(a => a[0]),
+            countries = rows.Values.Count(a => a[0] > 0),
+            openings = rows.Values.Sum(a => a[1]),
+            closures = rows.Values.Sum(a => a[2]),
+            democratizations = rows.Values.Sum(a => a[3]),
+            autocratizations = rows.Values.Sum(a => a[4]),
+            crossingCountries = rows.Values.Count(a => a[3] + a[4] > 0)
+        }));
         foreach (var s in args.Skip(4))
         {
             var seed = int.Parse(s, CultureInfo.InvariantCulture);
@@ -62,8 +69,10 @@ internal static class RegimeAudit
                     if (world.Date.Month != 12 || !rows.ContainsKey(c.Id)) continue;
                     var level = g.Level switch
                     {
-                        RegimeState.Closed => 0, RegimeState.Restricted => 1,
-                        RegimeState.Electoral => 2, RegimeState.Liberal => 3,
+                        RegimeState.Closed => 0,
+                        RegimeState.Restricted => 1,
+                        RegimeState.Electoral => 2,
+                        RegimeState.Liberal => 3,
                         _ => throw new InvalidDataException(c.Id + " " + g.Level)
                     };
                     if (last.TryGetValue(c.Id, out var earlier) && level != earlier)
@@ -82,12 +91,26 @@ internal static class RegimeAudit
                 }
                 if (world.Date.Month != 12) continue;
                 if (last.Count != rows.Count) throw new InvalidDataException("Incomplete country panel");
-                Console.WriteLine(JsonSerializer.Serialize(new { seed, year = world.Date.Year, changes = up + down,
-                    countries = changed.Count, openings = up, closures = down, democratizations = gains,
-                    autocratizations = losses, crossingCountries = crossed.Count, events,
-                    durations = completed.ToDictionary(x => x.Key, x => new { n = x.Value.Count,
-                        meanMonths = Math.Round(x.Value.Average(), 1), medianMonths = x.Value.Order().ElementAt(x.Value.Count / 2) }),
-                    unfinished = periods.Count }));
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    seed,
+                    year = world.Date.Year,
+                    changes = up + down,
+                    countries = changed.Count,
+                    openings = up,
+                    closures = down,
+                    democratizations = gains,
+                    autocratizations = losses,
+                    crossingCountries = crossed.Count,
+                    events,
+                    durations = completed.ToDictionary(x => x.Key, x => new
+                    {
+                        n = x.Value.Count,
+                        meanMonths = Math.Round(x.Value.Average(), 1),
+                        medianMonths = x.Value.Order().ElementAt(x.Value.Count / 2)
+                    }),
+                    unfinished = periods.Count
+                }));
             }
         }
         return 0;

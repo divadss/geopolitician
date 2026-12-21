@@ -1,0 +1,105 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void WarEffortScaleDependsOnBothSidesAndEscalation()
+    {
+        WarMandate Side(string country, int people)
+        {
+            var member = DelegateFor(country, country);
+            return member with { Entry = member.Entry with { Personnel = people } };
+        }
+        var council = new WarStrategy(Scenario.Start, [Side("A", 600000), Side("B", 800000)], []);
+        Assert.Equal("Limited war", WarEffort.Classify(council, 1, 0, false));
+        Assert.Equal("Regional war", WarEffort.Classify(council, 12, 1, false));
+        Assert.Equal("Major war", WarEffort.Classify(council, 60, 2, false));
+        Assert.Equal("Total war", WarEffort.Classify(council, 100, 2, true));
+        Assert.Equal("Limited war", WarEffort.Classify(council with { Members = [Side("A", 500), Side("B", 800000)] }, 150, 2, true));
+        Assert.True(WarEffort.LocalPause(.7, 10, false) < WarEffort.LocalPause(0, 10, false));
+    }
+
+    [Fact]
+    public void WarEffortNeedsPreparationAndRecoverableBases()
+    {
+        var side = new FieldForce(900, 600, .8, .8, .8, .8, 0, .5, 0, 0, .5, .5, 0, 0, 0, 0, 2, 50, .5, 0, 0, 0, 0, 0, 0);
+        Assert.False(WarEffort.Offensive(side, 22, false));
+        var ready = side with { PreparationDays = 14 };
+        Assert.True(WarEffort.Offensive(ready, 22, false));
+        Assert.False(WarEffort.Offensive(ready with { Ammunition = .2 }, 22, false));
+        Assert.False(WarEffort.Offensive(ready, 22, true));
+        var force = February.Value.Security!.Defense.First(f => f.CountryId == "USA");
+        var date = February.Value.Date;
+        var site = ArmyFormations.For(force.Composition!).Where(g => g.Branch == MilitaryBranch.Air && g.Movement == null).MaxBy(g => g.Personnel)!;
+        var capacity = StrikeOperations.Capacity(force, site.RegionId, date, 1, 500);
+        Assert.True(capacity > 4);
+        var hit = StrikeOperations.Hit(force, site.RegionId, date, 100);
+        Assert.True(StrikeOperations.Capacity(hit, site.RegionId, date, 1, 500) < capacity);
+        Assert.Equal(1, StrikeOperations.Availability(hit, "other", date));
+        Assert.True(StrikeOperations.Availability(hit, site.RegionId, date.AddDays(10)) > StrikeOperations.Availability(hit, site.RegionId, date));
+        var stock = StrikeOperations.Stock(force, date);
+        var used = StrikeOperations.Spend(force, date, (int)stock.Missiles, true);
+        Assert.Equal(0, StrikeOperations.Capacity(used, site.RegionId, date, 1, 500, sea: true));
+        Assert.True(StrikeOperations.Stock(used, date.AddDays(60)).Missiles > used.Strikes!.Missiles);
+    }
+
+    [Fact]
+    public void WarEffortTrainingAndReleaseConservePersonnel()
+    {
+        var force = February.Value.Security!.Defense.First(f => f.CountryId == "USA");
+        var date = February.Value.Date;
+        var source = force.Composition!;
+        var roster = source with
+        {
+            UnassignedPersonnel = source.UnassignedPersonnel + 150,
+            Services = [..source.Services.Select(x => x.Plan.Branch != MilitaryBranch.Unallocated ? x :
+                x with { Plan=x.Plan with { Personnel=x.Plan.Personnel+150 } })]
+        };
+        ImmutableArray<ReserveCohort> cohorts = [new(date.AddMonths(-1), 100), new(date, 50)];
+        var assigned = MilitaryAccounting.RotateReservists(roster, ref cohorts, date, true, 200);
+        Assert.Equal(100, cohorts.Sum(c => c.Assigned));
+        Assert.Equal(roster.UnassignedPersonnel - 100, assigned.UnassignedPersonnel);
+        Assert.Equal(roster.Services.Sum(c => c.Plan.Personnel), assigned.Services.Sum(c => c.Plan.Personnel));
+        Assert.Equal(ArmyFormations.For(roster).Sum(g => g.Personnel) + 100, ArmyFormations.For(assigned).Sum(g => g.Personnel));
+        var returned = MilitaryAccounting.RotateReservists(assigned, ref cohorts, date, false, 200);
+        Assert.Equal(roster.UnassignedPersonnel, returned.UnassignedPersonnel);
+        Assert.Equal(0, cohorts.Sum(c => c.Assigned));
+    }
+
+    [Fact]
+    public void WarEffortHospitalDeathIsRecordedOnlyOnceEvenAfterPeace()
+    {
+        Assert.Equal(0, ConflictRecoveryCalendar.MedicalStrain(5, 10000, 1, 1));
+        Assert.Equal(1, ConflictRecoveryCalendar.MedicalStrain(1000, 10000, .2, .3));
+        var world = February.Value;
+        var date = world.Date;
+        var region = Scenario.Countries.Single(c => c.Id == "USA").Regions[0].Id;
+        var member = DelegateFor("USA", "USA") with { Wounded = 2 };
+        var h = new ConflictHistory(date, date, "Settlement", 50, 50, 1, 4, 50, 50, 20, [], [], Injured: 2)
+        { Strategy = new(date, [member], []) };
+        var war = new DisputeState("war", "war", "USA", "RUS", "", "", 0, 0, date.AddMonths(-2), date.AddDays(-1), null, "", [],
+            Chronicle: h, ActiveWarId: "old");
+        var state = world.Security! with
+        {
+            Disputes = [war],
+            ServiceDeathsByResidence = null,
+            ServiceLosses = [new("USA", MilitaryBranch.Land, 2, date, 0, 2, 2)],
+            ServiceRecovery = [new("cause", "USA", region, MilitaryBranch.Land, date, 2, 0, 0, 0, "critical", WarId: "old", Origin: "transport")]
+        };
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var governments = world.Countries.ToDictionary(c => c.Id);
+        var next = ConflictRecoveryCalendar.AdvanceServiceRecovery(state, governments, date, events);
+        var history = next.Disputes[0].Chronicle!;
+        Assert.Equal(2, history.ServiceDeaths);
+        Assert.Equal(0, history.Injured);
+        Assert.Equal(2, history.Strategy!.Members[0].DiedOfWounds);
+        Assert.Equal(2, history.Strategy.Members[0].TransportDeaths);
+        Assert.Equal(2, next.ServiceDeathsByResidence![region]);
+        Assert.Equal(0, next.ServiceLosses!.Value[0].Recovering);
+        Assert.Same(next, ConflictRecoveryCalendar.AdvanceServiceRecovery(next, governments, date, events));
+    }
+}

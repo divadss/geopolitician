@@ -1,0 +1,298 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void FieldSectorsRemainBoundedUnderRepeatedChangesOfDirection()
+    {
+        var lane = new ContactSector(1, 0, .1, 0);
+        for (int i = 0; i < 2000; i++)
+        {
+            var motion = 4 * Math.Sin(.07 * i);
+            lane = FieldOperations.Shift(lane, motion, motion, .8, .03, .04);
+            Assert.InRange(lane.A, 0, 1);
+            Assert.InRange(lane.B, 0, 1 - lane.A + 1e-12);
+            Assert.InRange(lane.WorksA, 0, 1);
+            Assert.InRange(lane.WorksB, 0, 1);
+        }
+        var overrun = FieldOperations.Shift(lane, 110, 30, 1, 0, 0);
+        Assert.Equal(1, overrun.A);
+        Assert.Equal(0, overrun.B);
+    }
+
+    [Fact]
+    public void FieldSupplyNeedsIndependentDepotsAndCorridors()
+    {
+        var links = new Dictionary<string, (string, double)[]>
+        {
+            ["front"] = [("north", 1), ("south", 3)],
+            ["north"] = [("pass", 2), ("south", 1)],
+            ["south"] = [("pass", 2), ("front", 3)],
+            ["pass"] = [("base1", 1), ("base2", 1)]
+        };
+        (int, double) Routes() => FieldOperations.Corridors("front", id => id.StartsWith("base", StringComparison.Ordinal),
+            id => links.GetValueOrDefault(id, []));
+        Assert.Equal((1, 4d), Routes());
+        links["south"] = [("base2", 4)];
+        Assert.Equal((2, 4d), Routes());
+        links["north"] = [];
+        Assert.Equal((1, 7d), Routes());
+        links["south"] = [];
+        Assert.Equal((0, 0d), Routes());
+    }
+
+    [Fact]
+    public void FieldBreakthroughConsumesFuelAndCannotErodeWorksAgainstAnImmovableEdge()
+    {
+        var edge = new ContactSector(1, 0, .8, 0);
+        var held = FieldOperations.Shift(edge, 3, 10, .7, 0, 0);
+        Assert.Equal(edge, held);
+        var retreat = FieldOperations.Shift(edge, -3, -10, .7, 0, 0);
+        Assert.True(retreat.WorksA < held.WorksA);
+        Assert.True(retreat.Momentum < 0);
+        Assert.True(FieldOperations.FuelDemand(.7, Math.Abs(retreat.Momentum), 30, 1000) >
+            FieldOperations.FuelDemand(.7, 0, 30, 1000));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FieldPocketRequiresTwoLostFlanksAndClearsWhenACorridorOpens(bool left)
+    {
+        var lost = left ? new ContactSector(0, 1, 0, 0) : new ContactSector(1, 0, 0, 0);
+        var held = new ContactSector(.45, .5, .2, .4);
+        int Days(ContactSector s) => left ? s.PocketA : s.PocketB;
+        ImmutableArray<ContactSector> prior = [held, held, held, held, held];
+        ImmutableArray<ContactSector> cut = [lost, held, held, lost, held];
+        var salient = FieldOperations.Pockets([lost, held, held, held, held], prior, true, true);
+        Assert.All(salient, s => Assert.Equal(0, Days(s)));
+        var neverHeld = ImmutableArray.Create(lost, held, held, held, held);
+        Assert.All(FieldOperations.Pockets(cut, neverHeld, true, true), s => Assert.Equal(0, Days(s)));
+        var first = FieldOperations.Pockets(cut, salient, true, true);
+        Assert.Equal<int>([0, 1, 1, 0, 0], first.Select(Days));
+        var second = FieldOperations.Pockets(cut, first, true, true);
+        Assert.Equal<int>([0, 2, 2, 0, 0], second.Select(Days));
+        var opened = FieldOperations.Pockets([held, held, held, lost, held], second, true, true);
+        Assert.All(opened, s => Assert.Equal(0, Days(s)));
+        Assert.All(FieldOperations.Pockets(cut, cut, true, true), s => Assert.Equal(0, Days(s)));
+        Assert.All(FieldOperations.Pockets(cut, first, true, false), s => Assert.Equal(0, Days(s)));
+        Assert.Equal(second[1], JsonSerializer.Deserialize<ContactSector>(JsonSerializer.Serialize(second[1])));
+    }
+
+    [Fact]
+    public void FieldParticipationCountsPresentPeopleOnceRegardlessOfSupply()
+    {
+        var state = new WorldEngine(Scenario).Create().Security!;
+        var source = state.Defense.Single(d => d.CountryId == "RUS");
+        var unit = new ArmyFormation("deployed", "front", MilitaryBranch.Land, 500, HomeRegionId: "base",
+            Mission: new("battle", "front", false), Fatigue: 75);
+        var force = source with
+        {
+            DeploymentSupply = new([new("front", 500, .25, 1, null)], 0),
+            Composition = source.Composition! with
+            {
+                Formations = [unit, unit with { Id = "wrong", RegionId = "base" },
+                    unit with { Id = "air", Branch = MilitaryBranch.Air }]
+            }
+        };
+        var entries = ParticipationCalendar.Allocate([new("battle", "front", "RUS", ConflictSide.A, .1, 50)],
+            new Dictionary<string, DefenseState> { ["RUS"] = force }, true);
+        Assert.Equal(500, Assert.Single(entries["battle"]).DeployedPersonnel);
+    }
+
+    [Fact]
+    public void FieldWorkshopCannotRepairOrReplaceMoreThanItLost()
+    {
+        var date = new DateOnly(2000, 1, 1);
+        var row = new FieldInventory(EquipmentCategory.Tanks, date, 0, 0, 0, 0, 0, 0, 0, 0);
+        row = FieldOperations.Settle(row, date, 12, 45, 1, 1, 1);
+        Assert.Equal(12, row.Destroyed + row.InRepair + row.Abandoned);
+        Assert.True(row.Abandoned > 0);
+        Assert.Equal(0, row.Repaired + row.Replaced);
+        var broken = row.InRepair;
+        for (int i = 1; i < 3000; i++) row = FieldOperations.Settle(row, date.AddDays(i), 12, 0, 0, 1, 1);
+        Assert.Equal(0, row.InRepair);
+        Assert.Equal(broken, row.Repaired);
+        Assert.Equal(row.Destroyed + row.Abandoned, row.Replaced);
+    }
+
+    [Fact]
+    public void FieldStocksRunDownAndRecoverWithinCapacity()
+    {
+        var stock = .8;
+        for (int i = 0; i < 12; i++) stock = FieldOperations.Stock(stock, 0, .8, 9);
+        Assert.Equal(0, stock);
+        for (int i = 0; i < 12; i++) stock = FieldOperations.Stock(stock, 1, .2, 9);
+        Assert.Equal(1, stock);
+    }
+
+    [Fact]
+    public void FieldOpeningConservesPeopleAndHistoryWithRealGroundContact()
+    {
+        var engine = new WorldEngine(Scenario);
+        var opening = engine.Create();
+        var war = WorldEngine.Pair(Scenario, opening.Security!, "ETH", "ERI")!;
+        var start = Assert.Single(war.Battles);
+        Assert.Null(start.Line);
+        Assert.DoesNotContain("\"Line\"", JsonSerializer.Serialize(start));
+        foreach (var country in new[] { "ETH", "ERI" })
+        {
+            var force = opening.Security!.Defense.Single(d => d.CountryId == country);
+            var formations = ArmyFormations.For(force.Composition!);
+            Assert.Equal(force.ActivePersonnel, formations.Sum(x => x.Personnel));
+        }
+        var next = engine.Advance(opening, false);
+        var day = Assert.Single(next.Security!.BattleUpdates, x => x.BattleId == start.Id);
+        var first = Assert.IsType<FieldFront>(day.Line);
+        var report = WorldEngine.Pair(Scenario, next.Security!, "ETH", "ERI")!.Chronicle!;
+        var month = Assert.Single(report.FrontMonths!.Value, x => x.Battle == start.Id);
+        Assert.Equal(first.Left.Engaged + first.Right.Engaged, month.PersonDays);
+        Assert.Equal(report.ServiceDeaths, month.Killed);
+        var supplied = first.Left with
+        {
+            Rest = 0,
+            Fatigue = .1,
+            Delivery = .8,
+            Isolation = 0,
+            Fuel = .7,
+            Ammunition = .7,
+            Recon = 0,
+            Posture = "Probe"
+        };
+        Assert.Equal("Probe", FieldOperations.Posture(supplied, false, false, true, 6));
+        Assert.Equal("Push forward", FieldOperations.Posture(supplied, false, false, true, 7));
+        Assert.Equal("Break out", FieldOperations.Posture(supplied, true, true, true, 6));
+        Assert.Equal("Entrench", FieldOperations.Posture(supplied, true, false, true, 7));
+        Assert.Equal("Conserve", FieldOperations.Posture(supplied with { Ammunition = .02 }, false, true, true, 2));
+        Assert.Null(FieldOperations.Posture(supplied, false, false, false, 1));
+        Assert.InRange(first.Left.Engaged, 1, first.Left.Committed);
+        Assert.InRange(first.Right.Engaged, 1, first.Right.Committed);
+        Assert.Equal(1, first.ControlA + first.ControlB + first.Disputed, 10);
+        Assert.InRange(first.PopulationA + first.PopulationB, 0, 1.00000001);
+        var saved = JsonSerializer.Deserialize<BattleDay>(JsonSerializer.Serialize(day));
+        Assert.Equal(first.Sample(), saved!.Line!.Sample());
+        var member = day.Participation!.Value.First(p => p.Side == ConflictSide.A);
+        var risk = ConflictRecoveryCalendar.Exposure(first, member);
+        Assert.True(risk > 0);
+        Assert.True(risk > ConflictRecoveryCalendar.Exposure(first with { Intensity = first.Intensity / 2 }, member));
+        Assert.Equal(0, ConflictRecoveryCalendar.Exposure(first with { Right = first.Right with { Engaged = 0 } }, member));
+        var after = engine.Advance(next, false);
+        var latest = Assert.Single(WorldEngine.Pair(Scenario, after.Security!, "ETH", "ERI")!.Battles);
+        Assert.Equal(first.Sample(), latest.Track!.Value[0]);
+        Assert.Equal(2, latest.Track.Value.Length);
+        Assert.Equal(next.Date, first.On);
+        Assert.Equal(start.Administrator, latest.Administrator);
+    }
+
+    [Fact]
+    public void FieldReinforcementsRespectTheReviewDateQuotaAndIsolation()
+    {
+        var engine = new WorldEngine(Scenario);
+        var opening = engine.Declare(engine.Create(), "RUS", "UKR", null);
+        var state = opening.Security!;
+        var target = WorldEngine.Pair(Scenario, state, "RUS", "UKR")!.Battles.Single();
+        var network = Scenario.Security!.FormationNetwork!;
+        var owners = ArmyFormations.RegionOwners(Scenario);
+        var source = network.Links.Where(l => !l.FleetOnly && !l.SeaCrossing &&
+            (l.From == target.RegionId || l.To == target.RegionId))
+            .Select(l => l.From == target.RegionId ? l.To : l.From).First(r => owners[r] == "RUS");
+        var force = state.Defense.Single(d => d.CountryId == "RUS");
+        var group = new ArmyFormation("home", source, MilitaryBranch.Land, 900);
+        var present = new ArmyFormation("present", target.RegionId, MilitaryBranch.Land, 100,
+            HomeRegionId: source, Mission: new(target.Id, target.RegionId, false));
+        force = force with
+        {
+            ActivePersonnel = 1000,
+            ApprovedMonthlyBudget = 10,
+            Composition = ArmyFormations.Apply(force.Composition!, [group, present], opening.Date)
+        };
+        var condition = new FieldForce(100, 100, .8, .8, .8, .8, 0, .5, 0, 0, .5, .5, 0, 0, 0, 0, 1, 50, .5, 0, 0, 0, 0, 0, 0);
+        var deployment = new FormationDeployments(Scenario, network);
+        ImmutableArray<ArmyFormation> Review(int day, int isolation)
+        {
+            var date = Scenario.Start.AddDays(day);
+            var traffic = new MovementDay(Scenario, state, new Dictionary<string, CountryState>(), date, null, null);
+            var front = new FormationFront(target.Id, target.RegionId, "RUS", .3, false, true,
+                condition with { Isolation = isolation }, true);
+            return ArmyFormations.For(deployment.Advance(force, state, [front], true, date,
+                ImmutableArray.CreateBuilder<WorldEvent>(), traffic, null).Composition!);
+        }
+        Assert.Equal(2, Review(6, 0).Length);
+        Assert.Equal(2, Review(7, 5).Length);
+        var after = Review(7, 0);
+        Assert.Equal(1000, after.Sum(g => g.Personnel));
+        Assert.Equal(200, Assert.Single(after, g => g.Movement != null).Personnel);
+        Assert.Equal(300, after.Where(g => g.Mission?.BattleId == target.Id).Sum(g => g.Personnel));
+    }
+
+    [Fact]
+    public void FieldExpansionNeedsAdjacentOccupationAndDoesNotGrantSovereignty()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = engine.Declare(engine.Create(), "RUS", "UKR", null);
+        var state = world.Security!;
+        var war = WorldEngine.Pair(Scenario, state, "RUS", "UKR")!;
+        var first = Assert.Single(war.Battles);
+        var date = first.OpenedOn.AddDays(40);
+        var attack = war.SideA == first.Administrator ? war.SideB : war.SideA;
+        var finished = first with { ClosedOn = date.AddDays(-8), Score = attack == war.SideA ? 100 : -100 };
+        var current = war with { Battles = [finished], Politics = new("test", 90, 2, "Control", "Defence", [], []) };
+        var network = Scenario.Security!.FormationNetwork!;
+        var fields = new FieldOperations(Scenario, network);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        DisputeState Expand(SecurityState snapshot) => fields.Expand(current, snapshot, date, events,
+            new(Scenario, snapshot, world.Countries.ToDictionary(c => c.Id), date, null, null));
+        Assert.Same(current, Expand(state));
+        var occupied = state with
+        {
+            Occupations = [new(first.RegionId, first.Administrator, attack, war.Id, war.ActiveWarId ?? war.Id,
+                first.Id, date.AddDays(-7))]
+        };
+        Assert.Same(current, Expand(occupied with
+        {
+            Occupations = [occupied.Occupations!.Value[0] with { Disrupted = true }]
+        }));
+        Assert.Same(current, Expand(occupied with
+        {
+            BufferRegions = [.. Scenario.Countries.Single(c => c.Id == attack).Regions.Select(r => r.Id)]
+        }));
+        var expanded = Expand(occupied);
+        Assert.Equal(2, expanded.Battles.Length);
+        var region = expanded.Battles[1].RegionId;
+        Assert.Contains(network.Links, link => !link.SeaCrossing && !link.FleetOnly &&
+            (link.From == first.RegionId && link.To == region || link.To == first.RegionId && link.From == region));
+        Assert.False(FieldOperations.Front(new("test", "test", "A", "B", "", "", 0, 0, null, []), region).AllowCessionInPeace);
+        Assert.Same(current, Expand(occupied with
+        {
+            BufferRegions = [.. Scenario.Countries
+            .SelectMany(c => c.Regions).Select(r => r.Id)]
+        }));
+    }
+
+    [Fact]
+    public void FieldAdvanceCannotClaimAnIslandWithOnlySupportPersonnel()
+    {
+        var engine = new WorldEngine(Scenario);
+        var opening = engine.Declare(engine.Create(), "CHN", "TWN", null);
+        var war = WorldEngine.Pair(Scenario, opening.Security!, "CHN", "TWN")!;
+        var battle = Assert.Single(war.Battles);
+        var force = opening.Security!.Defense.Single(d => d.CountryId == "CHN");
+        var entry = new BattleParticipation("CHN", war.SideA == "CHN" ? ConflictSide.A : ConflictSide.B,
+            .1, 50, 50, null, 100);
+        bool CanEnter(MilitaryBranch branch, string region)
+        {
+            var formation = new ArmyFormation("test", region, branch, 100, Mission: new(battle.Id, battle.RegionId, false));
+            var changed = force with { Composition = force.Composition! with { Formations = [formation] } };
+            return FieldOperations.CanEnter(war, battle, [entry], new Dictionary<string, DefenseState> { ["CHN"] = changed });
+        }
+        Assert.False(CanEnter(MilitaryBranch.Air, battle.RegionId));
+        Assert.False(CanEnter(MilitaryBranch.Navy, battle.RegionId));
+        Assert.False(CanEnter(MilitaryBranch.Land, "other"));
+        Assert.True(CanEnter(MilitaryBranch.Land, battle.RegionId));
+    }
+}

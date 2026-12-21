@@ -998,7 +998,7 @@
     "CD-SK": {"status":"First-level region","source":"atlas","sovereign":"COD","flagStatus":"Unverified or unavailable"},
     "DNK": {"status":"Sovereign government","source":"atlas","flag":"dk","flagStatus":"Reference flag","flagHash":"1431ede0732c2097c7a9025bf7efd03d1c9b8b29ccd1817ab9e95645597476b5","flagSource":"https://github.com/lipis/flag-icons/blob/v7.5.0/flags/4x3/dk.svg"},
     "DK-82": {"status":"First-level region","source":"atlas","sovereign":"DNK","flagStatus":"Unverified or unavailable"},
-    "DK-84": {"status":"First-level region","source":"atlas","sovereign":"DNK","flagStatus":"Unverified or unavailable"},
+    "DK-84": {"status":"First-level region","source":"atlas","sovereign":"DNK","name":"Capital Region of Denmark","flagStatus":"Unverified or unavailable"},
     "DK-81": {"status":"First-level region","source":"atlas","sovereign":"DNK","flagStatus":"Unverified or unavailable"},
     "DK-83": {"status":"First-level region","source":"atlas","sovereign":"DNK","flagStatus":"Unverified or unavailable"},
     "DK-85": {"status":"First-level region","source":"atlas","sovereign":"DNK","flagStatus":"Unverified or unavailable"},

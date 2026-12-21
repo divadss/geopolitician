@@ -79,11 +79,13 @@ internal static class ElectionCalendar
             presidential ? "Presidential election" : "Parliamentary election", "Government formed under the new constitution", null));
         return state with
         {
-            GovernmentTerm = state.GovernmentTerm + 1, LegislativeWinner = new(null, winner.Id, winner.Name),
+            GovernmentTerm = state.GovernmentTerm + 1,
+            LegislativeWinner = new(null, winner.Id, winner.Name),
             NationalOffice = new(null, renew ? state.NationalOffice?.InOfficeSince ?? date : date, winner.Name),
             Assembly = state.Assembly == null ? null : new(date, seats, cabinet),
             Institutions = state.Institutions! with { Government = changed },
-            ElectionCycle = new(date, 4), NextElection = next
+            ElectionCycle = new(date, 4),
+            NextElection = next
         };
     }
 

@@ -76,7 +76,7 @@ internal sealed class GeopoliticalCalendar
 
     internal GeopoliticalState Review(SecurityState security, Dictionary<string, CountryState> countries,
         Dictionary<string, DefenseState> forces, DateOnly date, ConstitutionalState? constitution,
-        RegionState[]? regions, ImmutableArray<WorldEvent>.Builder events)
+        IReadOnlyList<RegionState>? regions, ImmutableArray<WorldEvent>.Builder events)
     {
         if (security.Geopolitics is { } current && current.ReviewedOn >= date) return current;
         var old = (security.Geopolitics?.Policies ?? []).ToDictionary(p => p.Country);

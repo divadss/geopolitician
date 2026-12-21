@@ -1441,16 +1441,23 @@ export interface RegionalAdministration {
   agreementId: string; effectiveOn: string; basis: string; sovereign: string | null
 }
 export interface RegionalOccupation {
-  resistance?: number; disrupted?: boolean
+  resistance?: number; disrupted?: boolean; withdrawalOn?: string | null
   regionId: string; sovereign: string; controller: string; since: string; cessionOn: string | null
 }
 export interface NuclearReserveMarker {
   territory: RouteEndpoint; available: number
 }
 
+export interface ContactView {
+  phase: string; bearing: number; widthKm: number; lanes: number[]
+  weekLine?: { widthKm: number; lanes: number[] } | null
+  monthLine?: { widthKm: number; lanes: number[] } | null
+  routeA?: string[]; routeB?: string[]; exposure?: number
+  intensity: number; supplyA: number; supplyB: number; week: number | null; month: number | null
+}
 export interface BattleMarker {
   id: string; territory: RouteEndpoint; status: string; count: number
-  battles: { id: string; war: string; status: string }[]
+  battles: { id: string; war: string; status: string; line?: ContactView | null }[]
 }
 export interface MovementCosts {
   repatriation: number; transport: number; allowances: number; lodging: number; civil: number; transit: number; total: number
@@ -1590,6 +1597,28 @@ export interface Site {
   civilJobs:number; publicSupport:number; history:{date:string; personnel:number; status:string}[]
 }
 interface CampaignAim { goal: string; region?: string | null; fulfilment: number; acceptance: number }
+interface WarObjective { goal: string; region?: string | null; priority: number; progress: number }
+export interface FrontMonth {
+  month: string; battle: string; region: string; days: number; personDays: number; peak: number
+  contactHours: number; offensiveDays: number; killed: number; wounded: number
+  minor: number; critical: number; missing: number; captured: number
+  diedOfWounds: number; crewCases: number; shellingDeaths: number; crewDeaths: number
+}
+export interface WarStrategy {
+  scale?: string | null; reviewed: string; accepted: boolean; disagreement: number; frozenSince?: string | null; reopenings: number
+  members: {
+    country: string; side: string; joined: string; left?: string | null; primary: WarObjective; secondary: WarObjective
+    support: number; exhaustion: number; perceived: number; radicalization: number; prestigeCost: number
+    minimum: number; willingness: number; position: string; revisions: number; stalledMonths: number
+    killed: number; wounded: number; civilDeaths: number; costUsd: number
+    transportDeaths?: number; nonCombatDeaths?: number; diedOfWounds?: number; baseDeaths?: number
+    navyDeaths?: number; airDeaths?: number; shipsSunk?: number; shipsDamaged?: number; aircraftLost?: number
+  }[]
+  bids: {
+    on: string; author: string; shareA: number; observers: boolean; payer?: string | null
+    reparationsUsd: number; response: string
+  }[]
+}
 export interface ConflictEpisode {
   terms?: { sideA: CampaignAim; sideB: CampaignAim; observers: boolean; payer?: string | null; reparationsUsd: number } | null
   initiator?: string | null
@@ -1601,6 +1630,8 @@ export interface ConflictEpisode {
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
   fronts:{id:string; regionId:string; status:string; activeDays:number; localParties?: {sideA:string; sideB:string}; openedOn?:string; closedOn?:string; outcome?:string; pauseReason?:string}[]
   chronicle?:{
+    strategy?: WarStrategy | null
+    frontMonths?: FrontMonth[] | null
     participants?: string[]
     seaContactDays?: number; lastSeaContact?: string
     firstContact?:string; lastContact?:string; phase:string; days:number; frontDays:number; rounds:number; grievance:number
@@ -1653,10 +1684,14 @@ export interface IntelligenceService {
   }[]
 }
 
+export interface FieldInventory {
+  category: EquipmentCategory; destroyed: number; inRepair: number; repaired: number
+  abandoned: number; replaced: number; salvaged?: number
+}
 export interface SecurityProfile {
   intelligence?: IntelligenceService | null
   defensePacts?: DefensePact[]
-  overseas?: { id: string; personnel: number; mode: 'airport' | 'port'; cargo: number; arrived: boolean
+  overseas?: { id: string; personnel: number; mode: 'airport' | 'port'; cargo: number; arrived: boolean; equipped?: boolean
     returning: boolean; defending: boolean; campaign: { defender: string; initiators: string[] } | null }[]
   stations?:Site[]
   stationAgreements?:{host:string; guest:string; region:string; from:string; until:string; basis:string; support:number; feeUsd:number; ended?:string; reason?:string}[]
@@ -1695,6 +1730,8 @@ export interface SecurityProfile {
     spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;
     lastVeteranBenefits: number;
     travel?: { accrued: MovementCosts; lastMonth: MovementCosts }
+    fieldInventory?: FieldInventory[]
+    equipmentPurchases?: { fieldLoss?: FieldInventory }[]
     deploymentSupply: { accruedCost: number; lastMonthSpending: number } | null;
     capacity: { equipmentIndex: number; trainingCoverage: number; maintenanceCoverage: number;
       trainingSpending: number; maintenanceSpending: number; investmentCommissioned: number;
@@ -1742,14 +1779,14 @@ export interface SecurityProfile {
   aircraftCount?: number | null
   civilBulletins?: { eventId: string; on: string; source: string; region: string | null }[]
   strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
-    airRaid: InterceptionOutcome | null; missileFlight: InterceptionOutcome | null }[]
+    airRaid: InterceptionOutcome | null; navalMissile?: boolean; missileFlight: InterceptionOutcome | null }[]
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
     lastSettledMonth: string | null; lastCauseId: string | null }[]
   displacement: { originRegionId: string; hostRegionId: string; away: number;
     lastMonthDisplaced: number; lastMonthReturned: number }[]
   civilianCasualties: { regionId: string; deaths: number; injuries: number; awaitingCare: number;
     lastMonthTreated: number }[]
-  serviceLosses: { missing: number; captive: number; disabled: number; released: number; located: number
+  serviceLosses: { deserted?: number; missing: number; captive: number; disabled: number; released: number; located: number
     branch: string; personnelUnavailable: number; lastRecordedOn: string; deaths: number | null;
     injuries: number | null; recovering: number | null; returnedToService: number | null; returnedToCivilianLife: number | null }[]
   trade: TradeDocket | null
@@ -1790,6 +1827,7 @@ export interface SecurityProfile {
     politics?: { cause: string; pressure: number; months: number; regionalStrain: number
       timeline: { on: string; decision: string }[]
       responses: { countryId: string; decision: string; basis: string; on: string }[] }
+    surrender?: { country: string; kind: string; since: string; signedOn: string | null; territoryLost: number; populationLost: number }
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
     campaign?: { id: string; initiators: string[]; allies: string[]; maritimeDays: number; contactDays: number
       operation?: string | null; destination?: string | null; stagingCountry?: string | null
@@ -1800,6 +1838,8 @@ export interface SecurityProfile {
     battles: { id: string; regionId: string; region: string; status: string; activeDays: number; pauseReason?: string; openedOn: string; warId: string }[] }[]
 }
 export interface BattleDetail {
+  theatre?: { id: string; region: string; status: string; score: number; closedOn?: string | null
+    phase?: string | null; on?: string | null; disputed?: number | null; supply?: number | null }[]
   date: string; war: string; region: string; sideA: string; sideB: string; administrator: string
   sideACountryId: string; sideBCountryId: string | null; sideAFlag: string | null; sideBFlag: string | null
   objectiveA: string; objectiveB: string
@@ -1812,13 +1852,29 @@ export interface BattleDetail {
   battle: { id: string; openedOn: string; status: string; score: number; activeDays: number; calendarDays: number
     ceasefireUntil: string | null; closedOn: string | null; outcome: string | null; latest: BattleDay | null }
 }
+export interface FieldForce {
+  posture?: string; doctrine?: string; supplyRoute?: string[]; travelDays?: number
+  nightShare?: number; drones?: number; jamming?: number; airDefence?: number; airDefenceSystems?: number; escort?: number; sorties?: number
+  cutOffDays?: number; congestion?: number
+  committed: number; engaged: number; delivery: number; ammunition: number; fuel: number; parts: number
+  fatigue: number; experience: number; air: number; sea: number; recon: number; equipment: number
+  damage: number; repair: number; isolation: number; rest: number; routes: number; distance: number
+  aid: number; stress: number; desertion: number; aircraft: number; vehicles: number; guns: number; ships: number
+}
+export interface FieldFront {
+  on: string; phase: string; widthKm: number; urban: number; weather: number; terrain: number
+  intensity: number; left: FieldForce; right: FieldForce; controlA: number; controlB: number
+  populationA: number; populationB: number; disputed: number; mines: number; damage: number; civiliansAtRisk: number
+  sectors: { a: number; b: number; worksA: number; worksB: number; pocketA?: number; pocketB?: number; momentum?: number }[]
+}
 export interface BattleDay {
+  line?: FieldFront | null
   date: string; status: string; score: number; change: number; decision: string
   intensity: string | null
   participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null; deployedPersonnel: number | null }[] | null
   calculation: { previousScore: number; participation: number; readiness: number; morale: number; exhaustion: number;
     noise: number; availability: number; baseChange: number; difference: number; standingAvailability: number | null;
-    equipmentAdjustment: number; equipment: {
+    fieldAdjustment?: number; equipmentAdjustment: number; equipment: {
       category: EquipmentCategory; opposingCategory: EquipmentCategory | null; type: EquipmentType | null;
       unitsA: number | null; unitsB: number | null; sideA: number; sideB: number; adjustment: number
     }[] | null;

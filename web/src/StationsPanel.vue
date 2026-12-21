@@ -3,6 +3,8 @@ import { numberFormat, periodLabel } from './format'
 import {computed,ref} from 'vue'
 import type {ConflictEpisode, SecurityProfile} from './api'
 import {formatMoney} from './money'
+import FrontMonths from './FrontMonths.vue'
+import WarMandates from './WarMandates.vue'
 import WarCoalitions from './WarCoalitions.vue'
 
 export type StationFilters = {
@@ -118,7 +120,9 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
           <p><span>Days without fighting</span> <b>{{ e.chronicle.quietDays }}</b></p>
           <p v-if="e.chronicle.seaContactDays"><span>Days in a shared sea sector</span> <b>{{ e.chronicle.seaContactDays }}</b></p>
           <p>Pauses / resumptions <b>{{ e.chronicle.pauses }} / {{ e.chronicle.resumptions }}</b></p>
-          <template v-if="e.terms">
+          <FrontMonths v-if="e.chronicle.frontMonths?.length" :reports="e.chronicle.frontMonths" :location="location" />
+          <WarMandates v-if="e.chronicle.strategy" :strategy="e.chronicle.strategy" :episode="e" :location="location" :money="usd" />
+          <template v-else-if="e.terms">
             <h4>Campaign objectives</h4>
             <p v-for="[side, aim] in [[e.sideA, e.terms.sideA], [e.sideB, e.terms.sideB]] as const" :key="side">
               {{ side }} · <span>{{ aim.goal }}</span> <span v-if="aim.region">· {{ location(aim.region) }}</span>

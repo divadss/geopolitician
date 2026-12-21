@@ -13,7 +13,11 @@ public sealed record EquipmentOrder(string CountryId, string RegionId, Equipment
 
 public sealed record EquipmentPurchase(Guid Id, EquipmentType Type, int Quantity, int TechPower, string RegionId,
     CrewSource CrewSource, int CrewPerUnit, double CostMillions, DateOnly OrderedOn,
-    ProcurementStatus Status = ProcurementStatus.Pending, DateOnly? SettledOn = null, string? Reason = null);
+    ProcurementStatus Status = ProcurementStatus.Pending, DateOnly? SettledOn = null, string? Reason = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FieldInventory? FieldLoss { get; init; }
+}
 
 public sealed record EquipmentOffer(EquipmentType Type, MilitaryBranch Branch, double BasePriceUsdMillions, int CrewPerUnit)
 {

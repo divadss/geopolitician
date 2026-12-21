@@ -46,6 +46,29 @@ public sealed class FormationTravelTests
         Assert.Equal(0, closed(foot with { RegionId = "LYD-01" })!.Days);
     }
 
+    [Theory]
+    [InlineData("ARV-01")]
+    [InlineData("LYD-01")]
+    public void FrontAccessDoesNotOverrideABlockedLegOrBorder(string closed)
+    {
+        var world = new WorldEngine(_scenario).Create();
+        var owners = ArmyFormations.RegionOwners(_scenario);
+        var routes = new FormationRoutes(_scenario, new FormationNetwork([
+            new("ARV-02", "ARV-01"), new("ARV-01", "LYD-01")]));
+        var travel = new FormationTravel(_scenario, routes);
+        var group = new ArmyFormation("column", "ARV-02", MilitaryBranch.Land, 50,
+            new("LYD-01", world.Date.AddDays(3), "test", MarchPurpose.Deployment, ["ARV-02", "ARV-01", "LYD-01"]));
+        var state = world.Security! with { BufferRegions = [closed] };
+        var traffic = new MovementDay(_scenario, state, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
+        var stations = traffic.Stations(owners, "ARV");
+        var transit = new TransitAccess(traffic, "ARV", stations, owners, traffic.Controllers, [], false);
+        var held = travel.Advance("ARV", group, group.Movement!, true, stations, transit, traffic, world.Date,
+            1, .001, ImmutableArray.CreateBuilder<WorldEvent>(), out _);
+        Assert.Equal("ARV-02", held.RegionId);
+        Assert.Equal(1, held.Movement!.WaitingDays);
+        Assert.Equal(0, held.Movement.DistanceKm);
+    }
+
     [Fact]
     public void FullTerminalClosureStopsTravelAndReopeningResumesIt()
     {

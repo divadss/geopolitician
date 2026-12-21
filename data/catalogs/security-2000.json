@@ -225,6 +225,32 @@
   ],
   "defense": [
     {
+      "countryId": "MCO", "protectiveGuard": true, "activePersonnel": 94, "reserves": 0, "budgetShare": 0.001, "openingReadiness": 50,
+      "composition": {
+        "source": "Palace guard model. External defence by France, CIA World Factbook 1999, Monaco, Military note. Model staffing and budget.",
+        "evidence": "Estimated",
+        "services": [
+          { "branch": "Land", "personnel": 94, "reserves": 0, "infantry": 94, "budgetShare": 0.95, "personnelEvidence": "Estimated" }
+        ],
+        "presence": [
+          { "regionId": "MCO+00?", "branch": "Land", "personnel": 94 }
+        ]
+      }
+    },
+    {
+      "countryId": "VAT", "protectiveGuard": true, "activePersonnel": 100, "reserves": 0, "budgetShare": 0.08, "openingReadiness": 55,
+      "composition": {
+        "source": "Pontifical Swiss Guard, CIA World Factbook 1999, Holy See, Military note. Model staffing and budget.",
+        "evidence": "Estimated",
+        "services": [
+          { "branch": "Land", "personnel": 100, "reserves": 0, "infantry": 100, "budgetShare": 0.95, "personnelEvidence": "Estimated" }
+        ],
+        "presence": [
+          { "regionId": "VAT+00?", "branch": "Land", "personnel": 100 }
+        ]
+      }
+    },
+    {
       "countryId": "ETH", "activePersonnel": 325500, "budgetShare": 0.095069426826, "openingReadiness": 60,
       "composition": {
         "source": "Illustrative defense budget allocation. National active personnel are from World Development Indicators.",

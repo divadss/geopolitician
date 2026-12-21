@@ -109,12 +109,19 @@ internal static class MilitaryAccounting
             null, title, authority.Reason, null));
     }
 
+    // Temporarily defer part of procurement in a sustained campaign. No new
+    // appropriations: payroll and investment must still balance per service.
+    internal static double ReserveSurge(int campaignDays, double effort) =>
+        Math.Clamp((campaignDays - 60) / 180d, 0, 1) * Math.Clamp(effort, 0, 1);
+
     public static DefenseState Settle(DefenseState state, DefenseDefinition definition, DateOnly month,
-        double? spending, double workerCapacity, bool hasAuthority)
+        double? spending, double workerCapacity, bool hasAuthority, bool standDown = false, bool existential = false, int campaignDays = 0, double effort = 0, double conversion = 0,
+        string? depot = null)
     {
         var composition = state.Composition;
         var payrollShare = PayrollShare(composition);
         var payroll = spending * payrollShare;
+        var deferred = 0d;
         var active = state.ActivePersonnel;
         var reserves = state.Reserves;
         var cohorts = state.ReserveCohorts ?? [];
@@ -123,9 +130,25 @@ internal static class MilitaryAccounting
         if (definition.Mobilization is { } policy && definition.ActivePersonnel is > 0 &&
             active is { } serving && reserves is { } available)
         {
-            var mobilizing = hasAuthority && state.ActiveDaysThisMonth > 0;
-            if (mobilizing && state.Governance?.CanAuthorize != false && payroll is > 0 && state.StandingPayroll is > 0)
+            var preparing = state.Assembly != null && state.ActiveDaysThisMonth == 0;
+            var mobilizing = hasAuthority && !standDown && (existential || state.ActiveDaysThisMonth > 0 || preparing ||
+                state.Deployment?.Theatres.Any(t => t.Assigned > 0 && t.Interruption != "Ceasefire") == true);
+            if (mobilizing && state.Governance?.CanContinue != false && payroll is > 0 && state.StandingPayroll is > 0)
             {
+                var surge = state.Governance?.CanAuthorize == false || state.ActiveDaysThisMonth == 0 ? 0 :
+                    Math.Max(conversion, ReserveSurge(campaignDays, effort));
+                if (surge > 0 && composition != null && available > 0)
+                {
+                    var investment = composition.Services.Sum(s => s.Plan.BudgetShare * s.Plan.InvestmentShare);
+                    var price = Math.Max(.1, state.Service?.PriceIndex ?? 1);
+                    var needed = state.StandingPayroll.Value * price * (serving + (double)Math.Min(available,
+                        policy.MonthlyCallups * 3d)) / definition.ActivePersonnel.Value;
+                    if (investment > 0 && needed > payroll.Value)
+                    {
+                        deferred = Math.Min(.25 * surge + .35 * conversion, (needed - payroll.Value) / (spending!.Value * investment));
+                        payroll += spending * investment * deferred;
+                    }
+                }
                 var paidCapacity = definition.ActivePersonnel.Value * (payroll.Value / state.StandingPayroll.Value)
                     / Math.Max(0.1, state.Service?.PriceIndex ?? 1);
                 var laborCapacity = workerCapacity * (1 - policy.MinimumCivilianWorkforceShare);
@@ -133,17 +156,33 @@ internal static class MilitaryAccounting
                 var reservePool = composition?.Services.First(item => item.Plan.Branch == MilitaryBranch.Unallocated).Plan.Reserves ?? available;
                 var limit = state.Service is null || state.ActiveDaysThisMonth >= 15 ? policy.MonthlyCallups
                     : Math.Max(1, policy.MonthlyCallups / 2);
-                callups = Math.Min(reservePool, Math.Min(limit, (int)room));
+                if (campaignDays >= 30 && state.ActiveDaysThisMonth > 0)
+                    limit = (int)Math.Min(int.MaxValue, limit * (1 + Math.Min(.75, campaignDays / 240d)));
+                if (effort > 0) limit = (int)Math.Min(int.MaxValue, limit * (1 + effort));
+                if (existential || conversion >= .45)
+                    limit = (int)Math.Min(int.MaxValue, Math.Max(limit, (2 + 3 * conversion) * policy.MonthlyCallups));
+                if (surge > 0) limit = (int)Math.Min(int.MaxValue, limit * (1 + .5 * surge));
+                // Training and returning an existing cohort are covered by the current
+                // mandate. Expanding the payroll still needs fresh authorization.
+                if (preparing) limit = Math.Min(limit, Math.Max(1, policy.MonthlyCallups / 4));
+                if ((effort > 0 || existential || preparing) && composition != null)
+                    composition = RotateReservists(composition, ref cohorts, month, true, limit, depot);
+                if (state.Governance?.CanAuthorize != false)
+                    callups = Math.Min(reservePool, Math.Min(limit, (int)room));
                 if (callups > 0) cohorts = cohorts.Add(new(month, callups));
             }
             else if (!mobilizing)
             {
+                if (composition != null && cohorts.Any(c => c.Assigned > 0))
+                    composition = RotateReservists(composition, ref cohorts, month, false, policy.MonthlyReleases);
                 var remaining = ImmutableArray.CreateBuilder<ReserveCohort>();
                 foreach (var cohort in cohorts)
                 {
                     var monthsServed = (month.Year - cohort.CalledOn.Year) * 12 + month.Month - cohort.CalledOn.Month;
-                    var discharged = hasAuthority && monthsServed < (policy.CommitmentMonths ?? 0) ? 0
-                        : Math.Min(cohort.Personnel, policy.MonthlyReleases - releases);
+                    var discharged = hasAuthority && !standDown && monthsServed < (policy.CommitmentMonths ?? 0) ? 0
+                        : Math.Min(cohort.Personnel - cohort.Assigned, Math.Max(0, Math.Min(serving, composition?.UnassignedPersonnel ?? serving) - releases));
+                    discharged = Math.Min(discharged, (int)Math.Min(int.MaxValue,
+                        policy.MonthlyReleases * (standDown ? 2L : 1L)) - releases);
                     releases += discharged;
                     if (discharged < cohort.Personnel) remaining.Add(cohort with { Personnel = cohort.Personnel - discharged });
                 }
@@ -166,14 +205,17 @@ internal static class MilitaryAccounting
                 {
                     Plan = plan,
                     Spent = spent,
-                    Payroll = spent * plan.PayrollShare,
+                    Payroll = spent * (plan.PayrollShare + plan.InvestmentShare * deferred),
                     Operations = spent * (1 - plan.PayrollShare - plan.InvestmentShare),
-                    Investment = spent * plan.InvestmentShare,
+                    Investment = spent * plan.InvestmentShare * (1 - deferred),
                     SpentYearAgo = comparison?.BranchSpending.GetValueOrDefault(plan.Branch)
                 };
             }).ToImmutableArray();
             composition = composition with { Services = services, UnassignedPersonnel = composition.UnassignedPersonnel + callups - releases };
             if (hasAuthority && spending > 0) composition = AssignStaff(composition, definition, month);
+            if (campaignDays >= 30 && !standDown && state.ActiveDaysThisMonth > 0 && hasAuthority &&
+                spending > 0 && state.Governance?.CanContinue != false)
+                composition = Replenish(composition, month, cohorts.Sum(c => c.Personnel - c.Assigned), campaignDays, depot);
         }
         return state with
         {
@@ -190,6 +232,113 @@ internal static class MilitaryAccounting
             SpendingYearAgo = comparison?.Spending
         };
     }
+
+    // Only trained cohorts move to field units. The reverse transfer is limited
+    // to available home personnel so demobilization cannot empty a deployed unit.
+    internal static MilitaryCompositionState RotateReservists(MilitaryCompositionState composition,
+        ref ImmutableArray<ReserveCohort> cohorts, DateOnly month, bool assign, int limit, string? depot = null)
+    {
+        if (cohorts.IsEmpty || composition.Formations is not { } roster) return composition;
+        var land = composition.Services.FirstOrDefault(x => x.Plan.Branch == MilitaryBranch.Land)?.Plan;
+        var pool = composition.Services.FirstOrDefault(x => x.Plan.Branch == MilitaryBranch.Unallocated)?.Plan;
+        if (land?.Personnel == null || pool?.Personnel == null) return composition;
+        var home = roster.Where(g => g.Branch == MilitaryBranch.Land && g.RegionId == g.Home &&
+            g.Mission == null && g.Movement == null && g.DetachmentOf == null && g.EquipmentPurchaseId == null)
+            .MaxBy(g => g.Personnel);
+        if (home == null && assign && depot != null)
+        {
+            home = ReplacementUnit(depot, month);
+            if (roster.Any(g => g.Id == home.Id)) return composition;
+            roster = roster.Add(home);
+        }
+        if (home == null) return composition;
+        var room = Math.Min(limit, assign ? Math.Min(pool.Personnel.Value, composition.UnassignedPersonnel ?? 0)
+            : Math.Min(home.Personnel - 1, land.Personnel.Value));
+        var moved = 0;
+        var updated = cohorts.ToBuilder();
+        for (var i = 0; i < updated.Count && moved < room; i++)
+        {
+            var c = updated[i];
+            if (c.CalledOn >= month) continue;
+            var count = Math.Min(room - moved, assign ? c.Personnel - c.Assigned : c.Assigned);
+            updated[i] = c with { Assigned = c.Assigned + (assign ? count : -count) };
+            moved += count;
+        }
+        if (moved == 0) return composition;
+        cohorts = updated.ToImmutable();
+        var delta = assign ? moved : -moved;
+        var replacement = home with
+        {
+            Personnel = home.Personnel + delta,
+            Experience = assign ? home.Experience * home.Personnel / (home.Personnel + moved) : home.Experience
+        };
+        roster = roster.Replace(home, replacement);
+        // Trained cohorts can form independent columns. Keep one cadre at the depot.
+        if (assign && moved >= 6000 && depot != null && home.Personnel > 0)
+        {
+            var unit = ReplacementUnit(depot, month);
+            if (!roster.Any(g => g.Id == unit.Id))
+            {
+                roster = roster.Replace(replacement, home);
+                var count = Math.Min(6, moved / 3000);
+                for (var i = 0; i < count; i++)
+                    roster = roster.Add(unit with { Id = unit.Id + "/" + i, Personnel = moved / count + (i < moved % count ? 1 : 0) });
+            }
+        }
+        return ArmyFormations.Apply(composition, roster, month) with
+        {
+            UnassignedPersonnel = composition.UnassignedPersonnel - delta,
+            Services = [.. composition.Services.Select(s => s.Plan.Branch switch
+            {
+                MilitaryBranch.Unallocated => s with { Plan = s.Plan with { Personnel = s.Plan.Personnel - delta } },
+                MilitaryBranch.Land => s with { Plan = s.Plan with { Personnel = s.Plan.Personnel + delta,
+                    Infantry = s.Plan.Infantry is { } infantry ? Math.Min(land.Personnel.Value + delta, infantry) : null } },
+                _ => s
+            })]
+        };
+    }
+
+    // Assign trained personnel at home. Fresh callups remain in the unallocated
+    // reserve pool until qualified. Neither headcount nor branch budgets increase here.
+    internal static MilitaryCompositionState Replenish(MilitaryCompositionState composition, DateOnly month,
+        int mobilized, int campaignDays, string? depot = null)
+    {
+        if (composition.Formations is not { } roster || composition.UnassignedPersonnel is not > 0) return composition;
+        var available = Math.Max(0, composition.UnassignedPersonnel.Value - mobilized);
+        var groups = roster.ToBuilder();
+        var assigned = 0;
+        foreach (var service in composition.Services)
+        {
+            if (service.Plan.Branch == MilitaryBranch.Unallocated || service.Plan.Personnel is not > 0) continue;
+            var count = service.Plan.Personnel.Value;
+            var gap = count - groups.Where(g => g.Branch == service.Plan.Branch).Sum(g => g.Personnel);
+            var quota = (int)Math.Ceiling(count * Math.Min(.035, campaignDays / 9000d));
+            var amount = Math.Min(available - assigned, Math.Min(quota, gap));
+            if (amount <= 0) continue;
+            var home = groups.Where(g => g.Branch == service.Plan.Branch && g.Mission == null &&
+                g.Movement == null && g.RegionId == g.Home && g.DetachmentOf == null && g.EquipmentPurchaseId == null)
+                .MaxBy(g => g.Personnel);
+            if (home == null && depot != null && service.Plan.Branch == MilitaryBranch.Land)
+            {
+                home = ReplacementUnit(depot, month);
+                if (groups.Any(g => g.Id == home.Id)) continue;
+                groups.Add(home);
+            }
+            if (home == null) continue;
+            groups[groups.IndexOf(home)] = home with
+            {
+                Personnel = home.Personnel + amount,
+                Experience = home.Experience * home.Personnel / (home.Personnel + amount)
+            };
+            assigned += amount;
+        }
+        return assigned == 0 ? composition : ArmyFormations.Apply(composition, groups, month) with
+        { UnassignedPersonnel = composition.UnassignedPersonnel - assigned };
+    }
+
+    private static ArmyFormation ReplacementUnit(string depot, DateOnly month) =>
+        new($"replacement/{depot}/{month:yyyyMM}", depot, MilitaryBranch.Land, 0, HomeRegionId: depot,
+            Mobility: GroundMobility.Infantry);
 
     internal static BranchAssignment? StaffReview(MilitaryCompositionState composition, DateOnly month)
     {

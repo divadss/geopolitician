@@ -1,0 +1,199 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void CampaignScaleNeverUsesAFallbackCrewQuotaToGeneratePrisoners()
+    {
+        Assert.Equal(0, ConflictRecoveryCalendar.CapturedOnSurrender(230, 1, 0));
+        Assert.Equal(80, ConflictRecoveryCalendar.CapturedOnSurrender(120, 40, 100));
+        Assert.Equal(0, ConflictRecoveryCalendar.CapturedOnSurrender(30, 40, 100));
+    }
+
+    [Fact]
+    public void CampaignScaleRebuildsAHomeFormationOnlyWithActualReplacements()
+    {
+        var force = February.Value.Security!.Defense.Single(f => f.CountryId == "USA");
+        var source = force.Composition!;
+        var roster = ArmyFormations.For(source).Where(g => g.Branch != MilitaryBranch.Land);
+        var reserve = ArmyFormations.Apply(source, roster, Scenario.Start) with { UnassignedPersonnel = 800 };
+        var trained = MilitaryAccounting.Replenish(reserve, Scenario.Start, 300, 240, "US-CA");
+        var unit = Assert.Single(ArmyFormations.For(trained), g => g.Branch == MilitaryBranch.Land);
+        Assert.Equal("US-CA", unit.RegionId);
+        Assert.Equal(500, unit.Personnel);
+        Assert.Equal(300, trained.UnassignedPersonnel);
+        Assert.Equal(0, unit.Experience);
+        Assert.Equal(reserve.Services, trained.Services);
+        var untrained = MilitaryAccounting.Replenish(reserve, Scenario.Start, 800, 240, "US-CA");
+        Assert.DoesNotContain(ArmyFormations.For(untrained), g => g.Branch == MilitaryBranch.Land);
+    }
+
+    [Fact]
+    public void CampaignScaleRepeatedAssaultRequiresRegroupingButHasNoAttemptCap()
+    {
+        var date = Scenario.Start.AddYears(2);
+        var last = CampaignAfterBattle(date, false, 180).Battles.Single();
+        var previous = Enumerable.Range(0, 5).Select(i => last with
+        { Id = $"attempt-{i}", ClosedOn = date.AddDays(-180 - 90 * i) }).ToArray();
+        Assert.True(FieldOperations.Regrouped(previous, date, 20));
+        Assert.False(FieldOperations.Regrouped(previous, date.AddDays(-90), 20));
+        Assert.False(FieldOperations.Regrouped(previous.Append(last with { ClosedOn = null }), date, 20));
+        var limited = last.Line!;
+        Assert.True(ConflictImpacts.CivilReach(limited, 100000) < ConflictImpacts.CivilReach(limited, 500));
+    }
+
+    [Fact]
+    public void CampaignScaleReflectsGeographyAndMobilization()
+    {
+        var links = Scenario.Security!.FormationNetwork!.Links;
+        Assert.True(links.Count(l => l.BorderKm > 0) > 8000);
+        Assert.DoesNotContain(links, l => l.SeaCrossing && l.BorderKm.HasValue);
+        Assert.Equal(100, FieldOperations.Frontage(100, 0, 130, 0, 1));
+        var wide = FieldOperations.Frontage(100, 250, 180, 0, 1);
+        Assert.True(wide > FieldOperations.Frontage(100, 250, 12, 0, 1));
+        Assert.True(wide > FieldOperations.Frontage(100, 250, 180, 1, 1));
+        Assert.True(wide > FieldOperations.Frontage(100, 25, 180, 0, 1));
+    }
+
+    [Fact]
+    public void CampaignScaleCombinesThreatAndAttritionAndRelaxesAfterPeace()
+    {
+        var war = CampaignAfterBattle(Scenario.Start.AddYears(1), false, 75);
+        var history = war.Chronicle! with { FrontDays = 220 };
+        var strategy = history.Strategy!;
+        var m = strategy.Members[0] with { StalledMonths = 4, Threat = .9 };
+        var changed = strategy with { Members = [m, strategy.Members[1]], Scale = "Total war" };
+        var mode = WarDynamics.Character(war, changed, history);
+        Assert.True(mode.HasFlag(WarCharacter.Attrition | WarCharacter.Existential | WarCharacter.Total | WarCharacter.Territorial));
+        Assert.False(WarDynamics.Character(war, changed, history with { QuietDays = 60 }).HasFlag(WarCharacter.Attrition));
+        var effort = WarDynamics.Conversion(m, .9, history, 1, 0, 60);
+        Assert.True(effort > 0);
+        Assert.True(WarDynamics.Conversion(m with { WarEconomy = effort }, .9,
+            history with { QuietDays = 90 }, 1, 0, 65) < effort);
+        Assert.True(WarDynamics.Messaging(m, .8, 1, 25) > WarDynamics.Messaging(m, 0, 1, 85));
+        Assert.True(WarDynamics.Shortage(m with { Killed = 10000 }, null, 90) > WarDynamics.Shortage(m, null, 90));
+        Assert.True(WarDynamics.HoldOut(m.Primary, true, 55, .1, 30, 65, history, 1));
+        Assert.False(WarDynamics.HoldOut(m.Primary, true, 55, .1, 75, 65, history, 1));
+        Assert.False(WarDynamics.HoldOut(m.Primary, true, 95, .1, 20, 65, history, 1));
+    }
+
+    [Fact]
+    public void CampaignScaleSurrenderExcludesUnopposedAndOnlyCountsThePartnersShareOnce()
+    {
+        var force = SuppliedLine() with { Engaged = 10000, Committed = 12000, CutOffDays = 14, Ammunition = .1, Delivery = .1 };
+        var front = new FieldFront(Scenario.Start, "Encirclement", 0, 100, .4, 1, .2, .55, force, force,
+            [new(.3, .7, .1, .1) { PocketA = 14, EngagedA = 4000 }], 0, 0, 0);
+        var member = new BattleParticipation("IRQ", ConflictSide.A, 1, 50, 50, DeployedPersonnel: 6000);
+        int Captured(FieldFront line) => ConflictRecoveryCalendar.Surrendered(line, member);
+        Assert.InRange(Captured(front), 500, 5000);
+        Assert.Equal(0, Captured(front with { Phase = "Unopposed" }));
+        Assert.Equal(0, Captured(front with { Left = force with { CutOffDays = 15 } }));
+        Assert.InRange(Captured(front with { Left = force with { CutOffDays = 0 } }), 200, 2000);
+    }
+
+    [Fact]
+    public void CampaignScaleMarchAndGarrisonRiskRequireActualPresence()
+    {
+        var move = new FormationMovement("B", Scenario.Start.AddDays(10), "move", MarchPurpose.Deployment);
+        var group = new ArmyFormation("column", "A", MilitaryBranch.Land, 90, move);
+        var roster = ImmutableArray.Create(group, group with { Id = "home", Movement = null }).ToBuilder();
+        var claim = new ConflictRecoveryCalendar.CrewClaim("conflict", "IRQ", MilitaryBranch.Land, 12,
+            .06, "A", Cause: "march", Formation: "column");
+        Assert.Equal(0, ConflictRecoveryCalendar.RemoveCrew(roster, claim with { Formation = "home" }));
+        Assert.Equal(12, ConflictRecoveryCalendar.RemoveCrew(roster, claim));
+        Assert.Equal(78, roster[0].Personnel);
+        Assert.Equal(90, roster[1].Personnel);
+        Assert.Equal(0, ConflictRecoveryCalendar.GuerrillaRisk(0, true, 70, 100));
+        Assert.True(ConflictRecoveryCalendar.GuerrillaRisk(.8, true, 70, 100) >
+            ConflictRecoveryCalendar.GuerrillaRisk(.8, false, 70, 10));
+    }
+
+    [Fact]
+    public void CampaignScaleOccupationDebitsOnlyTheActualGarrisonWithoutAnOpenBattle()
+    {
+        var world = February.Value;
+        var date = world.Date.AddDays(364 - world.Date.DayNumber % 7);
+        var war = CampaignAfterBattle(date, true, 120);
+        var front = war.Battles.Single();
+        var force = world.Security!.Defense.Single(f => f.CountryId == "IRQ");
+        var roster = ArmyFormations.For(force.Composition!);
+        var field = roster.Where(g => g.Branch == MilitaryBranch.Land).MaxBy(g => g.Personnel)!;
+        var assigned = field with { RegionId = front.RegionId, Mission = new(front.Id, front.RegionId, false) };
+        var occupied = new RegionalOccupation(front.RegionId, "KWT", "IRQ", war.Id, war.Id, front.Id,
+            front.ClosedOn!.Value)
+        { Resistance = .95, Disrupted = true };
+        var state = world.Security with
+        {
+            Defense = [force with { Composition = ArmyFormations.Apply(force.Composition!, roster.Replace(field, assigned), date) }],
+            Disputes = [war],
+            Occupations = [occupied],
+            BattleUpdates = [],
+            ServiceLosses = [],
+            ServiceRecovery = [],
+            StrategicHistory = []
+        };
+        var calendar = new ConflictRecoveryCalendar(Scenario, Scenario.Security!);
+        var changes = new List<ServiceChange>();
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var after = calendar.CountServiceLosses(state, date, events, null, changes, state);
+        var report = Assert.Single(changes, c => c.Cause == "occupation");
+        Assert.Equal(war.Id, report.Dispute);
+        var loss = Assert.Single(after.ServiceLosses!.Value);
+        Assert.True(loss.PersonnelUnavailable > 0);
+        Assert.Equal(0, loss.Captive);
+        Assert.Equal(force.ActivePersonnel - loss.PersonnelUnavailable, after.Defense[0].ActivePersonnel);
+        Assert.Equal(assigned.Personnel - loss.PersonnelUnavailable,
+            ArmyFormations.For(after.Defense[0].Composition!).Single(g => g.Id == field.Id).Personnel);
+        var released = state with { Occupations = [occupied with { WithdrawalOn = date }] };
+        Assert.Same(released, calendar.CountServiceLosses(released, date, events, null, [], released));
+    }
+
+    [Fact]
+    public void CampaignScaleCivilMortalityIsPartOfOrdinaryDeathsAndAssignedOnce()
+    {
+        var world = February.Value;
+        var date = world.Date;
+        var war = CampaignAfterBattle(date, false, 65);
+        var region = war.Battles[0].RegionId;
+        var state = world.Security! with
+        {
+            Disputes = [war],
+            CivilianImpacts = [new(region, 28, [], 1, ServiceDisruption: .75, CareCollapse: .7,
+                WarExposure: ImmutableDictionary<string, double>.Empty.Add(war.Id, 1))],
+            VitalBalances = null
+        };
+        var calendar = new ConflictRecoveryCalendar(Scenario, Scenario.Security!);
+        var next = calendar.SettleVitalBalances(state, date, null);
+        var normal = calendar.SettleVitalBalances(state with { CivilianImpacts = [] }, date, null);
+        var local = next.VitalBalances!.Value.Single(b => b.RegionId == region);
+        var peaceful = normal.VitalBalances!.Value.Single(b => b.RegionId == region);
+        Assert.True(local.IndirectDeaths > 0);
+        Assert.Equal(local.LastMonthDeaths - peaceful.LastMonthDeaths, local.IndirectDeaths);
+        Assert.Equal(local.IndirectDeaths, next.Disputes[0].Chronicle!.IndirectDeaths);
+        Assert.Equal(war.Chronicle!.CivilDeaths, next.Disputes[0].Chronicle!.CivilDeaths);
+        var saved = JsonSerializer.Deserialize<RegionalVitalBalance>(JsonSerializer.Serialize(local))!;
+        Assert.True(ConflictRecoveryCalendar.GenerationGap(saved.DeferredBirths, date.Year + 25) > 0);
+        Assert.Equal(0, ConflictRecoveryCalendar.GenerationGap(saved.DeferredBirths, date.Year + 42));
+        var shares = new Dictionary<string, long>();
+        ConflictRecoveryCalendar.ShareIndirect(shares, ImmutableDictionary<string, double>.Empty.Add("A", 3).Add("B", 2), 17);
+        Assert.Equal(17, shares.Values.Sum());
+        Assert.True(shares["A"] > shares["B"]);
+    }
+
+    [Fact]
+    public void CampaignScaleHungerRequiresDisruptionAndDiseaseRespondsToCare()
+    {
+        var impact = new ConflictImpactState("A", 30, [], 1, ServiceDisruption: .9);
+        var well = ConflictRecoveryCalendar.CivilCrisis(impact, null, 0, 1);
+        var bad = ConflictRecoveryCalendar.CivilCrisis(impact, null, .9, .1);
+        Assert.Equal(0, well.Hunger);
+        Assert.Equal(0, well.Outbreak);
+        Assert.True(bad.Hunger > .5 && bad.Outbreak > 0 && bad.Mortality > well.Mortality);
+        Assert.Equal(0, ConflictRecoveryCalendar.CivilCrisis(null, null, 1, 0).Mortality);
+    }
+}

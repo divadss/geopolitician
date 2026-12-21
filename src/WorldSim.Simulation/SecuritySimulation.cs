@@ -11,11 +11,13 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
 
 internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefinition definition, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
+    private readonly WarStrategyCalendar? _strategy = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly CarrierAviation _carriers = new(scenario, definition);
     private readonly IntelligenceCalendar? _intelligence = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly StationCalendar? _stations = scenario.Id == "world-2000" ? new(scenario) : null;
     private readonly OverseasCalendar? _overseas = scenario is { Id: "world-2000", GlobalCalibration: true } &&
         definition.FormationNetwork != null ? new(scenario) : null;
+    private readonly FieldOperations? _field = scenario.Id == "world-2000" && definition.FormationNetwork is { } grid ? new(scenario, grid) : null;
     private readonly ConflictEvolution? _evolution = scenario.Id == "world-2000" ? new(scenario, tuning) : null;
     private readonly DefenseIndustryMarket? _industry = scenario is { GlobalCalibration: true, Id: "world-2000" }
         ? new(scenario) : null;
@@ -103,8 +105,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (_sanctions is not null) state = _sanctions.Advance(state, scenario.Start, null, null);
         if (_intelligence != null) state = _intelligence.Advance(state, governments, scenario.Start, null);
         if (_geopolitics != null)
-            state = state with { Geopolitics = _geopolitics.Review(state, governments, defense, scenario.Start,
-                null, null, ImmutableArray.CreateBuilder<WorldEvent>()) };
+            state = state with
+            {
+                Geopolitics = _geopolitics.Review(state, governments, defense, scenario.Start,
+                null, null, ImmutableArray.CreateBuilder<WorldEvent>())
+            };
         return _carriers.Update(_transport?.Advance(state, governments, scenario.Start) ?? state, scenario.Start);
     }
 
@@ -277,8 +282,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
 
-    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null, IReadOnlyDictionary<string, DistrictProfile>? districts = null) =>
-        _recovery?.SettleVitalBalances(security, month, migration, countries, districts) ?? security;
+    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null, IReadOnlyDictionary<string, DistrictProfile>? districts = null,
+        IReadOnlyList<RegionState>? local = null) =>
+        _recovery?.SettleVitalBalances(security, month, migration, countries, districts, local) ?? security;
 
     public (SecurityState State, Dictionary<string, DefenseAllocation> Regions) Close(SecurityState state, DateOnly month,
         WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence,
@@ -323,7 +329,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     !forces.TryGetValue(zone.Controller, out var occupier)) continue;
                 var stationed = (occupier.Composition?.Presence ?? []).Concat(occupier.RegionalStaff ?? [])
                     .Where(p => p.RegionId == zone.RegionId).Sum(p => (double)p.Personnel);
-                var share = Math.Min(1, stationed / Math.Max(1, .05 * (occupier.ActivePersonnel ?? 0)));
+                var normal = .05 * (occupier.ActivePersonnel ?? 0);
+                var share = Math.Min(1, stationed / Math.Max(1, Math.Min(normal, _field?.Capacity(zone.RegionId) ?? int.MaxValue)));
                 var resistance = CampaignEconomy.Resistance(zone.Resistance, region.Satisfaction,
                     .5 * (region.HealthCoverage + region.EducationCoverage), share);
                 var disruption = resistance > .25 && RandomEventCalendar.Sample(scenario.EventSeed, month,
@@ -337,10 +344,26 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             state = state with { Occupations = revised.MoveToImmutable() };
         }
         var administration = (state.Occupations ?? []).ToLookup(o => o.Controller);
+        static IEnumerable<string> Participants(DisputeState war) => war.Members().Select(p => p.CountryId)
+            .Append(war.SideA).Append(war.SideB);
+        var conversion = state.Disputes.Where(w => w.PeaceOn == null && !WarStrategyCalendar.Paused(w))
+            .SelectMany(w => w.Chronicle?.Strategy?.Members ?? []).Where(m => m.Left == null)
+            .GroupBy(m => m.Country).ToDictionary(g => g.Key, g => g.Max(m => m.WarEconomy));
+        var effort = state.Disputes.Where(w => WarEffort.Pressure(w) > 0)
+            .SelectMany(w => Participants(w).Select(id => (id, Level: WarEffort.Pressure(w) *
+                (id == w.SideA || id == w.SideB || w.Partners?.Any(p => p.CountryId == id && p.JointDeclaration) == true ? 1 : .4))))
+            .GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.Max(x => x.Level));
+        var standingDown = state.Disputes.Where(w => w.PeaceOn != null && w.PeaceOn <= date &&
+            date.DayNumber - w.PeaceOn.Value.DayNumber < 90).SelectMany(Participants).ToHashSet();
+        standingDown.ExceptWith(state.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null).SelectMany(Participants));
         var defense = state.Defense.Select(item =>
         {
             var hasAuthority = activeGovernments.Contains(item.CountryId);
             var utilization = tuning?.Invoke(month).DefenseUtilization ?? .75;
+            var industry = conversion.GetValueOrDefault(item.CountryId);
+            var mobilization = item.ActiveDaysThisMonth > 0 || item.Deployment?.Theatres.Any(t => t.Assigned > 0) == true
+                ? effort.GetValueOrDefault(item.CountryId) : item.Assembly != null ? .18 : 0;
+            utilization += (1 - utilization) * mobilization;
             var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;
             var country = _countries[item.CountryId];
@@ -378,7 +401,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     Gap(r => r.EducationCoverage), Gap(r => r.HealthCoverage), Math.Clamp(infrastructure, 0, 1),
                     accountable.Select((r, i) => outputs[r.Id] * fiscalQuote / localQuotes[i]).Sum(),
                     navalRates![country.CurrencyId], hasAuthority && nominal > 0 &&
-                    input.BudgetRevisions?.Any(r => r.ApprovedOn == month.AddMonths(1)) != true, events);
+                    input.BudgetRevisions?.Any(r => r.ApprovedOn == month.AddMonths(1)) != true, events, industry);
                 reviews.Add(item.CountryId, review);
                 spending += review.Vote?.Approved ?? 0;
             }
@@ -388,7 +411,24 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 input.BranchAssignments is not { Length: > 0 } && item.Composition != null &&
                 MilitaryAccounting.StaffReview(item.Composition, month) is { } assignment)
                 input = input with { BranchAssignments = [assignment] };
-            var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority);
+            var existential = state.Disputes.Any(w => w.PeaceOn == null &&
+                w.Chronicle?.Strategy?.Members.Any(m => m.Country == item.CountryId && m.Left == null && m.Primary.Priority >= 96) == true);
+            var campaignDays = _field == null || item.ActiveDaysThisMonth == 0 ? 0 :
+                state.Disputes.Where(w => w.PeaceOn == null && w.WarSince != null && w.Initiator != null &&
+                    w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null && b.Line is { LimitedTheatre: false } &&
+                        (b.LocalParties == null ? w.Involves(item.CountryId) :
+                            b.LocalParties.SideA == item.CountryId || b.LocalParties.SideB == item.CountryId)))
+                    .Select(w => w.Chronicle?.FrontDays ?? 0).DefaultIfEmpty().Max();
+            var depot = campaignDays < 30 ? null : country.Regions
+                .Where(r => controllers.GetValueOrDefault(r.Id, country.Id) == country.Id &&
+                    !(state.BufferRegions ?? []).Contains(r.Id) && !state.Disputes.Any(w =>
+                        w.PeaceOn == null && w.Battles.Any(b => b.RegionId == r.Id && b.ClosedOn == null)))
+                .MaxBy(r => r.Population)?.Id;
+            var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority,
+                _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot);
+            if (next.LastReleases > 0 && standingDown.Contains(item.CountryId))
+                events.Add(new($"{date:yyyyMMdd}/demobilization/{item.CountryId}", "demobilization", date,
+                    item.CountryId, null, "Postwar demobilization", FormattableString.Invariant($"{next.LastReleases} returned to reserve."), null));
             if (scenario.GlobalCalibration && next.Composition?.LastStaffingChange == month)
                 events.Add(new($"{date:yyyyMMdd}/staff_review/{item.CountryId}", "staff_review", date, item.CountryId,
                     null, "Staffing review completed", "Unposted staff changed departments within the existing payroll.", null));
@@ -428,10 +468,15 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_industry != null)
             {
                 var zones = administration[item.CountryId];
-                var burden = Math.Min(1, zones.Sum(o => .07 + .24 * o.Resistance + (o.Disrupted ? .14 : 0)));
+                var burden = Math.Min(1, zones.Sum(o =>
+                {
+                    var scale = _field?.Capacity(o.RegionId) is { } capacity
+                        ? Math.Min(1, capacity / Math.Max(1, .05 * (item.ActivePersonnel ?? 0))) : 1;
+                    return scale * (.07 + .24 * o.Resistance + (o.Disrupted ? .14 : 0));
+                }));
                 var active = Math.Clamp((item.ActiveDaysThisMonth - item.ActivityDiscount) / days, 0, 1);
                 var funding = (spending ?? 0) / Math.Max(.001, item.ApprovedMonthlyBudget ?? 0);
-                var stores = CampaignEconomy.Stores(item, active, funding, government.Development?.InputCoverage ?? 1,
+                var stores = CampaignEconomy.Stores(item, Math.Max(active, mobilization * .8), funding, government.Development?.InputCoverage ?? 1,
                     burden, zones.Select(o => o.Resistance).DefaultIfEmpty().Max(),
                     NationalPlanning.Weight(government.Progress?.Course, "Security"));
                 // Earmark operating funds within the already posted appropriation.
@@ -501,7 +546,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         : throw new InvalidOperationException("Only local formation reorganization is supported.");
 
     public SecurityState Advance(SecurityState state, ImmutableArray<CountryState> countries, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events, MigrationState? migration = null, RegionState[]? regions = null, CivilTransportState? civil = null,
+        ImmutableArray<WorldEvent>.Builder events, MigrationState? migration = null, IReadOnlyList<RegionState>? regions = null, CivilTransportState? civil = null,
         ImmutableArray<CurrencyState> currencies = default, ConstitutionalState? constitution = null)
     {
         var existing = state.Disputes.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
@@ -514,10 +559,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 starts ? "Regional accessibility is restricted" : "Regional accessibility restriction expires",
                 restriction.Reason, cause));
         }
+        var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        // Keep the opening base register and the initial formations in sync.
+        // Post border detachments on the first operational day, before movement.
+        if (_field != null && date.DayNumber == scenario.Start.DayNumber + 1)
+            state = _field.OpeningContact(state, date);
+        state = ConflictRecoveryCalendar.AdvanceServiceRecovery(state, governments, date, events);
         var disputes = state.Disputes.AddRange(definition.Disputes.Where(item => !existing.Contains(item.Id))
             .Select(item => OpenDispute(item, date)));
-        var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
-        state = ConflictRecoveryCalendar.AdvanceServiceRecovery(state, governments, date, events);
         var forces = state.Defense.Select(item =>
         {
             var input = _defense[item.CountryId];
@@ -556,8 +605,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             disputes = state.Disputes;
         }
         if (date.Day == 1 && _geopolitics != null)
-            state = state with { Geopolitics = _geopolitics.Review(state with { Disputes = disputes },
-                governments, defense, date, constitution, regions, events) };
+            state = state with
+            {
+                Geopolitics = _geopolitics.Review(state with { Disputes = disputes },
+                governments, defense, date, constitution, regions, events)
+            };
         var review = (date.DayNumber - scenario.Start.DayNumber) % 7 == 0;
         var bilateralIssues = scenario.GlobalCalibration && (date.Day == 1 || review) ? new BilateralIssues(definition, state, date) : null;
         if (_calendar is not null && date.Day == 1)
@@ -565,6 +617,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var observations = regions?.ToDictionary(r => r.Id, StringComparer.Ordinal);
             disputes = [.. disputes.Select(dispute => _calendar.Review(dispute, state, governments, defense, bilateralIssues!, date, events, observations))];
         }
+        if (_strategy != null && date.Day == 1)
+            disputes = [.. disputes.Select(d => _strategy.Review(d, state, governments, defense, date, events))];
         if (scenario.Id == "world-2000" && date.Day == 1)
             disputes = [.. disputes.Select(d => CoalitionSettlement.Review(d, governments, defense, date, events))];
         var coalitions = scenario.Id == "world-2000" && (review || date.Day == 1 || disputes.Any(d => CoalitionDiplomacy.Due(d, date)))
@@ -582,24 +636,86 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         })];
         (disputes, var ceasefireOffers) = CeasefireNegotiations.Advance(disputes, state.CeasefireOffers, governments, date, events);
         state = state with { CeasefireOffers = ceasefireOffers };
-        if (_overseas != null) disputes = _overseas.Link(disputes, state, date, events);
+        if (_overseas != null)
+        {
+            disputes = _overseas.Link(disputes, state, date, events);
+            disputes = _overseas.Theatres(disputes, state, defense, date, events);
+        }
         disputes = RegionalConflicts(disputes, governments, defense, date, events);
+        var islandReview = review && (state.Occupations ?? []).Any(o =>
+            PopulationScope.Separate(o.Sovereign, o.RegionId) && o.CessionOn == null && o.WithdrawalOn == null);
+        if (_field != null && disputes.Any(d => d.PeaceOn == null && d.WarSince != null &&
+            (islandReview || date.Day == 1 || FieldOperations.NeedsApproach(d, date) ||
+             review && FieldOperations.ReviewAfterBattle(d, date))))
+        {
+            var currentFronts = state with { Disputes = disputes, Defense = forces };
+            var rear = new MovementDay(scenario, currentFronts, governments, date, civil, _transport?.RegionalLosses(state));
+            var busy = disputes.Where(d => d.PeaceOn == null).SelectMany(d => d.Battles)
+                .Where(b => b.ClosedOn == null).Select(b => b.RegionId).ToHashSet();
+            disputes = [.. disputes.Select(d =>
+            {
+                if (!_disputes[d.Id].Modeled) return d;
+                if (FieldOperations.NeedsApproach(d, date)) return _field.Approach(d, state, date, events, rear);
+                if (islandReview || date.Day == 1)
+                {
+                    var relief = _field.IslandRelief(d, state, rear, events);
+                    if (!ReferenceEquals(relief, d)) return relief;
+                }
+                if (review || date.Day == 1)
+                {
+                    var next = _field.FollowUp(d, currentFronts, rear, events, busy);
+                    if (!ReferenceEquals(next, d)) return next;
+                }
+                if (date.Day != 1) return d;
+                var redirected = _field.Redirect(d, state, rear, events);
+                return ReferenceEquals(redirected, d) ? _field.Expand(d, state, date, events, rear) : redirected;
+            })];
+        }
+        if (_field != null && review)
+            disputes = [.. disputes.Select(d => _field.ReviewCommand(d, state, constitution, governments, defense, date, events))];
         var plans = disputes.Select(dispute =>
         {
             var input = _disputes[dispute.Id];
             var trustA = review ? _aid?.RecipientTrust(state, date, dispute.SideA, dispute.SideB) ?? 0 : 0;
             var trustB = review ? _aid?.RecipientTrust(state, date, dispute.SideB, dispute.SideA) ?? 0 : 0;
-            return PlanDispute(input, dispute, governments, defense, trustA, trustB, review, date, events, bilateralIssues, state.NuclearAffairs, coalitions);
+            return PlanDispute(input, dispute, governments, defense, trustA, trustB, review, date, events, bilateralIssues, state, coalitions);
         }).ToArray();
         // A shared settlement needs consent from all active delegations.
         foreach (var group in plans.Index().Where(x => x.Item.State is { Campaign: not null, PeaceOn: null })
             .GroupBy(x => x.Item.State.Campaign!.Id))
             if (group.Any(x => !x.Item.Peace))
-                foreach (var (index, plan) in group.Where(x => !x.Item.Lapsed)) plans[index] = plan with { Peace = false };
+                foreach (var (index, plan) in group.Where(x => !x.Item.Lapsed && x.Item.State.Surrender?.SignedOn == null)) plans[index] = plan with { Peace = false };
         var assignments = plans.Where(p => !p.Peace && p.State is { Campaign: not null, PeaceOn: null })
-            .Select(p => p.State.Campaign!).DistinctBy(c => c.Id)
-            .SelectMany(c => c.Initiators.Concat(c.Allies).Append(c.Defender).Select(id => (id, campaign: c)))
+            .Select(p => p.State).DistinctBy(d => d.Campaign!.Id)
+            .SelectMany(war =>
+            {
+                var c = war.Campaign!;
+                return c.Initiators.Concat(c.Allies).Append(c.Defender).Select(id =>
+                    (id, campaign: c.Theatre != null && c.LandingBattle != null && !war.Involves(id)
+                        ? c with { LandingBattle = null } : c));
+            })
             .ToLookup(x => x.id, x => x.campaign);
+        IEnumerable<ParticipationRequest> Requests(DisputeState war, BattleState battle, FrontDefinition front)
+        {
+            var members = ParticipationCalendar.Requests(war, battle, front, date)
+                .Where(p => _defense.GetValueOrDefault(p.CountryId)?.ProtectiveGuard != true ||
+                    _administrators[battle.RegionId] == p.CountryId);
+            if (_field?.Limited(war, battle) == true) return _field.Limit(battle, members, defense);
+            var effort = WarEffort.Pressure(war);
+            if (effort > 0)
+                members = members.Select(p => p with
+                {
+                    Commitment = Math.Min(1, p.Commitment *
+                    (1 + (war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == p.CountryId)?.WarEconomy ?? 0) * 1.5 +
+                        effort * Math.Min(1.5, (battle.ActiveDays + 7) / 42d) +
+                        (WarStrategyCalendar.Target(war, p.CountryId) == battle.RegionId ? .3 * effort : 0)))
+                });
+            if (war.Chronicle?.Strategy == null || war.Battles.Length < 2) return members;
+            return members.Select(p => p.CountryId != war.Initiator ? p : p with
+            {
+                Commitment = WarStrategyCalendar.Commitment(war, battle, _disputes[war.Id], p.CountryId, p.Commitment, defense.GetValueOrDefault(p.CountryId), date)
+            });
+        }
         MovementDay? traffic = null;
         if (_deployments is not null)
         {
@@ -612,36 +728,78 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     defense.GetValueOrDefault(plan.State.SideB)?.Governance?.CanContinue != false)).SelectMany(item =>
             {
                 var control = controllers.GetValueOrDefault(item.Battle.RegionId, _administrators[item.Battle.RegionId]);
-                var participants = ParticipationCalendar.Requests(plan.State, item.Battle, item.Front, date).ToArray();
+                var participants = Requests(plan.State, item.Battle, item.Front).ToArray();
+                var report = WarEffort.PlanningReport(item.Battle, date);
                 return participants.Where(participant => defense.GetValueOrDefault(participant.CountryId)?.Governance?.CanContinue != false)
                     .Select(participant => new FormationFront(item.Battle.Id, item.Battle.RegionId,
-                    participant.CountryId, participant.Commitment, item.Front.IncludesNavalEquipment,
-                    participants.Any(opponent => opponent.Side != participant.Side && opponent.CountryId == control)));
+                    participant.CountryId, participant.Commitment, item.Front.IncludesNavalEquipment ||
+                        _field != null && _coastal.Contains(item.Battle.RegionId),
+                    control == participant.CountryId || participants.Any(opponent => opponent.Side != participant.Side && opponent.CountryId == control), report?.Side(participant.Side),
+                    _field != null && plan.State.DomesticOpposition == null && plan.State.Initiator != null &&
+                        (control != participant.CountryId || item.Battle.ActiveDays >= 14) && item.Active && item.Battle.ActiveDays >= 7,
+                    Limited: _field?.Limited(plan.State, item.Battle) == true,
+                    Objective: item.Battle.LocalParties == null && WarStrategyCalendar.Target(plan.State, participant.CountryId) == item.Battle.RegionId,
+                    ActiveDays: item.Battle.ActiveDays, Effort: WarEffort.Pressure(plan.State),
+                    Opponent: plan.State.DomesticOpposition == null && plan.State.Initiator != null ?
+                        participants.FirstOrDefault(p => p.Side != participant.Side).CountryId : null,
+                    Contact: report?.Side(participant.Side == ConflictSide.A ? ConflictSide.B : ConflictSide.A).Engaged ?? 0));
             })).ToLookup(item => item.CountryId, StringComparer.Ordinal);
             var regionalLosses = _transport?.RegionalLosses(state);
-            traffic = new(scenario, state with { Disputes = [.. plans.Select(plan => plan.State)] }, governments, date, civil, regionalLosses);
+            var planned = state with { Disputes = [.. plans.Select(plan => plan.State)], Defense = forces };
+            traffic = new(scenario, planned, governments, date, civil, regionalLosses);
+            var staging = Preparations(planned, traffic);
+            var activeWars = plans.Where(p => !p.Peace && p.State is { WarSince: not null, PeaceOn: null, DomesticOpposition: null })
+                .Select(p => p.State).ToArray();
+            if (_field != null && (fronts.Count > 0 || staging.Count > 0)) traffic.BeginMarches(regions);
             forces = [.. forces.Select(force =>
             {
-                var deployed = _deployments.Advance(force, state, fronts[force.CountryId],
+                var id = force.CountryId;
+                var sectors = fronts[id].ToArray();
+                var wars = scenario.Id == "world-2000" ? activeWars.Where(w => w.Involves(id) ||
+                    w.Campaign?.Initiators.Contains(id) == true || w.Campaign?.Allies.Contains(id) == true).ToArray() : [];
+                var allocation = ForcePlanning.Review(force, wars, sectors, defense, date);
+                if (allocation != null || force.Deployment != null) force = force with { Deployment = allocation };
+                if (allocation != null && _defense[id].Logistics is { } transport)
+                    force = force with { Deployment = allocation with
+                    {
+                        MovementCapacity = DeploymentLogistics.MovementLimit(force, transport, date)
+                    } };
+                if (allocation != null)
+                    sectors = [.. sectors.Select(f => f with { Commitment = ForcePlanning.Share(force, f.BattleId, f.Commitment) })];
+                var commanded = _field?.Plan(force, sectors, state, traffic) ?? force;
+                var deployed = _deployments.Advance(commanded, state, sectors,
                     governments[force.CountryId].Institutions?.HasState != false && force.Governance?.CanContinue != false,
-                    date, events, traffic, _defense[force.CountryId].Logistics);
+                    date, events, traffic, _defense[force.CountryId].Logistics, staging.GetValueOrDefault(force.CountryId),
+                    assignments[force.CountryId]);
                 if (_overseas != null)
                     deployed = _overseas.Move(deployed, assignments[force.CountryId], traffic, _defense[force.CountryId].Logistics,
-                        governments[force.CountryId].Institutions?.HasState != false && force.Governance?.CanContinue != false, date, events);
+                        governments[force.CountryId].Institutions?.HasState != false && force.Governance?.CanContinue != false, date, events, sectors);
                 return _defense[force.CountryId].Logistics is { } policy
-                    ? DeploymentLogistics.Advance(deployed, policy, regionalLosses, date, events) : deployed;
+                    ? DeploymentLogistics.Advance(deployed, policy, regionalLosses, date, events, sectors) : deployed;
             })];
             defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         }
         var allocated = ParticipationCalendar.Allocate(plans.SelectMany(plan => plan.Battles.Where(item => item.Active)
-            .SelectMany(item => ParticipationCalendar.Requests(plan.State, item.Battle, item.Front, date))), defense);
+            .SelectMany(item => Requests(plan.State, item.Battle, item.Front))).Select(p =>
+                defense.GetValueOrDefault(p.CountryId) is { Deployment: not null } f ?
+                    p with { Commitment = ForcePlanning.Share(f, p.BattleId, p.Commitment) } : p), defense, landOnly: _field != null);
+        if (_field != null && traffic != null)
+            _field.PlanSupply(plans.SelectMany(plan => plan.Battles.Where(item => item.Active && item.Reason != null)
+                .Select(item => (plan.State, item.Battle))), allocated, defense, traffic, regions);
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
-        var updatedDisputes = plans.Select(plan => ResolveDispute(plan, allocated, defense, review, date, events, updates)).ToImmutableArray();
+        var updatedDisputes = plans.Select(plan => ResolveDispute(plan, allocated, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
         if (_overseas != null) updatedDisputes = _overseas.Contact(updatedDisputes, defense, date, active, events);
-        var results = state with { Disputes = updatedDisputes, BattleUpdates = updates.ToImmutable() };
+        var results = state with
+        {
+            Disputes = updatedDisputes,
+            BattleUpdates = updates.ToImmutable(),
+            FieldLogistics = traffic == null ? state.FieldLogistics : traffic.Logistics
+        };
         var activity = ConflictCharges.Activity(results);
+        if (forces.Any(f => f.Deployment != null))
+            forces = [.. forces.Select(f => ForcePlanning.Account(f, results, date, _defense[f.CountryId].Logistics, traffic))];
         var advanced = results with
         {
             Defense = [.. forces.Select(item => active.Contains(item.CountryId)
@@ -659,11 +817,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             current = (_territorialControl ??= new(_administrators, _disputes)).Advance(current, date, events);
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
             if (_airOperations is not null) current = _airOperations.Advance(current, date, events);
+            if (_field != null && !current.BattleUpdates.IsDefault) current = _field.Inventory(current, date);
             if (_nuclear is not null && current.NuclearAffairs is null) current = current with { NuclearAffairs = _nuclear.Open() };
             if (_intelligence != null) current = _intelligence.Advance(current, governments, date, events);
+            if (_field != null) current = FieldOperations.ClearMines(current, date);
             if (_impacts is not null) current = _impacts.Accumulate(current, date, migration, events, state);
             var changes = new List<ServiceChange>();
-            if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events, migration, changes);
+            if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events, migration, changes, state, regions);
             if (_evolution != null) current = _evolution.Record(state, current, date, events, currencies, changes);
             if (_stations != null) current = _stations.Reconcile(current, date);
             return _carriers.Update(_transport?.Advance(current, governments, date, events, traffic) ?? current, date, advance: true);
@@ -678,8 +838,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
 
     private DisputePlan PlanDispute(DisputeDefinition input, DisputeState dispute, Dictionary<string, CountryState> countries,
         Dictionary<string, DefenseState> defense, double trustA, double trustB, bool review, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events, BilateralIssues? bilateralIssues, NuclearAffairs? affairs, CoalitionDiplomacy? coalitions)
+        ImmutableArray<WorldEvent>.Builder events, BilateralIssues? bilateralIssues, SecurityState security, CoalitionDiplomacy? coalitions)
     {
+        var affairs = security.NuclearAffairs;
         if (dispute.PeaceOn is not null) return new(dispute, []);
         var issueA = input.Modeled ? bilateralIssues?.Pressure(dispute.SideA, dispute.SideB) ?? 0 : 0;
         var issueB = input.Modeled ? bilateralIssues?.Pressure(dispute.SideB, dispute.SideA) ?? 0 : 0;
@@ -742,6 +903,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             else if (initiator is null && (dispute.AttitudeA + trustA > -60 - costA / 2 || dispute.AttitudeB + trustB > -60 - costB / 2 ||
                 sideA.GovernmentSupport < 50 || sideB.GovernmentSupport < 50 || !canAuthorize)) return new(dispute, []);
             if (coalitions?.Opposed(dispute.SideA, dispute.SideB) == true) return new(dispute, []);
+            if (initiator != null && dispute.DomesticOpposition == null &&
+                defense.GetValueOrDefault(initiator) is { Assembly: { } muster } preparing &&
+                muster.Opponent == (initiator == dispute.SideA ? dispute.SideB : dispute.SideA) &&
+                date.DayNumber - muster.Since.DayNumber < 90 &&
+                (preparing.Readiness < 55 || muster.Ammunition < preparing.ActivePersonnel * .004))
+                return new(dispute with { Decision = "Waiting for assembly and supplies" }, []);
+            if (_strategy != null && initiator != null && dispute.DomesticOpposition == null &&
+                _strategy.Assessment(initiator, initiator == dispute.SideA ? dispute.SideB : dispute.SideA,
+                    !input.Fronts.IsEmpty || OverseasCalendar.CanLift(scenario, initiator), security, defense, date) < 12)
+                return new(dispute with { Decision = "Military objectives out of reach", LastConsultation = date }, []);
             var decision = dispute.DomesticOpposition is not null ? "Domestic political negotiations broke down"
                 : initiator is null ? "Both governments authorized armed participation"
                 : $"{_countries[initiator].Name} authorized escalation of a sustained bilateral dispute";
@@ -763,7 +934,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     initiator == dispute.SideA ? dispute.SideB : dispute.SideA));
         }
 
-        if (input.Modeled && dispute.Initiator != null && dispute.DomesticOpposition == null &&
+        if (_strategy != null)
+            dispute = _strategy.Review(dispute, security, countries, defense, date, events);
+        var deploying = dispute.Initiator is { } lead && FieldOperations.EnRoute(dispute, defense.GetValueOrDefault(lead));
+        if (input.Modeled && dispute.Initiator != null && dispute.DomesticOpposition == null && !deploying &&
             dispute.Chronicle is { QuietDays: >= 35, FirstContact: null } && date.Day == 1 &&
             dispute.Battles.Any(b => b.Suspended && b.ClosedOn == null && b.CeasefireUntil == null))
         {
@@ -773,26 +947,39 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     (_landAccess.Contains((dispute.Initiator, b.RegionId)) || _coastal.Contains(b.RegionId)));
             if (nextSite != null)
             {
-                dispute = dispute with { Battles = [.. dispute.Battles.Select(b => b.Suspended && b.ActiveDays == 0
-                    ? b with { ClosedOn = date, Outcome = "Deployment redirected" } : b), nextSite], Campaign = null };
+                dispute = dispute with
+                {
+                    Battles = [.. dispute.Battles.Select(b => b.Suspended && b.ActiveDays == 0
+                    ? b with { ClosedOn = date, Outcome = "Deployment redirected" } : b), nextSite],
+                    Campaign = null
+                };
                 Publish(events, dispute, date, "front_redirected", "Deployment redirected",
                     "The original front remained inaccessible.", nextSite);
             }
         }
-        if (_calendar is not null && input.Modeled && date.Day == 1 && dispute.Battles.Count(b => b.LocalParties == null) < input.Fronts.Length &&
+        if (_calendar is not null && input.Modeled && date.Day == 1 && !WarStrategyCalendar.Paused(dispute) &&
+            !WarStrategyCalendar.Secured(dispute) && dispute.Battles.Count(b => b.LocalParties == null) < input.Fronts.Length &&
             date.DayNumber - dispute.WarSince!.Value.DayNumber >= 45 && dispute.Battles.Any(battle =>
                 battle.ActiveDays >= 21 && !FinishedOrPaused(battle)) && dispute.Politics is { } politics &&
             politics.GoalA != "Seek a settlement" && politics.GoalB != "Seek a settlement" && politics.Pressure >= 72)
         {
-            var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true).First(b => !dispute.Battles.Any(old => old.LocalParties == null && old.RegionId == b.RegionId));
-            const string expanded = "Unresolved crisis spreads to a second region";
-            dispute = dispute with
+            var target = dispute.Initiator is { } actor ? WarStrategyCalendar.Target(dispute, actor) : null;
+            var next = OpenFronts(input, date, dispute.ActiveWarId, expand: true)
+                .OrderByDescending(b => b.RegionId == target).FirstOrDefault(b =>
+                !dispute.Battles.Any(old => old.LocalParties == null && old.RegionId == b.RegionId) &&
+                (_field == null || input.DomesticOpposition != null ||
+                 _landAccess.Contains((b.Administrator == dispute.SideA ? dispute.SideB : dispute.SideA, b.RegionId))));
+            if (next != null)
             {
-                Battles = dispute.Battles.Add(next),
-                Decision = expanded,
-                Politics = ConflictCalendar.Mark(politics, date, expanded)
-            };
-            Publish(events, dispute, date, "crisis_spreads", expanded, politics.Cause, next);
+                const string expanded = "Unresolved crisis spreads to a second region";
+                dispute = dispute with
+                {
+                    Battles = dispute.Battles.Add(next),
+                    Decision = expanded,
+                    Politics = ConflictCalendar.Mark(politics, date, expanded)
+                };
+                Publish(events, dispute, date, "crisis_spreads", expanded, politics.Cause, next);
+            }
         }
         var seekA = dispute.Politics?.GoalA == "Seek a settlement";
         var seekB = dispute.Politics?.GoalB == "Seek a settlement";
@@ -808,23 +995,36 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var cleared = ConflictEvolution.Approved(process!) && CoalitionSettlement.Approved(dispute);
             var historic = input.OpeningPeaceReviewOn is not { } gate || date >= gate || dispute.EarlierWars is { IsEmpty: false };
             wantsPeace = review && stateAuthority && historic && cleared &&
-                (dispute.Battles.IsEmpty || dispute.Campaign != null && dispute.Battles.All(FinishedOrPaused) ? process!.QuietDays >= 2 :
+                (process!.Strategy?.AcceptedOn is { } signed ? process.QuietDays >= 21 && date.DayNumber - signed.DayNumber >= 21 :
+                dispute.Battles.IsEmpty || dispute.Campaign != null && dispute.Battles.All(FinishedOrPaused) ? process!.QuietDays >= (dispute.Campaign?.Theatre != null ? 21 : 2) :
                     process!.QuietDays >= (input.Modeled ? ConflictEvolution.QuietPeriod : 30) &&
                     (wantsPeace || process.QuietDays >= 150));
         }
         // Cancel an unexecuted mandate after six months, or stand down an inactive front
         // after a year. Never terminate a historical war or an ongoing engagement this way.
         var lapse = !wantsPeace && input.Modeled && review && process != null &&
-            process.QuietDays >= (process.FirstContact == null ? 180 : 365);
-        wantsPeace = lapse || wantsPeace && CoalitionSettlement.Approved(dispute);
+            (process.FirstContact == null ? process.QuietDays >= 180 && (!deploying || process.QuietDays >= 365) : process.Strategy == null && process.QuietDays >= 365);
+        var capitulation = dispute.Surrender?.SignedOn == date ? dispute.Surrender.Kind : null;
+        if (capitulation != null) lapse = false;
+        wantsPeace = capitulation != null || lapse || wantsPeace && CoalitionSettlement.Approved(dispute);
         var battles = ImmutableArray.CreateBuilder<BattlePlan>(dispute.Battles.Length);
         var agreed = false;
         for (var index = 0; index < dispute.Battles.Length; index++)
         {
             var battle = dispute.Battles[index];
             var local = battle.LocalParties;
-            var front = local == null ? CollectiveDefense.IncludeAllies(dispute, input.Fronts.First(f => f.RegionId == battle.RegionId))
+            var front = local == null ? CollectiveDefense.IncludeAllies(dispute, FieldOperations.Front(input, battle.RegionId))
                 : new FrontDefinition(battle.RegionId, .12, .12, AllowCessionInPeace: false);
+            var effort = WarEffort.Pressure(dispute);
+            if (local != null && effort >= .6 && !(_field?.Limited(dispute, battle) ?? false))
+            {
+                var joint = CollectiveDefense.IncludeAllies(dispute, front);
+                front = joint with
+                {
+                    Coalition = [.. (joint.Coalition ?? []).Where(p =>
+                    p.CountryId != local.SideA && p.CountryId != local.SideB)]
+                };
+            }
             if (local != null && battle.ClosedOn == null && !dispute.Opposes(local.SideA, local.SideB))
             {
                 battles.Add(new(battle with
@@ -851,26 +1051,57 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var continuing = mandateA?.Governance?.CanContinue != false && mandateB?.Governance?.CanContinue != false;
             var offerA = local == null && seekA || WantsTalks(govA, battle.ExhaustionA, costA);
             var offerB = local == null && seekB || WantsTalks(govB, battle.ExhaustionB, costB);
-            var resume = dynamic && review && battle.CeasefireUntil is { } until && date >= until && authority && authorized &&
+            var strategicPause = WarStrategyCalendar.Paused(dispute);
+            var defence = !authorized && dynamic && review && authority && continuing &&
+                _administrators.GetValueOrDefault(battle.RegionId) == battle.Administrator &&
+                WarEffort.DefensiveRenewal(dispute, battle, mandateA, mandateB, date);
+            // Do not reserve a coalition crossing indefinitely for a deployment
+            // that never arrived and can no longer be authorized.
+            if (!wantsPeace && local != null && review && !authorized && !strategicPause &&
+                battle is { ActiveDays: 0, Suspended: true, CeasefireUntil: null } &&
+                date.DayNumber - battle.OpenedOn.DayNumber >= 60 &&
+                !(mandateA?.Composition?.Formations ?? []).Concat(mandateB?.Composition?.Formations ?? []).Any(g =>
+                    g.Branch == MilitaryBranch.Land && (g.Mission?.Lift?.LandingBattle ?? g.Mission?.BattleId) == battle.Id &&
+                    (g.Movement is { WaitingDays: < 7 } || g.Mission?.Lift is { Returning: false, Arrived: false })))
+            {
+                battles.Add(new(battle with { ClosedOn = date, Outcome = ExpiredMandate, Suspended = false },
+                    front, false, ExpiredMandate));
+                continue;
+            }
+            var resume = !strategicPause && dynamic && review && battle.CeasefireUntil is { } until && date >= until && authority &&
+                (authorized || defence) &&
                 RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "talks fail") <
-                (ConflictEvolution.Approved(process!) ? .012 : .12);
+                WarEffort.ResumeChance(dispute, until, date, effort, ConflictEvolution.Approved(process!));
             if (wantsPeace)
             {
-                battles.Add(new(battle with { ClosedOn = date, Outcome = lapse ? ExpiredMandate : "Peace agreement",
-                    CeasefireUntil = null, Suspended = false }, front, false,
-                    lapse ? ExpiredMandate : "Both governments ratified the peace agreement"));
+                battles.Add(new(battle with
+                {
+                    ClosedOn = date,
+                    Outcome = capitulation ?? (lapse ? ExpiredMandate : "Peace agreement"),
+                    CeasefireUntil = null,
+                    Suspended = false
+                }, front, false,
+                    capitulation ?? (lapse ? ExpiredMandate : "Both governments ratified the peace agreement")));
             }
-            else if (!resume && battle.CeasefireUntil is { } expiry && (date < expiry || !review || !authority || !authorized || (_calendar is null ? offerA || offerB : offerA && offerB)))
+            else if (strategicPause && battle.CeasefireUntil == null)
+            {
+                battles.Add(new(battle with { CeasefireUntil = PlusDays(date, 30) }, front, false, "Negotiated ceasefire"));
+                agreed = true;
+            }
+            else if (!resume && battle.CeasefireUntil is { } expiry && (strategicPause || date < expiry || !review || !authority || !authorized || (_calendar is null ? offerA || offerB : offerA && offerB)))
             {
                 battles.Add(new(battle, front, false, date < expiry ? "Regional ceasefire in effect" : "Awaiting both mandates to resume"));
             }
-            else if (!authority || !continuing || battle.Suspended && (!review || !authorized))
+            else if (!authority || !continuing || battle.Suspended &&
+                !(dynamic && dispute.Initiator != null && dispute.DomesticOpposition == null && WarEffort.Regrouping(battle)) &&
+                (!authorized || !review &&
+                !(input.Modeled && dispute.Initiator != null && dispute.DomesticOpposition == null && battle.ActiveDays == 0)))
             {
                 battles.Add(new(battle with { Suspended = true, RecentScores = [], CandidateSide = 0, LeadingStreak = 0 },
                     front, false, "Awaiting both government mandates"));
             }
-            else if (!resume && review && battle.ActiveDays >= (_calendar is null ? 7 : 35) &&
-                (offerA && offerB && (!dynamic || RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "pause") < .28) ||
+            else if (!resume && review && battle.ActiveDays >= (_calendar is null ? 7 : 35 + (int)(95 * effort)) &&
+                (offerA && offerB && (!dynamic || RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "pause") < WarEffort.PauseChance(dispute, battle, effort, ConflictEvolution.Approved(process!))) ||
                 dynamic && process!.Days > 70 && ConflictEvolution.Approved(process) && RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "settle") < .22))
             {
                 const string reason = "Both parties accepted a regional ceasefire";
@@ -893,6 +1124,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     var pulse = RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "phase");
                     var change = pulse < .20 ? -1 : pulse > .78 && authorized ? 1 : 0;
                     activeBattle = activeBattle with { MandatedIntensity = (BattleIntensity)Math.Clamp((int)activeBattle.MandatedIntensity + change, 1, 3) };
+                }
+                if (resume && defence)
+                {
+                    activeBattle = activeBattle with { MandatedIntensity = BattleIntensity.Low };
+                    Publish(events, dispute, date, "defence_renewed", "Defensive mandate maintained",
+                        "The existing defence mandate covers renewed fighting at home after the ceasefire expired.", battle);
                 }
                 if (_evolution != null) activeBattle = activeBattle with { Dynamic = true };
                 battles.Add(new(activeBattle, front, true, "Both mandates permit participation"));
@@ -921,7 +1158,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
 
     private DisputeState ResolveDispute(DisputePlan plan, ILookup<string, BattleParticipation> allocated,
         IReadOnlyDictionary<string, DefenseState> forces, bool review, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events, ImmutableArray<BattleDay>.Builder updates)
+        ImmutableArray<WorldEvent>.Builder events, ImmutableArray<BattleDay>.Builder updates, MovementDay? traffic, SecurityState state)
     {
         var dispute = plan.State;
         // The diplomatic decision belongs to the episode, even without a regional front.
@@ -937,7 +1174,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (item.Active)
             {
                 participants = [.. allocated[battle.Id]];
-                if (participants.Any(member => member.Side == ConflictSide.A) && participants.Any(member => member.Side == ConflictSide.B))
+                var opposed = participants.Any(member => member.Side == ConflictSide.A) && participants.Any(member => member.Side == ConflictSide.B);
+                var field = traffic == null ? null : _field;
+                if (opposed || field != null && FieldOperations.CanEnter(dispute, battle, participants, forces))
                 {
                     if (battle.CeasefireUntil is not null || battle.Suspended)
                     {
@@ -945,13 +1184,26 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         reason = "Both parties renewed their mandates";
                         Publish(events, dispute, date, "battle_resumed", "Regional contest resumes", reason, battle);
                     }
-                    calculation = Calculate(battle, item.Front, participants, forces, date);
+                    if (!opposed) reason = "Unopposed ground advance";
+                    calculation = opposed ? Calculate(battle, item.Front, participants, forces, date) :
+                        new(battle.Score, 0, 0, 0, 0, 0, item.Front.Availability, 0);
+                    if (field != null)
+                    {
+                        var advance = field.Advance(dispute, battle, participants, forces, traffic!, state, date, calculation);
+                        calculation = advance.Calculation;
+                        if (advance.Line.Phase == "Consolidation") reason = "Securing control without resistance";
+                        battle = battle with
+                        {
+                            Line = advance.Line,
+                            Track = [.. (battle.Track ?? []).Where(x => x.On >= date.AddDays(-30)), advance.Line.Sample()]
+                        };
+                    }
                     result = Contest(dispute, battle, calculation, date, events);
                 }
                 else
                 {
                     result = battle with { Suspended = true, CeasefireUntil = null, RecentScores = [], CandidateSide = 0, LeadingStreak = 0 };
-                    reason = "One side lacks available participation";
+                    reason = WarEffort.AwaitingForces;
                     participants = [];
                 }
             }
@@ -965,14 +1217,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             };
             updates.Add(new(result.Id, date, result.Status, result.Score, Math.Round(result.Score - battle.Score, 2),
                 result.ActiveDays, result.Outcome, reason, result.CeasefireUntil, calculation,
-                calculation is null ? BattleIntensity.Quiet : result.MandatedIntensity, participants, result.RegionId));
+                calculation is null ? BattleIntensity.Quiet : result.MandatedIntensity, participants, result.RegionId)
+            { Line = result.Line });
             return result;
         }).ToImmutableArray();
         var quietSince = results.All(FinishedOrPaused)
             ? dispute.AllQuietSince ?? date : (DateOnly?)null;
+        if (plan.Peace && dispute.Surrender?.SignedOn == null) dispute = dispute with { Surrender = null };
         if (plan.Lapsed)
             Publish(events, dispute, date, "war_mandate_expired", ExpiredMandate, "Hostilities ended without a peace treaty");
-        else if (plan.Peace)
+        else if (plan.Peace && dispute.Surrender?.SignedOn == null)
             Publish(events, dispute, date, "peace_agreement", "Peace agreement takes effect", "Both parties accepted an end to the war; the dispute remains on record");
         return dispute with
         {
@@ -981,11 +1235,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             PeaceOn = plan.Peace ? date : null,
             Politics = dispute.Politics is { } politics && (plan.Peace || plan.Ceasefire || resumed)
                 ? ConflictCalendar.Mark(plan.Peace ? politics with { Pressure = 0, Months = 0 } : politics, date,
-                    plan.Lapsed ? ExpiredMandate : plan.Peace ? "Peace agreement" : plan.Ceasefire ? "Regional ceasefire" : "Participation resumed")
+                    plan.Lapsed ? ExpiredMandate : plan.Peace ? dispute.Surrender?.Kind ?? "Peace agreement" : plan.Ceasefire ? "Regional ceasefire" : "Participation resumed")
                 : dispute.Politics,
             AttitudeA = Attitude(dispute.AttitudeA, review, quietSince is not null, plan.Peace),
             AttitudeB = Attitude(dispute.AttitudeB, review, quietSince is not null, plan.Peace),
-            Decision = plan.Lapsed ? ExpiredMandate : plan.Peace ? "Mutual peace agreement" : plan.Ceasefire ? "Regional ceasefire accepted" :
+            Decision = plan.Lapsed ? ExpiredMandate : plan.Peace ? dispute.Surrender?.Kind ?? "Mutual peace agreement" : plan.Ceasefire ? "Regional ceasefire accepted" :
                 resumed ? "Both parties confirmed renewed participation" : dispute.Decision
         };
     }
@@ -1045,6 +1299,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             Campaign = null,
             Chronicle = null,
             Terms = null,
+            Surrender = null,
             Politics = updated.Politics is { } politics ? ConflictCalendar.Mark(politics with
             { Responses = [], GoalA = input.ObjectiveA, GoalB = input.ObjectiveB }, date, "Conflict renewed") : null,
             EarlierWars = (dispute.EarlierWars ?? []).Add(prior),
@@ -1101,7 +1356,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     {
         var restrictA = battle.ExhaustionA >= 55 || sideA.GovernmentSupport < 50;
         var restrictB = battle.ExhaustionB >= 55 || sideB.GovernmentSupport < 50;
-        var expand = canAuthorize && !restrictA && !restrictB && (readinessA >= 80 && sideA.GovernmentSupport >= 70 ||
+        var relieved = battle.Line is { LimitedTheatre: false, Unopposed: false } line &&
+            (line.Left.Rotated > 0 || line.Right.Rotated > 0) && Math.Max(readinessA, readinessB) >= 55;
+        var expand = canAuthorize && !restrictA && !restrictB && (relieved || readinessA >= 80 && sideA.GovernmentSupport >= 70 ||
             readinessB >= 80 && sideB.GovernmentSupport >= 70);
         var intensity = Math.Clamp((int)(battle.MandatedIntensity == BattleIntensity.Quiet ? BattleIntensity.Medium : battle.MandatedIntensity)
             + (restrictA && restrictB ? -1 : expand ? 1 : 0), (int)BattleIntensity.Low, (int)BattleIntensity.High);
@@ -1120,6 +1377,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var (leading, candidate, streak, reversal) = RegionalContest.TrackLead(score, battle.LeadingSide, battle.CandidateSide, battle.LeadingStreak);
         var close = Math.Abs(score) == 100;
         var exhaustion = battle.MandatedIntensity switch { BattleIntensity.Low => 0.5, BattleIntensity.High => 2, _ => 1 };
+        double Exhaustion(double prior, ConflictSide side, double balance) =>
+            battle.Line is { LimitedTheatre: false } line && WarEffort.Level(dispute) > 0
+                ? WarEffort.FrontExhaustion(prior, line.Side(side), line.Intensity, balance)
+                : Math.Min(100, prior + exhaustion * balance);
         var scores = battle.RecentScores.Length >= (battle.Dynamic ? 22 : 8) ? battle.RecentScores.RemoveAt(0) : battle.RecentScores;
         if (scores.IsEmpty) scores = [battle.Score];
         var result = battle with
@@ -1132,8 +1393,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             LeadingSide = leading,
             CandidateSide = candidate,
             LeadingStreak = streak,
-            ExhaustionA = Math.Min(100, battle.ExhaustionA + exhaustion * (1 - 0.25 * score / 100)),
-            ExhaustionB = Math.Min(100, battle.ExhaustionB + exhaustion * (1 + 0.25 * score / 100)),
+            ExhaustionA = Exhaustion(battle.ExhaustionA, ConflictSide.A, 1 - 0.25 * score / 100),
+            ExhaustionB = Exhaustion(battle.ExhaustionB, ConflictSide.B, 1 + 0.25 * score / 100),
             ClosedOn = close ? date : null,
             Outcome = close ? (score > 0 ? "Side A prevails" : "Side B prevails") : null
         };
@@ -1162,8 +1423,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var areas = ConflictArea.ByPair[BilateralDiplomacy.Key(input.SideA, input.SideB)];
             if (areas.Any(a => a.Maritime)) return [];
             choices = choices.OrderByDescending(f =>
+                (actor != null && (_administrators[f.RegionId] != actor ||
+                    areas.Any(a => a.Region == f.RegionId && a.OpeningControl is > 0 and < 100)) ? 150 : 0) +
                 (focus == f.RegionId ? 100 : 0) + (areas.Any(a => a.Region == f.RegionId) ? 70 : 0) +
-                (actor != null && _administrators[f.RegionId] != actor ? 32 : 0) +
                 (actor != null && _landAccess.Contains((actor, f.RegionId)) ? 35 : 0) +
                 (_coastal.Contains(f.RegionId) ? 6 : 0));
         }

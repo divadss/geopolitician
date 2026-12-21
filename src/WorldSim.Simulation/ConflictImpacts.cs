@@ -17,6 +17,17 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     private readonly CivilDamageNews _news = new(scenario);
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
 
+    internal static double CivilExposure(int hits, long population, double care) =>
+        hits <= 0 ? 0 : Math.Sqrt(hits) * Math.Clamp(Math.Sqrt(population / 250000d), .25, 3.5) *
+            (1 - .35 * Math.Clamp(care, 0, 1));
+
+    internal static double CivilReach(FieldFront front, double area)
+    {
+        if (front.LimitedTheatre || area <= 0) return 1;
+        var depth = 6 + 30 * front.CiviliansAtRisk + 20 * front.Damage;
+        return Math.Clamp(front.WidthKm * depth / area + .25 * front.Damage, .02, 1);
+    }
+
     public SecurityState Accumulate(SecurityState state, DateOnly date, MigrationState? migration,
         ImmutableArray<WorldEvent>.Builder events, SecurityState previousDay)
     {
@@ -24,6 +35,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             item.RegionId is { } region && _policies.ContainsKey(region)).ToLookup(item => item.RegionId!, StringComparer.Ordinal);
         var records = (state.CivilianImpacts ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var weights = new Dictionary<string, double>(StringComparer.Ordinal);
+        var ground = new Dictionary<string, double>(StringComparer.Ordinal);
         // A plan covers only the crisis that triggered it. For tied daily maxima
         // keep the common relief, regardless of report order.
         var relief = new Dictionary<string, (double Intensity, double Rate)>(StringComparer.Ordinal);
@@ -45,6 +57,10 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 BattleIntensity.Medium => 0.6,
                 _ => 0.25
             };
+            var fronts = group.Where(x => x.Line != null).Select(x => x.Line!).ToArray();
+            if (fronts.Length > 0)
+                weight = fronts.Max(f => f.Unopposed ? .04 :
+                    f.Intensity * (.55 + f.CiviliansAtRisk + .25 * f.Damage + .2 * f.Mines));
             if (state.Intelligence != null)
             {
                 foreach (var item in group.Where(x => x.Intensity == highest))
@@ -52,6 +68,12 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     var id = state.Disputes.FirstOrDefault(d => d.Battles.Any(b => b.Id == item.BattleId))?.Id;
                     Register(group.Key, weight, id);
                 }
+            }
+            ground[group.Key] = weight;
+            if (scenario.Id == "world-2000" && fronts.Length > 0)
+            {
+                var area = _countries[_regions[group.Key]].Regions.First(r => r.Id == group.Key).AreaKm2;
+                weight *= fronts.Max(f => CivilReach(f, area));
             }
             weights[group.Key] = weight;
             records[group.Key] = old with
@@ -79,8 +101,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var old = records.GetValueOrDefault(group.Key) ?? new(group.Key, 0, []);
             if (scenario.GlobalCalibration)
             {
-                foreach (var air in group.Where(x => x.AirRaid is { Reached: > 0 }))
-                    old = old with { Reports = (old.Reports ?? []).Add(new(date, air.Incident.DisputeId, "air", air.EventId)) };
+                foreach (var air in group.Where(x => x.AirRaid is { Reached: > 0 } || x.MissileFlight is { Reached: > 0 } && x.Incident.Kind == StrategicIncidentKind.Bombardment))
+                    old = old with { Reports = (old.Reports ?? []).Add(new(date, air.Incident.DisputeId, air.MissileFlight != null && air.Incident.Flight == null ? "sea" : "air", air.EventId)) };
                 records[group.Key] = old;
             }
             if (weight >= baseline && state.Intelligence != null)
@@ -118,6 +140,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 if (campaign.Operation == "Maritime" || campaign.MaritimeDays > (previous?.MaritimeDays ?? 0)) continue;
                 // Mapped land combat is already accounted for by battle reports.
                 if (campaign.Destination != null && campaign.AirDays <= (previous?.AirDays ?? 0)) continue;
+                // In a mapped expedition only a confirmed raid or a field report can hurt residents.
+                if (campaign.Theatre != null) continue;
                 var situation = state.CivilConflicts?.FirstOrDefault(c => c.CountryId == host.Id && c.ResolvedOn == null);
                 var local = situation?.Regions.ToDictionary(r => r.RegionId);
                 var areas = host.Regions.Select(r => r.Id);
@@ -126,8 +150,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     areas = areas.Except(administration.Where(a => a.Sovereign != null && a.Sovereign != host.Id)
                         .Select(a => a.RegionId)).Union(administration.Where(a => a.Sovereign == host.Id).Select(a => a.RegionId));
                 }
-                if (campaign.Destination != null) areas = areas.Where(id => id == campaign.Destination);
-                foreach (var id in areas)
+                var location = campaign.Destination ?? CivilDamageNews.Hub(scenario, host, _regions, false);
+                foreach (var id in areas.Where(id => id == location))
                 {
                     var area = local?.GetValueOrDefault(id);
                     var burden = area == null ? .12 : .08 + .002 * area.Intensity + .001 * (100 - area.Administration);
@@ -161,6 +185,29 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         // The largest interruption per region and day wins. Background bulletins can
         // displace residents, but carry no estimate of direct casualties.
         var direct = new Dictionary<string, double>(weights);
+        foreach (var (region, contact) in ground) direct[region] = Math.Max(contact, direct[region]);
+        if (scenario.Id == "world-2000")
+        {
+            // Damage to a shared network takes the daily maximum above. People are exposed
+            // locally to each confirmed impact, with diminishing overlap and shelter.
+            foreach (var group in (state.StrategicHistory ?? []).Where(r => r.Incident.On == date &&
+                r.Incident.Kind == StrategicIncidentKind.Bombardment && IncidentWeight(r) > 0 &&
+                (r.AirRaid != null || r.MissileFlight != null)).GroupBy(r => r.Incident.RegionId))
+            {
+                if (!direct.ContainsKey(group.Key)) continue;
+                var hits = group.Sum(r => r.AirRaid?.Reached ?? r.MissileFlight?.Reached ?? 0);
+                var population = _population.GetValueOrDefault(group.Key);
+                var care = relief.GetValueOrDefault(group.Key).Rate;
+                var occupied = days[group.Key].Any(d => d.Line is { Unopposed: false });
+                var region = _countries[_regions[group.Key]].Regions.First(r => r.Id == group.Key);
+                var urban = region.OpeningUrban ?? Math.Clamp(Math.Log10(1 + population / Math.Max(1, region.AreaKm2)) / 3, 0, 1);
+                var disruption = records.GetValueOrDefault(group.Key)?.ServiceDisruption ?? 0;
+                var directStrike = CivilExposure(hits, population, care) *
+                    (.8 + .4 * urban + .6 * disruption) * (1 + .2 * Math.Min(3, group.Count() - 1));
+                direct[group.Key] = occupied ? Math.Max(direct[group.Key], directStrike) +
+                    .5 * Math.Min(directStrike, days[group.Key].Max(d => d.Line?.Intensity ?? 0)) : directStrike;
+            }
+        }
         var published = new HashSet<string>();
         foreach (var (region, notice) in _news.Read(state, previousDay, date, events))
         {
@@ -266,6 +313,24 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 LastActiveOn = weight > 0 ? date : ledger.LastActiveOn
             };
         }
+        if (scenario.Id == "world-2000")
+        {
+            foreach (var (region, weight) in weights)
+            {
+                if (weight <= 0 || !records.TryGetValue(region, out var item)) continue;
+                var reports = (item.Reports ?? []).Where(r => r.On == date).Select(r => r.DisputeId)
+                    .Concat((state.StrategicHistory ?? []).Where(r => r.Incident.RegionId == region &&
+                        r.Incident.On == date && IncidentWeight(r) > 0).Select(r => r.Incident.DisputeId)).ToHashSet();
+                var fronts = days[region].Select(d => d.BattleId).ToHashSet();
+                var wars = state.Disputes.Where(w => w.WarSince != null &&
+                    (reports.Contains(w.Id) || w.Battles.Any(b => fronts.Contains(b.Id))))
+                    .Select(w => w.ActiveWarId ?? w.Id).Distinct().ToArray();
+                if (wars.Length == 0) continue;
+                var shares = item.WarExposure ?? ImmutableDictionary<string, double>.Empty;
+                foreach (var key in wars) shares = shares.SetItem(key, shares.GetValueOrDefault(key) + weight / wars.Length);
+                records[region] = item with { WarExposure = shares };
+            }
+        }
         return state with { CivilianImpacts = [.. records.Values], Displacement = [.. movements.Values], CivilianCasualties = [.. losses.Values] };
     }
 
@@ -295,7 +360,11 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var productionLoss = effective * policy.ProductionCapacityLoss;
             var protectedShare = item.WeightedDays > 0 ? item.ProtectedCareDays / item.WeightedDays : 0;
             var treatmentLoss = (effective - exposure * protectedShare) * policy.TreatmentCapacityLoss;
-            var report = effective >= 0.0001 || awaiting > 0;
+            var overload = awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .003);
+            var collapse = scenario.Id == "world-2000" ? Math.Clamp(.7 * item.CareCollapse +
+                effective * (.2 * effective + .4 * Math.Min(1, overload)) * (1 - protectedShare), 0, .85) : 0;
+            treatmentLoss = Math.Clamp(treatmentLoss + (1 - treatmentLoss) * collapse, 0, 1);
+            var report = effective >= 0.0001 || awaiting > 0 || collapse >= .001;
             if (report)
             {
                 var damage = exposure * policy.CapitalDamageSharePerMonth;
@@ -306,8 +375,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             }
             return item with
             {
+                CareCollapse = collapse,
+                WarExposure = item.WarExposure?.Where(p => p.Value > .000000001)
+                    .ToImmutableDictionary(p => p.Key, p => p.Value * .35),
                 WeightedDays = 0,
                 ProtectedCareDays = 0,
+                ServiceDisruption = scenario.Id == "world-2000" ? Math.Clamp(.45 * productionLoss + .55 * treatmentLoss +
+                    Math.Min(.25, awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .01)), 0, 1) : 0,
                 LastExposure = effective >= 0.0001 ? effective : 0,
                 LastSettledMonth = month,
                 LastCauseId = report ? id : null,

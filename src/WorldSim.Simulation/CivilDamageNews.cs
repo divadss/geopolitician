@@ -4,12 +4,19 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 // Fictional civil protection bulletins. No orders, locations of strikes or unit-level outcomes.
-// The national estimate is spread over all regions in proportion to their opening capital.
+// A single bulletin affects only its own region.
 internal sealed class CivilDamageNews(Scenario scenario)
 {
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
     private readonly HashSet<(string, string)> _maritime = (scenario.Security?.Disputes ?? [])
         .SelectMany(d => d.Fronts.Where(f => f.IncludesNavalEquipment).Select(f => (d.Id, f.RegionId))).ToHashSet();
+
+    // Older saves and inland expeditions may have no mapped destination.
+    internal static string Hub(Scenario scenario, CountryDefinition country, IReadOnlyDictionary<string, string> owners, bool sea) =>
+        (scenario.CivilTransport?.Terminals ?? []).Where(t => t.Mode == (sea ? "port" : "airport") &&
+            owners.GetValueOrDefault(t.RegionId) == country.Id).OrderByDescending(t => t.MonthlyCapacity.Passengers)
+            .ThenBy(t => t.Id, StringComparer.Ordinal).FirstOrDefault()?.RegionId ?? country.Regions.MaxBy(r => r.Population)!.Id;
 
     internal IEnumerable<(string Region, CivilDamageReport Notice)> Read(SecurityState state, SecurityState previous,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
@@ -22,7 +29,7 @@ internal sealed class CivilDamageNews(Scenario scenario)
         foreach (var dispute in state.Disputes)
         {
             if (dispute.WarSince is null || dispute.PeaceOn != null) continue;
-            if (dispute.Campaign is { Engaged.IsEmpty: false } campaign && dispute.Initiator is { } origin)
+            if (dispute.Campaign is { Engaged.IsEmpty: false, Theatre: null } campaign && dispute.Initiator is { } origin)
             {
                 var old = previous.Disputes.FirstOrDefault(d => d.Id == dispute.Id)?.Campaign;
                 var sea = campaign.MaritimeDays > (old?.MaritimeDays ?? 0);
@@ -31,8 +38,9 @@ internal sealed class CivilDamageNews(Scenario scenario)
                     var exposure = id == origin || id == campaign.Defender ? .035 : .0035;
                     if (!_countries.TryGetValue(id, out var country) ||
                         Draw($"{campaign.Id}/{id}") >= exposure || !published.Add(id)) continue;
-                    var notice = Publish(dispute.Id, id, null, sea && Draw($"source/{campaign.Id}/{id}") < .5);
-                    foreach (var region in country.Regions) yield return (region.Id, notice);
+                    var region = campaign.Destination ?? Hub(scenario, country, _owners, sea);
+                    if (!country.Regions.Any(r => r.Id == region)) continue;
+                    yield return (region, Publish(dispute.Id, id, region, sea && Draw($"source/{campaign.Id}/{id}") < .5));
                 }
             }
             foreach (var battle in dispute.Battles)

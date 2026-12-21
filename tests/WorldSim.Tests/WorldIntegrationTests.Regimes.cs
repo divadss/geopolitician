@@ -118,8 +118,13 @@ public sealed partial class WorldIntegrationTests
         var c = RegimeCountry("CZE");
         var banned = c.Politics!.Parties.First(p => p.Admitted).Id;
         var date = c.Institutions!.Government!.Reviewed.AddMonths(1);
-        var order = c.Institutions.Government with { NewConstitution = true, System = Parliamentary,
-            Authority = Civil, SuppressedParty = banned };
+        var order = c.Institutions.Government with
+        {
+            NewConstitution = true,
+            System = Parliamentary,
+            Authority = Civil,
+            SuppressedParty = banned
+        };
         var state = WithOrder(c, order) with { NextElection = date };
         var result = ElectionCalendar.ConstitutionalPoll(state, order, date, null);
         Assert.DoesNotContain(banned, result.Assembly!.Seats.Keys);
@@ -133,8 +138,15 @@ public sealed partial class WorldIntegrationTests
     public void RegimeProtestsCanEndInRepressionDefectionsOrAnEarlyElection()
     {
         var c = RegimeCountry("EGY");
-        var order = c.Institutions!.Government! with { Protest = 98, Organization = 95,
-            MobilizedMonths = 4, ArmyLoyalty = 20, SecurityLoyalty = 63, StrikeMonths = 2 };
+        var order = c.Institutions!.Government! with
+        {
+            Protest = 98,
+            Organization = 95,
+            MobilizedMonths = 4,
+            ArmyLoyalty = 20,
+            SecurityLoyalty = 63,
+            StrikeMonths = 2
+        };
         var unrest = WithOrder(c, order);
         var outcomes = Enumerable.Range(1, 200).Select(i => ReviewOrder(unrest, new(Contagion: 1), i)
             .Institutions!.Government!).ToArray();
@@ -153,12 +165,25 @@ public sealed partial class WorldIntegrationTests
     public void RegimeJuntaCanHandOverToAConventionAndAbolishTheCrown()
     {
         var c = RegimeCountry("NPL");
-        var g = c.Institutions!.Government! with { Authority = Junta, Form = "Monarchy", Level = Closed,
-            EmergencyMonths = 24, NewConstitution = true, LastRevolt = February.Value.Date };
+        var g = c.Institutions!.Government! with
+        {
+            Authority = Junta,
+            Form = "Monarchy",
+            Level = Closed,
+            EmergencyMonths = 24,
+            NewConstitution = true,
+            LastRevolt = February.Value.Date
+        };
         var interim = Enumerable.Range(1, 600).Select(i => ReviewOrder(WithOrder(c, g), new(Army: false), i))
             .First(x => x.Institutions!.Government!.Authority == Interim);
-        var ready = WithOrder(interim, interim.Institutions!.Government! with { CalmMonths = 10, Cooldown = 0,
-            EmergencyMonths = 14, Organization = 90, Resilience = 90 });
+        var ready = WithOrder(interim, interim.Institutions!.Government! with
+        {
+            CalmMonths = 10,
+            Cooldown = 0,
+            EmergencyMonths = 14,
+            Organization = 90,
+            Resilience = 90
+        });
         var ratified = Enumerable.Range(1, 300).Select(i => ReviewOrder(ready, new(Army: false), i))
             .First(x => x.Institutions!.Government!.History.Any(h => h.Reason == "Monarchy abolished"));
         var order = ratified.Institutions!.Government!;
@@ -176,8 +201,11 @@ public sealed partial class WorldIntegrationTests
         var c = RegimeCountry("USA");
         var vulnerable = WithOrder(c, c.Institutions!.Government! with
         {
-            Reviewed = world.Date.AddMonths(-1), OfficerAmbition = 98, ArmyLoyalty = 10,
-            Resilience = 15, SecurityLoyalty = 25
+            Reviewed = world.Date.AddMonths(-1),
+            OfficerAmbition = 98,
+            ArmyLoyalty = 10,
+            Resilience = 15,
+            SecurityLoyalty = 25
         });
         double Draw(int seed, string key) => RandomEventCalendar.Sample(seed, world.Date, "constitution/" + key, c.Id);
         var seed = Enumerable.Range(1, 200000).First(s => Draw(s, "putsch") < .001 && Draw(s, "garrison") < .2);

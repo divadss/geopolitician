@@ -3,11 +3,19 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal readonly record struct ServiceChange(string Country, string? Region, string? Campaign, int Dead, int Injured);
+internal readonly record struct ServiceChange(string Country, string? Region, string? Campaign, int Dead, int Injured,
+    string? Dispute = null, MilitaryBranch Branch = MilitaryBranch.Land, int Sunk = 0, int Damaged = 0, int Aircraft = 0, string? Cause = null,
+    string? Battle = null, int Minor = 0, int Critical = 0, int Missing = 0, int Captured = 0,
+    int CrewCases = 0, int ShellingDeaths = 0, int CrewDeaths = 0);
 
 // Attribute each daily change once, before writing the individual episode histories.
 internal sealed class ConflictCharges
 {
+    internal readonly Dictionary<string, long> Deaths = new(), Wounds = new(), Residents = new();
+    internal readonly Dictionary<string, double> Expenses = new();
+    internal readonly Dictionary<string, long> NavyDeaths = new(), AirDeaths = new();
+    internal readonly Dictionary<string, long> OccupationDeaths = new(), MarchDeaths = new(), TransportDeaths = new(), BaseDeaths = new(), NonCombatDeaths = new();
+    internal readonly Dictionary<string, int> Sunk = new(), Damaged = new(), Aircraft = new();
     internal long ServiceDeaths, CivilDeaths, Injured, Displaced;
     internal double Cost;
     internal readonly HashSet<string> Participants = new(StringComparer.Ordinal);
@@ -25,20 +33,22 @@ internal sealed class ConflictCharges
             {
                 if (updates?.GetValueOrDefault(b.Id) is not { Calculation: not null } day) continue;
                 foreach (var p in day.Participation ?? [])
-                    Account(p.CountryId, Math.Sqrt(p.AllocatedShare) * (1 + duration));
+                    if (b.Line is { LimitedTheatre: true } line)
+                        Account(p.CountryId, p.AllocatedShare * (1 + line.Intensity) * (1 + duration), true);
+                    else Account(p.CountryId, Math.Sqrt(p.AllocatedShare) * (1 + duration));
             }
             foreach (var id in war.Campaign?.Engaged ?? [])
                 Account(id, .35 + duration);
 
-            void Account(string id, double share) =>
-                load[id] = Math.Min(1, load.GetValueOrDefault(id) + (coalition ? share : 1));
+            void Account(string id, double share, bool limited = false) =>
+                load[id] = Math.Min(1, load.GetValueOrDefault(id) + (coalition || limited ? share : 1));
         }
         return load;
     }
 
     internal static Dictionary<string, ConflictCharges> Allocate(SecurityState before, SecurityState after,
         DateOnly date, IReadOnlyDictionary<string, BattleDay> updates, Dictionary<string, DefenseState> forces,
-        Func<string, double> rate, List<ServiceChange>? changes)
+        Func<string, double> rate, List<ServiceChange>? changes, IReadOnlyDictionary<string, string>? owners = null)
     {
         var charges = new Dictionary<string, ConflictCharges>();
         var personnel = new Dictionary<string, Dictionary<string, double>>();
@@ -78,7 +88,11 @@ internal sealed class ConflictCharges
             var now = after.CivilianCasualties?.FirstOrDefault(c => c.RegionId == region);
             var moved = (after.Displacement?.FirstOrDefault(x => x.OriginRegionId == region)?.Away ?? 0)
                 - (before.Displacement?.FirstOrDefault(x => x.OriginRegionId == region)?.Away ?? 0);
-            Split(weights, (now?.Deaths ?? 0) - (prior?.Deaths ?? 0), (c, n) => c.CivilDeaths += n);
+            Split(weights, (now?.Deaths ?? 0) - (prior?.Deaths ?? 0), (c, n) =>
+            {
+                c.CivilDeaths += n;
+                if (owners?.GetValueOrDefault(region) is { } home) c.Residents[home] = c.Residents.GetValueOrDefault(home) + n;
+            });
             Split(weights, (now?.Injuries ?? 0) - (prior?.Injuries ?? 0), (c, n) => c.Injured += n);
             Split(weights, moved, (c, n) => c.Displaced += n);
         }
@@ -88,12 +102,41 @@ internal sealed class ConflictCharges
             if (!forces.TryGetValue(country, out var f)) continue;
             var cost = .25 * activity.GetValueOrDefault(country, 1) * (f.ApprovedMonthlyBudget ?? 0) / rate(country) / DateTime.DaysInMonth(date.Year, date.Month);
             var total = weights.Values.Sum();
-            foreach (var (id, weight) in weights) charges[id].Cost += cost * (weight / total);
+            foreach (var (id, weight) in weights)
+            {
+                charges[id].Expenses[country] = cost * (weight / total);
+                charges[id].Cost += charges[id].Expenses[country];
+            }
         }
         if (changes is not null)
         {
             foreach (var item in changes)
             {
+                if (item.Dispute != null && charges.TryGetValue(item.Dispute, out var direct))
+                {
+                    var id = item.Country;
+                    direct.Participants.Add(id);
+                    direct.Deaths[id] = direct.Deaths.GetValueOrDefault(id) + item.Dead;
+                    direct.Wounds[id] = direct.Wounds.GetValueOrDefault(id) + item.Injured;
+                    direct.ServiceDeaths += item.Dead;
+                    direct.Injured += item.Injured;
+                    if (item.Branch == MilitaryBranch.Navy) direct.NavyDeaths[id] = direct.NavyDeaths.GetValueOrDefault(id) + item.Dead;
+                    if (item.Branch == MilitaryBranch.Air) direct.AirDeaths[id] = direct.AirDeaths.GetValueOrDefault(id) + item.Dead;
+                    var category = item.Cause switch
+                    {
+                        "transport" => direct.TransportDeaths,
+                        "base" => direct.BaseDeaths,
+                        "attrition" => direct.NonCombatDeaths,
+                        "occupation" => direct.OccupationDeaths,
+                        "march" => direct.MarchDeaths,
+                        _ => null
+                    };
+                    if (category != null) category[id] = category.GetValueOrDefault(id) + item.Dead;
+                    direct.Sunk[id] = direct.Sunk.GetValueOrDefault(id) + item.Sunk;
+                    direct.Damaged[id] = direct.Damaged.GetValueOrDefault(id) + item.Damaged;
+                    direct.Aircraft[id] = direct.Aircraft.GetValueOrDefault(id) + item.Aircraft;
+                    continue;
+                }
                 var weights = item.Campaign != null ? campaigns.GetValueOrDefault((item.Country, item.Campaign))
                     : local.GetValueOrDefault((item.Country, item.Region!));
                 Assign(item.Country, weights, item.Dead, item.Injured);
@@ -114,8 +157,8 @@ internal sealed class ConflictCharges
         {
             weights ??= personnel.GetValueOrDefault(country);
             if (weights == null) return;
-            Split(weights, deaths, (c, n) => c.ServiceDeaths += n);
-            Split(weights, injuries, (c, n) => c.Injured += n);
+            Split(weights, deaths, (c, n) => { c.ServiceDeaths += n; c.Deaths[country] = c.Deaths.GetValueOrDefault(country) + n; });
+            Split(weights, injuries, (c, n) => { c.Injured += n; c.Wounds[country] = c.Wounds.GetValueOrDefault(country) + n; });
         }
 
         static void Add<T>(Dictionary<T, Dictionary<string, double>> rows, T key, string id, double weight) where T : notnull

@@ -7,6 +7,68 @@ namespace WorldSim.Simulation;
 internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadOnlyDictionary<string, CountryState> countries,
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
+    internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
+    internal DateOnly Date => date;
+    private readonly Dictionary<(string Country, string Target), string> dispatchBlocks = new();
+
+    internal void BlockDispatch(string country, string target, string reason) =>
+        dispatchBlocks[(country, target)] = reason;
+
+    internal string? Constraint(string country, TheatreBudget theatre)
+    {
+        if (dispatchBlocks.TryGetValue((country, theatre.War), out var cause)) return cause;
+        foreach (var sector in theatre.Sectors)
+            if (dispatchBlocks.TryGetValue((country, sector.Battle), out cause)) return cause;
+        return null;
+    }
+    internal MarchBoard? Marches { get; private set; }
+
+    internal void BeginMarches(IReadOnlyList<RegionState>? observations)
+    {
+        Marches = new(this, scenario, observations);
+        foreach (var force in state.Defense)
+            foreach (var g in force.Composition?.Formations ?? [])
+                if (g.Movement is { } move) Marches.Book(g, move);
+    }
+    internal FieldLogistics? Logistics { get; set; } = state.FieldLogistics;
+    public CountryState? Country(string id) => countries.GetValueOrDefault(id);
+    public double SupplyCapacity(string region) => Math.Clamp(1 - (losses?.GetValueOrDefault(region) ?? 0), 0, 1);
+    public bool Blocked(string region) => SupplyCapacity(region) <= 0 || (state.BufferRegions ?? []).Contains(region);
+
+    private Dictionary<string, HashSet<string>>? _severed;
+    public HashSet<string> Severed(string country)
+    {
+        _severed ??= new(StringComparer.Ordinal);
+        if (_severed.TryGetValue(country, out var cached)) return cached;
+        var closed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var o in state.Occupations ?? [])
+        {
+            if (o.CessionOn != null) continue;
+            if (o.Sovereign == country && o.Controller != country ||
+                o.Controller == country && o.Disrupted) closed.Add(o.RegionId);
+        }
+        foreach (var war in state.Disputes)
+        {
+            if (war.PeaceOn != null || war.WarSince == null || war.DomesticOpposition != null) continue;
+            foreach (var battle in war.Battles)
+            {
+                if (battle.ClosedOn != null || battle.Administrator != country ||
+                    battle.Line is not { } line || line.On < date.AddDays(-1)) continue;
+                var enemy = country == (battle.LocalParties?.SideA ?? war.SideA) ? line.ControlB : line.ControlA;
+                if (enemy >= .8) closed.Add(battle.RegionId);
+            }
+        }
+        return _severed[country] = closed;
+    }
+
+    private ILookup<string, string>? _depots;
+    public IEnumerable<string> Depots(string country)
+    {
+        _depots ??= (state.Stations?.Sites ?? []).Where(s => s.Branch == MilitaryBranch.Land &&
+            s.Status == "Active" && s.Permanent >= 500 && s.Condition >= .6).ToLookup(s => s.Country, s => s.Region);
+        return _depots[country];
+    }
+
     private readonly Dictionary<string, long> _traffic = Traffic(state);
     private ILookup<string, string>? _controlled;
     public IReadOnlyDictionary<string, string> Controllers { get; } = ArmyFormations.Controllers(state);
@@ -69,13 +131,18 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         return Math.Clamp(weather * congestion * (.55 + .45 * funding) * (1 - group.Fatigue / 200), .15, 1);
     }
 
-    public int Load(CivilTerminal site, int requested, string cause)
+    public int Available(CivilTerminal site)
     {
-        if (!Open(site) || requested <= 0) return 0;
-        var available = Math.Max(0, .25 - Reservations.GetValueOrDefault(site.Id).Share);
+        if (!Open(site) || Blocked(site.RegionId)) return 0;
+        var available = Math.Max(0, .25 * SupplyCapacity(site.RegionId) - Reservations.GetValueOrDefault(site.Id).Share);
         var capacity = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
         if (capacity <= 0 && site.Mode == "port") capacity = 40_000;
-        var loaded = (int)Math.Min(requested, Math.Floor(available * capacity));
+        return (int)Math.Floor(available * capacity);
+    }
+
+    public int Load(CivilTerminal site, int requested, string cause)
+    {
+        var loaded = Math.Min(Math.Max(0, requested), Available(site));
         Reserve(site, loaded, cause);
         return loaded;
     }
@@ -90,6 +157,11 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var old = Reservations.GetValueOrDefault(site.Id);
         Reservations[site.Id] = (Math.Min(.25, old.Share + travelers / capacity), old.Cause ?? cause);
     }
+
+    public bool CanReinforce(string guest, string host, string battle) =>
+        state.Disputes.Any(w => w.Involves(host) && w.Involves(guest) && !w.Opposes(host, guest) &&
+            w.Battles.Any(b => b.Id == battle && b.ClosedOn == null && b.CeasefireUntil == null)) &&
+        Permission(guest, host, false, null) != null;
 
     public TransitPermit? Permission(string guest, string host, bool returning, TransitPermit? previous)
     {
@@ -139,7 +211,7 @@ internal sealed class TransitAccess(MovementDay day, string country, HashSet<str
 
     private TransitPermit? Permit(string region)
     {
-        if (stations.Contains(region) || contested.Contains(region) || !owners.TryGetValue(region, out var host) ||
+        if (day.Blocked(region) || stations.Contains(region) || contested.Contains(region) || !owners.TryGetValue(region, out var host) ||
             controllers.GetValueOrDefault(region, host) != host) return null;
         _decisions ??= new(StringComparer.Ordinal);
         if (!_decisions.TryGetValue(host, out var permit))
@@ -147,7 +219,7 @@ internal sealed class TransitAccess(MovementDay day, string country, HashSet<str
         return permit;
     }
 
-    public bool Allowed(string region) => stations.Contains(region) || Permit(region) is not null;
+    public bool Allowed(string region) => !day.Blocked(region) && (stations.Contains(region) || Permit(region) is not null);
     public ImmutableArray<TransitPermit> Used(IEnumerable<string> route) =>
         [.. route.Select(Permit).OfType<TransitPermit>().DistinctBy(item => item.CountryId)];
     public bool Paid(string region) => Permit(region)?.Basis == "Paid";

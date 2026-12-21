@@ -48,8 +48,11 @@ public sealed partial class WorldIntegrationTests
         var pact = new DefensePact("test", "Test pact", Scenario.Start, true, ["UKR", "USA"], 90, [new(date, "UKR", true)]);
         var state = original with
         {
-            Geopolitics = prior with { Policies = [.. prior.Policies.Select(p => p.Country == "UKR" ?
-                p with { Partner = "RUS", Influence = 80 } : p)] },
+            Geopolitics = prior with
+            {
+                Policies = [.. prior.Policies.Select(p => p.Country == "UKR" ?
+                p with { Partner = "RUS", Influence = 80 } : p)]
+            },
             DefensePacts = [pact],
             Stations = original.Stations! with { Agreements = [] },
             Disputes = [.. original.Disputes.Where(d => BilateralDiplomacy.Key(d.SideA, d.SideB) != "RUS+USA")
@@ -75,8 +78,11 @@ public sealed partial class WorldIntegrationTests
         var ally = Pair(Review(state with { DefensePacts = [pact with { Members = ["RUS", "UKR", "USA"] }] }, date));
         Assert.Equal(0, ally.Pressure);
         Assert.Equal(0, ally.HybridMonths);
-        var friendly = state with { DiplomaticRelations = ImmutableDictionary<string, BilateralScore>.Empty
-            .Add("RUS+USA", new(65, 75)) };
+        var friendly = state with
+        {
+            DiplomaticRelations = ImmutableDictionary<string, BilateralScore>.Empty
+            .Add("RUS+USA", new(65, 75))
+        };
         Assert.Equal(0, Pair(Review(friendly, date)).AlliancePressure);
     }
 
@@ -121,11 +127,15 @@ public sealed partial class WorldIntegrationTests
         forces["RUS"] = forces["RUS"] with { Governance = null };
         var past = geo.Rivalries.Single(r => r.Actor == "RUS" && r.Target == "UKR") with
         {
-            HybridMonths = 5, Region = movement.Region, Realignment = 85, Exposed = true
+            HybridMonths = 5,
+            Region = movement.Region,
+            Realignment = 85,
+            Exposed = true
         };
         state = state with
         {
-            Defense = [.. forces.Values], DefensePacts = [],
+            Defense = [.. forces.Values],
+            DefensePacts = [],
             Disputes = [.. state.Disputes.Where(d => d.WarSince == null).Select(d =>
                 BilateralDiplomacy.Key(d.SideA, d.SideB) == "RUS+UKR" ? d with { AttitudeA = -65, AttitudeB = -55 } : d)],
             Geopolitics = geo with
@@ -138,8 +148,11 @@ public sealed partial class WorldIntegrationTests
         // A fresh campaign must also be reachable without injecting any past campaign.
         var startSeed = Enumerable.Range(1, 2000).First(s =>
             RandomEventCalendar.Sample(s, date, "hybrid-campaign", "RUS/UKR") < .03);
-        var fresh = state with { Geopolitics = state.Geopolitics! with
-            { Rivalries = [past with { HybridMonths = 0, Exposed = false }] } };
+        var fresh = state with
+        {
+            Geopolitics = state.Geopolitics! with
+            { Rivalries = [past with { HybridMonths = 0, Exposed = false }] }
+        };
         var first = new GeopoliticalCalendar(Scenario with { EventSeed = startSeed }, Scenario.Security!).Review(
             fresh, countries, forces, date, constitution, [.. world.Regions], ImmutableArray.CreateBuilder<WorldEvent>());
         Assert.Contains(first.Rivalries, r => r.Actor == "RUS" && r.Target == "UKR" && r.HybridMonths == 1);
@@ -152,7 +165,7 @@ public sealed partial class WorldIntegrationTests
         var issues = new BilateralIssues(Scenario.Security!, state, date);
         Assert.True(issues.Pressure("UKR", "RUS") >= 8 && issues.Pressure("RUS", "UKR") >= 25);
         var dispute = state.Disputes.First(d => BilateralDiplomacy.Key(d.SideA, d.SideB) == "RUS+UKR") with
-            { Politics = null, AttitudeA = 5, AttitudeB = 5 };
+        { Politics = null, AttitudeA = 5, AttitudeB = 5 };
         var calendarOfCrises = new ConflictCalendar(Scenario, Scenario.Security!);
         var incidents = ImmutableArray.CreateBuilder<WorldEvent>();
         var crisisReview = Enumerable.Range(0, 360).Select(i => calendarOfCrises.Review(dispute, state,
@@ -163,10 +176,16 @@ public sealed partial class WorldIntegrationTests
         var seed = Enumerable.Range(1, 2000).First(s =>
             RandomEventCalendar.Sample(s, date, "unilateral-annexation", movement.Region) < .02);
         var test = Scenario with { EventSeed = seed };
-        var weak = crisis with { Constitution = constitution with
-            { Order = new([], [movement with { Control = 25 }], []) } };
-        var stopped = TerritorialSettlement.Close(test, weak with { Security = state with
-            { Geopolitics = review with { Rivalries = [] } } });
+        var weak = crisis with
+        {
+            Constitution = constitution with
+            { Order = new([], [movement with { Control = 25 }], []) }
+        };
+        var stopped = TerritorialSettlement.Close(test, weak with
+        {
+            Security = state with
+            { Geopolitics = review with { Rivalries = [] } }
+        });
         Assert.Null(stopped.Constitution!.Order!.Movements.Single().Sponsor);
         Assert.Equal(100000, stopped.Countries.Single(c => c.Id == "RUS").Budget!.Cash);
         var paid = TerritorialSettlement.Close(test, weak);

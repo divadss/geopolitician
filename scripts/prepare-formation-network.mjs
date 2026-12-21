@@ -10,9 +10,30 @@ const [{ features }, { features: neutral }, { countries }, { sites }] = await Pr
   read('data/catalogs/transport-2000.json'),
 ])
 const regions = new Set(countries.flatMap(country => country.regions.map(region => region.id)))
-const neighbors = neighborsOf(features.filter(feature => regions.has(feature.properties.id)))
+const lengths = new Map()
+const neighbors = neighborsOf(features.filter(feature => regions.has(feature.properties.id)), lengths)
 const links = [...neighbors.keys()].sort().flatMap(from =>
-  [...neighbors.get(from)].filter(to => to > from).sort().map(to => ({ from, to })))
+  [...neighbors.get(from)].filter(to => to > from).sort().map(to => ({ from, to, borderKm: Math.max(0.1, Math.round(lengths.get(from + '/' + to) * 10) / 10) })))
+
+// Refresh only land geometry when the shipping catalogue is maintained
+// separately. Reject a changed topology instead of silently dropping a link.
+if (process.argv.includes('--borders-only')) {
+  const path = file('data/catalogs/formation-network-2000.json')
+  const existing = await readFile(path, 'utf8')
+  const boundaries = new Map(links.map(l => [l.from + '/' + l.to, l.borderKm]))
+  const updated = existing.split('\n').map(line => {
+    if (!line.startsWith('    {"from":')) return line
+    const link = JSON.parse(line.replace(/,$/, ''))
+    if (link.seaCrossing) return line
+    const key = [link.from, link.to].sort().join('/')
+    const borderKm = boundaries.get(key)
+    if (!(borderKm > 0) || !boundaries.delete(key)) throw Error('Unknown or duplicate land link ' + key)
+    return '    ' + JSON.stringify({ ...link, borderKm }) + (line.endsWith(',') ? ',' : '')
+  })
+  if (boundaries.size) throw Error('Missing land links: ' + boundaries.size)
+  await writeFile(path, updated.join('\n'))
+  process.exit(0)
+}
 
 const width = 360
 const height = 180

@@ -93,6 +93,7 @@ internal static class SecurityData
                         (!item.FleetOnly && (seas.Contains(item.From) || seas.Contains(item.To)))
                         : !regions.ContainsKey(item.From) || !regions.ContainsKey(item.To)) ||
                     !item.SeaCrossing && (item.FleetOnly || item.SeaDistanceKm is not null) || item.SeaDistanceKm is <= 0 ||
+                    item.BorderKm is { } km && (item.SeaCrossing || !double.IsFinite(km) || km <= 0) ||
                     !links.Add(string.CompareOrdinal(item.From, item.To) < 0 ? (item.From, item.To, item.FleetOnly) :
                         (item.To, item.From, item.FleetOnly))))
                 throw new InvalidDataException("Invalid formation network.");

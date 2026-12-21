@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -16,6 +17,8 @@ public sealed record RegionalAdministration(string RegionId, string RecognizedTe
 public sealed record RegionalOccupation(string RegionId, string Sovereign, string Controller, string DisputeId,
     string WarId, string BattleId, DateOnly Since, DateOnly? CessionOn = null, string? SettlementEventId = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? WithdrawalOn { get; init; }
     public double Resistance { get; init; }
     public bool Disrupted { get; init; }
     public bool CanNegotiate(SecurityState security) => CessionOn is null &&

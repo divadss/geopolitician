@@ -14,6 +14,7 @@ public sealed partial class WorldEngine
         var changed = world.Countries.ToBuilder();
         var events = world.Events.ToBuilder();
         var defense = security.Defense.ToDictionary(f => f.CountryId);
+        var guards = _scenario.Security!.Defense.Where(d => d.ProtectiveGuard).Select(d => d.CountryId).ToHashSet();
         var occupations = (security.Occupations ?? []).Where(o => !o.Disrupted).ToLookup(o => o.Sovereign);
         var civil = (security.CivilConflicts ?? []).ToDictionary(c => c.CountryId);
         var unrest = security.Disputes.Where(d => d.DomesticOpposition != null && d.WarSince != null &&
@@ -91,7 +92,7 @@ public sealed partial class WorldEngine
             var strongest = factions.MaxBy(f => f.Control);
             var divided = factions.Select(f => f.Network).Distinct().Skip(1).Any();
             var defection = Math.Min(1, factions.Sum(f => f.Defection));
-            var backing = new PoliticalSignals(defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
+            var backing = new PoliticalSignals(!guards.Contains(c.Id) && defense.GetValueOrDefault(c.Id)?.ActivePersonnel > 0,
                 Math.Min(2, exposure), localWar != null || movement != null || strongest != null,
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion?.Initiator,
                 Math.Min(1, control.Share), invasion?.Battles.Any(b => b.ActiveDays >= 15) == true,

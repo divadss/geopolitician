@@ -14,8 +14,11 @@ public sealed partial class WorldIntegrationTests
         var world = engine.Declare(engine.Create(), "CHN", "PHL", null);
         var state = world.Security!;
         var d = WorldEngine.Pair(Scenario, state, "CHN", "PHL")!;
-        var idle = d with { Chronicle = new(null, null, "Mobilization", 0, 0, 0, 0, 0, 0, 20, [], [],
-            QuietDays: 180, LastSeaContact: world.Date.AddDays(181)) };
+        var idle = d with
+        {
+            Chronicle = new(null, null, "Mobilization", 0, 0, 0, 0, 0, 0, 20, [], [],
+            QuietDays: 180, LastSeaContact: world.Date.AddDays(181))
+        };
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
         var date = world.Date.AddDays(182);
         var next = new SecuritySimulation(Scenario, Scenario.Security!).Advance(
@@ -67,6 +70,7 @@ public sealed partial class WorldIntegrationTests
         var world = engine.Declare(engine.Create(), attacker, defender, null);
         var d = WorldEngine.Pair(Scenario, world.Security!, attacker, defender)!;
         Assert.Equal(focus, Assert.Single(d.Battles).RegionId);
+        if (attacker == "AZE") Assert.Equal(focus, WarStrategyCalendar.Target(d, attacker));
     }
 
     [Theory]
@@ -136,8 +140,11 @@ public sealed partial class WorldIntegrationTests
         var world = engine.Declare(engine.Create(), "ARM", "AZE", null);
         var state = world.Security!;
         var d = WorldEngine.Pair(Scenario, state, "ARM", "AZE")!;
-        var closed = d with { Battles = [Assert.Single(d.Battles) with {
-            Score = d.SideA == "ARM" ? 100 : -100, ActiveDays = 30, ClosedOn = world.Date.AddDays(30) }] };
+        var closed = d with
+        {
+            Battles = [Assert.Single(d.Battles) with {
+            Score = d.SideA == "ARM" ? 100 : -100, ActiveDays = 30, ClosedOn = world.Date.AddDays(30) }]
+        };
         state = state with { Disputes = state.Disputes.Replace(d, closed) };
         var control = new TerritorialControl(ArmyFormations.RegionOwners(Scenario),
             Scenario.Security!.Disputes.ToDictionary(x => x.Id));
@@ -153,17 +160,29 @@ public sealed partial class WorldIntegrationTests
         var calendar = new RegionalConflictCalendar(Scenario);
         var india = world.Countries.Single(c => c.Id == "IND");
         var practice = india.Institutions!.Practice;
-        CountryState Rights(double rights) => india with { Institutions = india.Institutions with {
-            Practice = practice with { Axes = practice.Axes with { CivilLiberties = rights } } } };
+        CountryState Rights(double rights) => india with
+        {
+            Institutions = india.Institutions with
+            {
+                Practice = practice with { Axes = practice.Axes with { CivilLiberties = rights } }
+            }
+        };
         Assert.Equal(0, calendar.ReligiousRightsPressure(Rights(10), "PAK", 0));
         Assert.Equal(0, calendar.ReligiousRightsPressure(Rights(70), "PAK", 1));
         Assert.True(calendar.ReligiousRightsPressure(Rights(10), "PAK", 1) > 0);
 
         var engine = new WorldEngine(Scenario);
-        var geo = world.Security!.Geopolitics! with { Organizations = [],
-            Protection = [new("LKA", "LK-41", 4, "Civilian protection crisis", "USA", world.Date, 500)] };
-        world = world with { Security = world.Security with { Geopolitics = geo }, Countries = [.. world.Countries
-            .Select(c => c.Id == "USA" ? c with { Budget = c.Budget! with { Cash = 100000 } } : c)] };
+        var geo = world.Security!.Geopolitics! with
+        {
+            Organizations = [],
+            Protection = [new("LKA", "LK-41", 4, "Civilian protection crisis", "USA", world.Date, 500)]
+        };
+        world = world with
+        {
+            Security = world.Security with { Geopolitics = geo },
+            Countries = [.. world.Countries
+            .Select(c => c.Id == "USA" ? c with { Budget = c.Budget! with { Cash = 100000 } } : c)]
+        };
         var closed = engine.CloseRegionalIncidents(world);
         Assert.Equal(1, Assert.Single(closed.Security!.Geopolitics!.Protection).ReliefUsd);
         Assert.Equal(99999, engine.CloseRegionalIncidents(closed).Countries.Single(c => c.Id == "USA").Budget!.Cash);
@@ -175,11 +194,14 @@ public sealed partial class WorldIntegrationTests
         var world = February.Value;
         var geo = world.Security!.Geopolitics!;
         var g = geo.Organizations.Single(o => o.Id == "hezbollah") with
-            { Patron = "IRN", QuietMonths = 4, Strength = 80, FundingUsd = 0 };
+        { Patron = "IRN", QuietMonths = 4, Strength = 80, FundingUsd = 0 };
         var engine = new WorldEngine(Scenario);
-        world = world with { Countries = [.. world.Countries.Select(c => c.Id == "IRN"
+        world = world with
+        {
+            Countries = [.. world.Countries.Select(c => c.Id == "IRN"
             ? c with { Budget = c.Budget! with { Cash = 10000000 } } : c)],
-            Security = world.Security with { Geopolitics = geo with { Organizations = [g], Incidents = [] } } };
+            Security = world.Security with { Geopolitics = geo with { Organizations = [g], Incidents = [] } }
+        };
         var paid = engine.CloseRegionalIncidents(world);
         Assert.True(paid.Countries.Single(c => c.Id == "IRN").Budget!.Cash < 10000000);
         Assert.True(paid.Security!.Geopolitics!.Organizations.Single().FundingUsd > 0);
@@ -209,19 +231,30 @@ public sealed partial class WorldIntegrationTests
         var forces = world.Security!.Defense.ToDictionary(f => f.CountryId);
         var host = countries["LKA"];
         var practice = host.Institutions!.Practice;
-        var geo = world.Security.Geopolitics! with { Protection =
-            [new("LKA", "LK-41", 5, "Targeted persecution", "USA", date.AddMonths(-5), 500)] };
+        var geo = world.Security.Geopolitics! with
+        {
+            Protection =
+            [new("LKA", "LK-41", 5, "Targeted persecution", "USA", date.AddMonths(-5), 500)]
+        };
         var civil = new DisputeState("local", "Local", "LKA", "LKA", "", "", 0, 0, date.AddMonths(-6),
             null, null, "", [new("test", "LK-41", "LKA", date.AddMonths(-6), 0, 45, 0, 0, [])],
             DomesticOpposition: new("test", "Local", 50, 50, ""),
             Chronicle: new(date.AddMonths(-6), date, "Active", 180, 45, 50, 1, 0, 0, 0, [], [], CivilDeaths: 600));
         var state = world.Security with { Geopolitics = geo, Disputes = [civil] };
-        var order = TerritorialOrder.Empty with { Movements = [new("local", "LKA", "LK-41", "Local",
-            .8, .91, .72, .7, .3, 80, 0, 80, 3, "Insurgency", null, 0, 0, 0)] };
+        var order = TerritorialOrder.Empty with
+        {
+            Movements = [new("local", "LKA", "LK-41", "Local",
+            .8, .91, .72, .7, .3, 80, 0, 80, 3, "Insurgency", null, 0, 0, 0)]
+        };
         GeopoliticalState Review(double rights)
         {
-            countries["LKA"] = host with { Institutions = host.Institutions with {
-                Practice = practice with { Axes = practice.Axes with { CivilLiberties = rights } } } };
+            countries["LKA"] = host with
+            {
+                Institutions = host.Institutions with
+                {
+                    Practice = practice with { Axes = practice.Axes with { CivilLiberties = rights } }
+                }
+            };
             return calendar.Review(geo, state, countries, forces, date, order, null, [],
                 (_, _) => 0, (_, _) => false, ImmutableArray.CreateBuilder<WorldEvent>());
         }

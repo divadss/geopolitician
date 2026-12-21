@@ -23,6 +23,7 @@ export const openingTerritories = {
 }
 
 export const regionNames = {
+  'DK-84': 'Capital Region of Denmark',
   'CZ-31': 'Budějovický Region',
   'CZ-63': 'Jihlavský Region',
   'CZ-64': 'Brněnský Region',

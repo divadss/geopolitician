@@ -46,6 +46,9 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
     private readonly HashSet<string> _rail = (scenario.CivilTransport?.Terminals ?? [])
         .Where(site => site.Mode == "rail").Select(site => site.RegionId).ToHashSet(StringComparer.Ordinal);
 
+    public IEnumerable<string> Neighbours(string region) => _links[region].Where(l => !l.FleetOnly)
+        .Select(l => l.To).Distinct(StringComparer.Ordinal);
+
     public double Latitude(string region) => _locations[region].Latitude;
 
     public JourneyLeg? Leg(ArmyFormation group, string from, string to, DateOnly? date)

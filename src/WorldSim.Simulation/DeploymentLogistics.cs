@@ -5,6 +5,26 @@ namespace WorldSim.Simulation;
 
 internal static class DeploymentLogistics
 {
+    internal static double Load(ArmyFormation group) => group.Branch != MilitaryBranch.Land ? 1 :
+        group.Mobility == GroundMobility.Mechanized ? 1.5 : 1.15;
+
+    internal static int MovementLimit(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date)
+    {
+        var expansion = force.Deployment?.Theatres.Select(t => t.Scale switch
+        {
+            "Total" or "Existential" => .5,
+            "Major" or "Attrition" => .3,
+            "Regional" => .1,
+            _ => 0
+        }).DefaultIfEmpty().Max() ?? 0;
+        var depth = force.DeploymentSupply?.Regions.Select(r => r.Depot).DefaultIfEmpty().Max() ?? 0;
+        return (int)Math.Min(int.MaxValue, FundedCapacity(force, policy, date, 1 + expansion * depth));
+    }
+
+    internal static int Dispatched(IEnumerable<ArmyFormation> roster, DateOnly date) =>
+        (int)Math.Ceiling(roster.Where(g => g.Movement is { Purpose: MarchPurpose.Deployment } move &&
+            move.StartedOn == date).Sum(g => g.Personnel * Load(g)) - 1e-7);
+
     public static bool IsAway(ArmyFormation formation) => formation.Mission is { } mission && (mission.Lift != null || formation.Home != mission.RegionId);
 
     public static bool CanDeploy(DefenseState force, string region, DateOnly date) =>
@@ -18,17 +38,54 @@ internal static class DeploymentLogistics
         return formation.Personnel * (supply?.Coverage ?? 1) * (1 - formation.Fatigue / 250);
     }
 
-    public static double FundedCapacity(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date)
+    public static double FundedCapacity(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date, double sustainment = 1)
     {
         var days = DateTime.DaysInMonth(date.Year, date.Month);
         var operations = force.Composition!.Services.Sum(item => item.Plan.BudgetShare * (1 - item.Plan.PayrollShare - item.Plan.InvestmentShare));
         var budget = force.ApprovedMonthlyBudget.GetValueOrDefault() * 0.75 * operations * policy.OperationsBudgetShare / days;
         var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
-        return Math.Min(policy.DailyTransportCapacity, budget / unitCost);
+        return Math.Min(policy.DailyTransportCapacity * sustainment, budget / unitCost);
+    }
+
+    // A mature bridge consumes fewer daily transport slots per deployed
+    // person. It never discounts payroll or the cost of supplies.
+    internal static double GroundRoom(DefenseState force, DeploymentLogisticsPolicy policy, DateOnly date,
+        double groundFactor, IEnumerable<ArmyFormation> formations)
+    {
+        double demand = 0, transport = 0;
+        foreach (var group in formations.Where(IsAway))
+        {
+            demand += group.Personnel;
+            var efficiency = group.Mission!.Lift is { Equipped: true } lift ? Math.Max(1, lift.Sustainment) : groundFactor;
+            transport += group.Personnel / efficiency;
+        }
+        var room = policy.DailyTransportCapacity / policy.MinimumCoverage - transport;
+        var budget = FundedCapacity(force, policy, date, double.PositiveInfinity) / policy.MinimumCoverage - demand;
+        return Math.Floor(Math.Max(0, Math.Min(room * groundFactor, budget)));
+    }
+
+    internal static double GroundFactor(FormationFront front)
+    {
+        if (front.Limited || front.ActiveDays < 14 || front.Condition is not { Isolation: 0, Routes: > 0 } side) return 1;
+        // A bad delivery day reduces the benefit of established supply routes
+        // progressively, instead of closing all extra capacity at 60% coverage.
+        var build = Math.Min(1.5 + 2 * front.Effort, (front.ActiveDays - 13) / 42d * (1 + front.Effort));
+        var usable = Math.Clamp((side.Delivery - .2) / .4, 0, 1);
+        var expansion = 1 + front.Effort * Math.Clamp((front.ActiveDays - 30) / 120d, 0, 1);
+        if (side.Routes >= 2) expansion *= 1 + .35 * front.Effort * side.Delivery;
+        return 1 + expansion * build * usable * side.Delivery * Math.Min(1, side.Routes / 2d);
+    }
+
+    internal static int RegionalRoom(FormationFront front, DeploymentLogisticsPolicy policy,
+        double access, int assigned)
+    {
+        var capacity = policy.DailyTransportCapacity * GroundFactor(front) * access;
+        var coverage = Math.Min(1, policy.MinimumCoverage + .1);
+        return (int)Math.Clamp(Math.Floor(capacity / coverage) - assigned, 0, int.MaxValue);
     }
 
     public static DefenseState Advance(DefenseState force, DeploymentLogisticsPolicy policy,
-        IReadOnlyDictionary<string, double>? regionalLosses, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+        IReadOnlyDictionary<string, double>? regionalLosses, DateOnly date, ImmutableArray<WorldEvent>.Builder events, IEnumerable<FormationFront>? fronts = null)
     {
         if (force.Composition is not { } composition) return force;
         var demand = ArmyFormations.For(composition).Where(IsAway)
@@ -38,12 +95,24 @@ internal static class DeploymentLogistics
         if (demand.Count == 0 && old is null) return force;
         var prior = (old?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
-        var available = FundedCapacity(force, policy, date);
+        // Supplying troops already in theatre requires less space than moving an entire formation.
+        // The operations budget and daily embarkation limit still apply.
+        var seaAndAir = ArmyFormations.For(composition).Where(g => g.Mission?.Lift is { Arrived: true })
+            .GroupBy(g => g.Mission!.RegionId).ToDictionary(g => g.Key, g => g.Max(u => u.Mission!.Lift!.Sustainment));
+
+        var established = (fronts ?? []).Where(f => GroundFactor(f) > 1).GroupBy(f => f.RegionId)
+            .ToDictionary(g => g.Key, g => g.Max(GroundFactor));
+        var available = FundedCapacity(force, policy, date, double.PositiveInfinity);
+        double Efficiency(string region) => Math.Max(seaAndAir.GetValueOrDefault(region, 1),
+            established.GetValueOrDefault(region, 1)) * (1 + .35 * (prior.GetValueOrDefault(region)?.Depot ?? 0));
         var reachable = demand.ToDictionary(pair => pair.Key,
-            pair => Math.Min(pair.Value, policy.DailyTransportCapacity * (1 - (regionalLosses?.GetValueOrDefault(pair.Key) ?? 0))),
+            pair => Math.Min(pair.Value, policy.DailyTransportCapacity * Efficiency(pair.Key) * (1 - (regionalLosses?.GetValueOrDefault(pair.Key) ?? 0))),
             StringComparer.Ordinal);
         var requested = reachable.Values.Sum();
-        var fundingRatio = requested > 0 ? Math.Min(1, available / requested) : 0;
+        // Each corridor pays its own daily transport cost. A mature bridge cannot
+        // subsidise an unrelated front which has no working supply route.
+        var freight = reachable.Sum(p => p.Value / Efficiency(p.Key));
+        var fundingRatio = requested > 0 ? Math.Min(1, Math.Min(available / requested, policy.DailyTransportCapacity / freight)) : 0;
         var regions = ImmutableArray.CreateBuilder<RegionalDeploymentSupply>();
         double delivered = 0;
         foreach (var region in demand.Keys.Concat(prior.Keys).Distinct(StringComparer.Ordinal))
@@ -74,7 +143,9 @@ internal static class DeploymentLogistics
                     FormattableString.Invariant($"Transport capacity and funding covered {coverage:P0} of the deployment's requirement."));
             }
             delivered += supplied;
-            regions.Add(new(region, personnel, coverage, shortfallDays, withdrawUntil));
+            var depot = force.Deployment == null || withdrawUntil != null ? 0 :
+                Math.Clamp((previous?.Depot ?? 0) + (coverage >= .85 ? .012 : coverage < .6 ? -.06 : 0), 0, 1);
+            regions.Add(new(region, personnel, coverage, shortfallDays, withdrawUntil) { Depot = depot });
 
             void Report(string type, string title, string explanation) => events.Add(new(
                 FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{force.CountryId}-{region}"),

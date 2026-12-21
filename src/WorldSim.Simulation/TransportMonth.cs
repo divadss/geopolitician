@@ -177,9 +177,9 @@ internal sealed class TransportMonth
     }
 
     private long Residents(int i) => Math.Max(0, _regions[i].Population + _presence.GetValueOrDefault(_regions[i].Id));
-    private static double Road(RegionalTransport n) => n.MotorwayAccess * (.4 + .006 * n.MotorwayQuality) / 100;
+    internal static double Road(RegionalTransport n) => n.MotorwayAccess * (.4 + .006 * n.MotorwayQuality) / 100;
     private static double RoadFuelFactor(RegionalTransport n) => 1.06 - .14 * Road(n);
-    private static double Rail(RegionalTransport n) => n.RailAccess * (.4 + .006 * n.RailQuality) / 100;
+    internal static double Rail(RegionalTransport n) => n.RailAccess * (.4 + .006 * n.RailQuality) / 100;
 
     internal static (double Capacity, string? Reason) Navigation(int month, double latitude,
         double temperature, double runoff, double basin)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { contactLines, groupArmies, intensity } from './map-overlays'
+import { contactLines, fieldPaths, groupArmies, intensity, sectorLines, type FrontLayer } from './map-overlays'
 import type { World } from './api'
 import { ScreenIndex } from './screen-index'
 import { RouteSource, routePosition } from './map-routes'
@@ -66,6 +66,7 @@ const props = defineProps<{
   battleMarkers: BattleMarker[]
   impacts: World['impacts']
   showBattles: boolean
+  frontLayer: FrontLayer
   journeys: Journey[]
   activeJourney?: string
   regionValues?: Record<string, number | null>
@@ -972,7 +973,8 @@ function sameBattle(a: BattleMarker, b: BattleMarker) {
     a.territory.longitude === b.territory.longitude && a.territory.latitude === b.territory.latitude &&
     a.battles.length === b.battles.length && a.battles.every((entry, i) => {
       const other = b.battles[i]!
-      return entry.id === other.id && entry.war === other.war && entry.status === other.status
+      return entry.id === other.id && entry.war === other.war && entry.status === other.status &&
+        JSON.stringify(entry.line) === JSON.stringify(other.line)
     }))
 }
 
@@ -1014,25 +1016,27 @@ function drawImpacts() {
   }
 }
 
+const activeLines = computed(() => visibleBattles.value.filter(b => b.battles.some(entry => entry.line)))
 const fronts = computed(() => {
   if (!props.showAdministration) return []
-  const rows = [...props.occupations]
+  const active = new Set(props.battleMarkers.filter(b => b.battles.some(entry => entry.line)).map(b => b.territory.id))
+  const rows = props.occupations.filter(o => !active.has(o.regionId))
   const ids = new Set(rows.map(o => o.regionId))
   return [...rows, ...(props.constitution?.order?.zones ?? []).filter(z =>
-    z.status === 'Front' && z.share > 0 && !ids.has(z.region)).map(z => ({
+    z.status === 'Front' && z.share > 0 && !ids.has(z.region) && !active.has(z.region)).map(z => ({
     regionId: z.region, sovereign: z.sovereign, controller: z.controller
   }))]
 })
+const frontLayers = ['front-lines', 'front-halo', 'front-exposure', 'front-supply', 'front-movement']
 let frontDirty = true
 let hasFronts = false
 function drawFronts(view: MapLibreMap) {
   if (!frontDirty || view.isMoving()) return
   const source = view.getSource<GeoJSONSource>('front-lines')
   if (!source) return
-  if (fronts.value.length === 0 || view.getZoom() < 3) {
+  if ((!fronts.value.length && !activeLines.value.length) || view.getZoom() < 3) {
     if (hasFronts) {
-      layout('front-lines', 'visibility', 'none')
-      layout('front-halo', 'visibility', 'none')
+      for (const id of frontLayers) layout(id, 'visibility', 'none')
       source.setData({ type: 'FeatureCollection', features: [] })
     }
     frontDirty = hasFronts = false
@@ -1042,11 +1046,17 @@ function drawFronts(view: MapLibreMap) {
   const layer = detail ? 'countries' : 'regions'
   if (!view.isSourceLoaded(layer)) return
   const shapes = view.querySourceFeatures(layer, useTiles ? { sourceLayer: detail ? 'regions' : 'atlas' } : {})
-  const lines = contactLines(shapes, fronts.value, ownerId)
+  const layerMode = props.showBattles ? props.frontLayer : 'current'
+  const historical = layerMode === 'week' || layerMode === 'month'
+  const lines = contactLines(shapes, historical ? [] : fronts.value, ownerId)
+  if (activeLines.value.length) {
+    lines.features.push(...sectorLines(shapes, activeLines.value, layerMode).features)
+    lines.features.push(...fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region))
+  }
   frontDirty = false
   if (hasFronts || lines.features.length) {
     source.setData(lines)
-    for (const id of ['front-lines', 'front-halo']) layout(id, 'visibility', lines.features.length ? 'visible' : 'none')
+    for (const id of frontLayers) layout(id, 'visibility', lines.features.length ? 'visible' : 'none')
   }
   hasFronts = !!lines.features.length
 }
@@ -1101,6 +1111,13 @@ function drawBattles() {
       button.dataset.status = status
       button.append(icon)
       button.title = t('Battle in') + ' ' + localPlace(territory.name) + ' · ' + t(status)
+      const line = group[0]?.battles[0]?.line
+      if (line) {
+        button.title += ' · ' + t(line.phase) + ' · ' + t('Intensity') + ' ' + line.intensity + '%' +
+          ' · ' + t('Supply A / B') + ' ' + line.supplyA + '% / ' + line.supplyB + '%'
+        if (line.week != null) button.title += ' · ' + t('Side A change in points') + ' · 7 d ' + line.week
+        if (line.month != null) button.title += ' · 30 d ' + line.month
+      }
       button.setAttribute('aria-label', button.title)
       button.addEventListener('click', event => {
         event.stopPropagation()
@@ -1223,7 +1240,15 @@ function unitCount(personnel: number) {
 
 const armyScale = computed(() => props.scenario.map !== 'earth' || zoom.value >= 5 ? 'detail' :
   zoom.value < 3.5 ? 'country' : 'region')
-const rankedArmies = computed(() => props.showMilitary ? armyBadges(props.militaryMarkers, armyScale.value) : [])
+const rankedArmies = computed(() => {
+  if (!props.showMilitary) return []
+  const rows = armyBadges(props.militaryMarkers, armyScale.value)
+  if (armyScale.value === 'country' || !props.selected) return rows
+  // Resolve competing occupants first. Give the selected country's regional
+  // badges space before a neighbouring badge can take the same screen slot.
+  const selected = ownerId(props.selected) ?? props.selected
+  return [...rows.filter(row => row.countryId === selected), ...rows.filter(row => row.countryId !== selected)]
+})
 
 const groupDialog = ref<HTMLDialogElement>()
 const activeGroup = shallowRef<{ national: boolean; rows: MilitaryMarker[] }>()
@@ -1347,6 +1372,8 @@ function drawMilitary() {
     reserved.some(x, y, halfWidth + 16, halfHeight + Math.max(14, stride / 2), p => Math.abs(p.x - x) < halfWidth + 16 && Math.abs(p.y - y) < halfHeight + Math.max(14, stride / 2))
   const normalOffsets = [[0, -14], [0, 29], [0, -36], [0, 51], [28, 12], [-28, 12], [25, -16], [-25, -16], [25, 34], [-25, 34]] as const
   const offsets = props.scenario.map === 'earth' ? [[0, 9] as const, ...normalOffsets] : normalOffsets
+  const focusedOffsets = [...offsets, [0, -55], [0, 72], [44, 9], [-44, 9],
+    [36, -32], [-36, -32], [36, 50], [-36, 50]] as const
   for (const entry of overview ? [] : armies) {
     if (!nearby(entry.territory)) continue
     const { x, y } = project(entry.territory)
@@ -1356,7 +1383,9 @@ function drawMilitary() {
     const cy = y + offsets[0]![1] - 9
     const alternate = entry.countryId === selectedCountry || zoom.value >= 5 || coversName(x, cy, halfWidth, 9) ||
       reserved.some(x, cy, halfWidth + 16, 24, p => Math.abs(p.x - x) < halfWidth + 16 && Math.abs(p.y - cy) < 24)
-    const free = (alternate ? offsets : offsets.slice(0, 1)).filter(([dx, dy]) =>
+    const candidates = entry.countryId === selectedCountry && props.scenario.map === 'earth' ? focusedOffsets :
+      alternate ? offsets : offsets.slice(0, 1)
+    const free = candidates.filter(([dx, dy]) =>
       !overlaps(x + dx, y + dy - 9, halfWidth, 9, entry.countryId === selectedCountry ? 0 : gap))
     const offset = free.find(([dx, dy]) => !coversName(x + dx, y + dy - 9, halfWidth, 9))
     if (!offset) continue
@@ -2032,10 +2061,17 @@ onMounted(() => {
           { id: 'food-routes', type: 'line', source: 'food-routes', layout: { visibility: 'none' },
             paint: { 'line-color': '#166457', 'line-width': ['interpolate', ['linear'], ['get','intensity'], 0, .8, 1, 5],
               'line-opacity': ['interpolate', ['linear'], ['get','intensity'], 0, .32, 1, .9] } },
-          { id: 'front-halo', type: 'line', source: 'front-lines', layout: { 'line-cap': 'round', visibility: 'none' },
+          { id: 'front-exposure', type: 'fill', source: 'front-lines', filter: ['has', 'exposure'], layout: { visibility: 'none' },
+            paint: { 'fill-color': '#bc4521', 'fill-opacity': ['interpolate', ['linear'], ['get', 'exposure'], 0, .05, 100, .75] } },
+          { id: 'front-supply', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'supply'],
+            layout: { visibility: 'none' }, paint: { 'line-color': '#175c69', 'line-width': 3, 'line-dasharray': [3, 1.5] } },
+          { id: 'front-movement', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'operations'],
+            layout: { visibility: 'none' }, paint: { 'line-color': '#212738', 'line-width': 2 } },
+          { id: 'front-halo', type: 'line', source: 'front-lines', filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']]], layout: { 'line-cap': 'round', visibility: 'none' },
             paint: { 'line-color': '#fff5db', 'line-width': 5.2 } },
-          { id: 'front-lines', type: 'line', source: 'front-lines', layout: { 'line-cap': 'round', visibility: 'none' },
-            paint: { 'line-color': '#992f1e', 'line-width': 3 } },
+          { id: 'front-lines', type: 'line', source: 'front-lines', filter: ['all', ['!', ['has', 'path']], ['!', ['has', 'exposure']]], layout: { 'line-cap': 'round', visibility: 'none' },
+            paint: { 'line-color': ['interpolate', ['linear'], ['coalesce', ['get', 'intensity'], 65],
+              0, '#916340', 65, '#992f1e', 100, '#c31e1e'], 'line-width': 3 } },
           { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
             paint: { 'line-color': ['step',['get','usage'],'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
               'line-width': ['interpolate', ['linear'], ['get', 'intensity'], 0, 1.3, 1, 6], 'line-dasharray': [2, 2] } },
@@ -2308,7 +2344,7 @@ watch(() => props.infrastructureSites, deferred(drawInfrastructure))
 watch([() => props.showCivic, () => props.showCivic && props.civicMarkers, () => prefs.language], deferred(drawCivic))
 watch([() => prefs.language, visibleBattles, gains], deferred(drawBattles))
 watch([() => props.impacts, () => props.showBattles, visibleBattles, () => prefs.language], deferred(drawImpacts))
-watch(() => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign])), () => {
+watch([activeLines, () => props.frontLayer, () => JSON.stringify(fronts.value.map(z => [z.regionId, z.controller, z.sovereign]))], () => {
   frontDirty = true
   map?.triggerRepaint()
 })

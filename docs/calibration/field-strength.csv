@@ -1,0 +1,8 @@
+attacker,defender,days,country,metric,low,high,scope,source
+ARG,GBR,83,GBR,firstBeach,4000,4000,Britský výsadek u San Carlos a Ajax Bay od 21. května 1982,https://www.iwm.org.uk/history/a-short-history-of-the-falklands-war
+ARG,GBR,83,ARG,peakGround,10000,,Přes 10 tisíc argentinských vojáků rozmístěných na Falklandách do konce dubna 1982,https://www.britannica.com/event/Falkland-Islands-War
+USA,IRQ,45,USA,peakTheatre,340000,,Přes 340 tisíc amerických vojáků v oblasti zálivu roku 2003 na pevnině i na moři,https://www.everycrsreport.com/reports/RL31701.html
+USA,IRQ,45,GBR,peakTheatre,47000,,Přes 47 tisíc britských příslušníků všech složek v oblasti zálivu roku 2003,https://www.everycrsreport.com/reports/RL31701.html
+IRQ,KWT,253,USA,peakTheatre,230000,230000,Počáteční americké rozmístění v Saúdské Arábii během Desert Shield,https://www.nam.ac.uk/explore/gulf-war
+IRQ,KWT,253,GBR,peakTheatre,35000,35000,Přibližný celkový počet Britů sloužících v kampani 1990–1991,https://www.nam.ac.uk/explore/gulf-war
+RUS,UKR,1096,RUS,peakTheatre,150000,190000,Ruské síly soustředěné před invazí v únoru 2022 na hranici s Ukrajinou,https://www.everycrsreport.com/reports/R47068.html

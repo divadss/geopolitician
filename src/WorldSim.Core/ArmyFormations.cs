@@ -12,6 +12,8 @@ public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Br
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Fatigue = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? RestUntil = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Experience { get; init; }
     public string Home => HomeRegionId ?? RegionId;
 }
 
@@ -26,10 +28,20 @@ public sealed record FormationMission(string BattleId, string RegionId, bool Def
 
 // An off-map assignment retains its administrative home. Load measures shared
 // passenger and cargo space, not additional personnel or newly acquired equipment.
+public sealed record EquipmentConvoy(string Terminal, string? ReceivingTerminal, int Loaded, int Remaining);
+
 public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int Loaded, int Remaining,
     bool Returning = false)
 {
     public string? LandingBattle { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ReceivingTerminal { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EquipmentConvoy? Freight { get; init; }
+    [JsonIgnore] public bool Equipped => Arrived && (Freight == null || Freight.Remaining == 0);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SupplyDays { get; init; }
+    public double Sustainment { get; init; } = 1;
     [JsonIgnore] public bool Arrived => !Returning && Remaining == 0;
 }
 
@@ -53,7 +65,11 @@ public sealed record MovementCosts(double Transport = 0, double Allowances = 0, 
 public sealed record MovementAccount(MovementCosts Accrued, MovementCosts LastMonth);
 
 public sealed record FormationLink(string From, string To, bool SeaCrossing = false, bool FleetOnly = false,
-    int? SeaDistanceKm = null);
+    int? SeaDistanceKm = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? BorderKm { get; init; }
+}
 
 public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, ImmutableArray<string>? Airfields = null,
     ImmutableArray<string>? Ports = null, double DistanceScale = 1, ImmutableArray<SeaRegion>? SeaRegions = null,

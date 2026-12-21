@@ -355,7 +355,9 @@ public sealed class InterventionTests
     [InlineData("RUS", "USA", 10400)]
     public void DistantDeclarationUsesTransportAndConsensualPeaceWithoutTerritorialContact(string from, string to, int cost)
     {
-        var scenario = Source.Value;
+        // Seed 59 keeps the monthly landing rolls above the contested-coast
+        // threshold throughout the US expedition. The default roll is tested below.
+        var scenario = from == "USA" ? Source.Value with { EventSeed = 59 } : Source.Value;
         var engine = new WorldEngine(scenario);
         var order = Order("opinion", cost) with { Country = from, Partner = to, Direction = -1, ConfirmWar = true };
         var world = engine.Intervene(engine.Create(), order, Rules).World;
@@ -427,6 +429,31 @@ public sealed class InterventionTests
     }
 
     [Fact]
+    public void DistantDeclarationCanLandOnlyAfterAnEquippedConvoyArrives()
+    {
+        var engine = new WorldEngine(Source.Value);
+        var order = Order("opinion", 11200) with { Country = "USA", Partner = "RUS", Direction = -1, ConfirmWar = true };
+        var world = AwaitDeclaration(engine, engine.Intervene(engine.Create(), order, Rules).World, out var id);
+        DisputeState Episode() => world.Security!.Disputes.Single(d => d.ActiveWarId == id);
+        Assert.Empty(Episode().Battles);
+        for (var day = 1; day <= 100; day++)
+        {
+            world = engine.Advance(world, true);
+            var campaign = Episode().Campaign!;
+            if (campaign.LandingBattle == null) continue;
+            var beach = Episode().Battles.Single(b => b.Id == campaign.LandingBattle);
+            Assert.Equal(campaign.Theatre!.Coast, beach.RegionId);
+            Assert.True(campaign.MaritimeDays >= 4);
+            var force = world.Security!.Defense.Single(f => f.CountryId == "USA");
+            Assert.Contains(ArmyFormations.For(force.Composition!), g => g.Personnel > 0 &&
+                g.Mission?.Lift is { Equipped: true, Mode: "port" } lift && lift.LandingBattle == beach.Id);
+            Assert.True(engine.CanRestore(world));
+            return;
+        }
+        Assert.Fail("The supplied expedition did not reach the coast.");
+    }
+
+    [Fact]
     public void SimultaneousDeclarationsShareTheDefendingRosterButNotTheSameCostOrContactDay()
     {
         var scenario = Source.Value;
@@ -445,7 +472,14 @@ public sealed class InterventionTests
             Assert.All(wars, d => Assert.Equal(2, d.Campaign!.Initiators.Length));
             Assert.True(wars.Count(d => d.Campaign!.Engaged.Length > 0) <= 1);
             var roster = world.Security.Defense.Single(f => f.CountryId == "USA").Composition!.Formations!.Value;
-            Assert.Equal(2, roster.Count(g => g.Mission?.BattleId == group));
+            var detached = roster.Where(g => g.Mission?.BattleId == group).ToArray();
+            Assert.Equal(["airport", "port"], detached.Select(g => g.Mission!.Lift!.Mode).Distinct().Order().ToArray());
+            // Reinforcements share one transport queue per mode across all declarations.
+            foreach (var route in detached.GroupBy(g => g.Mission!.Lift!.Mode))
+                Assert.InRange(route.Count(g => !g.Mission!.Lift!.Arrived && !g.Mission.Lift.Returning), 0, 1);
+            var force = world.Security.Defense.Single(f => f.CountryId == "USA");
+            Assert.Equal(force.ActivePersonnel, ArmyFormations.RegionalPersonnel(force).Sum(p => p.Personnel) +
+                detached.Sum(g => g.Personnel));
         }
         Assert.Equal(1, joined);
     }

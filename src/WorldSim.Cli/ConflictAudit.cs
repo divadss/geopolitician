@@ -58,8 +58,17 @@ internal static class ConflictAudit
                     {
                         if (d.DomesticOpposition == null) { wars++; started.Add(key); }
                         else domestic++;
-                        Write(new { seed, since, d.Id, d.Initiator, d.SideA, d.SideB, cause = d.Politics?.Cause,
-                            areas = d.Battles.Select(b => b.RegionId) });
+                        Write(new
+                        {
+                            seed,
+                            since,
+                            d.Id,
+                            d.Initiator,
+                            d.SideA,
+                            d.SideB,
+                            cause = d.Politics?.Cause,
+                            areas = d.Battles.Select(b => b.RegionId)
+                        });
                     }
                     if (!started.Contains(key)) continue;
                     if (d.Chronicle?.FirstContact != null) contact.Add(key);
@@ -67,16 +76,34 @@ internal static class ConflictAudit
                     if (d.PeaceOn == world.Date)
                     {
                         peace++;
-                        Write(new { seed, ended = world.Date, d.Id, opened = since, d.Decision,
-                            contacted = contact.Contains(key), ground = fronts.Contains(key),
-                            treaty = d.Chronicle?.Agreement != null });
+                        Write(new
+                        {
+                            seed,
+                            ended = world.Date,
+                            d.Id,
+                            opened = since,
+                            d.Decision,
+                            contacted = contact.Contains(key),
+                            ground = fronts.Contains(key),
+                            treaty = d.Chronicle?.Agreement != null
+                        });
                     }
                 }
                 if (world.Date is { Month: 1, Day: 1 })
-                    Write(new { seed, through = world.Date, wars, domestic, peace, incidents, hybrid,
-                        contacts = contact.Count, land = fronts.Count,
+                    Write(new
+                    {
+                        seed,
+                        through = world.Date,
+                        wars,
+                        domestic,
+                        peace,
+                        incidents,
+                        hybrid,
+                        contacts = contact.Count,
+                        land = fronts.Count,
                         stalled = security.Disputes.Count(d => d.PeaceOn == null && d.DomesticOpposition == null &&
-                            d.Chronicle is { QuietDays: > 190, FirstContact: null } && d.WarSince > scenario.Start) });
+                            d.Chronicle is { QuietDays: > 190, FirstContact: null } && d.WarSince > scenario.Start)
+                    });
             }
         }
         return 0;

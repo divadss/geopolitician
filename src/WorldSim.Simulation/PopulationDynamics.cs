@@ -191,6 +191,11 @@ internal static class PopulationDynamics
             foreach (var n in bucket) sum += n;
             if (sum == 0) bucket[calendar == 12 ? 1 : 0] = bands[i];
             else for (var j = 0; j < 6; j++) bucket[j] *= bands[i] / sum;
+            // Publish the sum of the actual birth years, avoiding a second,
+            // independently rounded total at half-micro boundaries.
+            double reconciled = 0;
+            foreach (var n in bucket) reconciled += n;
+            bands[i] = reconciled;
         }
         var young = (long)Math.Round(bands.Take(3).Sum());
         var old = Math.Min(month.Population - young, (long)Math.Round(bands.Skip(13).Sum()));

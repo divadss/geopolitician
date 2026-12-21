@@ -53,7 +53,8 @@ public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, i
     double OpeningReadiness, MilitaryComposition? Composition = null, MobilizationPolicy? Mobilization = null,
     ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null, ImmutableArray<BranchAssignment>? BranchAssignments = null,
     ImmutableArray<GameEquipment>? Equipment = null, DefenseReadinessPolicy? ReadinessPolicy = null,
-    MilitaryGovernancePolicy? Governance = null, DeploymentLogisticsPolicy? Logistics = null, bool EstimateOpeningReadiness = false);
+    MilitaryGovernancePolicy? Governance = null, DeploymentLogisticsPolicy? Logistics = null, bool EstimateOpeningReadiness = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ProtectiveGuard = false);
 
 [JsonConverter(typeof(JsonStringEnumConverter<EquipmentCategory>))]
 public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines, Artillery }
@@ -235,7 +236,10 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
 public sealed record ConflictImpactState(string RegionId, double WeightedDays, ImmutableArray<string> BattleIds,
     double LastExposure = 0, DateOnly? LastSettledMonth = null, string? LastCauseId = null, string? IncidentCauseId = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CivilDamageReport>? Reports = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ProtectedCareDays = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ProtectedCareDays = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ServiceDisruption = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<string, double>? WarExposure = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double CareCollapse = 0);
 
 public sealed record CivilDamageReport(DateOnly On, string DisputeId, string Source, string EventId);
 
@@ -269,7 +273,7 @@ public sealed record InterceptionEngagement(string RegionId, InterceptionSource 
 
 public sealed record AircraftLoss(DateOnly On, string RegionId, EquipmentType Type, int TechPower, string? Model, bool Purchased, int Count);
 
-public sealed record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
+public sealed partial record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
     [property: JsonIgnore] ImmutableArray<BattleDay> BattleUpdates = default,
     ImmutableArray<InternationalDecision>? InternationalDecisions = null, ImmutableArray<FoodAidState>? FoodAid = null,
     ImmutableArray<SanctionState>? Sanctions = null, ImmutableArray<RegionalAdministration>? Administration = null,
@@ -338,9 +342,33 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DefenseIndustryMonth? Industry = null, SocialBurden? Burden = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<MilitaryPresence>? RegionalStaff = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ActivityDiscount = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignStores? Stores = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignStores? Stores = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<FieldInventory>? FieldInventory = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StrikeReserve? Strikes = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<BaseDamage>? Bases = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OperationPlan? Operations { get; init; }
 
-public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ForceBudget? Deployment { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AssemblyPlan? Assembly { get; init; }
+}
+
+public sealed record OperationPlan(DateOnly Reviewed, double Reserve, ImmutableArray<FrontOrder> Orders);
+public sealed record FrontOrder(string Battle, string Region, bool Main, int Priority, int Confidence,
+    int Pressure, string Phase, bool Air, bool Naval, double Share, string? Expansion);
+
+public sealed record StrikeReserve(DateOnly On, double Missiles, double Sorties, int ConsecutiveDays);
+public sealed record BaseDamage(string Region, DateOnly On, double Damage);
+
+public sealed record ReserveCohort(DateOnly CalledOn, int Personnel,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int Assigned = 0);
+
+public sealed record CapitulationState(string Country, string Kind, DateOnly Since, DateOnly? SignedOn,
+    double TerritoryLost, double PopulationLost);
 
 public sealed record DisputeState(string Id, string Name, string SideA, string SideB, string ObjectiveA, string ObjectiveB,
     double AttitudeA, double AttitudeB, DateOnly? WarSince, DateOnly? PeaceOn, DateOnly? AllQuietSince,
@@ -354,9 +382,10 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WarPartner>? Partners = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CoalitionRefusal>? Refusals = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignTerms? Terms = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignTerms? Terms = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CapitulationState? Surrender = null);
 
-public sealed record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
+public sealed partial record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
     double Score, int ActiveDays, double ExhaustionA, double ExhaustionB, ImmutableArray<double> RecentScores,
     int LeadingSide = 0, int CandidateSide = 0, int LeadingStreak = 0,
     DateOnly? CeasefireUntil = null, DateOnly? ClosedOn = null, string? Outcome = null, bool Suspended = false,
@@ -369,12 +398,20 @@ public sealed record BattleState(string Id, string RegionId, string Administrato
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalParties? LocalParties = null)
 {
     public bool IsStalemate => RecentScores.Length == (Dynamic ? 22 : 8) &&
-        RecentScores.Max() - RecentScores.Min() <= (Dynamic ? 1.5 : 4);
+        RecentScores.Max() - RecentScores.Min() <= (Dynamic ? 1.5 : 4) &&
+        (Track is not { Length: >= 2 } track || StableTerritory(track));
+
+    private static bool StableTerritory(ImmutableArray<LineSample> track)
+    {
+        var recent = track.TakeLast(22).ToArray();
+        return recent.Max(s => s.A) - recent.Min(s => s.A) <= .015 &&
+            recent.Max(s => s.B) - recent.Min(s => s.B) <= .015;
+    }
     public string Status => ClosedOn is not null ? "Closed" : CeasefireUntil is not null ? "Ceasefire" :
         Suspended ? "Suspended" : IsStalemate ? "Stalemate" : "Active";
 }
 
-public sealed record BattleDay(string BattleId, DateOnly Date, string Status, double Score, double Change,
+public sealed partial record BattleDay(string BattleId, DateOnly Date, string Status, double Score, double Change,
     int ActiveDays, string? Outcome, string Decision, DateOnly? CeasefireUntil = null,
     BattleCalculation? Calculation = null, BattleIntensity? Intensity = null,
     ImmutableArray<BattleParticipation>? Participation = null, string? RegionId = null);
@@ -392,5 +429,7 @@ public sealed record BattleCalculation(double PreviousScore, double Participatio
                 : group.Average(item => item.Adjustment);
         })
         : 0;
-    public double Difference => Participation + Readiness + Morale + Exhaustion + EquipmentAdjustment;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double FieldAdjustment { get; init; }
+    public double Difference => Participation + Readiness + Morale + Exhaustion + EquipmentAdjustment + FieldAdjustment;
 }
