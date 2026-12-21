@@ -1,6 +1,10 @@
 # Kalibrace World 2000
 
-[Současný registr a společný audit](world-domains.md) propojují 36 parametrů s měřením celého světa.
+[Současný registr a společný audit](world-domains.md) propojují 39 parametrů s měřením celého světa.
+
+[Kalibrace růstu HDP, těžby a výroby elektřiny](world-growth-energy.md) porovnává 12 variant a přidává tři volitelné parametry pro další měření.
+
+[Optimalizace původních 36 parametrů](world-optimizer-36.md) porovnává 76 variant podle 31 historických ukazatelů a uvádí výsledky kontrolních let 2018–2025 po zemích.
 
 [Výsledky původní optimalizace 12 ekonomických parametrů](world-optimizer-full.md) zahrnují porovnání 28 variant a samostatnou kontrolu za roky 2018–2025.
 
@@ -43,7 +47,7 @@ Každý experiment používá novou výstupní složku. Výchozí rozdělení za
 python scripts/world-optimizer.py --out .local/smoke-01 --start 2001 --split 2001 --end 2002 --parameters ImportResponse --trials 1
 ```
 
-Upravované koeficienty se uplatní od ledna roku `--start`. Do té doby používají všechny varianty společný výchozí průběh. Pokud zkoumáte změnu účinnou od začátku hry, ponechte rok 2000. Volbou `--parameters all` zahrnete všech 36 registrovaných parametrů. Starší konstanty jiných subsystémů zůstávají mimo tento registr.
+Upravované koeficienty se uplatní od ledna roku `--start`. Do té doby používají všechny varianty společný výchozí průběh. Pokud zkoumáte změnu účinnou od začátku hry, ponechte rok 2000. Volbou `--parameters all` zahrnete všech 39 registrovaných parametrů. U parametrů s výchozí hodnotou na dolní mezi se zkouší pouze zvýšení. Starší konstanty jiných subsystémů zůstávají mimo tento registr.
 
 Při opakovaném měření lze zpracovat uložené audity bez nového běhu. Pro srovnání potřebujete stejné období, původní země, skupiny, režim a sadu generátorů událostí včetně hodnoty 2000.
 

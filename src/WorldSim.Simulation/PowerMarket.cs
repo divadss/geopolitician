@@ -394,7 +394,7 @@ internal sealed partial class PowerMarket
             b.Reservoir = reserve + store - release;
             b.Runoff = (inflow + release - store) / normal;
         }
-        Invest(b, month, prices, winter, wind, world);
+        Invest(b, month, prices, winter, wind, world, parameters.GridPlanning);
         // Split primary demand into power station fuel and direct end uses, then refine crude once.
         var fuel = new[] { 2, 1, 0 };
         for (var k = 0; k < 3; k++)
@@ -503,6 +503,9 @@ internal sealed partial class PowerMarket
             var fields = _scenario.GlobalCalibration && project == null
                 ? FieldDevelopment.For(b.Id, k, month, baseline, effort) : default;
             b.Discovery[k] += (project?.NewDepositTwh ?? 0) + fields.Deposit;
+            if (parameters.FieldAppraisal > 0 && k is 0 or 1 && _scenario.GlobalCalibration &&
+                observed > 0 && project == null && fields == default)
+                b.Discovery[k] += FieldDevelopment.Appraisal(baseline, reserves, effort, b.Technology, elapsed, parameters.FieldAppraisal);
             reserves += b.Discovery[k];
             var months = (month.Year - _scenario.Start.Year) * 12 + month.Month - _scenario.Start.Month;
             var expansion = k == 0 && project is null && reserves > baseline * 60 && baseline > 0

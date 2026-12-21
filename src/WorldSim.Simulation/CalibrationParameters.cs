@@ -30,7 +30,7 @@ internal sealed record CalibrationParameters
     public double MortalityScale { get; init; } = 1;
     public double MigrationScale { get; init; } = 1;
     public double UrbanizationScale { get; init; } = 1;
-    public double PowerEfficiencyGain { get; init; } = 0.00075;
+    public double PowerEfficiencyGain { get; init; } = 0.00087;
     public double ExtractionPriceResponse { get; init; } = 0.16;
     public double CareImpact { get; init; } = 1;
     public double EducationImpact { get; init; } = 1;
@@ -50,6 +50,12 @@ internal sealed record CalibrationParameters
     public double HybridPressure { get; init; } = 1;
     public double IntelligenceAdvantage { get; init; } = 0.003;
     public double ElectionBias { get; init; } = 1;
+
+    // Experimental growth and energy channels are opt-in until they pass
+    // both periods of the whole-world calibration.
+    public double ManufacturingLearning { get; init; }
+    public double FieldAppraisal { get; init; }
+    public double GridPlanning { get; init; }
 
     internal sealed record Range(double Minimum, double Maximum, double Initial);
     internal static readonly IReadOnlyDictionary<string, Range> Registry = new Dictionary<string, Range>
@@ -89,7 +95,10 @@ internal sealed record CalibrationParameters
         [nameof(RegionalIncidentRisk)] = new(0.5, 1.5, Default.RegionalIncidentRisk),
         [nameof(HybridPressure)] = new(0.6, 1.4, Default.HybridPressure),
         [nameof(IntelligenceAdvantage)] = new(0.001, 0.005, Default.IntelligenceAdvantage),
-        [nameof(ElectionBias)] = new(0.5, 1.5, Default.ElectionBias)
+        [nameof(ElectionBias)] = new(0.5, 1.5, Default.ElectionBias),
+        [nameof(ManufacturingLearning)] = new(0, .05, Default.ManufacturingLearning),
+        [nameof(FieldAppraisal)] = new(0, 1, Default.FieldAppraisal),
+        [nameof(GridPlanning)] = new(0, 1, Default.GridPlanning)
     };
 
     internal static CalibrationParameters Read(string json)

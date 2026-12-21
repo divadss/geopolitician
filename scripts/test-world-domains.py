@@ -52,6 +52,20 @@ class DomainTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, key):
                 m.annual_events({**sample, key: 99}, prior)
 
+    def test_conflict_deaths_must_match_each_january_snapshot_even_if_the_two_year_total_matches(self):
+        prior = dict(totalConflictDeaths=2248, episodes=0, domestic=0, militaryTakeovers=0)
+        first = dict(prior, date="2006-01-01", totalConflictDeaths=2750,
+                     domains={"A": dict(months=12, militaryLosses=200, civilianLosses=302)})
+        second = dict(first, date="2007-01-01", totalConflictDeaths=2817,
+                      domains={"A": dict(months=12, militaryLosses=22, civilianLosses=45)})
+        m.annual_events(first, prior)
+        m.annual_events(second, first)
+        first["domains"]["A"]["civilianLosses"] -= 2
+        second["domains"]["A"]["civilianLosses"] += 2
+        for sample, previous in ((first, prior), (second, first)):
+            with self.assertRaisesRegex(ValueError, "totalConflictDeaths"):
+                m.annual_events(sample, previous)
+
     def test_relationships_are_checked_separately_from_error_scores(self):
         v = dict(treaties=1, completedWars=1, airIntercepted=2, airCommitted=2, admitted=1, parties=3,
                  warDuration=180, foodShortfall=.2, foodUnavailable=.15, foodUnaffordable=.05)

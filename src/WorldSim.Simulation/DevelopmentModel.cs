@@ -60,7 +60,7 @@ internal static class DevelopmentModel
     // single harvest cannot look like sustained productivity growth.
     internal static double ProductivityAdjustment(string group, ImmutableArray<EconomicPoint> history, double jobs,
         double openingOutput, double openingJobs, double investment, double skills, double supply, double stress,
-        double integration = 0, double diffusionYears = 0)
+        double integration = 0, double diffusionYears = 0, double manufacturingLearning = 0)
     {
         if (history.Length < 12 || jobs <= 0 || openingOutput <= 0 || openingJobs <= 0) return 0;
         // Older saves have only the current headcount. Replace the fallback
@@ -92,8 +92,21 @@ internal static class DevelopmentModel
         var frontier = Math.Clamp((investment - .24) / .12, 0, 1);
         var replacement = group is "mixed" or "resources" ? .038 : .015;
         var diffusion = group is "industrializing" or "islands" ? .008 * (1 - mature) : 0;
-        return (.026 * recovery + diffusion + convergence) * adoption -
-            replacement * saturation * mature * (1 - .65 * frontier);
+        var loss = replacement * saturation * mature * (1 - .65 * frontier);
+        // Keep the original operation order when replaying the baseline.
+        if (manufacturingLearning == 0)
+            return (.026 * recovery + diffusion + convergence) * adoption - loss;
+        diffusion *= adoption;
+        // In low-capital manufacturing, process improvements can spread
+        // through subcontracting before full mechanisation. Slow down as
+        // output per job converges, or inputs and finance become scarce.
+        if (group == "industrializing")
+        {
+            var gap = Math.Clamp((2000 - perJob) / 1200, 0, 1);
+            var learning = Math.Sqrt(equipment) * skills * supply * Math.Clamp(1 - stress, 0, 1);
+            diffusion += manufacturingLearning * gap * Math.Clamp((2.6 - relative) / 1.2, 0, 1) * learning;
+        }
+        return (.026 * recovery + convergence) * adoption + diffusion - loss;
     }
 
     internal static double OilLabourFactor(double miningShare, double volume, double labour)

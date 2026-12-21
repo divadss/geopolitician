@@ -28,7 +28,7 @@ Společný příkaz používá stejnou validaci, účetní rozklad a porovnání
 
 ## Čtení výstupů
 
-V kořeni je `overview.csv`, účetní rozklad `drivers.csv` a při dostupném CLI i `parameters.json` s mezemi a výchozími hodnotami 36 parametrů. Každý seed má vlastní složku.
+V kořeni je `overview.csv`, účetní rozklad `drivers.csv` a při dostupném CLI i `parameters.json` s mezemi a výchozími hodnotami 39 parametrů. Každý seed má vlastní složku.
 
 | Soubor | Význam |
 | --- | --- |
@@ -47,7 +47,7 @@ V kořeni je `overview.csv`, účetní rozklad `drivers.csv` a při dostupném C
 
 - Každá uzávěrka od února do následujícího ledna zachycuje předchozí měsíc. Toky se sčítají, stavy se čtou na konci roku. Žebříčky mohou ukazovat poslední měsíc, audit porovnává roční agregace. Ukazatel režimu se kvůli porovnání s V-Dem čte v prosinci.
 - Panel obsahuje 198 výchozích zemí. Přechody hranic mohou změnit pokrytí zemí v čase. Nové vlády vstupují do celosvětových počtů událostí a expozice podle počtu skutečných měsíčních uzávěrek. Znak `WLD` u převratů představuje jedno globální pozorování. Prázdné pole označuje chybějící údaj. Skutečná nula se zachová.
-- Porodnost, celková úmrtnost a čistá migrace jsou na 1 000 obyvatel. Ve jmenovateli je průměr měsíčních populací. Válečná úmrtí se přičítají k běžným úmrtím, u vojáků podle bydliště. Součet úmrtí ve všech zemích se ověřuje proti celosvětové kumulativní bilanci válečných ztrát. Vraždy na 100 000 osob vyžadují všech 12 měsíčních pozorování.
+- Porodnost, celková úmrtnost a čistá migrace jsou na 1 000 obyvatel. Ve jmenovateli je průměr měsíčních populací. Válečná úmrtí se přičítají k běžným úmrtím, u vojáků podle bydliště. U civilistů i vojáků se počítá rozdíl kumulativních ztrát regionu mezi měsíčními uzávěrkami. Při obnovení běhu se vychází z uloženého stavu. Součet za všechny země se každoročně ověřuje proti přírůstku celosvětové bilance válečných ztrát. Vraždy na 100 000 osob vyžadují všech 12 měsíčních pozorování.
 - HDP a vojenské náklady jsou v milionech běžných USD. Měsíční rozpočet se přepočte příslušným kurzem. Podíl výdajů na obranu je vztažen k ročnímu HDP. Přeshraniční granty organizacím a další mimořádnou pomoc lze zaplatit pouze z volné hotovosti mimo stabilizační fond. Výdaje vstupují do primárního salda.
 - Výroba a bilance paliv jsou v TWh. Čistý dovoz elektřiny znamená dovoz minus vývoz. Pro obousměrné a nulové toky je chyba `200 × (model − reference) / max(minimum, |model| + |reference|)`. Minimum je 1 TWh u energií a 0,000001 u ostatních symetrických měr. Podíly se porovnávají v procentních bodech.
 - Regionální rozdíly měří populačně vážený variační koeficient pro reálný výstup na obyvatele, dostupnost péče, vzdělání a zaměstnanost. U jednoho obydleného regionu nebo nulového průměru zůstává pole prázdné.

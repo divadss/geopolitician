@@ -57,7 +57,17 @@ internal sealed partial class PowerMarket
         return load > 0 ? Math.Clamp((missing / load - .10) / .30, 0, 1) : 0;
     }
 
-    private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world)
+    // Wind and solar share installers and grid connections. A project
+    // ties up its share of the pipeline until the last funded instalment.
+    internal static double ConnectionRoom(double target, double committed, double years, double technology,
+        double green, double shortage)
+    {
+        var maturity = Math.Clamp(years / 30, 0, 1);
+        var rate = (.012 + .045 * maturity * maturity) * (.6 + green) * Math.Sqrt(technology);
+        return Math.Max(0, target * Math.Min(.084, rate + .20 * shortage) - committed);
+    }
+
+    private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world, double gridPlanning)
     {
         var old = b.Old;
         var years = Math.Max(0, month.Year - _scenario.Start.Year);
@@ -95,6 +105,16 @@ internal sealed partial class PowerMarket
         var shortfall = isolated ? IslandDeficit(old?.History) : 0;
         var existing = old == null ? b.Origin.Generation.Sum() / 12 : 0;
         var costs = new double[8];
+        // The opening construction programme is committed for five years.
+        // Subsequently allow for weather risk in the planning reserve only.
+        var planning = _scenario.GlobalCalibration && years >= 5 ? gridPlanning : 0;
+        var connections = double.MaxValue;
+        if (planning > 0 && old != null)
+        {
+            var room = ConnectionRoom(target, old.Plants[5].Building + old.Plants[6].Building,
+                years, b.Technology, b.Green, Math.Max(shortfall, outageRisk));
+            connections = (1 - planning) * .042 * target + planning * room;
+        }
         var best = -1;
         var bestCost = double.MaxValue;
         for (var i = 0; i < 8; i++)
@@ -104,7 +124,11 @@ internal sealed partial class PowerMarket
             costs[i] = UnitCost[i] * (.35 + .65 * raw) * Math.Max(.17, Math.Exp(-learning * years)) /
                 Math.Pow(b.Technology, .18);
             var coverage = FuelCoverage(i, old?.Fuels, gasAccess);
-            if (old != null) existing += DependableOutput(i, old.Plants[i], coverage);
+            if (old != null)
+            {
+                var firm = i switch { 5 => 1 - .20 * planning, 6 => 1 - .25 * planning, _ => 1 };
+                existing += firm * DependableOutput(i, old.Plants[i], coverage);
+            }
             if (coverage <= 0 || old?.Plants[i].Building > 0) continue;
             if (i is 3 or 4 or 7 && b.Origin.Generation[i] == 0) continue;
             var score = costs[i] * (i < 3 ? 1 + .65 * b.Green : i is 5 or 6 ? 1 - .5 * b.Green : 1) / coverage;
@@ -126,6 +150,7 @@ internal sealed partial class PowerMarket
             {
                 var variableShare = ((old?.Plants[5].Capacity ?? 0) + (old?.Plants[6].Capacity ?? 0)) / Math.Max(.001, target);
                 score *= 1 + 4 * variableShare * variableShare / b.Technology;
+                if (connections <= 0) continue;
             }
             if (i < 3 && b.Origin.Extraction[2 - i] == 0) score *= 1.25 + 3 * shortfall;
             if (score < bestCost) (best, bestCost) = (i, score);
@@ -175,7 +200,10 @@ internal sealed partial class PowerMarket
                 progress = duration * .67;
             }
             if (project <= 0 && i == best && gap > 0)
-                project = Math.Min(gap, Math.Min(target * (i is 5 or 6 ? .042 : fastGrid ? .16 : .075), b.Gdp * (fastGrid ? .016 : .006) * duration / (costs[i] * 110))) * b.Finance;
+            {
+                var limit = i is 5 or 6 ? Math.Min(.042 * target, connections) : target * (fastGrid ? .16 : .075);
+                project = Math.Min(gap, Math.Min(limit, b.Gdp * (fastGrid ? .016 : .006) * duration / (costs[i] * 110))) * b.Finance;
+            }
             capacity -= retired;
             if (project > 0)
             {

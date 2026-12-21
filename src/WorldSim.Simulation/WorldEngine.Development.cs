@@ -241,7 +241,8 @@ public sealed partial class WorldEngine
                 lead = (int)Math.Round(lead * (1 - barriers.Isolation * barriers.Censorship));
             var research = result.Technology?.Countries[index].LastResearchShare ?? 0;
             // Disrupted schooling leaves a decaying gap in skills even after services reopen.
-            var learning = education * Parameters(result.Date.AddMonths(-1)).EducationImpact * (1 - .26 * (country.Access?.Censorship ?? 0)) * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
+            var parameters = Parameters(result.Date.AddMonths(-1));
+            var learning = education * parameters.EducationImpact * (1 - .26 * (country.Access?.Censorship ?? 0)) * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
             learning = Math.Clamp(learning + 4 * (country.Progress?.SkillBalance ?? 0) / basis, 0, 1);
             var (progress, achieved) = DevelopmentModel.Innovate(old, research, learning, energy, share, lead, date,
                 weights > 0 ? industry / weights : .2, adopted / basis,
@@ -392,7 +393,8 @@ public sealed partial class WorldEngine
                         installedShare, observation.Employment, coverage, energy, learning, ventureReturn);
                     var integration = DevelopmentModel.MarketIntegration(result.Europe, country.Id, date);
                     dividend += DevelopmentModel.ProductivityAdjustment(EconomicPeers.Group(country.Id), basisMonths, jobs, weights, openingJobs,
-                        installedShare, learning, coverage * energy, course.ImportStress, integration, years);
+                        installedShare, learning, coverage * energy, course.ImportStress, integration, years,
+                        parameters.ManufacturingLearning);
                     var adoption = DevelopmentModel.Diffusion(realIncome, installedShare, learning, energy, coverage,
                         country.Access?.Isolation ?? 0, course.ImportStress);
                     // Do not pay the same return twice during a funded expansion.

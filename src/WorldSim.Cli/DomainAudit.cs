@@ -10,6 +10,11 @@ internal sealed class DomainAudit(SecurityState opening)
     // previous in the daily loop is only one day old. Retain the last settlement
     // of the cumulative death ledger, including when resuming a January checkpoint.
     private IReadOnlyDictionary<string, long>? _priorDeaths = opening.ServiceDeathsByResidence;
+    // The first day's fighting can occur after LastMonthDeaths was closed.
+    // Compare the same two population snapshots as the worldwide identity.
+    private Dictionary<string, long> _priorCivilian = CivilianTotals(opening);
+    private static Dictionary<string, long> CivilianTotals(SecurityState security) =>
+        (security.CivilianCasualties ?? []).ToDictionary(x => x.RegionId, x => x.Deaths);
     private static readonly string[] FuelNames = ["oil", "gas", "coal", "products"];
     private Dictionary<string, Dictionary<string, double>> _countries = [];
 
@@ -80,7 +85,7 @@ internal sealed class DomainAudit(SecurityState opening)
         var research = world.Technology?.Countries.ToDictionary(x => x.CountryId);
         long Losses(string region) => (security.ServiceDeathsByResidence?.GetValueOrDefault(region) ?? 0)
             - (_priorDeaths?.GetValueOrDefault(region) ?? 0);
-        var victims = (security.CivilianCasualties ?? []).ToDictionary(l => l.RegionId);
+        var victims = CivilianTotals(security);
         foreach (var (index, c) in world.Countries.Index())
         {
             if (c.Development is not { } d) continue;
@@ -92,7 +97,8 @@ internal sealed class DomainAudit(SecurityState opening)
             Add(r, "nominalGdp", o.NominalOutputUsd);
             Add(r, "realGdp", o.RealOutputUsd);
             Add(r, "personMonths", o.Population);
-            Add(r, "civilianLosses", def.Regions.Sum(x => (double)(victims.GetValueOrDefault(x.Id)?.LastMonthDeaths ?? 0)));
+            Add(r, "civilianLosses", def.Regions.Sum(x =>
+                victims.GetValueOrDefault(x.Id) - _priorCivilian.GetValueOrDefault(x.Id)));
             Add(r, "militaryLosses", def.Regions.Sum(x => Losses(x.Id)));
             if (c.Safety?.Months.LastOrDefault() is { } safety && safety.Published == world.Date &&
                 safety.IntentionalHomicideVictims is { } homicides)
@@ -120,8 +126,11 @@ internal sealed class DomainAudit(SecurityState opening)
                 {
                     var level = order.Level switch
                     {
-                        RegimeState.Closed => 0, RegimeState.Restricted => 1,
-                        RegimeState.Electoral => 2, RegimeState.Liberal => 3, _ => -1
+                        RegimeState.Closed => 0,
+                        RegimeState.Restricted => 1,
+                        RegimeState.Electoral => 2,
+                        RegimeState.Liberal => 3,
+                        _ => -1
                     };
                     if (level >= 0) r["politicalRights"] = level;
                 }
@@ -222,6 +231,7 @@ internal sealed class DomainAudit(SecurityState opening)
             Regions(def, regions!, presence, r);
         }
         _priorDeaths = security.ServiceDeathsByResidence;
+        _priorCivilian = victims;
     }
 
     private static void Regions(CountryDefinition country, Dictionary<string, RegionState> states,

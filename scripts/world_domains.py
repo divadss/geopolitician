@@ -35,11 +35,11 @@ GROUPS = {
 }
 PARAMETERS = {
     "economy": "ImportResponse ExportResponse LabourMobility InputDependence ProductionResponse CashRetention "
-               "InformalityResponse AdjustmentMonths CapitalWear CreditShare",
+               "InformalityResponse AdjustmentMonths CapitalWear CreditShare ManufacturingLearning",
     "population": "BirthScale MortalityScale MigrationScale UrbanizationScale UrbanFertilityGap",
     "households": "FarmExpansion FarmRationing CareImpact EducationImpact SkillRetention HealthBurdenPersistence CrimeResponse",
     "politics": "CoupRisk CoupSuccess ReformRisk ProtestResponse ElectionBias",
-    "energy": "PowerEfficiencyGain ExtractionPriceResponse",
+    "energy": "PowerEfficiencyGain ExtractionPriceResponse FieldAppraisal GridPlanning",
     "defense": "DefenseUtilization IntelligenceAdvantage",
     "conflict": "FatalityScale PeaceMomentum NationalConflictPressure",
     "diplomacy": "RegionalIncidentRisk HybridPressure",

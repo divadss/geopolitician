@@ -5,6 +5,17 @@ namespace WorldSim.Simulation;
 // maintenance, route and settlement rules as the existing wells.
 internal readonly record struct FieldDevelopment(double Deposit, double Capacity, double Decline)
 {
+    // Proved reserves change as operators appraise extensions of producing
+    // fields. Development takes years and the marginal prospects run out.
+    internal static double Appraisal(double baseline, double reserves, double effort, double technology, int months, double yieldFactor)
+    {
+        if (baseline <= 0 || reserves <= 0 || months <= 60) return 0;
+        var scarcity = Math.Clamp((240 - reserves / baseline) / 144, 0, 1);
+        var funding = Math.Clamp(effort, 0, 1);
+        var rollout = Math.Min(1, (months - 60) / 36d) * Math.Exp(-Math.Max(0, months - 192) / 216d);
+        return baseline * yieldFactor * scarcity * funding * Math.Clamp(Math.Sqrt(technology), .6, 1.3) * rollout;
+    }
+
     internal static FieldDevelopment For(string id, int fuel, DateOnly month, double baseline, double effort)
     {
         if (baseline <= 0) return default;
