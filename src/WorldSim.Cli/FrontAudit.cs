@@ -24,6 +24,7 @@ internal static class FrontAudit
 
     internal static int Run(string[] args)
     {
+        if (args is [_, "--historical", var inputPath]) return HistoricalCampaigns.Run(inputPath);
         if (args is [_, "--exposure"]) return HistoricalExposure.Run();
         var losses = args.Length == 7 && args[4] == "--losses";
         if ((!losses && args.Length != 4 && (args.Length != 5 || args[4] is not ("--trace" or "--multi" or "--micro" or "--joint" or "--strategy"))) || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) ||

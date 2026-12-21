@@ -14,6 +14,10 @@ public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Br
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Experience { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Establishment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ServiceType { get; init; }
     public string Home => HomeRegionId ?? RegionId;
 }
 
@@ -34,6 +38,8 @@ public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int L
     bool Returning = false)
 {
     public string? LandingBattle { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int VoyageDays { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ReceivingTerminal { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

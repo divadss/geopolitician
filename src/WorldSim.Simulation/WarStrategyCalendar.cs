@@ -195,6 +195,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var tempo = history.QuietDays >= 30 ? 0 : Math.Clamp((force?.Service?.ActiveDays ?? 0) / 18d, 0, 1);
             var threat = WarDynamics.Threat(exposure, invaded, weakening: 1 - (force?.ActivePersonnel ?? 0) /
                 Math.Max(1d, start.Personnel), survival: primary.Goal == "National survival", danger);
+            pressure = CampaignModel.Endurance(pressure, entry.Support / 100, primary.Priority / 100d, CampaignTuning.Default);
             var fatigue = Points(entry.Exhaustion + (tempo > 0 ? (.045 + .065 * tempo) * pressure :
                 history.QuietDays >= 30 ? -1.5 : .018 * pressure));
             var radical = Points(.9 * entry.Radicalization + .12 * civilians + .075 * danger + (invaded && tempo > 0 ? 2 : 0));
@@ -276,6 +277,12 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 WarEconomy = WarDynamics.Conversion(entry, threat, history, coverage, finances, support),
                 OfficerShortage = WarDynamics.Shortage(entry, force, history.Days),
                 Exhaustion = fatigue,
+                MilitaryStrain = Points(.5 * losses + .3 * shortage + 20 * (1 - coverage)),
+                EconomicStrain = Points(.5 * contraction + .5 * finances),
+                PoliticalStrain = Points(.5 * instability + .5 * (100 - support)),
+                ContinueUntil = force?.Governance?.CanContinue == false || fatigue >= 75 || support < 35 ||
+                    entry.Left != null || progress >= 95 ? null :
+                    force?.Governance?.CanAuthorize != false ? date.AddDays(Math.Min(120, DateOnly.MaxValue.DayNumber - date.DayNumber)) : entry.ContinueUntil,
                 Optimism = optimism,
                 Radicalization = radical,
                 PrestigeCost = prestige,

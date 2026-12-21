@@ -1,0 +1,11 @@
+case,metric,low,high,tolerance,scope,source
+Kargil 1999,wounded,2028,,0.35,India 1363 plus Pakistan minimum 665,https://en.wikipedia.org/wiki/Kargil_War
+Kargil 1999,IND/peak,30000,30000,0.25,Reported strength not simultaneous contact,https://en.wikipedia.org/wiki/Kargil_War
+Kargil 1999,PAK/peak,5000,5000,0.25,Reported strength not simultaneous contact,https://en.wikipedia.org/wiki/Kargil_War
+Falklandy 1982,wounded,2432,2432,0.35,Argentina 1657 plus UK 775,https://en.wikipedia.org/wiki/Falklands_War
+Falklandy 1982,civilians,3,3,0.50,Falkland Islanders,https://www.iwm.org.uk/history/a-short-history-of-the-falklands-war
+Falklandy 1982,alternativeMilitary,904,904,0.35,Argentina 649 plus UK 255 as separate sensitivity check,https://www.iwm.org.uk/history/a-short-history-of-the-falklands-war
+Gruzie 2008,wounded,1230,,0.35,Regular troops Russia 283 and Georgia 947 only,https://en.wikipedia.org/wiki/Russo-Georgian_War
+Gruzie 2008,civilians,224,,0.50,Georgia alone excluding missing persons and South Ossetian estimates,https://en.wikipedia.org/wiki/Russo-Georgian_War
+Náhorní Karabach 2020,civilians,185,,0.50,Azerbaijan 100 and Armenia 85 excluding third countries,https://en.wikipedia.org/wiki/Second_Nagorno-Karabakh_War
+Náhorní Karabach 2020,wounded,11110,,0.35,Azerbaijan alone as Armenian wounded and sick are combined,https://en.wikipedia.org/wiki/Second_Nagorno-Karabakh_War

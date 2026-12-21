@@ -20,13 +20,16 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     internal static double Exposure(FieldFront front, BattleParticipation member) =>
         Exposure(front, member, out _);
 
-    private static double Exposure(FieldFront front, BattleParticipation member, out double shelling)
+    internal static double Exposure(FieldFront front, BattleParticipation member, out double shelling, CampaignTuning? tuning = null)
     {
         shelling = 0;
         var self = front.Side(member.Side);
         var other = member.Side == ConflictSide.A ? front.Right : front.Left;
         if (other.Engaged == 0 || self.Engaged == 0 || front.Intensity <= 0 ||
-            front.Sectors.All(s => s.Hours == 0)) return 0;
+            front.Sectors.IsEmpty || self.Committed <= 0) return 0;
+        var indirectOnly = front.Sectors.All(s => s.Hours == 0);
+        if (indirectOnly && (front.LimitedTheatre || other.Guns <= 0 || other.Ammunition < .25 ||
+            other.Rest > 0 || other.Posture is not ("Prepared offensive" or "Push forward" or "Offensive preparation"))) return 0;
         var atRisk = self.Engaged * Math.Min(1, (member.DeployedPersonnel ?? self.Committed) / (double)self.Committed);
         var works = front.Sectors.Average(s => member.Side == ConflictSide.A ? s.WorksA : s.WorksB);
         var opposition = Math.Clamp(Math.Sqrt(other.Engaged / (double)self.Engaged), .25, 2);
@@ -57,11 +60,15 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
         var stalled = self.Posture == "Prepared offensive" && (other.Engaged >= self.Engaged ||
             front.Sectors.Average(s => member.Side == ConflictSide.A ? s.Momentum : -s.Momentum) <= 0);
         var urban = front.Urban * front.Disputed;
-        var attrition = atRisk * .00024 * bombardment * (1 - .55 * works);
+        var support = Math.Min(self.SupportPersonnel, Math.Max(0, self.Committed - self.Engaged));
+        var rear = Math.Max(0, self.Committed - self.Engaged - support);
+        var indirectRisk = atRisk * (1 + (.14 * support + .025 * rear) / Math.Max(1, self.Engaged));
+        var attrition = indirectRisk * .00024 * bombardment * (1 - .55 * works);
         var multiplier = 1 + intense + pressure * 2 + urban + .45 * bombardment +
             .45 * Math.Max(0, other.Air - self.Air) + (stalled ? .85 : 0);
-        shelling = attrition * multiplier;
-        return daily * multiplier + shelling;
+        var severity = (tuning ?? CampaignTuning.Default).Combat;
+        shelling = attrition * multiplier * severity * (indirectOnly ? .35 * front.Intensity : 1);
+        return (indirectOnly ? 0 : daily * multiplier * severity) + shelling;
     }
 
     // Crew and march reports have their own physical limit. A fallback
@@ -142,6 +149,9 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                     var coverage = regions?.FirstOrDefault(r => r.Id == rule.Recovery.ResidentRegionId)?.HealthCoverage;
                     var aid = fields.Average(x => coverage.HasValue ?
                         CareAccess(x.Front.Side(x.Member.Side), coverage.Value) : x.Front.Side(x.Member.Side).Aid);
+                    var treatmentCapacity = fields.Sum(x => (double)(x.Member.DeployedPersonnel ?? x.Front.Side(x.Member.Side).Committed)) *
+                        (.002 + .01 * aid);
+                    aid *= .65 + .35 * Math.Min(1, treatmentCapacity / Math.Max(1, estimate));
                     care = aid;
                     collapse = fields.Max(x => FieldOperations.Collapse(x.Front, x.Member.Side));
                     // A formation under sustained encirclement may disintegrate. Never apply
@@ -480,7 +490,12 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
                 var due = cumulative == total ? target : (int)Math.Floor(cumulative * target / (double)total + offset);
                 var loss = due - charged;
                 if (loss == group.Personnel) groups.RemoveAt(i);
-                else if (loss > 0) groups[i] = group with { Personnel = group.Personnel - loss };
+                else if (loss > 0) groups[i] = group with
+                {
+                    Personnel = group.Personnel - loss,
+                    Establishment = Math.Max(group.Personnel, group.Establishment),
+                    ServiceType = group.ServiceType ?? "Professional"
+                };
                 charged = due;
             }
             return charged;
@@ -639,7 +654,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     private static List<BirthCohort> AdvanceBirthCohorts(RegionalVitalBalance? old, DateOnly month, long births,
         long deaths, long population, int openingYear, double rateRatio)
     {
-        var firstYear = Math.Max(openingYear, month.Year - 14);
+        var firstYear = Math.Max(openingYear, month.Year - 18);
         var cohorts = old?.BirthCohorts;
         if (cohorts is null && old is { TotalBirths: > 0 })
         {

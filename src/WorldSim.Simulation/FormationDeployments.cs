@@ -351,7 +351,9 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 return (int)Math.Max(0, target - assigned);
             }
             bool Reinforce(FormationFront front) => front.Reinforce && elapsed % (front.Effort >= .6 ? 3 : 7) == 0 &&
-                front.Condition is { Engaged: > 0, Rest: 0, Isolation: 0, Routes: > 0, Delivery: >= .3 } &&
+                (front.Condition is { Rest: 0, Isolation: 0, Routes: > 0, Delivery: >= .3 } ||
+                    front.Condition == null && force.Deployment?.Theatres.Any(t => t.Order is { Phase: "Assemble", Shortfall: > 0 } &&
+                        t.Sectors.Any(s => s.Battle == front.BattleId)) == true) &&
                 Remaining(front) >= Math.Max(50, (.05 - .03 * front.Effort) * front.Commitment * (force.ActivePersonnel ?? 0)) &&
                 groups.Count(g => g.Branch == MilitaryBranch.Land && g.Mission?.BattleId == front.BattleId && g.Movement != null)
                     < (front.Effort >= .6 ? 4 : 1);
@@ -391,7 +393,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                             g.Mission!.RegionId == front.RegionId).Sum(g => g.Personnel);
                         var local = groups.Where(g => g.Branch == MilitaryBranch.Land && g.RegionId == front.RegionId &&
                             g.Home == g.RegionId && g.Movement == null && g.Mission == null).Sum(g => g.Personnel);
-                        var room = DeploymentLogistics.RegionalRoom(front, policy, traffic.SupplyCapacity(front.RegionId), assigned);
+                        var room = DeploymentLogistics.RegionalRoom(front, policy, traffic.SupplyCapacity(front.RegionId), assigned, force);
                         return (int)Math.Min(demand, (long)local + room);
                     }
                     var movements = AllocateGround(force, groups, joint, threatened, traffic, Access(false).Allowed,
@@ -478,9 +480,19 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
                 var index = groups.IndexOf(source);
                 if (people < group.Personnel)
                 {
-                    groups[index] = source with { Personnel = group.Personnel - people };
+                    groups[index] = source with
+                    {
+                        Personnel = group.Personnel - people,
+                        Establishment = source.Establishment - CampaignModel.Establishment(source, people)
+                    };
                     var id = FormattableString.Invariant($"{group.Id}-detachment-{date:yyyy-MM-dd}-{front.BattleId}");
-                    group = group with { Id = id, DetachmentOf = source.Id, Personnel = people };
+                    group = group with
+                    {
+                        Id = id,
+                        DetachmentOf = source.Id,
+                        Personnel = people,
+                        Establishment = CampaignModel.Establishment(source, people)
+                    };
                     groups.Add(Schedule(group, region, route, MarchPurpose.Deployment));
                 }
                 else

@@ -107,5 +107,33 @@ class GroundCalibration(unittest.TestCase):
                 calibration.compare_exposure([old], baseline, out)
 
 
+class HistoricalCampaigns(unittest.TestCase):
+    driver = import_module("historical-campaigns")
+
+    def test_controls_cannot_be_scored_during_fit(self):
+        cases = self.driver.read("campaign-input.csv")
+        self.driver.validate_inputs(cases)
+        self.assertEqual(3, sum(c["holdout"] == "1" for c in cases))
+        with self.assertRaisesRegex(ValueError, "Withheld"):
+            self.driver.score([{"holdout": "1"}])
+
+    def test_army_cannot_be_on_both_sides(self):
+        cases = self.driver.read("campaign-input.csv")
+        cases[0]["participants"] = cases[0]["participants"].replace("PAK/", "IND/")
+        with self.assertRaisesRegex(ValueError, "duplicate participant"):
+            self.driver.validate_inputs(cases)
+
+    def test_distributions_keep_missing_references_distinct_from_zero(self):
+        rows = self.driver.read("historical-distribution.csv")
+        self.assertEqual(9, len({r["case"] for r in rows}))
+        for r in rows:
+            self.assertEqual("30", r["seeds"])
+            self.assertLessEqual(float(r["p10"]), float(r["median"]))
+            self.assertLessEqual(float(r["median"]), float(r["p90"]))
+            if not r["low"]:
+                self.assertEqual("", r["errorPct"])
+                self.assertEqual("", r["passes"])
+
+
 if __name__ == "__main__":
     unittest.main()

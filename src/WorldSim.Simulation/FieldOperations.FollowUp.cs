@@ -43,7 +43,8 @@ internal sealed partial class FieldOperations
         var latest = war.Battles.Where(b => b.ClosedOn != null && b.ActiveDays > 0).MaxBy(b => b.ClosedOn)!;
         var elapsed = date.DayNumber - latest.ClosedOn!.Value.DayNumber;
         if (elapsed < 10 || Math.Abs(latest.Score) != 100 || latest.Line is not { LimitedTheatre: false } ||
-            open >= (WarEffort.Level(war) >= .6 ? 3 : 1)) return war;
+            open >= CampaignModel.FrontLimit(force.ActivePersonnel.Value, WarEffort.Level(war),
+                1 + land[latest.RegionId].Count(), policy.OfficerShortage)) return war;
         var won = (latest.Score > 0) == (actor == war.SideA);
         var rear = (state.Occupations ?? []).FirstOrDefault(o => o.BattleId == latest.Id && o.DisputeId == war.Id &&
             o.WarId == (war.ActiveWarId ?? war.Id) && o.Controller == actor && o.Sovereign == enemy &&

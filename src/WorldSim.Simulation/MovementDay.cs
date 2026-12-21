@@ -23,8 +23,29 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
     internal MarchBoard? Marches { get; private set; }
 
+    private IReadOnlyList<RegionState>? conditions;
+    private IReadOnlyDictionary<string, string>? regionOwners;
+    private HashSet<(string, string)>? edges;
+    internal bool Domestic(string country, string region) =>
+        (regionOwners ??= ArmyFormations.RegionOwners(scenario)).GetValueOrDefault(region) == country &&
+        Controllers.GetValueOrDefault(region, country) == country;
+    internal bool Connects(string id, string a, string b)
+    {
+        if (!Domestic(id, a) || !Domestic(id, b) || Severed(id).Contains(a) || Severed(id).Contains(b) ||
+            Contested.Contains(a) || Contested.Contains(b)) return false;
+        edges ??= (scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing && !l.FleetOnly)
+            .Select(l => (l.From, l.To)).ToHashSet();
+        return edges.Contains((a, b)) || edges.Contains((b, a));
+    }
+    internal double Surface(string region)
+    {
+        var transport = conditions?.FirstOrDefault(r => r.Id == region)?.Transport;
+        return transport == null ? .8 : .45 + .30 * TransportMonth.Road(transport) + .25 * TransportMonth.Rail(transport);
+    }
+
     internal void BeginMarches(IReadOnlyList<RegionState>? observations)
     {
+        conditions = observations;
         Marches = new(this, scenario, observations);
         foreach (var force in state.Defense)
             foreach (var g in force.Composition?.Formations ?? [])

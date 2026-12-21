@@ -317,6 +317,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var rates = accountingRegions is null ? null : world.Currencies.ToDictionary(item => item.Id, item => item.UnitsPerDollar, StringComparer.Ordinal);
         var days = DateTime.DaysInMonth(month.Year, month.Month);
         var openingPensions = (scenario.Pensions ?? []).ToDictionary(p => p.CountryId);
+        var entering = (state.VitalBalances ?? []).ToDictionary(v => v.RegionId,
+            v => v.BirthCohorts?.FirstOrDefault(c => c.Year == month.Year - 18)?.Children);
         var children = (state.VitalBalances ?? []).ToDictionary(v => v.RegionId, v => v.ChildrenBelow(15));
         var controllers = ArmyFormations.Controllers(state);
         if (_industry != null && state.Occupations is { Length: > 0 } occupations)
@@ -424,8 +426,21 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     !(state.BufferRegions ?? []).Contains(r.Id) && !state.Disputes.Any(w =>
                         w.PeaceOn == null && w.Battles.Any(b => b.RegionId == r.Id && b.ClosedOn == null)))
                 .MaxBy(r => r.Population)?.Id;
+            int? equipped = null;
+            if (scenario.GlobalCalibration && campaignDays >= 30 && item.Composition != null)
+            {
+                var ready = EquipmentRoster.DetailedAt(definition, item.CountryId, month, item)
+                    .Concat(EquipmentRoster.PurchasesAt(item, month)).Where(e =>
+                        e.Category is EquipmentCategory.Artillery or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Tanks)
+                    .Sum(e => (double)(e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0));
+                // Light infantry can train with basic equipment. Each ready heavy system
+                // can support one additional squad in the monthly training rotation.
+                equipped = (int)Math.Min(int.MaxValue, ready * 10 + (item.ActivePersonnel ?? 0) * .015);
+            }
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority,
-                _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot);
+                _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot,
+                scenario.GlobalCalibration ? (int)Math.Min(int.MaxValue,
+                    accountable.Sum(r => entering.GetValueOrDefault(r.Id) ?? r.Population / 65d) / 12) : null, equipped);
             if (next.LastReleases > 0 && standingDown.Contains(item.CountryId))
                 events.Add(new($"{date:yyyyMMdd}/demobilization/{item.CountryId}", "demobilization", date,
                     item.CountryId, null, "Postwar demobilization", FormattableString.Invariant($"{next.LastReleases} returned to reserve."), null));
@@ -441,7 +456,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 Math.Min(stationed.GetValueOrDefault(region.Id), Math.Max(0, workers[index]))).ToArray();
             var assignedPersonnel = localPersonnel.Sum();
             var stationedScale = assignedPersonnel > 0 ? Math.Min(1, personnel / assignedPersonnel) : 0;
-            var remaining = Math.Max(0, personnel - assignedPersonnel * stationedScale);
+            var drivers = (item.DeploymentSupply?.Regions.Sum(r => r.Warehouse?.Incoming.Tons ?? 0) ?? 0) * .18;
+            var remaining = Math.Max(0, Math.Min(totalWorkers, personnel + drivers) - assignedPersonnel * stationedScale);
             var available = totalWorkers - assignedPersonnel * stationedScale;
             for (var index = 0; index < accountable.Count; index++)
             {
@@ -736,7 +752,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         _field != null && _coastal.Contains(item.Battle.RegionId),
                     control == participant.CountryId || participants.Any(opponent => opponent.Side != participant.Side && opponent.CountryId == control), report?.Side(participant.Side),
                     _field != null && plan.State.DomesticOpposition == null && plan.State.Initiator != null &&
-                        (control != participant.CountryId || item.Battle.ActiveDays >= 14) && item.Active && item.Battle.ActiveDays >= 7,
+                        item.Battle.CeasefireUntil == null && !WarStrategyCalendar.Paused(plan.State) &&
+                        date.DayNumber - item.Battle.OpenedOn.DayNumber >= (control != participant.CountryId ? 7 : 14),
                     Limited: _field?.Limited(plan.State, item.Battle) == true,
                     Objective: item.Battle.LocalParties == null && WarStrategyCalendar.Target(plan.State, participant.CountryId) == item.Battle.RegionId,
                     ActiveDays: item.Battle.ActiveDays, Effort: WarEffort.Pressure(plan.State),
@@ -775,7 +792,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     deployed = _overseas.Move(deployed, assignments[force.CountryId], traffic, _defense[force.CountryId].Logistics,
                         governments[force.CountryId].Institutions?.HasState != false && force.Governance?.CanContinue != false, date, events, sectors);
                 return _defense[force.CountryId].Logistics is { } policy
-                    ? DeploymentLogistics.Advance(deployed, policy, regionalLosses, date, events, sectors) : deployed;
+                    ? DeploymentLogistics.Advance(deployed, policy, regionalLosses, date, events, sectors, traffic) : deployed;
             })];
             defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         }
@@ -1069,7 +1086,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 continue;
             }
             var resume = !strategicPause && dynamic && review && battle.CeasefireUntil is { } until && date >= until && authority &&
-                (authorized || defence) &&
+                (authorized || defence || continuing && local == null && battle.ActiveDays > 0 &&
+                    WarEffort.Renewed(dispute, mandateA, date) && WarEffort.Renewed(dispute, mandateB, date)) &&
                 RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "talks fail") <
                 WarEffort.ResumeChance(dispute, until, date, effort, ConflictEvolution.Approved(process!));
             if (wantsPeace)

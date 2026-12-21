@@ -31,13 +31,17 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
             war.Initiator is { } actor && state.Defense.FirstOrDefault(d => d.CountryId == actor)?.Governance?.CanAuthorize == false ||
             war.Politics == null && WarEffort.Level(war) < .6 ||
             war.Politics?.GoalA == "Seek a settlement" || war.Politics?.GoalB == "Seek a settlement" || war.Battles.Any(b => b.CeasefireUntil != null || b.OpenedOn > date.AddDays(-28))) return war;
+        var lead = state.Defense.FirstOrDefault(d => d.CountryId == war.Initiator);
+        var limit = CampaignModel.FrontLimit(lead?.ActivePersonnel ?? 0, WarEffort.Pressure(war),
+            Math.Max(2, war.Battles.SelectMany(b => land[b.RegionId]).Distinct().Count()),
+            war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == war.Initiator)?.OfficerShortage ?? 0);
         var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.CessionOn == null && o.WithdrawalOn == null).ToArray();
         if (held.Length == 0)
         {
             // Extend a supplied border laterally. Only connected enemy territory
             // with independent access from home can host a parallel front.
             if (date.Day != 1 || war.Initiator is not { } attacker ||
-                WarStrategyCalendar.Secured(war) || war.Battles.Count(b => b.ClosedOn == null) >= 4) return war;
+                WarStrategyCalendar.Secured(war) || war.Battles.Count(b => b.ClosedOn == null) >= limit) return war;
             var pursuit = war.Battles.All(b => b.ClosedOn != null);
             if (pursuit ? !WarEffort.CanContinueCampaign(war, date, state.Defense.FirstOrDefault(d => d.CountryId == attacker))
                 : WarEffort.Pressure(war) < .6) return war;
@@ -119,7 +123,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
             .ThenByDescending(x => ports.Contains(x.Region) || airfields.Contains(x.Region))
             .ThenByDescending(x => regions[x.Region].MonthlyOutputMillions)
             .ThenBy(x => x.Region, StringComparer.Ordinal).ToArray();
-        if (open >= Math.Min(6, 1 + held.Length) || (open > 0 && war.Politics?.Pressure < 60)) return war;
+        if (open >= Math.Min(limit, 1 + held.Length) || (open > 0 && war.Politics?.Pressure < 60)) return war;
         var target = options.FirstOrDefault().Region;
         // A counter-offensive needs a friendly neighbouring staging region.
         if (held.Any(o => date.DayNumber - o.Since.DayNumber >= 45) && (target == null || Draw(war.Id, date, "relief") < .3))

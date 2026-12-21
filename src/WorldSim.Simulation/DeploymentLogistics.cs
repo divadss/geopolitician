@@ -18,7 +18,8 @@ internal static class DeploymentLogistics
             _ => 0
         }).DefaultIfEmpty().Max() ?? 0;
         var depth = force.DeploymentSupply?.Regions.Select(r => r.Depot).DefaultIfEmpty().Max() ?? 0;
-        return (int)Math.Min(int.MaxValue, FundedCapacity(force, policy, date, 1 + expansion * depth));
+        var funding = FundedCapacity(force, policy, date, double.PositiveInfinity);
+        return (int)Math.Min(int.MaxValue, Math.Min(funding, policy.DailyTransportCapacity * (1 + expansion * depth)));
     }
 
     internal static int Dispatched(IEnumerable<ArmyFormation> roster, DateOnly date) =>
@@ -44,7 +45,7 @@ internal static class DeploymentLogistics
         var operations = force.Composition!.Services.Sum(item => item.Plan.BudgetShare * (1 - item.Plan.PayrollShare - item.Plan.InvestmentShare));
         var budget = force.ApprovedMonthlyBudget.GetValueOrDefault() * 0.75 * operations * policy.OperationsBudgetShare / days;
         var unitCost = policy.DailyCostMillionsPerThousand / 1_000;
-        return Math.Min(policy.DailyTransportCapacity * sustainment, budget / unitCost);
+        return Math.Min(CampaignFreight.People(force, policy) * sustainment, budget / unitCost);
     }
 
     // A mature bridge consumes fewer daily transport slots per deployed
@@ -59,7 +60,7 @@ internal static class DeploymentLogistics
             var efficiency = group.Mission!.Lift is { Equipped: true } lift ? Math.Max(1, lift.Sustainment) : groundFactor;
             transport += group.Personnel / efficiency;
         }
-        var room = policy.DailyTransportCapacity / policy.MinimumCoverage - transport;
+        var room = CampaignFreight.People(force, policy) / policy.MinimumCoverage - transport;
         var budget = FundedCapacity(force, policy, date, double.PositiveInfinity) / policy.MinimumCoverage - demand;
         return Math.Floor(Math.Max(0, Math.Min(room * groundFactor, budget)));
     }
@@ -77,15 +78,16 @@ internal static class DeploymentLogistics
     }
 
     internal static int RegionalRoom(FormationFront front, DeploymentLogisticsPolicy policy,
-        double access, int assigned)
+        double access, int assigned, DefenseState? force = null)
     {
-        var capacity = policy.DailyTransportCapacity * GroundFactor(front) * access;
+        var capacity = (force == null ? policy.DailyTransportCapacity : CampaignFreight.People(force, policy)) *
+            GroundFactor(front) * access;
         var coverage = Math.Min(1, policy.MinimumCoverage + .1);
         return (int)Math.Clamp(Math.Floor(capacity / coverage) - assigned, 0, int.MaxValue);
     }
 
     public static DefenseState Advance(DefenseState force, DeploymentLogisticsPolicy policy,
-        IReadOnlyDictionary<string, double>? regionalLosses, DateOnly date, ImmutableArray<WorldEvent>.Builder events, IEnumerable<FormationFront>? fronts = null)
+        IReadOnlyDictionary<string, double>? regionalLosses, DateOnly date, ImmutableArray<WorldEvent>.Builder events, IEnumerable<FormationFront>? fronts = null, MovementDay? traffic = null)
     {
         if (force.Composition is not { } composition) return force;
         var demand = ArmyFormations.For(composition).Where(IsAway)
@@ -115,6 +117,8 @@ internal static class DeploymentLogistics
         var fundingRatio = requested > 0 ? Math.Min(1, Math.Min(available / requested, policy.DailyTransportCapacity / freight)) : 0;
         var regions = ImmutableArray.CreateBuilder<RegionalDeploymentSupply>();
         double delivered = 0;
+        var warehouses = force.Deployment != null && traffic != null
+            ? CampaignFreight.Supply(force, demand, prior, fronts ?? [], traffic, available, Efficiency, out delivered) : null;
         foreach (var region in demand.Keys.Concat(prior.Keys).Distinct(StringComparer.Ordinal))
         {
             var personnel = demand.GetValueOrDefault(region);
@@ -124,9 +128,15 @@ internal static class DeploymentLogistics
                 regions.Add(previous with { Personnel = personnel, Coverage = 0 });
                 continue;
             }
-            if (personnel == 0) continue;
+            if (personnel == 0)
+            {
+                if (previous != null && warehouses?.GetValueOrDefault(region) is { } idle)
+                    regions.Add(previous with { Personnel = 0, Depot = Math.Max(0, previous.Depot - .02), Warehouse = idle });
+                continue;
+            }
             var supplied = reachable[region] * fundingRatio;
-            var coverage = supplied / personnel;
+            var warehouse = warehouses?.GetValueOrDefault(region);
+            var coverage = warehouse?.Coverage ?? supplied / personnel;
             var shortfallDays = coverage < policy.MinimumCoverage ? (previous?.ConsecutiveShortfallDays ?? 0) + 1 : 0;
             DateOnly? withdrawUntil = null;
             if (shortfallDays >= policy.ShortfallDays)
@@ -142,10 +152,10 @@ internal static class DeploymentLogistics
                 Report("deployment_supply_shortfall", "Deployment supply falls short",
                     FormattableString.Invariant($"Transport capacity and funding covered {coverage:P0} of the deployment's requirement."));
             }
-            delivered += supplied;
+            if (warehouses == null) delivered += supplied;
             var depot = force.Deployment == null || withdrawUntil != null ? 0 :
                 Math.Clamp((previous?.Depot ?? 0) + (coverage >= .85 ? .012 : coverage < .6 ? -.06 : 0), 0, 1);
-            regions.Add(new(region, personnel, coverage, shortfallDays, withdrawUntil) { Depot = depot });
+            regions.Add(new(region, personnel, coverage, shortfallDays, withdrawUntil) { Depot = depot, Warehouse = warehouse });
 
             void Report(string type, string title, string explanation) => events.Add(new(
                 FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{force.CountryId}-{region}"),

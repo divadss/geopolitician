@@ -82,6 +82,14 @@ internal sealed partial class FieldOperations
                 + (home ? .35 : -.15) * pressure + 16 * supply + 8 * f.Effort
                 + (previous?.Orders.Any(o => o.Battle == f.BattleId && o.Main) == true ? 6 : 0);
             var phase = Decompose(f, home, day.Blocked(f.RegionId), air, sea);
+            var plan = force.Deployment?.Theatres.FirstOrDefault(t => t.Sectors.Any(s => s.Battle == f.BattleId));
+            if (plan?.Order is { } campaign)
+            {
+                if (campaign.Alternative == "Redirect" && f.Condition is { Routes: 0 }) utility *= .3;
+                if (campaign.ExpectedArrivals > 0 && f.Condition is { Committed: > 0 })
+                    utility *= 1 - .25 * Math.Min(1, campaign.ExpectedArrivals / (double)Math.Max(1, plan.Allocated));
+                if (!home && phase == "Advance" && campaign.Phase == "Reorganize") phase = "Resupply";
+            }
             var expansion = phase == "Advance" && confidence >= 20
                 ? land[f.RegionId].Where(r => owners.GetValueOrDefault(r) == f.Opponent &&
                     !day.Blocked(r) && !day.Contested.Contains(r) && land[r].Any(n => owners.GetValueOrDefault(n) == id))

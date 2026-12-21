@@ -59,12 +59,14 @@ internal sealed partial class OverseasCalendar
         return Math.Sqrt(ships) * force.Readiness / 100 * (force.Stores?.Availability ?? 1);
     }
 
-    internal string? Coast(string country, IEnumerable<string> origins, IReadOnlyDictionary<string, string> controllers)
+    internal string? Coast(string country, IEnumerable<string> origins, IReadOnlyDictionary<string, string> controllers, string? objective = null)
     {
         var from = origins.Distinct().ToArray();
         if (from.Length == 0 || _routes == null) return null;
         return _coast.Where(r => _owners.GetValueOrDefault(r) == country && controllers.GetValueOrDefault(r, country) == country)
-            .OrderBy(r => from.Min(o => _routes.Distance(o, r))).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+            .OrderBy(r => from.Min(o => _routes.Distance(o, r)) +
+                (objective != null && _owners.GetValueOrDefault(objective) == country ?
+                    .55 * _routes.Distance(r, objective) - Math.Min(400, _beachCapacity.GetValueOrDefault(r) * .03) : 0)).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
     }
 
     public ImmutableArray<DisputeState> Theatres(ImmutableArray<DisputeState> disputes, SecurityState state,
@@ -91,7 +93,7 @@ internal sealed partial class OverseasCalendar
             if (c.Theatre == null)
             {
                 if (Fleet(forces[actor]) <= 0 || _capacity.Keys.Any(r => _owners[r] == c.Defender)) continue;
-                var coast = Coast(c.Defender, _ports[actor].Where(t => t.Mode == "port").Select(t => t.RegionId), controllers);
+                var coast = Coast(c.Defender, _ports[actor].Where(t => t.Mode == "port").Select(t => t.RegionId), controllers, WarStrategyCalendar.Target(d, actor));
                 if (coast == null) continue;
                 c = c with { Theatre = new(coast) };
                 result[index] = d with { Campaign = c };

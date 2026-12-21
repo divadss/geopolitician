@@ -1,0 +1,8 @@
+a,b,days,country,metric,low,high,observed,comparison
+ARG,GBR,83,GBR,firstBeach,4000,4000,1833,below
+ARG,GBR,83,ARG,peakGround,10000,,1962,below
+USA,IRQ,45,USA,peakTheatre,340000,,25452,below
+USA,IRQ,45,GBR,peakTheatre,47000,,,not a participant
+IRQ,KWT,253,USA,peakTheatre,230000,230000,,not a participant
+IRQ,KWT,253,GBR,peakTheatre,35000,35000,,not a participant
+RUS,UKR,1096,RUS,peakTheatre,150000,190000,252816,above

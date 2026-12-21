@@ -102,6 +102,12 @@ internal static class WarEffort
             war.Opposes(attacker.CountryId, defender.CountryId);
     }
 
+    internal static bool Renewed(DisputeState war, DefenseState? force, DateOnly date) =>
+        force != null && force.Governance?.CanContinue != false && war.Surrender == null &&
+        war.Chronicle is { Strategy.Accepted: false } history && !ConflictEvolution.Approved(history) &&
+        history.Strategy.Members.Any(m => m.Country == force.CountryId && m.Left == null && m.ContinueUntil >= date &&
+            !m.OpenToPeace && m.Support >= 35 && m.Exhaustion < 75);
+
     // When all existing fronts have been waiting for a fresh mandate for
     // three months, reassess the government's negotiating position. No new
     // combat authority or automatic settlement follows from this review.

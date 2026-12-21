@@ -155,7 +155,14 @@ internal sealed partial class ConflictRecoveryCalendar
             bool Leads(string id) => id == campaign.Defender || id == war.Initiator ||
                 war.Partners?.Any(p => p.CountryId == id && p.JointDeclaration) == true;
             bool Attacking(string id) => campaign.Initiators.Contains(id);
-            double Participation(DefenseState f) => (Leads(f.CountryId) ? .22 : .065) * (.5 + f.Readiness / 200);
+            double Participation(DefenseState f)
+            {
+                var mandate = (Leads(f.CountryId) ? .22 : .065) * (.5 + f.Readiness / 200);
+                if (!sea || campaign.Theatre == null || f.Composition == null) return mandate;
+                var deployed = ArmyFormations.For(f.Composition).Where(g => g.Mission?.BattleId == campaign.Id &&
+                    g.Mission.Lift is { Mode: "port", Arrived: true }).Sum(g => g.Personnel);
+                return mandate * Math.Clamp(.25 + deployed / Math.Max(1, 600 * OverseasCalendar.Fleet(f)), .25, 1.5);
+            }
             // Patrol/support hulls have some exposure but do not project the same strength.
             var powers = new Dictionary<string, (double Hulls, double Power)>();
             if (sea)

@@ -355,6 +355,12 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AssemblyPlan? Assembly { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RecruitingState? Recruiting { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<ReturnLift>? ReturningLift { get; init; }
 }
 
 public sealed record OperationPlan(DateOnly Reviewed, double Reserve, ImmutableArray<FrontOrder> Orders);

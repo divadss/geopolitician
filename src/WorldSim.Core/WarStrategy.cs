@@ -22,7 +22,13 @@ public sealed record WarMandate(string Country, string Side, DateOnly Joined, En
     long NavyDeaths = 0, long AirDeaths = 0, int ShipsSunk = 0, int ShipsDamaged = 0, int AircraftLost = 0,
     long TransportDeaths = 0, long NonCombatDeaths = 0, long DiedOfWounds = 0, long BaseDeaths = 0,
     double Threat = 0, double Propaganda = 0, double WarEconomy = 0, double OfficerShortage = 0,
-    long OccupationDeaths = 0, long MarchDeaths = 0);
+    long OccupationDeaths = 0, long MarchDeaths = 0)
+{
+    public DateOnly? ContinueUntil { get; init; }
+    public double MilitaryStrain { get; init; }
+    public double EconomicStrain { get; init; }
+    public double PoliticalStrain { get; init; }
+}
 public sealed record SettlementBid(DateOnly On, string Author, double ShareA, bool Observers,
     double ReparationsUsd, string? Payer, string Response);
 public sealed record WarStrategy(DateOnly Reviewed, ImmutableArray<WarMandate> Members,

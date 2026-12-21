@@ -30,6 +30,8 @@ internal sealed partial class FormationDeployments
             groups[index] = prior with
             {
                 Personnel = people,
+                Establishment = prior.Establishment == 0 && g.Establishment == 0 ? 0 :
+                    Math.Max(prior.Personnel, prior.Establishment) + Math.Max(g.Personnel, g.Establishment),
                 Experience = (prior.Experience * prior.Personnel + g.Experience * g.Personnel) / people,
                 Fatigue = (prior.Fatigue * prior.Personnel + g.Fatigue * g.Personnel) / people,
                 RestUntil = prior.RestUntil.GetValueOrDefault() >= g.RestUntil.GetValueOrDefault() ? prior.RestUntil : g.RestUntil
@@ -63,7 +65,11 @@ internal sealed partial class FormationDeployments
                 Fatigue = (receiver.Personnel * receiver.Fatigue + count * column.Fatigue) / total
             };
             if (count == column.Personnel) groups.Remove(column);
-            else groups[groups.IndexOf(column)] = column with { Personnel = column.Personnel - count };
+            else groups[groups.IndexOf(column)] = column with
+            {
+                Personnel = column.Personnel - count,
+                Establishment = column.Establishment - CampaignModel.Establishment(column, count)
+            };
             changed = true;
         }
         return changed;
@@ -168,7 +174,8 @@ internal sealed partial class FormationDeployments
                             (f.Effort < .6 || u.Movement?.StartedOn >= date.AddDays(-2)))) ||
                     router.Route(g) is not { } path || path.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
                 var trained = f.Reinforce && g.Id.StartsWith("replacement/", StringComparison.Ordinal);
-                var cost = Math.Max(0, Math.Min(500, path.Days) + (int)(g.Fatigue / 5) - (trained ? 3 : 0));
+                var cost = Math.Max(0, Math.Min(500, path.Days) + (int)(g.Fatigue / 5) +
+                    (int)(8 * (1 - CampaignModel.Staffing(g))) - (trained ? 3 : 0));
                 var arc = network.Add(baseNode + i, frontNode + j, g.Personnel, cost);
                 choices.Add((arc, pair.Index, f, path, router));
             }

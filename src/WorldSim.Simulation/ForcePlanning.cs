@@ -82,7 +82,28 @@ internal static class ForcePlanning
                 WarStrategyCalendar.Paused(war) ? "Operational pause" :
                 areas.Length > 0 ? "Awaiting contact" : war.Campaign != null ? "No beachhead" : "No open front";
             var days = previous?.WithoutFront ?? 0;
-            needs.Add((new(group.Key, band.Scale, wanted, 0, exhaustion, [], days, interruption), 1 + urgency, areas));
+            var last = previous?.Order;
+            var stalled = previous is { } p && p.Assigned < wanted && p.Travelling == 0 &&
+                p.Assigned <= (previous.Order == null ? 0 : p.Requested - previous.Order.Shortfall);
+            var blocked = !stalled || interruption is "Ceasefire" or "Operational pause" ? 0 : (last?.BlockedDays ?? 0) + 1;
+            var review = last == null || date.DayNumber - last.Reviewed.DayNumber >= 7 ||
+                blocked == 14 || previous?.Interruption != interruption;
+            var arrivals = roster.Where(g => g.Mission is { } m &&
+                (m.BattleId == group.Key || areas.Any(f => f.BattleId == (m.Lift?.LandingBattle ?? m.BattleId))) &&
+                (m.Lift is { Returning: false, Remaining: > 0 and <= 7 } l && l.Loaded >= g.Personnel ||
+                g.Movement is { WaitingDays: 0 } travel && travel.ArrivesOn.DayNumber <= date.DayNumber + 7))
+                .Sum(g => g.Personnel);
+            var missing = Math.Max(0, wanted - (previous?.Assigned ?? 0));
+            var phase = interruption is "Ceasefire" or "Operational pause" || exhaustion >= 75 ? "Reorganize" :
+                areas.Length == 0 ? "Prepare" : interruption != null ? "Assemble" : "Combat";
+            var alternative = blocked < 14 ? null : areas.Any(f => f.Condition is { Routes: > 0, Isolation: 0 })
+                ? "Redirect" : "Seek access";
+            var order = new CampaignOrder(last?.Approved ?? date, review ? date : last!.Reviewed, phase,
+                missing, arrivals, (int)Math.Ceiling(wanted / 100d),
+                CampaignModel.Consumption(wanted, .4, phase == "Combat" ? .75 : .2, 0).Tons, blocked, alternative);
+            var priority = 1 + urgency + .2 * missing / Math.Max(1, wanted);
+            needs.Add((new TheatreBudget(group.Key, band.Scale, wanted, 0, exhaustion, [], days, interruption)
+            { Order = order }, priority, areas));
         }
         var home = (int)(active * Math.Clamp(.26 + .1 * threat - .23 * intensity, .05, .36));
         var reserve = (int)(active * (.12 - .07 * intensity));
@@ -97,7 +118,9 @@ internal static class ForcePlanning
             pool -= allocation;
             weight -= priority * budget.Requested;
             double Score(FormationFront f) => Math.Max(.001, f.Commitment) * (f.Objective ? 1.5 : 1) *
-                (1 + Math.Min(1, f.Contact / (active * .05))) * (f.Condition is { Isolation: > 0 } ? .5 : 1);
+                (1 + Math.Min(1, f.Contact / (active * .05))) * (f.Condition is { Isolation: > 0 } ? .5 : 1) *
+                (budget.Order?.Alternative == "Redirect" && f.Condition is { Routes: 0 } ? .2 : 1) *
+                (f.Condition is { Committed: > 0 } || budget.Order?.Phase != "Assemble" ? 1 : 1.3);
             var total = areas.Sum(Score);
             budgets.Add(budget with
             {
