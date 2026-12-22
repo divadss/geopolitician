@@ -26,6 +26,8 @@ public sealed record NationalReview(DevelopmentStrategy Strategy, ImmutableArray
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ProductionNetwork? Network { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public StrategicAffairs? Affairs { get; init; }
 }
 
 // Structural groups use opening characteristics, never the later audit errors.

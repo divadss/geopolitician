@@ -134,7 +134,8 @@ public sealed partial class WorldEngine
                 var gap = Math.Clamp(.96 * (before?.Divergence ?? 0) + .04 * Math.Log(ratio), -1, 1);
                 var identityBase = autonomy.TryGetValue(r.Id, out var movement) ? 42 + .48 * movement : 24;
                 var identity = Math.Clamp(.985 * (before?.Identity ?? identityBase) + .015 *
-                    (identityBase - (autonomyTerms.Contains(r.Id) ? 12 : 0) + 12 * Math.Abs(gap) + .2 * (60 - r.Satisfaction) - .08 *
+                    (identityBase + 5 * Math.Clamp(o.NetMigration / (double)Math.Max(1, o.Population) * 120, -.5, .5)
+                    + 6 * (.75 - r.EducationCoverage) - (autonomyTerms.Contains(r.Id) ? 12 : 0) + 12 * Math.Abs(gap) + .2 * (60 - r.Satisfaction) - .08 *
                     ((c.Institutions?.Practice.Axes.Decentralization ?? 50) - 50)), 0, 100);
                 var openingSize = PopulationDynamics.HouseholdSize(def, c, usd);
                 var size = before?.HouseholdSize ?? openingSize;
@@ -262,6 +263,7 @@ public sealed partial class WorldEngine
                     District = new(size, life, fertility, 1, burden, damage, rebuilt,
                     identity, gap, output, knowhow, assistance)
                     {
+                        Movement = StrategicReview.Organize(c, r, before, identity, gap, damage),
                         Insurance = insurance,
                         Market = new(investment, capital, nonlocal)
                     }
@@ -304,7 +306,16 @@ public sealed partial class WorldEngine
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)
-                { Mobility = communities.Profiles[i], Review = prior?.Review, Course = prior?.Course, Council = council, Care = care, FarmDisruption = SouthernAfrica.Disruption(c) }
+                {
+                    ControlLoss = Weighted(r => r.Movement?.ControlLoss ?? 0),
+                    Mobilization = ids.Max(j => regions[j].District?.Movement?.Organization ?? 0),
+                    Mobility = communities.Profiles[i],
+                    Review = prior?.Review,
+                    Course = prior?.Course,
+                    Council = council,
+                    Care = care,
+                    FarmDisruption = SouthernAfrica.Disruption(c)
+                }
             };
             if (o.Population > 0) Record("Population", o.Population);
             if (e.AnnualGrowth is { } growth)

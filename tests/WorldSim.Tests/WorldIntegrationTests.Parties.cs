@@ -8,6 +8,32 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Fact]
+    public void DissolvedMovementCannotRetainSeatsOrBlockTheNextElection()
+    {
+        var country = February.Value.Countries.Single(c => c.Id == "CZE");
+        var definition = Scenario.Countries.Single(c => c.Id == country.Id);
+        var assembly = country.Assembly!;
+        var size = assembly.Seats.Values.Sum();
+        const string dissolved = "former-movement";
+        var seats = new Dictionary<string, int>(StringComparer.Ordinal) { [dissolved] = 15 };
+        foreach (var (id, count) in assembly.Seats) seats.Add(id, count);
+        seats[assembly.Seats.MaxBy(s => s.Value).Key] -= 15;
+        var chamber = assembly with { Seats = seats };
+        var poll = new DateOnly(2050, 1, 1);
+        var life = country.Politics!;
+        var profile = life.WithParties(definition);
+        var state = country with { Assembly = chamber };
+        var full = AssemblyCalendar.Elect(state, profile, poll, null, null, 50);
+        var (retained, _) = PoliticalBallots.Count(profile, chamber, life, poll, true);
+        var fallback = AssemblyCalendar.Elect(state with { Politics = null }, definition, poll, null, null, 50);
+        foreach (var result in new[] { full.Assembly!.Seats, retained, fallback.Assembly!.Seats })
+        {
+            Assert.Equal(size, result.Values.Sum());
+            Assert.DoesNotContain(dissolved, result.Keys);
+        }
+    }
+
+    [Fact]
     public void PartySystemAccountsAndFlowsBalanceInAllOpeningCountries()
     {
         var world = February.Value;

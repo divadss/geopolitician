@@ -367,6 +367,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var industry = conversion.GetValueOrDefault(item.CountryId);
             var mobilization = item.ActiveDaysThisMonth > 0 || item.Deployment?.Theatres.Any(t => t.Assigned > 0) == true
                 ? effort.GetValueOrDefault(item.CountryId) : item.Assembly != null ? .18 : 0;
+            var strategic = StrategicReview.Last(governments[item.CountryId]);
+            if (strategic != null)
+                utilization += (1 - utilization) * strategic.Alert * (.25 + .45 * strategic.Interests.Defence);
             utilization += (1 - utilization) * mobilization;
             var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;
@@ -506,8 +509,19 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     events.Add(new($"{date:yyyyMMdd}/stores/{item.CountryId}", "military_shortage", date,
                         item.CountryId, null, "Nedostatek vojenských zásob", "Zásobování omezuje bojeschopnost armády.", null));
             }
+            var supplied = 0d;
+            var donated = 0d;
+            foreach (var war in state.Disputes)
+            {
+                if (war.PeaceOn != null || war.WarSince == null || war.Politics?.Backing is not { } backing) continue;
+                if (backing.Sponsor == item.CountryId) donated += backing.Effort;
+                if (backing.Recipient == item.CountryId) supplied += backing.Effort;
+            }
+            policyCost += Math.Min(.1, donated) * Math.Max(0, (spending ?? 0) - (next.LastPayroll ?? 0) - policyCost);
             next = DefenseReadiness.Settle(next, input, month, spending,
                 country.Regions.Sum(region => region.MonthlyOutputMillions) * price, policyCost);
+            if (supplied > 0 && hasAuthority)
+                next = next with { Readiness = next.Readiness + (100 - next.Readiness) * Math.Min(.025, supplied) };
             if (scenario.GlobalCalibration)
             {
                 var output = accountable.Select((r, i) => outputs[r.Id] * fiscalQuote / localQuotes[i]).Sum();
@@ -919,8 +933,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (dispute.WarSince is null)
         {
             if (!review || !stateAuthority) return new(dispute, []);
+            if (dispute.Politics?.Demand is { } demand &&
+                (demand.Status == "Pending" || demand.Status == "Accepted" && demand.Deadline.AddMonths(6) > date))
+                return new(dispute, []);
             if ((costA >= 20 || costB >= 20) && Math.Min(dispute.AttitudeA, dispute.AttitudeB) <= -40 &&
-                (dispute.LastConsultation is not { } last || date.DayNumber - last.DayNumber >= 30))
+                (dispute.LastConsultation is not { } last || date.DayNumber - last.DayNumber >=
+                    (dispute.Politics?.Demand is { Status: "Refused" } ? 90 : 30)))
             {
                 var reason = FormattableString.Invariant($"Consultations offered after reviewing the political cost of escalation ({costA:N0} / {costB:N0})");
                 Publish(events, dispute, date, "crisis_consultations", "Governments open crisis consultations", reason);

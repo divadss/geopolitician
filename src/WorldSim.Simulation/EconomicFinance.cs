@@ -205,7 +205,9 @@ internal static class EconomicFinance
             (country.Banking?.LiquidityConstrained == true ? .08 : 0) + (insolvent ? .2 : 0), 0, 1);
         var run = Math.Min(.08, Math.Max(0, stress - .1) * (1 - insurance) * .28);
         var boom = loans > 10 * output && (country.Banking?.Flows?.NewLoans ?? 0) > .05 * output;
-        var shock = Math.Clamp(.002 * risk + .005 * Math.Max(0, housing.MortgageBurden - .35) +
+        var exposureRisk = country.Progress?.Review?.Affairs?.Production;
+        var shock = Math.Clamp(.003 * (exposureRisk?.Defaults ?? 0) + .006 * (exposureRisk?.Correction ?? 0)
+            + .002 * (exposureRisk?.Refinancing ?? 0) + .002 * risk + .005 * Math.Max(0, housing.MortgageBurden - .35) +
             (housing.Phase == "Correction" ? .001 : 0) + (prior?.CreditBoom == true && !boom ? .0006 : 0), 0, .02);
         if (AlpineEconomy.Fees(country.Id) > 0)
         {

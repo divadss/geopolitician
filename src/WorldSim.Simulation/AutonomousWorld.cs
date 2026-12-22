@@ -21,6 +21,9 @@ internal static class AutonomousWorld
             History = input.History is { } history ? history with { MonetaryCalendar = null } : null,
             Security = input.Security is { } security ? security with
             {
+                VotingBodies = security.VotingBodies?.Select(b => OrganizationPolicy.OpeningSeats(input, b)).ToImmutableArray(),
+                MembershipChanges = security.MembershipChanges?.Where(m => m.EffectiveOn <= input.Start ||
+                    m.BodyId is not ("WTO" or "IMF" or "IBRD")).ToImmutableArray(),
                 Disputes = [.. security.Disputes.Select(d => d with { OpeningPeaceReviewOn = null })],
                 EquipmentInventories = security.EquipmentInventories?.Where(e => e.EffectiveOn <= input.Start).ToImmutableArray(),
                 EquipmentModelInventories = security.EquipmentModelInventories?.Where(e => e.EffectiveOn <= input.Start).ToImmutableArray(),

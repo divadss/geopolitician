@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { pressureLabel } from './observer/pressure'
 import { computed } from 'vue'
 import type { Country, CountryProgress, NationalReview } from './api'
 import { formatMoney } from './money'
@@ -6,6 +7,8 @@ import { t } from './observer/locale'
 import { dateFormat, numberFormat, percentLabel as pct } from './format'
 
 const props = defineProps<{ review: NationalReview; country: Country; names: Map<string,string>; mobility?: CountryProgress['mobility'] }>()
+const affairs = computed(() => props.review.affairs)
+const reports = computed(() => [...affairs.value?.history ?? []].reverse())
 const year = computed(() => props.review.annual)
 const plan = computed(() => props.review.strategy)
 const economy = computed(() => props.country.economyReport)
@@ -29,6 +32,32 @@ const sectors = computed(() => [...props.review.industries].sort((a,b) => b.infl
 
 <template>
   <div class="review">
+    <details v-if="affairs && reports.length" class="pressures">
+      <summary>{{ t('Crisis pressure') }} · {{ t(pressureLabel(reports[0]!.kind)) }} · {{ num(reports[0]!.score) }}</summary>
+      <small>{{ t('The highest pressure is shown at each review. Contributions add up to its score out of 100.') }}</small>
+      <details v-for="(row, i) in reports" :key="row.on" :open="i === 0">
+        <summary>{{ day(new Date(row.on)) }} · {{ t(pressureLabel(row.kind)) }} · {{ num(row.score) }}</summary>
+        <p v-for="factor in row.factors" :key="factor.name">
+          <span>{{ t(pressureLabel(factor.name)) }}<template v-if="factor.partner"> · {{ names.get(factor.partner) ?? factor.partner }}</template></span>
+          <b>{{ num(factor.points) }}</b>
+          <meter min="0" max="100" :value="factor.points" :aria-label="t(pressureLabel(factor.name))" />
+        </p>
+      </details>
+    </details>
+    <details v-if="affairs">
+      <summary>{{ t('National priorities') }} · {{ t(affairs.doctrine) }}</summary>
+      <p>{{ day(new Date(affairs.adopted)) }} <b>{{ t(affairs.goal) }} · {{ t(affairs.complement) }}</b></p>
+      <p>{{ t('Diplomatic credibility') }} <b>{{ pct(affairs.credibility) }}</b></p>
+      <p v-if="affairs.patron">{{ t('Main foreign partner') }} <b>{{ names.get(affairs.patron) ?? affairs.patron }}</b></p>
+      <p v-if="affairs.rival">{{ t('Second foreign partner') }} <b>{{ names.get(affairs.rival) ?? affairs.rival }}</b></p>
+      <p>{{ t('Foreign ownership') }} <b>{{ pct(affairs.production.ownership) }}</b></p>
+      <p>{{ t('Technology dependence') }} <b>{{ pct(affairs.production.reliance) }}</b></p>
+      <p>{{ t('Supply disruption') }} <b>{{ pct(affairs.production.disruption) }}</b></p>
+      <h4 v-if="affairs.claims.length">{{ t('Development loans outstanding') }}</h4>
+      <p v-for="(loan, i) in affairs.claims" :key="i">
+        {{ names.get(loan.creditor) ?? loan.creditor }} <b>{{ money(loan.outstanding) }} · {{ loan.remainingMonths }} {{ t('months') }}</b>
+      </p>
+    </details>
     <details v-if="year">
       <summary>{{ t('Annual report') }} · {{ year.year }}</summary>
       <p>{{ t('Real GDP') }} <b>{{ money(year.output) }}</b></p>
@@ -108,6 +137,9 @@ const sectors = computed(() => [...props.review.industries].sort((a,b) => b.infl
 </template>
 
 <style scoped>
+.pressures p { display:grid; grid-template-columns:1fr auto; align-items:center }
+.pressures meter { grid-column:1/-1; width:100%; height:.6rem }
+.pressures b { font-variant-numeric:tabular-nums }
 details {border-top:1px solid var(--line);padding:10px 0}
 summary {cursor:pointer;font-weight:600;line-height:1.5}
 details details summary {color:var(--mint)}

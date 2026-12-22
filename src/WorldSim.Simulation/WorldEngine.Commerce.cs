@@ -269,7 +269,9 @@ public sealed partial class WorldEngine
                 Math.Clamp(1 - stress - 4 * (prior?.Finance.RunShare ?? 0), 0, 1);
             capacity[i] += feeShares[i] * output[i];
             capacity[i] *= (1 + parameters.ExportResponse * (structure?.ExportQuality ?? 0)) * recognition;
-            supply[i] = capacity[i] * (1 - .45 * (1 - input));
+            var industrialRisk = country.Progress?.Review?.Affairs?.Production;
+            supply[i] = capacity[i] * (1 - .45 * (1 - input)) *
+                (1 - .16 * (industrialRisk?.Disruption ?? 0) - .08 * (industrialRisk?.Defaults ?? 0));
         }
 
         // Iterative proportional fitting keeps both margins bounded independent

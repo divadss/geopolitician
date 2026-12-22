@@ -157,6 +157,8 @@ internal sealed class CommercialNetwork
                 if (seller.Institutions?.UsesMoney == false || pair.Base <= 0 && (target <= 0 || spare <= 0)) continue;
                 var previous = suppliers.GetValueOrDefault(seller.Id);
                 var old = previous?.ReviewOn > world.Date ? previous : null;
+                var standingOrder = buyer.Progress?.Review?.Affairs?.Production.Contracts
+                    .FirstOrDefault(t => t.Supplier == seller.Id && t.Until > world.Date);
                 var dispute = disputes.GetValueOrDefault(pair.Key);
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations, pair.Key).FromFirst;
@@ -175,6 +177,15 @@ internal sealed class CommercialNetwork
                 var embargo = _access[b]?.Embargo == seller.Id || _access[_owners[pair.From]]?.Embargo == buyer.Id;
                 if (embargo && affinity < 20) quota = 0;
                 quota *= sectorAccess;
+                if (standingOrder != null && !restricted)
+                    quota *= .92 + .08 * standingOrder.Reliability;
+                var demand = dispute?.Politics?.Demand;
+                if (demand is { Status: "Accepted", Request: "Trade concessions" } &&
+                    demand.Issuer == seller.Id && demand.Deadline.AddMonths(12) > world.Date && !restricted)
+                    quota = Math.Min(1, quota + .12);
+                else if (seller.Progress?.Review?.Affairs is { } policy && buyer.Progress?.Review?.Affairs is { } client &&
+                    client.Patron == seller.Id && client.Dependence > .18 && policy.Doctrine == "Assertive" && affinity < 0)
+                    quota *= 1 - .25 * client.Dependence;
                 var isolation = Math.Max(buyer.Access?.Isolation ?? 0, seller.Access?.Isolation ?? 0);
                 if (pair.Base <= 0 && !partner) quota *= 1 - .88 * isolation * isolation;
                 var terms = customs?.Quote(b, _owners[pair.From], pair.Basket?.EffectiveRates);
@@ -226,7 +237,7 @@ internal sealed class CommercialNetwork
                 if (previous is null && prior.Length > 0)
                     amount *= .5; // New sources ramp up before the first full contract.
                 // Retain only the four winning bids. Equal scores keep catalog order.
-                var rank = score * (old is null ? 1 : 3);
+                var rank = score * (standingOrder?.Reliability > .85 ? 4 : old is null ? 1 : 3);
                 var position = options.Count;
                 while (position > 0 && rank.CompareTo(options[position - 1].Score) > 0) position--;
                 if (position == supplierLimit) continue;

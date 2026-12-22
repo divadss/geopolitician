@@ -70,7 +70,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var payroll = privatePay * PayrollAdjustment(old.Accounts, privatePay, Renewal(month)) + defense.Payroll + PublicPayroll(old, publicFinancing);
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
             authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
-            taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) *
+            taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
             (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         var savings = old.Accounts?.HouseholdSavings ?? OpeningSavings(authority);
@@ -179,7 +179,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var payroll = compensation - entitlement;
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
             authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate : incomeTaxRate,
-            taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) *
+            taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
             (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         var payrollContributions = compensation * payrollContributionRate;

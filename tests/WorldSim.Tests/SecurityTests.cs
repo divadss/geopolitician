@@ -49,17 +49,19 @@ public sealed class SecurityTests
     [InlineData("TWN", 2002, 1, 1)]
     [InlineData("ARM", 2003, 2, 5)]
     [InlineData("MKD", 2003, 4, 4)]
-    public void LaterWtoAccessionsTakeEffectOnTheMembershipDate(string country, int year, int month, int day)
+    public void LaterWtoAccessionsTakeEffectOnTheMembershipDateInReferenceExperiments(string country, int year, int month, int day)
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
         var body = scenario.Security!.VotingBodies!.Value.Single(item => item.Id == "WTO");
-        var engine = new WorldEngine(scenario);
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var date = new DateOnly(year, month, day);
         var previous = engine.Create() with { Date = date.AddDays(-1) };
         var current = engine.Advance(previous, false);
         var caseDefinition = new TradeCaseDefinition("example", "Example", body.Id, country, "USA", date);
         Assert.False(TradeCaseState.HaveStanding(body, previous.Security!, caseDefinition, previous.Date, previous.Countries));
         Assert.True(TradeCaseState.HaveStanding(body, current.Security!, caseDefinition, current.Date, current.Countries));
+        var independent = OrganizationPolicy.OpeningSeats(scenario, body);
+        Assert.False(TradeCaseState.HaveStanding(independent, previous.Security!, caseDefinition, date, current.Countries));
         Assert.Contains(current.Events, item => item.Type == "organization_admission" && item.CountryId == country);
     }
 
@@ -1122,7 +1124,9 @@ public sealed class SecurityTests
                 ]
             }
         };
-        var engine = new WorldEngine(withEntries);
+        var autonomous = AutonomousWorld.Open(withEntries);
+        Assert.DoesNotContain(autonomous.Security!.EquipmentInventories!.Value, item => item.EffectiveOn == dated);
+        var engine = new WorldEngine(withEntries with { ReferenceExperiment = true });
         var first = engine.Advance(engine.Create(), false);
         var before = Assert.Single(first.Security!.BattleUpdates, item => item.BattleId == dispute.Id + "-ET-TI");
         var openingTanks = Assert.Single(before.Calculation!.Equipment!, row => row.Type == EquipmentType.MainBattleTanks);

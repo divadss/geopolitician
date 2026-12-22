@@ -74,6 +74,13 @@ public sealed partial class WorldEngine
             var tie = CivilRelations.Link(c, target.Id);
             var conditions = Math.Clamp(.9 + AccessModel.Affinity(_scenario, world, c.Id, target.Id) * .003
                 + (tie?.Accord == true ? .1 : 0) - Math.Min(.5, (tie?.Breaches ?? 0) * .15), 0, 1);
+            if (StrategicReview.Last(c) is { } sponsor && StrategicReview.Last(target) is { } client)
+            {
+                if (client.Rival == c.Id && sponsor.Doctrine != "Isolation")
+                    conditions = Math.Min(1, conditions + .15 * (1 - client.Dependence));
+                if (client.Patron == c.Id && sponsor.Doctrine == "Assertive" && tie?.Accord != true)
+                    conditions *= 1 - .5 * client.Dependence;
+            }
             var funding = active && months <= 60 && c.Budget?.PaymentArrears is not > 0
                 ? annual * conditions * (1 - (c.EconomyReport?.Funding?.Stress ?? 0)) : 0;
             var grant = funding * (stressed ? 1 : .35);

@@ -1103,7 +1103,47 @@ test('places towns and cadastres transferred after 2000 in their opening Czech r
   }
 })
 
-test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page, request }) => {
+test('traces a cross-border energy shock and translates its cause in a controlled snapshot', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const region = snapshot.countries.find(c => c.id === 'CZE')?.regions?.find(r => r.id === 'CZ-20')
+    if (region) Object.assign(region, { causeId: 'fixture-shortfall', energyCoverage: .75 })
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.route(/\/world-2000\/event\?eventId=fixture-/, async route => {
+    const id = new URL(route.request().url()).searchParams.get('eventId')
+    const shortage = id === 'fixture-shortfall'
+    await route.fulfill({ json: {
+      id, date: '2000-01-01', type: shortage ? 'industry_shortage' : 'energy_supply_cut',
+      countryId: shortage ? 'CZE' : 'DEU', regionId: shortage ? 'CZ-20' : null,
+      title: shortage ? 'Industry constrained by energy supplies' : 'Energy exports disrupted',
+      explanation: shortage ? 'Demand exceeded supply.' : 'Contracted deliveries were reduced by 50 % through 29 Feb 2000.',
+      causeId: shortage ? 'fixture-cut' : null,
+    } })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-20')
+  await expect(page.getByText('Industrial energy coverage', { exact: true }).locator('..').getByRole('definition')).toHaveText('75%')
+  await page.getByRole('button', { name: 'Why did these indicators change?' }).click()
+  await expect(page.getByRole('heading', { name: 'Industry constrained by energy supplies' })).toBeVisible()
+  await page.getByRole('button', { name: 'Trace the cause' }).click()
+  await expect(page.getByRole('heading', { name: 'Energy exports disrupted' })).toBeVisible()
+  await page.getByRole('button', { name: 'Preferences', exact: true }).click()
+  await page.getByRole('dialog').getByLabel('Language').selectOption('cs')
+  await page.keyboard.press('Escape')
+  const cause = page.locator('article.cause')
+  await expect(cause.getByRole('heading')).toHaveText('Výpadek vývozu energie')
+  await expect(cause).toContainText(/Smluvní dodávky byly sníženy o \d+ % do .* 2000 včetně/)
+  await page.getByRole('button', { name: 'Nastavení', exact: true }).click()
+  await page.getByRole('dialog').getByLabel('Jazyk').selectOption('en')
+  await page.keyboard.press('Escape')
+  await expect(cause).toContainText('Contracted deliveries were reduced by')
+})
+
+test('explores a Czech region, checks autonomous energy deliveries and reads a saved date', async ({ page, request }) => {
   test.setTimeout(120_000)
   const consoleErrors = []
   page.on('pageerror', error => consoleErrors.push(error.message))
@@ -1158,22 +1198,13 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   expect(archivedEconomy.countries.find(item => item.id === 'CZE').politics).toBeUndefined()
   const accounts = centralBohemia.accounts
   const coverage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format(centralBohemia.energyCoverage)
-  expect(centralBohemia.energyCoverage).toBeLessThan(1)
-  await expect(page.getByText(coverage, { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Why did these indicators change?' }).click()
-  await expect(page.getByRole('heading', { name: 'Industry constrained by energy supplies' })).toBeVisible()
-  await page.getByRole('button', { name: 'Trace the cause' }).click()
-  await expect(page.getByRole('heading', { name: 'Energy exports disrupted' })).toBeVisible()
-  await page.getByRole('button', { name: 'Preferences', exact: true }).click()
-  await page.getByRole('dialog').getByLabel('Language').selectOption('cs')
-  await page.keyboard.press('Escape')
-  const cause = page.locator('article.cause')
-  await expect(cause.getByRole('heading')).toHaveText('Výpadek vývozu energie')
-  await expect(cause).toContainText(/Smluvní dodávky byly sníženy o \d+ % do .* 2000 včetně/)
-  await page.getByRole('button', { name: 'Nastavení', exact: true }).click()
-  await page.getByRole('dialog').getByLabel('Jazyk').selectOption('en')
-  await page.keyboard.press('Escape')
-  await expect(cause).toContainText('Contracted deliveries were reduced by')
+  // The autonomous world no longer schedules a cross-border shock in February.
+  expect(centralBohemia.energyCoverage).toBe(1)
+  await expect(page.getByText('Industrial energy coverage', { exact: true }).locator('..').getByRole('definition')).toHaveText(coverage)
+  expect(live.events.some(event => event.type === 'energy_supply_cut')).toBe(false)
+  const scores = czechia.progress.review.affairs.history
+  expect(scores.at(-1).on).toBe(live.date)
+  expect(scores.at(-1).factors.reduce((total, f) => total + f.points, 0)).toBeCloseTo(scores.at(-1).score)
 
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'February 2000 economic accounts' })).toBeVisible()
@@ -1193,8 +1224,10 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await chooseAdditionalSection(page, 'Energy')
   const energy = page.getByLabel('Energy balance')
   const detailedCoverage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 }).format(centralBohemia.energyCoverage)
-  await expect(energy.getByText(detailedCoverage, { exact: true })).toBeVisible()
-  await expect(page.getByText('30 / 60 units', { exact: true })).toBeVisible()
+  await expect(energy.getByText(detailedCoverage, { exact: true }).first()).toBeVisible()
+  const delivery = live.energyRoutes.find(item => item.to.id === 'CZ-20' && item.contracted === 60)
+  expect(delivery.delivered).toBeGreaterThan(0)
+  await expect(page.getByText(new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(delivery.delivered) + ' / 60 units', { exact: true })).toBeVisible()
   await expect(page.locator('.trade-marker')).toHaveCount(0)
   await expect(page.getByText('Energy disruption comparison', { exact: true })).toHaveCount(0)
   const archive = page.getByLabel('Saved snapshot')
@@ -2606,7 +2639,33 @@ test('shows a scheduled assembly in the opening archive and seats once it conven
   expect(await response.json()).toMatchObject({ title: 'Legislature convenes', countryId: 'SOM', date: '2000-08-13' })
 })
 
-test('compares political practice with law, then reads the enacted reform from the dispatches', async ({ page, request }) => {
+test('matches crisis pressure in the rankings and in the national review', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const snapshot = await (await request.get(world + '?territory=CZE')).json()
+  const affairs = snapshot.countries.find(c => c.id === 'CZE').progress.review.affairs
+  const current = affairs.history.at(-1)
+  const ranks = await (await request.get(world + '/rankings')).json()
+  const row = ranks.rows.find(c => c.id === 'CZE')
+  expect(row.crisisPressure).toBeCloseTo(current.score, 6)
+  expect(row.pressureKind).toBe(current.kind)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Development')
+  const panel = page.locator('.review .pressures')
+  await panel.locator(':scope > summary').click()
+  const factors = panel.locator('details[open] meter')
+  await expect(factors).toHaveCount(current.factors.length)
+  expect(await factors.evaluateAll(nodes => nodes.map(n => n.value))).toEqual(current.factors.map(f => f.points))
+  await page.locator('.review summary').filter({ hasText: 'National priorities' }).click()
+  await expect(page.locator('.review').getByText('Diplomatic credibility', { exact: false })).toBeVisible()
+  await expectNoDataSources(panel)
+})
+
+test('compares political practice with law without imposing a scheduled reform', async ({ page, request }) => {
+  test.setTimeout(180_000)
   await page.goto('/')
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
   const chooser = page.getByRole('combobox', { name: 'Explore country' })
@@ -2632,12 +2691,38 @@ test('compares political practice with law, then reads the enacted reform from t
     date = (await response.json()).date
   }
   await page.getByRole('button', { name: 'Back to live' }).click()
-  await expect(decentralization.getByRole('cell').first()).toHaveText('67')
-  await expect(civilLiberties.getByRole('cell').last()).toHaveText('95.7')
   const result = await (await request.get(path + '?territory=CZE')).json()
-  const country = result.countries.find(item => item.id === 'CZE')
-  expect(country.institutions.laws.axes.decentralization).toBe(67)
-  expect(country.institutions.practice.axes.decentralization).toBeGreaterThan(46)
+  const profileData = result.countries.find(item => item.id === 'CZE').institutions
+  const score = n => n.toLocaleString('en', { maximumFractionDigits: 1 })
+  expect(profileData.laws.axes.decentralization).toBe(46)
+  await expect(decentralization.getByRole('cell')).toHaveText(['46', score(profileData.practice.axes.decentralization)])
+  await expect(civilLiberties.getByRole('cell').last()).toHaveText(score(profileData.practice.axes.civilLiberties))
+})
+
+test('links an enacted reform to the dispatch that changed the law', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const institutions = snapshot.countries.find(c => c.id === 'CZE').institutions
+    if (institutions) {
+      institutions.laws.axes.decentralization = 67
+      institutions.practice.axes.decentralization = 52
+      institutions.causeId = 'fixture-act'
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.route(/\/world-2000\/event\?eventId=fixture-act/, route => route.fulfill({ json: {
+    id: 'fixture-act', date: '2000-01-01', type: 'institutional_reform', countryId: 'CZE',
+    title: 'Regional Government Act takes effect', explanation: 'Regional assemblies gain new powers.',
+    causeId: null, regionId: null,
+  } }))
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const profile = page.getByRole('region', { name: 'Political profile' })
+  const axis = profile.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Decentralization', exact: true }) })
+  await expect(axis.getByRole('cell')).toHaveText(['67', '52'])
   await profile.getByRole('button', { name: 'View the institutional change' }).click()
   await expect(page.getByRole('heading', { name: 'Regional Government Act takes effect' })).toBeVisible()
 })
@@ -2847,10 +2932,6 @@ test('reads public safety counts, court queues and a civic issue from the live w
   await page.getByRole('button', { name: 'Police and courts', exact: true }).click()
   await expect(page.getByLabel('Police and court monthly balance').getByText('Open court cases', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Civic life', exact: true }).click()
-  const issue = page.locator('summary').filter({ hasText: 'Residents request a review of industrial disruption assistance.' }).first()
-  await issue.click()
-  await expect(page.getByText('Residents gather peacefully to present their request.', { exact: true }).first()).toBeVisible()
-
   const archived = await request.get(world + '/public-safety?territory=CZE&date=2000-01-01')
   const live = await request.get(world + '/public-safety?territory=CZE')
   expect((await archived.json()).months).toEqual([])
@@ -2864,7 +2945,14 @@ test('reads public safety counts, court queues and a civic issue from the live w
     const exposure = report.months.reduce((sum, item) => sum + item.population, 0) / 12
     expect(report.summary.recordedPer100k).toBeCloseTo(recorded * 100000 / exposure, 8)
   }
-  expect(report.issues[0].timeline.find(item => item.kind === 'Assembly').interruptedHours).toBe(0)
+  await expect(page.locator('.safety details.ballot')).toHaveCount(report.issues.length)
+  if (report.issues.length) {
+    const issue = report.issues[0]
+    await page.locator('.safety summary').filter({ hasText: issue.request }).first().click()
+    await expect(page.locator('.safety .civic-timeline:visible li p:first-of-type')).toHaveText(issue.timeline.map(item => item.detail))
+  } else {
+    await expect(page.getByText('No civic issues have been recorded.')).toBeVisible()
+  }
   for (const id of ['CZ-64', 'CZ-10']) {
     const local = await (await request.get(world + '/public-safety?territory=' + id)).json()
     const expected = report.issues.filter(issue => issue.regionId === id)
@@ -2877,6 +2965,31 @@ test('reads public safety counts, court queues and a civic issue from the live w
     await expect(page.locator('.safety details.ballot')).toHaveCount(expected.length)
     if (!expected.length) await expect(page.getByText('No civic issues have been recorded.')).toBeVisible()
   }
+})
+
+test('shows a peaceful assembly and the municipal response to a civic request', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const report = snapshot.countries.find(c => c.id === 'CZE').safety
+    if (report) report.issues = [{
+      id: 'petition', request: 'Residents request a review of industrial disruption assistance.',
+      status: 'Open', regionId: 'CZ-10', authority: 'Municipality', reviewOn: '2000-06-01',
+      timeline: [{ date: '2000-01-01', kind: 'Assembly', lowAttendance: 50, highAttendance: 100,
+        detail: 'Residents gather peacefully to present their request.', interruptedHours: 0 }],
+    }]
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Public safety')
+  await page.getByRole('button', { name: 'Civic life', exact: true }).click()
+  await page.locator('summary').filter({ hasText: 'Residents request a review of industrial disruption assistance.' }).click()
+  const timeline = page.locator('.civic-timeline')
+  await expect(timeline).toContainText('Residents gather peacefully to present their request.')
+  await expect(timeline).not.toContainText('interrupted hours')
+  await expect(page.getByLabel('Civic response')).toContainText('Municipality')
 })
 
 test('keeps Czech regional indicators and rates without displaying data sources', async ({ page }) => {
@@ -3137,41 +3250,20 @@ test('takes a trade panel from a request to an adopted finding', async ({ reques
   }
 })
 
-test('applies monetary changes to the live profile and retains earlier cash in archives', async ({ request, page }) => {
-  test.setTimeout(120_000)
+test('separates currency denominations from autonomous monetary and membership decisions', async ({ request, page }) => {
+  test.setTimeout(300_000)
   const world = '/api/v1/worlds/world-2000'
   const profile = async (id, date) => {
     const response = await request.get(world + '/profile', { params: { territory: id, ...(date ? { date } : {}) } })
     expect(response.ok()).toBeTruthy()
     return (await response.json()).currency
   }
-  const advance = async (date, through) => {
-    while (date < through) {
-      const step = date.slice(0, 7) === through.slice(0, 7)
-      const response = await postCommand(request, world, { id: randomUUID(), kind: step ? 'step' : 'month' })
-      expect(response.ok()).toBeTruthy()
-      date = (await response.json()).date
-    }
-    return date
-  }
   const opening = '2000-01-01'
   const timorAtOpening = { officialCurrency: null, cash: ['IDR', 'USD', 'AUD'], paymentsAuthority: null }
   expect(await profile('TLS', opening)).toMatchObject(timorAtOpening)
-  let { date } = await (await request.get(world)).json()
-  if (date <= '2000-01-23') {
-    date = await advance(date, '2000-01-23')
-    expect(await profile('TLS')).toMatchObject({
-      officialCurrency: null, cash: ['IDR', 'USD', 'AUD'], paymentsAuthority: 'Central Payments Office of East Timor',
-    })
-  }
-  date = await advance(date, '2000-01-24')
-  expect(await profile('TLS')).toMatchObject({
-    officialCurrency: 'USD', cash: ['IDR', 'USD', 'AUD'], paymentsAuthority: 'Central Payments Office of East Timor',
-  })
-
   const adopted = '2001-01-01'
   const changeover = '2002-01-01'
-  date = await advance(date, changeover)
+  await advanceUntil(request, world, changeover)
   expect((await profile('TJK', opening)).displayUnit ?? null).toBeNull()
   expect((await profile('TJK', adopted)).displayUnit).toEqual({ code: 'TJS', divisor: 1000 })
   expect((await (await request.get(world)).json()).currencyUnits.TJR).toEqual({ code: 'TJS', divisor: 1000 })
@@ -3181,36 +3273,41 @@ test('applies monetary changes to the live profile and retains earlier cash in a
     return (await response.json()).organizations.find(item => item.id === 'WTO')
   }
   expect(await wto('TWN', opening)).toBeUndefined()
-  expect(await wto('TWN', changeover)).toMatchObject({ memberSince: changeover, memberCount: 144 })
-  expect(await wto('MDA', changeover)).toMatchObject({ memberSince: '2001-07-26', memberCount: 144 })
-  expect(await wto('ARM', changeover)).toBeUndefined()
+  const baseline = await wto('CZE', opening)
+  expect(baseline.memberCount).toBe(135)
+  const current = await wto('CZE', changeover)
+  // Two annual reviews cannot complete all three stages of a fresh application.
+  for (const id of ['TWN', 'MDA', 'ARM']) {
+    const application = await wto(id, changeover)
+    if (application) {
+      expect(application.memberSince).toBeNull()
+      expect(['Applicant', 'Recommended', 'Withdrawn']).toContain(application.participationStatus)
+      expect(application.memberCount).toBe(current.memberCount)
+    }
+  }
   expect(await profile('GRC', opening)).toMatchObject({ officialCurrency: null, peg: null, cash: ['GRD'] })
   const greek = await profile('GRC', adopted)
   const german = await profile('DEU', adopted)
-  expect(greek).toMatchObject({ officialCurrency: 'EUR', peg: { anchor: 'EUR', ratio: 340.75 }, cash: ['GRD'] })
-  expect(greek.unitsPerDollar).toBeCloseTo(german.unitsPerDollar * 340.75, 8)
-  expect(greek.policyRate).toBe(german.policyRate)
-  expect(german.members).toHaveLength(12)
-  expect(await profile('DEU', changeover)).toMatchObject({ cash: ['DEM', 'EUR'] })
-  expect(await profile('KOS', changeover)).toMatchObject({ cash: ['DEM', 'EUR'] })
-  expect(await profile('TLS', changeover)).toMatchObject({
-    officialCurrency: 'USD', cash: ['USD'], paymentsAuthority: 'Banking and Payments Authority of East Timor',
-  })
-  expect(await profile('NLD', changeover)).toMatchObject({ cash: ['NLG', 'EUR'] })
-  date = await advance(date, '2002-01-29')
-  expect(await profile('NLD')).toMatchObject({ cash: ['EUR'] })
-  date = await advance(date, '2002-03-01')
-  expect(await profile('KOS')).toMatchObject({ cash: ['EUR'] })
+  if (greek.officialCurrency === 'EUR') {
+    expect(greek).toMatchObject({ peg: { anchor: 'EUR' }, cash: ['EUR'] })
+    expect(greek.unitsPerDollar).toBeCloseTo(german.unitsPerDollar * greek.peg.ratio, 8)
+    expect(greek.policyRate).toBe(german.policyRate)
+    expect(german.members).toContain('Greece')
+  } else {
+    expect(greek).toMatchObject({ officialCurrency: null, peg: null, cash: ['GRD'] })
+    expect(german.members).not.toContain('Greece')
+  }
+  expect(await profile('TLS', changeover)).toMatchObject(timorAtOpening)
 
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('TLS')
   await chooseAdditionalSection(page, 'Economy')
   const report = page.getByRole('region', { name: 'Currency and monetary policy' })
   const official = report.getByText('Official currency', { exact: true }).locator('..').getByRole('definition')
-  await expect(official).toHaveText('USD')
-  await page.getByLabel('Saved snapshot').selectOption(opening)
-  await expect(official).toHaveCount(0)
   const cash = report.getByText('Cash currencies', { exact: true }).locator('..').getByRole('definition')
+  await expect(cash).toHaveText('IDR, USD, AUD')
+  await expect(official).toHaveCount(0)
+  await page.getByLabel('Saved snapshot').selectOption(opening)
   await expect(cash).toHaveText('IDR, USD, AUD')
 })
 
@@ -3247,9 +3344,9 @@ test('opens the local fleet before the national overview and separates current c
   await expect(vessels.getByRole('rowheader', { name: 'Patrol and support ships' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: 'Surface combatants' }).first().locator('svg')).toBeVisible()
   await expect(vessels.getByRole('rowheader', { name: /^(Aircraft|Tanks|Armored vehicles)$/ })).toHaveCount(0)
-  expect(local.carrierAirGroups).toMatchObject([{ ship: 1, fighters: 1, aboard: 1, flight: null }])
+  expect(local.carrierAirGroups).toMatchObject([{ ship: 1, fighters: 2, aboard: 2, flight: null }])
   await expect(detail.locator('.carrier-aviation')).toContainText('Aircraft carrier 1')
-  await expect(detail.locator('.carrier-aviation .totals b')).toHaveText(['1'])
+  await expect(detail.locator('.carrier-aviation .totals b')).toHaveText([String(local.carrierAirGroups[0].aboard)])
   await expect(detail.locator('.carrier-aviation svg')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Military', exact: true })).toHaveCount(0)
   await expect(detail.getByRole('region', { name: 'Regional equipment' })).toHaveCount(0)
@@ -3261,7 +3358,7 @@ test('opens the local fleet before the national overview and separates current c
   const value = label => fleet.getByText(label, { exact: true }).locator('..').getByRole('definition')
   await expect(value('Surface fleet')).toHaveText('6')
   await expect(value('Of which aircraft carriers')).toHaveText('1')
-  await expect(fleet.locator('.carrier-aviation .totals b')).toHaveText(['1'])
+  await expect(fleet.locator('.carrier-aviation .totals b')).toHaveText([String(local.carrierAirGroups[0].aboard)])
   await expect(value('Submarines')).toHaveText('2')
   const inventory = page.getByRole('table', { name: 'Equipment inventory' })
   async function checkInventory(name, count, level) {
@@ -3418,7 +3515,7 @@ test('keeps historical diplomacy details without document references', async ({ 
   await expectNoDataSources(history)
 })
 
-test('keeps the harvest reduction without the citation in archived reports', async ({ request }) => {
+test('does not replay the historical harvest failure in autonomous archives', async ({ request }) => {
   test.setTimeout(120_000)
   const world = '/api/v1/worlds/world-2000'
   const archive = '2001-01-01'
@@ -3426,8 +3523,7 @@ test('keeps the harvest reduction without the citation in archived reports', asy
   const harvest = await request.get(world + '/event', {
     params: { eventId: '2000-09-01/harvest_shortfall/SVK', date: archive },
   })
-  expect(harvest.ok()).toBe(true)
-  expect((await harvest.json()).explanation).toMatch(/^The model applies a 29\.8\s*% harvest reduction\.$/)
+  expect(harvest.status()).toBe(404)
 })
 
 test('shows monetary lending and treasury equity with dated Czech bank records', async ({ request, page }) => {

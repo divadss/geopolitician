@@ -45,6 +45,9 @@ public sealed partial class WorldEngine
         if (country.Progress?.Review is { } review)
             value *= 1 + review.Productivity + (review.Network?.OutputEffect ?? 0) + .006 * review.Strategy.Legacy +
                 .012 * NationalReviewModel.Policy(country, "Industry") + .01 * NationalReviewModel.Policy(country, "Recovery");
+        if (country.Progress?.Review?.Affairs is { Production: var links } policy)
+            value *= 1 + .045 * links.KnowHow - .055 * links.Reliance * links.Disruption
+                - .025 * links.Defaults + .008 * links.Reorganization - .006 * policy.SwitchingCost;
         if (country.Access is not { } access) return value;
         var local = _scenario.Countries[_countryIndex[country.Id]].Access?.Zone == region
             ? 1 + .08 * access.Isolation * Math.Min(1, access.FinancialAccess * 10) : 1;

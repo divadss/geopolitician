@@ -134,7 +134,8 @@ internal static class PoliticalBallots
                 .ToDictionary(p => p.Key, p => (int)p.Value);
         if (partial)
         {
-            var held = chamber.Seats.Where(s => !Vacant(s.Key) && !result.ContainsKey(s.Key)).ToDictionary(s => s.Key, s => (double)s.Value);
+            var held = chamber.Seats.Where(s => !Vacant(s.Key) && !result.ContainsKey(s.Key) &&
+                definition.Assembly!.Parties.ContainsKey(s.Key)).ToDictionary(s => s.Key, s => (double)s.Value);
             foreach (var (id, count) in RegionalVoting.Apportion(held, (size - result.Values.Sum()) / 2))
                 result[id] = (int)count;
         }

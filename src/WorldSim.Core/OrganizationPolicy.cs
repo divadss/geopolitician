@@ -9,6 +9,14 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
     ImmutableArray<OrganizationAction> Suspensions, DateOnly? AfricanUnion,
     string? EftaPartner, DateOnly? AgreementOn)
 {
+    public static bool Negotiated(Scenario scenario, string body) =>
+        scenario.Id == "world-2000" && !scenario.ReferenceExperiment && body is "WTO" or "IMF" or "IBRD";
+
+    public static VotingBody OpeningSeats(Scenario scenario, VotingBody body) =>
+        Negotiated(scenario, body.Id) && body.Seats.Any(s => !s.IsHeld(scenario.Start) || s.Until != null)
+        ? body with { Seats = [.. body.Seats.Where(s => s.IsHeld(scenario.Start)).Select(s => s with { Until = null })] }
+        : body;
+
     public static bool Active(string id) => id is not ("APEC" or "SAARC" or "OECD");
 
     public static HashSet<string> Roster(Scenario scenario, WorldState world, string body)
@@ -22,12 +30,14 @@ public sealed record OrganizationPolicy(ImmutableArray<OrganizationAction> Actio
         }
         var votes = scenario.Security?.VotingBodies?.FirstOrDefault(b => b.Id == body);
         if (votes != null)
-            return ExcludeDissolved([.. votes.EligibleSeats(world.Date, world.Security?.Memberships ?? []).Select(s => s.CountryId)]);
+            return ExcludeDissolved([.. OpeningSeats(scenario, votes).EligibleSeats(world.Date,
+                world.Security?.Memberships ?? []).Select(s => s.CountryId)]);
         var catalog = scenario.History?.Organizations.FirstOrDefault(o => o.Id == body);
         if (catalog == null || catalog.EffectiveSince > world.Date) return [];
         var bloc = world.Blocs?.FirstOrDefault(b => b.Id == body);
         HashSet<string> members = bloc == null
-            ? [.. catalog.Members.Where(id => !(catalog.MemberSince?.GetValueOrDefault(id) > world.Date)
+            ? [.. catalog.Members.Where(id => !(catalog.MemberSince?.GetValueOrDefault(id) >
+                (Negotiated(scenario, body) ? scenario.Start : world.Date))
                 && !(catalog.Restrictions?.GetValueOrDefault(id)?.Since <= world.Date))]
             : [.. bloc.Members];
         foreach (var change in world.Security?.Memberships ?? [])

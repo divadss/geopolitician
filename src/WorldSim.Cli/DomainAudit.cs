@@ -235,6 +235,7 @@ internal sealed class DomainAudit(SecurityState opening)
                 r["administration"] = social.Administration;
             }
             if (c.EconomyReport is { } economy) r["inequality"] = economy.Households.Gini;
+            if (c.Progress?.Review?.Affairs?.History.LastOrDefault() is { } pressure) r["crisisPressure"] = pressure.Score;
             if (c.Politics is { } politics)
             {
                 r["corruption"] = politics.Power.Corruption;

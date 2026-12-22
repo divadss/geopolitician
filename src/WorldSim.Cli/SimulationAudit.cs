@@ -472,6 +472,16 @@ internal static class SimulationAudit
                         Check(Balanced(review.Industries.Sum(s => s.Inflow), report.External.InvestmentInUsd) &&
                             review.Industries.All(s => s.Inflow >= 0 && s.RelocatedIn >= 0 && s.RelocatedIn <= s.Inflow &&
                                 s.RelocatedOut >= 0 && double.IsFinite(s.Efficiency)), country.Id, "sector investment");
+                        if (review.Affairs is { } affairs)
+                        {
+                            Check(affairs.History is { Length: > 0 and <= 12 } &&
+                                affairs.History.All(p => p.On <= world.Date && p.Score is >= 0 and <= 100 &&
+                                    Math.Abs(p.Score - p.Factors.Sum(f => f.Points)) < .0001), country.Id, "crisis score");
+                            Check(affairs.Claims.All(p => p.RemainingMonths > 0 && p.NextPrincipal >= 0 &&
+                                p.NextPrincipal <= p.Outstanding && p.Creditor != country.Id), country.Id, "external claims");
+                            Check(affairs.Production.Contracts.All(p => p.Until > world.Date &&
+                                p.Reliability is >= 0 and <= 1 && p.Supplier != country.Id), country.Id, "input contracts");
+                        }
                         Check(review.Annual == null || review.Annual.Months == 12 && review.Annual.Year < world.Date.Year,
                             country.Id, "annual publication");
                     }
@@ -621,6 +631,17 @@ internal static class SimulationAudit
                 samples.Add(new
                 {
                     world.Date,
+                    strategy = new
+                    {
+                        countries = world.Countries.Count(c => c.Progress?.Review?.Affairs != null),
+                        movements = world.Regions.Count(r => r.District?.Movement != null),
+                        contested = world.Regions.Count(r => r.District?.Movement?.ControlLoss > .25),
+                        proxy = world.Security?.Disputes.Count(d => d.PeaceOn == null && d.Politics?.Backing != null),
+                        ultimatums = world.Security?.Disputes.Count(d => d.Politics?.Demand?.Status == "Pending"),
+                        accessions = world.Security?.Memberships?.Count(m => !m.Historical && m.Status == MembershipStatus.Member),
+                        contracts = world.Countries.Sum(c => c.Progress?.Review?.Affairs?.Production.Contracts.Length ?? 0),
+                        restructuring = world.Countries.Count(c => c.Progress?.Review?.Affairs?.Production.Reorganization > .05)
+                    },
                     withoutTerritory = focus.Keys.Where(id => !owners.ContainsValue(id) &&
                         !world.Countries.Any(c => c.Id == id && c.Development != null)).ToArray(),
                     domains = world.Date.Month == 1 ? domains?.CloseYear() : null,

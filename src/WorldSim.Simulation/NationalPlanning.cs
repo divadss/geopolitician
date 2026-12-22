@@ -122,6 +122,15 @@ internal static class NationalPlanning
             ["Solvency"] = Math.Min(1.7, .52 * e.Treasury.DebtRatio + Stress(e) + flight),
             ["Recovery"] = war ? 0 : 2 * rebuild + (c.Progress!.Reconstruction?.RecoveringRegions > 0 ? .9 : 0)
         };
+        if (StrategicReview.Last(prior) is { } strategy)
+        {
+            needs[strategy.Goal] += .11 / (1 + strategy.FailedReviews);
+            needs[strategy.Complement] += .05;
+            needs["Security"] += .4 * strategy.Alert + .08 * strategy.Interests.Defence;
+            needs["Industry"] += .08 * strategy.Interests.Business;
+            needs["Households"] += .08 * strategy.Interests.Labour + .1 * strategy.Interests.Regional;
+            needs["Solvency"] += .3 * strategy.Production.Refinancing;
+        }
         var elapsed = old == null ? 0 : Months(old.Adopted, date);
         var improvement = old == null ? 0 : old.StartingGap - needs.GetValueOrDefault(old.Priority);
         var renew = old == null || elapsed >= 48 || elapsed >= 18 && improvement < -.12 ||

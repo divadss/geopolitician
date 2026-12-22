@@ -18,7 +18,7 @@ GROUPS = {
                   "birthRate deathRate migrationRate urban",
     "households": "consumption income lifeExpectancy health education electricityAccess drinkingWater inequality "
                   "livingStandard satisfaction foodShortfall waterStress pollution homicideRate",
-    "politics": "politicalRights support stability administration corruption turnout legitimacy parties admitted "
+    "politics": "politicalRights support stability crisisPressure administration corruption turnout legitimacy parties admitted "
                 "elections coups failedCoups regimeChanges juntaMonths interimMonths revolutions collapses strikeMonths",
     "energy": "generation powerDemand powerUsed powerImports powerExports powerNet powerUse powerPrice independence "
               "efficiency cleanPower unserved energyPoverty energy " + FUELS,
@@ -65,7 +65,7 @@ DOMAIN = {k: group for group, names in GROUPS.items() for k in names.split()}
 RANKING = {key: key for key in """gdp annualGdp perCapita realGdp growth inflation investment exports aircraft
     airPersonnel airSpending statisticalPopulation populationGrowth area density births deaths migration employment
     education electricityAccess drinkingWater health urban inequality livingStandard satisfaction businessConfidence
-    support stability administration corruption generation powerImports powerExports powerUse powerPrice independence
+    support stability crisisPressure administration corruption generation powerImports powerExports powerUse powerPrice independence
     efficiency cleanPower unserved oilProduction gasProduction coalProduction energyPoverty energy foodShortfall
     waterStress pollution""".split()}
 RANKING.update(debt="debtUsd", debtRatio="debt", population="residents")
@@ -99,7 +99,7 @@ for unit, keys in {
     "ratio": "foodHarvestShare foodNetImportShare",
     "%": "chipCapacity researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
     "fraction": "liquidityStress disruption trauma foodUnaffordable foodUnavailable pollution waterStress foodShortfall education health employment energy independence energyPoverty unserved",
-    "score": "support stability administration legitimacy turnout livingStandard satisfaction corruption "
+    "score": "support stability crisisPressure administration legitimacy turnout livingStandard satisfaction corruption "
              "businessConfidence intelligence readiness",
     "CV": "regionOutput regionHealth regionEducation regionJobs",
     "TWh": "generation powerImports powerExports powerNet powerDemand powerUsed " + FUELS,

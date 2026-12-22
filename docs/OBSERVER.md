@@ -43,3 +43,9 @@ Hromadné vstupy do jedné války mají společnou zprávu. Rozbalením zobrazí
 **Časová osa** přepíná mezi uloženými stavy. U změn území tlačítka před a po události vyhledají nejbližší dostupné uložené datum na příslušné straně. Prohlížení archivu nemění společný čas.
 
 **Pozastavit čas může pouze administrátor.** V živém pohledu může použít tlačítko nebo mezerník mimo formuláře. V **Nastavení → Pozastavit při zprávách** může zvolit minimální důležitost pro automatickou pauzu. Výchozí volba je vypnuto. Volba platí pro tuto otevřenou kartu a při obnovení stránky nebo přechodu do archivu se vypne. Reaguje na nové zprávy v přijaté aktualizaci. Při rychlém běhu nebo uspání karty může zpráva mezitím z posledních zpráv zmizet. Pokud se pauza spustí, platí pro celý sdílený svět.
+
+## Krizové tlaky
+
+V mapových vrstvách vyberte **Krizové tlaky**. Stejný ukazatel najdete v žebříčku. Vyšší číslo znamená větší aktuální tlak. Stupnice má pevné hranice 10, 25, 45 a 70 bodů, takže lze porovnat různá data. V každé zemi se zobrazí nejvyšší z pěti hodnot pro bezpečnost, finance, zásobování, potraviny a regionální napětí. U federace rozhoduje nejvyšší hodnota člena. V první den hry ještě není k dispozici měsíční uzávěrka.
+
+V přehledu vývoje země rozbalte **Krizové tlaky** a vyberte datum. Příspěvky v bodech se sčítají do zobrazené hodnoty. Uvedená země pomáhá určit konkrétní spor nebo nedodanou objednávku. Skóre 60 neznamená 60% pravděpodobnost války. Archiv obsahuje až 12 záznamů, při podobných výsledcích se poslední aktualizuje. Další podrobnosti nabídne oddíl **Národní priority** a v diplomacii detail sporu včetně požadavku, lhůty, reakce a poskytovatele vojenské pomoci.

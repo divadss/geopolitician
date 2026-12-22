@@ -224,6 +224,7 @@ internal static class MarketDynamics
         Math.Clamp(.38 - .003 * (country.Institutions?.Practice.Axes.Economic.Contracts ?? 60)
             + .12 * (1 - (country.Development?.Observation.Employment ?? .9))
             + .35 * (country.Access?.InformalShare ?? 0)
+            + .035 * (country.Progress?.Review?.Affairs?.Production.Hidden ?? 0)
             + (country.Progress?.Review?.Network?.InformalPressure ?? 0)
             - (country.Society?.Civic?.Formalization ?? 0), .04, .5);
 

@@ -191,14 +191,28 @@ internal static class AssemblyCalendar
         bool partialRenewal, string? recordedWinner = null, double? legislativeSupport = null)
     {
         if (state.Politics is { } politics && state.Assembly is { } current && recordedWinner is null &&
-            politics.Parties.Any(p => p.Admitted) && (politics.Power.CharterAdopted != null || current.Seats.Any(s => !profile.Parties[s.Key].Unaffiliated)))
+            politics.Parties.Any(p => p.Admitted) && (politics.Power.CharterAdopted != null || current.Seats.Any(s => profile.Parties.GetValueOrDefault(s.Key)?.Unaffiliated != true)))
             return PoliticalBallots.Count(country, current, politics, date, partialRenewal);
         var reference = profile.Results.GetValueOrDefault(date.Year)?.Seats ?? state.Assembly?.Seats ?? profile.Opening.Seats;
+        // A movement can disappear between elections, including while the chamber is suspended.
+        // Without an active ballot, keep the chamber size but do not put dissolved parties on the list.
+        if (reference.Keys.Any(id => !profile.Parties.ContainsKey(id)))
+        {
+            var remaining = reference.Where(s => profile.Parties.ContainsKey(s.Key)).ToDictionary(StringComparer.Ordinal);
+            var unassigned = reference.Values.Sum() - remaining.Values.Sum();
+            var eligible = remaining.Where(s => !profile.Parties[s.Key].Unaffiliated)
+                .ToDictionary(s => s.Key, s => (double)s.Value, StringComparer.Ordinal);
+            if (eligible.Values.Sum() == 0)
+                eligible = profile.Opening.Seats.ToDictionary(s => s.Key, s => (double)s.Value, StringComparer.Ordinal);
+            foreach (var (id, count) in RegionalVoting.Apportion(eligible, unassigned))
+                remaining[id] = remaining.GetValueOrDefault(id) + (int)count;
+            reference = remaining;
+        }
         var incumbent = (state.Assembly?.Cabinet ?? profile.Opening.Cabinet)?.ToHashSet(StringComparer.Ordinal) ?? [];
         if (incumbent.Count == 0)
         {
             var leader = state.LegislativeWinner?.PartyId ?? (state.Assembly?.Seats ?? profile.Opening.Seats)
-                .Where(pair => !profile.Parties[pair.Key].Unaffiliated)
+                .Where(pair => profile.Parties.GetValueOrDefault(pair.Key)?.Unaffiliated == false)
                 .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).FirstOrDefault().Key;
             if (leader is not null) incumbent.Add(leader);
         }

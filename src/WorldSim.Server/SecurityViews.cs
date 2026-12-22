@@ -353,7 +353,31 @@ internal static class SecurityViews
                 FromPartner = first ? dispute.AttitudeB : dispute.AttitudeA,
                 dispute.Decision,
                 dispute.Surrender,
-                dispute.Politics,
+                Politics = dispute.Politics is { } politics ? new
+                {
+                    politics.Cause,
+                    politics.Months,
+                    politics.Pressure,
+                    politics.RegionalStrain,
+                    politics.Responses,
+                    politics.Timeline,
+                    politics.GoalA,
+                    politics.GoalB,
+                    Demand = politics.Demand is { } demand ? new
+                    {
+                        Issuer = names.GetValueOrDefault(demand.Issuer, demand.Issuer),
+                        Target = names.GetValueOrDefault(demand.Target, demand.Target),
+                        demand.Request,
+                        demand.Status,
+                        demand.Deadline
+                    } : null,
+                    Backing = politics.Backing is { } aid && dispute.PeaceOn == null ? new
+                    {
+                        Sponsor = names.GetValueOrDefault(aid.Sponsor, aid.Sponsor),
+                        Recipient = names.GetValueOrDefault(aid.Recipient, aid.Recipient),
+                        aid.Months
+                    } : null
+                } : null,
                 Initiator = dispute.Initiator == null ? null : names.GetValueOrDefault(dispute.Initiator),
                 Signatories = dispute.Initiator == null ? [] : (dispute.Partners ?? [])
                     .Where(p => p.JointDeclaration && p.On <= run.World.Date).Select(p => p.CountryId).Prepend(dispute.Initiator).ToArray(),
@@ -661,7 +685,8 @@ internal static class SecurityViews
                 {
                     Record = item,
                     Organization = (runner.Scenario.Security?.VotingBodies ?? [])
-                    .First(body => body.Id == item.BodyId).Name
+                    .FirstOrDefault(body => body.Id == item.BodyId)?.Name ??
+                        runner.Scenario.History?.Organizations.FirstOrDefault(body => body.Id == item.BodyId)?.Name ?? item.BodyId
                 }),
             Trade = TradeCases(scenario, run.World, security, country.Id, names, date is null),
             Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, regionNames, canNegotiate) : [],
@@ -1065,6 +1090,7 @@ internal static class SecurityViews
         if (cases.IsEmpty && archive.IsEmpty) return null;
         var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
         var bodies = (definition.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
+            .Select(body => OrganizationPolicy.OpeningSeats(scenario, body))
             .ToDictionary(body => body.Id, StringComparer.Ordinal);
         string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel",
             "trade-appeal", "trade-implement", "trade-review"];
@@ -1238,7 +1264,8 @@ internal static class SecurityViews
     private static IEnumerable<object> Proposals(Scenario scenario, DateOnly date, string countryId, SecurityState security,
         Dictionary<string, string> names)
     {
-        var bodies = (scenario.Security?.VotingBodies ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var bodies = (scenario.Security?.VotingBodies ?? []).Select(body => OrganizationPolicy.OpeningSeats(scenario, body))
+            .ToDictionary(item => item.Id, StringComparer.Ordinal);
         var decisions = (security.InternationalDecisions ?? []).ToDictionary(item => item.ProposalId, StringComparer.Ordinal);
         foreach (var item in (scenario.Security?.Proposals ?? []).Where(item => item.ProposedOn <= date))
         {

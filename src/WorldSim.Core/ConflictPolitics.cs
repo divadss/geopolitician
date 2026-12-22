@@ -9,7 +9,13 @@ public sealed record ServiceMonth(int Regulars, int Mobilized, int Recruits, int
     double ExtraCost, double PriceIndex, int Training = 0);
 
 public sealed record ConflictPolitics(string Cause, double Pressure, int Months, string GoalA, string GoalB,
-    ImmutableArray<ForeignResponse> Responses, ImmutableArray<ConflictMilestone> Timeline, double RegionalStrain = 0);
+    ImmutableArray<ForeignResponse> Responses, ImmutableArray<ConflictMilestone> Timeline, double RegionalStrain = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DiplomaticDemand? Demand { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ProxyBacking? Backing { get; init; }
+}
 
 public sealed record ForeignResponse(string CountryId, string Partner, string Decision, string Basis, DateOnly On, double Mediation);
 public sealed record ConflictMilestone(DateOnly On, string Decision);

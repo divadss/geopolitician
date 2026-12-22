@@ -243,6 +243,9 @@ internal static class RankingViews
                     Satisfaction = Mean(r => r.Satisfaction),
                     Support = Average(m => m.GovernmentSupport),
                     Stability = stability,
+                    CrisisPressure = joint.Max(m => m.Progress?.Review?.Affairs?.History.LastOrDefault()?.Score),
+                    PressureKind = joint.Select(m => m.Progress?.Review?.Affairs?.History.LastOrDefault())
+                        .OfType<PressureReport>().MaxBy(p => p.Score)?.Kind,
                     Corruption = Average(m => m.Politics?.Power.Corruption),
                     Administration = Average(m => m.Society?.Administration),
                     LivingStandard = Average(m => m.Society?.LivingStandard),
@@ -310,6 +313,8 @@ internal static class RankingViews
                 Satisfaction = Mean(r => r.Satisfaction),
                 Support = state ? (double?)c.GovernmentSupport : null,
                 Stability = stability,
+                CrisisPressure = c.Progress?.Review?.Affairs?.History.LastOrDefault()?.Score,
+                PressureKind = c.Progress?.Review?.Affairs?.History.LastOrDefault()?.Kind,
                 Corruption = support?.Corruption,
                 Administration = social?.Administration,
                 LivingStandard = social?.LivingStandard,

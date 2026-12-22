@@ -32,6 +32,8 @@ def main():
         ensemble["check"](reports)
     stress, errors, quality, coverage = [], [], [], []
     rates, warnings, events, flags = [], [], [], []
+    indicators = "countries movements contested proxy ultimatums accessions contracts restructuring"
+    strategy = []
     closing = defaultdict(list)
     for report in sorted(reports, key=lambda r: r["eventSeed"]):
         if report["calibration"] != "free":
@@ -51,6 +53,12 @@ def main():
             for row in rows(path / "stress.csv"):
                 year = int(row["year"])
                 sample = annual[year]
+                if "strategy" in sample:
+                    values = [sample["strategy"].get(k) for k in indicators.split()]
+                    if any(x is None or x < 0 for x in values) or values[2] > values[1]:
+                        raise ValueError(f"Inconsistent strategy indicators at {year} in seed {seed}")
+                    strategy.append([seed, year, *values, sample["crises"], sample["episodes"] - sample["domestic"],
+                                     sample["domestic"]])
                 stress.append([seed, year, row["panelSize"], row["population"], row["births"],
                                row["ordinaryDeaths"], row["conflictDeaths"],
                                round(float(row["annualUnmetFoodShare"]) * 100, 4),
@@ -83,6 +91,10 @@ def main():
     write(args.out / "annual.csv",
           "seed year countries population births ordinaryDeaths conflictDeaths unmetFoodPct medianDebtPct "
           "cumulativeEpisodes cumulativeCurrencyCrises cumulativeDefaults withoutTerritory", stress)
+    if strategy:
+        if len(strategy) != len(stress):
+            raise ValueError("Incomplete strategy series")
+        write(args.out / "strategy.csv", f"seed year {indicators} crises interstate domestic", strategy)
     write(args.out / "errors.csv",
           "seed year metric count median_absolute_error median_signed_error unit", errors)
     write(args.out / "countries.csv",

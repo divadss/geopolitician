@@ -79,6 +79,10 @@ internal sealed partial class PowerMarket
                 disputes.GetValueOrDefault(pair), world.Security?.DiplomaticRelations, pair).FromFirst;
             if (affinity <= -85) return null;
             var buyer = world.Countries[b.Index];
+            var demand = disputes.GetValueOrDefault(pair)?.Politics?.Demand;
+            if (demand is { Request: "Trade concessions", Status: "Pending" or "Refused" }
+                && demand.Issuer == s.Id && demand.Deadline.AddMonths(3) > month)
+                access *= 1 - .35 * demand.Leverage;
             var policy = _scenario.Countries[b.Index].Access;
             var supplier = _scenario.Countries[s.Index].Access;
             var preferred = policy?.Patron == s.Id && affinity >= 0;
@@ -186,7 +190,9 @@ internal sealed partial class PowerMarket
             if (contract == null && (route.Legs.Length > 0 || route.Mode == "LNG" || partners.Contains(b.Id + "-" + s.Id)) &&
                 !b.Contracts.Any(c => c.Carrier == k && c.Supplier == s.Id))
             {
-                var longTerm = b.Id is "JPN" or "KOR" && route.Mode == "LNG";
+                var client = world.Countries[b.Index];
+                var longTerm = route.Mode == "LNG" && b.Output[k] < .25 * b.Need[k] && (client.EconomyReport?.Funding?.Stress ?? 0) < .35 &&
+                    (client.Progress?.Review?.Affairs?.Credibility ?? .5) >= .4;
                 contract = new(k, s.Id, route.Mode, longTerm ? 120 : 24,
                     k == 4 ? 0 : longTerm ? .72 * Math.Min(q, b.Need[k] * .35) : .65 * q, offer.Price);
                 b.Contracts.Add(contract);

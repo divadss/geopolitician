@@ -29,19 +29,20 @@ internal static class DefensePolitics
         var preferences = total > 0
             ? voters.Sum(p => p.Support * p.Program.Defence) / total : preference;
         var burden = Math.Clamp((old?.Budget ?? 0) * exchange / Math.Max(.001, output), 0, .1);
-        var polling = Math.Clamp(37 + .46 * (preferences - 50) + .25 * government.GovernmentSupport +
+        var alert = StrategicReview.Last(government)?.Alert ?? 0;
+        var polling = Math.Clamp(37 + 10 * alert + .46 * (preferences - 50) + .25 * government.GovernmentSupport +
             .13 * union + (active ? 14 : 0) - 25 * gap - 7 * debt - 100 * burden, 0, 100);
         var support = old is null ? polling : Economy.Adjust(old.Review.PublicSupport, polling, .35);
         var report = new DefenseReview(preference, support, business, union, education, health, infrastructure, 0, 0, null);
         // Extraordinary appropriations apply once. Calendar authorizations and caretaker limits prevail.
         if (!authorized || force.Governance?.CanAuthorize == false || government.Assembly?.Caretaker == true ||
             force.PendingBudget != null || force.ApprovedMonthlyBudget is not > 0 || output <= 0 ||
-            month.Month % 3 != 0 || old is null || !(active || exposure > .12 || business > 35 || preference > 61))
+            month.Month % 3 != 0 || old is null || !(active || alert > .45 || exposure > .12 || business > 35 || preference > 61))
             return report;
 
         var mobilisation = force.Deployment?.Theatres.Sum(t => t.Requested * (1 - t.Exhaustion / 100)) /
             Math.Max(1, force.ActivePersonnel ?? 0) ?? 0;
-        var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .035 * exposure + .06 * Math.Min(1, mobilisation) +
+        var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .02 * alert + .035 * exposure + .06 * Math.Min(1, mobilisation) +
             .0002 * business + .00015 * union + (active ? .02 + .12 * conversion : 0), .01, .08 + .1 * conversion);
         var reason = active ? "Emergency appropriation" : exposure > .12 ? "Regional job losses" : "Industrial investment";
         var vote = Decide(government, report, request, debt, reason);

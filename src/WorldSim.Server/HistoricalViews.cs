@@ -94,6 +94,7 @@ internal static class HistoricalViews
             .GroupBy(item => item.BodyId).ToDictionary(group => group.Key,
                 group => group.GroupBy(item => item.CountryId).ToDictionary(country => country.Key, country => country.Last()));
         var datedRosters = (scenario.Security?.VotingBodies ?? []).Where(body => body.UseHistoricalMembership)
+            .Select(body => OrganizationPolicy.OpeningSeats(scenario, body))
             .ToDictionary(body => body.Id);
         return new
         {
@@ -243,6 +244,9 @@ internal static class HistoricalViews
             var baseline = european?.Countries.Where(p => p.Value.Member).Select(p => p.Key)
                 ?? alliance?.Members.AsEnumerable() ?? bloc?.Members.AsEnumerable()
                 ?? (seats is null ? organization.Members.AsEnumerable() : seats.Keys);
+            var negotiated = OrganizationPolicy.Negotiated(scenario, organization.Id);
+            if (negotiated && seats == null)
+                baseline = baseline.Where(id => !(organization.MemberSince?.GetValueOrDefault(id) > scenario.Start));
             var updates = memberships.GetValueOrDefault(organization.Id);
             var membership = updates?.GetValueOrDefault(governmentId);
             var restriction = organization.Restrictions?.GetValueOrDefault(governmentId);
@@ -270,7 +274,7 @@ internal static class HistoricalViews
                 MemberCount = count,
                 MemberSince = european?.Countries.GetValueOrDefault(governmentId)?.Admitted ??
                     alliance?.Changes.LastOrDefault(c => c.CountryId == governmentId && c.Joined)?.On ?? membership?.AdmittedOn ??
-                    (organization.MemberSince?.TryGetValue(governmentId, out var since) == true ? since :
+                    (organization.MemberSince?.TryGetValue(governmentId, out var since) == true && (!negotiated || since <= scenario.Start) ? since :
                         !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
                 ParticipationStatus = former ? (bloc?.Dissolved != null ? "Dissolved" : "Former member") :
                     suspension != null ? "Suspended" : membership?.Status.ToString() ?? restriction?.Status,

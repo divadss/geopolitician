@@ -1,3 +1,4 @@
+import { pressureLabel } from './pressure'
 import { computed, type InjectionKey, shallowRef, watch, type Ref } from 'vue'
 import { request, type World, type SecurityProfile } from '../api'
 import { formatValue, type Indicator, type RankedCountry, indicators } from '../rankings'
@@ -7,11 +8,11 @@ export type Lens = Indicator | 'relations' | 'borders'
 export type Mode = keyof typeof modes
 export const modes = {
   atlas: 'Political atlas', political: 'Country borders', economy: 'Economy', people: 'Demography', relations: 'Diplomacy',
-  conflicts: 'Conflicts', energy: 'Energy', government: 'Political regimes', science: 'Technology',
+  conflicts: 'Conflicts', crises: 'Crisis pressure', energy: 'Energy', government: 'Political regimes', science: 'Technology',
   trade: 'Transport hubs', climate: 'Environment', borders: 'Territorial changes',
 }
 export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
-export const themes: Partial<Record<Mode, Lens>> = { relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
+export const themes: Partial<Record<Mode, Lens>> = { crises: 'crisisPressure', relations: 'relations', energy: 'energy', climate: 'pollution', borders: 'borders' }
 export type Theme = { label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string> }
 export interface RankingSnapshot { date: string; branchId?: string; rows: RankedCountry[]; summary: AtlasSummary }
 export interface Pulse {
@@ -159,8 +160,13 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       numbers.push(v)
       for (const id of r.members ?? [r.id]) {
         values.set(id, v)
-        display.set(id,formatValue(r,key))
+        const category = key === 'crisisPressure' && r.pressureKind ? translate(pressureLabel(r.pressureKind)) + ' · ' : ''
+        display.set(id,category + formatValue(r,key))
       }
+    }
+    if (key === 'crisisPressure') {
+      return { values, display, label: indicators[key][0], bounds: [10, 25, 45, 70],
+        legend: ['< 10', '10–25', '25–45', '45–70', '70–100'] }
     }
     numbers.sort((a,b) => a-b)
     const frozen = locked.value?.key === key ? locked.value : undefined

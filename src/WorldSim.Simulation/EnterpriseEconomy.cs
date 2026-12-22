@@ -239,6 +239,12 @@ internal static class EnterpriseEconomy
                 stress = Math.Max(0, stress - .15 * Math.Min(1, positions[i].Cash * deflator / -profit));
             var target = workers / (12 + 30 * owned + 9 * costs[i]);
             var count = old is null ? (long)Math.Round(target) : old.Small + old.Medium + old.Large;
+            if (country.Progress?.Review?.Affairs?.Production is { } pipeline)
+            {
+                var exposed = i is >= 2 and <= 8 ? .12 : .035;
+                stress = Math.Clamp(stress + exposed * pipeline.Disruption + .06 * pipeline.Defaults
+                    - .04 * pipeline.Reorganization, 0, 1);
+            }
             var entry = .002 + freedom * .004 + Math.Min(.012, foreignInvestment / positive);
             if (i is 7 or 12 && previous != null)
             {
@@ -354,7 +360,7 @@ internal static class EnterpriseEconomy
         var unstable = livelihoods is null ? 0 : (.18 * livelihoods.InformalWorkers + .65 * livelihoods.Underemployed)
             / Math.Max(1, labour.Workforce - labour.Unemployed);
         var mobility = Math.Clamp(.003 + country.Development!.Education * .009 - labour.YouthRate * .006
-            - .006 * unstable, .001, .02);
+            - .006 * unstable - .003 * (country.Progress?.Review?.Affairs?.Production.MobilityBarrier ?? 0), .001, .02);
         var skew = Math.Clamp(.5 + .003 * (50 - (country.Institutions?.Practice.Axes.Redistribution ?? 50))
             + .25 * labour.YouthRate - .12 * country.Development.Education + .24 * unstable, .25, .75);
         double[] Weights(double factor)

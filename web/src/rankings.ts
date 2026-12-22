@@ -32,6 +32,7 @@ export const indicators = {
   satisfaction: ['Satisfaction', 'population-weighted score · 0–100', 'number'],
   businessConfidence: ['Business confidence', 'score · 0–100', 'number'],
   support: ['Government support', 'approval · %', 'points'],
+  crisisPressure: ['Crisis pressure', 'highest pressure · 0–100', 'number'],
   stability: ['Political stability', 'score · 0–100', 'number'],
   administration: ['Administration', 'capacity · 0–100', 'number'],
   corruption: ['Corruption', 'score · 0–100', 'number'],
@@ -56,6 +57,7 @@ export const indicators = {
 
 export type Indicator = keyof typeof indicators
 export type RankedCountry = Record<Indicator, number | null> & {
+  pressureKind?: string | null
   chair?: string
   members?: string[]
   openingTerritories?: string[]

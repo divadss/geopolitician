@@ -1058,6 +1058,16 @@ async function loadDay(date: string, continuous = false) {
           <div v-if="relation.politics?.regionalStrain"><dt>Regional strain</dt><dd>{{ numbers.format(relation.politics.regionalStrain) }} / 100</dd></div>
           <div v-if="relation.politics?.pressure && (!relation.warSince || relation.peaceOn)"><dt>Political pressure</dt><dd>{{ relation.politics.pressure }} / 100</dd></div>
         </dl>
+        <p v-if="relation.politics?.demand">
+          <b>{{ t(relation.politics.demand.request) }}</b>
+          {{ localCountry(relation.politics.demand.issuer) }} → {{ localCountry(relation.politics.demand.target) }}
+          · {{ t(relation.politics.demand.status) }} · {{ t('Deadline') }} {{ relation.politics.demand.deadline }}
+        </p>
+        <p v-if="relation.politics?.backing">
+          <b>{{ t('Military assistance') }}</b>
+          {{ localCountry(relation.politics.backing.sponsor) }} → {{ localCountry(relation.politics.backing.recipient) }}
+          · {{ relation.politics.backing.months }} {{ t('months') }}
+        </p>
         <details v-if="relation.politics?.timeline.length">
           <summary>Conflict timeline · {{ relation.politics.timeline.length }}</summary>
           <ol class="conflict-timeline">

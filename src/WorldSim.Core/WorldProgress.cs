@@ -12,6 +12,8 @@ public sealed record DistrictProfile(double HouseholdSize, double LifeExpectancy
     double Productivity, double Skills, double Assistance)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CivicMovement? Movement { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DistrictMarket? Market { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DisasterCover? Insurance { get; init; }
@@ -69,6 +71,10 @@ public sealed record CountryProgress(DateOnly Published, ImmutableArray<Migratio
     double HouseholdSize, double HealthBurden, double Damage, long UpwardMoves, long DownwardMoves, int GrowthMonths,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndustrialProject? Industry = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ControlLoss { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Mobilization { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NationalCourse? Course { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -18,6 +18,15 @@ public sealed partial class WorldEngine
         var support = world.Countries.SelectMany(c => (c.Progress?.Finance.Programs ?? [])
             .Select(p => (p.Recipient, c.Id, Aid: p.GrantUsd + p.DisbursedUsd))).ToLookup(x => x.Recipient);
         var defense = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
+        var claims = world.Countries.SelectMany(c => (c.Progress?.Finance.Programs ?? [])
+            .Where(p => p.OutstandingUsd > 0).Select(p => (p.Recipient, Debt: ProductionRisks.Claim(c.Id, p))))
+            .ToLookup(x => x.Recipient, x => x.Debt);
+        var commitments = (world.Security?.Disputes ?? []).SelectMany(d => d.Councils ?? [])
+            .Where(s => s.Activated && s.On > opening.Date.AddMonths(-1).AddDays(1) && s.On <= world.Date)
+            .SelectMany(s => s.Decisions).ToLookup(x => x.CountryId);
+        var threats = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null)
+            .SelectMany(d => d.SideA == d.SideB ? new[] { (d.SideA, d) } : new[] { (d.SideA, d), (d.SideB, d) })
+            .ToLookup(x => x.Item1, x => x.d);
         var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince != null && d.PeaceOn == null).ToArray();
         // Compare value-added shares in one currency, independent of country ordering.
         var shares = new Dictionary<string, double>();
@@ -59,12 +68,14 @@ public sealed partial class WorldEngine
                 b?.NewBorrowing ?? 0, b?.PrincipalRepaid ?? 0, c.ForeignPrincipal?.Revaluation ?? 0, b?.DebtRelief ?? 0,
                 fx.ImportsUsd > 0 ? fx.ReservesUsd / fx.ImportsUsd : 0, fx.BufferMonths)
             {
+                Affairs = StrategicReview.Close(c, course, partners, previous, world.Date, threats[c.Id],
+                    [.. claims[c.Id]], commitments[c.Id], events),
                 Network = SectorNetwork.Close(prior?.Network, branches, fx.Other?.InputCoverage ?? c.Development.InputCoverage,
                     c.Development.Observation.PriceIndex, c.Development.Education, NationalPlanning.Stress(c.EconomyReport),
                     Parameters(world.Date.AddMonths(-1)))
             };
             countries[i] = c with { Progress = progress with { Course = course, Review = review } };
         }
-        return world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() };
+        return StrategicDiplomacy.Memberships(_scenario, world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() });
     }
 }

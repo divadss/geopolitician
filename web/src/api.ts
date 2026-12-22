@@ -977,6 +977,13 @@ interface Movement {
   children: number; working: number; seniors: number; educated: number; skilled: number
 }
 export interface NationalReview {
+  affairs?: {
+    doctrine: string; adopted: string; goal: string; complement: string; failedReviews: number
+    patron?: string | null; rival?: string | null; dependence: number; credibility: number
+    production: { disruption: number; knowHow: number; reliance: number; ownership: number; defaults: number; correction: number }
+    claims: { creditor: string; currency: string; outstanding: number; remainingMonths: number; nextPrincipal: number; arrears: number }[]
+    history: { on: string; kind: string; score: number; factors: { name: string; points: number; partner?: string | null }[] }[]
+  } | null
   strategy: { goal: string; adopted: string; baseline: number; current: number; target: number
     reform: string; enacted: string; implementation: number }
   industries: { sector: string; inflow: number; capital: number; relocatedIn: number; relocatedOut: number
@@ -1839,6 +1846,8 @@ export interface SecurityProfile {
     signatories?: string[]
     councils?: DefenseCouncil[] | null
     politics?: { cause: string; pressure: number; months: number; regionalStrain: number
+      demand?: { issuer: string; target: string; request: string; status: string; deadline: string } | null
+      backing?: { sponsor: string; recipient: string; months: number } | null
       timeline: { on: string; decision: string }[]
       responses: { countryId: string; decision: string; basis: string; on: string }[] }
     surrender?: { country: string; kind: string; since: string; signedOn: string | null; territoryLost: number; populationLost: number }

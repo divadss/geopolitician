@@ -33,6 +33,8 @@ test('observer tools link countries, charts, rankings and archived data without 
   await expect(modal.getByText('World population')).toBeVisible()
   await page.keyboard.press('Escape')
   await button('Map layers').click()
+  await page.locator('.layer-preset select').selectOption('crises')
+  await expect(page.getByLabel('Map indicator',{exact:true}).locator('option:checked')).toHaveText('Crisis pressure')
   await page.locator('.layer-preset select').selectOption('climate')
   await page.locator('.map-layers > summary').click()
   await expect(page.getByLabel('Map indicator',{exact:true})).toHaveValue('thematic')

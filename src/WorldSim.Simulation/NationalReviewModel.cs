@@ -99,7 +99,7 @@ internal static class NationalReviewModel
             if (countries.TryGetValue(id, out var ally) && ally.Development != null)
             {
                 var size = Math.Clamp(Math.Log(1 + ally.Development.Observation.NominalOutputUsd / output) / 5, 0, 1);
-                values[id] = (values.GetValueOrDefault(id).Economy, .4 * size);
+                values[id] = (values.GetValueOrDefault(id).Economy, .4 * size * (.5 + (StrategicReview.Last(ally)?.Credibility ?? .5)));
             }
         var prior = p.Review?.Partners ?? [];
         foreach (var link in prior) values.TryAdd(link.Country, default);

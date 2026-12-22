@@ -59,6 +59,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         if (weight <= 0) return 0;
         var gap = Math.Max(0, satisfaction / weight - local.Satisfaction) +
             50 * Math.Max(0, jobs / weight - local.Employment);
+        if (local.District?.Movement is { } movement)
+            gap += 24 * movement.Organization + 32 * movement.ControlLoss;
         return Math.Round(Math.Min(100, gap), 2);
     }
 
@@ -117,6 +119,22 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             tension = true;
             chance *= 1 + Math.Min(2, rivalry.HybridMonths / 6d);
         }
+        var strategy = StrategicReview.Last(a);
+        if (strategy != null)
+        {
+            if (domestic)
+            {
+                var mobilized = a.Progress!.Mobilization;
+                tension |= mobilized > .37 && (fragile || divided || unstable);
+                if (tension) chance += .018 * mobilized + (fragile && unstable ? .005 : 0);
+            }
+            else if (tension)
+            {
+                var assertive = strategy.Doctrine == "Assertive" || StrategicReview.Last(b)?.Doctrine == "Assertive";
+                chance *= 1 + .9 * Math.Max(strategy.Alert, StrategicReview.Last(b)?.Alert ?? 0)
+                    + (assertive ? .6 : 0);
+            }
+        }
         var incident = !active && !dormant && tension &&
             forces.GetValueOrDefault(a.Id)?.ActivePersonnel > 0 && forces.GetValueOrDefault(b.Id)?.ActivePersonnel > 0 &&
             Draw(dispute.Id, date, "crisis") < chance;
@@ -145,9 +163,30 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var pressure = active ? previous : dormant ? 0 : incident ? Math.Min(100, previous + 45)
             : Math.Clamp(previous + (tension ? 12 - 3 * dependence - (mutualDeterrent ? 3 : 0) : -16) -
                 (Draw(dispute.Id, date, "talks") < talks ? 30 : 0), 0, 100);
+        var demand = StrategicDiplomacy.Negotiate(dispute, a, b, forces, security, date, pressure,
+            Draw(dispute.Id, date, "resolve"));
+        if (demand != null && demand != old?.Demand)
+        {
+            if (demand.Status == "Accepted")
+            {
+                pressure = 0;
+                dispute = dispute with
+                {
+                    AttitudeA = Math.Min(100, dispute.AttitudeA + 8),
+                    AttitudeB = Math.Min(100, dispute.AttitudeB + 8),
+                    LastConsultation = date
+                };
+            }
+            else if (demand.Status == "Refused") pressure = Math.Min(100, pressure + 18 * demand.PerceivedOdds);
+            Report("diplomatic_demand", demand.Request, $"{demand.Issuer} → {demand.Target} · {demand.Status}");
+        }
+        var backing = active ? StrategicDiplomacy.Support(dispute, a, b, countries, forces) : null;
+        if (backing != null && old?.Backing?.Sponsor != backing.Sponsor)
+            Report("proxy_support", "Military assistance", $"{backing.Sponsor} → {backing.Recipient}");
         var age = pressure > 0 ? (old?.Months ?? 0) + 1 : 0;
         var politics = new ConflictPolitics(cause, pressure, age, dispute.ObjectiveA, dispute.ObjectiveB,
-            old?.Responses ?? [], old?.Timeline ?? [], local);
+            old?.Responses ?? [], old?.Timeline ?? [], local)
+        { Demand = demand, Backing = backing };
         if (incident && previous == 0)
         {
             politics = Mark(politics, date, cause);
@@ -221,6 +260,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         }
         var review = dispute.Escalation?.LastOrDefault();
         var restraint = NuclearDiplomacy.Restraint(affairs, dispute, review);
+        if (policy.Demand is { Status: "Pending" }) return null;
         var mandateA = Mandate(a, review?.ViewedByA);
         var mandateB = Mandate(b, review?.ViewedByB);
         if (!mandateA && !mandateB) return null;
@@ -228,7 +268,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
 
         bool Mandate(CountryState government, EscalationAssessment? assessment) =>
             forces[government.Id].Governance?.CanAuthorize != false && government.GovernmentSupport >= 45 &&
-            policy.Pressure >= 72 + (assessment?.PoliticalCost ?? 0) + (government.Id == a.Id ? restraint.A : restraint.B) +
+            policy.Pressure + (policy.Demand is { Status: "Refused" } rejected && rejected.Issuer == government.Id
+                ? 10 * rejected.PerceivedOdds : 0) >= 72 + (assessment?.PoliticalCost ?? 0) + (government.Id == a.Id ? restraint.A : restraint.B) +
                 (forces[government.Id].Service?.Weariness ?? 0) / 2;
     }
 

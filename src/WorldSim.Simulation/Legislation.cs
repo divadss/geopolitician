@@ -24,6 +24,15 @@ internal static class Legislation
         var debt = country.EconomyReport?.Treasury.DebtRatio ?? 0;
         var assembly = country.Assembly;
         var support = .40 * country.GovernmentSupport + .35 * power.Legitimacy + .25 * power.Approval;
+        var groups = StrategicReview.Last(country)?.Interests;
+        if (groups != null && law.Proposal != null)
+            support += law.Proposal switch
+            {
+                "Family allowance" => 4 * (groups.Faith + groups.Labour - groups.Business),
+                "Expenditure ceiling" => 5 * (groups.Business - groups.Labour),
+                "Popular initiative" => 4 * (groups.Regional - groups.Defence),
+                _ => 0
+            };
         var budget = country.Budget;
         var funded = budget is { PaymentArrears: <= 0, Revenue: > 0 } && budget.Cash >= .001 * budget.Revenue;
         if (law.Proposal == null)
@@ -44,6 +53,14 @@ internal static class Legislation
                 if (power.ReformPressure > 55 && country.Politics?.Bills.Any(b => b.Title == "Electoral safeguards" &&
                     b.Status == "In force") == true) options.Add("Electoral reform");
             }
+            // A coalition can trade a spending limit for a funded family benefit.
+            if (options.Contains("Family allowance") && options.Contains("Expenditure ceiling") &&
+                assembly?.Cabinet is { Count: >= 2 } cabinet && country.Politics is { } politics)
+            {
+                var parties = politics.Parties.Where(p => cabinet.Contains(p.Id)).ToArray();
+                if (parties.Any(p => p.Program.Welfare >= 55) && parties.Any(p => p.Program.Market >= 55))
+                    options.Insert(0, "Family and budget agreement");
+            }
             var choice = options.FirstOrDefault(option => RandomEventCalendar.Sample(seed, date, option, country.Id) <
                 (option == "Family limits" ? .55 : option == "Collegial government" ? .035 : .16));
             if (choice == null) return state;
@@ -53,7 +70,9 @@ internal static class Legislation
         if (law.Introduced?.AddMonths(6) > date) return state;
         var majority = assembly?.Cabinet is not { Count: > 0 } coalition ||
             coalition.Sum(id => assembly.Seats.GetValueOrDefault(id)) > assembly.Seats.Values.Sum() / 2;
-        var approved = funded && support >= (law.Referenda ? 50 : 46) && power.Stability >= 35 &&
+        var bargain = law.Proposal != "Family and budget agreement" ||
+            assembly?.Cabinet is { Count: >= 2 } && debt < .8 && law.FamilySupport == 0 && law.DeficitLimit == null;
+        var approved = bargain && funded && support >= (law.Referenda ? 50 : 46) && power.Stability >= 35 &&
             assembly is not { Caretaker: true } and not { Pending: not null } && (majority || support >= 60);
         var next = law with { Proposal = null, Introduced = null, LastVote = date };
         if (approved)
@@ -63,6 +82,7 @@ internal static class Legislation
             {
                 "Constitutional convention" => next with { RoyalInitiative = true },
                 "Family limits" => next with { ChildLimit = law.ChildLimit == 1 ? 2 : null },
+                "Family and budget agreement" => next with { FamilySupport = .01, DeficitLimit = .02 },
                 "Family allowance" => next with { FamilySupport = .02 },
                 "Expenditure ceiling" => next with { DeficitLimit = debt > .75 ? .005 : .015 },
                 "Popular initiative" => next with { Referenda = true },

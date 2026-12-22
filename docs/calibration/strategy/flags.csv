@@ -1,0 +1,57 @@
+seed,metric,reason,countryYears
+42,militaryShare,high defense burden,1
+42,regionEducation,high dispersion,3
+42,regionEducation,uniform,167
+42,regionHealth,high dispersion,1
+42,regionHealth,uniform,6
+42,regionOutput,high dispersion,26
+81,militaryShare,high defense burden,1
+81,regionEducation,high dispersion,9
+81,regionEducation,uniform,161
+81,regionHealth,high dispersion,2
+81,regionHealth,uniform,4
+81,regionOutput,high dispersion,26
+311,militaryShare,high defense burden,1
+311,regionEducation,high dispersion,5
+311,regionEducation,uniform,159
+311,regionHealth,high dispersion,1
+311,regionHealth,uniform,5
+311,regionOutput,high dispersion,26
+763,militaryShare,high defense burden,1
+763,regionEducation,high dispersion,3
+763,regionEducation,uniform,150
+763,regionHealth,uniform,9
+763,regionOutput,high dispersion,26
+914,militaryShare,high defense burden,2
+914,regionEducation,high dispersion,8
+914,regionEducation,uniform,164
+914,regionHealth,high dispersion,3
+914,regionHealth,uniform,7
+914,regionOutput,high dispersion,26
+1536,militaryShare,high defense burden,1
+1536,regionEducation,high dispersion,6
+1536,regionEducation,uniform,171
+1536,regionHealth,high dispersion,1
+1536,regionHealth,uniform,8
+1536,regionOutput,high dispersion,26
+2000,militaryShare,high defense burden,1
+2000,regionEducation,high dispersion,1
+2000,regionEducation,uniform,146
+2000,regionHealth,uniform,6
+2000,regionOutput,high dispersion,26
+2026,militaryShare,high defense burden,1
+2026,regionEducation,high dispersion,4
+2026,regionEducation,uniform,173
+2026,regionHealth,high dispersion,8
+2026,regionOutput,high dispersion,26
+3307,militaryShare,high defense burden,3
+3307,regionEducation,high dispersion,3
+3307,regionEducation,uniform,151
+3307,regionHealth,high dispersion,4
+3307,regionHealth,uniform,7
+3307,regionOutput,high dispersion,26
+9701,militaryShare,high defense burden,2
+9701,regionEducation,high dispersion,2
+9701,regionEducation,uniform,169
+9701,regionHealth,uniform,8
+9701,regionOutput,high dispersion,26
