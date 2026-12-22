@@ -1,5 +1,7 @@
 # Strategie a krize ve World 2000
 
+> Starší počítadlo vynechávalo část válek zahájených bez pozemního střetu. U obnovení naopak počítalo už schválení akce. Pro četnost válek používejte [nové měření prvních střetů](../conflicts/README.md).
+
 Deset volných běhů od 1. ledna 2000 do 1. ledna 2026 dokončilo každý 9 497 dní a 312 měsíčních uzávěrek. Výchozí svět má 198 zemí a 3 470 regionů. Všech 3 120 uzávěrek prošlo kontrolami enginu. Roční panely, účetní rozklady a změny počtu zemí prošly následnou validací. Shoda s historickými údaji se liší podle ukazatele.
 
 ## Změny po pilotním běhu

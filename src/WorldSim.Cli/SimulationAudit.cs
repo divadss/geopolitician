@@ -96,7 +96,8 @@ internal static class SimulationAudit
             regionRates = scenario.Countries.SelectMany(c => c.Regions.Select(_ => rates[c.CurrencyId])).ToArray();
             regionCurrencies = scenario.Countries.SelectMany(c => c.Regions.Select(_ => currencyIndexes[c.CurrencyId])).ToArray();
         }
-        var domains = allCountries && scenario.Id == "world-2000" ? new DomainAudit(world.Security!) : null;
+        var domains = allCountries && scenario.Id == "world-2000" ? new DomainAudit(world.Security!, scenario.Start) : null;
+        var warAudit = domains == null ? null : new ConflictYearAudit();
         while (world.Date < cutoff)
         {
             var previous = world;
@@ -127,7 +128,7 @@ internal static class SimulationAudit
                 if (item.Type == "currency_crisis") currencyCrises++;
                 if (item.Type == "funding_squeeze") creditSqueezes++;
                 if (item.Type == "mandate_opened") mandates++;
-                if (item.Type == "political_crisis") crises++;
+                if (item.Type is "political_crisis" or "international_crisis" or "domestic_crisis") crises++;
                 if (item.Type == "war_renewed") renewals++;
                 if (item.Type == "crisis_spreads") expansions++;
                 if (item.Type == "war_opened")
@@ -140,6 +141,7 @@ internal static class SimulationAudit
                 types.Add(item.Type);
             }
             domains?.Day(world);
+            warAudit?.Day(previous, world);
             if (world.Date.Day != 1) continue;
             militaryTakeovers += world.Countries.Count(c => RegimeState.TookPower(c, world.Date));
             months++;
@@ -645,6 +647,7 @@ internal static class SimulationAudit
                     withoutTerritory = focus.Keys.Where(id => !owners.ContainsValue(id) &&
                         !world.Countries.Any(c => c.Id == id && c.Development != null)).ToArray(),
                     domains = world.Date.Month == 1 ? domains?.CloseYear() : null,
+                    conflicts = world.Date.Month == 1 ? warAudit?.CloseYear() : null,
                     population,
                     energyTrade = world.Power?.Countries.Values is { } powerBooks ? new
                     {

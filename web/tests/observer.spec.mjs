@@ -1747,6 +1747,40 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
 })
 
+test('diplomacy distinguishes a deferred decision, a mandate and a combined first contact', async ({ page }) => {
+  await useBasemapOnly(page)
+  await page.route('**/security?*', async route => {
+    const response = await route.fetch()
+    const profile = await response.json()
+    const base = { battles: [], escalation: [], decision: '', objective: '', counterpartObjective: '',
+      towardPartner: -60, fromPartner: -40, modeled: true, warStartKnown: true }
+    profile.relations = [
+      { ...base, id: 'delay', partner: 'Italy', name: 'Deferred decision',
+        politics: { pressure: 80, acute: true, timeline: [], responses: [],
+          lastBlock: { on: '1999-12-29', reason: 'Assembly and supplies' } } },
+      { ...base, id: 'mobilizing', partner: 'Poland', name: 'Mandate only', warSince: '1999-12-24' },
+      { ...base, id: 'strikes', partner: 'Slovakia', name: 'Combined contact', warSince: '1999-12-21',
+        firstContact: '1999-12-27', openingActions: 'Naval, Missile' },
+    ]
+    await route.fulfill({ response, json: profile })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Diplomacy')
+  const relations = page.locator('.security-relation')
+  const delay = relations.filter({ hasText: 'Deferred decision' })
+  await delay.locator('summary').first().click()
+  await expect(delay.getByText('Urgent crisis review')).toBeVisible()
+  await expect(delay.getByText(/Assembly and supplies/)).toBeVisible()
+  const pending = relations.filter({ hasText: 'Mandate only' })
+  await expect(pending.locator('summary').first()).toContainText('Awaiting first contact')
+  await expect(pending.getByText('First armed contact')).toHaveCount(0)
+  const contact = relations.filter({ hasText: 'Combined contact' })
+  await expect(contact.getByText('Military action authorized')).toBeVisible()
+  await expect(contact.getByText('1999-12-21')).toBeVisible()
+  await expect(contact.getByText('1999-12-27 · Naval · Missile')).toBeVisible()
+})
+
 test('a later ally can inspect both sides and dates of a joint war in diplomacy', async ({ page }) => {
   await useBasemapOnly(page)
   await page.route('**/security?*', async route => {
@@ -2079,6 +2113,9 @@ test('opens the historical conflict and defense accounts without leaking later b
   const openingDiplomacy = await (await request.get('/api/v1/worlds/world-2000/security?territory=ETH&date=2000-01-01')).json()
   expect(openingDiplomacy.mediationChannels).toContainEqual(expect.objectContaining({
     channel: expect.objectContaining({ id: 'oau-framework', mediator: 'Organization of African Unity' }), active: true,
+  }))
+  expect(openingDiplomacy.relations).toContainEqual(expect.objectContaining({
+    underwayAtOpening: true, firstContact: null,
   }))
   expect(openingDiplomacy.periodEvidence).toHaveLength(0)
   expect(openingDiplomacy.ceasefires.every(item => !item.canPropose)).toBe(true)

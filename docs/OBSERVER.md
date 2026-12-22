@@ -26,6 +26,14 @@ Váha společného členství se používá pouze při odhadu výchozích vztah�
 
 **Žebříčky** umí porovnat až pět zemí a vykreslit ukazatel na mapě. Filtry zachovávají světové pořadí, světový průměr i medián. Organizace vycházejí z členství při zahájení scénáře. U populace, HDP, reálného HDP a HDP na obyvatele lze přehrát až 13 publikovaných měsíců. Export během přehrávání obsahuje jen tyto čtyři ukazatele k zobrazenému datu. Delší vývoj dvou zemí najdete v deníku.
 
+## Od krize k prvním bojům
+
+Vztahy dvou zemí zobrazují při posuzování krize politický tlak a poslední zaznamenaný důvod odkladu. Povolání záložníků je samostatná zpráva o armádě celé země. Může předcházet schválení vojenské akce i proběhnout až během bojů.
+
+U nové války rozlišujte den schválení akce a první ozbrojený střet. Přehled aktivních konfliktů ve světě zahrnuje i války, které již probíhaly při zahájení hry. Další konflikty přibudou po prvním střetu a zůstanou v součtu do ukončení, včetně příměří a zamrzlých front. V podrobnostech najdete také krize, které skončily bez bojů.
+
+U prvního střetu může být více druhů boje, například při odpálení rakety z lodi. Nová fronta ani účast spojence nevytváří další válku. Po uzavření míru může ve stejném sporu dojít k obnovení bojů.
+
 ## Válečné koalice
 
 V profilu zapojené země otevřete **Diplomacie → Válečné koalice**. U každé strany číslo se znaménkem plus udává počet dalších států. Po rozbalení uvidíte, kdo podepsal společné vyhlášení války, kdo se připojil později, kdy a z jakého důvodu. Vojenský přehled uchovává tyto informace i po uzavření míru.

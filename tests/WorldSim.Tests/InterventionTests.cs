@@ -341,7 +341,7 @@ public sealed class InterventionTests
         for (var elapsed = 0; elapsed < 5; elapsed++)
         {
             world = engine.Advance(world, true);
-            if (world.Events.SingleOrDefault(e => e.Type == "war_opened" && e.CauseId == crisis.EventId) is not { } entry)
+            if (world.Events.SingleOrDefault(e => e.Type == "war_declared" && e.CauseId == crisis.EventId) is not { } entry)
                 continue;
             Assert.InRange(world.Date.DayNumber - crisis.Since.DayNumber, 2, 5);
             id = entry.Id;
@@ -577,7 +577,7 @@ public sealed class InterventionTests
         var plan = engine.Intervene(state, order, Rules);
         Assert.True(plan.Receipt.DeclaresWar);
         Assert.Equal(new BilateralScore(-100, 15), plan.World.Security!.DiplomaticRelations![key]);
-        Assert.DoesNotContain(plan.World.Events, e => e.Type == "war_opened");
+        Assert.DoesNotContain(plan.World.Events, e => e.Type is "war_declared" or "war_opened");
         var crisis = Assert.Single(plan.World.Events, e => e.Type == "opinion_crisis");
         Assert.Equal(plan.Receipt.EventId, crisis.CauseId);
         Assert.True(engine.CanRestore(plan.World));
@@ -604,7 +604,7 @@ public sealed class InterventionTests
                 Assert.Equal(WorldEngine.Pair(Source.Value, state.Security!, "CZE", "FJI")?.WarSince,
                     WorldEngine.Pair(Source.Value, restored.Security!, "CZE", "FJI")?.WarSince);
             }
-            declarations.AddRange(state.Events.Where(e => e.Type == "war_opened" && e.CauseId == crisis.Id));
+            declarations.AddRange(state.Events.Where(e => e.Type == "war_declared" && e.CauseId == crisis.Id));
         }
         var declaration = Assert.Single(declarations);
         Assert.InRange(declaration.Date.DayNumber - crisis.Date.DayNumber, 2, 5);

@@ -948,6 +948,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                                     supplied is { Delivery: >= .2, Isolation: 0 }, balance)
                             };
                         })],
+                        // The engagement draw selected opposing contingents that have arrived.
+                        // Air transport by itself does not make their fight an air operation.
+                        ExpeditionGroundDays = old.ExpeditionGroundDays + (!engaged.IsEmpty && !sea && !air ? 1 : 0),
                         AirDays = old.AirDays + (air ? 1 : 0),
                         LandingDays = old.LandingDays + (landed ? 1 : 0),
                         MaritimeDays = old.MaritimeDays + (sea ? 1 : 0)

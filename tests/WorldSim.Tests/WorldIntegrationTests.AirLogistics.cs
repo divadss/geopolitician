@@ -41,12 +41,15 @@ public sealed partial class WorldIntegrationTests
             new(new(id, date, war.Id, "ISR", "IRN", StrategicIncidentKind.Bombardment), id, new(3, 0, 0));
         var after = before with { StrategicHistory = [Raid("morning"), Raid("night")] };
         var ledger = new ConflictEvolution(Scenario);
-        var result = ledger.Record(before, after, date, ImmutableArray.CreateBuilder<WorldEvent>());
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var result = ledger.Record(before, after, date, events);
+        Assert.Single(events, e => e.Type == "war_opened" && e.PartnerCountryId == "IRN");
         var history = Assert.Single(result.Disputes).Chronicle!;
         Assert.Equal(1, history.Days);
         Assert.Equal(0, history.FrontDays);
         Assert.Equal(0, history.QuietDays);
         Assert.Equal(date, history.FirstContact);
+        Assert.Equal(ContactKind.Air, history.OpeningActions);
         Assert.True(history.CostUsd > 0);
         var next = ledger.Record(result, result, date.AddDays(1), ImmutableArray.CreateBuilder<WorldEvent>());
         var quiet = Assert.Single(next.Disputes).Chronicle!;

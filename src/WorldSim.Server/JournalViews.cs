@@ -294,7 +294,7 @@ internal static class JournalViews
 
     private static int Significance(WorldEvent e) => e.Type switch
     {
-        "war_opened" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" or "state_collapse" => 6,
+        "war_opened" or "war_renewed" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" or "state_collapse" => 6,
         "nuclear_crisis_report" or "nuclear_use" or "fictional_nuclear_use" or "strategic_crisis_report" => 6,
         "air_raid" or "civil_damage_air" or "civil_damage_sea" or "fictional_bombardment"
             or "intercontinental_missile_intercepted" or "intercontinental_missile_impact" or "nuclear_economic_shock" => 4,

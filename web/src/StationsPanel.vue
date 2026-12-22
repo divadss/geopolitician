@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { numberFormat, periodLabel } from './format'
+import { t } from './observer/locale'
 import {computed,ref} from 'vue'
 import type {ConflictEpisode, SecurityProfile} from './api'
 import {formatMoney} from './money'
@@ -109,12 +110,16 @@ const episodes=computed(()=>(props.profile.episodes??[]).filter(e=>inScope(e) &&
         <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · <span>{{ e.chronicle?.phase ?? (e.fronts.length ? 'Opening conflict' : e.start ? 'Diplomatic standoff' : 'Political crisis') }}</span></summary>
         <strong>{{ e.name }}</strong>
         <WarCoalitions :episode="e" :location="location" />
-        <p v-if="e.start||e.end">{{ e.start }} <b v-if="e.end">{{ e.end }}</b></p>
+        <p v-if="e.start">{{ e.underwayAtOpening ? 'War began' : 'Military action authorized' }} · {{ e.start }}</p>
+        <p v-if="e.end">{{ e.chronicle?.firstContact || e.underwayAtOpening ? 'Peace agreement' : 'Closed without fighting' }} · {{ e.end }}</p>
         <template v-if="e.chronicle">
           <p v-if="scope === 'region'" class="note">Statistics cover the whole conflict.</p>
-          <h4 v-if="e.end">Postwar report</h4>
+          <h4 v-if="e.end && (e.chronicle.firstContact || e.underwayAtOpening)">Postwar report</h4>
           <p v-if="e.chronicle.firstContact">First / last contact <b>{{ e.chronicle.firstContact }} / {{ e.chronicle.lastContact }}</b></p>
           <p v-else>No recorded combat days</p>
+          <p v-if="!e.underwayAtOpening && e.chronicle.openingActions && e.chronicle.openingActions !== 'None'">
+            First armed contact <b>{{ e.chronicle.openingActions.split(', ').map(t).join(' · ') }}</b>
+          </p>
           <p>Days of fighting <b>{{ e.chronicle.days }}</b></p>
           <p>Regional days of fighting <b>{{ e.chronicle.frontDays }}</b></p>
           <p><span>Days without fighting</span> <b>{{ e.chronicle.quietDays }}</b></p>

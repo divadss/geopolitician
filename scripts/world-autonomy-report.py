@@ -7,6 +7,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 
 from world_metrics import audit, diagnostics, ensemble
+from world_conflicts import write_conflicts
 
 
 def rows(path):
@@ -30,6 +31,7 @@ def main():
     reports = [audit["run"](argparse.Namespace(report=p)) for p in args.reports]
     if len(reports) > 1:
         ensemble["check"](reports)
+    write_conflicts(reports, ensemble["annual"], args.out, write)
     stress, errors, quality, coverage = [], [], [], []
     rates, warnings, events, flags = [], [], [], []
     indicators = "countries movements contested proxy ultimatums accessions contracts restructuring"

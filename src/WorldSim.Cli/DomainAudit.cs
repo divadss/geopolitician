@@ -5,7 +5,7 @@ namespace WorldSim.Cli;
 // Audit-only flows cover the twelve settlements February ... January. Annual
 // dictionaries are detached on close, so subsequent months cannot mutate samples.
 // January checkpoints already include all closed panels and need no extra state.
-internal sealed class DomainAudit(SecurityState opening)
+internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
 {
     // previous in the daily loop is only one day old. Retain the last settlement
     // of the cumulative death ledger, including when resuming a January checkpoint.
@@ -76,7 +76,9 @@ internal sealed class DomainAudit(SecurityState opening)
         if (world.Security is not { } security) return;
         foreach (var d in security.Disputes)
         {
-            if (d.PeaceOn != world.Date || d.WarSince is not { } since || !d.WarStartKnown) continue;
+            if (d.PeaceOn != world.Date || d.Chronicle?.FirstContact is not { } since || !d.WarStartKnown) continue;
+            // Opening wars can have contact before the first simulated day.
+            if (d.WarSince is { } start && start <= openingDate) since = start;
             // Each completed war has exactly one reporting side.
             var row = Get(d.Initiator ?? d.SideA);
             Add(row, "completedWars");
@@ -250,7 +252,10 @@ internal sealed class DomainAudit(SecurityState opening)
             var relations = security.Disputes.Where(x => x.DomesticOpposition == null &&
                 (x.SideA == c.Id || x.SideB == c.Id)).ToArray();
             r["hostilePairs"] = relations.Count(x => Math.Min(x.AttitudeA, x.AttitudeB) <= -35);
-            r["activeWars"] = relations.Count(x => x.WarSince != null && x.PeaceOn == null);
+            r["activeMandates"] = relations.Count(x => x.WarSince != null && x.PeaceOn == null);
+            r["activeWars"] = relations.Count(x => x.PeaceOn == null && (x.Chronicle?.FirstContact != null ||
+                x.WarSince <= openingDate && ConflictHistory.UnderwayAtOpening(x.WarSince, openingDate,
+                    scenario.Security?.Disputes.FirstOrDefault(d => d.Id == x.Id))));
             r["sanctions"] = (security.Measures ?? []).Count(x => x.Restriction.Target == c.Id &&
                 x.Restriction.BackedFrom <= world.Date && x.Restriction.EndsOn > world.Date);
             Regions(def, regions!, presence, r);

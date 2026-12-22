@@ -180,7 +180,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                                 AirSupport.MissileDefence(opponent, date.Year, sensors, false), capacity));
                         }
                         var outcome = InterceptionModel.Resolve(id, Enumerable.Repeat(level, salvo).ToArray(), layers).Outcome;
-                        raids.Add(new(incident, id, MissileFlight: outcome));
+                        raids.Add(new(incident, id, MissileFlight: outcome) { NavalLaunch = true });
                         events.Add(new(id, "naval_missile", date, actor, region, outcome.Reached == 0 ?
                             "Naval missile intercepted" : "Conventional naval strike", war.Name, null, PartnerCountryId: opponent));
                         recentAttackers.Add(actor);

@@ -267,6 +267,8 @@ public sealed record StrategicIncidentRecord(StrategicIncident Incident, string 
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MissionReport? Mission { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NavalLaunch { get; init; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<InterceptionSource>))]

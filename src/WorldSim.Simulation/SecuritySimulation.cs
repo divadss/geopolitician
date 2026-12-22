@@ -446,6 +446,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot,
                 scenario.GlobalCalibration ? (int)Math.Min(int.MaxValue,
                     accountable.Sum(r => entering.GetValueOrDefault(r.Id) ?? r.Population / 65d) / 12) : null, equipped);
+            if (_evolution != null && next.LastCallups > 0)
+                events.Add(new($"{date:yyyyMMdd}/mobilization/{item.CountryId}", "reserve_callup", date,
+                    item.CountryId, null, "Reservists called up", FormattableString.Invariant($"{next.LastCallups} reservists called up."), null));
             if (next.LastReleases > 0 && standingDown.Contains(item.CountryId))
                 events.Add(new($"{date:yyyyMMdd}/demobilization/{item.CountryId}", "demobilization", date,
                     item.CountryId, null, "Postwar demobilization", FormattableString.Invariant($"{next.LastReleases} returned to reserve."), null));
@@ -932,17 +935,19 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var stateAuthority = sideA.Institutions?.HasState != false && sideB.Institutions?.HasState != false;
         if (dispute.WarSince is null)
         {
-            if (!review || !stateAuthority) return new(dispute, []);
+            if (!review) return new(dispute, []);
+            DisputePlan Block(string reason) => new(RecordBlock(dispute, date, reason), []);
+            if (!stateAuthority) return Block("No state authority");
             if (dispute.Politics?.Demand is { } demand &&
                 (demand.Status == "Pending" || demand.Status == "Accepted" && demand.Deadline.AddMonths(6) > date))
-                return new(dispute, []);
+                return Block(demand.Status == "Pending" ? "Ultimatum pending" : "Concessions accepted");
             if ((costA >= 20 || costB >= 20) && Math.Min(dispute.AttitudeA, dispute.AttitudeB) <= -40 &&
                 (dispute.LastConsultation is not { } last || date.DayNumber - last.DayNumber >=
                     (dispute.Politics?.Demand is { Status: "Refused" } ? 90 : 30)))
             {
                 var reason = FormattableString.Invariant($"Consultations offered after reviewing the political cost of escalation ({costA:N0} / {costB:N0})");
                 Publish(events, dispute, date, "crisis_consultations", "Governments open crisis consultations", reason);
-                return new(_diplomacy.Review(dispute with
+                return new(_diplomacy.Review(RecordBlock(dispute, date, "Consultations") with
                 {
                     LastConsultation = date,
                     Decision = reason,
@@ -950,30 +955,31 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     AttitudeB = Math.Min(100, dispute.AttitudeB + 2)
                 }, date), []);
             }
-            var initiator = ConflictCalendar.Initiator(dispute, countries, defense, affairs);
+            var (initiator, reasonBlocked) = ConflictCalendar.Decision(dispute, countries, defense, affairs);
             if (initiator is null && input.Modeled)
             {
                 // Incident pressure must pass the full crisis review, including deterrence and talks.
                 if (bilateralIssues?.Incident(dispute.SideA, dispute.SideB) != null || dispute.DomesticOpposition != null)
-                    return new(dispute, []);
+                    return Block(reasonBlocked);
                 var mandateA = Escalates(issueA, dispute.AttitudeA + trustA, costA, sideA, forceA);
                 var mandateB = Escalates(issueB, dispute.AttitudeB + trustB, costB, sideB, forceB);
-                if (!mandateA && !mandateB) return new(dispute, []);
+                if (!mandateA && !mandateB) return Block(reasonBlocked);
                 initiator = mandateA && (!mandateB || dispute.AttitudeA + trustA <= dispute.AttitudeB + trustB) ? dispute.SideA : dispute.SideB;
             }
             else if (initiator is null && (dispute.AttitudeA + trustA > -60 - costA / 2 || dispute.AttitudeB + trustB > -60 - costB / 2 ||
-                sideA.GovernmentSupport < 50 || sideB.GovernmentSupport < 50 || !canAuthorize)) return new(dispute, []);
-            if (coalitions?.Opposed(dispute.SideA, dispute.SideB) == true) return new(dispute, []);
+                ConflictCalendar.PoliticalBacking(sideA) < 50 || ConflictCalendar.PoliticalBacking(sideB) < 50 || !canAuthorize))
+                return Block(reasonBlocked);
+            if (coalitions?.Opposed(dispute.SideA, dispute.SideB) == true) return Block("Already opposing coalitions");
             if (initiator != null && dispute.DomesticOpposition == null &&
                 defense.GetValueOrDefault(initiator) is { Assembly: { } muster } preparing &&
                 muster.Opponent == (initiator == dispute.SideA ? dispute.SideB : dispute.SideA) &&
                 date.DayNumber - muster.Since.DayNumber < 90 &&
                 (preparing.Readiness < 55 || muster.Ammunition < preparing.ActivePersonnel * .004))
-                return new(dispute with { Decision = "Waiting for assembly and supplies" }, []);
+                return new(RecordBlock(dispute, date, "Assembly and supplies") with { Decision = "Waiting for assembly and supplies" }, []);
             if (_strategy != null && initiator != null && dispute.DomesticOpposition == null &&
                 _strategy.Assessment(initiator, initiator == dispute.SideA ? dispute.SideB : dispute.SideA,
                     !input.Fronts.IsEmpty || OverseasCalendar.CanLift(scenario, initiator), security, defense, date) < 12)
-                return new(dispute with { Decision = "Military objectives out of reach", LastConsultation = date }, []);
+                return new(RecordBlock(dispute, date, "Military feasibility") with { Decision = "Military objectives out of reach", LastConsultation = date }, []);
             var decision = dispute.DomesticOpposition is not null ? "Domestic political negotiations broke down"
                 : initiator is null ? "Both governments authorized armed participation"
                 : $"{_countries[initiator].Name} authorized escalation of a sustained bilateral dispute";
@@ -986,7 +992,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 Politics = dispute.Politics is { } crisis ? ConflictCalendar.Mark(crisis, date, decision) : null
             };
             if (coalitions != null) dispute = coalitions.Negotiate(dispute, opening: true);
-            if (_evolution != null && input.Modeled)
+            if (_evolution != null)
                 Publish(events, dispute, date, "mandate_opened", "Political mandate issued", decision);
             else if (initiator is null) Publish(events, dispute, date, "war_opened", "War begins", decision);
             else events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-war_opened-{dispute.Id}"),
@@ -1221,8 +1227,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         return new(dispute, battles.MoveToImmutable(), wantsPeace, agreed, lapse);
     }
 
+    private static DisputeState RecordBlock(DisputeState dispute, DateOnly date, string reason) =>
+        dispute.Politics is { Pressure: > 0 } politics
+            ? dispute with { Politics = politics with { LastBlock = new(date, reason) } }
+            : dispute;
+
     private static bool Escalates(double issue, double attitude, double cost, CountryState side, DefenseState? force) =>
-        issue >= 48 && attitude <= -60 - cost * 0.5 && side.GovernmentSupport >= 50 &&
+        issue >= 48 && attitude <= -60 - cost * 0.5 && ConflictCalendar.PoliticalBacking(side) >= 50 &&
         force is { ActivePersonnel: > 0, Readiness: >= 45 } && force.Governance?.CanAuthorize != false;
 
     private static DisputeState ReviewRegionalRelations(DisputeState dispute, DisputeDefinition definition, double issueA, double issueB,
@@ -1337,8 +1348,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         string? initiator = null;
         if (trigger is null)
         {
-            if (_calendar is null || date.Day != 1 || date.DayNumber - peace.DayNumber < 365 ||
-                (initiator = ConflictCalendar.Initiator(dispute, countries, defense, affairs)) is null) return dispute;
+            if (_calendar is null || date.Day != 1 || date.DayNumber - peace.DayNumber < 365) return dispute;
+            var decision = ConflictCalendar.Decision(dispute, countries, defense, affairs);
+            initiator = decision.Actor;
+            if (initiator == null) return RecordBlock(dispute, date, decision.Reason);
             trigger = new($"review-{date.DayNumber}", date, dispute.Politics!.Cause, 35);
         }
         var updated = _diplomacy.Review(dispute with
@@ -1371,7 +1384,10 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 Administrator = administrations?.FirstOrDefault(item => item.RegionId == battle.RegionId)?.Administrator ?? battle.Administrator
             };
         }).ToImmutableArray();
-        Publish(events, updated, date, "war_renewed", "The dispute enters a new armed episode", trigger.Reason);
+        if (_evolution != null)
+            Publish(events, updated, date, "mandate_opened", "Political mandate renewed", trigger.Reason);
+        else
+            Publish(events, updated, date, "war_renewed", "The dispute enters a new armed episode", trigger.Reason);
         return updated with
         {
             ActiveWarId = id,

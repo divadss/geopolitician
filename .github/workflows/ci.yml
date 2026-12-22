@@ -12,6 +12,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           python3 scripts/test-world-autonomy.py
+          python3 scripts/test-world-conflicts.py
           python3 scripts/world-autonomy.py --base "$BASE"
       - uses: actions/setup-dotnet@v4
         with:

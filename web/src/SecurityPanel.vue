@@ -82,8 +82,16 @@ const memberships = computed(() => (profile.value?.memberships ?? []).map(({ org
 const localArmies = computed(() => [...new Map((profile.value?.presence ?? []).filter(item => item.personnel > 0)
   .map(item => [item.countryId, item])).values()])
 const relations = computed(() => (profile.value?.relations ?? []).filter(item => item.battles.length ||
-  national.value && (!item.modeled || item.warSince || item.peaceOn || item.lastConsultation)).sort((a, b) =>
+  national.value && (!item.modeled || item.warSince || item.peaceOn || item.lastConsultation || item.politics?.lastBlock)).sort((a, b) =>
   Number(!!b.warSince && !b.peaceOn) - Number(!!a.warSince && !a.peaceOn) || a.partner.localeCompare(b.partner)))
+function relationStatus(item: SecurityProfile['relations'][number], fallback: string) {
+  if (item.peaceOn) return item.firstContact || item.underwayAtOpening ? 'Peace agreement' : 'Closed without fighting'
+  if (item.firstContact || item.underwayAtOpening) return 'War'
+  return item.warSince ? 'Awaiting first contact' : fallback
+}
+function openingActions(actions: string) {
+  return actions.split(', ').map(t).join(' · ')
+}
 const hasLocalRecords = computed(() => {
   const p = profile.value
   return p && (p.civilConflicts?.length || relations.value.length || p.occupations.length || p.territorialOffers.length || p.administration.length ||
@@ -1042,7 +1050,7 @@ async function loadDay(date: string, continuous = false) {
       <p v-if="!national && !hasLocalRecords" class="comparison-note">No diplomatic records for this region.</p>
       <p v-if="national && !hasLocalRecords && !profile.defensePacts?.length && !profile.relationships?.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.mediationChannels.length && !profile.memberships.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
       <details v-for="relation in relations" :key="relation.id" class="security-relation" :open="!!relation.warSince || relation.battles.length > 0">
-        <summary>{{ localCountry(relation.partner) }} · {{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Relations' }}</summary>
+        <summary>{{ localCountry(relation.partner) }} · {{ relationStatus(relation, 'Relations') }}</summary>
         <p>{{ relation.name }}</p>
         <p v-if="relation.signatories && relation.signatories.length > 1">
           <span>Joint declaration of war</span> · {{ relation.signatories.map(location).join(', ') }}
@@ -1058,6 +1066,10 @@ async function loadDay(date: string, continuous = false) {
           <div v-if="relation.politics?.regionalStrain"><dt>Regional strain</dt><dd>{{ numbers.format(relation.politics.regionalStrain) }} / 100</dd></div>
           <div v-if="relation.politics?.pressure && (!relation.warSince || relation.peaceOn)"><dt>Political pressure</dt><dd>{{ relation.politics.pressure }} / 100</dd></div>
         </dl>
+        <p v-if="relation.politics?.acute && !relation.warSince"><b>Urgent crisis review</b></p>
+        <p v-if="relation.politics?.lastBlock && (!relation.warSince || relation.peaceOn)">
+          <b>Escalation deferred</b> · {{ relation.politics.lastBlock.on }} · {{ t(relation.politics.lastBlock.reason) }}
+        </p>
         <p v-if="relation.politics?.demand">
           <b>{{ t(relation.politics.demand.request) }}</b>
           {{ localCountry(relation.politics.demand.issuer) }} → {{ localCountry(relation.politics.demand.target) }}
@@ -1109,14 +1121,22 @@ async function loadDay(date: string, continuous = false) {
             <div v-if="relation.seaContactDays"><dt>Days in a shared sea sector</dt><dd>{{ relation.seaContactDays }}</dd></div>
           </template>
           <div v-if="relation.lastConsultation"><dt>Latest consultation</dt><dd>{{ relation.lastConsultation }}</dd></div>
-          <div><dt>Status</dt><dd>{{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Dispute' }}</dd></div>
+          <div><dt>Status</dt><dd>{{ relationStatus(relation, 'Dispute') }}</dd></div>
           <div v-if="relation.surrender">
             <dt>{{ t(relation.surrender.signedOn ? relation.surrender.kind : 'Surrender talks') }}</dt>
             <dd>{{ relation.surrender.country }} · {{ relation.surrender.signedOn ?? relation.surrender.since }}
               <br>{{ t('Territory lost') }} {{ percent.format(relation.surrender.territoryLost) }}
               · {{ t('Population under occupation') }} {{ percent.format(relation.surrender.populationLost) }}</dd>
           </div>
-          <div v-if="relation.warSince"><dt>War began</dt><dd>{{ relation.warStartKnown ? relation.warSince : 'Underway at scenario opening · exact start unrecorded' }}</dd></div>
+          <div v-if="relation.warSince">
+            <dt>{{ relation.underwayAtOpening ? 'War began' : 'Military action authorized' }}</dt>
+            <dd>{{ relation.warStartKnown ? relation.warSince : 'Underway at scenario opening · exact start unrecorded' }}</dd>
+          </div>
+          <div v-if="relation.firstContact && !relation.underwayAtOpening">
+            <dt>First armed contact</dt>
+            <dd>{{ relation.firstContact }}<template v-if="relation.openingActions && relation.openingActions !== 'None'">
+              · {{ openingActions(relation.openingActions) }}</template></dd>
+          </div>
         </dl>
         <details v-if="relation.escalation.length">
           <summary>Escalation risk · {{ relation.escalation[0]?.towardPartner.level }} / {{ relation.escalation[0]?.fromPartner.level }}</summary>

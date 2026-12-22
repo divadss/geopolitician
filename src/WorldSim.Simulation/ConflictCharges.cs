@@ -20,19 +20,27 @@ internal sealed class ConflictCharges
     internal double Cost;
     internal readonly HashSet<string> Participants = new(StringComparer.Ordinal);
 
-    internal bool Bombarded;
+    internal ContactKind Strikes;
+    internal bool Bombarded => Strikes != ContactKind.None;
 
     // National air activity is a fraction of a full combat day, including
     // defensive sorties. Do not assign a day per mission or per war.
-    private static IEnumerable<(string War, string Country, double Share)> Strikes(SecurityState state, DateOnly date)
+    private static IEnumerable<(string War, string Country, double Share, ContactKind Kind)> Sorties(SecurityState state, DateOnly date)
     {
         if (state.StrategicHistory is not { IsEmpty: false } history) yield break;
         Dictionary<string, DefenseState>? forces = null;
         for (var i = history.Length - 1; i >= 0 && history[i].Incident.On == date; i--)
         {
             var raid = history[i];
-            if (raid.Incident.Kind != StrategicIncidentKind.Bombardment ||
-                (raid.AirRaid ?? raid.MissileFlight) is not { Committed: > 0 } flight) continue;
+            var flight = raid.AirRaid ?? raid.MissileFlight;
+            if (flight is { Committed: <= 0 }) continue;
+            var kind = raid.MissileFlight != null || raid.Incident.Flight != null ? ContactKind.Missile : ContactKind.Air;
+            if (raid.NavalLaunch) kind |= ContactKind.Naval;
+            if (flight == null)
+            {
+                yield return (raid.Incident.DisputeId, raid.Incident.CountryId, 0, kind);
+                continue;
+            }
             forces ??= state.Defense.ToDictionary(f => f.CountryId);
             double Share(string country, int sorties)
             {
@@ -41,10 +49,10 @@ internal sealed class ConflictCharges
             }
             var actor = raid.Incident.CountryId;
             var war = raid.Incident.DisputeId;
-            yield return (war, actor, Share(actor, flight.Committed + (raid.Mission?.Escort ?? 0)));
+            yield return (war, actor, Share(actor, flight.Committed + (raid.Mission?.Escort ?? 0)), kind);
             if (raid.Mission?.Contact.Enemy is not { } target) continue;
             var cover = flight.Engagements?.Where(e => e.Source == InterceptionSource.Fighters).Sum(e => e.Attempts) ?? 0;
-            if (cover > 0) yield return (war, target, Share(target, cover));
+            if (cover > 0) yield return (war, target, Share(target, cover), kind);
         }
     }
 
@@ -72,7 +80,7 @@ internal sealed class ConflictCharges
                 load[id] = Math.Min(1, load.GetValueOrDefault(id) + (coalition || limited ? share : 1));
         }
         if (date == null) return load;
-        foreach (var (_, country, share) in Strikes(state, date.Value))
+        foreach (var (_, country, share, _) in Sorties(state, date.Value))
             load[country] = Math.Min(1, load.GetValueOrDefault(country) + share);
         return load;
     }
@@ -127,10 +135,10 @@ internal sealed class ConflictCharges
             Split(weights, (now?.Injuries ?? 0) - (prior?.Injuries ?? 0), (c, n) => c.Injured += n);
             Split(weights, moved, (c, n) => c.Displaced += n);
         }
-        foreach (var (war, country, share) in Strikes(after, date))
+        foreach (var (war, country, share, kind) in Sorties(after, date))
         {
             if (!charges.TryGetValue(war, out var charge)) continue;
-            charge.Bombarded = true;
+            charge.Strikes |= kind;
             charge.Participants.Add(country);
             Add(personnel, country, war, share);
         }

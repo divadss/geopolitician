@@ -14,6 +14,12 @@ public sealed partial class WorldIntegrationTests
         var world = engine.Declare(engine.Create(), "RUS", "USA", null);
         DisputeState War() => WorldEngine.Pair(scenario, world.Security!, "RUS", "USA")!;
         var start = War();
+        // This draw puts the initiator below the threshold for a major objective.
+        var assessment = new WarStrategyCalendar(scenario).Assessment("RUS", "USA",
+            OverseasCalendar.CanLift(scenario, "RUS"), world.Security!,
+            world.Security!.Defense.ToDictionary(f => f.CountryId), world.Date);
+        Assert.True(assessment < 22);
+        Assert.Equal("Limited action", start.Chronicle!.Strategy!.Members.Single(m => m.Country == "RUS").Primary.Goal);
         var joined = start with { Partners = [new("CHN", "RUS", "RUS", world.Date, "Diplomatic agreement", true)] };
         world = world with
         {
@@ -60,7 +66,7 @@ public sealed partial class WorldIntegrationTests
             opposed |= beach.Line is { Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 };
         }
         var ledger = War().Chronicle!.Strategy!;
-        Assert.Contains(ledger.Members, m => m.Country == "RUS" && m.Primary.Goal == "Weaken opponent");
+        Assert.Contains(ledger.Members, m => m.Country == "RUS" && m.Primary.Goal == "Limited action" && m.Revisions == 0);
         Assert.Contains(ledger.Members, m => m.Country == "CHN" && m.Primary.Goal == "Maritime dominance");
         Assert.Contains(ledger.Members, m => m.Country == "USA" && m.Primary.Goal == "Defend territory");
         Assert.False(ledger.Accepted);

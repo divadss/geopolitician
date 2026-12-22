@@ -166,7 +166,7 @@ public sealed partial class WorldEngine
             war = new WarStrategyCalendar(_scenario).Review(war, state, world.Countries.ToDictionary(c => c.Id),
                 state.Defense.ToDictionary(f => f.CountryId), world.Date, events);
         var signatories = (war.Partners ?? []).Select(m => m.CountryId).Prepend(a);
-        events.Add(new(episode, "war_opened", world.Date, a, null,
+        events.Add(new(episode, "war_declared", world.Date, a, null,
             war.Partners == null ? "Vyhlášení války" : "Joint declaration of war",
             war.Partners == null ? reason : $"{string.Join(" + ", signatories)} → {b}", cause, PartnerCountryId: b));
         return world with

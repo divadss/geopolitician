@@ -15,7 +15,13 @@ public sealed record ConflictPolitics(string Cause, double Pressure, int Months,
     public DiplomaticDemand? Demand { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ProxyBacking? Backing { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EscalationBlock? LastBlock { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Acute { get; init; }
 }
+
+public sealed record EscalationBlock(DateOnly On, string Reason);
 
 public sealed record ForeignResponse(string CountryId, string Partner, string Decision, string Basis, DateOnly On, double Mediation);
 public sealed record ConflictMilestone(DateOnly On, string Decision);

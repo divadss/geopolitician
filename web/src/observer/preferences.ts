@@ -42,7 +42,7 @@ export function star(id: string) {
 export const importance = ['Routine', 'Regional', 'National', 'Major', 'Breaking']
 export function priority(e: WorldEvent) {
   if (e.priority != null) return e.priority
-  if (/constitutional_change|territorial_cession_effective|war_declared|war_opened|war_started|peace_signed|peace_agreement|state_collapse/.test(e.type)) return 4
+  if (/constitutional_change|territorial_cession_effective|war_declared|war_opened|war_renewed|war_started|peace_signed|peace_agreement|state_collapse/.test(e.type)) return 4
   if (/crisis|coup|default|debt_distress|ceasefire|invasion|revolution|disaster/.test(e.type)) return 3
   if (/election|government|cabinet|treaty|tariff|reform|milestone|political_change/.test(e.type)) return 2
   return e.regionId ? 1 : 0

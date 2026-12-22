@@ -37,7 +37,7 @@ internal static class ConflictAudit
             var scenario = original with { EventSeed = seed };
             var engine = new WorldEngine(scenario);
             var world = engine.Create();
-            int domestic = 0, wars = 0, incidents = 0, hybrid = 0, peace = 0;
+            int domestic = 0, wars = 0, renewals = 0, expansions = 0, mandates = 0, domesticMandates = 0, incidents = 0, hybrid = 0, peace = 0;
             var contact = new HashSet<(string, DateOnly)>();
             var fronts = new HashSet<(string, DateOnly)>();
             var started = new HashSet<(string, DateOnly)>();
@@ -45,6 +45,14 @@ internal static class ConflictAudit
             {
                 world = engine.Advance(world, true);
                 var security = world.Security!;
+                foreach (var e in world.Events)
+                {
+                    if (e.Type == "war_renewed") renewals++;
+                    if (e.Type == "crisis_spreads") expansions++;
+                    if (e.Type != "war_opened") continue;
+                    if (DomainAudit.Domestic(world, e)) domestic++;
+                    else wars++;
+                }
                 if (world.Date.Day == 1 && security.Geopolitics is { } geo)
                 {
                     incidents += geo.Incidents.Count(i => i.On == world.Date);
@@ -56,8 +64,8 @@ internal static class ConflictAudit
                     var key = (d.Id, since);
                     if (world.Date == since)
                     {
-                        if (d.DomesticOpposition == null) { wars++; started.Add(key); }
-                        else domestic++;
+                        if (d.DomesticOpposition == null) { mandates++; started.Add(key); }
+                        else domesticMandates++;
                         Write(new
                         {
                             seed,
@@ -71,7 +79,8 @@ internal static class ConflictAudit
                         });
                     }
                     if (!started.Contains(key)) continue;
-                    if (d.Chronicle?.FirstContact != null) contact.Add(key);
+                    if (d.Chronicle?.FirstContact == world.Date && contact.Add(key))
+                        Write(new { seed, d.Id, firstContact = world.Date, d.Chronicle.OpeningActions });
                     if (d.Battles.Any(b => b.ActiveDays > 0)) fronts.Add(key);
                     if (d.PeaceOn == world.Date)
                     {
@@ -96,6 +105,10 @@ internal static class ConflictAudit
                         through = world.Date,
                         wars,
                         domestic,
+                        renewals,
+                        expansions,
+                        mandates,
+                        domesticMandates,
                         peace,
                         incidents,
                         hybrid,

@@ -160,10 +160,15 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             };
         var concessions = (a.Institutions?.Practice.Axes.Decentralization ?? 50) / 100;
         var talks = domestic ? .22 + .24 * concessions : .28 + .15 * dependence + (mutualDeterrent ? .16 : 0);
-        var pressure = active ? previous : dormant ? 0 : incident ? Math.Min(100, previous + 45)
+        // Only a newly confirmed severe incident in an already hostile relationship
+        // can shorten the normal review. It still needs authority and a feasible response.
+        var acute = !domestic && incident && regional is { Pressure: >= 38 } &&
+            date.DayNumber - regional.On.DayNumber is >= 0 and <= 31 && hostility >= 35;
+        var pressure = active ? previous : dormant ? 0 : incident ? Math.Min(100, previous + (acute ? 78 : 45))
             : Math.Clamp(previous + (tension ? 12 - 3 * dependence - (mutualDeterrent ? 3 : 0) : -16) -
                 (Draw(dispute.Id, date, "talks") < talks ? 30 : 0), 0, 100);
-        var demand = StrategicDiplomacy.Negotiate(dispute, a, b, forces, security, date, pressure,
+        var demand = acute && old?.Demand == null ? null :
+            StrategicDiplomacy.Negotiate(dispute, a, b, forces, security, date, pressure,
             Draw(dispute.Id, date, "resolve"));
         if (demand != null && demand != old?.Demand)
         {
@@ -186,11 +191,16 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var age = pressure > 0 ? (old?.Months ?? 0) + 1 : 0;
         var politics = new ConflictPolitics(cause, pressure, age, dispute.ObjectiveA, dispute.ObjectiveB,
             old?.Responses ?? [], old?.Timeline ?? [], local)
-        { Demand = demand, Backing = backing };
+        {
+            Demand = demand,
+            Backing = backing,
+            Acute = acute,
+            LastBlock = !active && pressure > 0 ? old?.LastBlock : null
+        };
         if (incident && previous == 0)
         {
             politics = Mark(politics, date, cause);
-            Report("political_crisis", "Governments review a new crisis", cause);
+            Report(domestic ? "domestic_crisis" : "international_crisis", "Governments review a new crisis", cause);
             dispute = dispute with { Decision = cause, LastConsultation = date };
         }
         else if (!active && pressure == 0 && previous > 0)
@@ -243,34 +253,64 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         return cost >= 42 || country.GovernmentSupport < 38 ? "Seek a settlement" : objective;
     }
 
+    internal static double PoliticalBacking(CountryState c)
+    {
+        if (c.Politics?.Power is not { } power) return c.GovernmentSupport;
+        var checks = c.Institutions?.Practice.Axes.ExecutiveChecks ?? power.Competition;
+        var eliteWeight = .6 * Math.Clamp(1 - (.65 * power.Competition + .35 * checks) / 75, 0, 1);
+        return (1 - eliteWeight) * c.GovernmentSupport + eliteWeight * (.7 * power.Loyalty + .3 * power.Legitimacy);
+    }
+
+    // Assurance and the rival's own deterrent are alternatives in CrisisDiplomacy.
+    // Avoid adding the full marginal cost again near the upper end of the pressure scale.
+    internal static double Deterrence(double political, double restraint)
+    {
+        var combined = political + restraint;
+        return combined <= 18 ? combined : 18 + .4 * (combined - 18);
+    }
+
     public static string? Initiator(DisputeState dispute, Dictionary<string, CountryState> countries,
         IReadOnlyDictionary<string, DefenseState> forces, NuclearAffairs? affairs = null)
     {
-        if (dispute.Politics is not { Months: >= 3, Pressure: >= 72 } policy) return null;
+        return Decision(dispute, countries, forces, affairs).Actor;
+    }
+
+    internal static (string? Actor, string Reason) Decision(DisputeState dispute,
+        Dictionary<string, CountryState> countries, IReadOnlyDictionary<string, DefenseState> forces, NuclearAffairs? affairs)
+    {
+        if (dispute.Politics is not { Pressure: >= 72 } policy) return (null, "Insufficient pressure");
+        if (policy.Months < 3 && !policy.Acute) return (null, "Crisis under review");
         var a = countries[dispute.SideA];
         var b = countries[dispute.SideB];
-        if (a.Institutions?.HasState == false || b.Institutions?.HasState == false ||
-            forces.GetValueOrDefault(a.Id)?.ActivePersonnel is not > 0 || forces.GetValueOrDefault(b.Id)?.ActivePersonnel is not > 0)
-            return null;
+        if (a.Institutions?.HasState == false || b.Institutions?.HasState == false) return (null, "No state authority");
+        if (forces.GetValueOrDefault(a.Id)?.ActivePersonnel is not > 0 || forces.GetValueOrDefault(b.Id)?.ActivePersonnel is not > 0)
+            return (null, "No active forces");
         if (dispute.DomesticOpposition is not null)
         {
             var domesticCrisis = a.GovernmentSupport < 48 && (a.Safety?.SenseOfSafety < 50 ||
                 a.Development?.Pressure is { Months: >= 3, Stage: "Public protests" or "Confidence crisis" });
-            return domesticCrisis || policy.RegionalStrain >= 12 && a.GovernmentSupport < 55 ? a.Id : null;
+            return domesticCrisis || policy.RegionalStrain >= 12 && a.GovernmentSupport < 55
+                ? (a.Id, "") : (null, "Domestic stability");
         }
         var review = dispute.Escalation?.LastOrDefault();
         var restraint = NuclearDiplomacy.Restraint(affairs, dispute, review);
-        if (policy.Demand is { Status: "Pending" }) return null;
-        var mandateA = Mandate(a, review?.ViewedByA);
-        var mandateB = Mandate(b, review?.ViewedByB);
-        if (!mandateA && !mandateB) return null;
-        return mandateA && (!mandateB || dispute.AttitudeA <= dispute.AttitudeB) ? a.Id : b.Id;
+        if (policy.Demand is { Status: "Pending" }) return (null, "Ultimatum pending");
+        var blockA = Block(a, review?.ViewedByA, restraint.A);
+        var blockB = Block(b, review?.ViewedByB, restraint.B);
+        if (blockA != null && blockB != null) return (null, dispute.AttitudeA <= dispute.AttitudeB ? blockA : blockB);
+        return (blockA == null && (blockB != null || dispute.AttitudeA <= dispute.AttitudeB) ? a.Id : b.Id, "");
 
-        bool Mandate(CountryState government, EscalationAssessment? assessment) =>
-            forces[government.Id].Governance?.CanAuthorize != false && government.GovernmentSupport >= 45 &&
-            policy.Pressure + (policy.Demand is { Status: "Refused" } rejected && rejected.Issuer == government.Id
-                ? 10 * rejected.PerceivedOdds : 0) >= 72 + (assessment?.PoliticalCost ?? 0) + (government.Id == a.Id ? restraint.A : restraint.B) +
-                (forces[government.Id].Service?.Weariness ?? 0) / 2;
+        string? Block(CountryState government, EscalationAssessment? assessment, double caution)
+        {
+            var force = forces[government.Id];
+            if (force.Governance?.CanAuthorize == false) return "Authorization withheld";
+            if (PoliticalBacking(government) < 45) return "Insufficient political backing";
+            var margin = policy.Pressure - 72 + (policy.Demand is { Status: "Refused" } rejected &&
+                rejected.Issuer == government.Id ? 10 * rejected.PerceivedOdds : 0);
+            var cost = Deterrence(assessment?.PoliticalCost ?? 0, caution);
+            if (margin < cost) return "Deterrence";
+            return margin < cost + (force.Service?.Weariness ?? 0) / 2 ? "War weariness" : null;
+        }
     }
 
     private IEnumerable<ForeignResponse> Responses(DisputeState dispute,

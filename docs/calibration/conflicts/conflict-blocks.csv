@@ -1,0 +1,1263 @@
+seed,year,kind,reason,reviews
+42,2000,interstate,Assembly and supplies,3
+42,2000,interstate,Consultations,3
+42,2000,interstate,Deterrence,5
+42,2000,interstate,Insufficient pressure,15
+42,2000,interstate,Ultimatum pending,9
+42,2001,interstate,Authorization withheld,8
+42,2001,interstate,Consultations,3
+42,2001,interstate,Insufficient political backing,8
+42,2001,interstate,Insufficient pressure,16
+42,2001,interstate,Ultimatum pending,17
+42,2002,interstate,Assembly and supplies,1
+42,2002,interstate,Authorization withheld,26
+42,2002,interstate,Consultations,7
+42,2002,interstate,Insufficient pressure,77
+42,2002,interstate,Ultimatum pending,16
+42,2002,domestic,Insufficient pressure,4
+42,2003,interstate,Assembly and supplies,14
+42,2003,interstate,Authorization withheld,62
+42,2003,interstate,Consultations,15
+42,2003,interstate,Insufficient pressure,83
+42,2003,interstate,Ultimatum pending,48
+42,2003,domestic,Domestic stability,31
+42,2003,domestic,Insufficient pressure,108
+42,2004,interstate,Authorization withheld,59
+42,2004,interstate,Consultations,6
+42,2004,interstate,Insufficient pressure,36
+42,2004,interstate,Ultimatum pending,14
+42,2004,domestic,Domestic stability,48
+42,2004,domestic,Insufficient pressure,144
+42,2005,interstate,Authorization withheld,47
+42,2005,interstate,Consultations,8
+42,2005,interstate,Insufficient pressure,67
+42,2005,interstate,Ultimatum pending,31
+42,2005,domestic,Domestic stability,52
+42,2005,domestic,Insufficient pressure,13
+42,2006,interstate,Authorization withheld,84
+42,2006,interstate,Consultations,4
+42,2006,interstate,Insufficient pressure,17
+42,2006,interstate,Ultimatum pending,13
+42,2006,domestic,Domestic stability,4
+42,2006,domestic,Insufficient pressure,95
+42,2007,interstate,Authorization withheld,41
+42,2007,interstate,Consultations,6
+42,2007,interstate,Insufficient pressure,89
+42,2007,interstate,Ultimatum pending,18
+42,2007,domestic,Domestic stability,31
+42,2007,domestic,Insufficient pressure,151
+42,2008,interstate,Assembly and supplies,2
+42,2008,interstate,Authorization withheld,46
+42,2008,interstate,Consultations,5
+42,2008,interstate,Deterrence,3
+42,2008,interstate,Insufficient pressure,4
+42,2008,interstate,Ultimatum pending,25
+42,2008,domestic,Domestic stability,44
+42,2008,domestic,Insufficient pressure,35
+42,2009,interstate,Authorization withheld,40
+42,2009,interstate,Consultations,3
+42,2009,interstate,Insufficient pressure,17
+42,2009,interstate,Ultimatum pending,22
+42,2009,domestic,Insufficient pressure,42
+42,2010,interstate,Authorization withheld,21
+42,2010,interstate,Consultations,5
+42,2010,interstate,Deterrence,12
+42,2010,interstate,Insufficient pressure,75
+42,2010,interstate,Ultimatum pending,1
+42,2010,domestic,Insufficient pressure,8
+42,2011,interstate,Authorization withheld,41
+42,2011,interstate,Consultations,3
+42,2011,interstate,Ultimatum pending,8
+42,2011,domestic,Insufficient pressure,23
+42,2012,interstate,Authorization withheld,27
+42,2012,interstate,Consultations,4
+42,2012,interstate,Deterrence,4
+42,2012,interstate,Insufficient pressure,14
+42,2012,interstate,Ultimatum pending,16
+42,2012,domestic,Insufficient pressure,13
+42,2013,interstate,Consultations,2
+42,2013,interstate,Deterrence,17
+42,2013,interstate,Insufficient pressure,16
+42,2013,domestic,Crisis under review,1
+42,2013,domestic,Insufficient pressure,34
+42,2014,domestic,Insufficient pressure,84
+42,2016,domestic,Insufficient pressure,10
+42,2017,interstate,Insufficient pressure,2
+42,2018,interstate,Insufficient pressure,1
+42,2018,domestic,Crisis under review,1
+42,2018,domestic,Insufficient pressure,1
+42,2019,interstate,Insufficient pressure,13
+42,2019,interstate,Ultimatum pending,9
+42,2020,interstate,Insufficient pressure,17
+42,2021,interstate,Consultations,2
+42,2021,interstate,Insufficient pressure,10
+42,2021,interstate,Ultimatum pending,8
+42,2021,domestic,Insufficient pressure,3
+42,2022,interstate,Consultations,4
+42,2022,interstate,Insufficient political backing,3
+42,2022,interstate,Insufficient pressure,33
+42,2022,interstate,Ultimatum pending,18
+42,2022,domestic,Insufficient pressure,14
+42,2023,interstate,Consultations,1
+42,2023,interstate,Insufficient political backing,7
+42,2023,domestic,Domestic stability,5
+42,2023,domestic,Insufficient pressure,12
+42,2024,domestic,Domestic stability,2
+42,2024,domestic,Insufficient pressure,8
+42,2025,domestic,Insufficient pressure,1
+81,2001,interstate,Authorization withheld,9
+81,2001,interstate,Consultations,7
+81,2001,interstate,Insufficient pressure,58
+81,2001,interstate,Ultimatum pending,18
+81,2001,domestic,Insufficient pressure,26
+81,2002,interstate,Authorization withheld,19
+81,2002,interstate,Consultations,6
+81,2002,interstate,Insufficient pressure,70
+81,2002,interstate,Ultimatum pending,16
+81,2002,domestic,Insufficient pressure,58
+81,2003,interstate,Assembly and supplies,4
+81,2003,interstate,Consultations,4
+81,2003,interstate,Insufficient pressure,79
+81,2003,interstate,Ultimatum pending,13
+81,2003,domestic,Insufficient pressure,22
+81,2004,interstate,Assembly and supplies,10
+81,2004,interstate,Consultations,4
+81,2004,interstate,Insufficient pressure,42
+81,2004,interstate,Ultimatum pending,14
+81,2004,domestic,Domestic stability,18
+81,2004,domestic,Insufficient pressure,58
+81,2005,interstate,Assembly and supplies,8
+81,2005,interstate,Authorization withheld,12
+81,2005,interstate,Consultations,10
+81,2005,interstate,Deterrence,13
+81,2005,interstate,Insufficient pressure,82
+81,2005,interstate,Military feasibility,17
+81,2005,interstate,Ultimatum pending,51
+81,2005,interstate,War weariness,16
+81,2005,domestic,Domestic stability,66
+81,2005,domestic,Insufficient pressure,72
+81,2006,interstate,Authorization withheld,5
+81,2006,interstate,Consultations,6
+81,2006,interstate,Deterrence,24
+81,2006,interstate,Insufficient pressure,66
+81,2006,interstate,Ultimatum pending,25
+81,2006,domestic,Domestic stability,101
+81,2006,domestic,Insufficient pressure,60
+81,2007,interstate,Authorization withheld,65
+81,2007,interstate,Consultations,3
+81,2007,interstate,Insufficient pressure,23
+81,2007,interstate,Ultimatum pending,10
+81,2007,domestic,Domestic stability,78
+81,2007,domestic,Insufficient pressure,40
+81,2008,interstate,Authorization withheld,39
+81,2008,interstate,Consultations,8
+81,2008,interstate,Deterrence,19
+81,2008,interstate,Insufficient pressure,42
+81,2008,interstate,Ultimatum pending,17
+81,2008,domestic,Domestic stability,74
+81,2008,domestic,Insufficient pressure,83
+81,2009,interstate,Authorization withheld,20
+81,2009,interstate,Consultations,6
+81,2009,interstate,Deterrence,52
+81,2009,interstate,Insufficient pressure,39
+81,2009,interstate,Military feasibility,22
+81,2009,interstate,Ultimatum pending,34
+81,2009,domestic,Domestic stability,117
+81,2009,domestic,Insufficient pressure,52
+81,2010,interstate,Assembly and supplies,10
+81,2010,interstate,Authorization withheld,75
+81,2010,interstate,Consultations,4
+81,2010,interstate,Deterrence,13
+81,2010,interstate,Insufficient pressure,23
+81,2010,interstate,Military feasibility,29
+81,2010,interstate,Ultimatum pending,27
+81,2010,domestic,Domestic stability,57
+81,2010,domestic,Insufficient pressure,42
+81,2011,interstate,Assembly and supplies,9
+81,2011,interstate,Authorization withheld,75
+81,2011,interstate,Consultations,8
+81,2011,interstate,Deterrence,8
+81,2011,interstate,Insufficient pressure,31
+81,2011,interstate,Military feasibility,26
+81,2011,interstate,Ultimatum pending,39
+81,2011,domestic,Domestic stability,16
+81,2011,domestic,Insufficient pressure,87
+81,2012,interstate,Authorization withheld,89
+81,2012,interstate,Consultations,5
+81,2012,interstate,Deterrence,8
+81,2012,interstate,Insufficient pressure,12
+81,2012,interstate,Military feasibility,30
+81,2012,interstate,Ultimatum pending,26
+81,2012,domestic,Domestic stability,27
+81,2012,domestic,Insufficient pressure,42
+81,2013,interstate,Assembly and supplies,2
+81,2013,interstate,Authorization withheld,77
+81,2013,interstate,Consultations,8
+81,2013,interstate,Deterrence,17
+81,2013,interstate,Insufficient pressure,115
+81,2013,interstate,Military feasibility,6
+81,2013,interstate,Ultimatum pending,48
+81,2013,domestic,Domestic stability,52
+81,2014,interstate,Authorization withheld,38
+81,2014,interstate,Consultations,12
+81,2014,interstate,Deterrence,5
+81,2014,interstate,Insufficient pressure,108
+81,2014,interstate,Ultimatum pending,18
+81,2014,domestic,Domestic stability,17
+81,2014,domestic,Insufficient pressure,48
+81,2015,interstate,Assembly and supplies,5
+81,2015,interstate,Consultations,2
+81,2015,interstate,Deterrence,11
+81,2015,interstate,Insufficient pressure,64
+81,2015,interstate,Military feasibility,13
+81,2015,interstate,Ultimatum pending,9
+81,2015,domestic,Insufficient pressure,68
+81,2016,interstate,Assembly and supplies,5
+81,2016,interstate,Authorization withheld,35
+81,2016,interstate,Consultations,1
+81,2016,interstate,Deterrence,14
+81,2016,interstate,Insufficient pressure,12
+81,2016,interstate,Military feasibility,21
+81,2016,interstate,Ultimatum pending,18
+81,2016,domestic,Domestic stability,36
+81,2016,domestic,Insufficient pressure,37
+81,2017,interstate,Authorization withheld,37
+81,2017,interstate,Consultations,2
+81,2017,interstate,Deterrence,4
+81,2017,interstate,Insufficient pressure,4
+81,2017,interstate,Military feasibility,8
+81,2017,interstate,Ultimatum pending,9
+81,2017,domestic,Domestic stability,57
+81,2017,domestic,Insufficient pressure,39
+81,2018,interstate,Authorization withheld,39
+81,2018,interstate,Consultations,4
+81,2018,interstate,Crisis under review,1
+81,2018,interstate,Insufficient pressure,6
+81,2018,interstate,Ultimatum pending,17
+81,2018,domestic,Domestic stability,52
+81,2019,interstate,Assembly and supplies,4
+81,2019,interstate,Authorization withheld,52
+81,2019,interstate,Consultations,7
+81,2019,interstate,Insufficient political backing,12
+81,2019,interstate,Insufficient pressure,5
+81,2019,interstate,Ultimatum pending,14
+81,2019,domestic,Domestic stability,52
+81,2019,domestic,Insufficient pressure,7
+81,2020,interstate,Authorization withheld,36
+81,2020,interstate,Consultations,4
+81,2020,interstate,Insufficient pressure,8
+81,2020,interstate,Ultimatum pending,4
+81,2020,domestic,Domestic stability,22
+81,2020,domestic,Insufficient pressure,17
+81,2021,interstate,Consultations,2
+81,2021,interstate,Insufficient pressure,18
+81,2021,interstate,Ultimatum pending,8
+81,2021,domestic,Insufficient pressure,19
+81,2022,interstate,Insufficient pressure,3
+81,2022,domestic,Insufficient pressure,13
+81,2023,interstate,Insufficient pressure,13
+81,2024,interstate,Insufficient pressure,7
+81,2025,interstate,Consultations,2
+81,2025,interstate,Insufficient pressure,6
+81,2025,interstate,Ultimatum pending,9
+81,2025,domestic,Insufficient pressure,6
+311,2000,interstate,Consultations,1
+311,2000,interstate,Insufficient pressure,5
+311,2000,interstate,Ultimatum pending,9
+311,2001,interstate,Assembly and supplies,2
+311,2001,interstate,Consultations,14
+311,2001,interstate,Insufficient pressure,64
+311,2001,interstate,Ultimatum pending,14
+311,2002,interstate,Consultations,16
+311,2002,interstate,Insufficient pressure,110
+311,2002,interstate,Ultimatum pending,4
+311,2002,domestic,Insufficient pressure,13
+311,2003,interstate,Authorization withheld,21
+311,2003,interstate,Consultations,7
+311,2003,interstate,Insufficient pressure,132
+311,2003,interstate,Ultimatum pending,43
+311,2003,domestic,Insufficient pressure,9
+311,2004,interstate,Assembly and supplies,4
+311,2004,interstate,Authorization withheld,31
+311,2004,interstate,Consultations,4
+311,2004,interstate,Deterrence,4
+311,2004,interstate,Insufficient pressure,85
+311,2004,interstate,Ultimatum pending,14
+311,2004,domestic,Insufficient pressure,23
+311,2005,interstate,Assembly and supplies,7
+311,2005,interstate,Authorization withheld,16
+311,2005,interstate,Consultations,7
+311,2005,interstate,Deterrence,3
+311,2005,interstate,Insufficient pressure,42
+311,2005,interstate,Ultimatum pending,26
+311,2005,domestic,Insufficient pressure,85
+311,2006,interstate,Assembly and supplies,7
+311,2006,interstate,Authorization withheld,35
+311,2006,interstate,Consultations,1
+311,2006,interstate,Insufficient pressure,13
+311,2006,interstate,Ultimatum pending,12
+311,2006,domestic,Insufficient pressure,109
+311,2007,interstate,Authorization withheld,38
+311,2007,interstate,Insufficient pressure,8
+311,2007,interstate,Ultimatum pending,9
+311,2007,domestic,Insufficient pressure,84
+311,2008,interstate,Authorization withheld,40
+311,2008,interstate,Consultations,2
+311,2008,interstate,Insufficient pressure,28
+311,2008,interstate,Ultimatum pending,17
+311,2008,domestic,Insufficient pressure,35
+311,2009,interstate,Authorization withheld,39
+311,2009,interstate,Consultations,2
+311,2009,interstate,Insufficient pressure,18
+311,2009,interstate,Ultimatum pending,18
+311,2009,domestic,Insufficient pressure,59
+311,2010,interstate,Authorization withheld,40
+311,2010,interstate,Consultations,2
+311,2010,interstate,Insufficient pressure,55
+311,2010,interstate,Ultimatum pending,31
+311,2010,domestic,Domestic stability,12
+311,2010,domestic,Insufficient pressure,121
+311,2011,interstate,Authorization withheld,43
+311,2011,interstate,Insufficient pressure,13
+311,2011,interstate,Military feasibility,4
+311,2011,interstate,Ultimatum pending,13
+311,2011,domestic,Insufficient pressure,45
+311,2012,interstate,Authorization withheld,30
+311,2012,interstate,Insufficient pressure,17
+311,2012,interstate,Ultimatum pending,18
+311,2012,domestic,Crisis under review,5
+311,2012,domestic,Domestic stability,60
+311,2012,domestic,Insufficient pressure,13
+311,2013,interstate,Authorization withheld,4
+311,2013,interstate,Consultations,4
+311,2013,interstate,Crisis under review,4
+311,2013,interstate,Deterrence,6
+311,2013,interstate,Insufficient pressure,51
+311,2013,interstate,Ultimatum pending,13
+311,2013,domestic,Insufficient pressure,24
+311,2014,interstate,Authorization withheld,40
+311,2014,interstate,Consultations,11
+311,2014,interstate,Insufficient pressure,80
+311,2014,interstate,Ultimatum pending,12
+311,2014,domestic,Insufficient pressure,23
+311,2015,interstate,Authorization withheld,43
+311,2015,interstate,Consultations,5
+311,2015,interstate,Deterrence,5
+311,2015,interstate,Insufficient pressure,21
+311,2015,interstate,Ultimatum pending,13
+311,2015,domestic,Insufficient pressure,30
+311,2016,interstate,Authorization withheld,48
+311,2016,interstate,Consultations,3
+311,2016,interstate,Insufficient pressure,19
+311,2016,interstate,Ultimatum pending,5
+311,2016,domestic,Domestic stability,9
+311,2016,domestic,Insufficient pressure,19
+311,2017,interstate,Assembly and supplies,4
+311,2017,interstate,Authorization withheld,39
+311,2017,interstate,Consultations,4
+311,2017,interstate,Deterrence,8
+311,2017,interstate,Insufficient pressure,18
+311,2017,interstate,Military feasibility,4
+311,2017,interstate,Ultimatum pending,18
+311,2017,domestic,Domestic stability,11
+311,2017,domestic,Insufficient pressure,1
+311,2018,interstate,Authorization withheld,9
+311,2018,interstate,Consultations,8
+311,2018,interstate,Insufficient pressure,91
+311,2018,interstate,Ultimatum pending,18
+311,2018,domestic,Domestic stability,3
+311,2018,domestic,Insufficient pressure,2
+311,2019,interstate,Authorization withheld,43
+311,2019,interstate,Consultations,1
+311,2019,interstate,Insufficient pressure,9
+311,2019,interstate,Ultimatum pending,18
+311,2019,domestic,Insufficient pressure,8
+311,2020,interstate,Authorization withheld,52
+311,2020,domestic,Domestic stability,8
+311,2020,domestic,Insufficient pressure,16
+311,2021,interstate,Authorization withheld,5
+311,2021,interstate,Consultations,2
+311,2021,interstate,Insufficient political backing,38
+311,2021,interstate,Ultimatum pending,8
+311,2021,domestic,Domestic stability,11
+311,2021,domestic,Insufficient pressure,2
+311,2022,interstate,Authorization withheld,14
+311,2022,interstate,Consultations,2
+311,2022,interstate,Insufficient political backing,15
+311,2022,interstate,Insufficient pressure,12
+311,2022,interstate,Ultimatum pending,9
+311,2022,domestic,Domestic stability,11
+311,2022,domestic,Insufficient pressure,5
+311,2023,interstate,Authorization withheld,21
+311,2023,interstate,Insufficient pressure,31
+311,2023,domestic,Domestic stability,5
+311,2023,domestic,Insufficient pressure,10
+311,2024,interstate,Insufficient political backing,22
+311,2024,interstate,Insufficient pressure,22
+311,2024,interstate,Ultimatum pending,8
+311,2024,domestic,Insufficient pressure,1
+311,2025,interstate,Consultations,4
+311,2025,interstate,Insufficient political backing,40
+311,2025,interstate,Insufficient pressure,8
+311,2025,interstate,Ultimatum pending,9
+763,2000,interstate,Assembly and supplies,8
+763,2000,interstate,Insufficient pressure,26
+763,2000,interstate,Ultimatum pending,9
+763,2001,interstate,Assembly and supplies,8
+763,2001,interstate,Consultations,8
+763,2001,interstate,Deterrence,7
+763,2001,interstate,Insufficient pressure,71
+763,2001,interstate,Ultimatum pending,18
+763,2001,domestic,Insufficient pressure,13
+763,2002,interstate,Assembly and supplies,4
+763,2002,interstate,Authorization withheld,42
+763,2002,interstate,Consultations,23
+763,2002,interstate,Deterrence,7
+763,2002,interstate,Insufficient pressure,98
+763,2002,interstate,Military feasibility,3
+763,2002,interstate,Ultimatum pending,36
+763,2002,domestic,Insufficient pressure,22
+763,2003,interstate,Assembly and supplies,5
+763,2003,interstate,Authorization withheld,51
+763,2003,interstate,Consultations,5
+763,2003,interstate,Insufficient pressure,27
+763,2003,interstate,Ultimatum pending,18
+763,2003,domestic,Insufficient pressure,35
+763,2004,interstate,Authorization withheld,27
+763,2004,interstate,Consultations,1
+763,2004,interstate,Deterrence,13
+763,2004,interstate,Insufficient pressure,57
+763,2004,interstate,Ultimatum pending,34
+763,2004,domestic,Insufficient pressure,36
+763,2005,interstate,Authorization withheld,39
+763,2005,interstate,Consultations,3
+763,2005,interstate,Insufficient pressure,38
+763,2005,interstate,Ultimatum pending,26
+763,2005,domestic,Insufficient pressure,63
+763,2006,interstate,Authorization withheld,22
+763,2006,interstate,Insufficient pressure,6
+763,2006,interstate,Ultimatum pending,8
+763,2006,domestic,Insufficient pressure,118
+763,2007,interstate,Insufficient pressure,9
+763,2007,interstate,Ultimatum pending,9
+763,2007,domestic,Domestic stability,9
+763,2007,domestic,Insufficient pressure,86
+763,2008,interstate,Authorization withheld,52
+763,2008,interstate,Consultations,1
+763,2008,interstate,Deterrence,4
+763,2008,interstate,Insufficient pressure,4
+763,2008,interstate,Ultimatum pending,8
+763,2008,domestic,Insufficient pressure,52
+763,2009,interstate,Authorization withheld,5
+763,2009,interstate,Insufficient pressure,3
+763,2009,interstate,Ultimatum pending,8
+763,2009,domestic,Domestic stability,9
+763,2009,domestic,Insufficient pressure,143
+763,2010,interstate,Consultations,1
+763,2010,interstate,Insufficient pressure,5
+763,2010,interstate,Ultimatum pending,8
+763,2010,domestic,Domestic stability,5
+763,2010,domestic,Insufficient pressure,70
+763,2011,domestic,Insufficient pressure,36
+763,2012,domestic,Domestic stability,5
+763,2012,domestic,Insufficient pressure,24
+763,2013,domestic,Domestic stability,1
+763,2013,domestic,Insufficient pressure,14
+763,2014,domestic,Domestic stability,6
+763,2014,domestic,Insufficient pressure,11
+763,2015,interstate,Authorization withheld,4
+763,2015,interstate,Consultations,5
+763,2015,interstate,Insufficient pressure,21
+763,2015,interstate,Ultimatum pending,9
+763,2015,domestic,Domestic stability,9
+763,2015,domestic,Insufficient pressure,11
+763,2016,domestic,Domestic stability,7
+763,2016,domestic,Insufficient pressure,25
+763,2017,interstate,Authorization withheld,8
+763,2017,interstate,Consultations,2
+763,2017,interstate,Insufficient pressure,16
+763,2017,interstate,Ultimatum pending,18
+763,2017,domestic,Domestic stability,9
+763,2017,domestic,Insufficient pressure,23
+763,2018,interstate,Authorization withheld,12
+763,2018,interstate,Consultations,6
+763,2018,interstate,Insufficient pressure,39
+763,2018,domestic,Domestic stability,9
+763,2018,domestic,Insufficient pressure,12
+763,2019,interstate,Consultations,2
+763,2019,interstate,Insufficient pressure,7
+763,2019,interstate,Ultimatum pending,9
+763,2019,domestic,Domestic stability,8
+763,2019,domestic,Insufficient pressure,15
+763,2020,interstate,Insufficient pressure,8
+763,2020,domestic,Domestic stability,8
+763,2020,domestic,Insufficient pressure,4
+763,2021,interstate,Insufficient pressure,5
+763,2021,domestic,Domestic stability,1
+763,2021,domestic,Insufficient pressure,16
+763,2022,domestic,Insufficient pressure,42
+763,2023,domestic,Insufficient pressure,22
+763,2024,domestic,Insufficient pressure,12
+763,2025,domestic,Insufficient pressure,6
+914,2001,interstate,Authorization withheld,3
+914,2001,interstate,Consultations,1
+914,2001,interstate,Insufficient pressure,8
+914,2001,interstate,Ultimatum pending,18
+914,2001,domestic,Insufficient pressure,57
+914,2002,interstate,Assembly and supplies,11
+914,2002,interstate,Authorization withheld,4
+914,2002,interstate,Consultations,2
+914,2002,interstate,Insufficient pressure,12
+914,2002,interstate,Ultimatum pending,17
+914,2002,domestic,Insufficient pressure,92
+914,2003,interstate,Assembly and supplies,5
+914,2003,interstate,Authorization withheld,16
+914,2003,interstate,Consultations,11
+914,2003,interstate,Insufficient political backing,16
+914,2003,interstate,Insufficient pressure,42
+914,2003,interstate,Ultimatum pending,29
+914,2003,domestic,Insufficient pressure,62
+914,2004,interstate,Assembly and supplies,11
+914,2004,interstate,Authorization withheld,37
+914,2004,interstate,Consultations,9
+914,2004,interstate,Insufficient political backing,8
+914,2004,interstate,Insufficient pressure,34
+914,2004,interstate,Ultimatum pending,18
+914,2004,domestic,Domestic stability,6
+914,2004,domestic,Insufficient pressure,100
+914,2005,interstate,Assembly and supplies,10
+914,2005,interstate,Authorization withheld,44
+914,2005,interstate,Consultations,13
+914,2005,interstate,Insufficient pressure,78
+914,2005,interstate,Ultimatum pending,13
+914,2005,domestic,Domestic stability,68
+914,2005,domestic,Insufficient pressure,88
+914,2006,interstate,Assembly and supplies,4
+914,2006,interstate,Authorization withheld,35
+914,2006,interstate,Consultations,20
+914,2006,interstate,Insufficient political backing,4
+914,2006,interstate,Insufficient pressure,131
+914,2006,interstate,Ultimatum pending,26
+914,2006,interstate,War weariness,1
+914,2006,domestic,Domestic stability,48
+914,2006,domestic,Insufficient pressure,123
+914,2007,interstate,Authorization withheld,8
+914,2007,interstate,Consultations,16
+914,2007,interstate,Deterrence,48
+914,2007,interstate,Insufficient political backing,23
+914,2007,interstate,Insufficient pressure,39
+914,2007,interstate,Ultimatum pending,14
+914,2007,interstate,War weariness,8
+914,2007,domestic,Domestic stability,29
+914,2007,domestic,Insufficient pressure,147
+914,2008,interstate,Consultations,7
+914,2008,interstate,Deterrence,37
+914,2008,interstate,Insufficient political backing,65
+914,2008,interstate,Insufficient pressure,4
+914,2008,interstate,Ultimatum pending,13
+914,2008,domestic,Domestic stability,52
+914,2008,domestic,Insufficient pressure,115
+914,2009,interstate,Assembly and supplies,1
+914,2009,interstate,Consultations,5
+914,2009,interstate,Deterrence,4
+914,2009,interstate,Insufficient political backing,8
+914,2009,interstate,Insufficient pressure,40
+914,2009,domestic,Domestic stability,35
+914,2010,interstate,Consultations,3
+914,2010,interstate,Insufficient political backing,4
+914,2010,interstate,Insufficient pressure,58
+914,2010,interstate,Ultimatum pending,9
+914,2010,domestic,Insufficient pressure,23
+914,2011,interstate,Consultations,3
+914,2011,interstate,Insufficient political backing,45
+914,2011,interstate,Insufficient pressure,4
+914,2011,domestic,Insufficient pressure,9
+914,2012,interstate,Consultations,4
+914,2012,interstate,Deterrence,13
+914,2012,interstate,Insufficient political backing,24
+914,2012,interstate,Insufficient pressure,12
+914,2012,interstate,Ultimatum pending,17
+914,2013,interstate,Consultations,3
+914,2013,interstate,Insufficient pressure,36
+914,2013,interstate,Ultimatum pending,9
+914,2013,domestic,Insufficient pressure,21
+914,2014,interstate,Consultations,5
+914,2014,interstate,Insufficient pressure,25
+914,2014,domestic,Insufficient pressure,68
+914,2015,interstate,Insufficient pressure,5
+914,2015,domestic,Insufficient pressure,42
+914,2016,interstate,Consultations,2
+914,2016,interstate,Insufficient pressure,12
+914,2016,domestic,Insufficient pressure,3
+914,2017,interstate,Consultations,14
+914,2017,interstate,Insufficient pressure,57
+914,2017,interstate,Ultimatum pending,8
+914,2018,interstate,Assembly and supplies,1
+914,2018,interstate,Authorization withheld,4
+914,2018,interstate,Consultations,3
+914,2018,interstate,Insufficient political backing,8
+914,2018,interstate,Insufficient pressure,27
+914,2018,interstate,Ultimatum pending,9
+914,2018,domestic,Insufficient pressure,38
+914,2019,domestic,Insufficient pressure,46
+914,2020,domestic,Insufficient pressure,7
+914,2021,domestic,Insufficient pressure,2
+914,2023,interstate,Assembly and supplies,2
+914,2023,interstate,Consultations,1
+914,2023,interstate,Deterrence,3
+914,2023,interstate,Insufficient pressure,4
+914,2023,interstate,Military feasibility,3
+914,2023,interstate,Ultimatum pending,9
+914,2024,interstate,Assembly and supplies,1
+914,2024,interstate,Consultations,3
+914,2024,interstate,Deterrence,24
+914,2024,interstate,Insufficient pressure,21
+914,2024,interstate,Military feasibility,8
+914,2024,interstate,Ultimatum pending,8
+914,2025,interstate,Ultimatum pending,4
+914,2025,domestic,Insufficient pressure,29
+1536,2000,interstate,Consultations,1
+1536,2000,interstate,Insufficient pressure,27
+1536,2000,interstate,Ultimatum pending,17
+1536,2001,interstate,Assembly and supplies,8
+1536,2001,interstate,Authorization withheld,5
+1536,2001,interstate,Consultations,4
+1536,2001,interstate,Deterrence,12
+1536,2001,interstate,Insufficient pressure,79
+1536,2001,interstate,Ultimatum pending,17
+1536,2002,interstate,Assembly and supplies,7
+1536,2002,interstate,Authorization withheld,39
+1536,2002,interstate,Consultations,6
+1536,2002,interstate,Deterrence,8
+1536,2002,interstate,Insufficient pressure,51
+1536,2002,interstate,Ultimatum pending,26
+1536,2003,interstate,Assembly and supplies,4
+1536,2003,interstate,Authorization withheld,40
+1536,2003,interstate,Consultations,2
+1536,2003,interstate,Insufficient pressure,15
+1536,2003,interstate,Ultimatum pending,26
+1536,2003,domestic,Insufficient pressure,39
+1536,2004,interstate,Assembly and supplies,13
+1536,2004,interstate,Authorization withheld,72
+1536,2004,interstate,Consultations,9
+1536,2004,interstate,Insufficient political backing,3
+1536,2004,interstate,Insufficient pressure,114
+1536,2004,interstate,Ultimatum pending,36
+1536,2004,domestic,Insufficient pressure,48
+1536,2005,interstate,Authorization withheld,131
+1536,2005,interstate,Consultations,17
+1536,2005,interstate,Deterrence,8
+1536,2005,interstate,Insufficient pressure,76
+1536,2005,interstate,Ultimatum pending,50
+1536,2005,domestic,Domestic stability,14
+1536,2005,domestic,Insufficient pressure,53
+1536,2006,interstate,Authorization withheld,181
+1536,2006,interstate,Consultations,14
+1536,2006,interstate,Deterrence,4
+1536,2006,interstate,Insufficient political backing,4
+1536,2006,interstate,Insufficient pressure,45
+1536,2006,interstate,Military feasibility,26
+1536,2006,interstate,Ultimatum pending,43
+1536,2006,domestic,Domestic stability,43
+1536,2006,domestic,Insufficient pressure,29
+1536,2007,interstate,Authorization withheld,157
+1536,2007,interstate,Consultations,17
+1536,2007,interstate,Deterrence,12
+1536,2007,interstate,Insufficient political backing,16
+1536,2007,interstate,Insufficient pressure,55
+1536,2007,interstate,Military feasibility,23
+1536,2007,interstate,Ultimatum pending,33
+1536,2007,interstate,War weariness,8
+1536,2007,domestic,Domestic stability,21
+1536,2007,domestic,Insufficient pressure,73
+1536,2008,interstate,Assembly and supplies,8
+1536,2008,interstate,Authorization withheld,89
+1536,2008,interstate,Consultations,13
+1536,2008,interstate,Deterrence,22
+1536,2008,interstate,Insufficient political backing,33
+1536,2008,interstate,Insufficient pressure,21
+1536,2008,interstate,Military feasibility,15
+1536,2008,interstate,Ultimatum pending,39
+1536,2008,interstate,War weariness,7
+1536,2008,domestic,Domestic stability,39
+1536,2008,domestic,Insufficient pressure,43
+1536,2009,interstate,Assembly and supplies,8
+1536,2009,interstate,Authorization withheld,63
+1536,2009,interstate,Consultations,10
+1536,2009,interstate,Deterrence,12
+1536,2009,interstate,Insufficient political backing,43
+1536,2009,interstate,Insufficient pressure,43
+1536,2009,interstate,Military feasibility,26
+1536,2009,interstate,Ultimatum pending,43
+1536,2009,interstate,War weariness,20
+1536,2009,domestic,Domestic stability,43
+1536,2009,domestic,Insufficient pressure,87
+1536,2010,interstate,Authorization withheld,80
+1536,2010,interstate,Consultations,10
+1536,2010,interstate,Deterrence,25
+1536,2010,interstate,Insufficient political backing,20
+1536,2010,interstate,Insufficient pressure,21
+1536,2010,interstate,Military feasibility,1
+1536,2010,interstate,Ultimatum pending,44
+1536,2010,interstate,War weariness,8
+1536,2010,domestic,Domestic stability,5
+1536,2010,domestic,Insufficient pressure,1
+1536,2011,interstate,Authorization withheld,31
+1536,2011,interstate,Consultations,11
+1536,2011,interstate,Deterrence,19
+1536,2011,interstate,Insufficient political backing,39
+1536,2011,interstate,Insufficient pressure,22
+1536,2011,interstate,Ultimatum pending,9
+1536,2011,interstate,War weariness,16
+1536,2011,domestic,Insufficient pressure,16
+1536,2012,interstate,Authorization withheld,21
+1536,2012,interstate,Consultations,7
+1536,2012,interstate,Insufficient political backing,40
+1536,2012,interstate,Insufficient pressure,23
+1536,2012,interstate,Ultimatum pending,26
+1536,2012,domestic,Insufficient pressure,29
+1536,2013,interstate,Authorization withheld,12
+1536,2013,interstate,Consultations,6
+1536,2013,interstate,Insufficient political backing,45
+1536,2013,interstate,Insufficient pressure,50
+1536,2013,interstate,Ultimatum pending,4
+1536,2013,domestic,Insufficient pressure,11
+1536,2014,interstate,Authorization withheld,28
+1536,2014,interstate,Consultations,4
+1536,2014,interstate,Insufficient political backing,16
+1536,2014,interstate,Ultimatum pending,4
+1536,2014,domestic,Insufficient pressure,5
+1536,2015,interstate,Authorization withheld,34
+1536,2015,interstate,Consultations,10
+1536,2015,interstate,Insufficient political backing,8
+1536,2015,interstate,Insufficient pressure,35
+1536,2015,interstate,Ultimatum pending,8
+1536,2015,domestic,Crisis under review,1
+1536,2015,domestic,Domestic stability,1
+1536,2016,interstate,Consultations,7
+1536,2016,interstate,Insufficient political backing,40
+1536,2016,interstate,Insufficient pressure,10
+1536,2016,interstate,Ultimatum pending,18
+1536,2016,domestic,Insufficient pressure,40
+1536,2017,interstate,Consultations,2
+1536,2017,interstate,Insufficient political backing,24
+1536,2017,interstate,Insufficient pressure,4
+1536,2017,domestic,Insufficient pressure,3
+1536,2018,interstate,Insufficient pressure,4
+1536,2018,interstate,Ultimatum pending,9
+1536,2018,domestic,Insufficient pressure,5
+1536,2019,domestic,Domestic stability,3
+1536,2019,domestic,Insufficient pressure,16
+1536,2020,domestic,Domestic stability,9
+1536,2020,domestic,Insufficient pressure,3
+1536,2021,interstate,Insufficient pressure,4
+1536,2021,domestic,Domestic stability,4
+1536,2021,domestic,Insufficient pressure,1
+1536,2022,domestic,Insufficient pressure,2
+1536,2023,interstate,Crisis under review,1
+1536,2023,interstate,Insufficient pressure,1
+1536,2023,interstate,Ultimatum pending,1
+1536,2023,domestic,Insufficient pressure,1
+1536,2024,interstate,Authorization withheld,1
+2000,2001,interstate,Assembly and supplies,1
+2000,2001,interstate,Authorization withheld,3
+2000,2001,interstate,Consultations,3
+2000,2001,interstate,Deterrence,4
+2000,2001,interstate,Insufficient pressure,13
+2000,2001,interstate,Ultimatum pending,26
+2000,2001,domestic,Insufficient pressure,18
+2000,2002,interstate,Assembly and supplies,12
+2000,2002,interstate,Authorization withheld,21
+2000,2002,interstate,Consultations,4
+2000,2002,interstate,Deterrence,8
+2000,2002,interstate,Insufficient pressure,28
+2000,2002,interstate,Ultimatum pending,27
+2000,2002,domestic,Insufficient pressure,78
+2000,2003,interstate,Assembly and supplies,4
+2000,2003,interstate,Consultations,5
+2000,2003,interstate,Insufficient pressure,73
+2000,2003,interstate,Ultimatum pending,4
+2000,2003,domestic,Insufficient pressure,123
+2000,2004,interstate,Assembly and supplies,18
+2000,2004,interstate,Authorization withheld,5
+2000,2004,interstate,Consultations,9
+2000,2004,interstate,Insufficient pressure,115
+2000,2004,interstate,Ultimatum pending,13
+2000,2004,domestic,Insufficient pressure,13
+2000,2005,interstate,Assembly and supplies,8
+2000,2005,interstate,Authorization withheld,18
+2000,2005,interstate,Consultations,2
+2000,2005,interstate,Insufficient pressure,28
+2000,2005,interstate,Military feasibility,8
+2000,2005,interstate,Ultimatum pending,34
+2000,2005,domestic,Insufficient pressure,3
+2000,2006,interstate,Authorization withheld,34
+2000,2006,interstate,Consultations,4
+2000,2006,interstate,Deterrence,4
+2000,2006,interstate,Insufficient pressure,45
+2000,2006,interstate,Ultimatum pending,17
+2000,2006,domestic,Insufficient pressure,19
+2000,2007,interstate,Consultations,3
+2000,2007,interstate,Deterrence,13
+2000,2007,interstate,Insufficient pressure,30
+2000,2007,interstate,Ultimatum pending,9
+2000,2008,interstate,Insufficient pressure,2
+2000,2008,domestic,Insufficient pressure,39
+2000,2009,interstate,Insufficient pressure,7
+2000,2009,interstate,Ultimatum pending,4
+2000,2009,domestic,Crisis under review,1
+2000,2009,domestic,Insufficient pressure,65
+2000,2010,interstate,Authorization withheld,16
+2000,2010,interstate,Consultations,3
+2000,2010,interstate,Insufficient pressure,8
+2000,2010,interstate,Ultimatum pending,5
+2000,2010,domestic,Domestic stability,3
+2000,2010,domestic,Insufficient pressure,18
+2000,2011,domestic,Insufficient pressure,16
+2000,2012,domestic,Insufficient pressure,30
+2000,2013,domestic,Insufficient pressure,7
+2000,2014,interstate,Consultations,5
+2000,2014,interstate,Insufficient pressure,25
+2000,2014,interstate,Ultimatum pending,18
+2000,2014,domestic,Insufficient pressure,1
+2000,2015,interstate,Authorization withheld,9
+2000,2015,interstate,Consultations,9
+2000,2015,interstate,Insufficient pressure,47
+2000,2015,interstate,Ultimatum pending,9
+2000,2015,domestic,Domestic stability,31
+2000,2015,domestic,Insufficient pressure,22
+2000,2016,interstate,Consultations,11
+2000,2016,interstate,Insufficient pressure,42
+2000,2016,domestic,Domestic stability,30
+2000,2016,domestic,Insufficient pressure,12
+2000,2017,interstate,Consultations,1
+2000,2017,interstate,Insufficient pressure,3
+2000,2017,domestic,Insufficient pressure,20
+2000,2018,interstate,Authorization withheld,30
+2000,2018,interstate,Consultations,9
+2000,2018,interstate,Insufficient pressure,41
+2000,2018,interstate,Ultimatum pending,8
+2000,2018,domestic,Insufficient pressure,23
+2000,2019,interstate,Authorization withheld,55
+2000,2019,interstate,Consultations,11
+2000,2019,interstate,Insufficient pressure,31
+2000,2019,interstate,Ultimatum pending,27
+2000,2019,domestic,Domestic stability,3
+2000,2019,domestic,Insufficient pressure,15
+2000,2020,interstate,Authorization withheld,42
+2000,2020,interstate,Consultations,1
+2000,2020,interstate,Deterrence,5
+2000,2020,interstate,Insufficient pressure,7
+2000,2020,interstate,Ultimatum pending,17
+2000,2020,domestic,Domestic stability,9
+2000,2020,domestic,Insufficient pressure,12
+2000,2021,interstate,Authorization withheld,52
+2000,2021,interstate,Consultations,10
+2000,2021,interstate,Deterrence,5
+2000,2021,interstate,Insufficient political backing,3
+2000,2021,interstate,Insufficient pressure,45
+2000,2021,interstate,Ultimatum pending,9
+2000,2021,domestic,Domestic stability,6
+2000,2021,domestic,Insufficient pressure,1
+2000,2022,interstate,Authorization withheld,44
+2000,2022,interstate,Consultations,3
+2000,2022,interstate,Deterrence,8
+2000,2022,interstate,Insufficient pressure,30
+2000,2022,interstate,Ultimatum pending,8
+2000,2022,domestic,Insufficient pressure,22
+2000,2023,interstate,Authorization withheld,34
+2000,2023,interstate,Insufficient pressure,9
+2000,2023,interstate,Ultimatum pending,9
+2000,2023,domestic,Insufficient pressure,1
+2000,2024,interstate,Insufficient pressure,45
+2000,2024,domestic,Insufficient pressure,4
+2000,2025,interstate,Ultimatum pending,1
+2000,2025,domestic,Insufficient pressure,4
+2026,2000,interstate,Deterrence,4
+2026,2000,interstate,Insufficient pressure,5
+2026,2000,interstate,Ultimatum pending,9
+2026,2001,interstate,Assembly and supplies,3
+2026,2001,interstate,Consultations,9
+2026,2001,interstate,Deterrence,8
+2026,2001,interstate,Insufficient pressure,68
+2026,2001,interstate,Ultimatum pending,18
+2026,2002,interstate,Authorization withheld,61
+2026,2002,interstate,Consultations,15
+2026,2002,interstate,Deterrence,4
+2026,2002,interstate,Insufficient political backing,20
+2026,2002,interstate,Insufficient pressure,56
+2026,2002,interstate,Ultimatum pending,21
+2026,2002,domestic,Insufficient pressure,61
+2026,2003,interstate,Assembly and supplies,2
+2026,2003,interstate,Authorization withheld,72
+2026,2003,interstate,Consultations,12
+2026,2003,interstate,Insufficient political backing,19
+2026,2003,interstate,Insufficient pressure,36
+2026,2003,interstate,Ultimatum pending,31
+2026,2003,domestic,Insufficient pressure,108
+2026,2004,interstate,Authorization withheld,55
+2026,2004,interstate,Consultations,9
+2026,2004,interstate,Insufficient political backing,24
+2026,2004,interstate,Insufficient pressure,8
+2026,2004,interstate,Ultimatum pending,24
+2026,2004,domestic,Insufficient pressure,93
+2026,2005,interstate,Assembly and supplies,4
+2026,2005,interstate,Authorization withheld,55
+2026,2005,interstate,Consultations,17
+2026,2005,interstate,Deterrence,8
+2026,2005,interstate,Insufficient pressure,85
+2026,2005,interstate,Ultimatum pending,26
+2026,2005,domestic,Domestic stability,9
+2026,2005,domestic,Insufficient pressure,94
+2026,2006,interstate,Authorization withheld,34
+2026,2006,interstate,Consultations,15
+2026,2006,interstate,Insufficient political backing,28
+2026,2006,interstate,Insufficient pressure,100
+2026,2006,interstate,Ultimatum pending,9
+2026,2006,domestic,Domestic stability,65
+2026,2006,domestic,Insufficient pressure,34
+2026,2007,interstate,Assembly and supplies,1
+2026,2007,interstate,Authorization withheld,11
+2026,2007,interstate,Consultations,3
+2026,2007,interstate,Insufficient pressure,20
+2026,2007,interstate,Ultimatum pending,9
+2026,2007,domestic,Domestic stability,26
+2026,2007,domestic,Insufficient pressure,39
+2026,2008,interstate,Assembly and supplies,5
+2026,2008,interstate,Authorization withheld,4
+2026,2008,interstate,Consultations,1
+2026,2008,interstate,Insufficient pressure,34
+2026,2008,interstate,Ultimatum pending,26
+2026,2008,domestic,Domestic stability,25
+2026,2008,domestic,Insufficient pressure,43
+2026,2009,interstate,Insufficient pressure,1
+2026,2009,domestic,Domestic stability,13
+2026,2009,domestic,Insufficient pressure,28
+2026,2010,interstate,Insufficient pressure,19
+2026,2010,interstate,Ultimatum pending,9
+2026,2010,domestic,Insufficient pressure,22
+2026,2011,interstate,Assembly and supplies,1
+2026,2011,interstate,Consultations,6
+2026,2011,interstate,Deterrence,3
+2026,2011,interstate,Insufficient pressure,40
+2026,2011,interstate,Military feasibility,4
+2026,2011,interstate,Ultimatum pending,18
+2026,2011,domestic,Domestic stability,1
+2026,2011,domestic,Insufficient pressure,9
+2026,2012,interstate,Assembly and supplies,1
+2026,2012,interstate,Authorization withheld,22
+2026,2012,interstate,Consultations,2
+2026,2012,interstate,Deterrence,4
+2026,2012,interstate,Insufficient pressure,33
+2026,2012,interstate,Ultimatum pending,26
+2026,2012,domestic,Crisis under review,1
+2026,2012,domestic,Domestic stability,12
+2026,2012,domestic,Insufficient pressure,7
+2026,2013,interstate,Authorization withheld,38
+2026,2013,interstate,Consultations,3
+2026,2013,interstate,Insufficient pressure,19
+2026,2013,interstate,Ultimatum pending,18
+2026,2013,domestic,Domestic stability,8
+2026,2013,domestic,Insufficient pressure,23
+2026,2014,interstate,Authorization withheld,34
+2026,2014,interstate,Consultations,4
+2026,2014,interstate,Insufficient pressure,54
+2026,2014,interstate,Ultimatum pending,18
+2026,2014,domestic,Domestic stability,7
+2026,2014,domestic,Insufficient pressure,27
+2026,2015,interstate,Authorization withheld,52
+2026,2015,domestic,Domestic stability,11
+2026,2015,domestic,Insufficient pressure,19
+2026,2016,interstate,Authorization withheld,45
+2026,2016,interstate,Ultimatum pending,8
+2026,2016,domestic,Domestic stability,7
+2026,2016,domestic,Insufficient pressure,24
+2026,2017,interstate,Authorization withheld,8
+2026,2017,interstate,Insufficient pressure,36
+2026,2017,interstate,Ultimatum pending,8
+2026,2017,domestic,Domestic stability,18
+2026,2017,domestic,Insufficient pressure,6
+2026,2018,interstate,Authorization withheld,21
+2026,2018,interstate,Consultations,4
+2026,2018,interstate,Insufficient pressure,31
+2026,2018,interstate,Ultimatum pending,9
+2026,2018,domestic,Domestic stability,14
+2026,2018,domestic,Insufficient pressure,31
+2026,2019,interstate,Authorization withheld,41
+2026,2019,interstate,Consultations,8
+2026,2019,interstate,Insufficient pressure,24
+2026,2019,interstate,Ultimatum pending,13
+2026,2019,domestic,Domestic stability,16
+2026,2019,domestic,Insufficient pressure,19
+2026,2020,interstate,Authorization withheld,48
+2026,2020,interstate,Ultimatum pending,4
+2026,2020,domestic,Domestic stability,24
+2026,2021,interstate,Authorization withheld,45
+2026,2021,interstate,Ultimatum pending,8
+2026,2021,domestic,Domestic stability,2
+2026,2021,domestic,Insufficient pressure,14
+2026,2022,interstate,Authorization withheld,39
+2026,2022,interstate,Insufficient pressure,4
+2026,2022,interstate,Ultimatum pending,9
+2026,2022,domestic,Insufficient pressure,2
+2026,2023,interstate,Authorization withheld,43
+2026,2023,interstate,Ultimatum pending,9
+2026,2024,interstate,Authorization withheld,48
+2026,2024,interstate,Ultimatum pending,4
+2026,2025,interstate,Authorization withheld,48
+2026,2025,interstate,Ultimatum pending,4
+3307,2000,interstate,Authorization withheld,4
+3307,2000,interstate,Consultations,3
+3307,2000,interstate,Insufficient pressure,29
+3307,2000,interstate,Ultimatum pending,26
+3307,2001,interstate,Assembly and supplies,2
+3307,2001,interstate,Authorization withheld,35
+3307,2001,interstate,Consultations,14
+3307,2001,interstate,Insufficient pressure,136
+3307,2001,interstate,Ultimatum pending,27
+3307,2002,interstate,Assembly and supplies,7
+3307,2002,interstate,Authorization withheld,43
+3307,2002,interstate,Consultations,14
+3307,2002,interstate,Deterrence,5
+3307,2002,interstate,Insufficient pressure,103
+3307,2002,interstate,Ultimatum pending,35
+3307,2002,domestic,Insufficient pressure,43
+3307,2003,interstate,Assembly and supplies,1
+3307,2003,interstate,Authorization withheld,51
+3307,2003,interstate,Consultations,8
+3307,2003,interstate,Deterrence,4
+3307,2003,interstate,Insufficient pressure,37
+3307,2003,interstate,Ultimatum pending,12
+3307,2003,domestic,Insufficient pressure,57
+3307,2004,interstate,Assembly and supplies,8
+3307,2004,interstate,Authorization withheld,51
+3307,2004,interstate,Consultations,19
+3307,2004,interstate,Insufficient pressure,126
+3307,2004,interstate,Ultimatum pending,44
+3307,2004,domestic,Insufficient pressure,17
+3307,2005,interstate,Assembly and supplies,8
+3307,2005,interstate,Authorization withheld,73
+3307,2005,interstate,Consultations,7
+3307,2005,interstate,Insufficient pressure,46
+3307,2005,interstate,Ultimatum pending,21
+3307,2005,domestic,Insufficient pressure,78
+3307,2006,interstate,Assembly and supplies,21
+3307,2006,interstate,Authorization withheld,100
+3307,2006,interstate,Consultations,12
+3307,2006,interstate,Insufficient pressure,48
+3307,2006,interstate,Ultimatum pending,41
+3307,2006,domestic,Domestic stability,36
+3307,2006,domestic,Insufficient pressure,19
+3307,2007,interstate,Assembly and supplies,8
+3307,2007,interstate,Authorization withheld,51
+3307,2007,interstate,Consultations,10
+3307,2007,interstate,Deterrence,21
+3307,2007,interstate,Insufficient pressure,116
+3307,2007,interstate,Ultimatum pending,43
+3307,2007,domestic,Domestic stability,35
+3307,2007,domestic,Insufficient pressure,77
+3307,2008,interstate,Authorization withheld,71
+3307,2008,interstate,Consultations,13
+3307,2008,interstate,Deterrence,36
+3307,2008,interstate,Insufficient political backing,3
+3307,2008,interstate,Insufficient pressure,64
+3307,2008,interstate,Ultimatum pending,31
+3307,2008,domestic,Domestic stability,4
+3307,2008,domestic,Insufficient pressure,61
+3307,2009,interstate,Authorization withheld,67
+3307,2009,interstate,Consultations,7
+3307,2009,interstate,Deterrence,36
+3307,2009,interstate,Insufficient pressure,34
+3307,2009,interstate,Ultimatum pending,25
+3307,2009,domestic,Domestic stability,5
+3307,2009,domestic,Insufficient pressure,114
+3307,2010,interstate,Authorization withheld,77
+3307,2010,interstate,Consultations,7
+3307,2010,interstate,Deterrence,33
+3307,2010,interstate,Insufficient pressure,21
+3307,2010,interstate,Ultimatum pending,26
+3307,2010,domestic,Domestic stability,14
+3307,2010,domestic,Insufficient pressure,36
+3307,2011,interstate,Authorization withheld,87
+3307,2011,interstate,Consultations,18
+3307,2011,interstate,Deterrence,39
+3307,2011,interstate,Insufficient pressure,54
+3307,2011,interstate,Ultimatum pending,13
+3307,2011,domestic,Domestic stability,13
+3307,2011,domestic,Insufficient pressure,51
+3307,2012,interstate,Authorization withheld,85
+3307,2012,interstate,Consultations,3
+3307,2012,interstate,Deterrence,11
+3307,2012,interstate,Insufficient pressure,4
+3307,2012,interstate,Military feasibility,5
+3307,2012,interstate,Ultimatum pending,30
+3307,2012,domestic,Insufficient pressure,33
+3307,2013,interstate,Authorization withheld,75
+3307,2013,interstate,Consultations,3
+3307,2013,interstate,Insufficient pressure,17
+3307,2013,interstate,Ultimatum pending,9
+3307,2013,domestic,Insufficient pressure,5
+3307,2014,interstate,Authorization withheld,71
+3307,2014,interstate,Consultations,4
+3307,2014,interstate,Insufficient pressure,16
+3307,2014,interstate,Ultimatum pending,17
+3307,2014,domestic,Insufficient pressure,22
+3307,2015,interstate,Authorization withheld,71
+3307,2015,interstate,Consultations,12
+3307,2015,interstate,Insufficient political backing,4
+3307,2015,interstate,Insufficient pressure,43
+3307,2015,interstate,Ultimatum pending,26
+3307,2015,domestic,Insufficient pressure,22
+3307,2016,interstate,Authorization withheld,73
+3307,2016,interstate,Consultations,7
+3307,2016,interstate,Insufficient political backing,25
+3307,2016,interstate,Insufficient pressure,28
+3307,2016,interstate,Ultimatum pending,13
+3307,2016,domestic,Insufficient pressure,11
+3307,2017,interstate,Authorization withheld,48
+3307,2017,interstate,Consultations,1
+3307,2017,interstate,Insufficient political backing,4
+3307,2017,interstate,Ultimatum pending,12
+3307,2017,domestic,Domestic stability,9
+3307,2017,domestic,Insufficient pressure,9
+3307,2018,interstate,Authorization withheld,43
+3307,2018,interstate,Ultimatum pending,9
+3307,2018,domestic,Domestic stability,4
+3307,2019,interstate,Authorization withheld,43
+3307,2019,interstate,Insufficient pressure,22
+3307,2019,interstate,Ultimatum pending,18
+3307,2019,domestic,Insufficient pressure,2
+3307,2020,interstate,Authorization withheld,43
+3307,2020,interstate,Ultimatum pending,9
+3307,2020,domestic,Domestic stability,12
+3307,2020,domestic,Insufficient pressure,11
+3307,2021,interstate,Authorization withheld,5
+3307,2021,interstate,Insufficient pressure,48
+3307,2021,domestic,Domestic stability,19
+3307,2021,domestic,Insufficient pressure,5
+3307,2022,interstate,Authorization withheld,31
+3307,2022,interstate,Insufficient pressure,12
+3307,2022,interstate,Ultimatum pending,9
+3307,2022,domestic,Domestic stability,5
+3307,2022,domestic,Insufficient pressure,13
+3307,2023,interstate,Authorization withheld,34
+3307,2023,interstate,Insufficient pressure,9
+3307,2023,interstate,Ultimatum pending,9
+3307,2024,interstate,Authorization withheld,35
+3307,2024,interstate,Consultations,1
+3307,2024,interstate,Insufficient political backing,3
+3307,2024,interstate,Insufficient pressure,4
+3307,2024,interstate,Ultimatum pending,9
+3307,2024,domestic,Insufficient pressure,3
+3307,2025,interstate,Consultations,4
+3307,2025,interstate,Insufficient political backing,48
+9701,2000,interstate,Assembly and supplies,4
+9701,2000,interstate,Consultations,4
+9701,2000,interstate,Deterrence,4
+9701,2000,interstate,Insufficient pressure,23
+9701,2000,interstate,Ultimatum pending,18
+9701,2001,interstate,Authorization withheld,4
+9701,2001,interstate,Consultations,11
+9701,2001,interstate,Insufficient pressure,81
+9701,2001,interstate,Ultimatum pending,8
+9701,2001,domestic,Insufficient pressure,5
+9701,2002,interstate,Assembly and supplies,1
+9701,2002,interstate,Consultations,1
+9701,2002,interstate,Insufficient pressure,12
+9701,2002,interstate,Ultimatum pending,18
+9701,2002,domestic,Insufficient pressure,98
+9701,2003,interstate,Assembly and supplies,11
+9701,2003,interstate,Authorization withheld,20
+9701,2003,interstate,Consultations,8
+9701,2003,interstate,Insufficient pressure,34
+9701,2003,interstate,Ultimatum pending,26
+9701,2003,domestic,Insufficient pressure,20
+9701,2004,interstate,Assembly and supplies,8
+9701,2004,interstate,Authorization withheld,50
+9701,2004,interstate,Consultations,7
+9701,2004,interstate,Insufficient pressure,50
+9701,2004,interstate,Ultimatum pending,22
+9701,2004,domestic,Insufficient pressure,116
+9701,2005,interstate,Authorization withheld,68
+9701,2005,interstate,Consultations,7
+9701,2005,interstate,Deterrence,4
+9701,2005,interstate,Insufficient pressure,77
+9701,2005,interstate,Ultimatum pending,49
+9701,2005,interstate,War weariness,5
+9701,2005,domestic,Insufficient pressure,64
+9701,2006,interstate,Authorization withheld,58
+9701,2006,interstate,Consultations,7
+9701,2006,interstate,Insufficient pressure,39
+9701,2006,interstate,Ultimatum pending,17
+9701,2006,domestic,Insufficient pressure,64
+9701,2007,interstate,Authorization withheld,55
+9701,2007,interstate,Consultations,3
+9701,2007,interstate,Insufficient pressure,55
+9701,2007,domestic,Insufficient pressure,95
+9701,2008,interstate,Authorization withheld,85
+9701,2008,interstate,Consultations,9
+9701,2008,interstate,Insufficient political backing,17
+9701,2008,interstate,Insufficient pressure,102
+9701,2008,interstate,Ultimatum pending,34
+9701,2008,domestic,Insufficient pressure,53
+9701,2009,interstate,Assembly and supplies,8
+9701,2009,interstate,Authorization withheld,50
+9701,2009,interstate,Consultations,6
+9701,2009,interstate,Insufficient political backing,8
+9701,2009,interstate,Insufficient pressure,42
+9701,2009,interstate,Ultimatum pending,35
+9701,2009,domestic,Insufficient pressure,133
+9701,2010,interstate,Authorization withheld,44
+9701,2010,interstate,Consultations,3
+9701,2010,interstate,Insufficient political backing,10
+9701,2010,interstate,Insufficient pressure,12
+9701,2010,interstate,Ultimatum pending,17
+9701,2010,interstate,War weariness,3
+9701,2010,domestic,Insufficient pressure,43
+9701,2011,interstate,Authorization withheld,59
+9701,2011,interstate,Consultations,4
+9701,2011,interstate,Deterrence,4
+9701,2011,interstate,Insufficient political backing,12
+9701,2011,interstate,Ultimatum pending,18
+9701,2011,interstate,War weariness,7
+9701,2012,interstate,Authorization withheld,19
+9701,2012,interstate,Consultations,4
+9701,2012,interstate,Deterrence,9
+9701,2012,interstate,Insufficient political backing,52
+9701,2012,interstate,Insufficient pressure,17
+9701,2012,interstate,War weariness,3
+9701,2012,domestic,Insufficient pressure,5
+9701,2013,interstate,Consultations,2
+9701,2013,interstate,Insufficient political backing,44
+9701,2013,interstate,Ultimatum pending,17
+9701,2013,interstate,War weariness,3
+9701,2013,domestic,Insufficient pressure,31
+9701,2014,interstate,Consultations,1
+9701,2014,interstate,Insufficient pressure,3
+9701,2014,domestic,Crisis under review,1
+9701,2014,domestic,Insufficient pressure,11
+9701,2015,domestic,Insufficient pressure,1
+9701,2016,interstate,Consultations,1
+9701,2016,interstate,Insufficient pressure,8
+9701,2016,domestic,Insufficient pressure,2
+9701,2017,interstate,Consultations,4
+9701,2017,interstate,Deterrence,16
+9701,2017,interstate,Insufficient pressure,15
+9701,2017,interstate,Ultimatum pending,8
+9701,2017,domestic,Insufficient pressure,9
+9701,2018,interstate,Consultations,5
+9701,2018,interstate,Insufficient pressure,39
+9701,2018,domestic,Insufficient pressure,13
+9701,2019,interstate,Consultations,2
+9701,2019,interstate,Insufficient pressure,11
+9701,2019,interstate,Ultimatum pending,9
+9701,2021,interstate,Insufficient pressure,19
+9701,2021,domestic,Insufficient pressure,4
+9701,2022,interstate,Insufficient pressure,3
+9701,2022,domestic,Insufficient pressure,10
+9701,2024,interstate,Consultations,7
+9701,2024,interstate,Insufficient pressure,32
+9701,2025,interstate,Consultations,11
+9701,2025,interstate,Insufficient political backing,4
+9701,2025,interstate,Insufficient pressure,37
+9701,2025,domestic,Insufficient pressure,11

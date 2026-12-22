@@ -56,6 +56,8 @@ public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray
     public string? StagingRegion { get; init; }
     public string? Operation { get; init; }
     public int AirDays { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ExpeditionGroundDays { get; init; }
     public int LandingDays { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OverseasTheatre? Theatre { get; init; }
@@ -118,6 +120,10 @@ public sealed record OverseasTheatre(string Coast, double SeaBalance = 0)
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? Reviewed { get; init; }
 }
+[Flags]
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ContactKind>))]
+public enum ContactKind { None = 0, Ground = 1, Air = 2, Naval = 4, Missile = 8 }
+
 public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,
     ImmutableArray<PoliticalFaction> Factions, ImmutableArray<ConflictMonth> Timeline,
@@ -127,6 +133,12 @@ public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastConta
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public WarStrategy? Strategy { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public ContactKind OpeningActions { get; init; }
+
+    public static bool UnderwayAtOpening(DateOnly? since, DateOnly start, DisputeDefinition? definition) =>
+        since <= start && definition is { OngoingAtOpening: true } or { WarSince: not null };
+
     public long IndirectDeaths { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<FrontMonth>? FrontMonths { get; init; }

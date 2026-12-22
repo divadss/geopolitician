@@ -144,7 +144,8 @@ public sealed partial class WorldIntegrationTests
             }
         };
         var declared = engine.Advance(world, true);
-        var opening = Assert.Single(declared.Events, e => e.Type == "war_opened" && e.PartnerCountryId == "SVK");
+        Assert.DoesNotContain(declared.Events, e => e.Type == "war_opened");
+        var opening = Assert.Single(declared.Events, e => e.Type == "war_declared" && e.PartnerCountryId == "SVK");
         var war = declared.Security!.Disputes.Single(d => d.ActiveWarId == opening.Id);
         Assert.Equal("CZE", war.Initiator);
         Assert.Null(declared.Security.OpinionCrises);
@@ -243,7 +244,7 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(ids[0], war.Campaign.Initiators);
         Assert.Empty(war.Campaign.Initiators.Intersect(war.Campaign.Allies));
         Assert.Equal(war.Campaign.Initiators.Length, war.Campaign.Initiators.Distinct().Count());
-        Assert.Single(declared.Events, e => e.Type == "war_opened" && e.CountryId == "FJI");
+        Assert.Single(declared.Events, e => e.Type == "war_declared" && e.CountryId == "FJI");
         var episode = war.ActiveWarId;
         var activeRegions = new HashSet<string>();
         var alliedDeployments = new HashSet<string>();

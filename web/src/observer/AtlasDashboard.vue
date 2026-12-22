@@ -31,7 +31,6 @@ const totals = computed(() => {
     history.set(v.published,rec)
   }
   const months = [...history.values()].filter(m=>m.count===rows.length)
-  const conflicts = new Set(props.world.battleMarkers.flatMap(m=>m.battles.map(b=>b.war)))
   const cash = (n:number) => currency(n*1e6, props.world.countries)
   const social = rows.filter(r=>r.regime.toLowerCase().includes('democra') && !r.regime.toLowerCase().includes('autocra'))
   return [
@@ -39,7 +38,7 @@ const totals = computed(() => {
     { label:'Annualized GDP', value:rows.some(r=>r.gdp!=null) ? cash(sum(r=>r.gdp ?? 0)) : '—', count:rows.filter(r=>r.gdp!=null).length, line:months.map(m=>m.gdp) },
     { label:'Real growth · comparable countries', value:ratio(gdp/earlier-1), count:growth.length },
     { label:'Sovereign entities', value:rows.length },
-    { label:'Active conflicts', value:props.summary?.wars ?? conflicts.size },
+    { label:'Active conflicts', value:props.summary?.wars ?? '—' },
     { label:'Recessions and depressions', value:props.summary?.recessions ?? '—' },
     { label:'Economies contracting year on year', value:growth.length ? growth.filter(r=>r.growth!<0).length : '—' },
     { label:'Global unemployment', value:props.summary?.unemployment==null?'—':ratio(props.summary.unemployment) },

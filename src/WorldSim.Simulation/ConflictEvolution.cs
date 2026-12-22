@@ -12,7 +12,9 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
         .Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _currencies = scenario.Countries.ToDictionary(c => c.Id, c => c.CurrencyId);
     private readonly Dictionary<string, double> _quotes = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
-    private readonly Dictionary<string, DisputeDefinition> _inputs = scenario.Security!.Disputes.ToDictionary(d => d.Id);
+    // Do not count wars that were already underway at the start of the scenario.
+    private readonly HashSet<string> _ongoing = scenario.Security!.Disputes.Where(d => d.OngoingAtOpening || d.WarSince != null)
+        .Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
     private double Draw(string key, DateOnly date, string purpose) => RandomEventCalendar.Sample(scenario.EventSeed, date, key, purpose);
 
     public static bool Approved(ConflictHistory h) => h.Rounds >= 2 && h.ConsentA >= 55 && h.ConsentB >= 55 &&
@@ -110,6 +112,19 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             p.Branch == MilitaryBranch.Navy && p.Personnel > 0 && sectors.Contains(p.RegionId));
     }
 
+    internal static ContactKind Contact(bool ground, OverseasCampaign? previous, OverseasCampaign? current,
+        ContactKind strikes)
+    {
+        var result = ground ? strikes | ContactKind.Ground : strikes;
+        if (current is not { Engaged.IsEmpty: false }) return result;
+        if (current.Id != previous?.Id) previous = null;
+        if (current.MaritimeDays > (previous?.MaritimeDays ?? 0)) result |= ContactKind.Naval;
+        if (current.AirDays > (previous?.AirDays ?? 0)) result |= ContactKind.Air;
+        if (current.LandingDays > (previous?.LandingDays ?? 0) ||
+            current.ExpeditionGroundDays > (previous?.ExpeditionGroundDays ?? 0)) result |= ContactKind.Ground;
+        return result;
+    }
+
     public SecurityState Record(SecurityState before, SecurityState after, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
         ImmutableArray<CurrencyState> currencies = default, List<ServiceChange>? changes = null)
     {
@@ -128,13 +143,15 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var days = d.Battles.Where(b => updates.ContainsKey(b.Id)).Select(b => updates[b.Id]).Where(b => b.Calculation != null).ToArray();
             var overseas = d.Campaign?.Engaged ?? [];
             var strikes = charges[d.Id].Bombarded;
-            var active = days.Length > 0 || !overseas.IsEmpty || strikes;
+            var previous = d.Campaign == null ? null : before.Disputes.FirstOrDefault(x => x.Id == d.Id)?.Campaign;
+            var actions = Contact(days.Length > 0, previous, d.Campaign, charges[d.Id].Strikes);
+            var active = actions != ContactKind.None;
             var first = active && old.FirstContact == null;
             var quiet = active ? 0 : old.QuietDays + 1;
             var ceased = d.Battles.Any(b => b.CeasefireUntil != null);
             var totalDays = old.Days + (active ? 1 : 0);
             var intensity = days.Length > 0 ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : active ? 1 : 0;
-            var offshore = d.Campaign is { } c && c.MaritimeDays > (before.Disputes.FirstOrDefault(x => x.Id == d.Id)?.Campaign?.MaritimeDays ?? 0);
+            var offshore = (actions & ContactKind.Naval) != 0;
             var escorts = days.Length > 0 && ConflictRecoveryCalendar.IslandScreen(d, date, id => forces[id]) != null;
             var atSea = offshore || escorts || MeetAtSea(d, forces);
             if (atSea && !offshore && old.LastSeaContact != date.AddDays(-1))
@@ -145,7 +162,7 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var phase = expired ? SecuritySimulation.ExpiredMandate : d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
                 old.Strategy?.FrozenSince != null ? "Frozen" :
                 !overseas.IsEmpty && days.Length == 0 ? "Overseas engagement" :
-                strikes && days.Length == 0 ? "Air engagement" :
+                strikes && days.Length == 0 ? ((actions & ContactKind.Missile) != 0 ? "Missile engagement" : "Air engagement") :
                 atSea ? "Maritime encounter" :
                 d.Battles.IsEmpty && old.FirstContact == null ? (old.Rounds > 0 ? "Peace talks" : "Diplomatic standoff") :
                 quiet >= 180 && old.FirstContact != null ? "Frozen" :
@@ -193,12 +210,21 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             if (first && !overseas.IsEmpty)
                 events.Add(new($"{date:yyyyMMdd}/remote/{d.Id}", "overseas_contact", date, d.SideA, null,
                     "First overseas engagement", d.Name, null, PartnerCountryId: d.SideB));
-            if (first && days.Length > 0 && d.ActiveWarId?.StartsWith("opinion-", StringComparison.Ordinal) != true && _inputs[d.Id].Modeled && d.EarlierWars is not { Length: > 0 })
-                events.Add(new($"{date:yyyyMMdd}/contact-{d.Id}", "war_opened", date, d.SideA, days[0].RegionId,
-                    "First armed contact", d.Name, null));
+            if (first && !(_ongoing.Contains(d.Id) && d.WarSince <= scenario.Start && d.EarlierWars is not { Length: > 0 }))
+            {
+                // A failed mandate without contact is not a previous war.
+                var renewed = _ongoing.Contains(d.Id) || d.EarlierWars?.Any(e => e.Chronicle?.FirstContact != null ||
+                    e.Battles.Any(b => b.ActiveDays > 0)) == true;
+                var actor = d.Initiator ?? d.SideA;
+                events.Add(new($"{date:yyyyMMdd}/contact-{d.Id}", renewed ? "war_renewed" : "war_opened", date,
+                    actor, days.FirstOrDefault()?.RegionId, renewed ? "Fighting resumes" : "First armed contact",
+                    $"{d.Name} · {actions}", null, PartnerCountryId: d.DomesticOpposition != null ? null :
+                        actor == d.SideA ? d.SideB : d.SideA));
+            }
             var report = old with
             {
                 FirstContact = first ? date : old.FirstContact,
+                OpeningActions = first ? actions : old.OpeningActions,
                 LastContact = active ? date : old.LastContact,
                 FrontMonths = FrontReports.Update(old.FrontMonths, month, days, changes),
                 Strategy = old.Strategy is not { } strategy ? null : strategy with

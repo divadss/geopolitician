@@ -37,9 +37,13 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var allies = state.DefensePacts ?? [];
         int Backing(string id) => allies.Where(p => p.DissolvedOn == null && p.Since <= date && p.Members.Contains(id)).SelectMany(p => p.Members)
             .Where(m => m != id && m != actor && m != other).Distinct().Count();
-        var margin = (100 - Quality(state, actor, other)) * .4;
+        // Misjudgements persist through repeated weekly meetings. Limited intelligence
+        // increases the range in either direction.
+        var quality = Quality(state, actor, other);
+        var margin = (100 - quality) * .55;
+        var quarter = new DateOnly(date.Year, 1 + 3 * ((date.Month - 1) / 3), 1);
         return Points(Feasibility(forces.GetValueOrDefault(actor), forces.GetValueOrDefault(other), reach,
-            0, Backing(other)) + margin * (Draw(actor + "/" + other, date, "war assessment") - .5));
+            0, Backing(other)) + margin * (Draw(actor + "/" + other, quarter, "war assessment") - .5));
     }
 
     internal DisputeState Review(DisputeState war, SecurityState state, Dictionary<string, CountryState> countries,

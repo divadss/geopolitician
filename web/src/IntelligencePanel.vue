@@ -33,7 +33,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
       >
         <strong>{{ localCountry(r.subjectName) }}</strong>
         <p v-if="r.kind === 'activity'">Expenses alone do not confirm movement.</p>
-        <p v-else-if="r.confirmedOn">Earlier warning followed by war</p>
+        <p v-else-if="r.confirmedOn">Earlier warning followed by military authorization</p>
         <p v-else>Heightened risk of conflict</p>
         <dl>
           <div v-if="r.concerned !== country"><dt>Ally concerned</dt><dd>{{ localCountry(r.concernedName) }}</dd></div>
@@ -44,7 +44,7 @@ defineProps<{ service: IntelligenceService; country: string }>()
           <div v-if="r.firstOn !== r.on"><dt>First report</dt><dd>{{ r.firstOn }}</dd></div>
           <div><dt>Latest report</dt><dd>{{ r.on }}</dd></div>
           <div v-if="r.preparedOn"><dt>Healthcare plans activated</dt><dd>{{ r.preparedOn }}</dd></div>
-          <div v-if="r.confirmedOn"><dt>War began</dt><dd>{{ r.confirmedOn }}</dd></div>
+          <div v-if="r.confirmedOn"><dt>Military action authorized</dt><dd>{{ r.confirmedOn }}</dd></div>
         </dl>
       </section>
     </template>

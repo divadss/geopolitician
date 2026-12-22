@@ -1643,9 +1643,10 @@ export interface ConflictEpisode {
   assistance?: { countryId: string; decision: string }[]
   participants?: string[]
   onNationalTerritory: boolean
-  id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean
+  id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean; underwayAtOpening?:boolean
   fronts:{id:string; regionId:string; status:string; activeDays:number; localParties?: {sideA:string; sideB:string}; openedOn?:string; closedOn?:string; outcome?:string; pauseReason?:string}[]
   chronicle?:{
+    openingActions?:string
     strategy?: WarStrategy | null
     frontMonths?: FrontMonth[] | null
     participants?: string[]
@@ -1846,12 +1847,14 @@ export interface SecurityProfile {
     signatories?: string[]
     councils?: DefenseCouncil[] | null
     politics?: { cause: string; pressure: number; months: number; regionalStrain: number
+      acute?: boolean; lastBlock?: { on: string; reason: string } | null
       demand?: { issuer: string; target: string; request: string; status: string; deadline: string } | null
       backing?: { sponsor: string; recipient: string; months: number } | null
       timeline: { on: string; decision: string }[]
       responses: { countryId: string; decision: string; basis: string; on: string }[] }
     surrender?: { country: string; kind: string; since: string; signedOn: string | null; territoryLost: number; populationLost: number }
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
+    underwayAtOpening?: boolean; firstContact?: string | null; openingActions?: string | null
     campaign?: { id: string; initiators: string[]; allies: string[]; maritimeDays: number; contactDays: number
       operation?: string | null; destination?: string | null; stagingCountry?: string | null
       airDays?: number; landingDays?: number } | null
