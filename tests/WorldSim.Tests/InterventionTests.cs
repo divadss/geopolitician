@@ -355,8 +355,8 @@ public sealed class InterventionTests
     [InlineData("RUS", "USA", 10400)]
     public void DistantDeclarationUsesTransportAndConsensualPeaceWithoutTerritorialContact(string from, string to, int cost)
     {
-        // Seed 59 keeps the monthly landing rolls above the contested-coast
-        // threshold throughout the US expedition. The default roll is tested below.
+        // Keep this test focused on the offshore ledger and consensual peace.
+        // Set a future preparation date instead of depending on failed landing rolls.
         var scenario = from == "USA" ? Source.Value with { EventSeed = 59 } : Source.Value;
         var engine = new WorldEngine(scenario);
         var order = Order("opinion", cost) with { Country = from, Partner = to, Direction = -1, ConfirmWar = true };
@@ -374,11 +374,25 @@ public sealed class InterventionTests
                 var force = world.Security!.Defense.Single(f => f.CountryId == from);
                 var roster = ArmyFormations.For(force.Composition!);
                 var lifted = roster.Where(g => g.Mission?.Lift != null).ToArray();
-                Assert.Contains(lifted, g => g.Mission!.Lift!.Mode == "airport");
+                Assert.DoesNotContain(lifted, g => g.Mission!.Lift is { Mode: "airport", ReceivingTerminal: null });
                 Assert.Contains(lifted, g => g.Mission!.Lift!.Mode == "port");
                 Assert.All(lifted, g => Assert.True(g.Mission!.Lift is { Cargo: > 0, Arrived: false }));
                 Assert.Equal(roster.Sum(g => g.Personnel), lifted.Sum(g => g.Personnel) +
                     ArmyFormations.LocalPresence(force.Composition!).Sum(p => p.Personnel));
+                var current = Episode();
+                var mission = current.Campaign!;
+                var pending = current with
+                {
+                    Campaign = mission with
+                    {
+                        Theatre = mission.Theatre! with { ReadyOn = world.Date.AddDays(110) }
+                    }
+                };
+                world = world with
+                {
+                    Security = world.Security with
+                    { Disputes = world.Security.Disputes.Replace(current, pending) }
+                };
                 engine = new WorldEngine(scenario);
                 Assert.True(engine.CanRestore(world));
             }
@@ -416,11 +430,31 @@ public sealed class InterventionTests
         };
         var peace = new List<WorldEvent>();
         var returnCost = 0d;
-        for (var day = 0; day < 40; day++)
+        IEnumerable<ArmyFormation> Away() => world.Security!.Defense.SelectMany(f => f.Composition?.Formations ?? [])
+            .Where(g => g.Mission?.BattleId == episode.Campaign.Id);
+        // The diplomatic deadline does not include sailing the route home.
+        // Measure the return against the actual transit time at settlement.
+        var deadline = world.Date.AddDays(40);
+        for (var day = 0; day < 40 || world.Date < deadline && Away().Any(); day++)
         {
+            var remaining = Away().Where(g => g.Mission?.Lift?.Returning == true)
+                .ToDictionary(g => g.Id, g => g.Mission!.Lift!.Remaining);
             world = engine.Advance(world, true);
             returnCost = Math.Max(returnCost, world.Security!.Defense.Sum(f => f.Travel?.Accrued.Repatriation ?? 0));
             peace.AddRange(world.Events.Where(e => e.Type == "peace_agreement" && e.CountryId == from && e.PartnerCountryId == to));
+            if (world.Date == Episode().PeaceOn)
+            {
+                Assert.True(day < 40);
+                deadline = world.Date.AddDays(Away().Max(g => (int?)g.Mission?.Lift?.VoyageDays) ?? 0);
+            }
+            if (world.Date > Episode().PeaceOn)
+                Assert.All(Away(), g =>
+                {
+                    var lift = g.Mission!.Lift!;
+                    Assert.True(lift.Returning);
+                    Assert.InRange(lift.Remaining, 1, lift.VoyageDays);
+                    if (remaining.TryGetValue(g.Id, out var before)) Assert.Equal(before - 1, lift.Remaining);
+                });
         }
         Assert.True(returnCost > 0);
         Assert.Equal(Assert.Single(peace).Date, Episode().PeaceOn);
@@ -450,7 +484,11 @@ public sealed class InterventionTests
             Assert.True(engine.CanRestore(world));
             return;
         }
-        Assert.Fail("The supplied expedition did not reach the coast.");
+        var status = Episode().Campaign!;
+        var us = world.Security!.Defense.Single(f => f.CountryId == "USA");
+        var ready = ArmyFormations.For(us.Composition!).Where(g => g.Mission?.BattleId == status.Id &&
+            g.Mission.Lift is { Equipped: true, Mode: "port" }).Sum(g => DeploymentLogistics.EffectivePersonnel(g, us));
+        Assert.Fail($"The supplied expedition did not reach the coast. {status.Theatre}, {status.MaritimeDays} encounters, {ready} ready, authorization {us.Governance?.CanAuthorize}");
     }
 
     [Fact]
@@ -473,13 +511,15 @@ public sealed class InterventionTests
             Assert.True(wars.Count(d => d.Campaign!.Engaged.Length > 0) <= 1);
             var roster = world.Security.Defense.Single(f => f.CountryId == "USA").Composition!.Formations!.Value;
             var detached = roster.Where(g => g.Mission?.BattleId == group).ToArray();
-            Assert.Equal(["airport", "port"], detached.Select(g => g.Mission!.Lift!.Mode).Distinct().Order().ToArray());
+            Assert.NotEmpty(detached);
+            Assert.All(detached, g => Assert.Equal("port", g.Mission!.Lift!.Mode));
+            Assert.DoesNotContain(roster, g => g.Mission?.Lift is { Mode: "airport", ReceivingTerminal: null });
             // Reinforcements share one transport queue per mode across all declarations.
             foreach (var route in detached.GroupBy(g => g.Mission!.Lift!.Mode))
                 Assert.InRange(route.Count(g => !g.Mission!.Lift!.Arrived && !g.Mission.Lift.Returning), 0, 1);
             var force = world.Security.Defense.Single(f => f.CountryId == "USA");
             Assert.Equal(force.ActivePersonnel, ArmyFormations.RegionalPersonnel(force).Sum(p => p.Personnel) +
-                detached.Sum(g => g.Personnel));
+                roster.Where(g => g.Mission?.Lift != null).Sum(g => g.Personnel));
         }
         Assert.Equal(1, joined);
     }

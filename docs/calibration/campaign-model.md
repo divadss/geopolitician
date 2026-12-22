@@ -42,7 +42,7 @@ Pro délku a úmrtí slouží [COW a UCDP](ground-reference.csv). U Gruzie a Kar
 
 ## Kalibrace
 
-Redukovaný denní model používá společnou spotřebu, propustnost, zásoby, šířku bojů, výpočet expozice, úmrtnosti, ztrát plavidel a odolnosti. Vlastní zjednodušená pravidla řídí změny sil, postup k cíli, civilní expozici a konec operace. Neobsahuje celou ekonomiku, leteckou kampaň, vnitřní politiku ani každodenní rozhodování spojenců z plné hry. Výstup vyjadřuje očekávané počty, které mohou být desetinné.
+Redukovaný denní model používá společnou spotřebu, propustnost, zásoby, šířku bojů, výpočet expozice, úmrtnosti, ztrát plavidel a odolnosti. Vlastní zjednodušená pravidla řídí změny sil, postup k cíli, civilní expozici a konec operace. Ekonomika, jednotlivé letecké mise, vnitřní politika a každodenní rozhodování spojenců z plné hry se zde samostatně nevyhodnocují. Výstup vyjadřuje očekávané počty, které mohou být desetinné.
 
 Každý ze čtyř parametrů se postupně zkouší s hodnotami 0,7 až 1,3 v pěti krocích. Pro každého kandidáta se posuzuje šest shodných seedů na každém ze šesti trénovacích konfliktů. Kritériem je průměr absolutní logaritmické odchylky přes konflikty, uvnitř konfliktu mají stejnou váhu délka, úmrtí a dostupná měření síly souhrnně. Doplňková ověření do výběru nevstupují. Výsledné hodnoty jsou 1,3 pro zásobování, 1,3 pro kapacitu fronty, 0,7 pro setrvání a 1,3 pro intenzitu ztrát. Všechny leží na hranici zkoušeného intervalu. Jde o výsledek omezeného hledání.
 
@@ -50,17 +50,31 @@ Pro závěrečné srovnání se každý konflikt počítá se seedy 1 až 30 jak
 
 | Konflikt | Délka ve dnech | Reference úmrtí | Medián úmrtí | Odchylka |
 |---|---:|---:|---:|---:|
-| Kargil | 140,5 | 1 172 | 1 060 | −9,6 % |
-| Falklandy, kontrola | 115 | 1 001 | 749 | −25,2 % |
-| Irák 2003 | 51,5 | 7 173 | 6 994 | −2,5 % |
-| Náhorní Karabach | 36,5 | 7 646 | 1 788 | −76,6 % |
-| Gruzie, kontrola | 5 | 621 | 25 | −96,0 % |
-| Perský záliv | 196 | 41 466 | 7 772 | −81,3 % |
-| Etiopie a Eritrea, kontrola | 2 090 | 120 000 | 140 816 | +17,4 % |
-| Írán a Irák | 3 384 | 1 250 000 | 1 263 346 | +1,1 % |
-| Ukrajina | 1 042 | 242 368 | 248 723 | +2,6 % |
+| Kargil | 63,5 | 1 172 | 1 250 | +6,7 % |
+| Falklandy, kontrola | 104 | 1 001 | 792 | −20,9 % |
+| Irák 2003 | 43,5 | 7 173 | 6 025 | −16,0 % |
+| Náhorní Karabach | 41 | 7 646 | 5 952 | −22,2 % |
+| Gruzie, kontrola | 6 | 621 | 686 | +10,5 % |
+| Perský záliv | 195 | 41 466 | 30 686 | −26,0 % |
+| Etiopie a Eritrea, kontrola | 1 211 | 120 000 | 95 143 | −20,7 % |
+| Írán a Irák | 3 352,5 | 1 250 000 | 1 268 251 | +1,5 % |
+| Ukrajina | 865,5 | 242 368 | 215 475 | −11,1 % |
 
-Medián absolutních procentních odchylek úmrtí klesl z 39,7 % na 17,4 %. Na třech kontrolních konfliktech klesl z 29,6 % na 25,2 %. Zhoršila se Etiopie s Eritreou. Z devíti případů splnilo šest toleranci 35 % u úmrtí a šest toleranci 30 % u délky. Z devíti kontrol síly jich pět splnilo 25 %. U raněných prošly dvě ze čtyř kontrol s tolerancí 35 % a u civilních úmrtí jedna ze tří s tolerancí 50 %. Některé kontroly pracují pouze s dolní mezí. Rozdíly u krátkých a leteckých kampaní zůstávají velké.
+V porovnání s původním modelem klesla průměrná absolutní procentní odchylka mediánů úmrtí z 34,7 % na 15,1 %. Medián absolutních odchylek klesl ze 17,4 % na 16,0 %. U délky klesl průměr z 36,3 % na 16,6 %. Všech devět konfliktů splnilo toleranci 35 % u úmrtí a 30 % u délky. Vyšlo také všech devět kontrol síly s tolerancí 25 %, čtyři kontroly raněných s tolerancí 35 % a tři kontroly civilních úmrtí s tolerancí 50 %. Některé kontroly mají pouze dolní mez. Jde o shodu mediánů, jednotlivé běhy mohou ležet daleko mimo toleranci. U Ukrajiny končí 14 z 30 běhů časovou hranicí pozorování, u Íránu s Irákem sedm desetiletým limitem experimentu.
+
+Tři kontrolní konflikty zůstaly mimo automatický výběr čtyř koeficientů. Při opravách mechanismů jsme ale znali také jejich výsledky. Pro nezávislé ověření přenositelnosti na jiné války by bylo potřeba doplnit další konflikty. [Opakování s hodnotami generátoru 31 až 60](historical-replication.csv) měří citlivost na náhodu ve stejných scénářích. Po jeho první verzi jsme doplnili vstupy průzkumu. [Závěrečná kontrola 61 až 90](historical-verification.csv) proběhla po uzavření modelu. Ve všech třech sadách prošlo všech devět kontrol délky a úmrtí. Průměrná absolutní procentní odchylka úmrtí ve druhé sadě byla 15,9 % a ve třetí 13,5 %. U délky šlo o 16,3 % a 16,1 %.
+
+Některé ukazatele se zhoršily. První sada dává například pro Ukrajinu kratší trvání a nižší úmrtí než dřívější model, u Etiopie s Eritreou podhodnocuje počet úmrtí o 20,7 %. Údaje z konfliktů s neukončeným pozorováním mají jen dolní mez délky.
+
+### Co se změnilo
+
+- Připravené síly s místní základnou začínají s posádkou odečtenou ze společného limitu. Výchozí podíl závisí na podílu vyčleněných sil a poměru šířky fronty k velikosti armády. Pozdější přesun doplňuje jen chybějící část. Zámořský kontingent nemůže automaticky zvýšit svůj mandát podle růstu domácích záloh.
+- Počet zasažených dělostřelbou závisí na hustotě děl, zásobách, průzkumu, krytí a hodinách kontaktu. Dodatečný účinek úvodní palby klesá exponenciálně s časovou konstantou pět dní. Za den je omezen 3,5 % osob ve střetu před zohledněním zúžených přístupů. V horských průsmycích a koridorech mají vojáci menší možnost rozptýlit se. V plné hře se zúžený přístup odvozuje z terénu, šířky a počtu dostupných zásobovacích cest.
+- U hřebenů omezuje přísun přístupnost a opevnění. Děla mohou krýt úzkou cestu z týlu. U ostrovů se nástupní vlna omezuje připravenou kapacitou a dostupnými plavidly. Jedna loď má pro tento experiment kapacitu nejvýše 250 osob na vlnu. Břemeno opakovaného doplňování ztrát zvyšuje vyčerpání. Časný zásah obydlené oblasti má vyšší dopad před evakuací.
+- Při osvobozovací operaci se mezi shromážděním 62 % a 82 % plánovaných sil může rozběhnout samostatná letecká příprava, pokud má koalice převahu ve vzduchu. Výpočet používá velikost kontingentu, tempo, zásobování, převahu, techniku a opevnění. Zasažení ubývají z nasazeného stavu ještě před pozemním bojem. U Perského zálivu připadlo na tuto fázi v mediánu 43 dní a 22 541 vojenských úmrtí. To je výstup modelu bez samostatného ověření rozdělení ztrát podle příčiny.
+- Historický experiment používá pro dva doložené scénáře explicitní průzkum a protiopatření. [CSIS](https://www.csis.org/analysis/air-and-missile-war-nagorno-karabakh-lessons-future-strike-and-defense) popisuje v Karabachu součinnost dronů s dělostřelectvem a mezeru v obraně proti dronům. [RUSI](https://www.rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-conventional-warfighting-russias-invasion-ukraine-february-july-2022) dokládá význam průzkumu a vysoké ztráty bezpilotních prostředků na Ukrajině. Sloupce `observationA/B` a `counterA/B` v [otevíracích stavech](campaign-input.csv) jsou odhady v rozsahu 0 až 1. Prázdné hodnoty vynechávají tento dodatečný efekt. Účinnost průzkumu klesá s rušením, slabým výcvikem a nedostatkem zásob. Pozorování částečně snižuje ochranu krytu při výpočtu expozice, fyzické opevnění se nemění. Ve World 2000 už průzkum a rušení závisejí na vývoji schopností v denním kroku. Hodnoty z historických bitev se do běžné hry nekopírují.
+
+Číselné parametry těchto zjednodušení jsou herní předpoklady. Historický experiment nepřenáší předem určené výsadky, počty obětí ani data uzavření míru do World 2000.
 
 ## Reprodukce
 
@@ -68,7 +82,7 @@ Z kořene repozitáře s .NET 11 a Pythonem 3.10 nebo novějším lze výsledky 
 
 ```sh
 dotnet build src/WorldSim.Cli -c Release
-python3 scripts/historical-campaigns.py --fit --out .local/fit
+python3 scripts/historical-campaigns.py --fit --replicate --out .local/fit
 python3 scripts/historical-campaigns.py --out .local/production
 python3 scripts/test-ground-calibration.py
 python3 scripts/ground-calibration.py --quick --jobs 3 --out .local/main --baseline docs/calibration/deployment-results.csv
@@ -77,7 +91,9 @@ python3 scripts/ground-calibration.py --joint-seeds 42 17 81 22 --jobs 2 --out .
 
 První historický příkaz hledá koeficienty. Druhý používá přímo výchozí hodnoty hry. Oba mají vrátit stejné rozdělení při stejné verzi modelu. Ladění nikdy nemění běžící hru ani automaticky nepřepisuje zdrojové soubory. V plném světě obsahují [výsledky](campaign-model-results.csv), [měsíce](campaign-model-monthly.csv) a [rozklad změn](campaign-model-effects.csv) vždy nejprve hlavní běhy a pak čtyři další seedy. [Srovnání konfliktů](campaign-model-comparison.csv) a [sil](campaign-model-strength.csv) pocházejí z hlavního běhu. Výchozí státy, zbraně, aliance a politické cíle odpovídají World 2000. Historické výsledky proto nelze přenášet přímo na tuto variantu.
 
-## Kontrola v plné hře
+## Dřívější kontrola v plné hře
+
+Následující výsledky zachycují stav před opravami přepravy a letecké kampaně. Aktuální výsledky popisuje [audit devíti válek](war-audit.md).
 
 Ve stejných devíti dvojicích států s počátkem 1. ledna 2000 klesl medián absolutní odchylky úmrtí proti historickým hodnotám z 91,8 % na 88,6 %. Pro každou dvojici se zde používá jediný seed a společný výchozí rok. Tato kontrola ukazuje, jak silně výsledek závisí na výchozím stavu. Zlepšení ve zjednodušeném experimentu se v plném světě projevilo jen částečně.
 

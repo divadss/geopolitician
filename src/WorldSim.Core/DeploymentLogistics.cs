@@ -51,9 +51,23 @@ public sealed record RegionalWarehouse(FieldCargo Stock, FieldCargo Demand, Fiel
     FieldCargo Local, FieldCargo Forwarded, FieldCargo Received, double Coverage, double Repairs)
 {
     public FieldCargo Used { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double ShoreTons { get; init; }
     public ImmutableArray<FreightShipment> OnRoute { get; init; } = [];
 }
-public sealed record FreightShipment(DateOnly Due, FieldCargo Cargo);
+public sealed record FreightShipment(DateOnly Due, FieldCargo Cargo)
+{
+    // The unloading site can be different from the inland receiving depot.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Shore { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Sea { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FreightLeg? Leg { get; init; }
+
+    public bool Afloat(DateOnly date) => (Sea || Shore != null) && Due > date && Cargo.Tons > 0 &&
+        (Leg == null || date >= Leg.Departure && date.DayNumber - Leg.Departure.DayNumber < Leg.SailingDays);
+}
 public sealed record ReturnLift(string Mode, DateOnly Available, int Seats, int Freight, string Terminal);
 public sealed record RecruitingState(int Establishment, int Level, int TrainingCapacity, int NewClass, int ReturningWorkers);
 public sealed record CampaignOrder(DateOnly Approved, DateOnly Reviewed, string Phase, int Shortfall,

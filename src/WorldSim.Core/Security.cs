@@ -263,7 +263,11 @@ public sealed record AirRaidOutcome(int Committed, int Intercepted, int DefenseL
 }
 
 public sealed record StrategicIncidentRecord(StrategicIncident Incident, string EventId, AirRaidOutcome? AirRaid = null,
-    AirRaidOutcome? MissileFlight = null);
+    AirRaidOutcome? MissileFlight = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MissionReport? Mission { get; init; }
+}
 
 [JsonConverter(typeof(JsonStringEnumConverter<InterceptionSource>))]
 public enum InterceptionSource { AirDefense, Fighters, MissileDefense }
@@ -271,7 +275,11 @@ public enum InterceptionSource { AirDefense, Fighters, MissileDefense }
 public sealed record InterceptionEngagement(string RegionId, InterceptionSource Source, int DefenseTechPower, int TargetTechPower,
     double Chance, int Attempts, int ShotDown);
 
-public sealed record AircraftLoss(DateOnly On, string RegionId, EquipmentType Type, int TechPower, string? Model, bool Purchased, int Count);
+public sealed record AircraftLoss(DateOnly On, string RegionId, EquipmentType Type, int TechPower, string? Model, bool Purchased, int Count)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? IncidentId { get; init; }
+}
 
 public sealed partial record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
     [property: JsonIgnore] ImmutableArray<BattleDay> BattleUpdates = default,
@@ -349,6 +357,13 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OperationPlan? Operations { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AirCampaignState? AirCampaign { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BaseDamage? SealiftDamage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<MilitaryDisruption>? Disruptions { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ForceBudget? Deployment { get; init; }

@@ -44,6 +44,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         ? new(scenario, arrangements) : null;
     private readonly ConflictImpacts? _impacts = definition.CivilianImpacts is { IsEmpty: false } impacts
         ? new(scenario, impacts) : null;
+    private readonly AirCampaignCalendar? _airCampaign = scenario.Id == "world-2000" && definition.AutomaticAirRaids &&
+        definition.FormationNetwork != null ? new(scenario, definition, tuning) : null;
     private readonly AutomaticAirOperations? _airOperations = definition.AutomaticAirRaids ? new(scenario, definition) : null;
     private readonly ConflictTransportCalendar? _transport = scenario.CivilTransport is not null &&
         (definition.TransportRestrictions is { IsEmpty: false } || definition.FormationNetwork is not null)
@@ -717,6 +719,20 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 .Where(p => _defense.GetValueOrDefault(p.CountryId)?.ProtectiveGuard != true ||
                     _administrators[battle.RegionId] == p.CountryId);
             if (_field?.Limited(war, battle) == true) return _field.Limit(battle, members, defense);
+            // An ally already fighting locally can receive the defending
+            // coalition leader's troops. They still need a physical route.
+            if (_field != null && battle.LocalParties is { } local && war.Campaign is { } campaign &&
+                local.SideA != campaign.Defender && local.SideB != campaign.Defender &&
+                campaign.Allies.Contains(battle.Administrator) &&
+                war.Members().Any(m => m.CountryId == battle.Administrator && m.Ally == campaign.Defender) &&
+                (local.SideA == battle.Administrator || local.SideB == battle.Administrator) &&
+                defense.GetValueOrDefault(campaign.Defender)?.Governance?.CanContinue != false &&
+                !members.Any(m => m.CountryId == campaign.Defender))
+            {
+                var side = local.SideA == battle.Administrator ? ConflictSide.A : ConflictSide.B;
+                var share = side == ConflictSide.A ? front.ParticipationA : front.ParticipationB;
+                members = members.Append(new(battle.Id, battle.RegionId, campaign.Defender, side, share * .5, 50));
+            }
             var effort = WarEffort.Pressure(war);
             if (effort > 0)
                 members = members.Select(p => p with
@@ -755,7 +771,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         item.Battle.CeasefireUntil == null && !WarStrategyCalendar.Paused(plan.State) &&
                         date.DayNumber - item.Battle.OpenedOn.DayNumber >= (control != participant.CountryId ? 7 : 14),
                     Limited: _field?.Limited(plan.State, item.Battle) == true,
-                    Objective: item.Battle.LocalParties == null && WarStrategyCalendar.Target(plan.State, participant.CountryId) == item.Battle.RegionId,
+                    Objective: item.Battle.LocalParties == null &&
+                        (WarStrategyCalendar.Target(plan.State, participant.CountryId) == item.Battle.RegionId ||
+                            plan.State.Initiator == participant.CountryId && plan.State.Campaign?.PortBattle == item.Battle.Id),
                     ActiveDays: item.Battle.ActiveDays, Effort: WarEffort.Pressure(plan.State),
                     Opponent: plan.State.DomesticOpposition == null && plan.State.Initiator != null ?
                         participants.FirstOrDefault(p => p.Side != participant.Side).CountryId : null,
@@ -814,19 +832,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             BattleUpdates = updates.ToImmutable(),
             FieldLogistics = traffic == null ? state.FieldLogistics : traffic.Logistics
         };
-        var activity = ConflictCharges.Activity(results);
         if (forces.Any(f => f.Deployment != null))
             forces = [.. forces.Select(f => ForcePlanning.Account(f, results, date, _defense[f.CountryId].Logistics, traffic))];
-        var advanced = results with
-        {
-            Defense = [.. forces.Select(item => active.Contains(item.CountryId)
-            ? item with
-            {
-                ActiveDaysThisMonth = item.ActiveDaysThisMonth + 1,
-                ActivityDiscount = item.ActivityDiscount + (1 - activity.GetValueOrDefault(item.CountryId, 1))
-            } : item)]
-        };
-        return FinishDay(advanced);
+        return FinishDay(results with { Defense = forces });
 
         SecurityState FinishDay(SecurityState current)
         {
@@ -834,6 +842,17 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             current = (_territorialControl ??= new(_administrators, _disputes)).Advance(current, date, events);
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
             if (_airOperations is not null) current = _airOperations.Advance(current, date, events);
+            if (_airCampaign != null) current = _airCampaign.Advance(current, date, events);
+            var activity = ConflictCharges.Activity(current, _evolution != null ? date : null);
+            current = current with
+            {
+                Defense = [.. current.Defense.Select(item => active.Contains(item.CountryId) || activity.ContainsKey(item.CountryId)
+                    ? item with
+                    {
+                        ActiveDaysThisMonth = item.ActiveDaysThisMonth + 1,
+                        ActivityDiscount = item.ActivityDiscount + (1 - activity.GetValueOrDefault(item.CountryId, 1))
+                    } : item)]
+            };
             if (_field != null && !current.BattleUpdates.IsDefault) current = _field.Inventory(current, date);
             if (_nuclear is not null && current.NuclearAffairs is null) current = current with { NuclearAffairs = _nuclear.Open() };
             if (_intelligence != null) current = _intelligence.Advance(current, governments, date, events);
@@ -1422,7 +1441,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         return result;
     }
 
-    private readonly HashSet<string> _coastal = (definition.FormationNetwork?.OceanPorts() ?? []).ToHashSet();
+    private readonly HashSet<string> _coastal = (definition.FormationNetwork?.LandingRegions() ?? []).ToHashSet();
     private readonly HashSet<(string, string)> _landAccess = BorderAccess(scenario, definition);
     private static HashSet<(string, string)> BorderAccess(Scenario scenario, SecurityDefinition definition)
     {

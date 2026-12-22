@@ -13,6 +13,9 @@ internal sealed record CalibrationParameters
     internal static CalibrationParameters AtClose(Func<DateOnly, CalibrationParameters>? tuning, DateOnly date, DateOnly start) =>
         tuning?.Invoke(date > start ? date.AddDays(-1) : date) ?? Default;
 
+    // Controlled CLI comparison only. Kept out of the optimizer and saved games.
+    internal int AirTechnologyYearOffset { get; init; }
+
     public double ImportResponse { get; init; } = .14;
     public double ExportResponse { get; init; } = .18;
     public double LabourMobility { get; init; } = .045;

@@ -1,0 +1,247 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class ConflictRecoveryCalendar
+{
+    internal static (RegionalWarehouse Warehouse, FieldCargo Lost) RaidStores(RegionalWarehouse depot,
+        StrikeTarget target, string region, DateOnly date, double severity, FreightLeg? shipment = null)
+    {
+        severity = Math.Clamp(severity, 0, 1);
+        if (target == StrikeTarget.Depot)
+        {
+            var lost = depot.Stock.Scale(severity);
+            return (depot with { Stock = lost.ShortOf(depot.Stock) }, lost);
+        }
+        var pending = depot.OnRoute.ToBuilder();
+        var destroyed = default(FieldCargo);
+        for (var i = 0; i < pending.Count; i++)
+        {
+            var load = pending[i];
+            var exposed = target == StrikeTarget.Pier ? load.Shore == region && load.Due <= date :
+                target == StrikeTarget.Convoy && load.Leg == shipment && load.Afloat(date);
+            if (!exposed) continue;
+            var lost = load.Cargo.Scale(severity);
+            destroyed = destroyed.Plus(lost);
+            pending[i] = load with { Cargo = lost.ShortOf(load.Cargo) };
+        }
+        return (depot with { OnRoute = pending.ToImmutable() }, destroyed);
+    }
+
+    private DefenseState DamageEquipment(DefenseState force, DateOnly date, EquipmentCategory category,
+        int requested, int disabled, out int destroyed, out int damaged)
+    {
+        destroyed = damaged = 0;
+        if (requested + disabled <= 0) return force;
+        var standing = EquipmentRoster.DetailedAt(definition, force.CountryId, date, force)
+            .Where(e => e.Category == category).Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
+        var orders = (force.EquipmentPurchases ?? []).ToBuilder();
+        var rows = (force.FieldInventory ?? []).ToBuilder();
+        var lost = 0;
+        var broken = 0;
+        FieldInventory Debit(FieldInventory? old, int available)
+        {
+            old ??= new(category, date, 0, 0, 0, 0, 0, 0, 0, 0);
+            var gone = Math.Min(available, requested - lost);
+            var repair = Math.Min(available - gone, disabled - broken);
+            lost += gone;
+            broken += repair;
+            return old with { On = date, Destroyed = old.Destroyed + gone, InRepair = old.InRepair + repair };
+        }
+        if (standing > 0)
+        {
+            var old = rows.FirstOrDefault(r => r.Category == category);
+            if (old != null) rows.Remove(old);
+            rows.Add(Debit(old, standing));
+        }
+        for (var i = 0; i < orders.Count && lost + broken < requested + disabled; i++)
+        {
+            var order = orders[i];
+            if (order.Status != ProcurementStatus.Delivered || order.SettledOn > date ||
+                EquipmentRoster.CategoryOf(order.Type) != category) continue;
+            var prior = order.FieldLoss;
+            var available = order.Quantity - (prior?.Destroyed ?? 0) - (prior?.Abandoned ?? 0) +
+                (prior?.Replaced ?? 0) - (prior?.InRepair ?? 0);
+            if (available > 0) orders[i] = order with { FieldLoss = Debit(prior, available) };
+        }
+        destroyed = lost;
+        damaged = broken;
+        return lost + broken == 0 ? force : force with
+        {
+            FieldInventory = rows.ToImmutable(),
+            EquipmentPurchases = force.EquipmentPurchases == null ? null : orders.ToImmutable()
+        };
+    }
+
+    private SecurityState MissionLosses(SecurityState state, DateOnly date, List<CrewClaim> claims)
+    {
+        if (state.StrategicHistory is not { IsEmpty: false } history || history[^1].Incident.On != date) return state;
+        var records = history.ToBuilder();
+        var forces = state.Defense.ToBuilder();
+        var wars = state.Disputes.ToBuilder();
+        var index = state.Defense.Index().ToDictionary(x => x.Item.CountryId, x => x.Index);
+        var first = history.Length;
+        while (first > 0 && history[first - 1].Incident.On == date) first--;
+        for (var i = first; i < records.Count; i++)
+        {
+            var raid = records[i];
+            if (raid.Mission is not { } report) continue;
+            var contact = report.Contact;
+            var war = wars.First(w => w.Id == contact.War);
+            var target = contact.Enemy;
+            var region = contact.Region;
+            var force = forces[index[target]];
+            // Uncrewed vehicles never create aircrew casualties. Use the actual
+            // model and owner for both sides, once per mission.
+            foreach (var actor in new[] { raid.Incident.CountryId, target })
+                foreach (var loss in (forces[index[actor]].AircraftLosses ?? []).Where(l => l.IncidentId == raid.EventId))
+                    claims.Add(new(war.Id, actor, MilitaryBranch.Air, loss.Count * (loss.Type == EquipmentType.Bombers ? 4 : 1),
+                        .45, Aircraft: loss.Count, Cause: "air combat"));
+            if (report.Hits <= 0 || force.Composition == null) continue;
+            double Draw(string key) => RandomEventCalendar.Sample(scenario.EventSeed, date, raid.EventId, key);
+            var hits = report.Hits;
+            var severity = Math.Min(.7, .07 * Math.Sqrt(hits) * (.8 + Draw("damage")));
+            var groups = ArmyFormations.For(force.Composition);
+            var group = groups.FirstOrDefault(g => g.Id == contact.Formation);
+            if (group != null)
+            {
+                var battle = war.Battles.FirstOrDefault(b => b.RegionId == region && b.ClosedOn == null);
+                var line = battle?.Line;
+                if (battle != null && contact.Target is StrikeTarget.FieldArmy or StrikeTarget.Landing)
+                {
+                    var shocked = war.Opposes(target, war.SideB) ?
+                        battle with { MoraleA = Math.Max(0, (battle.MoraleA ?? 50) - 12 * severity) } :
+                        battle with { MoraleB = Math.Max(0, (battle.MoraleB ?? 50) - 12 * severity) };
+                    wars[wars.IndexOf(war)] = war with { Battles = war.Battles.Replace(battle, shocked) };
+                }
+                var cover = line == null || line.Sectors.IsEmpty || contact.Target != StrikeTarget.FieldArmy ? 0 :
+                    line.Sectors.Average(s => war.Opposes(target, war.SideB) ? s.WorksA : s.WorksB);
+                var terrain = scenario.History?.Terrain.GetValueOrDefault(region)?.RuggedShare ?? .2;
+                var exposure = contact.Target switch
+                {
+                    StrikeTarget.Transport => 2.4,
+                    StrikeTarget.Landing => group.Mission?.Lift?.Equipped == false ? 1.8 : 1.25,
+                    StrikeTarget.Column => 1.45,
+                    StrikeTarget.Assembly => 1.2,
+                    _ => .85
+                };
+                exposure *= (1 - .7 * cover) * (1 - .3 * terrain) * (group.DispersedUntil >= date ? .48 : 1);
+                var exposed = Math.Min(group.Personnel, (int)Math.Floor(Math.Sqrt(group.Personnel) *
+                    exposure * .115 * Math.Sqrt(hits) * (group.Mobility == GroundMobility.Mechanized ? .65 : 1) + Draw("people")));
+                var transport = contact.Target == StrikeTarget.Transport;
+                if (exposed > 0) claims.Add(new(war.Id, target, group.Branch, exposed, transport ? .32 : .18,
+                    Cause: transport ? "transport" : "air strike", Formation: group.Id, Incident: raid.EventId));
+                DateOnly Until(int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
+                var shaken = group with
+                {
+                    Fatigue = Math.Min(100, group.Fatigue + severity * 55),
+                    SuppressedUntil = Until(hits >= 4 ? 2 : 1),
+                    DispersedUntil = Until(3)
+                };
+                // Formations share the country's actual serviceable pool. A
+                // missing mobility tag does not imply a column of only guns.
+                var assets = EquipmentRoster.DetailedAt(definition, target, date, force)
+                    .Concat(EquipmentRoster.PurchasesAt(force, date))
+                    .Where(e => e.Category is EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery)
+                    .ToLookup(e => e.Category);
+                double Available(EquipmentCategory category) => assets[category]
+                    .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
+                var tanks = Available(EquipmentCategory.Tanks) * (group.Mobility == GroundMobility.Mechanized ? 1.5 : .6);
+                var armour = Available(EquipmentCategory.ArmoredVehicles);
+                var pick = Draw("armour") * (tanks + armour + Available(EquipmentCategory.Artillery));
+                var type = pick < tanks ? EquipmentCategory.Tanks :
+                    pick < tanks + armour ? EquipmentCategory.ArmoredVehicles : EquipmentCategory.Artillery;
+                var vehicles = Math.Min(group.Personnel / 10, (int)Math.Floor(exposure * hits * .42 + Draw("vehicles")));
+                if (transport && group.Mission?.Lift is { } ship)
+                {
+                    var cargo = ship.Freight != null ? 0 : Math.Min(ship.Cargo, (int)Math.Ceiling(severity * ship.Cargo));
+                    shaken = shaken with
+                    {
+                        Mission = group.Mission with
+                        {
+                            Lift = ship with
+                            {
+                                Cargo = ship.Cargo - cargo,
+                                Loaded = Math.Max(0, ship.Loaded - cargo),
+                                CargoLossShare = 1 - (1 - ship.CargoLossShare) * (1 - cargo / Math.Max(1d, ship.Cargo))
+                            }
+                        }
+                    };
+                    vehicles = Math.Min(cargo, vehicles);
+                    force = StrikeOperations.HitLift(force, date, severity);
+                }
+                force = force with { Composition = force.Composition! with { Formations = groups.Replace(group, shaken) } };
+                force = DamageEquipment(force, date, type, vehicles, 0, out var destroyed, out _);
+                report = report with { Vehicles = destroyed, Equipment = type, Disruption = severity };
+            }
+            else if (contact.Target == StrikeTarget.Fleet)
+            {
+                var sunk = (int)Math.Floor(hits * .095 + Draw("sunk"));
+                var disabled = (int)Math.Floor(hits * .22 + Draw("disabled"));
+                var hulls = SurfaceStrength(force, date).Hulls;
+                force = DamageEquipment(force, date, EquipmentCategory.SurfaceShips, sunk, disabled, out sunk, out disabled);
+                if (sunk + disabled > 0)
+                {
+                    var crew = CrewSize(groups.Where(g => g.Branch == MilitaryBranch.Navy).Sum(g => g.Personnel), hulls);
+                    var rescue = RescueAccess(force.Readiness, force.Stores?.Availability ?? 1, 0, (int)Math.Ceiling(hulls), sunk, disabled);
+                    var people = NavalCasualties(crew, sunk, disabled, rescue, .12);
+                    claims.Add(new(war.Id, target, MilitaryBranch.Navy, people.Count, people.FatalShare,
+                        Sunk: sunk, Damaged: disabled, Cause: "fleet raid", Incident: raid.EventId));
+                }
+                report = report with { Ships = sunk, DisabledShips = disabled };
+            }
+            else if (contact.Target is StrikeTarget.Port or StrikeTarget.TransportLink)
+            {
+                force = StrikeOperations.Disrupt(force, region, date, contact.Target == StrikeTarget.Port, severity);
+                report = report with { Disruption = severity };
+            }
+            else if (contact.Target == StrikeTarget.Airfield)
+            {
+                force = StrikeOperations.Hit(force, region, date, hits);
+                var aircraft = EquipmentRoster.ForRegion(EquipmentRoster.DetailedAt(definition, target, date, force),
+                    force.Composition!, region).Concat(EquipmentRoster.PurchasesAt(force, date, region))
+                    .Where(e => e.Category == EquipmentCategory.Aircraft)
+                    .SelectMany(e => (e.Groups ?? []).Where(g => g.Type is EquipmentType.Fighters or EquipmentType.Bombers)
+                        .Select(g => (e.Model, e.Purchased, g.Type, g.TechPower, Count: g.ReadyCount ?? g.Count)))
+                    .OrderByDescending(x => x.Count).FirstOrDefault();
+                var lost = Math.Min(aircraft.Count, (int)Math.Floor(hits * .16 + Draw("parked")));
+                if (lost > 0)
+                {
+                    force = force with
+                    {
+                        AircraftLosses = (force.AircraftLosses ?? []).Add(new(date, region,
+                        aircraft.Type, aircraft.TechPower, aircraft.Model, aircraft.Purchased, lost))
+                    };
+                    claims.Add(new(war.Id, target, MilitaryBranch.Air, 0, 0, Aircraft: lost));
+                }
+                var personnel = (int)Math.Floor(Math.Sqrt(hits) * 2 + Draw("base"));
+                claims.Add(new(war.Id, target, MilitaryBranch.Air, personnel, .2, region, Cause: "base", Incident: raid.EventId));
+                report = report with { Aircraft = lost, Disruption = 1 - StrikeOperations.Availability(force, region, date) };
+            }
+            else if (contact.Target is StrikeTarget.Depot or StrikeTarget.Convoy or StrikeTarget.Pier)
+            {
+                if (contact.Target == StrikeTarget.Pier && war.Campaign is { Site: { Pier: true } pier } campaign)
+                {
+                    var works = Math.Max(0, pier.WorkDays - (int)Math.Ceiling(40 * severity));
+                    wars[wars.IndexOf(war)] = war with { Campaign = campaign with { Site = pier with { WorkDays = works } } };
+                    report = report with { Disruption = severity };
+                }
+                if (force.DeploymentSupply is { } supply &&
+                    supply.Regions.FirstOrDefault(r => r.RegionId == (contact.Warehouse ?? region)) is { Warehouse: { } warehouse } row)
+                {
+                    var (depot, lost) = RaidStores(warehouse, contact.Target, region, date, severity, contact.Shipment);
+                    force = force with
+                    {
+                        DeploymentSupply = supply with
+                        { Regions = supply.Regions.Replace(row, row with { Warehouse = depot }) }
+                    };
+                    report = report with { Supplies = lost };
+                }
+            }
+            forces[index[target]] = force;
+            records[i] = raid with { Mission = report };
+        }
+        return state with { Defense = forces.ToImmutable(), Disputes = wars.ToImmutable(), StrategicHistory = records.ToImmutable() };
+    }
+}

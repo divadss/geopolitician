@@ -11,6 +11,23 @@ internal sealed record CampaignTuning(double Freight, double Frontage, double Pe
 
 internal static class CampaignModel
 {
+    // Extra exposure to concentrated opening fires. Guns dispersed across a
+    // large army give ordinary fire support, already in the field calculation.
+    // The opening reserve runs down even if combat stops and restarts.
+    internal static double ConcentratedFire(FieldForce attacker, FieldForce target, int day,
+        double tempo, double works, double hours)
+    {
+        if (day < 1 || hours <= 0 || attacker.Guns <= 0 || attacker.Rest > 0 ||
+            attacker.Ammunition < .25 || target.Engaged == 0 || attacker.Engaged == 0) return 0;
+        var density = Math.Clamp((attacker.Guns * 1000d / Math.Max(1, attacker.Committed) - 3) / 4, 0, 1);
+        var reserve = Math.Exp(-(day - 1) / 5d);
+        var sustained = Math.Clamp((tempo - .65) / .2, 0, 1) * attacker.Delivery;
+        var readiness = attacker.Ammunition * (.4 + .6 * attacker.Recon) * Math.Min(1, hours / 8);
+        var fire = Math.Min(attacker.Guns, attacker.Engaged / 12d) * readiness * Math.Clamp(tempo, 0, 1) *
+            (1 - .7 * works) * density * (3 * reserve + 1.65 * sustained);
+        return Math.Min(target.Engaged * .035, fire);
+    }
+
     internal static int Establishment(ArmyFormation group, int count) =>
         group.Establishment == 0 ? 0 : (int)Math.Round((double)group.Establishment * count / Math.Max(1, group.Personnel));
 

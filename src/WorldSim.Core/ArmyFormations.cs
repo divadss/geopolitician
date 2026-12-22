@@ -14,6 +14,10 @@ public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Br
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Experience { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? DispersedUntil { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? SuppressedUntil { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Establishment { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -34,19 +38,33 @@ public sealed record FormationMission(string BattleId, string RegionId, bool Def
 // passenger and cargo space, not additional personnel or newly acquired equipment.
 public sealed record EquipmentConvoy(string Terminal, string? ReceivingTerminal, int Loaded, int Remaining);
 
+public sealed record ShoreTransfer(DateOnly On, int CargoPending, double Delivery, double Exposure);
+
 public sealed record OverseasLift(string Mode, string Terminal, int Cargo, int Loaded, int Remaining,
     bool Returning = false)
 {
     public string? LandingBattle { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int VoyageDays { get; init; }
+    // Unfinished march to the departure terminal, before any seats are booked.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Approach { get; init; }
+    // One entry per surface travel day, starting at the receiving hub.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Onward { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ReceivingTerminal { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EquipmentConvoy? Freight { get; init; }
-    [JsonIgnore] public bool Equipped => Arrived && (Freight == null || Freight.Remaining == 0);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ShoreTransfer? Landing { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Unloaded { get; init; }
+    [JsonIgnore] public bool Equipped => Arrived && Landing is not { CargoPending: > 0 } && (Freight == null || Freight.Remaining == 0);
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int SupplyDays { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CargoLossShare { get; init; }
     public double Sustainment { get; init; } = 1;
     [JsonIgnore] public bool Arrived => !Returning && Remaining == 0;
 }
@@ -81,9 +99,17 @@ public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, Immut
     ImmutableArray<string>? Ports = null, double DistanceScale = 1, ImmutableArray<SeaRegion>? SeaRegions = null,
     ImmutableDictionary<string, CoastalCell>? CoastalCells = null, ImmutableArray<string>? InlandPorts = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableDictionary<string, LandingCoast>? LandingCoasts { get; init; }
+    public IEnumerable<string> LandingRegions() => LandingCoasts?.Keys ?? OceanPorts().Concat(
+        Links.Where(l => l.SeaCrossing && l.FleetOnly).SelectMany(l => new[] { l.From, l.To })
+            .Except(InlandPorts ?? []).Where(r => !r.StartsWith("sea-", StringComparison.Ordinal)));
+
     // Ocean cargo corridors cannot use a berth in an isolated basin.
     public IEnumerable<string> OceanPorts() => (Ports ?? []).Except(InlandPorts ?? [], StringComparer.Ordinal);
 }
+
+public sealed record LandingCoast(double Km, double Steep, double Shoal, double Exposure);
 
 public sealed record CoastalCell(double Longitude, double Latitude);
 

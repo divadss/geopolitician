@@ -6,7 +6,7 @@ public sealed record FormationRoute(int Days, ImmutableArray<string> Regions, Im
 
 public readonly record struct JourneyLeg(double Km, double Days, string Mode);
 
-public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
+public sealed partial class FormationRoutes(Scenario scenario, FormationNetwork network)
 {
     private readonly Dictionary<string, (double Longitude, double Latitude)> _locations = scenario.Countries.SelectMany(item => item.Regions)
         .Select(item => (item.Id, item.Longitude, item.Latitude))
@@ -41,6 +41,24 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
         var longitude = Math.Sin((a.Longitude - b.Longitude) * radians / 2);
         var chord = latitude * latitude + Math.Cos(a.Latitude * radians) * Math.Cos(b.Latitude * radians) * longitude * longitude;
         return 12_742 * Math.Asin(Math.Sqrt(Math.Clamp(chord, 0, 1))) * network.DistanceScale;
+    }
+
+    // Great-circle interpolation keeps the position continuous across the date line.
+    public double Distance(string from, SeaPosition position)
+    {
+        position = SailingLeg(position);
+        var fraction = Math.Clamp(position.Progress, 0, 1);
+        var start = Distance(from, position.From);
+        var end = Distance(from, position.To);
+        if (fraction == 0) return start;
+        if (fraction == 1) return end;
+        var radius = 6371 * network.DistanceScale;
+        var arc = Distance(position.From, position.To) / radius;
+        if (arc < 1e-7) return start;
+        if (Math.PI - arc < 1e-7) return Math.Max(start - fraction * arc * radius, end - (1 - fraction) * arc * radius);
+        var cosine = (Math.Sin((1 - fraction) * arc) * Math.Cos(start / radius) +
+            Math.Sin(fraction * arc) * Math.Cos(end / radius)) / Math.Sin(arc);
+        return radius * Math.Acos(Math.Clamp(cosine, -1, 1));
     }
 
     private readonly HashSet<string> _rail = (scenario.CivilTransport?.Terminals ?? [])

@@ -1,0 +1,6 @@
+attacker,defender,seed,through,ground_days,air_raids,missile_raids,strike_sorties,escorts,targeted,airfield_port,shipping,land,logistics,shared,direct_deaths,aircraft_in_flight,aircraft_on_ground,destroyed_land_equipment,supply_tons_lost
+RUS,UKR,17,2000-06-29,171,701,3,3243,1259,692,114,9,437,132,0,352,9,19,92,3962.6
+RUS,USA,17,2000-06-29,121,1009,23,1446,309,1000,470,370,159,1,254,656,14,35,108,204.3
+CHN,TWN,17,2000-06-29,148,881,26,4657,1838,907,298,238,321,50,0,879,20,62,213,11623.3
+CHN,TWN,42,2000-06-29,162,839,21,5034,1969,860,272,196,338,54,0,814,8,66,192,9927.2
+CHN,TWN,73,2000-06-29,162,797,21,4227,1666,818,239,188,356,35,0,720,14,40,177,5439.0

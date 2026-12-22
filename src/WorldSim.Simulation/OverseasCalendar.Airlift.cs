@@ -18,9 +18,7 @@ internal sealed partial class OverseasCalendar
     }
 
     private bool Controlled(CivilTerminal site, string host, MovementDay day) =>
-        _owners[site.RegionId] == host && day.Controllers.GetValueOrDefault(site.RegionId, host) == host &&
-        !day.Contested.Contains(site.RegionId) && !day.Severed(host).Contains(site.RegionId) &&
-        !day.Blocked(site.RegionId) && day.Open(site);
+        (site.Mode == "port" || _owners[site.RegionId] == host) && OpenRear(site.RegionId, host, day) && day.Open(site);
 
     private CivilTerminal? ReceivingSite(OverseasCampaign c, string mode, MovementDay day)
     {
@@ -50,33 +48,10 @@ internal sealed partial class OverseasCalendar
             yield return new("relief/" + front.BattleId, id, [id], [], [])
             {
                 Operation = "Relief",
+                Site = controller == id && Harbour(region) ? null : new(region, false, null),
                 LandingBattle = front.BattleId,
                 Destination = region
             };
-        }
-    }
-
-    private IEnumerable<OverseasCampaign> AirBridges(DefenseState force, IEnumerable<FormationFront> fronts, MovementDay day)
-    {
-        var id = force.CountryId;
-        foreach (var front in fronts.DistinctBy(f => f.BattleId))
-        {
-            if (front.Limited || front.Commitment <= 0 || !_owners.TryGetValue(front.RegionId, out var host) ||
-                host != id && !day.CanReinforce(id, host, front.BattleId)) continue;
-            var key = "air/" + front.BattleId;
-            var groups = ArmyFormations.For(force.Composition!);
-            // Prefer a regular ground deployment. An established bridge remains
-            // assigned until withdrawal, even if a surface route subsequently opens.
-            if (!groups.Any(g => g.Mission?.BattleId == key) &&
-                groups.Any(g => g.Branch == MilitaryBranch.Land && g.Mission?.BattleId == front.BattleId &&
-                    (g.Movement == null || g.Movement.WaitingDays < 7))) continue;
-            var operation = new OverseasCampaign(key, host, [], [], [])
-            {
-                Operation = "Airlift",
-                LandingBattle = front.BattleId,
-                Destination = front.RegionId
-            };
-            if (ReceivingSite(operation, "airport", day) != null) yield return operation;
         }
     }
 
@@ -84,8 +59,8 @@ internal sealed partial class OverseasCalendar
     {
         var target = to?.RegionId ?? destination;
         if (_routes == null || target == null) return from.Mode == "airport" ? 3 : 12;
-        var km = _routes.Distance(from.RegionId, target);
-        var transfer = to != null && target != destination ? (int)Math.Ceiling(_routes.Distance(target, destination!) / 120) : 0;
-        return transfer + (from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : 2 + (int)Math.Ceiling(km / 650));
+        var km = from.Mode == "airport" ? _routes.Distance(from.RegionId, target) :
+            _routes.SailingDistance(from.RegionId, target);
+        return from.Mode == "airport" ? 1 + (int)Math.Ceiling(km / 4500) : 2 + (int)Math.Ceiling(km / 650);
     }
 }

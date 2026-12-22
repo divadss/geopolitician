@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -35,6 +36,99 @@ internal static class CampaignFreight
         }
         var fraction = Math.Clamp(atSea / people, 0, 1);
         return (fraction, (int)Math.Round(days / Math.Max(1, people - atSea)), carried / people);
+    }
+
+    internal static double ShoreDelivery(IEnumerable<ArmyFormation> troops, Func<string, bool>? metered = null)
+    {
+        double people = 0, undelivered = 0;
+        foreach (var group in troops)
+        {
+            people += group.Personnel;
+            if (group.Mission?.Lift is { Arrived: true, Landing: { } landing } &&
+                metered?.Invoke(group.Mission.BattleId) != true)
+                undelivered += group.Personnel * (1 - landing.Delivery);
+        }
+        return 1 - undelivered / Math.Max(1, people);
+    }
+
+    internal static FieldCargo Dispatch(MovementDay day, string country, IEnumerable<ArmyFormation> troops,
+        (double Aboard, int Days, double Carry) voyage, FieldCargo incoming, ImmutableArray<FreightShipment>.Builder pending)
+    {
+        if (incoming.Tons <= 0) return default;
+        var immediate = incoming.Scale(voyage.Aboard);
+        var dispatch = incoming.Scale(1 - voyage.Aboard);
+        if (dispatch.Tons <= 0) return immediate;
+
+        void Send(string? beach, int days, FieldCargo cargo, FreightLeg? leg = null)
+        {
+            if (days == 0 && beach == null) immediate = immediate.Plus(cargo);
+            else
+            {
+                var due = day.Date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - day.Date.DayNumber));
+                pending.Add(new(due, cargo) { Shore = beach, Sea = leg != null, Leg = leg });
+            }
+        }
+
+        // Separate mixed routes before charging the beach. A short air route
+        // must neither bypass a sea queue nor be held up by it.
+        string? Shore(ArmyFormation g) => g.Mission?.Lift is { Arrived: true, Mode: "port", LandingBattle: not null }
+            ? day.Beach(country, g.Mission.BattleId) : null;
+        FreightLeg? Leg(ArmyFormation g) => g.Mission?.Lift is { Mode: "port", Arrived: true } lift ?
+            new(lift.Terminal, lift.ReceivingTerminal, day.Date, Math.Max(0, lift.VoyageDays - (lift.Onward?.Length ?? 0)),
+                lift.LandingBattle == null ? g.Mission.BattleId : null) : null;
+        if (!troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true })) Send(null, voyage.Days, dispatch);
+        else
+        {
+            var arrived = troops.Where(g => g.Mission?.Lift is not { Arrived: false, VoyageDays: > 0 }).ToArray();
+            var total = arrived.Sum(g => g.Personnel);
+            if (total == 0) return incoming;
+            foreach (var route in arrived.GroupBy(g => (Beach: Shore(g), Days: g.Mission?.Lift?.VoyageDays ?? 0, Leg: Leg(g))))
+                Send(route.Key.Beach, route.Key.Days, dispatch.Scale(route.Sum(g => g.Personnel) / (double)total), route.Key.Leg);
+        }
+        return immediate;
+    }
+
+    internal static FieldCargo Receive(MovementDay day, string country, ImmutableArray<FreightShipment>.Builder pending,
+        out double shoreTons)
+    {
+        shoreTons = 0;
+        var received = default(FieldCargo);
+        if (pending.Count == 0) return received;
+        if (!pending.Any(p => p.Shore != null))
+        {
+            for (var i = pending.Count - 1; i >= 0; i--)
+            {
+                if (pending[i].Due > day.Date) continue;
+                received = received.Plus(pending[i].Cargo);
+                pending.RemoveAt(i);
+            }
+            return received;
+        }
+        // A faster convoy can overtake an earlier departure. Preserve FIFO
+        // among equal due dates and the original date of partial deliveries.
+        var queue = pending.OrderBy(p => p.Due).ToArray();
+        pending.Clear();
+        foreach (var batch in queue)
+        {
+            if (batch.Due > day.Date)
+            {
+                pending.Add(batch);
+                continue;
+            }
+            var cargo = batch.Cargo;
+            if (batch.Shore is { } shore)
+            {
+                var landed = day.UnloadSupplies(country, shore, cargo.Tons);
+                shoreTons += landed;
+                if (landed < cargo.Tons)
+                {
+                    cargo = cargo.Scale(landed / cargo.Tons);
+                    pending.Add(batch with { Cargo = cargo.ShortOf(batch.Cargo) });
+                }
+            }
+            received = received.Plus(cargo);
+        }
+        return received;
     }
 
     internal static DeploymentSupply? Land(DeploymentSupply? supply, string origin, string destination, int people)
@@ -102,7 +196,11 @@ internal static class CampaignFreight
             var development = previous?.Depot ?? 0;
             repairs[region] = closed ? 0 : Math.Clamp((depot?.Repairs ?? 0) + .008 * development * access, 0, 1 - access);
             if (!closed) paths.Add(region);
-            var flow = closed ? 0 : voyage.Aboard + (1 - voyage.Aboard) * (access + repairs[region]) * day.Surface(region);
+            var port = troops.Any(g => g.Mission?.Lift is { Mode: "port", Arrived: true } &&
+                day.Beach(id, g.Mission.BattleId) == null) ? 1 - StrikeOperations.Damage(force, region, day.Date).Port : 1;
+            var flow = closed ? 0 : voyage.Aboard + (1 - voyage.Aboard) * (access + repairs[region]) * day.Surface(region) * port;
+            // Open beaches are metered on arrival, not against today's weather at departure.
+            flow *= ShoreDelivery(troops, campaign => day.Beach(id, campaign) != null);
             local[region] = home ? new FieldCargo(.06 * cargo[region].Fuel, 0, .35 * cargo[region].Food, .08 * cargo[region].Parts)
                 .Scale(flow * (force.Stores?.Availability ?? 1)) : default;
             var target = cargo[region].Scale(1.25 + .8 * development + voyage.Carry + voyage.Days * (1 - voyage.Aboard));
@@ -139,22 +237,12 @@ internal static class CampaignFreight
             var incoming = missing.Scale(Math.Clamp(budget[region] * ratio / Math.Max(1e-10, missing.Tons), 0, 1));
             spent += (incoming.Tons + fromDepot.Tons) / StandardLoad;
             var pending = (prior.GetValueOrDefault(region)?.Warehouse?.OnRoute ?? []).ToBuilder();
-            var voyage = sailing[region];
-            if (voyage.Days > 0 && incoming.Tons > 0)
-            {
-                var due = day.Date.AddDays(Math.Min(voyage.Days, DateOnly.MaxValue.DayNumber - day.Date.DayNumber));
-                pending.Add(new(due, incoming.Scale(1 - voyage.Aboard)));
-                incoming = incoming.Scale(voyage.Aboard);
-            }
-            for (var i = pending.Count - 1; i >= 0; i--)
-            {
-                if (pending[i].Due > day.Date || !paths.Contains(region)) continue;
-                incoming = incoming.Plus(pending[i].Cargo);
-                pending.RemoveAt(i);
-            }
+            incoming = Dispatch(day, id, loads[region], sailing[region], incoming, pending);
+            double shoreTons = 0;
+            if (paths.Contains(region)) incoming = incoming.Plus(Receive(day, id, pending, out shoreTons));
             result[region] = CampaignModel.Consume(stock[region], incoming, local[region], cargo[region],
                 forwarded.GetValueOrDefault(region), fromDepot, repairs[region]) with
-            { OnRoute = pending.ToImmutable() };
+            { OnRoute = pending.ToImmutable(), ShoreTons = shoreTons };
         }
         return result;
     }

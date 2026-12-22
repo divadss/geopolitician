@@ -6,8 +6,8 @@ namespace WorldSim.Simulation;
 internal sealed partial class FieldOperations
 {
     internal static double EquipmentShare(IEnumerable<ArmyFormation> units, int count) =>
-        Unit(1 - units.Where(g => g.Branch == MilitaryBranch.Land &&
-            g.Mission?.Lift is { Arrived: true, Equipped: false }).Sum(g => g.Personnel) / (double)Math.Max(1, count));
+        Unit(1 - units.Where(g => g.Branch == MilitaryBranch.Land && g.Mission?.Lift is { Arrived: true })
+            .Sum(g => g.Personnel * (g.Mission!.Lift!.Equipped ? g.Mission.Lift.CargoLossShare : 1)) / Math.Max(1, count));
 
     internal static double Stock(double prior, double deliveries, double demand, double days) =>
         Unit(prior + (deliveries - demand) / days);
@@ -43,7 +43,7 @@ internal sealed partial class FieldOperations
         double delivery = 0, training = 0, intel = 0, health = 0, distance = 0, resupply = 0;
         int paths = 0, cut = 0, delay = 0, largest = 0;
         string[]? route = null;
-        double veterans = 0, digitalSupport = 0;
+        double veterans = 0, digitalSupport = 0, unmanned = 0, suppressed = 0;
         var mobile = 0;
         var mobileLevel = 0;
         double congestion = 0;
@@ -96,7 +96,7 @@ internal sealed partial class FieldOperations
             {
                 var seaPower = Unit(vessels / 3d);
                 var airPower = Unit(planes / 10d);
-                support = landed ? .42 + .23 * seaPower : coastal && supply.Access ? .65 * seaPower : 0;
+                support = landed ? (.42 + .23 * seaPower) * CampaignFreight.ShoreDelivery(here) : coastal && supply.Access ? .65 * seaPower : 0;
                 // Blockade acts on the maritime leg only, before updating stocks.
                 var enemy = flank == ConflictSide.A ? battle.Line?.Right : battle.Line?.Left;
                 support *= 1 - .55 * Unit((enemy?.Sea ?? 0) - (old?.Escort ?? 0));
@@ -145,6 +145,8 @@ internal sealed partial class FieldOperations
                 .Select(r => r.Confidence / 100d).DefaultIfEmpty().Max() ?? 0;
             var digital = Electronics(planes, member.Readiness, country?.Development?.Milestones.Length ?? 0);
             digitalSupport += count * Unit(digital);
+            unmanned += count * AirCapabilities.For(force, date, digital).Recon;
+            suppressed += Math.Min(count, here.Where(g => g.SuppressedUntil >= date).Sum(g => g.Personnel));
             intel += count * Unit((service?.Quality ?? 30) / 150d + .2 * reports + .18 * digital);
         }
 
@@ -193,7 +195,7 @@ internal sealed partial class FieldOperations
         var rest = old is { Rest: > 0 } ? old.Rest - 1 : old?.Fatigue >= .85 && isolation == 0 ? 4 : 0;
         var fatigue = Unit((old?.Fatigue ?? 0) * (1 - rotated) + (rest > 0 ? -.11 :
             .014 * intensity + .009 * (1 - supplyRatio) - .009 * reserve - .003 * supplyRatio));
-        var stress = Unit(.97 * (old?.Stress ?? 0) + .022 * fatigue + .012 * Math.Min(1, isolation / 10d));
+        var stress = Unit(.06 * suppressed / n + .97 * (old?.Stress ?? 0) + .022 * fatigue + .012 * Math.Min(1, isolation / 10d));
         var desertion = Unit((stress - .55) * .03 + (isolation > 15 ? .01 : 0));
         var repair = Math.Min(old?.Damage ?? 0, .018 * supplyRatio * (old?.Parts ?? 1) * (.3 + resupply / n));
         var damage = Unit((old?.Damage ?? 0) + (presence ? intensity : 0) * (.004 + .006 * (1 - supplyRatio)) - repair);
@@ -214,7 +216,7 @@ internal sealed partial class FieldOperations
         var working = (1 - damage) * (.45 + .55 * parts);
         var arms = Unit((vehicles * 12d + guns * 36d) * working / n);
         var technology = Unit(digitalSupport / n);
-        var drones = Unit((date.Year - 1995) / 30d) * technology * weather * parts;
+        var drones = Unit(unmanned / n) * weather * parts;
         var jamming = technology * intel / n * supplyRatio;
         var recon = Unit(intel / n * (.6 + .4 * weather) + .18 * drones);
         var leader = side.MaxBy(p => p.DeployedPersonnel ?? 0);
@@ -326,7 +328,8 @@ internal sealed partial class FieldOperations
         var prior = battle.Line;
         var homeA = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA);
         var domestic = war.DomesticOpposition != null;
-        var coast = ports.Contains(region.Id);
+        var coast = ports.Contains(region.Id) || network.LandingCoasts?.ContainsKey(region.Id) == true;
+        var island = coast && !domestic && !limited && !land.Contains(region.Id) && area < 25_000;
         var opposed = participants.Any(p => p.Side == ConflictSide.A) && participants.Any(p => p.Side == ConflictSide.B);
         var campaign = opposed && !limited && WarEffort.Pressure(war) >= .6;
         var intensity = WarEffort.Tempo(battle, opposed, campaign, homeA, out var push, out var preparing);
@@ -338,6 +341,8 @@ internal sealed partial class FieldOperations
                 !day.Blocked(x.Neighbour)).Sum(x => x.Km);
             width = ContactLength(prior, Frontage(width, boundary, battle.ActiveDays, rough, WarEffort.Pressure(war)), depth);
         }
+        // A contested landing starts around a beachhead, not across the whole island.
+        if (island && opposed) width = Math.Min(width, 10 + Math.Sqrt(battle.ActiveDays) * 3);
         var defending = homeA ? prior?.Left : prior?.Right;
         var character = war.Chronicle?.Strategy?.Character ?? WarCharacter.None;
         if (opposed && !limited && (character & WarCharacter.Attrition) != 0 && prior != null)
@@ -526,6 +531,8 @@ internal sealed partial class FieldOperations
             var mobility = weather * (.28 + .72 * attacker.Fuel) * (.3 + .7 * Unit(attacker.Engaged / (width * 40)));
             var motion = Math.Clamp(pressure / 12, -2.5, 2.5) * pace * mobility * basic.Availability *
                 Math.Clamp(510 / depth, 1.2, limited ? 50 : 8) / (1 + resistance);
+            if (island && opposed && !broken && both)
+                motion *= .5 + .5 * Unit(attacker.Delivery - defender.Delivery);
             double BuildWorks(FieldForce force) => force.Engaged == 0 ? 0 : (force.Posture == "Entrench" ? .02 : .016) * force.Delivery * (1 - .55 * intensity);
             lanes.Add(Shift(s, motion, pressure, sectorIntensity, BuildWorks(a), BuildWorks(b)) with
             {
@@ -560,6 +567,10 @@ internal sealed partial class FieldOperations
             width, urban, weather, rough, intensity, a, b, sectors, mines, damage, exposure)
         {
             LimitedTheatre = limited,
+            IslandFront = island,
+            ConstrainedApproach = !limited && !island && rough >= .55 && width < 100 &&
+                (a.Routes <= 1 || b.Routes <= 1),
+            BattleDay = battle.ActiveDays + 1,
             Axes = axes,
             ConsecutiveContactDays = ContactDays(prior, date, sectors)
         };

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 using System.Text.Json;
 
@@ -22,11 +23,18 @@ internal static class SecurityData
             if (security.FormationNetwork is not null)
                 throw new InvalidDataException("A scenario requires a single formation network.");
             using var stream = File.OpenRead(CatalogPath(network));
-            security = security with
+            var grid = JsonSerializer.Deserialize<FormationNetwork>(stream, ScenarioLoader.JsonOptions)
+                ?? throw new InvalidDataException("A formation network is required.");
+            if (network == "formation-network-2000.json")
             {
-                FormationNetwork = JsonSerializer.Deserialize<FormationNetwork>(stream, ScenarioLoader.JsonOptions)
-                ?? throw new InvalidDataException("A formation network is required.")
-            };
+                using var shores = File.OpenRead(CatalogPath("landing-coasts-2000.json"));
+                grid = grid with
+                {
+                    LandingCoasts = JsonSerializer.Deserialize<ImmutableDictionary<string, LandingCoast>>(shores, ScenarioLoader.JsonOptions)
+                        ?? throw new InvalidDataException("Missing coastal geography.")
+                };
+            }
+            security = security with { FormationNetwork = grid };
         }
         if (security?.PersonnelCatalog is { } personnel)
         {
@@ -86,6 +94,9 @@ internal static class SecurityData
                 (network.InlandPorts ?? []).Any(id => !ports.Contains(id) || network.CoastalCells?.ContainsKey(id) != true) ||
                 !double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
                 (network.Airfields ?? []).Concat(network.Ports ?? []).Any(item => !regions.ContainsKey(item)) ||
+                network.LandingCoasts?.Any(item => !regions.ContainsKey(item.Key) || item.Value is not { Km: > 0 } shore ||
+                    !double.IsFinite(shore.Km) || !Between(shore.Steep, 0, 1) || !Between(shore.Shoal, 0, 1) ||
+                    !Between(shore.Exposure, 0, 1)) == true ||
                 network.CoastalCells?.Any(item => !ports.Contains(item.Key) ||
                     !Between(item.Value.Longitude, -180, 180) || !Between(item.Value.Latitude, -90, 90)) == true ||
                 network.Links.Any(item => item.From == item.To ||

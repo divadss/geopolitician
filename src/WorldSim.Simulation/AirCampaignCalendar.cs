@@ -1,0 +1,248 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+// The tactical layer uses the same inventories as strategic raids. It runs
+// after those raids, before today's casualty ledger is settled.
+internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDefinition rules,
+    Func<DateOnly, CalibrationParameters>? tuning = null)
+{
+    // Keep the existing limited-theatre protection even before a front
+    // has a measured width. It applies to targets outside the battle too.
+    private readonly HashSet<string> _limited = scenario.Countries.Where(Microstates.Includes)
+        .SelectMany(c => c.Regions).Select(r => r.Id).ToHashSet();
+    private readonly FormationRoutes _routes = new(scenario, rules.FormationNetwork!);
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    private readonly ILookup<string, CivilTerminal> _airports = (scenario.CivilTransport?.Terminals ?? [])
+        .Where(t => t.Mode == "airport").ToLookup(t => t.RegionId);
+
+    private sealed class Wing(DefenseState force, AirCampaignState account, AirCapabilities tech,
+        IntelligenceService? intelligence, int strength)
+    {
+        internal DefenseState Force = force;
+        internal string Id => Force.CountryId;
+        internal AirCampaignState Account = account;
+        internal readonly AirCapabilities Tech = tech;
+        internal readonly IntelligenceService? Intelligence = intelligence;
+        internal readonly Dictionary<string, ArmyFormation> Groups = ArmyFormations.For(force.Composition!).ToDictionary(g => g.Id);
+        internal readonly List<FlightPool> Aircraft = [];
+        internal readonly Dictionary<string, int> Runway = [];
+        internal int Strength = strength;
+        internal int Used;
+        internal int Committed;
+        internal int Losses;
+        internal int Missions;
+        internal int Uncrewed;
+        internal readonly Dictionary<string, int> Screens = [];
+        internal bool AssetsLoaded;
+    }
+
+    private sealed class FlightPool(string region, EquipmentTechGroup group, string? model,
+        bool purchased, bool deck, int available)
+    {
+        internal readonly string Region = region;
+        internal readonly EquipmentTechGroup Group = group;
+        internal readonly string? Model = model;
+        internal readonly bool Purchased = purchased;
+        internal readonly bool Deck = deck;
+        internal int Free = available;
+        internal int? Carrier;
+    }
+
+    private Wing Open(DefenseState force, SecurityState state, DateOnly date)
+    {
+        var old = force.AirCampaign;
+        var days = old == null ? 0 : Math.Max(0, date.DayNumber - old.On.DayNumber);
+        var supply = force.Stores?.Availability ?? 1;
+        var funding = force.ApprovedMonthlyBudget > 0 ? Math.Clamp((force.LastMonthlySpending ??
+            force.ApprovedMonthlyBudget.Value) / force.ApprovedMonthlyBudget.Value, 0, 1) : 0;
+        var support = supply * funding;
+        var planes = force.Composition!.Services.Sum(s => s.Plan.Aircraft ?? 0);
+        var estimate = rules.EquipmentEstimates?.GetValueOrDefault(force.CountryId);
+        var era = date.AddYears(tuning?.Invoke(date).AirTechnologyYearOffset ?? 0);
+        var tech = AirCapabilities.For(force, era, (estimate?.TechBaseline ?? force.Readiness) / 100d);
+        var ships = OverseasCalendar.Fleet(force);
+        var magazines = ships * 2;
+        var stores = Math.Max(1 + 16 * (tech.Armed + tech.Loitering), planes * 1.8);
+        var industry = .3 + .7 * (force.Stores?.Conversion ?? .25);
+        var account = new AirCampaignState(date, Math.Max(0, (old?.CrewFatigue ?? 0) - days * .09),
+            Math.Max(0, (old?.Maintenance ?? 0) - days * .08 * support),
+            Math.Max(0, (old?.LossPressure ?? 0) - days * .025),
+            Math.Min(stores, (old?.Stores ?? stores) + days * stores * support * industry * .045),
+            Math.Min(magazines, (old?.AntiShip ?? magazines) + days * magazines * support * industry * .018),
+            [.. (old?.Contacts ?? []).Where(c => AirCapabilities.Freshness(c, date) > .05)]);
+        var wing = new Wing(force, account, tech, state.Intelligence?.FirstOrDefault(s => s.CountryId == force.CountryId),
+            Math.Max(1, planes));
+        // Split the national escort allowance once across all theatres. Rounding
+        // cumulative shares keeps the sum bounded even for small detachments.
+        var navy = wing.Groups.Values.Where(g => g.Branch == MilitaryBranch.Navy && g.Personnel > 0).ToArray();
+        var total = navy.Sum(g => g.Personnel);
+        int allocated = 0, personnel = 0;
+        foreach (var group in navy.OrderByDescending(g => g.Personnel).ThenBy(g => g.Id, StringComparer.Ordinal))
+        {
+            personnel += group.Personnel;
+            var share = (int)Math.Round((int)ships * (double)personnel / total);
+            if (group.Movement == null && group.Mission?.Lift == null && !(group.RestUntil > date))
+                wing.Screens[group.RegionId] = wing.Screens.GetValueOrDefault(group.RegionId) + share - allocated;
+            allocated = share;
+        }
+        if (support <= 0 || force.Governance?.CanAuthorize == false || force.Governance?.CanContinue == false)
+            wing.Missions = int.MaxValue;
+        return wing;
+    }
+
+    private void Load(Wing wing, DateOnly date, IReadOnlyDictionary<string, string> controllers)
+    {
+        if (wing.AssetsLoaded) return;
+        wing.AssetsLoaded = true;
+        var force = wing.Force;
+        var roster = force.Composition!;
+        var national = EquipmentRoster.DetailedAt(rules, wing.Id, date, force);
+        var groups = wing.Groups.Values.Where(g => g.Branch == MilitaryBranch.Air && g.Movement == null && !(g.RestUntil > date))
+            .Where(g => g.Personnel > 0 && g.Mission?.Lift == null && _owners.ContainsKey(g.RegionId) &&
+                controllers.GetValueOrDefault(g.RegionId, _owners[g.RegionId]) == wing.Id)
+            .GroupBy(g => g.RegionId).OrderBy(g => g.Key, StringComparer.Ordinal);
+        foreach (var area in groups)
+        {
+            var id = area.Key;
+            var crews = area.Sum(g => g.Personnel);
+            var usable = StrikeOperations.Availability(force, id, date);
+            var terminal = _airports[id].Sum(t => (double)t.MonthlyCapacity.Passengers);
+            wing.Runway[id] = (int)(Math.Min(120, Math.Min(crews / 2d, 6 + Math.Sqrt(terminal) / 18 + Math.Sqrt(crews) / 3)) * usable);
+            foreach (var item in EquipmentRoster.ForRegion(national, roster, id)
+                .Concat(EquipmentRoster.PurchasesAt(force, date, id)).Where(x => x.Category == EquipmentCategory.Aircraft))
+                foreach (var group in item.Groups ?? [])
+                {
+                    if (group.Type is not (EquipmentType.Fighters or EquipmentType.Bombers)) continue;
+                    var count = Math.Min(group.Count, group.ReadyCount ?? group.Count);
+                    if (count > 0) wing.Aircraft.Add(new(id, group, item.Model, item.Purchased, false, count));
+                }
+        }
+        // Deck aircraft are reserved by EquipmentRoster.ForRegion. Retain the
+        // real fighter type for losses instead of inventing a second fleet.
+        var deck = national.Where(e => e.Category == EquipmentCategory.Aircraft)
+            .SelectMany(e => (e.Groups ?? []).Where(g => g.Type == EquipmentType.Fighters)
+                .Select(g => new FlightPool("", g, e.Model, false, true, g.ReadyCount ?? g.Count))).ToArray();
+        foreach (var carrier in roster.CarrierAirGroups ?? [])
+        {
+            if (carrier.Flight != null || !wing.Groups.TryGetValue(carrier.FormationId, out var ship) ||
+                ship.RestUntil > date || ship.Mission?.Lift is { Arrived: false } ||
+                ship.Mission == null && _owners.ContainsKey(ship.RegionId)) continue;
+            var free = carrier.Fighters;
+            foreach (var pool in deck)
+            {
+                var count = Math.Min(free, pool.Free);
+                if (count == 0) continue;
+                wing.Aircraft.Add(new(ship.RegionId, pool.Group, pool.Model, false, true, count) { Carrier = carrier.Ship });
+                pool.Free -= count;
+                free -= count;
+            }
+        }
+    }
+
+    internal SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        var wars = state.Disputes.Where(w => w.WarSince < date && w.PeaceOn == null && w.DomesticOpposition == null &&
+            !WarStrategyCalendar.Paused(w) && (w.Battles.Any(b => b.ClosedOn == null && b.CeasefireUntil == null) ||
+            w.Campaign is { Engaged.Length: > 0 })).OrderByDescending(WarEffort.Pressure).ThenBy(w => w.Id, StringComparer.Ordinal).ToArray();
+        if (wars.Length == 0) return state;
+        var forces = state.Defense.ToDictionary(f => f.CountryId);
+        var wings = new Dictionary<string, Wing>();
+        var controllers = ArmyFormations.Controllers(state);
+        var reports = ImmutableArray.CreateBuilder<StrategicIncidentRecord>();
+        var today = (state.StrategicHistory ?? []).Reverse().TakeWhile(r => r.Incident.On == date).ToArray();
+        var legacy = today.Where(r => r.Incident.Kind == StrategicIncidentKind.Bombardment)
+            .Select(r => r.Incident.CountryId).ToHashSet();
+        var blocked = (state.BufferRegions ?? []).ToHashSet();
+        blocked.UnionWith(_limited);
+        var assessed = (state.StrategicHistory ?? []).Reverse()
+            .TakeWhile(r => date.DayNumber - r.Incident.On.DayNumber <= 5)
+            .Where(r => r.Mission is { Assessed: true, Hits: > 0 })
+            .Select(r => Identity(r.Mission!.Contact)).ToHashSet();
+        var claimed = new HashSet<(string, StrikeTarget, string)>();
+        foreach (var war in wars)
+        {
+            var actors = war.Members().Where(p => p.JointDeclaration || war.Campaign?.Engaged.Contains(p.CountryId) == true ||
+                war.Battles.Any(b => b.ClosedOn == null && b.Coalition?.Any(m => m.CountryId == p.CountryId && m.LeftOn == null) == true))
+                .Select(p => p.CountryId).Prepend(war.SideA).Append(war.SideB).Distinct()
+                .Where(id => forces.GetValueOrDefault(id)?.Composition != null).Order(StringComparer.Ordinal).ToArray();
+            foreach (var id in actors)
+                if (!wings.ContainsKey(id)) wings[id] = Open(forces[id], state, date);
+            var reality = actors.SelectMany(id => Observe(war, forces[id], date))
+                .Where(c => _owners.ContainsKey(c.Region) && !blocked.Contains(c.Region) &&
+                    (Maritime(c.Target) || war.Involves(controllers.GetValueOrDefault(c.Region, _owners[c.Region]))))
+                .DistinctBy(Identity).ToDictionary(Identity);
+            var observed = actors.ToDictionary(id => id, id => Detect(war, wings[id], reality.Values, wings, date));
+            foreach (var id in actors)
+            {
+                var wing = wings[id];
+                var intelligence = new List<AirContact>(wing.Account.Contacts);
+                intelligence.AddRange(observed[id]);
+                foreach (var ally in actors.Where(a => a != id && !war.Opposes(a, id)))
+                {
+                    var pact = state.DefensePacts?.FirstOrDefault(p => p.Since <= date && p.DissolvedOn == null &&
+                        p.Members.Contains(ally) && p.Members.Contains(id));
+                    var trust = pact == null ? .68 : Math.Clamp(.65 + .003 * pact.Credibility, .65, .95);
+                    intelligence.AddRange(observed[ally].Select(c => c with { Quality = c.Quality * trust }));
+                }
+                var known = intelligence.OrderByDescending(c => AirCapabilities.Freshness(c, date))
+                    .DistinctBy(Identity).Take(100).ToArray();
+                wing.Account = wing.Account with { Contacts = [.. known] };
+                if (legacy.Contains(id) || wing.Missions == int.MaxValue) continue;
+                var pressure = WarEffort.Pressure(war);
+                var principal = id == war.SideA || id == war.SideB || war.Members().Any(p => p.CountryId == id && p.JointDeclaration);
+                var missionLimit = principal ? Math.Clamp(1 + wing.Strength / 170, 1, 6) : 1;
+                if (wing.Missions >= missionLimit || Draw(date, war.Id, "tempo/" + id) >
+                    (.26 + .56 * pressure + .002 * wing.Force.Readiness) * (1 - .7 * wing.Account.LossPressure) * (principal ? 1 : .35)) continue;
+                var tasks = known.Where(c => c.War == war.Id && actors.Contains(c.Enemy) && war.Opposes(id, c.Enemy) &&
+                    !blocked.Contains(c.Region) && AirCapabilities.Freshness(c, date) >= .16)
+                    .OrderByDescending(c => Priority(c, war, id) + .4 * AirCapabilities.Freshness(c, date) +
+                        Draw(date, war.Id, $"{id}/{c.Enemy}/{c.Region}/{c.Target}/{c.Formation}"));
+                var fixedTargets = 0;
+                foreach (var task in tasks)
+                {
+                    if (wing.Missions >= missionLimit) break;
+                    var key = (task.Enemy, task.Target, ContactKey(task));
+                    if (claimed.Contains(key)) continue;
+                    var installation = task.Target is StrikeTarget.Port or StrikeTarget.Airfield;
+                    if (installation && (fixedTargets >= Math.Max(1, missionLimit / 3) || assessed.Contains(Identity(task)))) continue;
+                    Load(wing, date, controllers);
+                    var defender = wings[task.Enemy];
+                    Load(defender, date, controllers);
+                    var accurate = !task.FalseReport && reality.TryGetValue(Identity(task), out var now) && now.Region == task.Region &&
+                        now.Position == task.Position;
+                    var report = Fly(wing, defender, war, task, accurate, date);
+                    if (report == null) continue;
+                    reports.Add(report);
+                    if (installation) fixedTargets++;
+                    claimed.Add(key);
+                    if (report.Mission!.Assessed)
+                        wing.Account = wing.Account with { Contacts = wing.Account.Contacts.Remove(task) };
+                    events.Add(new(report.EventId, report.MissileFlight != null ? "naval_missile" : "air_raid", date,
+                        id, task.Region, report.Mission.Hits > 0 ? "Military strike" : "Raid repelled or missed",
+                        war.Name, null, PartnerCountryId: task.Enemy));
+                }
+            }
+        }
+        if (wings.Count == 0) return state;
+        foreach (var wing in wings.Values)
+        {
+            var load = Math.Min(1, wing.Used / (.18 * wing.Strength));
+            var account = wing.Account;
+            var fatigue = Math.Min(1, account.CrewFatigue + .22 * load);
+            var maintenance = Math.Min(1, account.Maintenance + .14 * load);
+            var losses = Math.Min(1, account.LossPressure + 3d * wing.Losses / Math.Max(10, wing.Used));
+            forces[wing.Id] = wing.Force with
+            {
+                AirCampaign = account with
+                { CrewFatigue = fatigue, Maintenance = maintenance, LossPressure = losses }
+            };
+        }
+        return state with
+        {
+            Defense = [.. state.Defense.Select(f => forces[f.CountryId])],
+            StrategicHistory = reports.Count == 0 ? state.StrategicHistory : (state.StrategicHistory ?? []).AddRange(reports)
+        };
+    }
+}

@@ -84,6 +84,12 @@ public sealed record FieldFront(DateOnly On, string Phase, double Bearing, doubl
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool LimitedTheatre { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int BattleDay { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IslandFront { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ConstrainedApproach { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int ConsecutiveContactDays { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Axes { get; init; }

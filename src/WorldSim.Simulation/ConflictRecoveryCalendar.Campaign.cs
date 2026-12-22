@@ -101,7 +101,7 @@ internal sealed partial class ConflictRecoveryCalendar
         foreach (var raid in (state.StrategicHistory ?? []).Reverse().TakeWhile(r => r.Incident.On >= date))
         {
             var incident = raid.Incident;
-            if (incident.On != date || incident.Kind != StrategicIncidentKind.Bombardment ||
+            if (raid.Mission != null || incident.On != date || incident.Kind != StrategicIncidentKind.Bombardment ||
                 !_home.TryGetValue(incident.RegionId, out var home)) continue;
             var hits = raid.AirRaid?.Reached ?? raid.MissileFlight?.Reached ?? 0;
             if (hits == 0) continue;

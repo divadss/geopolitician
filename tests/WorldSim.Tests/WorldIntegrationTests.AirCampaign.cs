@@ -1,0 +1,205 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed partial class WorldIntegrationTests
+{
+    [Fact]
+    public void AirCampaignHonoursEraFundingAndLocalAdoption()
+    {
+        var force = February.Value.Security!.Defense.First(f => f.CountryId == "USA") with
+        { Readiness = 90, ApprovedMonthlyBudget = 5000, Stores = new(0, 0, 0, 0, 1, .9, 0, 0) };
+        var first = new DateOnly(2000, 1, 1);
+        var usa = AirCapabilities.For(force, first, .9);
+        Assert.True(usa.Recon > 0);
+        Assert.Equal(0, usa.Armed);
+        Assert.Equal(0, usa.Loitering);
+        Assert.Equal(0, AirCapabilities.For(force, new(2001, 10, 6), .9).Armed);
+        Assert.True(AirCapabilities.For(force, new(2001, 10, 7), .9).Armed > 0);
+        var early = AirCapabilities.For(force with { CountryId = "ISR" }, first, .9);
+        Assert.True(early.Loitering > 0 && early.Loitering < .1);
+        var late = AirCapabilities.For(force with { CountryId = "UGA" }, first, .3);
+        Assert.Equal(0, late.Recon + late.Armed + late.Loitering);
+        Assert.Equal(0, AirCapabilities.For(force with { ApprovedMonthlyBudget = 0 }, new(2025, 1, 1), .9).Armed);
+        var modern = AirCapabilities.For(force, new(2025, 1, 1), .9);
+        Assert.True(modern.Armed > 0 && modern.Loitering > early.Loitering && modern.Recon > usa.Recon);
+        Assert.True(AirCapabilities.Range(StrikePlatform.Bomber, 60, true) > AirCapabilities.Range(StrikePlatform.Bomber, 60, false));
+        Assert.Equal(AirCapabilities.Range(StrikePlatform.ArmedDrone, 70, true), AirCapabilities.Range(StrikePlatform.ArmedDrone, 70, false));
+    }
+
+    [Fact]
+    public void AirCampaignLaterTechnologyEnablesUncrewedMissionsWithoutChargingPilots()
+    {
+        // Hold the opening geography and forces fixed. Only the mission clock
+        // changes, avoiding any assumption about the politics of a future war.
+        var scenario = Scenario with { EventSeed = 17 };
+        var engine = new WorldEngine(scenario);
+        var world = engine.Declare(engine.Create(), "RUS", "UKR", null);
+        var war = WorldEngine.Pair(scenario, world.Security!, "RUS", "UKR")!;
+        var sample = world.Security! with
+        {
+            Disputes = [war],
+            Defense = [.. world.Security!.Defense.Select(f => f.CountryId is "RUS" or "UKR" ? f with
+            { Readiness = 90, ApprovedMonthlyBudget = 5000, Stores = new(0, 0, 0, 0, 1, .9, 0, 0) } : f)]
+        };
+        var planner = new AirCampaignCalendar(scenario, scenario.Security!);
+        var results = new HashSet<StrikePlatform>();
+        for (var i = 0; i < 80; i++)
+        {
+            var date = new DateOnly(2025, 1, 1).AddDays(i);
+            var grounded = sample with
+            {
+                Defense = [.. sample.Defense.Select(f => f with { Strikes = new(date, 0, 0, 0) })]
+            };
+            var day = planner.Advance(grounded, date, ImmutableArray.CreateBuilder<WorldEvent>());
+            foreach (var r in day.StrategicHistory ?? [])
+            {
+                if (r.Mission?.Platform is not (StrikePlatform.ArmedDrone or StrikePlatform.Loitering)) continue;
+                results.Add(r.Mission.Platform);
+                Assert.Equal(0, r.Mission.Escort);
+                var actor = day.Defense.Single(f => f.CountryId == r.Incident.CountryId);
+                Assert.Equal(new StrikeReserve(date, 0, 0, 0), actor.Strikes);
+                Assert.Equal(0, actor.AirCampaign!.CrewFatigue);
+                Assert.DoesNotContain(actor.AircraftLosses ?? [], loss => loss.IncidentId == r.EventId);
+            }
+        }
+        Assert.Contains(StrikePlatform.ArmedDrone, results);
+        Assert.Contains(StrikePlatform.Loitering, results);
+    }
+
+    [Fact]
+    public void AirCampaignSustainedAllowanceUsesStrikeSortiesOnly()
+    {
+        // Allied Force, 78 days, approximately one thousand aircraft. This
+        // tests a reference ceiling, not the outcome of an individual war.
+        var historical = 10484 / 78d;
+        Assert.InRange(AirCapabilities.StrikeAllowance(1000, 1, 1), historical * .95, historical * 1.05);
+        Assert.True(AirCapabilities.StrikeAllowance(1000, .3, .4) < historical / 2);
+        Assert.Equal(0, AirCapabilities.StrikeAllowance(1000, 1, 0));
+    }
+
+    [Fact]
+    public void AirCampaignMobileReportsExpireFasterAndCannotArriveFromTheFuture()
+    {
+        var date = Scenario.Start;
+        var mobile = new AirContact("war", "target", StrikeTarget.Column, "region", "unit", date, .9, "ally");
+        Assert.Equal(0, AirCapabilities.Freshness(mobile, date.AddDays(-1)));
+        Assert.Equal(.45, AirCapabilities.Freshness(mobile, date.AddDays(1)), 8);
+        Assert.Equal(0, AirCapabilities.Freshness(mobile, date.AddDays(2)));
+        Assert.True(AirCapabilities.Freshness(mobile with { Target = StrikeTarget.Airfield }, date.AddDays(2)) > 0);
+        Assert.Equal(mobile, JsonSerializer.Deserialize<AirContact>(JsonSerializer.Serialize(mobile)));
+    }
+
+    [Fact]
+    public void AirCampaignAppliesClaimsToOneMovingOrEmbarkedUnitOnly()
+    {
+        var one = new ArmyFormation("one", "home", MilitaryBranch.Land, 50,
+            new("next", Scenario.Start.AddDays(2), "move", MarchPurpose.Deployment));
+        var two = one with
+        {
+            Id = "two",
+            Movement = null,
+            Mission = new("war", "shore", false,
+            new("port", "berth", 20, 70, 5) { VoyageDays = 10 })
+        };
+        var groups = ImmutableArray.Create(one, two).ToBuilder();
+        var claim = new ConflictRecoveryCalendar.CrewClaim("war", "A", MilitaryBranch.Land, 20, .2,
+            Formation: "one", Incident: "raid");
+        Assert.Equal(20, ConflictRecoveryCalendar.RemoveCrew(groups, claim));
+        Assert.Equal(30, groups[0].Personnel);
+        Assert.Equal(50, groups[1].Personnel);
+        Assert.Equal(50, ConflictRecoveryCalendar.RemoveCrew(groups, claim with { Formation = "two", Count = 200 }));
+        Assert.Equal(0, ConflictRecoveryCalendar.RemoveCrew(groups, claim with { Formation = "two" }));
+        Assert.Equal(30, Assert.Single(groups).Personnel);
+    }
+
+    [Fact]
+    public void AirCampaignLostCargoStaysUnavailableAfterLanding()
+    {
+        var ship = new OverseasLift("port", "dock", 30, 130, 0) { CargoLossShare = .25, LandingBattle = "front" };
+        var unit = new ArmyFormation("deployed", "base", MilitaryBranch.Land, 100,
+            Mission: new("war", "shore", false, ship));
+        Assert.Equal(.75, FieldOperations.EquipmentShare([unit], 100));
+    }
+
+    [Fact]
+    public void AirCampaignKeepsPierConvoyDepotAndAirFreightSeparate()
+    {
+        var date = Scenario.Start;
+        var cargo = new FieldCargo(4, 8, 12, 16);
+        var depot = CampaignModel.Consume(cargo, default, default, default, default, default, 0) with
+        {
+            OnRoute = [new(date, cargo) { Shore = "shore" }, new(date.AddDays(1), cargo) { Shore = "shore" },
+                new(date.AddDays(1), cargo), new(date.AddDays(1), cargo) { Sea = true }]
+        };
+        var (pier, waiting) = ConflictRecoveryCalendar.RaidStores(depot, StrikeTarget.Pier, "shore", date, .25);
+        Assert.Equal(cargo.Scale(.25), waiting);
+        var (convoy, afloat) = ConflictRecoveryCalendar.RaidStores(pier, StrikeTarget.Convoy, "shore", date, .5);
+        Assert.Equal(cargo, afloat);
+        Assert.Equal(cargo, convoy.OnRoute[2].Cargo);
+        Assert.Equal(cargo, convoy.Stock);
+        var (final, stored) = ConflictRecoveryCalendar.RaidStores(convoy, StrikeTarget.Depot, "shore", date, .75);
+        Assert.Equal(cargo.Scale(.75), stored);
+        var available = final.OnRoute.Aggregate(final.Stock, (sum, p) => sum.Plus(p.Cargo));
+        Assert.Equal(cargo.Scale(5), available.Plus(stored).Plus(afloat).Plus(waiting));
+    }
+
+    [Fact]
+    public void AirCampaignDamageRepairsDependOnSupplyAndDoNotCloseOtherSites()
+    {
+        var force = February.Value.Security!.Defense.First(f => f.CountryId == "CHN");
+        var start = Scenario.Start;
+        var hit = StrikeOperations.HitLift(StrikeOperations.Disrupt(force, "port", start, true, .5), start, .3);
+        var cutoff = hit with { Stores = new(0, 0, 0, 0, 0, 0, 0, 0) };
+        Assert.Equal(.5, StrikeOperations.Damage(cutoff, "port", start.AddDays(9)).Port);
+        Assert.True(StrikeOperations.Damage(hit, "port", start.AddDays(9)).Port < .5);
+        Assert.Equal(0, StrikeOperations.Damage(hit, "other", start).Port);
+        Assert.Equal(.7, StrikeOperations.Shipping(hit, start), 8);
+        Assert.True(StrikeOperations.Shipping(hit, start.AddDays(9)) > StrikeOperations.Shipping(cutoff, start.AddDays(9)));
+    }
+
+    [Theory]
+    [InlineData("CHN", "TWN")]
+    [InlineData("RUS", "UKR")]
+    public void AirCampaignRunsAlongsideLandAndLandingBattles(string attacker, string defender)
+    {
+        var scenario = Scenario with { EventSeed = 17 };
+        var engine = new WorldEngine(scenario);
+        var world = engine.Declare(engine.Create(), attacker, defender, null);
+        var war = WorldEngine.Pair(scenario, world.Security!, attacker, defender)!.Id;
+        for (var i = 0; i < 45; i++) world = engine.Advance(world, true);
+        var state = world.Security!;
+        var raids = (state.StrategicHistory ?? []).Where(r => r.Mission != null && r.Incident.DisputeId == war).ToArray();
+        Assert.NotEmpty(raids);
+        Assert.Equal(raids.Length, raids.DistinctBy(r => r.EventId).Count());
+        Assert.Contains(raids.GroupBy(r => (r.Incident.On, r.Incident.CountryId)), g => g.Count() > 1);
+        Assert.Contains(raids, r => r.Mission!.Hits > 0);
+        Assert.All(raids, r =>
+        {
+            var mission = r.Mission!;
+            var outcome = r.AirRaid ?? r.MissileFlight!;
+            Assert.InRange(mission.Hits, 0, outcome.Reached);
+            Assert.InRange(mission.Killed, 0, mission.Personnel);
+            var shotDown = state.Defense.First(f => f.CountryId == r.Incident.CountryId).AircraftLosses ?? [];
+            var lost = shotDown.Where(a => a.IncidentId == r.EventId).Sum(a => a.Count);
+            var crewed = mission.Platform is not (StrikePlatform.AntiShip or StrikePlatform.ArmedDrone or StrikePlatform.Loitering);
+            Assert.Equal(crewed ? outcome.Intercepted : 0, lost);
+            Assert.NotEqual(StrikePlatform.ArmedDrone, mission.Platform);
+            if (mission.Contact.FalseReport) Assert.Equal(0, mission.Hits);
+            Assert.True(mission.Contact.Seen <= r.Incident.On);
+        });
+        if (attacker == "CHN")
+        {
+            Assert.Contains(raids, r => r.Mission!.Contact.Target == StrikeTarget.Landing);
+            Assert.Contains(raids, r => AirCampaignCalendar.Maritime(r.Mission!.Contact.Target));
+            Assert.Contains(raids, r => r.Mission!.Contact.Target == StrikeTarget.Transport);
+        }
+        else Assert.Contains(raids, r => r.Mission!.Contact.Target == StrikeTarget.FieldArmy);
+        Assert.True(engine.CanRestore(world));
+        var restored = JsonSerializer.Deserialize<StrategicIncidentRecord>(JsonSerializer.Serialize(raids[0]));
+        Assert.Equal(raids[0].Mission, restored!.Mission);
+    }
+}

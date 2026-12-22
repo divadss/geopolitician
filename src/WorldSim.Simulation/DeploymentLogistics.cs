@@ -125,7 +125,9 @@ internal static class DeploymentLogistics
             var previous = prior.GetValueOrDefault(region);
             if (previous?.WithdrawUntil is { } until && until > date)
             {
-                regions.Add(previous with { Personnel = personnel, Coverage = 0 });
+                var paused = previous.Warehouse;
+                if (paused is { ShoreTons: > 0 }) paused = paused with { ShoreTons = 0 };
+                regions.Add(previous with { Personnel = personnel, Coverage = 0, Warehouse = paused });
                 continue;
             }
             if (personnel == 0)

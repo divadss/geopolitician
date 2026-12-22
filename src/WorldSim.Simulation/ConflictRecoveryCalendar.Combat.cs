@@ -8,7 +8,7 @@ internal sealed partial class ConflictRecoveryCalendar
     // One claim has a specific conflict, service and pool of people. Passing a campaign
     // restricts it to the passengers of arrived sea transports still offshore.
     internal sealed record CrewClaim(string War, string Country, MilitaryBranch Branch, int Count,
-        double FatalShare, string? Region = null, string? Campaign = null, int Sunk = 0, int Damaged = 0, int Aircraft = 0, string? Cause = null, string? Formation = null);
+        double FatalShare, string? Region = null, string? Campaign = null, int Sunk = 0, int Damaged = 0, int Aircraft = 0, string? Cause = null, string? Formation = null, string? Incident = null);
 
     internal static int RemoveCrew(ImmutableArray<ArmyFormation>.Builder groups, CrewClaim claim)
     {
@@ -17,14 +17,16 @@ internal sealed partial class ConflictRecoveryCalendar
         {
             var g = groups[i];
             if (claim.Formation != null && g.Id != claim.Formation) continue;
-            if (g.Branch != claim.Branch || (g.Movement != null) != (claim.Cause == "march") ||
-                claim.Cause == "march" && (claim.Formation == null || g.Movement?.Purpose != MarchPurpose.Deployment) || claim.Region != null && g.RegionId != claim.Region) continue;
+            if (g.Branch != claim.Branch) continue;
+            var located = claim.Incident != null && claim.Formation != null;
+            if (!located && ((g.Movement != null) != (claim.Cause == "march") ||
+                claim.Cause == "march" && (claim.Formation == null || g.Movement?.Purpose != MarchPurpose.Deployment) || claim.Region != null && g.RegionId != claim.Region)) continue;
             if (claim.Campaign != null)
             {
                 if (g.Mission?.BattleId != claim.Campaign ||
                     g.Mission.Lift is not { Mode: "port", Arrived: true, LandingBattle: null }) continue;
             }
-            else if (g.Mission?.Lift != null) continue;
+            else if (!located && g.Mission?.Lift != null) continue;
             var count = Math.Min(remaining, g.Personnel);
             if (count == g.Personnel) groups.RemoveAt(i);
             else groups[i] = g with { Personnel = g.Personnel - count };
@@ -112,6 +114,30 @@ internal sealed partial class ConflictRecoveryCalendar
     internal static int CrewSize(int personnel, double hulls) =>
         Math.Clamp((int)(.42 * personnel / Math.Max(1, hulls)), 12, 275);
 
+    // A land battle supplied by two opposing beachheads may have no standing
+    // overseas campaign. Resolve only the escorts of the active sea bridges.
+    internal static int EscortedStrength(DefenseState force, string battle) =>
+        (force.Composition?.Formations ?? []).Where(g => g.Branch == MilitaryBranch.Land &&
+            g.Mission?.Lift is { Mode: "port", Arrived: true, Returning: false } lift &&
+            (lift.LandingBattle ?? g.Mission.BattleId) == battle).Sum(g => g.Personnel);
+
+    internal static OverseasCampaign? IslandScreen(DisputeState war, DateOnly date, Func<string, DefenseState> force)
+    {
+        if (war.Campaign != null || war.Initiator == null || war.DomesticOpposition != null ||
+            war.PeaceOn != null || war.SideA == war.SideB) return null;
+        foreach (var b in war.Battles)
+        {
+            if (b.Line is not { IslandFront: true, Unopposed: false, Left.Ships: 0, Right.Ships: 0 } line ||
+                line.On != date || !line.Sectors.Any(s => s.Hours > 0) || b.Suspended) continue;
+            bool Present(string id) => EscortedStrength(force(id), b.Id) > 0 && OverseasCalendar.Fleet(force(id)) > 0;
+            if (!Present(war.SideA) || !Present(war.SideB)) continue;
+            var other = war.Initiator == war.SideA ? war.SideB : war.SideA;
+            return new(b.Id, other, [war.Initiator], [], [war.SideA, war.SideB], 1)
+                { Operation = "Island escort", Destination = b.RegionId };
+        }
+        return null;
+    }
+
     private SecurityState ResolveCrewLosses(SecurityState state, SecurityState before, DateOnly date,
         List<CrewClaim> claims, ImmutableArray<WorldEvent>.Builder events)
     {
@@ -141,10 +167,12 @@ internal sealed partial class ConflictRecoveryCalendar
             claims.Add(new(dispute.Id, group.Key, MilitaryBranch.Navy, casualties.Count,
                 casualties.FatalShare, Sunk: sunk, Damaged: damaged));
         }
-        foreach (var war in state.Disputes.Where(w => w.PeaceOn == null && w.Campaign is { Engaged.Length: > 0 }))
+        foreach (var war in state.Disputes.Where(w => w.PeaceOn == null && w.WarSince != null))
         {
-            var campaign = war.Campaign!;
-            var prior = before.Disputes.FirstOrDefault(d => d.Id == war.Id)?.Campaign;
+            var campaign = war.Campaign ?? IslandScreen(war, date, id => defense[index[id]]);
+            if (campaign is not { Engaged.Length: > 0 }) continue;
+            var island = war.Campaign == null;
+            var prior = island ? null : before.Disputes.FirstOrDefault(d => d.Id == war.Id)?.Campaign;
             var sea = campaign.MaritimeDays > (prior?.MaritimeDays ?? 0);
             var air = campaign.AirDays > (prior?.AirDays ?? 0);
             if (!sea && !air) continue;
@@ -158,6 +186,9 @@ internal sealed partial class ConflictRecoveryCalendar
             double Participation(DefenseState f)
             {
                 var mandate = (Leads(f.CountryId) ? .22 : .065) * (.5 + f.Readiness / 200);
+                if (island)
+                    return Math.Min(mandate, Math.Ceiling(EscortedStrength(f, campaign.Id) / 450d) /
+                        Math.Max(1, OverseasCalendar.Fleet(f)));
                 if (!sea || campaign.Theatre == null || f.Composition == null) return mandate;
                 var deployed = ArmyFormations.For(f.Composition).Where(g => g.Mission?.BattleId == campaign.Id &&
                     g.Mission.Lift is { Mode: "port", Arrived: true }).Sum(g => g.Personnel);
@@ -254,7 +285,7 @@ internal sealed partial class ConflictRecoveryCalendar
                     var casualties = NavalCasualties(crew, sunk, damaged, rescue, .06 + .15 * Sample(country + "/damage"));
                     claims.Add(new(war.Id, country, MilitaryBranch.Navy, casualties.Count,
                         casualties.FatalShare, Sunk: sunk, Damaged: damaged));
-                    var passengers = groups.Where(g => g.Mission?.BattleId == campaign.Id &&
+                    var passengers = island ? 0 : groups.Where(g => g.Mission?.BattleId == campaign.Id &&
                         g.Mission.Lift is { Arrived: true, Mode: "port", LandingBattle: null }).Sum(g => g.Personnel);
                     if (passengers > 0 && sunk > 0 && (disaster || Sample(country + "/transport") < .14))
                     {
@@ -300,10 +331,11 @@ internal sealed partial class ConflictRecoveryCalendar
         // Confirmed raid losses are already deducted by AutomaticAirOperations. Account for the crew only.
         foreach (var raid in (state.StrategicHistory ?? []).Where(r => r.Incident.On == date && r.AirRaid is { Intercepted: > 0 }))
         {
+            if (raid.Mission != null) continue;
             var id = raid.Incident.CountryId;
             var force = state.Defense[index[id]];
             var remaining = raid.AirRaid!.Intercepted;
-            foreach (var loss in (force.AircraftLosses ?? []).Where(l => l.On == date))
+            foreach (var loss in (force.AircraftLosses ?? []).Where(l => l.On == date && l.IncidentId == null))
             {
                 var count = Math.Min(remaining, loss.Count);
                 claims.Add(new(raid.Incident.DisputeId, id, MilitaryBranch.Air,
@@ -313,6 +345,6 @@ internal sealed partial class ConflictRecoveryCalendar
             }
         }
         state = modified ? state with { Defense = defense.ToImmutable() } : state;
-        return BaseAndFieldLosses(state, date, claims);
+        return MissionLosses(BaseAndFieldLosses(state, date, claims), date, claims);
     }
 }

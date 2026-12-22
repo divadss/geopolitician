@@ -209,7 +209,7 @@ def main():
                 "personDays", "groundDeaths", "ServiceDeaths", "CivilDeaths")}
         for key in ("IndirectDeaths", "captured", "opposedDays", "opposedPersonDays", "episodes", "longestContact", "lastGroundContact",
                     "Injured", "AirDays", "MaritimeDays", "LandingDays", "firstMarch", "firstAirlift",
-                    "firstSealift", "peakAirlift", "peakSealift", "reinforcements", "reinforcementColumns"):
+                    "firstSealift", "peakAirlift", "peakSealift", "peakViaHub", "peakViaAlly", "reinforcements", "reinforcementColumns"):
             row[key] = data.get(key)
         strategy = data.get("Strategy") or {}
         members = strategy.get("Members", [])

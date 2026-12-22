@@ -36,7 +36,7 @@ python3 scripts/test-ground-calibration.py
 
 [Kontrola citlivosti](war-scale-sensitivity.csv) používá pět standardizovaných profilů se skutečnou funkcí denní bojové expozice a podílem smrtelných případů. Každý profil má dvě stejně silné strany po 15 000 vojáků v kontaktu. Mění se intenzita, počet hodin, délka kontaktu, opevnění, péče a palebná podpora. Profil je předpoklad. Historický počet padlých za den vydělený modelovou sazbou udává ekvivalentní počet současně bojujících při tomto profilu. Výpočet slouží k diagnóze potřebného rozsahu. Neurčuje skutečnou velikost historických armád. Zejména u námořních válek zahrnují historická čísla také ztráty mimo pozemní frontu.
 
-Druhá fáze války ve Vietnamu, Korea a obě světové války mají pouze tuto kontrolu citlivosti. Svět 2000 nemá jejich dobové státy, výzbroj, koalice ani počáteční rozmístění. Pro vietnamský profil vychází přibližně 1,42 milionu současně bojujících, pro druhou světovou válku 5,31 milionu. Poloviční i dvojnásobná sazba v tabulce ukazují, jak výsledky závisí na předpokladech. Vztah nelze použít jako nezávislé ověření přesnosti historických počtů.
+Druhá fáze války ve Vietnamu, Korea a obě světové války mají pouze tuto kontrolu citlivosti. Svět 2000 nemá jejich dobové státy, výzbroj, koalice ani počáteční rozmístění. Pro vietnamský profil vychází přibližně 1,09 milionu současně bojujících, pro druhou světovou válku 4,08 milionu. Poloviční i dvojnásobná sazba v tabulce ukazují, jak výsledky závisí na předpokladech. Vztah nelze použít jako nezávislé ověření přesnosti historických počtů.
 
 ## Kalibrace na šestnácti párovaných bězích
 

@@ -82,6 +82,8 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             Report("army_rerouted", "Journey rerouted", "The itinerary changed at the last confirmed location.");
         }
         var permits = transit.Used(path.Skip(index + 1).SkipLast(1));
+        if (group.SuppressedUntil >= date)
+            return group with { Movement = log with { Waiting = "Regrouping", WaitingDays = movement.WaitingDays + 1 } };
         if (group.RestUntil > date || fatigue >= 80)
             return group with
             {

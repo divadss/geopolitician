@@ -9,6 +9,41 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
 {
     internal Dictionary<(string Battle, string Country), FieldOperations.LandSupply> Supplies { get; } = new();
     internal DateOnly Date => date;
+    private readonly Dictionary<(string Region, bool Cargo), int> _unloaded = new();
+
+    private readonly Dictionary<(string Country, string Campaign), string> _beaches = new();
+    private readonly Dictionary<(string Country, string Region), double?> _receivers = new();
+    private readonly Dictionary<string, double> _landedTons = new();
+
+    internal void RegisterLanding(string country, string campaign, string region, double? supplyTons)
+    {
+        if (supplyTons != null) _beaches[(country, campaign)] = region;
+        _receivers[(country, region)] = supplyTons;
+    }
+
+    internal string? Beach(string country, string campaign) => _beaches.GetValueOrDefault((country, campaign));
+
+    // Personnel, vehicles and consumables have separate handling rates. All
+    // columns and coalition partners draw on the same shoreline each day.
+    internal double UnloadSupplies(string country, string region, double requested)
+    {
+        if (Blocked(region) || !_receivers.TryGetValue((country, region), out var limit)) return 0;
+        if (limit == null) return requested; // The regular harbour has reopened.
+        var used = _landedTons.GetValueOrDefault(region);
+        var tons = Math.Min(requested, Math.Max(0, limit.Value * SupplyCapacity(region) - used));
+        _landedTons[region] = used + tons;
+        return tons;
+    }
+
+    internal int Unload(string region, bool cargo, int requested, int limit)
+    {
+        if (Blocked(region)) return 0;
+        var key = (region, cargo);
+        var used = _unloaded.GetValueOrDefault(key);
+        var volume = Math.Min(Math.Max(0, requested), Math.Max(0, (int)(limit * SupplyCapacity(region)) - used));
+        _unloaded[key] = used + volume;
+        return volume;
+    }
     private readonly Dictionary<(string Country, string Target), string> dispatchBlocks = new();
 
     internal void BlockDispatch(string country, string target, string reason) =>
@@ -53,7 +88,23 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     }
     internal FieldLogistics? Logistics { get; set; } = state.FieldLogistics;
     public CountryState? Country(string id) => countries.GetValueOrDefault(id);
-    public double SupplyCapacity(string region) => Math.Clamp(1 - (losses?.GetValueOrDefault(region) ?? 0), 0, 1);
+    private Dictionary<string, MilitaryDisruption>? damage;
+    private MilitaryDisruption? Disruption(string region)
+    {
+        damage ??= state.Defense.SelectMany(f => (f.Disruptions ?? []).Select(x => StrikeOperations.Damage(f, x.Region, date)))
+            .GroupBy(d => d.Region).ToDictionary(g => g.Key, g => new MilitaryDisruption(g.Key, date,
+                g.Max(x => x.Port), g.Max(x => x.Transit)));
+        return damage.GetValueOrDefault(region);
+    }
+
+    public double SupplyCapacity(string region) => Math.Clamp(1 - (losses?.GetValueOrDefault(region) ?? 0), 0, 1) *
+        (1 - (Disruption(region)?.Transit ?? 0));
+    internal bool HeldPort(string country, string region) =>
+        (state.Occupations ?? []).Any(o => o.RegionId == region && o.Controller == country &&
+            o.CessionOn == null && o.WithdrawalOn == null && !o.Disrupted && date.DayNumber - o.Since.DayNumber >= 7) &&
+        scenario.CivilTransport?.Terminals.Any(t => t.RegionId == region && t.Mode == "port" &&
+            !t.SmallLanding && !t.Caspian && Open(t)) == true;
+
     public bool Blocked(string region) => SupplyCapacity(region) <= 0 || (state.BufferRegions ?? []).Contains(region);
 
     private Dictionary<string, HashSet<string>>? _severed;
@@ -149,7 +200,8 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
                 Math.Max(Load(activity.Handled.Food, activity.Available.Food), Load(activity.Handled.Energy, activity.Available.Energy)));
             congestion *= (1 - .35 * Math.Clamp(load, 0, 1)) * (1 - (losses?.GetValueOrDefault(terminal.RegionId) ?? 0));
         }
-        return Math.Clamp(weather * congestion * (.55 + .45 * funding) * (1 - group.Fatigue / 200), .15, 1);
+        var network = 1 - Math.Max(Disruption(group.RegionId)?.Transit ?? 0, Disruption(next)?.Transit ?? 0);
+        return Math.Clamp(network * weather * congestion * (.55 + .45 * funding) * (1 - group.Fatigue / 200), .15, 1);
     }
 
     public int Available(CivilTerminal site)
@@ -158,6 +210,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var available = Math.Max(0, .25 * SupplyCapacity(site.RegionId) - Reservations.GetValueOrDefault(site.Id).Share);
         var capacity = site.MonthlyCapacity.Passengers / DateTime.DaysInMonth(date.Year, date.Month);
         if (capacity <= 0 && site.Mode == "port") capacity = 40_000;
+        if (site.Mode == "port") capacity *= 1 - (Disruption(site.RegionId)?.Port ?? 0);
         return (int)Math.Floor(available * capacity);
     }
 
@@ -178,6 +231,14 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         var old = Reservations.GetValueOrDefault(site.Id);
         Reservations[site.Id] = (Math.Min(.25, old.Share + travelers / capacity), old.Cause ?? cause);
     }
+
+    internal bool StationAccess(string guest, string host, string region) =>
+        state.Stations?.Agreements.Any(a => a.Guest == guest && a.Host == host && a.Region == region &&
+            a.From <= date && a.Until >= date && a.Ended == null) == true;
+
+    internal bool SupplyHost(string guest, string host, string region, string battle) =>
+        guest == host || CanReinforce(guest, host, battle) ||
+        StationAccess(guest, host, region) && Permission(guest, host, false, null) != null;
 
     public bool CanReinforce(string guest, string host, string battle) =>
         state.Disputes.Any(w => w.Involves(host) && w.Involves(guest) && !w.Opposes(host, guest) &&

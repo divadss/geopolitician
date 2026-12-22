@@ -127,21 +127,25 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
             var old = d.Chronicle ?? new(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []);
             var days = d.Battles.Where(b => updates.ContainsKey(b.Id)).Select(b => updates[b.Id]).Where(b => b.Calculation != null).ToArray();
             var overseas = d.Campaign?.Engaged ?? [];
-            var active = days.Length > 0 || !overseas.IsEmpty;
+            var strikes = charges[d.Id].Bombarded;
+            var active = days.Length > 0 || !overseas.IsEmpty || strikes;
             var first = active && old.FirstContact == null;
             var quiet = active ? 0 : old.QuietDays + 1;
             var ceased = d.Battles.Any(b => b.CeasefireUntil != null);
             var totalDays = old.Days + (active ? 1 : 0);
             var intensity = days.Length > 0 ? (int)days.Max(day => day.Intensity ?? BattleIntensity.Low) : active ? 1 : 0;
             var offshore = d.Campaign is { } c && c.MaritimeDays > (before.Disputes.FirstOrDefault(x => x.Id == d.Id)?.Campaign?.MaritimeDays ?? 0);
-            var atSea = offshore || MeetAtSea(d, forces);
+            var escorts = days.Length > 0 && ConflictRecoveryCalendar.IslandScreen(d, date, id => forces[id]) != null;
+            var atSea = offshore || escorts || MeetAtSea(d, forces);
             if (atSea && !offshore && old.LastSeaContact != date.AddDays(-1))
                 events.Add(new($"{date:yyyyMMdd}/sea-contact-{d.Id}", "maritime_encounter", date, d.SideA, null,
-                    "Maritime encounter", "Both countries have a presence in the same sea sector.", null, PartnerCountryId: d.SideB));
+                    "Maritime encounter", escorts ? "Opposing convoys are supplying the island." :
+                        "Both countries have a presence in the same sea sector.", null, PartnerCountryId: d.SideB));
             var expired = d.Decision == SecuritySimulation.ExpiredMandate;
             var phase = expired ? SecuritySimulation.ExpiredMandate : d.PeaceOn != null ? (totalDays == 0 ? "Diplomatic resolution" : "Settlement") :
                 old.Strategy?.FrozenSince != null ? "Frozen" :
                 !overseas.IsEmpty && days.Length == 0 ? "Overseas engagement" :
+                strikes && days.Length == 0 ? "Air engagement" :
                 atSea ? "Maritime encounter" :
                 d.Battles.IsEmpty && old.FirstContact == null ? (old.Rounds > 0 ? "Peace talks" : "Diplomatic standoff") :
                 quiet >= 180 && old.FirstContact != null ? "Frozen" :

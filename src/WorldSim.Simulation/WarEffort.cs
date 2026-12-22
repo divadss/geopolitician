@@ -108,6 +108,19 @@ internal static class WarEffort
         history.Strategy.Members.Any(m => m.Country == force.CountryId && m.Left == null && m.ContinueUntil >= date &&
             !m.OpenToPeace && m.Support >= 35 && m.Exhaustion < 75);
 
+    // Naval engagements can keep QuietDays at zero for years after a lost
+    // beachhead. A new approved destination or any open front cancels this
+    // assessment. A setback alone does not imply consent to a settlement.
+    internal static bool Stranded(DisputeState war, DateOnly date) =>
+        war is
+        {
+            Initiator: not null, PeaceOn: null, Surrender: null,
+            Campaign: { Theatre: { } theatre, LandingBattle: null, LandingDays: > 0 }
+        } &&
+        war.Battles.All(b => b.ClosedOn != null && date.DayNumber - b.ClosedOn.Value.DayNumber >= 90) &&
+        war.Battles.Any(b => b.RegionId == theatre.Coast && b.LocalParties == null &&
+            b.Score == (war.Initiator == war.SideA ? -100 : 100));
+
     // When all existing fronts have been waiting for a fresh mandate for
     // three months, reassess the government's negotiating position. No new
     // combat authority or automatic settlement follows from this review.

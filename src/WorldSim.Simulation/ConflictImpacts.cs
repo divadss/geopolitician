@@ -83,6 +83,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             };
         }
         foreach (var group in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
+            (item.Mission == null || item.Mission is { Hits: > 0, Contact.Target: StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.TransportLink }) &&
             _policies.ContainsKey(item.Incident.RegionId)).GroupBy(item => item.Incident.RegionId))
         {
             // The annual chronicle can be filtered by either society.
@@ -195,7 +196,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 (r.AirRaid != null || r.MissileFlight != null)).GroupBy(r => r.Incident.RegionId))
             {
                 if (!direct.ContainsKey(group.Key)) continue;
-                var hits = group.Sum(r => r.AirRaid?.Reached ?? r.MissileFlight?.Reached ?? 0);
+                var hits = group.Sum(r => r.Mission?.Hits ?? r.AirRaid?.Reached ?? r.MissileFlight?.Reached ?? 0);
                 var population = _population.GetValueOrDefault(group.Key);
                 var care = relief.GetValueOrDefault(group.Key).Rate;
                 var occupied = days[group.Key].Any(d => d.Line is { Unopposed: false });
@@ -335,6 +336,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     }
 
     private static double IncidentWeight(StrategicIncidentRecord record) =>
+        record.Mission is { } mission ? mission.Hits > 0 && mission.Contact.Target is
+            StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.TransportLink ? Math.Min(.5, mission.Hits * .04) : 0 :
         record.MissileFlight is { Reached: 0 } ? 0 : record.Incident.Kind == StrategicIncidentKind.NuclearUse ? 8 :
         record.AirRaid is { } raid ? 2d * raid.Reached / raid.Committed : 2;
 

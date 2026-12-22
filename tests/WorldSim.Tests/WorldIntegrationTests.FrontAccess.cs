@@ -27,7 +27,10 @@ public sealed partial class WorldIntegrationTests
         var day = new MovementDay(scenario, blocked, world.Countries.ToDictionary(c => c.Id), world.Date, null, null);
         var field = new FieldOperations(scenario, scenario.Security.FormationNetwork);
         Assert.Same(War(), field.Approach(War(), blocked, world.Date, ImmutableArray.CreateBuilder<WorldEvent>(), day));
-        for (int i = 0; i < 14 && War().Chronicle?.FirstContact == null; i++) world = engine.Advance(world, true);
+        // An air raid can precede the first border crossing.
+        for (int i = 0; i < 14 && War().Battles.All(b => b.ActiveDays == 0); i++) world = engine.Advance(world, true);
+        Assert.True(War().Chronicle?.FirstContact <= world.Date);
+        Assert.True(War().Chronicle?.FrontDays > 0);
         var battle = Assert.Single(War().Battles);
         Assert.Contains(battle.RegionId, border);
         Assert.Equal(goal, WarStrategyCalendar.Target(War(), "IRQ"));

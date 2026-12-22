@@ -8,7 +8,8 @@ internal sealed partial class FieldOperations
     internal static bool EnRoute(DisputeState war, DefenseState? force, bool includePresent = false) =>
         force?.Composition?.Formations?.Any(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
             g.Mission is { } m && (m.Lift is { Returning: false } lift
-                ? m.BattleId == war.Campaign?.Id && (!lift.Arrived || includePresent && lift.LandingBattle != null)
+                ? (m.BattleId == war.Campaign?.Id || war.Battles.Any(b => b.ClosedOn == null && b.Id == lift.LandingBattle)) &&
+                    (!lift.Arrived || includePresent && lift.LandingBattle != null)
                 : war.Battles.Any(b => b.ClosedOn == null && b.Id == m.BattleId &&
                     (g.Movement is { WaitingDays: < 7 } || includePresent && g.Movement == null && g.RegionId == b.RegionId)))) == true;
 
@@ -118,7 +119,7 @@ internal sealed partial class FieldOperations
         war is
         {
             Initiator: not null, WarSince: not null, PeaceOn: null, DomesticOpposition: null,
-            Campaign: null, Chronicle.FirstContact: null, Battles: [
+            Campaign: null, Chronicle.FrontDays: 0, Battles: [
                 {
                     Suspended: true, ActiveDays: 0,
                     ClosedOn: null, CeasefireUntil: null, LocalParties: null

@@ -26,11 +26,14 @@ internal static class FrontAudit
     {
         if (args is [_, "--historical", var inputPath]) return HistoricalCampaigns.Run(inputPath);
         if (args is [_, "--exposure"]) return HistoricalExposure.Run();
-        var losses = args.Length == 7 && args[4] == "--losses";
+        var airYear = 2000;
+        var losses = args.Length is 7 or 9 && args[4] == "--losses";
+        if (losses && args.Length == 9 && (args[7] != "--air-year" ||
+            !int.TryParse(args[8], CultureInfo.InvariantCulture, out airYear) || airYear is < 2000 or > 2100)) return 2;
         if ((!losses && args.Length != 4 && (args.Length != 5 || args[4] is not ("--trace" or "--multi" or "--micro" or "--joint" or "--strategy"))) || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) ||
             days is < 1 or > 3650 || !int.TryParse(args[3], CultureInfo.InvariantCulture, out var seed))
         {
-            Console.Error.WriteLine("front-audit <world-2000.json> <days> <seed> [--trace|--multi|--micro|--joint|--strategy|--losses AAA BBB]");
+            Console.Error.WriteLine("front-audit <world-2000.json> <days> <seed> [--trace|--multi|--micro|--joint|--strategy|--losses AAA BBB [--air-year YYYY]]");
             return 2;
         }
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
@@ -47,7 +50,8 @@ internal static class FrontAudit
             if (joint && (a, b) != ("RUS", "USA")) continue;
             var multiple = args.Length == 5 && args[4] == "--multi";
             if (multiple && (a, b) is not (("RUS", "UKR") or ("IND", "PAK"))) continue;
-            var engine = new WorldEngine(scenario);
+            var engine = new WorldEngine(scenario, useSimd: false,
+                CalibrationParameters.Default with { AirTechnologyYearOffset = airYear - scenario.Start.Year });
             var world = engine.Create();
             if (a == b)
             {
@@ -77,7 +81,14 @@ internal static class FrontAudit
             DateOnly? lastGroundContact = null;
             var interruptions = new SortedDictionary<string, int>();
             DateOnly? firstMarch = null, firstAirlift = null, firstSealift = null;
-            int peakAirlift = 0, peakSealift = 0;
+            int peakOpenShore = 0, peakAwaitingUnload = 0;
+            double shoreTons = 0, peakDailyShoreTons = 0, peakShoreQueueTons = 0;
+            int shoreDeliveryDays = 0, shoreQueueDays = 0, shoreBlockedDays = 0;
+            var piers = new SortedSet<string>(StringComparer.Ordinal);
+            var portObjectives = new SortedSet<string>(StringComparer.Ordinal);
+            int peakAirlift = 0, peakSealift = 0, peakViaHub = 0, peakViaAlly = 0;
+            var hostByRegion = ArmyFormations.RegionOwners(scenario);
+            var terminalHosts = (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id, t => hostByRegion[t.RegionId]);
             int reviews = 0, peakOrders = 0, withdrawals = 0;
             long waitingForEquipment = 0, queuedPersonnelDays = 0;
             if (multiple)
@@ -136,9 +147,27 @@ internal static class FrontAudit
                 if (losses)
                 {
                     var war = War();
-                    int air = 0, sea = 0;
+                    double landedTons = 0, queuedTons = 0;
+                    int air = 0, sea = 0, viaHub = 0, viaAlly = 0, unloaded = 0, waiting = 0;
+                    if (war.Campaign?.Site is { } site)
+                    {
+                        if (site.Pier) piers.Add(site.Region);
+                        if (war.Campaign.PortBattle != null && site.PortObjective != null) portObjectives.Add(site.PortObjective);
+                    }
                     foreach (var force in world.Security!.Defense.Where(f => war.Involves(f.CountryId)))
                     {
+                        if (war.PeaceOn == null && war.Campaign is { Site: { } coast } operation &&
+                            operation.Initiators.Contains(force.CountryId))
+                        {
+                            foreach (var region in force.DeploymentSupply?.Regions ?? [])
+                            {
+                                if (region.Warehouse is not { } depot ||
+                                    region.RegionId != coast.Region && region.RegionId != coast.PortObjective) continue;
+                                landedTons += depot.ShoreTons;
+                                queuedTons += depot.OnRoute.Where(p => p.Due <= world.Date && p.Shore == coast.Region)
+                                    .Sum(p => p.Cargo.Tons);
+                            }
+                        }
                         if (force.Operations is { } plan && plan.Reviewed == world.Date)
                         {
                             var orders = plan.Orders.Where(o => war.Battles.Any(battle => battle.Id == o.Battle)).ToArray();
@@ -261,18 +290,40 @@ internal static class FrontAudit
                             }
                             if (g.Movement?.Waiting == "Corridor at capacity") queuedPersonnelDays += g.Personnel;
                             if (mission.Lift is not { Arrived: true } lift) continue;
+                            if (lift.Landing is { } landing)
+                            {
+                                if (landing.CargoPending > 0) waiting += g.Personnel;
+                                if (war.Campaign?.Site is { Harbour: false } beachSite && mission.RegionId == beachSite.Region)
+                                    unloaded += g.Personnel;
+                            }
                             if (!lift.Equipped) waitingForEquipment += g.Personnel;
+                            if (lift.Onward is { Length: > 0 }) viaHub += g.Personnel;
+                            if (lift.ReceivingTerminal is { } terminal && terminalHosts.TryGetValue(terminal, out var host)
+                                && host != force.CountryId) viaAlly += g.Personnel;
                             if (lift.Mode == "airport") air += g.Personnel;
                             else if (lift.Mode == "port") sea += g.Personnel;
                         }
                     }
                     if (air > 0) firstAirlift ??= world.Date;
                     if (sea > 0) firstSealift ??= world.Date;
+                    shoreTons += landedTons;
+                    peakDailyShoreTons = Math.Max(peakDailyShoreTons, landedTons);
+                    peakShoreQueueTons = Math.Max(peakShoreQueueTons, queuedTons);
+                    if (landedTons > .001) shoreDeliveryDays++;
+                    if (queuedTons > .001)
+                    {
+                        shoreQueueDays++;
+                        if (landedTons <= .001) shoreBlockedDays++;
+                    }
+                    peakOpenShore = Math.Max(peakOpenShore, unloaded);
+                    peakAwaitingUnload = Math.Max(peakAwaitingUnload, waiting);
                     peakAirlift = Math.Max(peakAirlift, air);
                     peakSealift = Math.Max(peakSealift, sea);
+                    peakViaHub = Math.Max(peakViaHub, viaHub);
+                    peakViaAlly = Math.Max(peakViaAlly, viaAlly);
                 }
                 var lines = War().Battles.Where(x => x.Line?.On == world.Date).ToArray();
-                if (lines.Length == 0 && War().PeaceOn == null && War().Campaign is not { Engaged.Length: > 0 }) quiet++;
+                if (War().PeaceOn == null && War().Chronicle?.LastContact != world.Date) quiet++;
                 // Count a calendar day once, even when several regions fight concurrently.
                 var opposed = lines.Where(x => x.Line!.Sectors.Any(s => s.Hours > 0)).ToArray();
                 if (opposed.Length > 0)
@@ -373,12 +424,28 @@ internal static class FrontAudit
                 throw new InvalidDataException(id + " casualty totals");
             var raids = (world.Security!.StrategicHistory ?? []).Where(r => r.Incident.DisputeId == id &&
                 r.Incident.Kind == StrategicIncidentKind.Bombardment).ToArray();
+            if (raids.Any(r => r.Mission?.Platform == StrikePlatform.ArmedDrone &&
+                r.Incident.On.AddYears(airYear - scenario.Start.Year) < (r.Incident.CountryId == "USA" ?
+                    new DateOnly(2001, 10, 7) : new DateOnly(2008, 1, 1))))
+                throw new InvalidDataException(id + " armed drone before introduction");
+            var missions = raids.Where(r => r.Mission != null).Select(r => r.Mission!).ToArray();
+            var debited = world.Security.Defense.SelectMany(f => f.AircraftLosses ?? [])
+                .Where(l => l.IncidentId != null).ToLookup(l => l.IncidentId);
+            if (raids.Any(r => r.Mission is { } mission && debited[r.EventId].Sum(l => l.Count) !=
+                mission.InterceptorsLost + (mission.Platform is StrikePlatform.ArmedDrone or StrikePlatform.Loitering ?
+                    0 : r.AirRaid?.Intercepted ?? 0)))
+                throw new InvalidDataException(id + " aircraft ledger");
+            if (raids.Select(r => r.EventId).Distinct().Count() != raids.Length ||
+                raids.Any(r => r.Mission is { } m && (m.Hits > (r.AirRaid ?? r.MissileFlight)!.Reached ||
+                    m.Killed > m.Personnel || m.Supplies.Tons < 0 || m.Contact.Seen > r.Incident.On)))
+                throw new InvalidDataException(id + " mission totals");
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 a,
                 b,
                 seed,
                 days,
+                airYear,
                 through = world.Date,
                 id,
                 first,
@@ -387,6 +454,18 @@ internal static class FrontAudit
                 firstSealift,
                 peakAirlift,
                 peakSealift,
+                peakViaHub,
+                peakViaAlly,
+                peakOpenShore,
+                peakAwaitingUnload,
+                shoreTons,
+                peakDailyShoreTons,
+                peakShoreQueueTons,
+                shoreDeliveryDays,
+                shoreQueueDays,
+                shoreBlockedDays,
+                piers,
+                portObjectives,
                 peakTheatre,
                 peakGround,
                 peakBeach,
@@ -455,8 +534,41 @@ internal static class FrontAudit
                 result.Chronicle?.Displaced,
                 result.Campaign?.AirDays,
                 result.Campaign?.MaritimeDays,
+                result.Chronicle?.SeaContactDays,
                 result.Campaign?.LandingDays,
                 raids = raids.Length,
+                strikeDays = raids.Select(r => r.Incident.On).Distinct().Count(),
+                airCampaign = new
+                {
+                    targeted = missions.Length,
+                    flyingLosses = raids.Where(r => r.Mission?.Platform is not (StrikePlatform.Loitering or StrikePlatform.ArmedDrone))
+                        .Sum(r => r.AirRaid?.Intercepted ?? 0),
+                    groundedLosses = missions.Sum(m => m.Aircraft),
+                    interceptionLosses = missions.Sum(m => m.InterceptorsLost),
+                    directDeaths = missions.Sum(m => m.Killed),
+                    equipment = missions.Where(m => m.Equipment != null).GroupBy(m => m.Equipment)
+                        .ToDictionary(g => g.Key!.Value.ToString(), g => g.Sum(m => m.Vehicles)),
+                    hits = missions.Sum(m => m.Hits),
+                    strikeSorties = raids.Where(r => r.Mission?.Platform is not (StrikePlatform.Loitering or StrikePlatform.ArmedDrone))
+                        .Sum(r => r.AirRaid?.Committed ?? 0),
+                    escorts = missions.Sum(m => m.Escort),
+                    shared = raids.Count(r => r.Mission is { } m && m.Contact.Source != r.Incident.CountryId),
+                    stale = raids.Count(r => r.Mission is { } m && m.Contact.Seen < r.Incident.On),
+                    assessed = missions.Count(m => m.Assessed),
+                    night = missions.Count(m => m.Night),
+                    tanker = missions.Count(m => m.Refuelled),
+                    platforms = missions.GroupBy(m => m.Platform).ToDictionary(g => g.Key.ToString(), g => g.Count()),
+                    targets = missions.GroupBy(m => m.Contact.Target).ToDictionary(g => g.Key.ToString(), g => new
+                    {
+                        raids = g.Count(),
+                        hits = g.Sum(m => m.Hits),
+                        killed = g.Sum(m => m.Killed),
+                        ships = g.Sum(m => m.Ships),
+                        disabled = g.Sum(m => m.DisabledShips),
+                        vehicles = g.Sum(m => m.Vehicles),
+                        supplies = g.Sum(m => m.Supplies.Tons)
+                    })
+                },
                 airRaids = raids.Count(r => r.AirRaid != null),
                 navalMissiles = raids.Count(r => r.MissileFlight != null && r.Incident.Flight == null),
                 combatDays = result.Chronicle?.Days,

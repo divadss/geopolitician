@@ -33,9 +33,22 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(campaign.Theatre.Coast, beach.RegionId);
             var landed = world.Security!.Defense.SelectMany(f => (f.Composition?.Formations ?? [])
                 .Where(g => g.Mission?.Lift?.LandingBattle == beach.Id).Select(g => (f.CountryId, Group: g))).ToArray();
-            Assert.All(landed, x => Assert.True(x.Group.Mission!.Lift is { Mode: "port", Arrived: true }));
+            Assert.All(landed, x =>
+            {
+                var lift = x.Group.Mission!.Lift!;
+                Assert.False(lift.Returning);
+                if (lift.Mode == "port") Assert.True(lift.Arrived);
+                else
+                {
+                    Assert.Equal("USA", x.CountryId);
+                    Assert.Equal("airport", lift.Mode);
+                    Assert.Contains(scenario.CivilTransport!.Terminals, t => t.Id == lift.ReceivingTerminal &&
+                        t.Mode == "airport" && t.RegionId == (lift.Onward is { IsEmpty: false } route ? route[0] : beach.RegionId));
+                }
+            });
             var cap = Microstates.Capacity(scenario.Countries.Single(c => c.Id == "USA").Regions.Single(r => r.Id == beach.RegionId));
-            Assert.InRange(landed.Where(x => x.CountryId != "USA").Sum(x => x.Group.Personnel), 1, cap);
+            var maximum = OverseasCalendar.Perimeter(cap, campaign.LandingDays - campaign.Theatre.PriorLandingDays, 1, 1, false);
+            Assert.InRange(landed.Where(x => x.CountryId != "USA").Sum(x => x.Group.Personnel), 1, maximum);
             opposed |= beach.Line is { Unopposed: false, Left.Engaged: > 0, Right.Engaged: > 0 };
         }
         var ledger = War().Chronicle!.Strategy!;

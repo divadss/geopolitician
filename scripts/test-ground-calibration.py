@@ -123,6 +123,29 @@ class HistoricalCampaigns(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate participant"):
             self.driver.validate_inputs(cases)
 
+    def test_partial_or_unsourced_observation_is_rejected(self):
+        cases = self.driver.read("campaign-input.csv")
+        observed = next(row for row in cases if row["observationA"])
+        for field, invalid in [("counterB", ""), ("counterA", "1.1"), ("airSource", "")]:
+            original = observed[field]
+            observed[field] = invalid
+            with self.assertRaisesRegex(ValueError, "countermeasure"):
+                self.driver.validate_inputs(cases)
+            observed[field] = original
+
+    def test_air_preparation_is_separate_from_ground_contact(self):
+        for file in ("historical-distribution.csv", "historical-replication.csv", "historical-verification.csv"):
+            rows = self.driver.read(file)
+            for case in self.driver.read("campaign-input.csv"):
+                medians = {r["metric"]: float(r["median"]) for r in rows if r["case"] == case["case"]}
+                if case["objective"] == "liberation":
+                    self.assertGreater(medians["airDays"], 0)
+                    self.assertGreater(medians["airDeaths"], 0)
+                    self.assertLess(medians["airDeaths"], medians["military"])
+                else:
+                    self.assertEqual(0, medians["airDays"])
+                    self.assertEqual(0, medians["airDeaths"])
+
     def test_distributions_keep_missing_references_distinct_from_zero(self):
         rows = self.driver.read("historical-distribution.csv")
         self.assertEqual(9, len({r["case"] for r in rows}))

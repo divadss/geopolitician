@@ -4,6 +4,30 @@ namespace WorldSim.Simulation;
 
 internal static class StrikeOperations
 {
+    internal static double Shipping(DefenseState force, DateOnly date) => force.SealiftDamage is { } loss ?
+        1 - Math.Max(0, loss.Damage - Math.Max(0, date.DayNumber - loss.On.DayNumber) *
+            .012 * (force.Stores?.Availability ?? 1)) : 1;
+
+    internal static DefenseState HitLift(DefenseState force, DateOnly date, double severity) =>
+        force with { SealiftDamage = new("sea", date, Math.Min(.85, 1 - Shipping(force, date) + severity)) };
+
+    internal static MilitaryDisruption Damage(DefenseState force, string region, DateOnly date)
+    {
+        var site = force.Disruptions?.FirstOrDefault(d => d.Region == region);
+        if (site == null) return new(region, date, 0, 0);
+        var repair = Math.Max(0, date.DayNumber - site.On.DayNumber) * (.005 + .02 * force.Readiness / 100) *
+            (force.Stores?.Availability ?? 1) * (.5 + .5 * (force.Stores?.Conversion ?? 1));
+        return new(region, date, Math.Max(0, site.Port - repair), Math.Max(0, site.Transit - 2 * repair));
+    }
+
+    internal static DefenseState Disrupt(DefenseState force, string region, DateOnly date, bool port, double amount)
+    {
+        var old = Damage(force, region, date);
+        var site = port ? old with { Port = Math.Min(.9, old.Port + amount) } :
+            old with { Transit = Math.Min(.9, old.Transit + amount) };
+        return force with { Disruptions = [.. (force.Disruptions ?? []).Where(x => x.Region != region), site] };
+    }
+
     internal static double Availability(DefenseState force, string region, DateOnly date)
     {
         if (force.Bases?.FirstOrDefault(b => b.Region == region) is not { } site) return 1;
@@ -56,7 +80,7 @@ internal static class StrikeOperations
         var serviceable = Math.Min(ready, personnel / (sea ? 20 : 2));
         if (serviceable == 0 || supply <= 0 || weather <= 0) return 0;
         var tempo = (sea ? .014 + .05 * effort : .04 + .14 * effort) * supply * weather * (sea ? 1 : Availability(force, site, date))
-            * (.3 + .007 * force.Readiness) / (1 + stock.ConsecutiveDays * .12);
+            * (.3 + .007 * force.Readiness) / (1 + Math.Min(stock.ConsecutiveDays, 7) * .12);
         return (int)Math.Min(sea ? stock.Missiles : stock.Sorties, Math.Ceiling(serviceable * tempo));
     }
 
@@ -69,7 +93,7 @@ internal static class StrikeOperations
             {
                 Missiles = Math.Max(0, stock.Missiles - (sea ? amount : 0)),
                 Sorties = Math.Max(0, stock.Sorties - (sea ? 0 : amount)),
-                ConsecutiveDays = stock.ConsecutiveDays + 1
+                ConsecutiveDays = stock.ConsecutiveDays + (force.Strikes?.On == date ? 0 : 1)
             }
         };
     }

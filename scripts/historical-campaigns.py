@@ -34,6 +34,9 @@ def validate_inputs(cases):
     if {r["holdout"] for r in cases} != {"0", "1"}:
         raise ValueError("Training and control groups must both be present")
     for row in cases:
+        observed = [row.get(k) for k in ("observationA", "counterA", "observationB", "counterB")]
+        if any(observed) and (not row.get("airSource") or not all(v and 0 <= float(v) <= 1 for v in observed)):
+            raise ValueError("Incomplete or invalid observation and countermeasure profile")
         sides = row["participants"].split(" | ")
         countries = set()
         if len(sides) != 2 or not all(s.strip() for s in sides):
@@ -73,6 +76,8 @@ def run(cases, seeds, tuning=None):
                          Distance=float(c["km"]), Width=float(c["width"]), Tempo=float(c["tempo"]),
                          Works=float(c["works"]), Importance=float(c["importance"]),
                          Density=float(c["civiliansPerKm"]), Participants=c["participants"],
+                         ObservationA=float(c.get("observationA") or 0), CounterA=float(c.get("counterA") or 0),
+                         ObservationB=float(c.get("observationB") or 0), CounterB=float(c.get("counterB") or 0),
                          Seeds=seeds, Monthly=True, Tuning=tuning))
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "theatres.jsonl"
@@ -81,6 +86,9 @@ def run(cases, seeds, tuning=None):
     result = [json.loads(line) for line in output.splitlines()]
     assert len(result) == len(cases) * seeds
     assert all(0 <= r["active"] <= r["days"] and 0 <= r["hours"] <= 24*r["active"] for r in result)
+    if any(not 0 <= r["airDays"] <= r["days"] - r["active"] or
+           not 0 <= r["airDeaths"] <= r["killed"] for r in result):
+        raise ValueError("Inconsistent preparatory air campaign")
     return result
 
 
@@ -108,7 +116,7 @@ def compare(cases, simulations, audit=False):
         duration = {"AZEARM": 44, "RUSGEO": 5, "RUSUKR": 1042}.get(pair, int(target["days"]))
         yield metric("days", [r["days"] for r in runs], duration, None if pair == "RUSUKR" else duration, .3)
         checks = [r for r in read("campaign-checks.csv") if r["case"] == name] if audit else []
-        for key in ["active", "peakEngaged", "hours", "wounded", "civilians"]:
+        for key in ["active", "peakEngaged", "hours", "airDays", "airDeaths", "wounded", "civilians"]:
             if not any(r["metric"] == key for r in checks):
                 yield metric(key, [r[key] for r in runs])
         for check in checks:
@@ -159,6 +167,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--fit", action="store_true")
+    parser.add_argument("--replicate", action="store_true",
+                        help="report seeds 31–60 and 61–90 separately, without fitting to these runs")
     parser.add_argument("--nmc", type=Path, help="Optional original COW NMCv7.zip for opening personnel check")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
@@ -180,7 +190,12 @@ def main():
                 history.append(dict(step=key, **candidate, error=round(error, 6)))
             tuning = min(trials, key=lambda x: x[0])[1]
         write(args.out, "fit", history)
-    rows = run(cases, 30, tuning)
+    all_rows = run(cases, 90 if args.replicate else 30, tuning)
+    rows = [r for r in all_rows if r["seed"] <= 30]
+    if args.replicate:
+        for name, start in (("replication", 31), ("verification", 61)):
+            replicate = [r for r in all_rows if start <= r["seed"] < start + 30]
+            write(args.out, name, list(compare(cases, replicate, audit=True)))
     print(rows[0]["tuning"])
     result = list(compare(cases, rows, audit=True))
     baseline = run(cases, 30, dict(Freight=1., Frontage=1., Persistence=1., Combat=1.))

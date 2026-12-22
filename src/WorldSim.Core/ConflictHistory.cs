@@ -17,9 +17,19 @@ public sealed record ConflictMonth(DateOnly Date, int Days, int FrontDays, int I
 public sealed record PoliticalFaction(string Name, double Support, double Consent);
 public sealed record Settlement(string Terms, bool Autonomy, bool Observers, double Recognition,
     string? Payer, double ReparationsUsd, double PaidUsd = 0);
+public sealed record LandingSite(string Region, bool Harbour, string? PortObjective, int WorkDays = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Pier => !Harbour && WorkDays >= 12;
+}
+
 public sealed record OverseasCampaign(string Id, string Defender, ImmutableArray<string> Initiators,
     ImmutableArray<string> Allies, ImmutableArray<string> Engaged, int MaritimeDays = 0)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LandingSite? Site { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PortBattle { get; init; }
     public string? LandingBattle { get; init; }
     public string? Destination { get; init; }
     public string? StagingCountry { get; init; }
@@ -39,6 +49,10 @@ public sealed record OverseasTheatre(string Coast, double SeaBalance = 0)
     public int PriorLandingDays { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? AuthorizedBy { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? ReadyOn { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Preparation { get; init; }
 }
 public sealed record ConflictHistory(DateOnly? FirstContact, DateOnly? LastContact, string Phase, int Days,
     int FrontDays, int Intensity, int Rounds, double ConsentA, double ConsentB, double Grievance,

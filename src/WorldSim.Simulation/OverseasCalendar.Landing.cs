@@ -1,0 +1,149 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed partial class OverseasCalendar
+{
+    internal readonly record struct Surf(double Waves, double Suitability, int People, int Cargo,
+        double Delivery, double Exposure, double? SupplyTons = null, double NominalTons = 0);
+
+    private readonly Dictionary<string, double> _latitude = scenario.Countries.SelectMany(c => c.Regions)
+        .ToDictionary(r => r.Id, r => r.Latitude);
+
+    private bool Harbour(string region) => _byRegion[region].Any(t =>
+        t.Mode == "port" && !t.Caspian && !t.SmallLanding) &&
+        scenario.Security?.FormationNetwork?.InlandPorts?.Contains(region) != true;
+
+    private LandingCoast Geography(string region) =>
+        scenario.Security?.FormationNetwork?.LandingCoasts?.GetValueOrDefault(region) ?? new(50, .25, .25, .3);
+
+    // All participants see the same three-day weather system. Hemisphere,
+    // season and shelf exposure affect waves, with a smaller daily variation.
+    internal Surf Conditions(LandingSite site, DateOnly date, double balance)
+    {
+        var zone = DateOnly.FromDayNumber(date.DayNumber - date.DayNumber % 3);
+        var storm = RandomEventCalendar.Sample(scenario.EventSeed, zone, "surf", site.Region);
+        var wind = RandomEventCalendar.Sample(scenario.EventSeed, date, "wind", site.Region);
+        var latitude = _latitude[site.Region];
+        var winter = Math.Max(0, Math.Sign(latitude) * Math.Cos((date.DayOfYear - 15) * 2 * Math.PI / 365));
+        var geo = Geography(site.Region);
+        var waves = (.3 + .6 * wind + Math.Pow(storm, 4) * 3.8 + winter * Math.Abs(latitude) / 80) *
+            (.75 + geo.Exposure * .65);
+        return Handling(geo, scenario.History?.Terrain.GetValueOrDefault(site.Region)?.RuggedShare ?? .2,
+            site, waves, balance);
+    }
+
+    internal static Surf Handling(LandingCoast coast, double rugged, LandingSite site, double waves, double balance)
+    {
+        var width = Math.Clamp(Math.Sqrt(coast.Km / 100), .12, 1);
+        var terrain = Math.Clamp(1 - .5 * coast.Steep - .2 * rugged - .28 * coast.Shoal, .08, 1);
+        var access = Math.Clamp(1 + .75 * balance, .2, 1.15);
+        var works = Math.Clamp(site.WorkDays / 28d, 0, 1);
+        var harbour = site.Harbour;
+        var shelter = harbour ? .4 : site.Pier ? .72 : 1;
+        var sea = Math.Clamp((3.2 - waves * shelter) / 2.2, 0, 1);
+        var landing = harbour ? 1 : width * terrain;
+        var people = (harbour ? 16500 : 7200 * landing * (1 + .6 * works) + (site.Pier ? 3200 : 0)) * sea * access;
+        var cargo = (harbour ? 11500 : 1350 * landing * (1 - .6 * coast.Shoal) * (1 + works) +
+            (site.Pier ? 3400 : 0)) * sea * sea * access;
+        var delivery = Math.Clamp((harbour ? 1 : .38 + .33 * landing + .13 * works + (site.Pier ? .19 : 0)) * sea * access, 0, 1);
+        var exposure = (harbour ? .2 : .45 + .55 * (1 - terrain)) + .4 * (1 - sea) + .35 * Math.Max(0, -balance);
+        // Metric tonnes per day for one developed landing area. See
+        // docs/calibration/landing-coasts.md for the historical reference.
+        var days = Math.Clamp(site.WorkDays, 0, 28);
+        var beach = 1700 + 620 * Math.Min(9, days) + 230 * Math.Clamp(days - 9, 0, 14);
+        var tonnage = beach * landing * (1 - .4 * coast.Shoal) * access;
+        return new(waves, landing, (int)people, (int)cargo, delivery, exposure * (1 - .45 * works),
+            harbour ? null : tonnage * sea, tonnage);
+    }
+
+    // Plan for an interruption one day in five. Short-lived weather limits
+    // actual unloading, while the dispatch decision uses sustainable volume.
+    internal static int Supported(Surf conditions, double access, int partners, RegionalDeploymentSupply? previous)
+    {
+        if (conditions.SupplyTons == null) return int.MaxValue;
+        var load = previous is { Personnel: > 0, Warehouse: { } depot }
+            ? Math.Max(CampaignFreight.StandardLoad, depot.Demand.Tons / previous.Personnel)
+            : CampaignFreight.StandardLoad;
+        return (int)(.8 * conditions.NominalTons * access / (Math.Max(1, partners) * load));
+    }
+
+    internal static OverseasLift UnloadCargo(OverseasLift lift, LandingSite site, Surf conditions, MovementDay day)
+    {
+        var pending = lift.Landing?.CargoPending ?? lift.Cargo;
+        pending -= day.Unload(site.Region, true, pending, conditions.Cargo);
+        var transfer = new ShoreTransfer(lift.Landing?.On ?? day.Date, pending, conditions.Delivery,
+            lift.Landing?.Exposure ?? conditions.Exposure);
+        return lift with { Landing = transfer };
+    }
+
+    internal static LandingSite Develop(LandingSite site, Surf conditions, bool supplied, double balance)
+    {
+        if (site.Harbour) return site;
+        var loss = balance <= -.5 || conditions.Waves > 4.5;
+        var change = loss ? -2 : supplied && balance > -.3 && conditions.People > 0 && conditions.Cargo > 0 ? 1 : 0;
+        return site with { WorkDays = Math.Clamp(site.WorkDays + change, 0, 28) };
+    }
+
+    // Only a functioning, adjacent harbour can be the immediate land objective.
+    private LandingSite Site(string region, bool harbour, IReadOnlyDictionary<string, string> controllers,
+        ImmutableArray<string>? blocked = null)
+    {
+        var host = _owners[region];
+        var next = harbour ? null : _links[region].Where(r => _owners.GetValueOrDefault(r) == host &&
+                blocked?.Contains(r) != true && controllers.GetValueOrDefault(r, host) == host && Harbour(r))
+            .OrderBy(r => _routes!.Distance(region, r)).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+        return new(region, harbour, next);
+    }
+
+    internal static double LandingCost(Surf surf, bool harbour, double defenders, bool nearbyPort)
+    {
+        var guarded = Math.Clamp(Math.Sqrt(Math.Max(0, defenders) / 20000), 0, 2);
+        return (harbour ? 2100 : 650) * guarded + (harbour ? 0 : 380 + 750 * (1 - surf.Suitability)) +
+            (surf.People == 0 ? 1800 : 250000d / Math.Max(150, surf.People)) - (nearbyPort ? 250 : 0);
+    }
+
+    private LandingSite ApproachSite(string region, SecurityState state, DateOnly date,
+        IReadOnlyDictionary<string, string> controllers, out double cost)
+    {
+        var owner = _owners[region];
+        var defence = state.Defense.FirstOrDefault(f => f.CountryId == owner);
+        var defenders = (defence?.Composition?.Formations ?? []).Where(g => g.RegionId == region &&
+            g.Branch == MilitaryBranch.Land && g.Movement == null && g.Mission?.Lift == null).Sum(g => g.Personnel);
+        var beach = Site(region, false, controllers, state.BufferRegions);
+        cost = LandingCost(Conditions(beach, date, 0), false, defenders, beach.PortObjective != null);
+        if (!Harbour(region)) return beach;
+        var port = Site(region, true, controllers);
+        var direct = LandingCost(Conditions(port, date, 0), true, defenders, false);
+        if (direct >= cost) return beach;
+        cost = direct;
+        return port;
+    }
+
+    private ImmutableArray<DisputeState> PrepareShores(ImmutableArray<DisputeState> disputes,
+        SecurityState state, DateOnly date)
+    {
+        ImmutableArray<DisputeState>.Builder? updated = null;
+        IReadOnlyDictionary<string, string>? controllers = null;
+        foreach (var (index, d) in disputes.Index())
+        {
+            if (d.PeaceOn != null || d.Campaign is not { LandingBattle: { } key } c ||
+                (c.Theatre?.Coast ?? c.Destination) is not { } region ||
+                c.Theatre == null && c.Operation != "Amphibious" || WarStrategyCalendar.Paused(d)) continue;
+            var site = c.Site ?? ApproachSite(region, state, date, controllers ??= ArmyFormations.Controllers(state), out _);
+            var battle = d.Battles.FirstOrDefault(b => b.Id == key);
+            if (battle is { ClosedOn: null, CeasefireUntil: null, Line: { } line } && line.On.DayNumber == date.DayNumber - 1)
+            {
+                var side = d.Initiator == d.SideA ? line.Left : line.Right;
+                var balance = c.Theatre?.SeaBalance ?? 0;
+                site = Develop(site, Conditions(site, date, balance),
+                    side.Committed > 0 && side.Delivery >= .2 && side.Isolation == 0, balance);
+            }
+            if (site == c.Site) continue;
+            updated ??= disputes.ToBuilder();
+            updated[index] = d with { Campaign = c with { Site = site } };
+        }
+        return updated?.ToImmutable() ?? disputes;
+    }
+}
