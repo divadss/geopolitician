@@ -407,7 +407,8 @@ internal static class EconomicFinance
                 (1 - .6 * oil.ExchangeControls + oil.Leakage);
         if (country.EconomyReport?.ExportCycle is { } cycle)
             desired -= output * cycle.FlightShare;
-        var flight = country.Progress?.Course?.Flight ?? 0;
+        var flight = Math.Min(1, (country.Progress?.Course?.Flight ?? 0) +
+            .45 * (country.Politics?.Direction?.MarketShock ?? 0));
         desired -= output * .035 * flight;
         // Exporters and investors sell part of their FX receipts to rebuild a buffer.
         // Match purchases with a financial inflow, bounded by actual gross receipts.

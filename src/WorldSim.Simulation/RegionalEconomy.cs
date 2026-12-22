@@ -365,7 +365,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (adjustment != null)
             investmentSpending *= Math.Clamp(1 - .045 * precautionary - .024 * adjustment.Stagnation
                 - .08 * adjustment.DistressedFirms - .22 * adjustment.OffshoreShare, .8, 1);
-        investmentSpending *= 1 - .56 * disruption;
+        investmentSpending *= (1 - .56 * disruption) * (1 - .24 * (authority?.Politics?.Direction?.Risk ?? 0));
         if (progress?.Course is { } course)
         {
             var reconstruction = (past?.CapitalRecovery?.Unrestored ?? 0) > 0 ? course.Rebuilding : 0;
@@ -567,9 +567,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 : NextPrice(prices.Services, serviceDemand, serviceCapacity, shortage * 0.01),
             staple.HasValue ? foodPrice / foodBasePrice : NextPrice(prices.Food, foodDemand, Math.Min(foodDemand, foodAvailable), 0));
 
-        if (controls is { Planning: > 0 })
+        var planning = Math.Max(controls?.Planning ?? 0, authority?.Politics?.Direction?.Controls ?? 0);
+        if (planning > 0)
         {
-            var fixedShare = .78 * controls.Planning * (1 - controls.InformalShare);
+            var fixedShare = .78 * planning * (1 - (controls?.InformalShare ?? 0));
             nextPrices = nextPrices with
             {
                 Industry = nextPrices.Industry + fixedShare * (prices.Industry - nextPrices.Industry),

@@ -104,6 +104,25 @@ internal sealed partial class InternationalReview
                 ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
             relations[key] = BilateralDiplomacy.Score(a, b, baseline, null, relations).Shift(shift);
         }
+        // Review every counterpart once at accession, including countries without a diplomatic channel.
+        foreach (var c in countries.Values)
+        {
+            if (!Live(c.Id) || c.Politics?.Direction is not { Distance: > .08, Power: > .1 } d || d.Since != date) continue;
+            foreach (var other in countries.Values)
+            {
+                if (other.Id == c.Id || !Live(other.Id)) continue;
+                var gap = other.Politics?.Direction is { } partner ? d.Platform.Distance(partner.Platform)
+                    : Math.Abs(d.Platform.Liberties - other.Institutions!.Practice.Axes.CivilLiberties);
+                var shift = Math.Clamp((20 - gap) * d.Distance * d.Power, -12, 8);
+                if (Math.Abs(shift) < .5) continue;
+                var (a, b) = string.CompareOrdinal(c.Id, other.Id) < 0 ? (c.Id, other.Id) : (other.Id, c.Id);
+                var key = Key(a, b);
+                var baseline = scenario.Security?.OpeningRelationships?.TryGetValue(a, out var rows) == true
+                    ? rows.FirstOrDefault(r => r.PartnerId == b) : null;
+                relations[key] = BilateralDiplomacy.Score(a, b, baseline, null, relations).Shift(shift);
+                shifts[key] = shifts.GetValueOrDefault(key) + shift;
+            }
+        }
         var disputes = security.Disputes.ToBuilder();
         for (int i = 0; i < disputes.Count; i++)
         {
@@ -217,7 +236,9 @@ internal sealed partial class InternationalReview
         foreach (var a in geo.Areas.Where(a => a.Kind == "Water" && Live(a.First) && Live(a.Second)))
         {
             var prior = old?.Rivers.FirstOrDefault(x => x.Region == a.Region);
-            var treaty = !War(a.First, a.Second) && Opinion(a.First, a.Second) >= (prior?.Treaty == true ? -22 : 12);
+            var resistance = Math.Max(countries[a.First].Politics?.Direction?.Isolation ?? 0,
+                countries[a.Second].Politics?.Direction?.Isolation ?? 0);
+            var treaty = !War(a.First, a.Second) && Opinion(a.First, a.Second) >= (prior?.Treaty == true ? -22 : 12) + 35 * resistance;
             var supply = countries[a.First].Development?.Observation.EnergyCoverage ?? 1;
             var filling = supply < .98 || a.Tension > 20;
             var level = Unit((prior?.Reservoir ?? 0) + (filling ? .025 : -.01));

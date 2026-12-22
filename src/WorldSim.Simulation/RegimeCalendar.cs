@@ -143,6 +143,7 @@ internal static class RegimeCalendar
                 EmergencyMonths = g.Suspended ? g.EmergencyMonths + 1 : 0
             };
             UpdatePressures();
+            ApplyMandate();
             var charter = power.CharterAdopted;
             var drafting = country.Institutions!.Statutes?.RoyalInitiative == true && charter == null && !g.NewConstitution;
             if (charter == date)
@@ -229,6 +230,71 @@ internal static class RegimeCalendar
             };
         }
 
+        private void ApplyMandate()
+        {
+            if (g.Suspended || g.Military || country.Politics?.Direction is not { } d) return;
+            if ((d.Veto || d.Recovery > .08) && g.Programme == "Executive consolidation")
+            {
+                g = g with { Programme = null, ReformMonths = 0 };
+                Record("Institutional changes halted");
+            }
+            if (d.Pressure <= 0 && d.Recovery <= 0) return;
+            var emergency = g.Protest > 50 || power.CrisisMonths >= 2;
+            var control = d.Pressure * (.68 + .48 * d.Appointments) * (emergency ? 1.24 : 1);
+            var restore = d.Recovery;
+            var bias = Math.Clamp(g.ElectoralBias + .43 * control - .92 * restore, 0, 32);
+            if (bias >= 3 && g.ElectoralBias < 3) Record("Electoral commission independence weakened");
+            if (bias >= 7 && g.ElectoralBias < 7) Record("Partisan electoral rules");
+            if (emergency && control > .4 && g.EmergencyMonths == 0 && Draw("emergency order") < .12)
+            {
+                Record("Emergency powers expanded");
+                control *= 1.8;
+            }
+            if (control > .5 && d.Appointments > .25 && d.Capture < .32 && Draw("staff purge") < .08 &&
+                country.Politics.Parties.FirstOrDefault(p => p.Id == d.Party) is { } ruling &&
+                country.Politics.Ministers.Any(m => m.Party != ruling.Name))
+            {
+                result = result with
+                {
+                    Politics = country.Politics with
+                    {
+                        Ministers = [.. country.Politics.Ministers.Select(m => m.Party == ruling.Name ? m :
+                        m with { Party = ruling.Name, Skill = Math.Max(0, m.Skill - 10) })]
+                    }
+                };
+                Record("Cabinet purge");
+            }
+            if (d.Capture >= .32 && d.Pressure > .2 && g.System == Presidential &&
+                Axes.ExecutiveChecks < 55 && !g.UnlimitedTerms && Draw("term limits") < .08 * control)
+            {
+                g = g with { UnlimitedTerms = true };
+                Record("Presidential term limits lifted");
+            }
+            if (d.Capture > .25 && d.Pressure > .2 && Axes.CivilLiberties < 48 && g.SuppressedParty == null &&
+                country.Politics.Parties.Count(p => p.Admitted) >= 3 && Draw("opposition restrictions") < .09 * control)
+            {
+                var rival = country.Politics.Parties.Where(p => p.Admitted && p.Id != d.Party &&
+                    country.Assembly?.Cabinet?.Contains(p.Id) != true).MaxBy(p => p.Support);
+                if (rival != null)
+                {
+                    g = g with { SuppressedParty = rival.Id };
+                    Record("Opposition party banned");
+                }
+            }
+            g = g with
+            {
+                ElectoralBias = bias,
+                SuppressedParty = restore > .1 && bias < 5 ? null : g.SuppressedParty,
+                UnlimitedTerms = g.UnlimitedTerms && !(restore > .1 && Axes.ExecutiveChecks > 55),
+                SecurityLoyalty = Clamp(g.SecurityLoyalty + .38 * control - .2 * restore),
+                OfficerAmbition = Clamp(g.OfficerAmbition + .32 * control * d.Intent.Militarism - .22 * restore)
+            };
+            // A formal constitutional programme already changes these same axes this month.
+            if (g.Programme != null) return;
+            Shift(.78 * restore - .63 * control, .9 * restore - control * (1 - d.Intent.Press),
+                restore - 1.12 * control * (1 - d.Intent.Courts), .32 * restore - .52 * control * d.Intent.Militarism);
+        }
+
         private void UpdatePressures()
         {
             var a = Axes;
@@ -269,7 +335,9 @@ internal static class RegimeCalendar
                 + .25 * strain + legacy, .12);
             var civic = Move(g.Organization, .25 * a.CivilLiberties + .14 * a.Competition + .6 * strain +
                 4 * input.Contagion + .18 * g.Protest + 5 * risk, .14);
-            var protest = Move(g.Protest, strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
+            var dissent = country.Politics?.Direction is { } d ? 29 * d.Polarization + 17 * d.Resistance +
+                (election && d.FirstHundred(date) ? 45 * d.Distance * d.Pressure : 0) : 0;
+            var protest = Move(g.Protest, dissent + strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
             var mass = protest >= 51 && civic >= 36;
             var strike = mass && (g.StrikeMonths > 0 || Draw("general strike") < .18 + .003 * protest);
             if (mass && g.MobilizedMonths == 0) Record("Organized demonstrations");
@@ -493,6 +561,8 @@ internal static class RegimeCalendar
                 (g.LastCoup >= date.AddYears(-6) ? .003 : 0));
             // Only a vulnerable officer corps responds to a nearby takeover.
             chance *= 1 + .65 * input.CoupWave * Math.Clamp((75 - g.Resilience) / 50, 0, 1);
+            if (country.Politics?.Direction is { } direction)
+                chance += .012 * direction.Pressure * direction.Capture * vulnerability;
             if (!internalVictory && Draw("putsch") >= chance) return;
             var success = parameters.CoupSuccess + .005 * (g.OfficerAmbition - g.SecurityLoyalty) +
                 .004 * (50 - g.Resilience) + .002 * strain;
@@ -632,11 +702,23 @@ internal static class RegimeCalendar
                     + (g.Since.Year > 2000 && g.Since >= date.AddYears(-6) ? .48 : 0);
                 var open = parameters.ReformRisk * (g.Level == Closed ? .0013 : g.Level == Restricted ? .0055 * contested : .0018) *
                     (.32 + power.ReformPressure / 60 + g.Protest / 55 + .35 * input.Contagion);
-                var leader = country.Politics!.Parties.MaxBy(p => p.Support);
+                var leader = country.Politics!.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(country));
                 var dominance = leader?.Support ?? 0;
                 var erosion = parameters.ReformRisk * (g.Level == Electoral ? .0064 * contested : .003) *
                     Math.Clamp((102 - g.Resilience) / 55, .05, 1.6) *
                     (.5 + dominance / 80 + strain / 65 + Math.Max(0, 50 - (leader?.Program.Liberties ?? 50)) / 65);
+                if (country.Politics.Direction is { } agenda)
+                {
+                    erosion = agenda.Veto || agenda.Recovery > .05 ? 0 : erosion + .023 * agenda.Pressure;
+                    open = open * (1 - agenda.Pressure) + .02 * agenda.Recovery;
+                }
+                // An opening needs either a governing constituency or sustained public pressure.
+                // Keep negotiated restorations and mobilized opposition viable even under a hostile cabinet.
+                var support = country.Politics.Direction is { } cabinet
+                    ? Math.Clamp((cabinet.Intent.Democracy - .45) * 3, 0, 1) * cabinet.Power : 0;
+                var mobilization = Math.Clamp((g.Protest + .5 * power.ReformPressure - 35) / 42, 0, 1);
+                if (!(country.Politics.Direction?.Recovery > .05))
+                    open *= .48 + .52 * Math.Max(support, mobilization);
                 var roll = Draw("constitutional programme");
                 if (g.Level != Liberal && roll < open && Axes.Competition < 95)
                 {
@@ -677,10 +759,12 @@ internal static class RegimeCalendar
             }
             else
             {
-                Shift(-1.04, -1.1, -1.35, -.36);
+                var scale = country.Politics?.Direction is { Pressure: > 0 }
+                    ? Math.Clamp(1.25 - .009 * g.Resilience, .48, 1) : 1;
+                Shift(-1.04 * scale, -1.1 * scale, -1.35 * scale, -.36 * scale);
                 if (month == 3) Record("Judicial independence weakened");
                 if (month == 6) Record("Media restrictions");
-                if (month >= 6) g = g with { ElectoralBias = Math.Min(32, g.ElectoralBias + parameters.ElectionBias) };
+                if (month >= 6) g = g with { ElectoralBias = Math.Min(32, g.ElectoralBias + parameters.ElectionBias * scale) };
                 if (month == 10 && g.System == Presidential && Axes.ExecutiveChecks < 55 && !g.UnlimitedTerms)
                 {
                     g = g with { UnlimitedTerms = true };

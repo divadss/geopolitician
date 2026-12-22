@@ -19,6 +19,8 @@ public sealed record PoliticalLife(DateOnly AsOf, PoliticalSystem System, PowerB
     FederalCongress? Congress = null)
 {
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public GovernmentDirection? Direction { get; init; }
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PresidentialPact? PresidentialPact { get; init; }
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool DefenseMandate { get; init; }

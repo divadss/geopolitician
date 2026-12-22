@@ -157,6 +157,12 @@ internal sealed partial class InternationalReview
             var direct = restrictions[c.Id].Distinct().Count();
             var major = embargo[c.Id].Count(id => policies[id].MajorPower);
             var intensity = Math.Min(.82, (mandates.Contains(c.Id) ? .45 : 0) + .12 * direct + .18 * major);
+            if (c.Politics?.Direction is { Capture: > .32, Pressure: > .2 } d)
+            {
+                var critics = countries.Values.Count(m => m.Id != c.Id && policies.GetValueOrDefault(m.Id)?.MajorPower == true &&
+                    m.Institutions?.Practice.Axes.CivilLiberties > 65 && Opinion(m.Id, c.Id) < -15);
+                intensity = Math.Min(.82, intensity + Math.Min(.36, .12 * critics * d.Capture));
+            }
             if (intensity > 0) blocked[c.Id] = intensity;
         }
         // An expedition overseas does not close domestic factories. Local fighting and export

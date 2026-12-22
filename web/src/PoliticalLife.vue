@@ -256,6 +256,14 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       <h4>{{ power.pillar }}</h4>
       <p>{{ life.officeParty }}</p>
       <dl>
+        <template v-if="life.mandate">
+          <div><dt>{{ t('Political polarization') }}</dt><dd>{{ pct(100 * life.mandate.polarization) }}</dd></div>
+          <div v-if="life.mandate.resistance >= 0.01"><dt>{{ t('Regional resistance') }}</dt><dd>{{ pct(100 * life.mandate.resistance) }}</dd></div>
+          <div v-if="life.mandate.militias >= 0.01"><dt>{{ t('Paramilitary activity') }}</dt><dd>{{ pct(100 * life.mandate.militias) }}</dd></div>
+          <div v-if="life.mandate.veto"><dt>{{ t('Coalition veto') }}</dt><dd>{{ t('Executive powers') }}</dd></div>
+          <div v-if="life.mandate.draft != null"><dt>{{ t('Military service') }}</dt><dd>{{ t(life.mandate.draft ? 'Conscription' : 'Volunteer service') }}</dd></div>
+          <div v-if="life.mandate.crisisMonths"><dt>{{ t('Institutional crisis') }}</dt><dd>{{ durationLabel(life.mandate.crisisMonths, 'month') }}</dd></div>
+        </template>
         <div><dt>Elite loyalty</dt><dd>{{ n(power.loyalty) }}<CreditButton metric="loyalty" /></dd></div>
         <div><dt>Media control</dt><dd>{{ n(power.mediaControl) }}<CreditButton metric="media" /></dd></div>
         <div><dt>Patronage / corruption</dt><dd>{{ n(power.patronage) }} / {{ n(power.corruption) }}<CreditButton metric="corruption" /></dd></div>

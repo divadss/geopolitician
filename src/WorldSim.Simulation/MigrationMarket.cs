@@ -264,7 +264,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             }
             var home = controls.GetValueOrDefault(from);
             var host = controls.GetValueOrDefault(to);
-            if (home == null && host == null) return new Offer(route, from, to, requested, requested);
+            if (home == null && host == null && !(states[from].Politics?.Direction?.Capture > .1)) return new Offer(route, from, to, requested, requested);
             var affinity = from == to ? 0 : AccessModel.Affinity(scenario, world, from, to);
             var permits = AccessModel.Permission(home, host, from == to, affinity, freeMovement);
             if (from == to && DevelopmentPlanning.Registration(to, target.Id))
@@ -275,13 +275,15 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var allowed = (int)Math.Floor(requested * permits);
             // Political departures and ordinary moves compete for the same route,
             // housing and admission slots and enter the population ledger only once.
-            if (from != to && home is { Fear: > .45 } && affinity > -35)
+            var repression = states[from].Politics?.Direction?.Capture ?? 0;
+            if (from != to && (home?.Fear > .45 || repression > .1) && affinity > -35)
             {
-                var wanted = (int)Math.Floor(route.MonthlyCapacity * home.Fear *
-                    (.012 + .17 * home.Grievance + .07 * home.Malnutrition));
+                var wanted = (int)Math.Floor(route.MonthlyCapacity * ((home?.Fear ?? 0) *
+                    (.012 + .17 * (home?.Grievance ?? 0) + .07 * (home?.Malnutrition ?? 0)) +
+                    .08 * repression * Math.Max(0, 1 - (host?.Fear ?? 0))));
                 var moved = Math.Min(route.MonthlyCapacity - allowed, (int)Math.Floor(wanted *
-                    (1 - .75 * home.Exit) * (1 - (host?.Entry ?? 0))));
-                if (home.Exit >= .9 && corridors.TryGetValue(from, out var capacity) && capacity > 0)
+                    (1 - .75 * (home?.Exit ?? 0)) * (1 - (host?.Entry ?? 0))));
+                if (home?.Exit >= .9 && corridors.TryGetValue(from, out var capacity) && capacity > 0)
                 {
                     var estimate = Math.Max(0, -pressure[from].Net * openingPopulation[from] / 12d);
                     var share = route.MonthlyCapacity / (double)capacity;

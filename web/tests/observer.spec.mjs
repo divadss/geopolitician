@@ -1271,6 +1271,7 @@ test('explores a Czech region, checks autonomous energy deliveries and reads a s
   await politics.getByText('Cabinet and legislation').click()
   await expect(politics.getByRole('table', { name: 'Cabinet ministers' })).toBeVisible()
   await politics.getByText('Power and influence').click()
+  await expect(politics.getByText('Political polarization', { exact: true })).toBeVisible()
   await expect(politics.getByRole('table', { name: 'Power blocs' }).getByRole('row')).toHaveCount(7)
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()

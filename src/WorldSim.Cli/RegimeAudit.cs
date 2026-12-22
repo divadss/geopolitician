@@ -17,6 +17,8 @@ internal static class RegimeAudit
             return 2;
         }
         var original = ScenarioLoader.Load(args[1]);
+        if (args[0] == "regime-free")
+            original = ScenarioCalibration.Apply(original, "free") with { ReferenceExperiment = false };
         var rows = File.ReadLines(args[2]).Skip(1).Select(line => line.Split(','))
             .ToDictionary(r => r[0], r => r.Skip(1).Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray());
         if (original.Id != "world-2000" || rows.Count == 0 || rows.Values.Any(a => a.Length != 5) ||

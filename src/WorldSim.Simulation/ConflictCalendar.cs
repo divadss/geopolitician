@@ -96,12 +96,15 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         var regional = issues.Incident(a.Id, b.Id);
         var localThreat = regional?.Pressure >= 12;
         var unstable = a.Politics?.Power is { Stability: < 38 } or { Legitimacy: < 32 };
-        var tension = domestic ? (fragile || divided) && (unstable || unrest || divided && safety < 45 || localThreat) :
+        var breakdown = a.Politics?.Direction?.Breakdown ?? 0;
+        var tension = domestic ? breakdown > .12 || (fragile || divided) && (unstable || unrest || divided && safety < 45 || localThreat) :
             localThreat || hostility >= (recurrent ? 48 : 40) || grievance >= 22 && hostility >= 20;
         var chance = recurrent ? .004 / (1 + (dispute.EarlierWars?.Length ?? 0)) : domestic ? .0025 : .0065;
         if (localThreat) chance += Math.Min(.15, regional!.Pressure * .0017);
         var mutualDeterrent = !domestic && _nuclear.Contains(a.Id) && _nuclear.Contains(b.Id);
         var dependence = domestic ? 0 : _trade.GetValueOrDefault(BilateralDiplomacy.Key(a.Id, b.Id));
+        if (domestic) chance += .035 * breakdown;
+        else chance *= 1 + 1.25 * (a.Politics?.Direction?.Escalation ?? 0);
         if (mutualDeterrent) chance *= .35;
         chance *= 1 - .6 * dependence;
         if (dispute.PeaceOn is { } pastPeace)
@@ -287,7 +290,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             return (null, "No active forces");
         if (dispute.DomesticOpposition is not null)
         {
-            var domesticCrisis = a.GovernmentSupport < 48 && (a.Safety?.SenseOfSafety < 50 ||
+            var domesticCrisis = a.Politics?.Direction?.Breakdown > .12 || a.GovernmentSupport < 48 && (a.Safety?.SenseOfSafety < 50 ||
                 a.Development?.Pressure is { Months: >= 3, Stage: "Public protests" or "Confidence crisis" });
             return domesticCrisis || policy.RegionalStrain >= 12 && a.GovernmentSupport < 55
                 ? (a.Id, "") : (null, "Domestic stability");
@@ -305,7 +308,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
             var force = forces[government.Id];
             if (force.Governance?.CanAuthorize == false) return "Authorization withheld";
             if (PoliticalBacking(government) < 45) return "Insufficient political backing";
-            var margin = policy.Pressure - 72 + (policy.Demand is { Status: "Refused" } rejected &&
+            var margin = policy.Pressure - 72 + 9 * (a.Politics?.Direction?.Escalation ?? 0) + (policy.Demand is { Status: "Refused" } rejected &&
                 rejected.Issuer == government.Id ? 10 * rejected.PerceivedOdds : 0);
             var cost = Deterrence(assessment?.PoliticalCost ?? 0, caution);
             if (margin < cost) return "Deterrence";

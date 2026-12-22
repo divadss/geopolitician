@@ -9,6 +9,7 @@ public sealed partial class WorldEngine
     {
         if (_scenario.Id != "world-2000") return world;
         var countries = world.Countries.ToArray();
+        var armed = world.Security?.Defense.Where(f => f.ActivePersonnel > 0).Select(f => f.CountryId).ToHashSet();
         var reports = new ImmutableArray<WorldEvent>.Builder?[countries.Length];
         var changes = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         ForCountries(index =>
@@ -34,6 +35,7 @@ public sealed partial class WorldEngine
                 / Math.Max(1e-8, regions.Sum(i => world.Regions[i].RealOutput));
             var settled = month.Close(regions.Select(i => (_regions[i], world.Regions[i],
                 Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(_regions[i].Id)))));
+            settled = PoliticalDirection.Close(settled, world.Date, _scenario.EventSeed, events, armed?.Contains(settled.Id) == true);
             countries[index] = settled with { Access = AccessModel.Close(definition, settled, world, zoneShare) };
         });
         var published = world.Events.ToBuilder();
@@ -240,6 +242,7 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
             laws.Bills, [.. (prior?.History ?? []).Concat(records).TakeLast(24)], senate, memory, trust,
             laws.Services, laws.Transfers, laws.Payroll, electorate.Turnout, agreement, issue, state.GovernmentTerm, Report(polls, agreement, laws.Bills), congress)
         {
+            Direction = prior?.Direction,
             PresidentialPact = presidential,
             DefenseMandate = prior?.DefenseMandate == true ||
                 laws.Bills.Any(b => b.Title == "Collective defence mandate" && b.Status == "In force")

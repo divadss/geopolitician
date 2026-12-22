@@ -102,6 +102,24 @@ internal sealed partial class PoliticalMonth
         else
         {
             if (local) created = created with { Program = created.Program with { Devolution = kind == "Separatist" ? 99 : 87 } };
+            // Anti-system entrants can emerge on either economic wing in a polarized electorate.
+            if (kind is "Protest" or "Personalist" && Draw("anti-system") <
+                Math.Clamp(.004 * discontent + .24 * (prior?.Direction?.Polarization ?? 0), 0, .45))
+            {
+                var market = Draw("economic wing") < .5 ? 13 : 87;
+                created = created with
+                {
+                    Program = created.Program with
+                    {
+                        Liberties = 8 + 18 * Draw("pluralism"),
+                        Market = market,
+                        Taxes = 100 - market,
+                        Welfare = 100 - market,
+                        Integration = 20,
+                        Defence = 45 + 50 * Draw("militancy")
+                    }
+                };
+            }
             if (kind == "Anti-corruption") created = created with { Program = created.Program with { Liberties = 88 } };
             if (kind == "Personalist") created = created with { Leader = created.Leader with { Appeal = 83 } };
             created = created with { Organization = Found(created, kind, local ? excluded?.Id : null) };

@@ -88,7 +88,7 @@ public sealed partial class WorldEngine
             var migrants = total - back;
             var pull = Math.Clamp(Math.Log(Math.Max(.01, b.EconomyReport?.RealPerCapita ?? 1) /
                 Math.Max(.01, a.EconomyReport?.RealPerCapita ?? 1)), -2, 2);
-            var selection = 1 + .28 * (a.EconomyReport?.Petroleum?.DeparturePressure ?? 0)
+            var selection = 1 + .55 * (a.Politics?.Direction?.Capture ?? 0) + .28 * (a.EconomyReport?.Petroleum?.DeparturePressure ?? 0)
                 + .11 * pull + .28 * ((a.Society?.Civic?.Risk ?? 0) - (b.Society?.Civic?.Risk ?? 0))
                 + .25 * ((b.Development?.Observation.Employment ?? .85) - .85);
             var share = Math.Clamp(selection * (a.EconomyReport?.Labour.SkilledShare ?? .35) *

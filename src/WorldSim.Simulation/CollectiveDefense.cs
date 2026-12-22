@@ -99,7 +99,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
                     if (decision == Declined)
                     {
                         var ties = Affinity(id, defender);
-                        var score = .55 * member.GovernmentSupport + .35 * pact.Credibility + .25 * ties
+                        var score = .55 * member.GovernmentSupport + .35 * pact.Credibility + .25 * ties - 20 * (member.Politics?.Direction?.Isolation ?? 0)
                             - .35 * (forces.GetValueOrDefault(id)?.Service?.Weariness ?? 0);
                         refusals[id] = new(id, defender, score, date, ConflictingObligation(id) || Enemies(id, defender)
                             ? "Conflicting obligations" : "Insufficient support");
@@ -168,7 +168,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         if (member.Institutions?.HasState == false || member.GovernmentSupport < 25 || affinity < -35) return Declined;
         var draw = RandomEventCalendar.Sample(scenario.EventSeed, d.WarSince!.Value, "allied-response",
             $"{d.ActiveWarId ?? d.Id}/{member.Id}");
-        var will = .55 * member.GovernmentSupport + .35 * pact.Credibility + .2 * affinity
+        var will = .55 * member.GovernmentSupport + .35 * pact.Credibility + .2 * affinity - 20 * (member.Politics?.Direction?.Isolation ?? 0)
             - .35 * (force?.Service?.Weariness ?? 0) + (draw - .5) * 32;
         if (will < 32) return Declined;
         if (will >= 64 && (d.Battles.Length > 0 || OverseasCalendar.CanLift(scenario, member.Id)) && force is { ActivePersonnel: > 0 } &&
@@ -193,7 +193,8 @@ internal sealed class CollectiveDefense(Scenario scenario)
             {
                 if (Recent(id) || atWar(id) || countries[id].Institutions?.HasState == false) continue;
                 var trust = pact.Members.Where(m => m != id).Average(m => affinity(id, m));
-                if ((trust < -10 || pact.Credibility < 40 && trust < 25) && Draw(id) < .15)
+                var withdrawal = countries[id].Politics?.Direction?.Isolation ?? 0;
+                if ((trust < -10 + 35 * withdrawal || pact.Credibility < 40 && trust < 25) && Draw(id) < .15)
                     return Change(id, false);
             }
         if (!pact.Expandable) return pact;
@@ -208,7 +209,7 @@ internal sealed class CollectiveDefense(Scenario scenario)
         foreach (var id in candidates.Concat(pact.Changes.Where(c => !c.Joined).Select(c => c.CountryId))
             .Distinct().OrderBy(Draw))
         {
-            if (pact.Members.Contains(id) || Recent(id) || Draw(id) >= (newPact ? .025 : .08) || pact.Credibility < 55 ||
+            if (countries[id].Politics?.Direction?.Isolation > .55 || pact.Members.Contains(id) || Recent(id) || Draw(id) >= (newPact ? .025 : .08) || pact.Credibility < 55 ||
                 !countries.TryGetValue(id, out var c) || c.Institutions?.HasState == false ||
                 !CanCommit(c) || c.GovernmentSupport < 50 || atWar(id)) continue;
             if (pact.Members.All(m => countries[m].Institutions?.HasState != false && affinity(m, id) >= 0) &&

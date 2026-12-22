@@ -917,6 +917,9 @@ export interface PoliticalReport {
     winner: string
     houseDecision: boolean
   } | null
+  mandate?: {
+    polarization: number; resistance: number; militias: number; veto: boolean; draft: boolean | null; crisisMonths: number
+  } | null
   partiesDetail?: PartySystem | null
   asOf: string
   system: { method: string; threshold: number; upperSeats: number; preferential: boolean }

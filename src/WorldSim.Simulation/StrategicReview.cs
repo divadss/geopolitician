@@ -81,15 +81,16 @@ internal static class StrategicReview
             Unit(.5 * production.Ownership + (program?.Market ?? 50) / 150),
             Unit(2 * (1 - d.Observation.Employment) + (program?.Welfare ?? 50) / 180),
             Unit(1 - (program?.Secularism ?? 50) / 100), Unit(c.Progress!.RegionalGap + (program?.Devolution ?? 50) / 200));
-        var proposed = groups.Defence > .46 && (program?.Defence ?? 50) > 62 ? "Assertive" :
+        var pivot = c.Politics?.Direction is { Distance: > .16, Power: > .3 } direction && direction.Review(date);
+        var proposed = c.Politics?.Direction?.Defence > .48 ? "Assertive" : groups.Defence > .46 && (program?.Defence ?? 50) > 62 ? "Assertive" :
             (program?.Openness ?? 50) < 34 ? "Isolation" : groups.Business > .4 ? "Commercial" : "Pragmatic";
         // Cabinets can change course, but a change in polling alone is not a new mandate.
-        var doctrine = old == null || old.Term != c.GovernmentTerm || date.Month == 1 ? proposed : old.Doctrine;
+        var doctrine = old == null || pivot || old.Term != c.GovernmentTerm || date.Month == 1 ? proposed : old.Doctrine;
         var elapsed = old == null ? 0 : NationalReviewModel.Months(old.Adopted, date);
         var improvement = old == null ? 0 : Outcome(old.Goal, c, alarm) - old.Baseline;
         var failed = old?.FailedReviews ?? 0;
         if (elapsed > 0 && elapsed % 12 == 0) failed = improvement < -.02 ? failed + 1 : 0;
-        var renew = old == null || elapsed >= 120 || failed >= 3 || elapsed >= 60 && improvement > .1;
+        var renew = old == null || pivot || elapsed >= 120 || failed >= 3 || elapsed >= 60 && improvement > .1;
         var goal = renew ? (failed >= 3 && old!.Goal == plan.Priority ? plan.Secondary : plan.Priority) : old!.Goal;
         var complement = !renew ? old!.Complement : goal == plan.Secondary ? plan.Priority : plan.Secondary;
         var changed = old != null && old.Goal != goal;

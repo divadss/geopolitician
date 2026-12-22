@@ -58,6 +58,8 @@ internal static class StrategicDiplomacy
                     sponsor.Budget?.PaymentArrears > 0 || forces.GetValueOrDefault(sponsor.Id)?.ApprovedMonthlyBudget is not > 0 ||
                     StrategicReview.Last(sponsor) is not { } policy || policy.Doctrine == "Isolation") continue;
                 var share = partner.Weight * (1 - NationalPlanning.Stress(sponsor.EconomyReport));
+                if (sponsor.Politics?.Direction is { } patron && client.Politics?.Direction is { } recipient)
+                    share *= Math.Clamp(1 + patron.Power * (.52 - patron.Platform.Distance(recipient.Platform) / 35), .45, 1.5);
                 if (share < .06) continue;
                 var effort = Math.Min(.025, share * .06);
                 if (best != null && best.Effort >= effort) continue;
@@ -86,12 +88,13 @@ internal static class StrategicDiplomacy
                 var eligible = openness > 35 && c.Society?.Administration >= 32 && c.Progress!.Reputation >= 35 &&
                     (body != "IBRD" || fund.Contains(c.Id));
                 var backing = c.Progress!.Review!.Partners.Count(p => members.Contains(p.Country));
-                var willing = policy.Doctrine != "Isolation" && openness >= 42;
+                var withdrawal = c.Politics?.Direction?.Isolation ?? 0;
+                var willing = withdrawal < .48 && policy.Doctrine != "Isolation" && openness >= 42;
                 var draw = RandomEventCalendar.Sample(scenario.EventSeed, world.Date, body, c.Id);
                 MembershipStatus? next = null;
                 if (members.Contains(c.Id))
                 {
-                    if (!willing && openness < 20 && c.Progress.Reputation < 25 && draw < .12) next = MembershipStatus.Withdrawn;
+                    if (!willing && (openness < 20 && c.Progress.Reputation < 25 || withdrawal > .55 && backing < 4) && draw < .12) next = MembershipStatus.Withdrawn;
                     else if (c.Progress.Reputation < 12 && c.Budget?.PaymentArrears > 0) next = MembershipStatus.Suspended;
                 }
                 else if (prior?.Status == MembershipStatus.Suspended)

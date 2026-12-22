@@ -108,7 +108,7 @@ internal static class NationalPlanning
         var partnerLoss = e.Suppliers.Sum(s => s.DeliveredUsd * Stress(countries.GetValueOrDefault(s.Supplier)?.EconomyReport));
         var exposure = Math.Clamp(e.Suppliers.Sum(s => s.DeliveredUsd) / Math.Max(.001, e.External.ImportsUsd), 0, 1);
         var risk = .8 * (old?.ImportStress ?? 0) + .2 * Math.Clamp(partnerLoss / Math.Max(.001, e.External.ImportsUsd), 0, 1);
-        var flight = Math.Clamp(.75 * (old?.Flight ?? 0) + .25 * e.External.Openness *
+        var flight = Math.Clamp(.75 * (old?.Flight ?? 0) + .09 * (c.Politics?.Direction?.Risk ?? 0) + .25 * e.External.Openness *
             (Math.Max(0, Stress(e) - .23) + .4 * risk + .4 * Math.Max(0, .6 - e.External.Credibility)), 0, 1);
         var rebuild = war ? Math.Min(1, (old?.Rebuilding ?? 0) + .02 + Math.Min(.15, c.Progress!.Damage)) :
             Math.Max(0, (old?.Rebuilding ?? 0) - .006 - .012 * d.InputCoverage * (1 - Stress(e)));
@@ -122,6 +122,12 @@ internal static class NationalPlanning
             ["Solvency"] = Math.Min(1.7, .52 * e.Treasury.DebtRatio + Stress(e) + flight),
             ["Recovery"] = war ? 0 : 2 * rebuild + (c.Progress!.Reconstruction?.RecoveringRegions > 0 ? .9 : 0)
         };
+        if (c.Politics?.Direction is { } direction)
+        {
+            needs["Security"] += .65 * direction.Defence;
+            needs["Households"] += direction.Power * (direction.Platform.Welfare - 50) / 95;
+            needs["Industry"] += direction.Power * (direction.Platform.Market - 50) / 120;
+        }
         if (StrategicReview.Last(prior) is { } strategy)
         {
             needs[strategy.Goal] += .11 / (1 + strategy.FailedReviews);
@@ -133,7 +139,7 @@ internal static class NationalPlanning
         }
         var elapsed = old == null ? 0 : Months(old.Adopted, date);
         var improvement = old == null ? 0 : old.StartingGap - needs.GetValueOrDefault(old.Priority);
-        var renew = old == null || elapsed >= 48 || elapsed >= 18 && improvement < -.12 ||
+        var renew = old == null || turnover || c.Politics?.Direction?.Review(date) == true || elapsed >= 48 || elapsed >= 18 && improvement < -.12 ||
             war && old.Priority != "Security" || !war && old.Priority == "Security" && needs["Recovery"] > .8;
         var primary = renew ? needs.MaxBy(p => p.Value).Key : old!.Priority;
         var secondary = renew || turnover && party != null ? needs.Where(p => p.Key != primary).MaxBy(p => p.Value).Key : old!.Secondary;

@@ -29,6 +29,8 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
             finances?.Practice.Axes.MarketCoordination ?? 60;
         var spendingAdjustment = 0.24 + 0.24 * marketPreference / 100;
         var funding = baseline.CivilPurchasesShare / 0.20 * taxFinancing * (1 - pressure * spendingAdjustment);
+        if (government.Politics?.Direction is { } d)
+            funding *= 1 + .0016 * (d.Platform.Welfare - 50) * d.Power * (1 - pressure);
         if (Legislation.Ceiling(government) && government.Budget is { } last)
         {
             // Cyclically adjusted expenditure ceiling. Recessions permit a temporary deficit.

@@ -17,12 +17,16 @@ internal sealed record GovernmentReport(string Level, string Form, string System
     double Protest, double Organization, int StrikeMonths, double RivalControl, double Recognition, bool Exile,
     string? SuppressedParty, bool UnlimitedTerms, double ElectoralBias, IReadOnlyList<RegimeChange> History);
 
+internal sealed record MandateReport(double Polarization, double Resistance, double Militias, bool Veto,
+    bool? Draft, int CrisisMonths);
+
 internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? DefenseMandate, PoliticalSystem System, PowerBalance Power,
     PartyReport[] Parties, RegionalOpinion[] Regions, GroupReport[] Groups, IReadOnlyList<Minister> Ministers,
     IReadOnlyList<Bill> Bills, IReadOnlyList<PoliticalRecord> History, IReadOnlyDictionary<string, int>? Senate,
     double Memory, double Trust, double Services, double Transfers, double Payroll, PresidentialPact? PresidentialPact, string Agreement, string Issue,
     DateOnly? PollDate, double? Turnout, PartySystem? PartiesDetail, FederalCongress? Congress, PresidentialResult? PresidentialElection)
 {
+    public MandateReport? Mandate { get; init; }
     public GovernmentReport? Order { get; init; }
 
     internal static PoliticalReport? Describe(CountryState country, CountryDefinition? definition = null)
@@ -75,6 +79,8 @@ internal sealed record PoliticalReport(DateOnly AsOf, string OfficeParty, bool? 
             ballots is null ? null : country.Assembly?.Election,
             eligible > 0 ? 100d * ballots!.Sum(b => b.Turnout) / eligible : null, detail, order?.NewConstitution == true ? null : federal, presidential)
         {
+            Mandate = life.Direction is { } d && d.Term == country.GovernmentTerm && order?.Suspended != true
+                ? new(d.Polarization, d.Resistance, d.Militias, d.Veto, d.Draft, d.CrisisMonths) : null,
             Order = order is { } g ? new(g.Level, g.Form, g.System, g.Authority, g.Suspended, g.Since,
                 g.ArmyLoyalty, g.OfficerAmbition, g.SecurityLoyalty, g.Resilience, g.Protest, g.Organization,
                 g.StrikeMonths, g.RivalControl, g.Recognition, g.Exile != null,

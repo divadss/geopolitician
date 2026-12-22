@@ -68,9 +68,13 @@ public sealed partial class WorldEngine
                 var relation = relations.GetValueOrDefault(BilateralDiplomacy.Key(id, c.Id));
                 var opinion = relation?.SideA == id ? relation.AttitudeA : relation?.AttitudeB ?? 0;
                 if (opinion >= 15) refuge ??= id;
-                if (sponsor != null || prior is not { Protest: >= 38 } || challenger == null || opinion > -35 ||
+                var aligned = neighbour.Politics?.Direction is { Power: > .45 } patron &&
+                    c.Politics.Parties.FirstOrDefault(p => p.Id == challenger) is { } opposition &&
+                    patron.Platform.Distance(opposition.Program) < 14 && c.Politics.Direction is { } domestic &&
+                    patron.Platform.Distance(domestic.Platform) > 25;
+                if (sponsor != null || prior is not { Protest: >= 38 } || challenger == null || opinion > (aligned ? -12 : -35) ||
                     neighbour.Budget is not { Cash: > 0 } budget || policies?.GetValueOrDefault(id)?.Revisionism < 45 ||
-                    RandomEventCalendar.Sample(_scenario.EventSeed, date, "political-grant", id + "/" + c.Id) > .14) continue;
+                    RandomEventCalendar.Sample(_scenario.EventSeed, date, "political-grant", id + "/" + c.Id) > (aligned ? .28 : .14)) continue;
                 var quote = world.Currencies[_countryCurrencies[other]].UnitsPerDollar;
                 var grant = Math.Min(.5, Math.Max(0, .0001 * budget.GrantCapacity - grants.GetValueOrDefault(id)) / quote);
                 if (grant <= 0) continue;

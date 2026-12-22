@@ -125,7 +125,9 @@ internal sealed partial class PoliticalMonth
                         p => bill.Direction < 0 ? 100 - Position(p.Program, bill.Title) : Position(p.Program, bill.Title), seed);
                 double? referendum = bill.Title == "Electoral safeguards" && axes.DirectParticipation > 45 && !Charter.Referenda ?
                     Score(.6 * power.ReformPressure + .4 * power.Approval + 10 * (Draw("referendum") - .5)) : null;
-                var passed = yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
+                var veto = bill.Title == "Executive powers" && prior?.Direction is { Veto: true } coalition &&
+                    coalition.Term == state.GovernmentTerm && coalition.Party == Incumbent;
+                var passed = !veto && yes > total / 2 && (upper == null || upper > system.UpperSeats / 2) &&
                     (referendum == null || referendum > 50);
                 var vote = ChamberVote(bill, power, assembly, division, yes, total, passed);
                 if (vote.Passed && congress != null && upper is { } upperVotes &&
@@ -146,7 +148,8 @@ internal sealed partial class PoliticalMonth
                     bill = bill with { Review = review };
                 }
                 (yes, total, passed) = (vote.Yes, vote.Total, vote.Passed);
-                passed &= referendum is null or > 50;
+                passed &= !veto && referendum is null or > 50;
+                if (veto) bill = bill with { Review = "Coalition veto" };
                 bills[i] = bill with
                 {
                     Assent = vote.Assent,
@@ -185,7 +188,8 @@ internal sealed partial class PoliticalMonth
                 var reform = bill.Title is "Electoral safeguards" or "Executive powers";
                 if (reform && institutions.Transition != null) continue;
                 var minister = cabinet[bill.Title switch { "Social insurance" or "Healthcare" or "Housing" => 1, "Public investment" or "Education" => 3, "Tax reform" or "Payroll relief" => 0, "Cooperation" or "Trade" => 4, _ => 2 }];
-                var step = Math.Min(1 - bill.Implementation, (.04 + minister.Skill / 650) * (.6 + (state.Society?.Administration ?? 60) / 150) * (.5 + authority / 200)
+                var step = Math.Min(1 - bill.Implementation, (prior?.Direction is { } honeymoon && honeymoon.Term == state.GovernmentTerm &&
+                    honeymoon.Party == Incumbent && honeymoon.Distance > 0 && honeymoon.FirstHundred(date) ? 1 + .45 * honeymoon.Power : 1) * (.04 + minister.Skill / 650) * (.6 + (state.Society?.Administration ?? 60) / 150) * (.5 + authority / 200)
                     * (.6 + minister.Integrity / 250) * (1 - .5 * (economy.Funding?.Stress ?? 0)));
                 Implement(bill, step);
                 switch (bill.Title)
@@ -251,7 +255,7 @@ internal sealed partial class PoliticalMonth
             var dominant = assembly != null && assembly.Seats.GetValueOrDefault(lead.Id) > .67 * PoliticalBallots.Occupied(assembly);
             var pressure = lead.Organization?.Wings is { Count: > 0 } factions ? factions[0].Share : 33;
             var proposal = reformWindow && pressure > 42 && power.ReformPressure > 40 && power.Competition < 46 && roll < .45 ? "Electoral safeguards" :
-                reformWindow && dominant && lead.Program.Liberties < 42 && roll < .25 ? "Executive powers" :
+                reformWindow && (dominant || prior?.Direction?.Pressure > .35) && lead.Program.Liberties < 42 && roll < .4 ? "Executive powers" :
                 reformWindow && emergency && roll < .33 ? "Executive powers" :
                 reformWindow && roll < .16 && axes.Competition < 90 &&
                     (power.ReformPressure > 48 || lead.Program.Liberties > 59) ? "Electoral safeguards" :

@@ -10,7 +10,8 @@ using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
 
-if (args is ["regime-audit", ..]) return RegimeAudit.Run(args);
+if (args is ["mandate-audit", ..]) return MandateAudit.Run(args);
+if (args is ["regime-audit" or "regime-free", ..]) return RegimeAudit.Run(args);
 if (args is ["front-audit", ..]) return FrontAudit.Run(args);
 if (args is ["conflict-audit", ..]) return ConflictAudit.Run(args);
 

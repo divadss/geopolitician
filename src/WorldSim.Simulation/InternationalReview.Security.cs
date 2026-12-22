@@ -89,7 +89,7 @@ internal sealed partial class InternationalReview
             if (shield > 0 || withdrawal > .01 || Effect(id).ForeignShield > 0)
                 effects[id] = Effect(id) with { ForeignShield = Math.Max(shield, Effect(id).ForeignShield), Withdrawal = withdrawal };
             if (loss > .45) News("foreign_withdrawal", id, "Foreign garrison withdrawn", "The government lost a substantial share of its security support.");
-            var weakness = Unit((55 - (c.Safety?.SenseOfSafety ?? 50)) / 65 + (contested ? .55 : 0) +
+            var weakness = Unit(.34 * (c.Politics?.Direction?.Breakdown ?? 0) + (55 - (c.Safety?.SenseOfSafety ?? 50)) / 65 + (contested ? .55 : 0) +
                 (government?.Protest ?? 0) / 250 + (c.Progress?.Damage ?? 0) - .3 * shield);
             instability[id] = weakness;
             foreach (var r in civil[id].SelectMany(s => s.Regions).Where(r => r.Opposition >= 25))

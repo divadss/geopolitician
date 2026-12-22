@@ -42,7 +42,7 @@ internal static class DefensePolitics
 
         var mobilisation = force.Deployment?.Theatres.Sum(t => t.Requested * (1 - t.Exhaustion / 100)) /
             Math.Max(1, force.ActivePersonnel ?? 0) ?? 0;
-        var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .02 * alert + .035 * exposure + .06 * Math.Min(1, mobilisation) +
+        var request = force.ApprovedMonthlyBudget.Value * Math.Clamp(.018 + .045 * (government.Politics?.Direction?.Defence ?? 0) + .02 * alert + .035 * exposure + .06 * Math.Min(1, mobilisation) +
             .0002 * business + .00015 * union + (active ? .02 + .12 * conversion : 0), .01, .08 + .1 * conversion);
         var reason = active ? "Emergency appropriation" : exposure > .12 ? "Regional job losses" : "Industrial investment";
         var vote = Decide(government, report, request, debt, reason);

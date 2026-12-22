@@ -370,6 +370,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var strategic = StrategicReview.Last(governments[item.CountryId]);
             if (strategic != null)
                 utilization += (1 - utilization) * strategic.Alert * (.25 + .45 * strategic.Interests.Defence);
+            if (governments[item.CountryId].Politics?.Direction is { } course)
+            {
+                utilization = Math.Clamp(utilization + .2 * course.Defence, 0, 1);
+                if (course.Draft is { } draft)
+                    item = item with { ServiceSystem = draft ? "Conscription" : "Volunteer" };
+            }
             utilization += (1 - utilization) * mobilization;
             var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;

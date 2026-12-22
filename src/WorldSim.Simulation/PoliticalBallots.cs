@@ -285,7 +285,7 @@ internal static class PoliticalBallots
         {
             var first = parties[a].Program;
             var other = parties[b].Program;
-            if (Math.Abs(first.Liberties - other.Liberties) > 42) return 100;
+            if (PoliticalDirection.Incompatible(parties[a], parties[b]) || Math.Abs(first.Liberties - other.Liberties) > 42) return 100;
             var trust = life.PartiesDetail?.Trust(a, b) ?? life.Trust;
             var rivalry = life.PartiesDetail?.Relations.FirstOrDefault(t =>
                 t.A == a && t.B == b || t.B == a && t.A == b)?.Rivalry ?? 0;

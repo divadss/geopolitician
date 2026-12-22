@@ -1273,7 +1273,8 @@ public sealed partial class WorldEngine
         var capitalBudget = _scenario.GlobalCalibration ? Math.Max(0, nominalOutput) * savings * 0.18 : 0;
         return (model.Prepare(previous, month, currency.TransmittedRate ?? currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,
             creditFactor, businessOutput, previouslyPaid, capitalBudget, government.EconomyReport?.Finance,
-            (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0), government.EconomyReport?.BalanceSheet), totalSurplus);
+            (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0)
+                + .026 * (government.Politics?.Direction?.Risk ?? 0), government.EconomyReport?.BalanceSheet), totalSurplus);
     }
 
     private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,
@@ -1419,7 +1420,7 @@ public sealed partial class WorldEngine
             state.Currencies[_countryCurrencies[issuer]].Id == "CHF" && state.Countries[issuer].EconomyReport is { } swiss)
             mandates[_countryCurrencies[issuer]] = swiss;
         // A common central bank responds to area-wide activity and employment.
-        var indicators = new (double Growth, double JobGap, double Weight)[currencies.Count];
+        var indicators = new (double Growth, double JobGap, double Interference, double Weight)[currencies.Count];
         for (var j = 0; j < state.Countries.Length; j++)
         {
             var member = state.Countries[j];
@@ -1433,6 +1434,7 @@ public sealed partial class WorldEngine
             var recent = report.History.Length >= 7 && report.History[^7].Employment > 0
                 ? report.History[^7].Employment - jobs : 0;
             indicators[id].JobGap += (initial - jobs + 3 * recent) * weight;
+            indicators[id].Interference += (member.Politics?.Direction?.BankPressure ?? 0) * weight;
             indicators[id].Weight += weight;
         }
         // Prices belong to the month just closed. A new member contributes its
@@ -1456,7 +1458,8 @@ public sealed partial class WorldEngine
             var mandate = mandates.GetValueOrDefault(index);
             var external = mandate?.External;
             var target = external?.Target ?? .02;
-            var reaction = external is null ? .05 : .025 + external.Independence * .035;
+            var interference = indicators[index].Interference / Math.Max(.001, indicators[index].Weight);
+            var reaction = external is null ? .05 : .025 + external.Independence * (1 - interference) * .035;
             var inflationSignal = mandate?.Inflation ?? annualInflation;
             var outputSignal = .018 * Math.Clamp(mandate?.QuarterGrowth ?? 0, -.05, .05);
             var elapsed = (state.Date.Year - _scenario.Start.Year) * 12 + state.Date.Month - _scenario.Start.Month;
@@ -1501,14 +1504,19 @@ public sealed partial class WorldEngine
                 var room = Math.Clamp(external.LiquidUsd / Math.Max(.001, 3 * external.ImportsUsd), 0, 1);
                 change += room * (Math.Clamp(change * share, -.006, .012) - change);
             }
-            var (growth, jobGap, weight) = indicators[index];
-            var decision = MarketDynamics.MonetaryPolicy(currency, target, inflationSignal, external?.Independence ?? .6,
+            var (growth, jobGap, _, weight) = indicators[index];
+            var decision = MarketDynamics.MonetaryPolicy(currency, target, inflationSignal, (external?.Independence ?? .6) * (1 - interference),
                 weight > 0 ? growth / weight : mandate?.QuarterGrowth ?? 0, weight > 0 ? jobGap / weight : 0);
             if (mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
                 balance.Deleveraging > .15 && inflationSignal < .03)
             {
                 var floor = Math.Clamp(.0005 + .4 * balance.ExpectedInflation, 0, .0025);
                 decision.Rate = Math.Min(decision.Rate, .78 * currency.PolicyRate + .22 * floor);
+            }
+            if (interference > 0 && !FixedRate(index, external))
+            {
+                decision.Rate = Math.Max(0, decision.Rate - .0015 * interference);
+                if (decision.Lending is { } lending) decision.Lending = Math.Max(0, lending - .001 * interference);
             }
             currencies[index] = currency with
             {
