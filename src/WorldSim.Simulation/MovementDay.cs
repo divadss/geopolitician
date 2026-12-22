@@ -148,6 +148,9 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
         scenario.CivilTransport?.Terminals.Any(t => t.RegionId == region && t.Mode == "port" &&
             !t.SmallLanding && !t.Caspian && Open(t)) == true;
 
+    internal double RiverAccess(string region) => Contested.Contains(region) || Blocked(region) ? 0 :
+        SupplyCapacity(region) * (1 - (Disruption(region)?.Port ?? 0));
+
     public bool Blocked(string region) => SupplyCapacity(region) <= 0 || (state.BufferRegions ?? []).Contains(region);
 
     private Dictionary<string, HashSet<string>>? _severed;

@@ -2,23 +2,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-// Coarse estimates for the year 2000. A river assignment only denotes access
-// to bulk navigation in part of a region. It does not create a route graph.
 internal static class TransportBaseline
 {
-    private static readonly Dictionary<string, string> Rivers = new Dictionary<string, string>
-    {
-        ["Amazon"] = "BR-AM BR-PA BR-AP BR-AC BR-RO BR-RR PE-LOR",
-        ["Paraná"] = "BR-PR BR-MS BR-SP PY-10 AR-S AR-E AR-W AR-N",
-        ["Paraguay"] = "BR-MT PY-1 PY-15",
-        ["São Francisco"] = "BR-BA BR-MG BR-PE",
-        ["Danube"] = "DE-BY AT-4 AT-3 AT-9 SK-BL SK-TA SK-NI HU-GS HU-KE HU-PE HU-BU HU-FE HU-DU HU-BK HU-TO HU-BA HR-14 HR-16 RS-05 RS-06 RS-07 RS-04 RS-00 RS-10 RS-11 RS-14 RO-CS RO-MH RO-DJ RO-OT RO-TR RO-GR RO-CL RO-IL RO-CT RO-BR RO-GL RO-TL BG-05 BG-12 BG-06 BG-15 BG-04 BG-18 BG-19 UA-51",
-        ["Rhine"] = "CH-BS CH-BL FR-68 FR-67 DE-BW DE-RP DE-HE DE-NW NL-GE NL-ZH",
-        ["Elbe"] = "CZ-53 CZ-20 CZ-42 DE-SN DE-ST DE-BB DE-MV DE-NI DE-SH DE-HH",
-        ["Mississippi"] = "US-MN US-WI US-IA US-IL US-MO US-KY US-TN US-AR US-MS US-LA",
-        ["Yangtze"] = "CN-SC CN-CQ CN-HB CN-HN CN-JX CN-AH CN-JS CN-SH"
-    }.SelectMany(pair => pair.Value.Split(' ').Select(id => (id, pair.Key))).ToDictionary();
-
     internal static RegionalTransport Estimate(string country, RegionDefinition r, double income,
         LandTransportReference? observation = null, TerrainProfile? terrain = null)
     {
@@ -60,7 +45,7 @@ internal static class TransportBaseline
         var rail = observation?.RailwayKm is { } railKm ? Reach(railKm, 5) : Math.Min(100, railBase * access);
         var quality = 18 + 65 * wealth + 14 * urban;
         var basis = new RegionalTransport(motorway, motorway > 0 ? quality : 0,
-            rail, rail > 0 ? Math.Min(100, quality * .82 + .16 * railBase) : 0, 0, Rivers.GetValueOrDefault(r.Id));
+            rail, rail > 0 ? Math.Min(100, quality * .82 + .16 * railBase) : 0, 0, Waterways.Names.GetValueOrDefault(r.Id));
         return basis with { CarsPerThousand = Cars(country, income, basis) };
     }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { numberFormat } from './format'
-import { localRegion } from './observer/place-names'
+import { localPlace, localRegion } from './observer/place-names'
 import CreditButton from './CreditButton.vue'
 import { computed, ref } from 'vue'
 import type { Country, Region, RegionalTransport } from './api'
@@ -17,7 +17,7 @@ const scores = {
   motorwayAccess: 'Motorway coverage', motorwayQuality: 'Motorway quality',
   railAccess: 'Rail coverage', railQuality: 'Rail quality',
 }
-const causes = { drought:'Low water', flood:'Flooding', ice:'Ice' }
+const causes = { drought:'Low water', flood:'Flooding', ice:'Ice', closed:'No open route', damage:'Damaged waterway', blockade:'River blockade' }
 const average = (key:keyof typeof scores | 'carsPerThousand') =>
   rows.value.reduce((sum,r) => sum + r.weight*r.data[key],0) /
   Math.max(1,rows.value.reduce((sum,r) => sum + r.weight,0))
@@ -62,12 +62,21 @@ const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open 
     <details v-if="rivers.length" open>
       <summary>Inland waterways</summary>
       <article v-for="r in rivers" :key="r.id">
-        <strong>{{ r.data.river }} · {{ r.name }}</strong>
+        <strong><template v-for="(water,index) in r.data.river?.split(' · ')" :key="water"><span v-if="index"> · </span><span>{{ water }}</span></template> · {{ r.name }}</strong>
         <template v-if="r.data.activity">
           <div class="metric">
             <span>{{ condition(r.data.activity) }}</span>
             <span>{{ percent(r.data.activity.navigability) }} · {{ compact(r.data.activity.riverTonneKm) }} tkm</span>
           </div>
+          <template v-if="r.data.activity.waterway">
+            <div class="metric"><span>Handled / capacity</span><span>{{ compact(r.data.activity.waterway.handledTonnes) }} / {{ compact(r.data.activity.waterway.capacityTonnes) }} t</span></div>
+            <div v-if="r.data.activity.waterway.throughTonnes > 0" class="metric"><span>Transit cargo</span><span>{{ compact(r.data.activity.waterway.throughTonnes) }} t</span></div>
+            <div v-if="r.data.activity.waterway.gateway" class="metric">
+              <span>Sea gateway</span><span>{{ localPlace(r.data.activity.waterway.gateway) }}</span>
+            </div>
+            <div v-if="r.data.activity.waterway.locks" class="metric"><span>Sections with locks</span><span>{{ r.data.activity.waterway.locks }}</span></div>
+            <div v-if="r.data.activity.waterway.damage > 0" class="metric"><span>Waterway damage</span><span>{{ percent(r.data.activity.waterway.damage) }}</span></div>
+          </template>
           <div class="metric"><span>Local freight discount</span><span>{{ percent(r.data.activity.riverSaving) }}</span></div>
         </template>
       </article>
@@ -75,7 +84,7 @@ const condition = (a:Activity) => a.restriction ? causes[a.restriction] : 'Open 
     <details v-if="works.length" open>
       <summary>Infrastructure projects</summary>
       <article v-for="p in works" :key="p.id">
-        <strong>{{ scores[p.kind] }} · {{ p.name }}</strong>
+        <strong>{{ p.kind === 'waterway' ? 'Waterway improvements' : scores[p.kind] }} · {{ p.name }}</strong>
         <div class="metric">
           <span>{{ p.completedOn ? 'Completed' : p.lastSpendMillionsUsd > 0 ? 'Under construction' : 'Funding paused' }}</span>
           <span>{{ percent(p.spentMillionsUsd / p.costMillionsUsd) }}</span>

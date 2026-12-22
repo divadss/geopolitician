@@ -66,7 +66,7 @@ internal sealed partial class AirCampaignCalendar
                 !(FormationDeployments.Staged(g) && mission?.BattleId == "staging/" + (id == war.SideA ? war.SideB : war.SideA))) continue;
             yield return At(g.Movement != null ? StrikeTarget.Column :
                 regions.Contains(g.RegionId) ? StrikeTarget.FieldArmy : StrikeTarget.Assembly, g.RegionId, g.Id);
-            if (g.Movement?.Mode is "Rail" or "Road") yield return At(StrikeTarget.TransportLink, g.RegionId);
+            if (g.Movement?.Mode is "Rail" or "Road" or "River") yield return At(StrikeTarget.TransportLink, g.RegionId);
         }
 
         if (coast != null && campaign != null && (campaign.Initiators.Contains(id) || id == campaign.Defender ||

@@ -30,7 +30,9 @@ internal sealed class MarchRouter(FormationRoutes routes, IReadOnlyDictionary<st
         var key = (from, to, group.Mobility ?? GroundMobility.Infantry);
         if (!legs.TryGetValue(key, out var value))
             legs[key] = value = Open(to) && routes.Leg(group, from, to, day.Date) is { } stage &&
-                openLeg?.Invoke(from, to, stage.Mode) != false ? stage : null;
+                openLeg?.Invoke(from, to, stage.Mode) != false
+                ? day.Marches != null && transit(to) && transit(from) ? day.Marches.PreferRiver(group, from, to, stage) : stage
+                : null;
         return value;
     }
 

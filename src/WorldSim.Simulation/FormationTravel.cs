@@ -107,9 +107,11 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
         {
             var next = path[index + 1];
             var leg = routes.Leg(group, location, next, date)!.Value;
+            if (day.Marches != null && transit.Allowed(location) && transit.Allowed(next))
+                leg = day.Marches.PreferRiver(group, location, next, leg);
             var fromSite = Terminal(location, leg.Mode);
             var toSite = Terminal(next, leg.Mode);
-            var rate = leg.Mode switch { "Air" => 3, "Sea" => 1.4, "Rail" => .7, "Road" => 1, _ => .25 };
+            var rate = leg.Mode switch { "Air" => 3, "Sea" => 1.4, "River" => .45, "Rail" => .7, "Road" => 1, _ => .25 };
             var baseCost = group.Personnel * unitCost;
             var funding = baseCost == 0 ? 1 : Math.Min(1, allowance / (baseCost * (rate + .5)));
             var pace = day.Pace(group, next, routes.Latitude(next), fromSite ?? toSite, funding);
@@ -120,7 +122,8 @@ internal sealed class FormationTravel(Scenario scenario, FormationRoutes routes)
             var step = Math.Min(1 - progress, remaining / days);
             if (day.Marches != null && group.Branch == MilitaryBranch.Land && group.Personnel > 0)
             {
-                step = day.Marches.Passage(next, step * group.Personnel) / group.Personnel;
+                step = (mode == "River" ? day.Marches.Embark(group, location, next, step * group.Personnel)
+                    : day.Marches.Passage(next, step * group.Personnel)) / group.Personnel;
                 if (step <= 1e-9)
                 {
                     queued = remaining > 1e-9;

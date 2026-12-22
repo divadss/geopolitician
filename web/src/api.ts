@@ -710,11 +710,20 @@ export interface RegionalTransport {
     riverTonneKm: number
     fuelLitres: number
     navigability: number
-    restriction: 'ice' | 'flood' | 'drought' | null
+    restriction: 'ice' | 'flood' | 'drought' | 'closed' | 'damage' | 'blockade' | null
     riverSaving: number
+    waterway?: {
+      capacityTonnes: number
+      handledTonnes: number
+      throughTonnes: number
+      gateway: string | null
+      locks: number
+      damage: number
+      channelAvailability: number
+    } | null
   } | null
   project?: {
-    kind: 'motorwayQuality' | 'motorwayAccess' | 'railQuality' | 'railAccess'
+    kind: 'motorwayQuality' | 'motorwayAccess' | 'railQuality' | 'railAccess' | 'waterway'
     startedOn: string
     constructionMonths: number
     costMillionsUsd: number

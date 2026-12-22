@@ -3950,11 +3950,15 @@ test('shows regional transport scores and river freight on mobile', async ({ req
   await expect(panel.getByText('Rail quality',{exact:true})).toBeVisible()
   await expect(panel.getByText('Fuel consumed')).toBeVisible()
   await panel.getByLabel('Compare transport in').selectOption('CZ-42')
-  await expect(panel.getByText(/^Elbe ·/)).toHaveCount(1)
+  await expect(panel.getByText('Elbe', { exact:true })).toHaveCount(1)
+  await expect(panel.getByText('Handled / capacity')).toBeVisible()
   await page.setViewportSize({width:360,height:720})
   await expect.poll(()=>panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
   await panel.getByLabel('Compare transport in').selectOption('CZ-10')
-  await expect(panel.getByText('Inland waterways')).toHaveCount(0)
+  await expect(panel.getByText('Vltava', { exact:true })).toBeVisible()
+  await panel.getByLabel('Compare transport in').selectOption('CZ-20')
+  await expect(panel.getByText('Elbe', { exact:true })).toBeVisible()
+  await expect(panel.getByText('Vltava', { exact:true })).toBeVisible()
 })
 
 test('reports development, strategic minerals and world records at the selected date', async ({ request, page }) => {

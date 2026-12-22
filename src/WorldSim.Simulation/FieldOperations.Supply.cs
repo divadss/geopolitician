@@ -157,17 +157,21 @@ internal sealed partial class FieldOperations
                         !day.Contested.Contains(region) && !day.Blocked(region) && !day.Severed(column.Country).Contains(region);
                     if (!depots.TryGetValue(target, out var stock) || !Own(target) || stock >= Daily(target)) continue;
                     var source = land[target].Where(Own).Where(r => day.Depots(column.Country).Contains(r) || r == hubs[column.Country])
-                        .OrderByDescending(Daily).ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
+                        .OrderByDescending(r => Daily(r) + (day.Marches?.Barge(r, target, double.MaxValue, false) ?? 0) / .04)
+                        .ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
                     if (source == null) continue;
                     var opening = depots.GetValueOrDefault(source, 4 * Daily(source));
                     double Room(string r) => Math.Max(0, .35 * Daily(r) - transfers.GetValueOrDefault(r) - (day.Marches?.Occupied(r) ?? 0));
-                    var load = Math.Min(Math.Min(Room(source), Room(target)),
-                        Math.Min(Math.Max(0, opening - Daily(source)), Daily(target) - stock));
+                    var need = Math.Min(Math.Max(0, opening - Daily(source)), Daily(target) - stock);
+                    // One equivalent personnel-day uses 40 kg of mixed supplies.
+                    var water = (day.Marches?.Barge(source, target, need * .04, true) ?? 0) / .04;
+                    var surface = Math.Min(Math.Min(Room(source), Room(target)), Math.Max(0, need - water));
+                    var load = water + surface;
                     if (load <= 0) continue;
                     depots[source] = opening - load;
                     depots[target] += load;
-                    transfers[source] = transfers.GetValueOrDefault(source) + load;
-                    transfers[target] = transfers.GetValueOrDefault(target) + load;
+                    transfers[source] = transfers.GetValueOrDefault(source) + surface;
+                    transfers[target] = transfers.GetValueOrDefault(target) + surface;
                 }
         }
         var sent = RouteColumns(columns,

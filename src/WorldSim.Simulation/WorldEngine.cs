@@ -642,7 +642,7 @@ public sealed partial class WorldEngine
             ? EuropeanIntegration.Close(union, _scenario, state, date, europeanBudget, customs?.TradeVote, events) : null;
         var mobility = _transport is null ? null : new TransportMonth(_scenario, state, month, _regions, _regionIndex,
             accountingOwners, _regionCurrencies, _transport, presence);
-        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping, mobility?.FreightFactors);
+        var industrialTrade = _industrialTrade?.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping, mobility?.FreightFactors, mobility?.Waterways);
         var transportFuel = mobility?.Measure(industrialTrade, tourism?.State, food?.Market);
         var construction = new PowerConstruction();
         var power = _power?.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel, customs, construction, Parameters(month));

@@ -220,6 +220,8 @@ The generator uses the same assignment for map polygons and simulation records. 
 
 ## Rivers
 
+For freight and military logistics, see the [regional navigation network](TRANSPORT.md#splavnost) and its [opening catalogue](../data/catalogs/waterways-2000.csv). Map geometry alone does not grant transport access.
+
 The atlas shows the 500 longest named rivers in the Natural Earth 1:10m source by great-circle length along the mapped centerlines. The generator groups named reaches of major stems such as the Nile and Yangtze. Centerlines through lakes count toward the ranking. The display geometry is simplified and follows river reaches. Five zoom tiers progressively reveal ranks 1–25, 26–90, 91–190, 191–320 and 321–500. [Natural Earth rivers and lake centerlines](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) · [USGS on river length measurement](https://www.usgs.gov/water-science-school/science/rivers-world-worlds-longest-rivers)
 
 Download the [Natural Earth v5.1.2 river GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_rivers_lake_centerlines.geojson) and regenerate the river layer from the repository root.

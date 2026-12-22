@@ -15,7 +15,7 @@ internal sealed class IndustrialTradeMarket(
         .Select(link => new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyValueUsdMillions))];
 
     public IndustrialTradeSettlement[] Close(WorldState world, int[][]? changedOwners, HashSet<TradeContact> contacts, List<SupplyContract>[]? contracts = null,
-        CustomsMonth? customs = null, MaritimeTrade? shipping = null, double[]? transport = null)
+        CustomsMonth? customs = null, MaritimeTrade? shipping = null, double[]? transport = null, WaterwayMonth? waterways = null)
     {
         var count = network is null ? regions.Length : world.Countries.Length;
         // The network quotes contracts between countries. Allocate the physical flows to
@@ -50,7 +50,7 @@ internal sealed class IndustrialTradeMarket(
         var wars = WarCoalition.Hostilities(world.Security);
         var terms = new List<CommercialNetwork.Offer>();
         var openRoutes = new List<CapacitatedLink>();
-        var candidates = network?.Match(world, offers, changedOwners, customs, transport) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));
+        var candidates = network?.Match(world, offers, changedOwners, customs, transport, waterways) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));
         foreach (var offer in candidates)
         {
             var route = offer.Route;
@@ -126,14 +126,17 @@ internal sealed class IndustrialTradeMarket(
             var offer = terms[index];
             var from = regionCountries[offer.Route.From];
             var to = regionCountries[offer.Route.To];
-            if (shipping != null && delivered[index] > 0)
+            var barged = delivered[index] > 0 && network != null
+                ? waterways?.Industry(world.Countries[from].Id, world.Countries[to].Id, delivered[index]) ?? 0 : 0;
+            if (shipping != null && delivered[index] > barged)
             {
-                var freight = shipping.Industry(world.Countries[from].Id, world.Countries[to].Id, delivered[index]);
-                var held = delivered[index] - freight.Delivered;
+                var balance = delivered[index] - barged;
+                var freight = shipping.Industry(world.Countries[from].Id, world.Countries[to].Id, balance);
+                var held = balance - freight.Delivered;
                 imports[Market(offer.Route.To)] -= held;
                 exports[Market(offer.Route.From)] -= held;
-                delivered[index] = freight.Delivered;
-                offer = offer with { Freight = offer.Freight + freight.Surcharge };
+                delivered[index] = freight.Delivered + barged;
+                offer = offer with { Freight = offer.Freight + freight.Surcharge * (balance / (balance + barged)) };
             }
             // The supplier absorbs 15% of the assessed duty by reducing the
             // invoice. Physical inventory is debited at the original unit price.

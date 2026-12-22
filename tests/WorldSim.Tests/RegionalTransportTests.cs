@@ -29,7 +29,9 @@ public sealed class RegionalTransportTests
         Assert.Equal("Danube", opening["SK-BL"].River);
         Assert.Equal("Rhine", opening["CH-BS"].River);
         Assert.Equal("Elbe", opening["CZ-42"].River);
-        Assert.Null(opening["CZ-10"].River);
+        Assert.Equal("Vltava", opening["CZ-10"].River);
+        Assert.Contains("Vltava", opening["CZ-20"].River);
+        Assert.Contains("Elbe", opening["CZ-20"].River);
         Assert.Equal("Yangtze", opening["CN-SH"].River);
         Assert.Equal("Mississippi", opening["US-LA"].River);
         AssertOpeningReferences(scenario, opening);
@@ -71,7 +73,7 @@ public sealed class RegionalTransportTests
         }
         var elbe = world.Regions.Single(r => r.Id == "CZ-42").Transport!.Activity!;
         Assert.True(elbe.RiverTonneKm > 0);
-        Assert.Equal(.28 * .55 * elbe.Navigability, elbe.RiverSaving, 8);
+        Assert.Equal(.55 * elbe.RiverTonneKm / (elbe.RiverTonneKm + elbe.RoadTonneKm + elbe.RailTonneKm), elbe.RiverSaving, 8);
         var road = world.Regions.First(r => r.Transport!.Project != null).Transport!;
         Assert.Equal(road, JsonSerializer.Deserialize<RegionalTransport>(JsonSerializer.Serialize(road)));
     }

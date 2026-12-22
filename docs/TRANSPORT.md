@@ -22,13 +22,27 @@ U 810 regionů ve 33 zemích čerpá World 2000 alespoň jeden vstup z [dopravn�
 
 ## Splavnost
 
-Podle atlasu a mapy řek má v úvodním scénáři 84 regionů odhadovaný přístup ke komerční plavbě na Dunaji, Rýnu, Labi, Mississippi nebo Jang-c’-ťiangu. Jde o výběr úseků. Region bez uvedené řeky nemá v tomto modelu říční přepravu.
+[Katalog vodních cest](../data/catalogs/waterways-2000.csv) propojuje 411 regionů v 69 zemích na začátku scénáře World 2000. Obsahuje 139 názvů řek a průplavů. Region může obsluhovat více vodních cest. Geometrie řek v atlasu se používá pro kreslení. Provoz závisí na úsecích katalogu, jejich průchodnosti a dostupnosti překladišť. Jde o výběr komerčních a místních tras. Například vltavská větev vede z Prahy na Labe a do Hamburku. Peřeje pod Kinshasou oddělují horní síť Konga od přístavu Matadi.
 
-Při plné splavnosti se na řeku převádí 16 % místního nákladního výkonu, v zemi bez námořního terminálu 28 %. Náklad na říční přepravu je odhadem o 55 % nižší. Úspora se promítá do místní složky ceny přepravy při výběru obchodního partnera. Výpočet používá meteorologické údaje společné s energetikou a měsíční výkyv vodní hladiny společný pro danou řeku. Sucho omezuje kapacitu postupně, povodeň ji sníží na 15 % a led na 8 %. Zbývající náklad přebírá železnice a silnice.
+**Doprava** uvádí splavnost regionu, dopravu v tunokilometrech, přeložené tuny vůči kapacitě a průjezdní náklad. Je-li dostupná trasa k moři, zobrazí se také výstupní region a počet úseků s plavebními komorami. Splavnost více toků v regionu odpovídá nejlépe dostupnému toku. Každý úsek má vlastní limit. Tunokilometry vyjadřují výkon po zohlednění dostupného paliva. Překládková statistika udává rezervovanou kapacitu před tímto omezením. Jedna zásilka se překládá na obou koncích.
+
+### Přeprava zboží
+
+- Sucho, povodně, led, místní škody a stav vody v povodí ovlivňují průchodnost. Povodeň ponechá 15 % základní kapacity, místní led 8 %. Na severních sezónně zamrzajících cestách se v prosinci až březnu provoz zastaví. Na průplavech snižuje kapacitu i cyklus komor.
+- Při obchodování se zohledňuje nabídka spojení, průchod přes třetí země, hranice, válka a obsazení. Výpočet zkouší dosažitelnost přes navazující úseky. Každý směr čerpá ze stejné rezervy. Říční část průmyslové dodávky se odečte před rezervací námořní přepravy. U jídla se kontroluje přímé spojení nebo návaznost na konkrétní region námořního terminálu.
+- Po sjednaných přepravách se zbylá kapacita rozdělí poměrně podle poptávky. Místní přeprava využívá sousední přístaviště, při napojení na moře může 35 % této poptávky využít delší trasu. Silnice a železnice svážejí zboží i z okolních regionů stejné země. Neodbavený náklad zůstane na souši. Jednotková úspora za část přepravenou po vodě činí 55 %.
+
+### Vojenská doprava a uzávěry
+
+Ve hře je 10 % kapacity vyhrazeno pro obranu. Armády při povoleném přesunu mezi sousedními regiony vyhodnocují i říční úsek, rychlost a zbývající denní přepravní kapacitu. Pěší a mechanizovaná jednotka potřebují různý prostor. Přemístění zásob mezi týlovými sklady a přeprava vojska využívají společnou denní rezervu. U bojových zásob zůstává poslední úsek k frontě pozemní.
+
+Aktivní boje, okupace, uzavřené zóny a nepřátelský tranzit mohou přerušit obchod. Námořní tlak se projeví u napojených ústí. Poškození přístavu a dopravní infrastruktury omezí překládku do opravy. Dostupná místní plavba může pokračovat i při ztrátě dálkové trasy.
+
+Podrobnosti o vstupních datech, omezeních a výsledcích obsahuje [kalibrace vodních cest](calibration/waterways.md).
 
 ## Veřejné stavby
 
-Vláda porovnává objem dopravy, nedostatek pokrytí či kvality a cenu čtyř druhů projektů. Přednost má rozestavěný projekt. Vláda v demisi ani vláda nad dluhovým limitem nezahajuje novou stavbu. Po údržbě má doprava k dispozici přibližně čtvrtinu zbývajícího investičního limitu podle priorit vlády. Skutečné čerpání závisí také na dostupnosti průmyslových vstupů. Pokud více projektů sdílí stejného dodavatele, rozdělí se mezi ně skutečná platba podle velikosti objednávek.
+Vláda porovnává objem dopravy, nedostatek pokrytí či kvality a cenu pěti druhů projektů. Přednost má rozestavěný projekt. Vláda v demisi ani vláda nad dluhovým limitem nezahajuje novou stavbu. Po údržbě má doprava k dispozici přibližně čtvrtinu zbývajícího investičního limitu podle priorit vlády. Skutečné čerpání závisí také na dostupnosti průmyslových vstupů. Pokud více projektů sdílí stejného dodavatele, rozdělí se mezi ně skutečná platba podle velikosti objednávek.
 
 | Druh stavby | Minimální počet měsíčních splátek | Změna po dokončení |
 | --- | ---: | --- |
@@ -36,5 +50,6 @@ Vláda porovnává objem dopravy, nedostatek pokrytí či kvality a cenu čtyř 
 | Rozšíření železnice | 48 | +6 bodů pokrytí |
 | Obnova dálnic | 24 | +9 bodů kvality |
 | Obnova železnice | 30 | +9 bodů kvality |
+| Úprava vodní cesty | 30 | +15 bodů rozvoje překladiště a navazujících úseků |
 
 Místní příprava přidá 0 až 12 měsíců podle reprodukovatelného odhadu pro daný region, měsíc zahájení a druh stavby. Délka se stanoví při první platbě. První síť v regionu dostane kvalitu 55. Všechna skóre jsou omezena na 100 bodů. Projekt a uhrazené částky zůstanou v regionu i při změně vlastníka.

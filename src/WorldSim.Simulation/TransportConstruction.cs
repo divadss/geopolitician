@@ -39,6 +39,13 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
             Consider("motorwayQuality", road * n.MotorwayAccess / 100, n.MotorwayQuality, .003, 24);
             Consider("railQuality", rail * n.RailAccess / 100, n.RailQuality, .003, 30);
 
+            if (a.Waterway is { CapacityTonnes: > 0 } dock)
+            {
+                var use = (dock.HandledTonnes + dock.ThroughTonnes) * 80;
+                var pressure = Math.Min(1, dock.HandledTonnes / dock.CapacityTonnes + dock.Damage);
+                Consider("waterway", use * (1 + 4 * pressure), n.WaterwayImprovement, .004, 30);
+            }
+
             void Consider(string kind, double use, double score, double share, int months)
             {
                 var cost = Math.Max(.05, annualUsd * share);
@@ -87,6 +94,7 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
                 RailQuality = network.RailAccess == 0 ? 55 : network.RailQuality
             },
             "motorwayQuality" => network with { MotorwayQuality = Math.Min(100, network.MotorwayQuality + 9) },
+            "waterway" => network with { WaterwayImprovement = Math.Min(100, network.WaterwayImprovement + 15) },
             "railQuality" => network with { RailQuality = Math.Min(100, network.RailQuality + 9) },
             _ => throw new InvalidOperationException(Project.Kind)
         };

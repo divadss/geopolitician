@@ -85,7 +85,7 @@ internal sealed class CommercialNetwork
         (_regions[i].IndustrialShare > 0 ? _regions[i].IndustrialShare : .05);
 
     public IEnumerable<Offer> Match(WorldState world, double[] availableUsd, int[][]? changedOwners = null,
-        CustomsMonth? customs = null, double[]? transport = null)
+        CustomsMonth? customs = null, double[]? transport = null, WaterwayMonth? waterways = null)
     {
         customs ??= _customs?.Review(world, new DateOnly(world.Date.Year, world.Date.Month, 1).AddMonths(1),
             System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>());
@@ -194,7 +194,7 @@ internal sealed class CommercialNetwork
                 if (preferred) quota *= CivilRelations.Access(buyer, seller.Id);
                 var burden = 1 - Math.Min(_terrain[originId], _terrain[destinationId]);
                 inlandCost *= 1 + .85 * burden / infrastructure;
-                var freight = charge * inlandCost + .04 * (1 - quality);
+                var freight = charge * inlandCost * (1 - (waterways?.Discount(seller.Id, buyer.Id) ?? 0)) + .04 * (1 - quality);
                 // Historical routes have reserved capacity and do not compete for bid slots.
                 if (pair.Base > 0)
                 {

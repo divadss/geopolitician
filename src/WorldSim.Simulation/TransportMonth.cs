@@ -23,6 +23,7 @@ internal sealed class TransportMonth
     private readonly Dictionary<string, long> _presence;
     private double _gotthardLoss;
     internal double[] FreightFactors { get; }
+    internal WaterwayMonth Waterways { get; }
 
     private static double VisitorLegKm(string mode, bool crossBorder) =>
         mode == "road" ? 85 / 2.2 : mode == "sea" && !crossBorder ? 25 / 2.2 : 0;
@@ -132,6 +133,7 @@ internal sealed class TransportMonth
                 seaports[owners[port]] = true;
         var weather = world.Countries.Select(c => PowerMarket.Weather(scenario.EventSeed, month, c.Id,
             world.Power?.Countries.GetValueOrDefault(c.Id))).ToArray();
+        Waterways = new(scenario, world, month, regions, index, owners, weather);
         for (var i = 0; i < regions.Length; i++)
         {
             var owner = owners[i];
@@ -139,16 +141,8 @@ internal sealed class TransportMonth
             var r = regions[i];
             var prior = world.Regions[i].Transport ?? baseline[i].Network;
             var inland = !seaports[owner];
-            var (water, reason) = prior.River is { } river
-                ? Navigation(month.Month, r.Latitude, weather[owner].Temperature, weather[owner].Runoff,
-                    RandomEventCalendar.Sample(scenario.EventSeed, month, "water-level", river)) : (0d, null);
-            if (prior.River is "Amazon" or "Paraná" or "Paraguay" or "São Francisco")
-            {
-                var drought = world.Regions[i].Community?.DroughtStress ?? 0;
-                water *= Math.Clamp(1 - .68 * drought, .2, 1);
-                if (drought > .55) reason = "Low water";
-            }
-            _riverShare[i] = water * (prior.River == "Amazon" ? .46 : inland ? .28 : .16);
+            var (water, reason) = Waterways.Condition(i);
+            _riverShare[i] = Waterways.Share(i, inland);
             var saving = _riverShare[i] * .55;
             var weight = r.MonthlyOutputMillions * (.1 + r.IndustrialShare) / _rates[i];
             FreightFactors[owner] += weight * (1.10 - .15 * Road(prior) - .07 * Rail(prior)) * (1 - saving);
@@ -157,6 +151,7 @@ internal sealed class TransportMonth
             var target = Math.Clamp(baseline[i].MotorisationScale * TransportBaseline.Cars(country, income, prior), 0, 800);
             _network[i] = prior with
             {
+                River = baseline[i].Network.River,
                 CarsPerThousand = prior.CarsPerThousand + (target - prior.CarsPerThousand) / 72,
                 Activity = new(month, 0, 0, 0, 0, 0, water, reason, saving),
                 Project = prior.Project is { } project ? project with { LastSpendMillionsUsd = 0 } : null
@@ -198,6 +193,8 @@ internal sealed class TransportMonth
     {
         var carKm = new double[_regions.Length];
         var freight = new double[_regions.Length];
+        var riverWork = new double[_regions.Length];
+        var demand = new double[_regions.Length];
         foreach (var flow in tourism?.Flows ?? [])
         {
             var trips = flow.OvernightTrips + flow.DayTrips;
@@ -216,15 +213,25 @@ internal sealed class TransportMonth
         foreach (var flow in food?.Flows ?? [])
         {
             if (flow.Delivered <= 0) continue;
+            var source = _index[flow.FromRegionId];
+            var sink = _index[flow.ToRegionId];
+            var direct = flow.Shipping == null ? Waterways.Haul(source, sink, flow.Delivered * 1000) : 0;
             void Haul(string region, string? port, double km)
             {
                 var tonnes = flow.Delivered * 1000;
                 if (km > 0 && port != null && _portRegions.TryGetValue(port, out var dock))
                 {
-                    freight[_index[region]] += tonnes * km / 2;
-                    freight[dock] += tonnes * km / 2;
+                    var water = Waterways.Haul(_index[region], dock, tonnes);
+                    riverWork[_index[region]] += water * km / 2;
+                    riverWork[dock] += water * km / 2;
+                    freight[_index[region]] += (tonnes - water) * km / 2;
+                    freight[dock] += (tonnes - water) * km / 2;
                 }
-                else freight[_index[region]] += tonnes * 80;
+                else
+                {
+                    freight[_index[region]] += (tonnes - direct) * 80;
+                    riverWork[_index[region]] += direct * 80;
+                }
             }
             Haul(flow.FromRegionId, flow.Shipping?.FromPort, flow.Shipping?.AccessKm ?? 0);
             Haul(flow.ToRegionId, flow.Shipping?.ToPort, flow.Shipping?.TransferKm ?? 0);
@@ -263,7 +270,17 @@ internal sealed class TransportMonth
             var shipments = trade?[i] ?? default;
             freight[i] += (produced / _rates[i] +
                 (shipments.DeliveredUsd + shipments.ExportUnits / _rates[i]) * 1.5) * opening.TonneKmPerMillion;
-            var activity = Traffic(n, carKm[i], freight[i], _riverShare[i], opening.CarLitresPerKm);
+            demand[i] = produced / _rates[i] * opening.TonneKmPerMillion * _riverShare[i];
+        }
+        var local = Waterways.Feed(_owners, freight, demand, [.. _network.Select(Rail)]);
+        for (var i = 0; i < _regions.Length; i++)
+        {
+            var n = _network[i];
+            var opening = _baseline[i];
+            var barged = riverWork[i] + Waterways.IndustryTkm.GetValueOrDefault(i);
+            var work = freight[i] + barged;
+            var share = work > 0 ? Math.Clamp((barged + local[i]) / work, 0, 1) : 0;
+            var activity = Traffic(n, carKm[i], work, share, opening.CarLitresPerKm) with { RiverSaving = .55 * share };
             _network[i] = n with { Activity = activity };
             ref var total = ref totals[_owners[i]];
             total = new(total.Reference + opening.ReferenceTwh, total.Demand + activity.FuelLitres * TwhPerLitre);
@@ -303,7 +320,8 @@ internal sealed class TransportMonth
                 RoadTonneKm = a.RoadTonneKm * share,
                 RailTonneKm = a.RailTonneKm * share,
                 RiverTonneKm = a.RiverTonneKm * share,
-                FuelLitres = a.FuelLitres * share
+                FuelLitres = a.FuelLitres * share,
+                Waterway = Waterways.Report(i)
             };
             regions[i] = regions[i] with { Transport = n with { Activity = activity } };
         }
